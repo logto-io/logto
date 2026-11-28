@@ -1,4 +1,4 @@
-import type { Optional } from '@silverhand/essentials';
+import { conditional, type Optional } from '@silverhand/essentials';
 import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
@@ -38,10 +38,11 @@ export const buildLogCursorPage = <Row extends LogCursorPageRow>(
 ): { logs: readonly Row[]; nextCursor?: string } => {
   const logs = rows.length > limit ? rows.slice(0, limit) : rows;
   const lastItem = logs.at(-1);
-  const nextCursor =
-    rows.length > limit && lastItem
-      ? encodeLogCursor({ createdAt: lastItem.createdAtCursor, id: lastItem.id })
-      : undefined;
+  const nextCursor = conditional(
+    rows.length > limit &&
+      lastItem &&
+      encodeLogCursor({ createdAt: lastItem.createdAtCursor, id: lastItem.id })
+  );
 
   return { logs, nextCursor };
 };

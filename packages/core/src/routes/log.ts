@@ -9,7 +9,7 @@ import {
   trustedDevice,
   type AuditLogPrefix,
 } from '@logto/schemas';
-import { yes } from '@silverhand/essentials';
+import { yes, type Optional } from '@silverhand/essentials';
 import { boolean, literal, number, object, string } from 'zod';
 import type { z } from 'zod';
 
@@ -85,8 +85,8 @@ const parseBound = (raw: string | undefined, type: string): number | undefined =
 };
 
 const parseRequiredNonFutureTimeWindow = (
-  start_time: string | undefined,
-  end_time: string | undefined
+  start_time: Optional<string>,
+  end_time: Optional<string>
 ): { startTime?: number; endTime: number } => {
   const endTime = parseBound(end_time, 'end_time');
 
