@@ -18,4 +18,9 @@ export const actionCatalog: readonly ActionCatalogItem[] = Object.freeze([
     name: 'actions.types.post_sign_in.name',
     description: 'actions.types.post_sign_in.description',
   },
+  {
+    actionType: LogtoActionKey.PreRegister,
+    name: 'actions.types.pre_register.name',
+    description: 'actions.types.pre_register.description',
+  },
 ]);
