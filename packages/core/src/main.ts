@@ -6,6 +6,7 @@ import chalk from 'chalk';
 import Koa from 'koa';
 
 import initApp, { closeHttp2Sessions } from './app/init.js';
+import BuildIntegrityChecker from './build-integrity/index.js';
 import { redisCache } from './caches/index.js';
 import { EnvSet } from './env-set/index.js';
 import { checkPreconditions } from './env-set/preconditions.js';
@@ -64,6 +65,11 @@ const startCore = async () => {
     });
 
     const servers = await initApp(app);
+
+    // Self-hosted build integrity notice
+    if (EnvSet.values.isDevFeaturesEnabled) {
+      BuildIntegrityChecker.shared.start();
+    }
 
     // Durable job queue: the worker only runs with dev features on.
     if (EnvSet.values.isDevFeaturesEnabled) {
