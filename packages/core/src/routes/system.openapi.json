@@ -39,6 +39,10 @@
                     },
                     "usageReportingEnabled": {
                       "description": "Whether the license refresh sends the usage of this deployment to Logto. Read-only: set the `SELF_HOSTED_LICENSE_USAGE_REPORTING_DISABLED` environment variable on every instance to disable it."
+                    },
+                    "buildIntegrity": {
+                      "x-logto-dev-feature": true,
+                      "description": "Whether this self-hosted deployment matches an official Logto release build (`official`, `modified`, or `unofficial`). Absent while the background check is running or in local development."
                     }
                   }
                 }

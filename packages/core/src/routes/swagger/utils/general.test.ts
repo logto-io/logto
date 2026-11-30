@@ -94,6 +94,11 @@ const loadSearchDocument = async (): Promise<DeepPartial<OpenAPIV3.Document>> =>
     await fs.readFile(new URL('../../admin-user/search.openapi.json', import.meta.url), 'utf8')
   ) as DeepPartial<OpenAPIV3.Document>;
 
+const loadSystemDocument = async (): Promise<DeepPartial<OpenAPIV3.Document>> =>
+  JSON.parse(
+    await fs.readFile(new URL('../../system.openapi.json', import.meta.url), 'utf8')
+  ) as DeepPartial<OpenAPIV3.Document>;
+
 describe('swagger general utils', () => {
   afterEach(() => {
     Reflect.set(EnvSet.values, 'isCloud', originalIsCloud);
@@ -247,4 +252,33 @@ describe('swagger general utils', () => {
     );
     expect(JSON.stringify(document)).not.toContain(devFeatureSchemaExtension);
   });
+
+  it.each([false, true])(
+    'should prune system license buildIntegrity based on dev features (%s)',
+    async (enabled) => {
+      setDevFeaturesEnabled(enabled);
+
+      const document = await loadSystemDocument();
+      removeUnnecessaryOperations(document);
+      removeDevFeatureParameters(document);
+      removeDevFeatureSchemaProperties(document);
+
+      const responseSchema =
+        document.paths?.['/api/systems/license']?.get?.responses?.['200'] &&
+        'content' in document.paths['/api/systems/license'].get.responses['200']
+          ? document.paths['/api/systems/license'].get.responses['200'].content?.[
+              'application/json'
+            ]?.schema
+          : undefined;
+      const properties =
+        responseSchema && 'properties' in responseSchema ? responseSchema.properties : undefined;
+
+      if (enabled) {
+        expect(properties).toHaveProperty('buildIntegrity');
+      } else {
+        expect(properties).not.toHaveProperty('buildIntegrity');
+      }
+      expect(JSON.stringify(document)).not.toContain(devFeatureSchemaExtension);
+    }
+  );
 });

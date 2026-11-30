@@ -1,4 +1,5 @@
 import {
+  BuildIntegrityStatus,
   LicenseEnv,
   LicenseKey,
   ManagementApiScope,
@@ -14,6 +15,7 @@ import { generateStandardId } from '@logto/shared';
 import { type CommonQueryMethods } from '@silverhand/slonik';
 import { z } from 'zod';
 
+import BuildIntegrityChecker from '#src/build-integrity/index.js';
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import LicenseReader, {
@@ -61,6 +63,8 @@ const licenseResponseGuard = z.object({
   usageWarnings: licenseUsageWarningGuard.array().optional(),
   /** Whether the license refresh reports usage. Only an environment variable changes it. */
   usageReportingEnabled: z.boolean().optional(),
+  /** Whether this deployment runs an official Logto release build. */
+  buildIntegrity: z.nativeEnum(BuildIntegrityStatus).optional(),
 });
 
 /**
@@ -159,6 +163,8 @@ export default function systemRoutes<T extends ManagementApiRouter>(
 
       assertThat(license, new RequestError({ code: 'license.not_installed', status: 404 }));
 
+      const buildIntegrity = BuildIntegrityChecker.shared.getStatus();
+
       ctx.body = {
         plan: license.payload.plan,
         env: license.payload.env,
@@ -169,6 +175,8 @@ export default function systemRoutes<T extends ManagementApiRouter>(
         graceEndsAt: license.graceEndsAt,
         ...(license.refusalReason && { refusalReason: license.refusalReason }),
         ...(await readLicenseUsage(license, pool)),
+        // Self-hosted build integrity notice
+        ...(EnvSet.values.isDevFeaturesEnabled && buildIntegrity && { buildIntegrity }),
       };
 
       return next();
