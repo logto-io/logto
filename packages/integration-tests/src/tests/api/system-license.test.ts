@@ -1,4 +1,4 @@
-import { LicenseEnv, ReservedPlanId, ossDefaultQuota } from '@logto/schemas';
+import { BuildIntegrityStatus, LicenseEnv, ReservedPlanId, ossDefaultQuota } from '@logto/schemas';
 
 import { getSystemLicense, putSystemLicense } from '#src/api/system.js';
 import { expectRejects } from '#src/helpers/index.js';
@@ -24,6 +24,14 @@ const tamper = (license: string) => {
   return `${header}.${payload}.${flipped}${signature.slice(1)}`;
 };
 
+/**
+ * The integration test build carries no signed manifest. The field is absent with dev features
+ * off, and until the background check finishes.
+ */
+const expectUnsignedBuildIntegrity = (buildIntegrity?: BuildIntegrityStatus) => {
+  expect([undefined, BuildIntegrityStatus.Unofficial]).toContain(buildIntegrity);
+};
+
 const payload = buildTestLicensePayload({
   quota: { hideLogtoBranding: true, samlApplicationsLimit: null },
 });
@@ -45,6 +53,7 @@ describe('self-hosted license', () => {
       usage,
       usageWarnings,
       usageReportingEnabled,
+      buildIntegrity,
       ...entitlements
     } = await getSystemLicense();
 
@@ -61,12 +70,18 @@ describe('self-hosted license', () => {
     expect(new Date(installedAt).toISOString()).toEqual(installedAt);
     expect(new Date(lastRefreshedAt).toISOString()).toEqual(lastRefreshedAt);
     expect(new Date(graceEndsAt).toISOString()).toEqual(graceEndsAt);
+    expectUnsignedBuildIntegrity(buildIntegrity);
   });
 
   it('should never return the raw license key', async () => {
     const response = await getSystemLicense();
 
-    expect(Object.keys(response).slice().sort()).toEqual(
+    expect(
+      Object.keys(response)
+        .filter((key) => key !== 'buildIntegrity')
+        .slice()
+        .sort()
+    ).toEqual(
       [
         'env',
         'expiresAt',
@@ -134,6 +149,7 @@ describe('self-hosted license', () => {
       usage,
       usageWarnings,
       usageReportingEnabled,
+      buildIntegrity,
       ...entitlements
     } = await getSystemLicense();
 
@@ -146,5 +162,6 @@ describe('self-hosted license', () => {
     expect(new Date(installedAt).toISOString()).toEqual(installedAt);
     expect(new Date(lastRefreshedAt).toISOString()).toEqual(lastRefreshedAt);
     expect(new Date(graceEndsAt).toISOString()).toEqual(graceEndsAt);
+    expectUnsignedBuildIntegrity(buildIntegrity);
   });
 });
