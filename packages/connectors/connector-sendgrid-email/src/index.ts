@@ -1,5 +1,6 @@
 import { assert, conditional, trySafe } from '@silverhand/essentials';
 import { got, HTTPError } from 'got';
+import { z } from 'zod';
 
 import type {
   GetConnectorConfig,
@@ -45,6 +46,8 @@ const buildParametersFromDefaultTemplate = (
   };
 };
 
+const replyToAddressGuard = z.string().trim().email();
+
 const buildParametersFromCustomTemplate = (
   to: string,
   config: SendGridMailConfig,
@@ -52,6 +55,9 @@ const buildParametersFromCustomTemplate = (
   payload: SendMessagePayload
 ): PublicParameters => {
   const fromName = sendFrom ? replaceSendMessageHandlebars(sendFrom, payload) : config.fromName;
+  const replyToAddress = replyTo
+    ? replyToAddressGuard.safeParse(replaceSendMessageHandlebars(replyTo, payload))
+    : undefined;
 
   return {
     personalizations: [{ to: [{ email: to }] }],
@@ -60,9 +66,7 @@ const buildParametersFromCustomTemplate = (
       // If sendFrom is provided, we will replace the handlebars with the payload
       ...conditional(fromName && { name: fromName }),
     },
-    ...conditional(
-      replyTo && { reply_to: { email: replaceSendMessageHandlebars(replyTo, payload) } }
-    ),
+    ...conditional(replyToAddress?.success && { reply_to: { email: replyToAddress.data } }),
     subject: replaceSendMessageHandlebars(subject, payload),
     content: [
       {
