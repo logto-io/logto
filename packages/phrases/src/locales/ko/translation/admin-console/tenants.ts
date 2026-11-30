@@ -54,6 +54,15 @@ const tenants = {
     usage_metric_mau: '월간 활성 사용자',
     usage_metric_access_tokens: '월간 액세스 토큰',
     usage_metric_production_deployments: '프로덕션 배포',
+    build_integrity_field: '빌드',
+    build_integrity_official: '공식',
+    build_integrity_unofficial: '비공식',
+    build_integrity_modified: '수정됨',
+    build_integrity_unofficial_description:
+      '이 배포는 공식 Logto 릴리스 빌드를 실행하고 있지 않습니다. 셀프 호스팅 요금제는 공식 릴리스용으로 설계되었으며, 수정된 코드로 인한 문제에 대해서는 Logto 지원이 도움을 드리지 못할 수 있습니다. 셀프 호스팅 구독 약관에 따라 라이선스 검증을 변조하는 것은 허용되지 않습니다.',
+    build_integrity_modified_description:
+      '이 Logto 릴리스 빌드의 일부 파일이 수정되었습니다. 셀프 호스팅 요금제는 공식 릴리스용으로 설계되었으며, 수정된 코드로 인한 문제에 대해서는 Logto 지원이 도움을 드리지 못할 수 있습니다. 셀프 호스팅 구독 약관에 따라 라이선스 검증을 변조하는 것은 허용되지 않습니다.',
+    build_integrity_terms_action: '약관 보기',
   },
   members: {
     card_title: 'Logto Cloud로 테넌트를 더 안전하게 관리하세요',

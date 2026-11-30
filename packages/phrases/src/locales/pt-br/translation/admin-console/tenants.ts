@@ -57,6 +57,15 @@ const tenants = {
     usage_metric_mau: 'Usuários ativos mensais',
     usage_metric_access_tokens: 'Tokens de acesso mensais',
     usage_metric_production_deployments: 'Implantações de produção',
+    build_integrity_field: 'Compilação',
+    build_integrity_official: 'Oficial',
+    build_integrity_unofficial: 'Não oficial',
+    build_integrity_modified: 'Modificada',
+    build_integrity_unofficial_description:
+      'Esta implantação não está executando uma compilação oficial do Logto. Os planos auto-hospedados são projetados para versões oficiais, e o suporte do Logto pode não conseguir ajudar com problemas causados por código modificado. Não é permitido adulterar a verificação de licença nos Termos de Assinatura Auto-Hospedada.',
+    build_integrity_modified_description:
+      'Alguns arquivos desta compilação do Logto foram modificados. Os planos auto-hospedados são projetados para versões oficiais, e o suporte do Logto pode não conseguir ajudar com problemas causados por código modificado. Não é permitido adulterar a verificação de licença nos Termos de Assinatura Auto-Hospedada.',
+    build_integrity_terms_action: 'Ver termos',
   },
   members: {
     card_title: 'Gerencie tenants com mais segurança usando o Logto Cloud',

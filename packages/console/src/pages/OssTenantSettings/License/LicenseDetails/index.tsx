@@ -1,10 +1,15 @@
-import { LicenseEnv } from '@logto/schemas';
+import { BuildIntegrityStatus, LicenseEnv } from '@logto/schemas';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import {
+  buildIntegrityDescriptionPhraseKeys,
+  buildIntegrityStatusPhraseKeys,
+} from '@/components/BuildIntegrityBanner/build-integrity-banner';
 import FormCard from '@/components/FormCard';
 import SkuName from '@/components/SkuName';
-import { selfHostedLicenseGuideLink } from '@/consts/external-links';
+import { isDevFeaturesEnabled } from '@/consts/env';
+import { selfHostedLicenseGuideLink, selfHostedTermsLink } from '@/consts/external-links';
 import Button from '@/ds-components/Button';
 import DynamicT from '@/ds-components/DynamicT';
 import InlineNotification from '@/ds-components/InlineNotification';
@@ -82,7 +87,35 @@ function LicenseDetails({ license }: Props) {
       label: t('tenants.license.grace_ends_at_field'),
       value: formattedGraceEndsAt,
     },
+    // Self-hosted build integrity notice
+    ...(isDevFeaturesEnabled && license.buildIntegrity
+      ? [
+          {
+            key: 'buildIntegrity',
+            label: t('tenants.license.build_integrity_field'),
+            value: (
+              <Tag
+                type="state"
+                status={
+                  license.buildIntegrity === BuildIntegrityStatus.Official ? 'success' : 'alert'
+                }
+                size="medium"
+              >
+                <DynamicT forKey={buildIntegrityStatusPhraseKeys[license.buildIntegrity]} />
+              </Tag>
+            ),
+          },
+        ]
+      : []),
   ];
+
+  // Self-hosted build integrity notice
+  const nonOfficialBuildIntegrity =
+    isDevFeaturesEnabled &&
+    (license.buildIntegrity === BuildIntegrityStatus.Unofficial ||
+      license.buildIntegrity === BuildIntegrityStatus.Modified)
+      ? license.buildIntegrity
+      : undefined;
 
   return (
     <>
@@ -112,6 +145,16 @@ function LicenseDetails({ license }: Props) {
             forKey="tenants.license.grace_expired_cloud_description"
             interpolation={{ graceEndsAt: formattedGraceEndsAt }}
           />
+        </InlineNotification>
+      )}
+      {nonOfficialBuildIntegrity && (
+        <InlineNotification
+          severity="alert"
+          action="tenants.license.build_integrity_terms_action"
+          href={selfHostedTermsLink}
+          hrefTargetBlank="noopener"
+        >
+          <DynamicT forKey={buildIntegrityDescriptionPhraseKeys[nonOfficialBuildIntegrity]} />
         </InlineNotification>
       )}
       <FormCard
