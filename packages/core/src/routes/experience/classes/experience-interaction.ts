@@ -33,7 +33,6 @@ import { maskEmail, maskPhone } from '@logto/shared';
 import { conditional, pick, removeUndefinedKeys, trySafe } from '@silverhand/essentials';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { isMfaRequiredByUser } from '#src/libraries/sign-in-experience/mfa-policy.js';
 import { buildUserPasswordPayload } from '#src/libraries/user.utils.js';
@@ -589,10 +588,7 @@ export default class ExperienceInteraction {
       hasVerifiedSsoIdentity: this.hasVerifiedSsoIdentity,
     });
 
-    // Pre-register action
-    if (EnvSet.values.isDevFeaturesEnabled) {
-      await this.triggerPreRegisterAction();
-    }
+    await this.triggerPreRegisterAction();
 
     const user = await this.provisionLibrary.createUser(this.profile.data);
     log?.append({ user });

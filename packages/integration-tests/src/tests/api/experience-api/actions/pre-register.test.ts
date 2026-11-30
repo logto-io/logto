@@ -22,13 +22,7 @@ import {
 } from '#src/helpers/experience/social-verification.js';
 import { expectRejects } from '#src/helpers/index.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
-import {
-  devFeatureDisabledTest,
-  devFeatureTest,
-  generateEmail,
-  generatePassword,
-  generateUsername,
-} from '#src/utils.js';
+import { generateEmail, generatePassword, generateUsername } from '#src/utils.js';
 
 const key = LogtoActionKey.PreRegister;
 
@@ -61,7 +55,7 @@ const parseMessage = (data: unknown): unknown => {
   return JSON.parse(message);
 };
 
-devFeatureTest.describe('action: pre-register', () => {
+describe('action: pre-register', () => {
   beforeAll(async () => {
     await enableAllPasswordSignInMethods(usernameSignUp);
   });
@@ -279,14 +273,5 @@ devFeatureTest.describe('action: pre-register', () => {
 
       await deleteOneTimeTokenById(oneTimeToken.id);
     });
-  });
-});
-
-devFeatureDisabledTest.describe('action: pre-register while dev features are disabled', () => {
-  it('should not accept a pre-register action configuration', async () => {
-    await expectRejects(
-      upsertAction(key, { script: `const runAction = () => ({ action: 'deny' });`, enabled: true }),
-      { code: 'guard.invalid_input', status: 400 }
-    );
   });
 });

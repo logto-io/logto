@@ -740,7 +740,6 @@ describe('ExperienceInteraction class', () => {
 
     describe('PreRegister action', () => {
       it('runs before the user is created with the final profile and request context', async () => {
-        setDevFeaturesEnabled(true);
         const { experienceInteraction, record, runActionHandler } = createRegisterInteraction();
         const createUser = jest.spyOn(experienceInteraction.provisionLibrary, 'createUser');
 
@@ -764,7 +763,6 @@ describe('ExperienceInteraction class', () => {
       });
 
       it('does not create the user when the action denies the registration', async () => {
-        setDevFeaturesEnabled(true);
         const { experienceInteraction, record, runActionHandler } = createRegisterInteraction();
         const createUser = jest.spyOn(experienceInteraction.provisionLibrary, 'createUser');
         runActionHandler.mockResolvedValueOnce({ action: 'deny', message: 'Use a work email.' });
@@ -776,15 +774,6 @@ describe('ExperienceInteraction class', () => {
           )
         );
         expect(createUser).not.toHaveBeenCalled();
-      });
-
-      it('does not run when dev features are disabled', async () => {
-        setDevFeaturesEnabled(false);
-        const { experienceInteraction, record, runAction } = createRegisterInteraction();
-
-        await experienceInteraction.createUser(record.id);
-
-        expect(runAction).not.toHaveBeenCalled();
       });
     });
 

@@ -13,11 +13,6 @@ jest.mock('@/hooks/use-current-tenant-scopes', () => ({
   default: () => ({ access: { isReadOnly: false } }),
 }));
 
-jest.mock('@/consts/env', () => ({
-  isCloud: false,
-  isDevFeaturesEnabled: true,
-}));
-
 jest.mock('swr', () => ({
   __esModule: true,
   default: jest.fn(),
