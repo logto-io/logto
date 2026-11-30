@@ -1,5 +1,6 @@
 import { assert, conditional, trySafe } from '@silverhand/essentials';
 import got, { HTTPError } from 'got';
+import { z } from 'zod';
 
 import type {
   CreateConnector,
@@ -56,6 +57,8 @@ type BuildMailJunkyBodyInput = {
   replyTo?: string;
 };
 
+const replyToAddressGuard = z.string().trim().email();
+
 const buildParameters = (input: BuildMailJunkyBodyInput): PublicParameters => {
   const {
     to,
@@ -69,12 +72,15 @@ const buildParameters = (input: BuildMailJunkyBodyInput): PublicParameters => {
   } = input;
   const renderedSubject = replaceSendMessageHandlebars(subject, payload);
   const renderedContent = replaceSendMessageHandlebars(content, payload);
+  const replyToAddress = replyTo
+    ? replyToAddressGuard.safeParse(replaceSendMessageHandlebars(replyTo, payload))
+    : undefined;
 
   const base: PublicParameters = {
     from: formatMailbox(fromEmail, fromName),
     to,
     subject: renderedSubject,
-    ...conditional(replyTo && { reply_to: replaceSendMessageHandlebars(replyTo, payload) }),
+    ...conditional(replyToAddress?.success && { reply_to: replyToAddress.data }),
   };
 
   if (contentType === 'text/plain') {

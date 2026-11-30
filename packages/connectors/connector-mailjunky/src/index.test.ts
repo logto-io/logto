@@ -161,7 +161,7 @@ describe('MailJunky connector', () => {
       subject: 'Passcode {{code}}',
       content: '<p>{{code}}</p>',
       contentType: 'text/html',
-      replyTo: 'support+{{code}}@example.com',
+      replyTo: ' support+{{code}}@example.com ',
     });
 
     nockSend({
@@ -178,6 +178,30 @@ describe('MailJunky connector', () => {
 
     expect(nock.isDone()).toBe(true);
   });
+
+  it.each(['{{user.primaryEmail}}', '{{organization.email}}', 'invalid-address'])(
+    'should omit reply_to when %s does not render to a valid email',
+    async (replyTo) => {
+      getI18nEmailTemplate.mockResolvedValue({
+        subject: 'Passcode {{code}}',
+        content: '<p>{{code}}</p>',
+        replyTo,
+      });
+      getConfig.mockResolvedValue(mockedConfig);
+
+      const scope = nock(apiOrigin)
+        .post('/api/v1/emails/send', (body) => !Object.hasOwn(parseBody(body), 'reply_to'))
+        .reply(200, 'OK');
+
+      await connector.sendMessage({
+        to: toEmail,
+        type: TemplateType.Generic,
+        payload: { code: '123456', user: {} },
+      });
+
+      expect(scope.isDone()).toBe(true);
+    }
+  );
 
   it('should send plain-text email when custom template contentType is text/plain', async () => {
     getI18nEmailTemplate.mockResolvedValue({
