@@ -44,11 +44,13 @@ jobs:
         run: |
           : "${LOGTO_OSS_SURVEY_ENDPOINT:?LOGTO_OSS_SURVEY_ENDPOINT is required for release builds}"
 
-      - name: Validate build manifest signing key
+      # Pass the key as a file so multi-line PEM and JSON JWK values survive the `secrets` list parsing
+      - name: Prepare build manifest signing key
         env:
           BUILD_MANIFEST_SIGNING_KEY: ${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
         run: |
           : "${BUILD_MANIFEST_SIGNING_KEY:?BUILD_MANIFEST_SIGNING_KEY is required for release builds}"
+          (umask 077 && printf '%s' "$BUILD_MANIFEST_SIGNING_KEY" > "$RUNNER_TEMP/build-manifest-signing-key")
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -61,8 +63,8 @@ jobs:
           tags: ${{ env.OSS_VALIDATION_IMAGE }}
           build-args: |
             logto_oss_survey_endpoint=${{ env.LOGTO_OSS_SURVEY_ENDPOINT }}
-          secrets: |
-            build_manifest_signing_key=${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
+          secret-files: |
+            build_manifest_signing_key=${{ runner.temp }}/build-manifest-signing-key
 
       - name: Verify injected OSS survey endpoint
         run: |
@@ -118,8 +120,8 @@ jobs:
           push: true
           build-args: |
             logto_oss_survey_endpoint=${{ env.LOGTO_OSS_SURVEY_ENDPOINT }}
-          secrets: |
-            build_manifest_signing_key=${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
+          secret-files: |
+            build_manifest_signing_key=${{ runner.temp }}/build-manifest-signing-key
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
@@ -236,21 +238,25 @@ jobs:
       - name: Build
         run: pnpm -r build
 
+      # `package.sh` removes `.scripts`, so keep a copy of the verifier for the next step
       - name: Package
         env:
           BUILD_MANIFEST_SIGNING_KEY: ${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
-        run: ./.scripts/package.sh
+        run: |
+          cp .scripts/build-manifest.js "$RUNNER_TEMP/build-manifest.mjs"
+          ./.scripts/package.sh
 
       - name: Verify build manifest in release tarball
         env:
           BUILD_MANIFEST_SIGNING_KEY: ${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
         run: |
           set -euo pipefail
+          verifier="$RUNNER_TEMP/build-manifest.mjs"
           tmp_dir="$(mktemp -d)"
           trap 'rm -rf "$tmp_dir"' EXIT
           tar -xzf /tmp/logto.tar.gz -C "$tmp_dir"
-          BUILD_MANIFEST_PUBLIC_KEY="$(node .scripts/build-manifest.js derive-public-key --key-env BUILD_MANIFEST_SIGNING_KEY)"
-          BUILD_MANIFEST_PUBLIC_KEY="$BUILD_MANIFEST_PUBLIC_KEY" node .scripts/build-manifest.js verify --root "$tmp_dir/logto" --public-key-env BUILD_MANIFEST_PUBLIC_KEY
+          BUILD_MANIFEST_PUBLIC_KEY="$(node "$verifier" derive-public-key --key-env BUILD_MANIFEST_SIGNING_KEY)"
+          BUILD_MANIFEST_PUBLIC_KEY="$BUILD_MANIFEST_PUBLIC_KEY" node "$verifier" verify --root "$tmp_dir/logto" --public-key-env BUILD_MANIFEST_PUBLIC_KEY
 
       - name: Release
         uses: softprops/action-gh-release@v2
