@@ -56,6 +56,15 @@ const tenants = {
     usage_metric_mau: 'Utilizadores ativos mensais',
     usage_metric_access_tokens: 'Tokens de acesso mensais',
     usage_metric_production_deployments: 'Implementações de produção',
+    build_integrity_field: 'Compilação',
+    build_integrity_official: 'Oficial',
+    build_integrity_unofficial: 'Não oficial',
+    build_integrity_modified: 'Modificada',
+    build_integrity_unofficial_description:
+      'Esta implementação não está a executar uma compilação oficial de lançamento do Logto. Os planos auto-alojados foram concebidos para versões oficiais e o suporte do Logto pode não conseguir ajudar em problemas causados por código modificado. Não é permitido adulterar a verificação de licença nos Termos de Subscrição Auto-Alojada.',
+    build_integrity_modified_description:
+      'Alguns ficheiros nesta compilação de lançamento do Logto foram modificados. Os planos auto-alojados foram concebidos para versões oficiais e o suporte do Logto pode não conseguir ajudar em problemas causados por código modificado. Não é permitido adulterar a verificação de licença nos Termos de Subscrição Auto-Alojada.',
+    build_integrity_terms_action: 'Ver termos',
   },
   members: {
     card_title: 'Gira inquilinos com mais segurança com o Logto Cloud',

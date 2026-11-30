@@ -54,6 +54,15 @@ const tenants = {
     usage_metric_mau: 'Monthly active users',
     usage_metric_access_tokens: 'Monthly access tokens',
     usage_metric_production_deployments: 'Production deployments',
+    build_integrity_field: 'Build',
+    build_integrity_official: 'Official',
+    build_integrity_unofficial: 'Unofficial',
+    build_integrity_modified: 'Modified',
+    build_integrity_unofficial_description:
+      'This deployment is not running an official Logto release build. Self-hosted plans are designed for official releases, and Logto Support may be unable to help with issues caused by modified code. Tampering with license verification is not permitted under the Self-hosted Subscription Terms.',
+    build_integrity_modified_description:
+      'Some files in this Logto release build have been modified. Self-hosted plans are designed for official releases, and Logto Support may be unable to help with issues caused by modified code. Tampering with license verification is not permitted under the Self-hosted Subscription Terms.',
+    build_integrity_terms_action: 'View terms',
   },
   members: {
     card_title: 'Manage tenants more securely with Logto Cloud',

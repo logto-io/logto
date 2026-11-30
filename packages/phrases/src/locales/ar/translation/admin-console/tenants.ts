@@ -53,6 +53,15 @@ const tenants = {
     usage_metric_mau: 'المستخدمون النشطون شهريًا',
     usage_metric_access_tokens: 'رموز الوصول الشهرية',
     usage_metric_production_deployments: 'عمليات النشر الإنتاجية',
+    build_integrity_field: 'البنية',
+    build_integrity_official: 'رسمية',
+    build_integrity_unofficial: 'غير رسمية',
+    build_integrity_modified: 'معدّلة',
+    build_integrity_unofficial_description:
+      'لا يعمل هذا النشر على إصدار رسمي من Logto. تم تصميم الخطط المستضافة ذاتيًا للإصدارات الرسمية، وقد لا يتمكن دعم Logto من المساعدة في المشكلات الناتجة عن الكود المعدّل. لا يُسمح بالتلاعب بالتحقق من الترخيص بموجب شروط الاشتراك المستضاف ذاتيًا.',
+    build_integrity_modified_description:
+      'تم تعديل بعض الملفات في إصدار Logto هذا. تم تصميم الخطط المستضافة ذاتيًا للإصدارات الرسمية، وقد لا يتمكن دعم Logto من المساعدة في المشكلات الناتجة عن الكود المعدّل. لا يُسمح بالتلاعب بالتحقق من الترخيص بموجب شروط الاشتراك المستضاف ذاتيًا.',
+    build_integrity_terms_action: 'عرض الشروط',
   },
   members: {
     card_title: 'أدر المستأجرين بأمان أكبر مع Logto Cloud',
