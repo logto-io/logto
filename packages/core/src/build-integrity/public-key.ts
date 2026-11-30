@@ -6,16 +6,17 @@ import { z } from 'zod';
 import { EnvSet } from '#src/env-set/index.js';
 
 import { buildIntegrityConsoleLog } from './console.js';
+import bakedInPublicJwk from './public-key.json' with { type: 'json' };
 
 /**
  * The ES256 (ECDSA P-256) public key official release build manifests are verified against, as a
  * serialized JWK.
  *
  * Its private half is kept in the `logto-io/logto` GitHub `release` environment secret and is
- * separate from the self-hosted license signing key.
+ * separate from the self-hosted license signing key. Release signing reads the same
+ * `public-key.json` and refuses a signing key that does not match it.
  */
-const bakedInBuildManifestPublicKey =
-  '{"kty":"EC","crv":"P-256","x":"BD48y_a_4fqpxSlLiZUsy-XkYatNJuQnB5t4VvuH9qM","y":"O5s0UmCzWEwSe9pa29DAA93VbKLe9jj4eKJbRo0oa9o"}';
+const bakedInBuildManifestPublicKey = JSON.stringify(bakedInPublicJwk);
 
 const es256PublicKeyGuard = z.object({
   kty: z.literal('EC'),
