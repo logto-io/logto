@@ -2,6 +2,7 @@
 import assert from 'node:assert';
 import { generateKeyPairSync } from 'node:crypto';
 
+import { UserScope } from '@logto/core-kit';
 import {
   AuthenticationContextMode,
   defaultTenantId,
@@ -126,7 +127,14 @@ const createContext = (
     organizationId,
     clientId: contextClientId = clientId,
     route,
-  }: { grantType: GrantType; organizationId?: string; clientId?: string; route?: string }
+    scope,
+  }: {
+    grantType: GrantType;
+    organizationId?: string;
+    clientId?: string;
+    route?: string;
+    scope?: string;
+  }
 ) => {
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- minimal client stub for OIDC context testing
   const client: KoaContextWithOIDC['oidc']['client'] = {
@@ -145,6 +153,7 @@ const createContext = (
     params: {
       grant_type: grantType,
       ...(organizationId ? { organization_id: organizationId } : {}),
+      ...(scope ? { scope } : {}),
     },
     entities: {
       Account: account,
@@ -657,11 +666,16 @@ describe('oidc provider init', () => {
 describe('getResourceServerInfo for CIMD clients', () => {
   const cimdClientId = 'https://client.example.com/client-metadata.json';
 
-  const createCimdContext = (provider: KoaContextWithOIDC['oidc']['provider'], route?: string) =>
+  const createCimdContext = (
+    provider: KoaContextWithOIDC['oidc']['provider'],
+    route?: string,
+    scope?: string
+  ) =>
     createContext(provider, {
       grantType: GrantType.AuthorizationCode,
       clientId: cimdClientId,
       route,
+      scope,
     });
 
   it('should filter resource scopes through the tenant ceiling without touching the applications table', async () => {
@@ -673,11 +687,14 @@ describe('getResourceServerInfo for CIMD clients', () => {
     const findApplicationById = jest.fn();
     const findUserScopesForResourceIndicator = jest
       .fn()
-      .mockResolvedValue([
-        buildScope('scope_1', 'read:api'),
-        buildScope('scope_2', 'write:api'),
-        buildScope('scope_3', 'read:organization-api'),
-      ]);
+      .mockResolvedValue([buildScope('scope_1', 'read:api'), buildScope('scope_2', 'write:api')]);
+    const getUserResourceScopes = jest.fn().mockResolvedValue([
+      {
+        id: 'scope_3',
+        name: 'read:organization-api',
+        resource: { id: resourceId, name: 'Test API' },
+      },
+    ]);
     const tenant = new MockTenant(undefined, {
       resources: { findResourceByIndicator },
       applications: { findApplicationById },
@@ -698,15 +715,20 @@ describe('getResourceServerInfo for CIMD clients', () => {
     tenant.setPartial('libraries', {
       users: { findUserScopesForResourceIndicator },
     });
+    jest
+      .spyOn(tenant.queries.organizations.relations.usersRoles, 'getUserResourceScopes')
+      .mockImplementation(getUserResourceScopes);
 
     const { id, queries, libraries, logtoConfigs, subscription } = tenant;
     const provider = initOidc(id, cimdEnvSet, queries, libraries, logtoConfigs, subscription);
-    // Consent / authorization stage combines both personal and organization ceilings.
-    const ctx = createCimdContext(provider, 'authorization');
+    // Consent / authorization stage combines personal and organization ceilings per context.
+    const ctx = createCimdContext(provider, 'authorization', `openid ${UserScope.Organizations}`);
 
     const result = await getResourceServerInfo(ctx, indicator);
 
     expect(result.scope).toBe('read:api read:organization-api');
+    expect(findUserScopesForResourceIndicator).toHaveBeenCalledWith(accountId, indicator);
+    expect(getUserResourceScopes).toHaveBeenCalledWith(accountId, indicator, undefined);
     expect(findApplicationById).not.toHaveBeenCalled();
   });
 
