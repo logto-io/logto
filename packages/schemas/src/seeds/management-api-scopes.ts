@@ -25,9 +25,10 @@ export const managementApiScopeDescriptions: Readonly<Record<ManagementApiScope,
   Object.freeze({
     [ManagementApiScope.ReadUsers]:
       'Read users, user profiles, identities, sessions, grants, and related read-only user metadata.',
-    [ManagementApiScope.CreateUsers]: 'Create new users.',
+    [ManagementApiScope.CreateUsers]:
+      'Create users with an optional password or imported password hash and assign the default user roles. Creating a user with a verified email can enable impersonation and trigger organization membership on sign-in when email-domain just-in-time provisioning is configured.',
     [ManagementApiScope.UpdateUsers]:
-      'Update user profiles, identifiers, custom data, passwords, suspension state, and revoke sessions, grants, or trusted devices.',
+      'Update user profiles, sign-in identifiers, passwords, custom data, and suspension status, and revoke sessions, grants, or trusted devices. Changing identifiers or passwords can enable account takeover. Custom JWT scripts can include custom data in token claims. This scope also permits password verification without Management API rate limiting or Sentinel lockout.',
     [ManagementApiScope.DeleteUsers]: 'Delete users.',
   });
 
