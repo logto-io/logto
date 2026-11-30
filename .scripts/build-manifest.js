@@ -102,6 +102,25 @@ export const derivePublicKeyJwk = (privateKeyRaw) => {
   return JSON.stringify({ kty, crv, x, y });
 };
 
+/**
+ * The public key Core trusts, relative to the repository root. Release signing and verification
+ * both use it, so a signing key Core would reject fails the release instead of shipping.
+ */
+export const trustedPublicKeyPath = 'packages/core/src/build-integrity/public-key.json';
+
+/**
+ * @throws {Error} When `privateKeyRaw` is not the private half of `trustedPublicKeyRaw`.
+ */
+export const assertSigningKeyTrusted = (privateKeyRaw, trustedPublicKeyRaw) => {
+  const { kty, crv, x, y } = parsePublicKey(trustedPublicKeyRaw).export({ format: 'jwk' });
+
+  if (derivePublicKeyJwk(privateKeyRaw) !== JSON.stringify({ kty, crv, x, y })) {
+    throw new Error(
+      `Build manifest signing key does not match the public key Core trusts (${trustedPublicKeyPath}).`
+    );
+  }
+};
+
 const hashFile = async (filePath) => {
   const contents = await fs.readFile(filePath);
   return createHash('sha256').update(contents).digest('hex');
@@ -390,6 +409,11 @@ const runCli = async () => {
       console.log('Skipping build manifest signing: signing key secret is not provided.');
       return;
     }
+
+    assertSigningKeyTrusted(
+      privateKeyRaw,
+      await fs.readFile(path.join(rootDir, trustedPublicKeyPath), 'utf8')
+    );
 
     const { logtoVersion, fileCount } = await signBuildManifest({ rootDir, privateKeyRaw });
     console.log(`Signed build manifest for Logto v${logtoVersion} (${fileCount} files).`);

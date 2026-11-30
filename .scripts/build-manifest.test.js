@@ -12,6 +12,7 @@ import {
   manifestFileName,
   manifestSignatureFileName,
   signBuildManifest,
+  trustedPublicKeyPath,
   verifyBuildManifest,
 } from './build-manifest.js';
 
@@ -178,5 +179,32 @@ await runTest('CLI sign skips cleanly with exit code 0 when secret is missing or
     );
 
     await assert.rejects(fs.access(path.join(rootDir, manifestFileName)));
+  });
+});
+
+await runTest('CLI sign refuses a signing key that Core does not trust', async () => {
+  await withTempTree(async (rootDir) => {
+    const scriptPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'build-manifest.js');
+    const keyFile = path.join(rootDir, 'signing.key');
+    await fs.writeFile(keyFile, keys.privatePem);
+    await fs.mkdir(path.dirname(path.join(rootDir, trustedPublicKeyPath)), { recursive: true });
+    await fs.writeFile(path.join(rootDir, trustedPublicKeyPath), createTestKeyPair().publicJwk);
+
+    assert.throws(
+      () =>
+        execFileSync('node', [scriptPath, 'sign', '--root', rootDir, '--key-file', keyFile], {
+          stdio: 'pipe',
+        }),
+      /does not match the public key Core trusts/
+    );
+    await assert.rejects(fs.access(path.join(rootDir, manifestFileName)));
+
+    await fs.writeFile(path.join(rootDir, trustedPublicKeyPath), keys.publicJwk);
+    execFileSync('node', [scriptPath, 'sign', '--root', rootDir, '--key-file', keyFile], {
+      stdio: 'pipe',
+    });
+
+    const verified = await verifyBuildManifest({ rootDir, publicKeyRaw: keys.publicJwk });
+    assert.deepStrictEqual(verified, { status: 'official' });
   });
 });

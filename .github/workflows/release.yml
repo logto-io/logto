@@ -82,18 +82,16 @@ jobs:
               grep -R -F -- "$LOGTO_OSS_SURVEY_ENDPOINT" /etc/logto/packages/console/dist >/dev/null
             '
 
+      # Verify against the public key Core trusts, not one derived from the signing key
       - name: Verify build manifest in OSS validation image
-        env:
-          BUILD_MANIFEST_SIGNING_KEY: ${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          BUILD_MANIFEST_PUBLIC_KEY="$(node .scripts/build-manifest.js derive-public-key --key-env BUILD_MANIFEST_SIGNING_KEY)"
           docker run --rm \
-            -e BUILD_MANIFEST_PUBLIC_KEY="$BUILD_MANIFEST_PUBLIC_KEY" \
             -v "$PWD/.scripts/build-manifest.js:/tmp/build-manifest.js:ro" \
+            -v "$PWD/packages/core/src/build-integrity/public-key.json:/tmp/build-manifest-public-key.json:ro" \
             --entrypoint node \
             "$OSS_VALIDATION_IMAGE" \
-            /tmp/build-manifest.js verify --root /etc/logto --public-key-env BUILD_MANIFEST_PUBLIC_KEY
+            /tmp/build-manifest.js verify --root /etc/logto --public-key-file /tmp/build-manifest-public-key.json
 
       - name: Login to DockerHub
         uses: docker/login-action@v3
@@ -238,25 +236,23 @@ jobs:
       - name: Build
         run: pnpm -r build
 
-      # `package.sh` removes `.scripts`, so keep a copy of the verifier for the next step
+      # `package.sh` removes `.scripts` and `src`, so keep the verifier and Core's public key for the next step
       - name: Package
         env:
           BUILD_MANIFEST_SIGNING_KEY: ${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
         run: |
           cp .scripts/build-manifest.js "$RUNNER_TEMP/build-manifest.mjs"
+          cp packages/core/src/build-integrity/public-key.json "$RUNNER_TEMP/build-manifest-public-key.json"
           ./.scripts/package.sh
 
       - name: Verify build manifest in release tarball
-        env:
-          BUILD_MANIFEST_SIGNING_KEY: ${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
         run: |
           set -euo pipefail
-          verifier="$RUNNER_TEMP/build-manifest.mjs"
           tmp_dir="$(mktemp -d)"
           trap 'rm -rf "$tmp_dir"' EXIT
           tar -xzf /tmp/logto.tar.gz -C "$tmp_dir"
-          BUILD_MANIFEST_PUBLIC_KEY="$(node "$verifier" derive-public-key --key-env BUILD_MANIFEST_SIGNING_KEY)"
-          BUILD_MANIFEST_PUBLIC_KEY="$BUILD_MANIFEST_PUBLIC_KEY" node "$verifier" verify --root "$tmp_dir/logto" --public-key-env BUILD_MANIFEST_PUBLIC_KEY
+          node "$RUNNER_TEMP/build-manifest.mjs" verify --root "$tmp_dir/logto" \
+            --public-key-file "$RUNNER_TEMP/build-manifest-public-key.json"
 
       - name: Release
         uses: softprops/action-gh-release@v2
