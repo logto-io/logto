@@ -248,14 +248,5 @@ export const defaultMetadata: ConnectorMetadata = {
       description:
         'Custom headers to be added to original email headers when sending messages. Both keys and values should be string-typed.',
     },
-    {
-      key: 'dkim',
-      label: 'DKIM',
-      type: ConnectorConfigFormItemType.Json,
-      required: false,
-      isConfidential: true,
-      description:
-        'Optional DKIM signing configuration (`domainName`, `keySelector`, `privateKey`).',
-    },
   ],
 };
