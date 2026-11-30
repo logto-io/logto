@@ -1,10 +1,10 @@
 import { useLogto } from '@logto/react';
 import { appendPath, condString, trySafe } from '@silverhand/essentials';
-import { useCallback, useMemo, useState } from 'react';
-import useSWR from 'swr';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { z } from 'zod';
 
 import { isCloud, productUpdatesBaseUrl } from '@/consts/env';
+import { storageKeys } from '@/consts/storage';
 
 import useCurrentUser from './use-current-user';
 import useUserPreferences from './use-user-preferences';
@@ -30,15 +30,22 @@ export type UseProductUpdatesResult = {
   readonly items: readonly ProductUpdateItem[];
   readonly dismissItem: (id: string) => void;
   readonly dismissAll: () => void;
-  readonly markInteracted: () => void;
+  readonly markItemShown: (id: string) => boolean;
 };
 
-type SessionState = {
-  readonly userId: string;
-  readonly initialLastReadUpdateAt?: string;
-  readonly dismissedIds: readonly string[];
-  readonly isDismissedAll: boolean;
-  readonly hasPersistedWatermark: boolean;
+type StoredProductUpdatesState = {
+  dismissedIds: string[];
+  shownIds: string[];
+};
+
+type FeedState = {
+  readonly url: string;
+  readonly items: readonly ProductUpdateFeedItem[];
+};
+
+type DismissedState = {
+  readonly userId?: string;
+  readonly ids: readonly string[];
 };
 
 export const productUpdatesMaxAgeMs = 30 * 24 * 60 * 60 * 1000;
@@ -52,6 +59,53 @@ export const productUpdateFeedItemGuard = z.object({
 
 export const productUpdatesFeedGuard = z.array(productUpdateFeedItemGuard);
 
+const storedProductUpdatesStateGuard = z.object({
+  dismissedIds: z.array(z.string()),
+  shownIds: z.array(z.string()),
+}) satisfies z.ZodType<StoredProductUpdatesState>;
+
+const emptyStoredState: StoredProductUpdatesState = {
+  dismissedIds: [],
+  shownIds: [],
+};
+
+export const getProductUpdatesStorageKey = (userId: string) =>
+  `${storageKeys.productUpdates}:${userId}`;
+
+const readStoredState = (userId?: string): StoredProductUpdatesState => {
+  if (!userId) {
+    return emptyStoredState;
+  }
+
+  const raw = trySafe(() => localStorage.getItem(getProductUpdatesStorageKey(userId)));
+  if (!raw) {
+    return emptyStoredState;
+  }
+
+  const parsed = trySafe(() => storedProductUpdatesStateGuard.safeParse(JSON.parse(raw)));
+  return parsed?.success ? parsed.data : emptyStoredState;
+};
+
+const pruneIds = (ids: readonly string[], eligibleIds: ReadonlySet<string>): string[] => {
+  const unique = [...new Set(ids)];
+  return eligibleIds.size > 0 ? unique.filter((id) => eligibleIds.has(id)) : unique;
+};
+
+const writeStoredState = (
+  userId: string,
+  state: StoredProductUpdatesState,
+  eligibleIds: ReadonlySet<string>
+): void => {
+  const nextState: StoredProductUpdatesState = {
+    dismissedIds: pruneIds(state.dismissedIds, eligibleIds),
+    shownIds: pruneIds(state.shownIds, eligibleIds),
+  };
+
+  trySafe(() => {
+    localStorage.setItem(getProductUpdatesStorageKey(userId), JSON.stringify(nextState));
+  });
+};
+
 export const getProductUpdatesUrl = (
   language: string,
   pathnames: readonly string[],
@@ -63,21 +117,6 @@ export const getProductUpdatesUrl = (
   );
 
   return trySafe(() => appendPath(new URL(baseUrl), localePrefix, ...pathnames).href);
-};
-
-export const isProductUpdatesFeedUrl = (
-  key: string,
-  baseUrl: string = productUpdatesBaseUrl
-): boolean => {
-  const parsedBaseUrl = trySafe(() => new URL(baseUrl));
-  const parsedKey = trySafe(() => new URL(key));
-
-  return Boolean(
-    parsedBaseUrl &&
-      parsedKey &&
-      parsedKey.origin === parsedBaseUrl.origin &&
-      parsedKey.pathname.endsWith('/updates.json')
-  );
 };
 
 export const filterUnreadProductUpdates = <T extends Pick<ProductUpdateFeedItem, 'publishedDate'>>(
@@ -125,35 +164,51 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
 
   const isReady =
     isCloud && isAuthenticated && isUserLoaded && Boolean(user) && isPreferencesLoaded;
+  const activeUserId = isAuthenticated && isUserLoaded ? user?.id : undefined;
   const feedUrl = isReady
-    ? (getProductUpdatesUrl(userPreferences.language, ['updates.json']) ?? null)
-    : null;
+    ? getProductUpdatesUrl(userPreferences.language, ['updates.json'])
+    : undefined;
 
-  const { data: feedItems } = useSWR<readonly ProductUpdateFeedItem[]>(
-    feedUrl,
-    fetchProductUpdatesFeed,
-    {
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      revalidateIfStale: false,
-      shouldRetryOnError: false,
+  const [feedState, setFeedState] = useState<FeedState>();
+  const [dismissedState, setDismissedState] = useState<DismissedState>(() => ({
+    userId: activeUserId,
+    ids: readStoredState(activeUserId).dismissedIds,
+  }));
+
+  const dismissedIdsByUserRef = useRef(new Map<string, Set<string>>());
+  const shownIdsByUserRef = useRef(new Map<string, Set<string>>());
+  const persistedWatermarkByUserRef = useRef(new Map<string, string>());
+
+  useEffect(() => {
+    if (!feedUrl) {
+      return;
     }
-  );
 
-  const [session, setSession] = useState<SessionState>();
-  const activeSession = user && session?.userId === user.id ? session : undefined;
-  const effectiveLastReadUpdateAt = activeSession
-    ? activeSession.initialLastReadUpdateAt
-    : userPreferences.lastReadUpdateAt;
+    const controller = new AbortController();
 
-  const initialUnread = useMemo(() => {
+    void (async () => {
+      const items = await fetchProductUpdatesFeed(feedUrl);
+
+      if (!controller.signal.aborted) {
+        setFeedState({ url: feedUrl, items });
+      }
+    })();
+
+    return () => {
+      controller.abort();
+    };
+  }, [feedUrl]);
+
+  const feedItems = feedUrl && feedState?.url === feedUrl ? feedState.items : undefined;
+
+  const eligibleItems = useMemo(() => {
     if (!isReady || !user || !feedItems) {
       return [];
     }
 
     return filterUnreadProductUpdates(feedItems, {
       userCreatedAt: user.createdAt,
-      lastReadUpdateAt: effectiveLastReadUpdateAt,
+      lastReadUpdateAt: userPreferences.lastReadUpdateAt,
     }).flatMap((item): ProductUpdateItem[] => {
       const url = getProductUpdatesUrl(userPreferences.language, [
         'updates',
@@ -162,89 +217,121 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
 
       return url ? [{ ...item, url }] : [];
     });
-  }, [effectiveLastReadUpdateAt, feedItems, isReady, user, userPreferences.language]);
+  }, [feedItems, isReady, user, userPreferences.language, userPreferences.lastReadUpdateAt]);
 
-  const items = useMemo(() => {
-    if (!activeSession) {
-      return initialUnread;
+  const eligibleItemIds = useMemo(
+    () => new Set(eligibleItems.map(({ id }) => id)),
+    [eligibleItems]
+  );
+
+  const activeDismissedIds = useMemo(
+    () =>
+      dismissedState.userId === activeUserId
+        ? dismissedState.ids
+        : readStoredState(activeUserId).dismissedIds,
+    [activeUserId, dismissedState]
+  );
+
+  const items = useMemo(
+    () => eligibleItems.filter(({ id }) => !activeDismissedIds.includes(id)),
+    [activeDismissedIds, eligibleItems]
+  );
+
+  const persistWatermark = useCallback(() => {
+    const latestPublishedDate = eligibleItems[0]?.publishedDate;
+    if (!activeUserId || !latestPublishedDate) {
+      return;
     }
 
-    if (activeSession.isDismissedAll) {
-      return [];
+    if (persistedWatermarkByUserRef.current.get(activeUserId) === latestPublishedDate) {
+      return;
     }
 
-    return initialUnread.filter(({ id }) => !activeSession.dismissedIds.includes(id));
-  }, [activeSession, initialUnread]);
+    persistedWatermarkByUserRef.current.set(activeUserId, latestPublishedDate);
+    void trySafe(async () => {
+      await updateUserPreferences({ lastReadUpdateAt: latestPublishedDate });
+    });
+  }, [activeUserId, eligibleItems, updateUserPreferences]);
 
-  const applySessionInteraction = useCallback(
-    (updater: (current: SessionState) => SessionState) => {
-      if (!user) {
+  const applyDismissal = useCallback(
+    (idsToDismiss: readonly string[]) => {
+      if (!activeUserId || idsToDismiss.length === 0) {
         return;
       }
 
-      const latestPublishedDate = initialUnread[0]?.publishedDate;
-      const shouldPersist = Boolean(latestPublishedDate && !activeSession?.hasPersistedWatermark);
+      const inMemorySet = dismissedIdsByUserRef.current.get(activeUserId) ?? new Set<string>();
+      dismissedIdsByUserRef.current.set(activeUserId, inMemorySet);
 
-      setSession((current) => {
-        const base: SessionState =
-          current?.userId === user.id
-            ? current
-            : {
-                userId: user.id,
-                initialLastReadUpdateAt: userPreferences.lastReadUpdateAt,
-                dismissedIds: [],
-                isDismissedAll: false,
-                hasPersistedWatermark: false,
-              };
+      const stored = readStoredState(activeUserId);
+      const nextDismissedIds = [
+        ...new Set([
+          ...activeDismissedIds,
+          ...stored.dismissedIds,
+          ...inMemorySet,
+          ...idsToDismiss,
+        ]),
+      ];
 
-        return updater({
-          ...base,
-          hasPersistedWatermark: base.hasPersistedWatermark || shouldPersist,
-        });
-      });
+      for (const dismissedId of nextDismissedIds) {
+        inMemorySet.add(dismissedId);
+      }
 
-      if (shouldPersist && latestPublishedDate) {
-        void trySafe(async () => {
-          await updateUserPreferences({ lastReadUpdateAt: latestPublishedDate });
-        });
+      writeStoredState(
+        activeUserId,
+        { ...stored, dismissedIds: nextDismissedIds },
+        eligibleItemIds
+      );
+      setDismissedState({ userId: activeUserId, ids: nextDismissedIds });
+
+      const nextDismissedSet = new Set(nextDismissedIds);
+      if (eligibleItems.every(({ id }) => nextDismissedSet.has(id))) {
+        persistWatermark();
       }
     },
-    [
-      activeSession?.hasPersistedWatermark,
-      initialUnread,
-      updateUserPreferences,
-      user,
-      userPreferences.lastReadUpdateAt,
-    ]
+    [activeDismissedIds, activeUserId, eligibleItemIds, eligibleItems, persistWatermark]
   );
-
-  const markInteracted = useCallback(() => {
-    applySessionInteraction((current) => current);
-  }, [applySessionInteraction]);
 
   const dismissItem = useCallback(
     (id: string) => {
-      applySessionInteraction((current) => ({
-        ...current,
-        dismissedIds: current.dismissedIds.includes(id)
-          ? current.dismissedIds
-          : [...current.dismissedIds, id],
-      }));
+      applyDismissal([id]);
     },
-    [applySessionInteraction]
+    [applyDismissal]
   );
 
   const dismissAll = useCallback(() => {
-    applySessionInteraction((current) => ({
-      ...current,
-      isDismissedAll: true,
-    }));
-  }, [applySessionInteraction]);
+    applyDismissal(eligibleItems.map(({ id }) => id));
+  }, [applyDismissal, eligibleItems]);
+
+  const markItemShown = useCallback(
+    (id: string): boolean => {
+      if (!activeUserId) {
+        return false;
+      }
+
+      const inMemorySet = shownIdsByUserRef.current.get(activeUserId) ?? new Set<string>();
+      shownIdsByUserRef.current.set(activeUserId, inMemorySet);
+
+      const stored = readStoredState(activeUserId);
+      if (inMemorySet.has(id) || stored.shownIds.includes(id)) {
+        inMemorySet.add(id);
+        return false;
+      }
+
+      inMemorySet.add(id);
+      writeStoredState(
+        activeUserId,
+        { ...stored, shownIds: [...stored.shownIds, id] },
+        eligibleItemIds
+      );
+      return true;
+    },
+    [activeUserId, eligibleItemIds]
+  );
 
   return {
     items,
     dismissItem,
     dismissAll,
-    markInteracted,
+    markItemShown,
   };
 };

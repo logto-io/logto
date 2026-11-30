@@ -1,5 +1,5 @@
 import { usePostHog } from 'posthog-js/react';
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 
 import { useProductUpdates } from '@/hooks/use-product-updates';
 import useUserPreferences from '@/hooks/use-user-preferences';
@@ -11,26 +11,24 @@ type Props = {
 };
 
 function ProductUpdatesContainer({ isHidden = false }: Props) {
-  const { items, dismissItem, dismissAll } = useProductUpdates();
+  const { items, dismissItem, dismissAll, markItemShown } = useProductUpdates();
   const {
     data: { language },
   } = useUserPreferences();
   const postHog = usePostHog();
-  const shownIdsRef = useRef<Set<string>>(new Set());
 
   const handleActiveItemChange = useCallback(
     (item: ProductUpdateItem) => {
-      if (shownIdsRef.current.has(item.id)) {
+      if (!markItemShown(item.id)) {
         return;
       }
 
-      shownIdsRef.current.add(item.id);
       postHog.capture('console:update_card_shown', {
         update_id: item.id,
         language,
       });
     },
-    [language, postHog]
+    [language, markItemShown, postHog]
   );
 
   const handleOpen = useCallback(

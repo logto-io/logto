@@ -1,14 +1,14 @@
 import resources from '@logto/phrases';
 import { useLogto } from '@logto/react';
-import { TenantTag, type JsonObject } from '@logto/schemas';
+import { consoleUserPreferenceKey, TenantTag, type JsonObject } from '@logto/schemas';
 import { noop } from '@silverhand/essentials';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import i18next from 'i18next';
 import { usePostHog } from 'posthog-js/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
-import { SWRConfig } from 'swr';
 
 import { type TenantResponse } from '@/cloud/types/router';
+import AppLoading from '@/components/AppLoading';
 import useSubscriptionData from '@/contexts/SubscriptionDataProvider/use-subscription-data';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import useCurrentUser from '@/hooks/use-current-user';
@@ -87,42 +87,44 @@ const mockSubscription = (isLoading = false) => {
     .mockReturnValue(subscriptionData as unknown as ReturnType<typeof useSubscriptionData>);
 };
 
-const renderAppContent = (tenant: TenantResponse, cache = new Map()) => {
-  const buildTree = (currentTenant: TenantResponse) => (
-    <SWRConfig value={{ provider: () => cache }}>
-      <MemoryRouter
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-        initialEntries={[`/${currentTenant.id}/dashboard`]}
+const renderAppContent = (tenant: TenantResponse) => {
+  const buildTree = (currentTenant: TenantResponse, hasTenantEndpoint = true) => (
+    <MemoryRouter
+      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      initialEntries={[`/${currentTenant.id}/dashboard`]}
+    >
+      <TenantsContext.Provider
+        value={{
+          tenants: [currentTenant],
+          isInitComplete: true,
+          resetTenants: noop,
+          prependTenant: noop,
+          removeTenant: noop,
+          updateTenant: noop,
+          currentTenantId: currentTenant.id,
+          currentTenant,
+          isDevTenant: true,
+          navigateTenant: noop,
+        }}
       >
-        <TenantsContext.Provider
-          value={{
-            tenants: [currentTenant],
-            isInitComplete: true,
-            resetTenants: noop,
-            prependTenant: noop,
-            removeTenant: noop,
-            updateTenant: noop,
-            currentTenantId: currentTenant.id,
-            currentTenant,
-            isDevTenant: true,
-            navigateTenant: noop,
-          }}
-        >
+        {hasTenantEndpoint ? (
           <Routes>
             <Route element={<AppContent />}>
               <Route path="*" element={<div data-testid="outlet-page">Page</div>} />
             </Route>
           </Routes>
-        </TenantsContext.Provider>
-      </MemoryRouter>
-    </SWRConfig>
+        ) : (
+          <AppLoading />
+        )}
+      </TenantsContext.Provider>
+    </MemoryRouter>
   );
 
   const rendered = render(buildTree(tenant));
   return {
     ...rendered,
-    rerenderTenant: (nextTenant: TenantResponse) => {
-      rendered.rerender(buildTree(nextTenant));
+    rerenderTenant: (nextTenant: TenantResponse, hasTenantEndpoint = true) => {
+      rendered.rerender(buildTree(nextTenant, hasTenantEndpoint));
     },
   };
 };
@@ -161,6 +163,7 @@ describe('AppContent product updates mount', () => {
   beforeEach(() => {
     jest.spyOn(Date, 'now').mockReturnValue(nowMs);
     jest.clearAllMocks();
+    localStorage.clear();
     resetMockEnv();
     mockUpdateCustomData.mockResolvedValue(undefined);
     jest.mocked(usePostHog).mockReturnValue({
@@ -173,6 +176,7 @@ describe('AppContent product updates mount', () => {
   });
 
   afterEach(() => {
+    localStorage.clear();
     jest.restoreAllMocks();
     // eslint-disable-next-line @silverhand/fp/no-mutation -- restore global fetch after root layout integration test
     global.fetch = originalFetch;
@@ -189,7 +193,7 @@ describe('AppContent product updates mount', () => {
     expect(mockCapture).not.toHaveBeenCalled();
   });
 
-  it('persists session state across tenant switches and hides over loading and suspended states', async () => {
+  it('persists dismissals across tenant switches and hides over loading and suspended states', async () => {
     mockEnv({
       isCloud: true,
       productUpdatesBaseUrl: 'https://logto.io',
@@ -214,12 +218,12 @@ describe('AppContent product updates mount', () => {
       language: 'en',
     });
 
-    // Dismiss top card so only item1 remains
+    // Dismiss top card so only item1 remains (watermark waits until final card is dismissed)
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     await waitFor(() => {
       expect(screen.getByText(item1.title)).not.toBeNull();
     });
-    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    expect(mockUpdateCustomData).not.toHaveBeenCalled();
     expect(mockCapture).toHaveBeenCalledTimes(3);
 
     // Switch to tenant B: subscription data briefly loads (AppLoading), then resolves
@@ -242,10 +246,118 @@ describe('AppContent product updates mount', () => {
     expect(screen.getByTestId('tenant-suspended')).not.toBeNull();
     expect(screen.queryByRole('region', { name: 'Product updates' })).toBeNull();
 
-    // Switch back to healthy tenant: remaining item1 reappears without re-fetching or duplicating shown event
+    // Switch back to healthy tenant: remaining item1 reappears without duplicating shown event
     rerenderTenant(tenantB);
     expect(screen.getByText(item1.title)).not.toBeNull();
-    expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(mockCapture).toHaveBeenCalledTimes(3);
+  });
+
+  it('does not re-fire update_card_shown across full AppContent unmount and remount', async () => {
+    mockEnv({
+      isCloud: true,
+      productUpdatesBaseUrl: 'https://logto.io',
+    });
+
+    const item1 = makeItem('update-1', '2026-11-16T00:00:00.000Z');
+    const item2 = makeItem('update-2', '2026-11-19T00:00:00.000Z');
+    const item3 = makeItem('update-3', '2026-11-22T00:00:00.000Z');
+    mockFetch.mockResolvedValue({ ok: true, json: async () => [item1, item2, item3] });
+
+    const tenantA = makeTenant('tenant-a', false);
+    const tenantB = makeTenant('tenant-b', false);
+
+    const { rerenderTenant } = renderAppContent(tenantA);
+
+    expect(await screen.findByText(item3.title)).not.toBeNull();
+    expect(mockCapture).toHaveBeenCalledTimes(1);
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_card_shown', {
+      update_id: item3.id,
+      language: 'en',
+    });
+
+    // Simulate switching to an unvisited tenant where tenantEndpoint is briefly undefined:
+    // App.tsx replaces <ConsoleRoutes /> (and <AppContent />) with <AppLoading />, then remounts.
+    rerenderTenant(tenantB, false);
+    expect(screen.getByTestId('app-loading')).not.toBeNull();
+    expect(screen.queryByRole('region', { name: 'Product updates' })).toBeNull();
+
+    rerenderTenant(tenantB, true);
+    expect(screen.getByTestId('outlet-page')).not.toBeNull();
+    expect(await screen.findByText(item3.title)).not.toBeNull();
+    expect(mockCapture).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves remaining cards and shown dedup across AppContent unmount/remount after dismissing card #1', async () => {
+    mockEnv({
+      isCloud: true,
+      productUpdatesBaseUrl: 'https://logto.io',
+    });
+
+    const item1 = makeItem('update-1', '2026-11-16T00:00:00.000Z');
+    const item2 = makeItem('update-2', '2026-11-19T00:00:00.000Z');
+    const item3 = makeItem('update-3', '2026-11-22T00:00:00.000Z');
+    mockFetch.mockResolvedValue({ ok: true, json: async () => [item1, item2, item3] });
+
+    const tenantA = makeTenant('tenant-a', false);
+    const tenantB = makeTenant('tenant-b', false);
+
+    const { rerenderTenant } = renderAppContent(tenantA);
+
+    expect(await screen.findByText(item3.title)).not.toBeNull();
+    expect(mockCapture).toHaveBeenCalledTimes(1);
+
+    // Dismiss card #1 (persisted in localStorage; server watermark waits until stack is cleared)
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => {
+      expect(screen.getByText(item2.title)).not.toBeNull();
+    });
+    expect(screen.getByRole('button', { name: 'Clear all (2)' })).not.toBeNull();
+    expect(mockUpdateCustomData).not.toHaveBeenCalled();
+    expect(mockCapture).toHaveBeenCalledTimes(3);
+    expect(mockCapture).toHaveBeenNthCalledWith(2, 'console:update_card_dismissed', {
+      update_id: item3.id,
+      language: 'en',
+    });
+    expect(mockCapture).toHaveBeenNthCalledWith(3, 'console:update_card_shown', {
+      update_id: item2.id,
+      language: 'en',
+    });
+
+    // Full unmount (<AppLoading />) and remount of <AppContent /> on tenant switch
+    rerenderTenant(tenantB, false);
+    expect(screen.getByTestId('app-loading')).not.toBeNull();
+    expect(screen.queryByRole('region', { name: 'Product updates' })).toBeNull();
+
+    rerenderTenant(tenantB, true);
+    expect(screen.getByTestId('outlet-page')).not.toBeNull();
+    expect(await screen.findByText(item2.title)).not.toBeNull();
+    expect(screen.getByRole('button', { name: 'Clear all (2)' })).not.toBeNull();
+    expect(screen.queryByText(item3.title)).toBeNull();
+    expect(mockCapture).toHaveBeenCalledTimes(3);
+
+    // Dismiss card #2 after remount: card #3 (item1) is still preserved in the stack
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => {
+      expect(screen.getByText(item1.title)).not.toBeNull();
+    });
+    expect(mockUpdateCustomData).not.toHaveBeenCalled();
+    expect(mockCapture).toHaveBeenNthCalledWith(4, 'console:update_card_dismissed', {
+      update_id: item2.id,
+      language: 'en',
+    });
+    expect(mockCapture).toHaveBeenNthCalledWith(5, 'console:update_card_shown', {
+      update_id: item1.id,
+      language: 'en',
+    });
+
+    // Dismiss final card #3: persists server watermark = item3.publishedDate (newest) once
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Product updates' })).toBeNull();
+    });
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    expect(mockUpdateCustomData.mock.calls[0]?.[0]).toMatchObject({
+      [consoleUserPreferenceKey]: { lastReadUpdateAt: item3.publishedDate },
+    });
   });
 });

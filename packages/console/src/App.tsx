@@ -152,14 +152,14 @@ function Content() {
   const postHog = usePostHog();
 
   useEffect(() => {
-    if (isLoaded) {
-      postHog.identify(user?.id);
+    if (isLoaded && user?.id) {
+      postHog.identify(user.id);
     }
     // We don't reset user info here because this component includes some anonymous pages.
     // Resetting user info may cause issues when the user switches between anonymous and
     // authenticated pages.
     // Reset user info in the sign-out logic instead.
-  }, [isLoaded, postHog, user]);
+  }, [isLoaded, postHog, user?.id]);
 
   /**
    * The `useEffect` below sets the PostHog group properties based on:

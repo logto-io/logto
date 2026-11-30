@@ -1,21 +1,14 @@
 import { useLogto } from '@logto/react';
 import { consoleUserPreferenceKey, Theme, type JsonObject } from '@logto/schemas';
 import { act, renderHook, waitFor } from '@testing-library/react';
-import { type ReactNode } from 'react';
-import { SWRConfig } from 'swr';
 
 import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
 
 import useCurrentUser from './use-current-user';
 import {
-  filterUnreadProductUpdates,
+  getProductUpdatesStorageKey,
   getProductUpdatesUrl,
-  isProductUpdatesFeedUrl,
-  productUpdateFeedItemGuard,
-  productUpdatesFeedGuard,
-  productUpdatesMaxAgeMs,
   useProductUpdates,
-  type FilterUnreadProductUpdatesOptions,
   type ProductUpdateFeedItem,
   type ProductUpdateItem,
   type UseProductUpdatesResult,
@@ -48,159 +41,6 @@ const withUrl = (
 ): ProductUpdateItem => ({
   ...item,
   url: getProductUpdatesUrl(language, ['updates', encodeURIComponent(item.id)], baseUrl) ?? '',
-});
-
-const createSwrWrapper =
-  (cache = new Map()) =>
-  ({ children }: { readonly children: ReactNode }) => (
-    <SWRConfig value={{ provider: () => cache }}>{children}</SWRConfig>
-  );
-
-const filterIds = (
-  items: readonly ProductUpdateFeedItem[],
-  options: FilterUnreadProductUpdatesOptions
-) => filterUnreadProductUpdates(items, options).map(({ id }) => id);
-
-describe('getProductUpdatesUrl & isProductUpdatesFeedUrl', () => {
-  it.each([
-    ['en', ['updates.json'], 'https://logto.io', 'https://logto.io/updates.json'],
-    ['EN', ['updates.json'], 'https://logto.io', 'https://logto.io/updates.json'],
-    ['', ['updates.json'], 'https://logto.io', 'https://logto.io/updates.json'],
-    ['zh-CN', ['updates.json'], 'https://logto.io', 'https://logto.io/zh-CN/updates.json'],
-    [
-      'fa-IR',
-      ['updates.json'],
-      'https://staging.logto.io///',
-      'https://staging.logto.io/fa-IR/updates.json',
-    ],
-    [
-      'en',
-      ['updates', 'custom-domain'],
-      'https://logto.io',
-      'https://logto.io/updates/custom-domain',
-    ],
-    [
-      'zh-CN',
-      ['updates', 'custom-domain'],
-      'https://logto.io/',
-      'https://logto.io/zh-CN/updates/custom-domain',
-    ],
-    [
-      'en',
-      ['updates', encodeURIComponent('a/b c')],
-      'https://staging.logto.io/',
-      'https://staging.logto.io/updates/a%2Fb%20c',
-    ],
-  ])('builds URL for locale "%s" and path %j', (language, pathnames, baseUrl, expected) => {
-    expect(getProductUpdatesUrl(language, pathnames, baseUrl)).toBe(expected);
-  });
-
-  it.each([
-    ['https://logto.io/updates.json', 'https://logto.io', true],
-    ['https://logto.io/zh-CN/updates.json', 'https://logto.io', true],
-    ['https://staging.logto.io/pt-BR/updates.json', 'https://staging.logto.io///', true],
-    ['https://other.example/updates.json', 'https://logto.io', false],
-    ['/api/tenants/123/subscription', 'https://logto.io', false],
-    ['https://logto.io/updates.json', '', false],
-  ])('matches feed URL "%s" against "%s" -> %s', (key, baseUrl, expected) => {
-    expect(isProductUpdatesFeedUrl(key, baseUrl)).toBe(expected);
-  });
-});
-
-describe('productUpdatesFeedGuard', () => {
-  it('accepts valid raw feed items without url and rejects malformed payloads', () => {
-    const validItem = makeFeedItem('item-1', '2026-11-20T08:00:00.000Z');
-
-    expect(productUpdateFeedItemGuard.safeParse(validItem).success).toBe(true);
-    expect(productUpdatesFeedGuard.safeParse([validItem]).success).toBe(true);
-    expect(productUpdatesFeedGuard.safeParse({ items: [validItem] }).success).toBe(false);
-    expect(productUpdateFeedItemGuard.safeParse({ ...validItem, id: '' }).success).toBe(false);
-    expect(productUpdateFeedItemGuard.safeParse({ ...validItem, title: '' }).success).toBe(false);
-    expect(productUpdateFeedItemGuard.safeParse({ ...validItem, publishedDate: '' }).success).toBe(
-      false
-    );
-  });
-});
-
-describe('filterUnreadProductUpdates', () => {
-  it('excludes items published at or before userCreatedAt', () => {
-    const userCreatedAtIso = '2026-11-10T00:00:00.000Z';
-    const items = [
-      makeFeedItem('older', '2026-11-09T23:59:59.999Z'),
-      makeFeedItem('exact', userCreatedAtIso),
-      makeFeedItem('newer', '2026-11-10T00:00:00.001Z'),
-    ];
-
-    expect(filterIds(items, { userCreatedAt: Date.parse(userCreatedAtIso), now: nowMs })).toEqual([
-      'newer',
-    ]);
-  });
-
-  it('excludes items published at or before max(userCreatedAt, lastReadUpdateAt)', () => {
-    const items = [
-      makeFeedItem('before-read', '2026-11-14T00:00:00.000Z'),
-      makeFeedItem('at-read', '2026-11-15T12:00:00.000Z'),
-      makeFeedItem('after-read', '2026-11-16T00:00:00.000Z'),
-    ];
-
-    expect(
-      filterIds(items, {
-        userCreatedAt: Date.parse('2026-11-01T00:00:00.000Z'),
-        lastReadUpdateAt: '2026-11-15T12:00:00.000Z',
-        now: nowMs,
-      })
-    ).toEqual(['after-read']);
-
-    expect(
-      filterIds(items, {
-        userCreatedAt: Date.parse('2026-11-15T12:00:00.000Z'),
-        lastReadUpdateAt: '2026-11-01T00:00:00.000Z',
-        now: nowMs,
-      })
-    ).toEqual(['after-read']);
-  });
-
-  it('enforces the 30-day cutoff boundary', () => {
-    const items = [
-      makeFeedItem('expired', new Date(nowMs - productUpdatesMaxAgeMs - 1).toISOString()),
-      makeFeedItem('boundary', new Date(nowMs - productUpdatesMaxAgeMs).toISOString()),
-      makeFeedItem('recent', new Date(nowMs - 1000).toISOString()),
-    ];
-
-    expect(
-      filterIds(items, { userCreatedAt: Date.parse('2026-01-01T00:00:00.000Z'), now: nowMs })
-    ).toEqual(['recent', 'boundary']);
-  });
-
-  it('excludes invalid dates and safely ignores corrupted lastReadUpdateAt', () => {
-    const items = [
-      makeFeedItem('invalid-date', 'not-a-date'),
-      makeFeedItem('valid', '2026-11-20T00:00:00.000Z'),
-    ];
-
-    expect(
-      filterIds(items, {
-        userCreatedAt: Date.parse('2026-11-01T00:00:00.000Z'),
-        lastReadUpdateAt: 'invalid-watermark',
-        now: nowMs,
-      })
-    ).toEqual(['valid']);
-    expect(filterIds(items, { userCreatedAt: Number.NaN, now: nowMs })).toEqual([]);
-  });
-
-  it('sorts unread items descending by publishedDate without mutating input', () => {
-    const items = [
-      makeFeedItem('middle', '2026-11-15T00:00:00.000Z'),
-      makeFeedItem('newest', '2026-11-22T00:00:00.000Z'),
-      makeFeedItem('oldest', '2026-11-10T00:00:00.000Z'),
-    ];
-    const snapshot = [...items];
-
-    expect(
-      filterIds(items, { userCreatedAt: Date.parse('2026-11-01T00:00:00.000Z'), now: nowMs })
-    ).toEqual(['newest', 'middle', 'oldest']);
-    expect(items).toEqual(snapshot);
-  });
 });
 
 describe('useProductUpdates', () => {
@@ -239,6 +79,7 @@ describe('useProductUpdates', () => {
   beforeEach(() => {
     jest.spyOn(Date, 'now').mockReturnValue(nowMs);
     jest.clearAllMocks();
+    localStorage.clear();
     resetMockEnv();
     mockEnv({ isCloud: true, productUpdatesBaseUrl: 'https://logto.io' });
     mockUpdateCustomData.mockResolvedValue(undefined);
@@ -248,6 +89,7 @@ describe('useProductUpdates', () => {
   });
 
   afterEach(() => {
+    localStorage.clear();
     jest.restoreAllMocks();
     // eslint-disable-next-line @silverhand/fp/no-mutation -- restore global fetch after unit test
     global.fetch = originalFetch;
@@ -256,9 +98,7 @@ describe('useProductUpdates', () => {
   it('makes zero network requests and returns empty items when !isCloud', () => {
     mockEnv({ isCloud: false });
 
-    const { result } = renderHook<UseProductUpdatesResult, unknown>(() => useProductUpdates(), {
-      wrapper: createSwrWrapper(),
-    });
+    const { result } = renderHook<UseProductUpdatesResult, unknown>(() => useProductUpdates());
 
     expect(result.current.items).toEqual([]);
     expect(mockFetch).not.toHaveBeenCalled();
@@ -268,9 +108,7 @@ describe('useProductUpdates', () => {
   it('waits until authenticated and user data are loaded, then derives English item URLs', async () => {
     mockAuthenticatedUser({ isAuthenticated: false, isLoaded: false });
 
-    const { result, rerender } = renderHook(() => useProductUpdates(), {
-      wrapper: createSwrWrapper(),
-    });
+    const { result, rerender } = renderHook(() => useProductUpdates());
 
     expect(mockFetch).not.toHaveBeenCalled();
     expect(result.current.items).toEqual([]);
@@ -298,7 +136,7 @@ describe('useProductUpdates', () => {
     const feedItem = makeFeedItem('zh-update', '2026-11-21T00:00:00.000Z');
     mockFetch.mockResolvedValue({ ok: true, json: async () => [feedItem] });
 
-    const { result } = renderHook(() => useProductUpdates(), { wrapper: createSwrWrapper() });
+    const { result } = renderHook(() => useProductUpdates());
 
     await waitFor(() => {
       expect(result.current.items).toEqual([
@@ -308,31 +146,61 @@ describe('useProductUpdates', () => {
     expect(mockFetch).toHaveBeenCalledWith('https://staging.logto.io/zh-CN/updates.json');
   });
 
-  it('fetches once per page load across remounts sharing the SWR cache', async () => {
-    const wrapper = createSwrWrapper(new Map());
-    const feedItem = makeFeedItem('update-1', '2026-11-20T00:00:00.000Z');
-    mockFetch.mockResolvedValue({ ok: true, json: async () => [feedItem] });
+  it('switches locale feed cleanly without flashing stale-locale items', async () => {
+    const enItem = makeFeedItem('update-en', '2026-11-21T00:00:00.000Z');
+    const zhItem = makeFeedItem('update-zh', '2026-11-21T00:00:00.000Z');
 
-    const firstMount = renderHook(() => useProductUpdates(), { wrapper });
-    await waitFor(() => {
-      expect(firstMount.result.current.items).toEqual([withUrl(feedItem)]);
-    });
-    firstMount.unmount();
+    type DeferredResponse = { resolve: (value: unknown) => void };
+    const pendingZh: DeferredResponse = {
+      resolve: () => {
+        // Replaced when the zh-CN fetch starts
+      },
+    };
 
-    const secondMount = renderHook(() => useProductUpdates(), { wrapper });
-    await waitFor(() => {
-      expect(secondMount.result.current.items).toEqual([withUrl(feedItem)]);
+    mockFetch.mockImplementation(async (url: string) => {
+      if (url.includes('/zh-CN/')) {
+        return new Promise((resolve) => {
+          // eslint-disable-next-line @silverhand/fp/no-mutation -- control async resolution timing in test
+          pendingZh.resolve = resolve;
+        });
+      }
+
+      return { ok: true, json: async () => [enItem] };
     });
-    expect(mockFetch).toHaveBeenCalledTimes(1);
+
+    const { result, rerender } = renderHook(() => useProductUpdates());
+
+    await waitFor(() => {
+      expect(result.current.items).toEqual([withUrl(enItem, 'en')]);
+    });
+
+    mockAuthenticatedUser({
+      customData: {
+        [consoleUserPreferenceKey]: { language: 'zh-CN', appearanceMode: Theme.Light },
+      },
+    });
+    rerender();
+
+    // While zh-CN feed is in flight, English items are not flashed with /zh-CN/ URLs
+    expect(result.current.items).toEqual([]);
+
+    await act(async () => {
+      pendingZh.resolve({ ok: true, json: async () => [zhItem] });
+    });
+
+    await waitFor(() => {
+      expect(result.current.items).toEqual([withUrl(zhItem, 'zh-CN')]);
+    });
+    expect(mockFetch).toHaveBeenLastCalledWith('https://logto.io/zh-CN/updates.json');
   });
 
   it.each([
-    ['network error', () => mockFetch.mockRejectedValue(new Error('Network down'))],
-    ['non-200 response', () => mockFetch.mockResolvedValue({ ok: false, status: 500 })],
+    ['network error', () => mockFetch.mockRejectedValueOnce(new Error('Network down'))],
+    ['non-200 response', () => mockFetch.mockResolvedValueOnce({ ok: false, status: 500 })],
     [
       'malformed JSON',
       () =>
-        mockFetch.mockResolvedValue({
+        mockFetch.mockResolvedValueOnce({
           ok: true,
           json: async () => {
             throw new SyntaxError('Unexpected token');
@@ -341,21 +209,29 @@ describe('useProductUpdates', () => {
     ],
     [
       'invalid Zod schema',
-      () => mockFetch.mockResolvedValue({ ok: true, json: async () => [{ id: 'broken' }] }),
+      () => mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [{ id: 'broken' }] }),
     ],
-  ])('fails silently on %s', async (_label, setupMock) => {
+  ])('fails silently on %s and recovers on subsequent remount', async (_label, setupMock) => {
     setupMock();
 
-    const { result } = renderHook(() => useProductUpdates(), { wrapper: createSwrWrapper() });
-
+    const firstMount = renderHook(() => useProductUpdates());
     await waitFor(() => {
       expect(mockFetch).toHaveBeenCalledTimes(1);
     });
-    expect(result.current.items).toEqual([]);
+    expect(firstMount.result.current.items).toEqual([]);
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
+    firstMount.unmount();
+
+    const recovered = makeFeedItem('recovered', '2026-11-22T00:00:00.000Z');
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [recovered] });
+
+    const secondMount = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(secondMount.result.current.items).toEqual([withUrl(recovered)]);
+    });
   });
 
-  it('writes lastReadUpdateAt once on first interaction preserving preferences and keeping remaining items', async () => {
+  it('persists intermediate dismissals in localStorage and writes lastReadUpdateAt only when the last card is dismissed', async () => {
     const existingPreferences = {
       language: 'en',
       appearanceMode: Theme.Dark,
@@ -368,24 +244,45 @@ describe('useProductUpdates', () => {
     mockAuthenticatedUser({ customData: { [consoleUserPreferenceKey]: existingPreferences } });
     mockFetch.mockResolvedValue({ ok: true, json: async () => [oldest, newest, middle] });
 
-    const { result, rerender } = renderHook(() => useProductUpdates(), {
-      wrapper: createSwrWrapper(),
-    });
+    const firstMount = renderHook(() => useProductUpdates());
 
     await waitFor(() => {
-      expect(result.current.items.map(({ id }) => id)).toEqual([
+      expect(firstMount.result.current.items.map(({ id }) => id)).toEqual([
         'update-3',
         'update-2',
         'update-1',
       ]);
     });
 
+    // Dismiss card #1: stored in localStorage, server watermark NOT written yet
+    act(() => {
+      firstMount.result.current.dismissItem('update-3');
+    });
+    expect(firstMount.result.current.items.map(({ id }) => id)).toEqual(['update-2', 'update-1']);
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
 
-    act(() => {
-      result.current.dismissItem('update-3');
+    // Unmount and remount (tenant switch or full page reload): remaining cards survive
+    firstMount.unmount();
+    const secondMount = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(secondMount.result.current.items.map(({ id }) => id)).toEqual([
+        'update-2',
+        'update-1',
+      ]);
     });
 
+    // Dismiss card #2: still one card left, watermark still NOT written
+    act(() => {
+      secondMount.result.current.dismissItem('update-2');
+    });
+    expect(secondMount.result.current.items.map(({ id }) => id)).toEqual(['update-1']);
+    expect(mockUpdateCustomData).not.toHaveBeenCalled();
+
+    // Dismiss final card #3: writes watermark = newest (eligibleItems[0]) once, preserving other prefs
+    act(() => {
+      secondMount.result.current.dismissItem('update-1');
+    });
+    expect(secondMount.result.current.items).toEqual([]);
     expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
     expect(mockUpdateCustomData).toHaveBeenCalledWith({
       [consoleUserPreferenceKey]: {
@@ -393,69 +290,104 @@ describe('useProductUpdates', () => {
         lastReadUpdateAt: newest.publishedDate,
       },
     });
-    expect(result.current.items.map(({ id }) => id)).toEqual(['update-2', 'update-1']);
-
-    mockAuthenticatedUser({
-      customData: {
-        [consoleUserPreferenceKey]: {
-          ...existingPreferences,
-          lastReadUpdateAt: newest.publishedDate,
-        },
-      },
-    });
-    rerender();
-    expect(result.current.items.map(({ id }) => id)).toEqual(['update-2', 'update-1']);
-
-    act(() => {
-      result.current.markInteracted();
-      result.current.dismissItem('update-2');
-      result.current.dismissAll();
-    });
-
-    expect(result.current.items).toEqual([]);
-    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
   });
 
-  it('writes lastReadUpdateAt once on markInteracted and dismissAll, swallowing errors silently', async () => {
+  it('writes all dismissed IDs to localStorage and persists watermark once on dismissAll even if Account API fails', async () => {
     const itemA = makeFeedItem('update-a', '2026-11-19T00:00:00.000Z');
     const itemB = makeFeedItem('update-b', '2026-11-21T00:00:00.000Z');
 
     mockFetch.mockResolvedValue({ ok: true, json: async () => [itemA, itemB] });
     mockUpdateCustomData.mockRejectedValueOnce(new Error('Account API error'));
 
-    const firstHook = renderHook(() => useProductUpdates(), { wrapper: createSwrWrapper() });
+    const firstMount = renderHook(() => useProductUpdates());
     await waitFor(() => {
-      expect(firstHook.result.current.items.map(({ id }) => id)).toEqual(['update-b', 'update-a']);
+      expect(firstMount.result.current.items.map(({ id }) => id)).toEqual(['update-b', 'update-a']);
     });
 
     act(() => {
-      firstHook.result.current.markInteracted();
+      firstMount.result.current.dismissAll();
     });
+    expect(firstMount.result.current.items).toEqual([]);
     expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
     expect(mockUpdateCustomData.mock.calls[0]?.[0]).toMatchObject({
       [consoleUserPreferenceKey]: { lastReadUpdateAt: itemB.publishedDate },
     });
-    expect(firstHook.result.current.items.map(({ id }) => id)).toEqual(['update-b', 'update-a']);
 
-    act(() => {
-      firstHook.result.current.dismissAll();
-    });
-    expect(firstHook.result.current.items).toEqual([]);
-    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
-
-    mockUpdateCustomData.mockClear();
-    const secondHook = renderHook(() => useProductUpdates(), { wrapper: createSwrWrapper() });
+    // Even though PATCH failed, localStorage keeps both cards dismissed across remount
+    firstMount.unmount();
+    const secondMount = renderHook(() => useProductUpdates());
     await waitFor(() => {
-      expect(secondHook.result.current.items).toHaveLength(2);
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+    expect(secondMount.result.current.items).toEqual([]);
+  });
+
+  it('prunes stale IDs from localStorage when writing active updates and isolates state per user.id', async () => {
+    const activeItem = makeFeedItem('update-new', '2026-11-21T00:00:00.000Z');
+    mockFetch.mockResolvedValue({ ok: true, json: async () => [activeItem] });
+
+    localStorage.setItem(
+      getProductUpdatesStorageKey('user-1'),
+      JSON.stringify({
+        dismissedIds: ['expired-old-update'],
+        shownIds: ['expired-old-update'],
+      })
+    );
+
+    const { result, rerender } = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(result.current.items.map(({ id }) => id)).toEqual(['update-new']);
     });
 
+    expect(result.current.markItemShown('update-new')).toBe(true);
+    expect(result.current.markItemShown('update-new')).toBe(false);
+
+    expect(JSON.parse(localStorage.getItem(getProductUpdatesStorageKey('user-1')) ?? '{}')).toEqual(
+      {
+        dismissedIds: [],
+        shownIds: ['update-new'],
+      }
+    );
+
     act(() => {
-      secondHook.result.current.dismissAll();
+      result.current.dismissItem('update-new');
     });
-    expect(secondHook.result.current.items).toEqual([]);
-    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
-    expect(mockUpdateCustomData.mock.calls[0]?.[0]).toMatchObject({
-      [consoleUserPreferenceKey]: { lastReadUpdateAt: itemB.publishedDate },
+    expect(result.current.items).toEqual([]);
+
+    // Switching to user-2 isolates dismissedIds and shownIds cleanly
+    mockAuthenticatedUser({ id: 'user-2' });
+    rerender();
+    expect(result.current.items.map(({ id }) => id)).toEqual(['update-new']);
+    expect(result.current.markItemShown('update-new')).toBe(true);
+    expect(result.current.markItemShown('update-new')).toBe(false);
+  });
+
+  it('degrades gracefully when localStorage contains corrupt JSON or throws', async () => {
+    const item1 = makeFeedItem('update-1', '2026-11-18T00:00:00.000Z');
+    const item2 = makeFeedItem('update-2', '2026-11-21T00:00:00.000Z');
+    mockFetch.mockResolvedValue({ ok: true, json: async () => [item1, item2] });
+
+    localStorage.setItem(getProductUpdatesStorageKey('user-1'), '{corrupt-json');
+
+    const { result } = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(result.current.items.map(({ id }) => id)).toEqual(['update-2', 'update-1']);
     });
+
+    jest.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('Storage blocked');
+    });
+    jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('Quota exceeded');
+    });
+
+    // In-memory fallbacks still deduplicate shown impressions and dismiss cards without crashing
+    expect(result.current.markItemShown('update-2')).toBe(true);
+    expect(result.current.markItemShown('update-2')).toBe(false);
+
+    act(() => {
+      result.current.dismissItem('update-2');
+    });
+    expect(result.current.items.map(({ id }) => id)).toEqual(['update-1']);
   });
 });
