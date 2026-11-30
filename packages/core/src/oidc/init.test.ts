@@ -2,6 +2,7 @@
 import assert from 'node:assert';
 import { generateKeyPairSync } from 'node:crypto';
 
+import { UserScope } from '@logto/core-kit';
 import {
   AuthenticationContextMode,
   defaultTenantId,
@@ -126,7 +127,14 @@ const createContext = (
     organizationId,
     clientId: contextClientId = clientId,
     route,
-  }: { grantType: GrantType; organizationId?: string; clientId?: string; route?: string }
+    scope,
+  }: {
+    grantType: GrantType;
+    organizationId?: string;
+    clientId?: string;
+    route?: string;
+    scope?: string;
+  }
 ) => {
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- minimal client stub for OIDC context testing
   const client: KoaContextWithOIDC['oidc']['client'] = {
@@ -145,6 +153,7 @@ const createContext = (
     params: {
       grant_type: grantType,
       ...(organizationId ? { organization_id: organizationId } : {}),
+      ...(scope ? { scope } : {}),
     },
     entities: {
       Account: account,
@@ -657,11 +666,16 @@ describe('oidc provider init', () => {
 describe('getResourceServerInfo for CIMD clients', () => {
   const cimdClientId = 'https://client.example.com/client-metadata.json';
 
-  const createCimdContext = (provider: KoaContextWithOIDC['oidc']['provider'], route?: string) =>
+  const createCimdContext = (
+    provider: KoaContextWithOIDC['oidc']['provider'],
+    route?: string,
+    scope?: string
+  ) =>
     createContext(provider, {
       grantType: GrantType.AuthorizationCode,
       clientId: cimdClientId,
       route,
+      scope,
     });
 
   it('should filter resource scopes through the tenant ceiling without touching the applications table', async () => {
@@ -708,7 +722,7 @@ describe('getResourceServerInfo for CIMD clients', () => {
     const { id, queries, libraries, logtoConfigs, subscription } = tenant;
     const provider = initOidc(id, cimdEnvSet, queries, libraries, logtoConfigs, subscription);
     // Consent / authorization stage combines personal and organization ceilings per context.
-    const ctx = createCimdContext(provider, 'authorization');
+    const ctx = createCimdContext(provider, 'authorization', `openid ${UserScope.Organizations}`);
 
     const result = await getResourceServerInfo(ctx, indicator);
 

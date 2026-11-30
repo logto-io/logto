@@ -27,6 +27,7 @@ const cimdClientId = 'https://client.example.com/client-metadata.json';
 const accountId = 'alice';
 const organizationId = 'org_a';
 const otherOrganizationId = 'org_b';
+const orgAuthScope = `openid ${UserScope.Organizations}`;
 
 class MockCimdEnvSet extends EnvSet {
   override get oidc(): EnvSet['oidc'] {
@@ -79,34 +80,29 @@ const createProvider = (tenant: MockTenant, isCimd = false) =>
     tenant.subscription
   );
 
-const getResourceServerInfo = async (ctx: KoaContextWithOIDC, resourceIndicator: string) => {
-  const configuration = getProviderConfiguration(ctx.oidc.provider);
-  assert(ctx.oidc.client, new Error('client is required'));
-  return configuration.features.resourceIndicators.getResourceServerInfo(
-    ctx,
-    resourceIndicator,
-    ctx.oidc.client
-  );
+type ContextOptions = {
+  clientId: string;
+  route?: string;
+  organizationId?: string;
+  scope?: string;
+  withAccount?: boolean;
+  hasConsentResult?: boolean;
+  sessionGrantId?: string;
 };
 
-const createContext = (
+const resolveScope = async (
   provider: KoaContextWithOIDC['oidc']['provider'],
-  {
+  options: ContextOptions,
+  resourceIndicator = indicator
+) => {
+  const {
     clientId,
     route,
     organizationId: orgId,
-    withAccount = true,
-    hasConsentResult = false,
+    scope,
+    hasConsentResult,
     sessionGrantId,
-  }: {
-    clientId: string;
-    route?: string;
-    organizationId?: string;
-    withAccount?: boolean;
-    hasConsentResult?: boolean;
-    sessionGrantId?: string;
-  }
-) => {
+  } = options;
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- minimal client stub for OIDC context testing
   const client = { clientId } as KoaContextWithOIDC['oidc']['client'];
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions -- minimal account stub for OIDC context testing
@@ -114,16 +110,16 @@ const createContext = (
     accountId,
     claims: async () => ({ sub: accountId }),
   } as KoaContextWithOIDC['oidc']['entities']['Account'];
-
-  return createOidcContext({
+  const ctx = createOidcContext({
     provider,
     route: route ?? '',
     client,
     params: {
       grant_type: GrantType.RefreshToken,
       ...(orgId ? { organization_id: orgId } : {}),
+      ...(scope ? { scope } : {}),
     },
-    entities: withAccount ? { Account: account } : {},
+    entities: options.withAccount === false ? {} : { Account: account },
     ...(hasConsentResult ? { result: { consent: { grantId: 'grant_1' } } } : {}),
     ...(sessionGrantId
       ? {
@@ -134,18 +130,14 @@ const createContext = (
         }
       : {}),
   });
-};
-
-const resolveScope = async (
-  provider: KoaContextWithOIDC['oidc']['provider'],
-  options: Parameters<typeof createContext>[1],
-  resourceIndicator = indicator
-) => {
-  const { scope } = await getResourceServerInfo(
-    createContext(provider, options),
-    resourceIndicator
+  const configuration = getProviderConfiguration(provider);
+  assert(ctx.oidc.client, new Error('client is required'));
+  const { scope: resolved } = await configuration.features.resourceIndicators.getResourceServerInfo(
+    ctx,
+    resourceIndicator,
+    ctx.oidc.client
   );
-  return scope;
+  return resolved;
 };
 
 const createIsolatedTenant = ({ isThirdParty }: { isThirdParty: boolean }) => {
@@ -264,50 +256,35 @@ describe('getResourceServerInfo token-route context isolation', () => {
       const mocks = createIsolatedTenant({ isThirdParty: true });
       const provider = createProvider(mocks.tenant, isCimd);
       const resolve = async (
-        options: Omit<Parameters<typeof createContext>[1], 'clientId'>,
+        options: Omit<ContextOptions, 'clientId'>,
         resourceIndicator = indicator
       ) => resolveScope(provider, { clientId, ...options }, resourceIndicator);
       return { ...mocks, provider, resolve };
     };
 
     it('Case 1: isolates personal API scopes on token route (omits org roles & org config)', async () => {
-      const {
-        resolve,
-        tenant,
-        findApplicationById,
-        findUserScopesForResourceIndicator,
-        getUserResourceScopes,
-        getApplicationUserConsentOrganizationResourceScopes,
-      } = setup();
-      expect(await resolve({ route: 'token' })).toBe('global:billing');
-      expect(findUserScopesForResourceIndicator).toHaveBeenCalledWith(accountId, indicator);
-      expect(getUserResourceScopes).not.toHaveBeenCalled();
+      const ctx = setup();
+      expect(await ctx.resolve({ route: 'token' })).toBe('global:billing');
+      expect(ctx.findUserScopesForResourceIndicator).toHaveBeenCalledWith(accountId, indicator);
+      expect(ctx.getUserResourceScopes).not.toHaveBeenCalled();
       if (isCimd) {
-        expect(findApplicationById).not.toHaveBeenCalled();
-        expect(tenant.queries.cimd.organizationResourceScopes.findAll).not.toHaveBeenCalled();
+        expect(ctx.findApplicationById).not.toHaveBeenCalled();
+        expect(ctx.tenant.queries.cimd.organizationResourceScopes.findAll).not.toHaveBeenCalled();
       } else {
-        expect(getApplicationUserConsentOrganizationResourceScopes).not.toHaveBeenCalled();
+        expect(ctx.getApplicationUserConsentOrganizationResourceScopes).not.toHaveBeenCalled();
       }
     });
 
     it('Case 2: isolates org API scopes on token route (omits personal global roles & personal config)', async () => {
-      const {
-        resolve,
-        tenant,
-        findApplicationById,
-        findUserScopesForResourceIndicator,
-        getUserResourceScopes,
-        getApplicationUserConsentResourceScopes,
-      } = setup();
-
-      expect(await resolve({ route: 'token', organizationId })).toBe('org:doc');
-      expect(getUserResourceScopes).toHaveBeenCalledWith(accountId, indicator, organizationId);
-      expect(findUserScopesForResourceIndicator).not.toHaveBeenCalled();
+      const ctx = setup();
+      expect(await ctx.resolve({ route: 'token', organizationId })).toBe('org:doc');
+      expect(ctx.getUserResourceScopes).toHaveBeenCalledWith(accountId, indicator, organizationId);
+      expect(ctx.findUserScopesForResourceIndicator).not.toHaveBeenCalled();
       if (isCimd) {
-        expect(findApplicationById).not.toHaveBeenCalled();
-        expect(tenant.queries.cimd.resourceScopes.findAll).not.toHaveBeenCalled();
+        expect(ctx.findApplicationById).not.toHaveBeenCalled();
+        expect(ctx.tenant.queries.cimd.resourceScopes.findAll).not.toHaveBeenCalled();
       } else {
-        expect(getApplicationUserConsentResourceScopes).not.toHaveBeenCalled();
+        expect(ctx.getApplicationUserConsentResourceScopes).not.toHaveBeenCalled();
       }
     });
 
@@ -330,11 +307,15 @@ describe('getResourceServerInfo token-route context isolation', () => {
       const { resolve, findUserScopesForResourceIndicator, getUserResourceScopes } = setup();
 
       // `global:only` and `org:only` are excluded (no cross-multiplication).
-      expect(await resolve({ route: 'authorization' })).toBe('global:billing org:doc org:doc_b');
-      expect(await resolve({ route: 'authorization', organizationId })).toBe(
+      expect(await resolve({ route: 'authorization', scope: orgAuthScope })).toBe(
+        'global:billing org:doc org:doc_b'
+      );
+      expect(await resolve({ route: 'authorization', organizationId, scope: orgAuthScope })).toBe(
         'global:billing org:doc'
       );
-      expect(await resolve({ route: 'authorization', withAccount: false })).toBe('');
+      expect(
+        await resolve({ route: 'authorization', withAccount: false, scope: orgAuthScope })
+      ).toBe('');
       expect(await resolve({ route: 'authorization' }, ReservedResource.Organization)).toBe(
         'invite:member'
       );
@@ -351,13 +332,18 @@ describe('getResourceServerInfo token-route context isolation', () => {
           getOIDCScope: () => scope,
         } as Awaited<ReturnType<typeof provider.Grant.find>>);
 
-      const resumeScope = await resolve({ route: 'resume', hasConsentResult: true });
+      const resumeScope = await resolve({
+        route: 'resume',
+        hasConsentResult: true,
+        scope: orgAuthScope,
+      });
 
-      mockGrantScope(`openid ${UserScope.Organizations}`);
+      mockGrantScope(orgAuthScope);
       findOrganizationIds.mockResolvedValueOnce([]);
       const repeatOrgAuthScope = await resolve({
         route: 'authorization',
         sessionGrantId: 'grant_1',
+        scope: orgAuthScope,
       });
 
       // Existing Grant lacking `UserScope.Organizations` must still query all orgs for the org picker.
@@ -365,6 +351,7 @@ describe('getResourceServerInfo token-route context isolation', () => {
       const personalGrantAuthScope = await resolve({
         route: 'authorization',
         sessionGrantId: 'grant_2',
+        scope: orgAuthScope,
       });
 
       if (isCimd) {
@@ -378,6 +365,29 @@ describe('getResourceServerInfo token-route context isolation', () => {
         expect(repeatOrgAuthScope).toBe('global:billing');
       }
       expect(personalGrantAuthScope).toBe('global:billing org:doc org:doc_b');
+    });
+
+    it('skips org API scopes and Grant lookups on consent routes without UserScope.Organizations', async () => {
+      const { provider, resolve, findOrganizationIds, getUserResourceScopes } = setup();
+      findOrganizationIds.mockResolvedValue([organizationId]);
+      const grantFindSpy = jest.spyOn(provider.Grant, 'find');
+
+      expect(await resolve({ route: 'authorization', scope: 'openid profile' })).toBe(
+        'global:billing'
+      );
+      expect(
+        await resolve({
+          route: 'authorization',
+          scope: 'openid profile',
+          sessionGrantId: 'grant_1',
+        })
+      ).toBe('global:billing');
+      expect(
+        await resolve({ route: 'resume', hasConsentResult: true, scope: 'openid profile' })
+      ).toBe('global:billing');
+      expect(grantFindSpy).not.toHaveBeenCalled();
+      expect(findOrganizationIds).not.toHaveBeenCalled();
+      expect(getUserResourceScopes).not.toHaveBeenCalled();
     });
 
     it.each(['pushed_authorization_request', 'device_authorization'])(
@@ -407,24 +417,14 @@ describe('getResourceServerInfo token-route context isolation', () => {
       isThirdParty: false,
     });
     const provider = createProvider(tenant);
+    const resolve = async (options: Omit<ContextOptions, 'clientId'>, target = indicator) =>
+      resolveScope(provider, { clientId: firstPartyClientId, ...options }, target);
 
-    expect(await resolveScope(provider, { clientId: firstPartyClientId, route: 'token' })).toBe(
+    expect(await resolve({ route: 'token' })).toBe('global:billing org:doc');
+    expect(await resolve({ route: 'authorization', organizationId })).toBe(
       'global:billing org:doc'
     );
-    expect(
-      await resolveScope(provider, {
-        clientId: firstPartyClientId,
-        route: 'authorization',
-        organizationId,
-      })
-    ).toBe('global:billing org:doc');
-    expect(
-      await resolveScope(
-        provider,
-        { clientId: firstPartyClientId, route: 'token' },
-        ReservedResource.Organization
-      )
-    ).toBe('invite:member');
+    expect(await resolve({ route: 'token' }, ReservedResource.Organization)).toBe('invite:member');
     expect(findUserScopesForResourceIndicator).toHaveBeenCalledWith(
       accountId,
       indicator,

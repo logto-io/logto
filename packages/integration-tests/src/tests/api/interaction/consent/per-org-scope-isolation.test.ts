@@ -52,10 +52,12 @@ type OrgFixtureSpec = { name: string; scopeKeys: string[] };
 const setupConsentScenario = async ({
   scopeKeys,
   globalScopeKeys,
+  personalScopeKeys = [],
   orgSpecs,
 }: {
   scopeKeys: string[];
   globalScopeKeys: string[];
+  personalScopeKeys?: string[];
   orgSpecs: OrgFixtureSpec[];
 }) => {
   const username = generateUsername();
@@ -118,13 +120,20 @@ const setupConsentScenario = async ({
       })
     );
 
-    // Configure all API scopes ONLY in `organizationResourceScopes` (not personal `resourceScopes`).
+    const personalScopeIds = personalScopeKeys.map((key) => scopeId(key));
+    const organizationResourceScopeIds = [...scopes.values()]
+      .filter(({ id }) => !personalScopeIds.includes(id))
+      .map(({ id }) => id);
     await assignUserConsentScopes(app.id, {
       userScopes: [UserScope.Profile, UserScope.Organizations],
-      organizationResourceScopes: [...scopes.values()].map(({ id }) => id),
+      ...(personalScopeIds.length > 0 ? { resourceScopes: personalScopeIds } : {}),
+      organizationResourceScopes: organizationResourceScopeIds,
     });
 
-    const signInToConsent = async (authOrganizationId?: string) => {
+    const signInToConsent = async ({
+      organizationId: authOrganizationId,
+      includeOrganizationsScope = true,
+    }: { organizationId?: string; includeOrganizationsScope?: boolean } = {}) => {
       const client = await initExperienceClient({
         config: {
           appId: app.id,
@@ -132,7 +141,7 @@ const setupConsentScenario = async ({
           resources: [resource.indicator],
           scopes: [
             UserScope.Profile,
-            UserScope.Organizations,
+            ...(includeOrganizationsScope ? [UserScope.Organizations] : []),
             ...[...scopes.values()].map(({ name }) => name),
           ],
         },
@@ -172,9 +181,9 @@ describe('third-party per-org consent scope isolation', () => {
       try {
         const [organization] = fixture.orgs;
         assert(organization, new Error('Expected organization'));
-        const client = await fixture.signInToConsent(
-          withOrganizationId ? organization.id : undefined
-        );
+        const client = await fixture.signInToConsent({
+          organizationId: withOrganizationId ? organization.id : undefined,
+        });
 
         const consentInfo = await client.send(getConsentInfo);
         expect(consentInfo.missingResourceScopes).toEqual([]);
@@ -316,6 +325,93 @@ describe('third-party per-org consent scope isolation', () => {
       expect(silentLocation.startsWith(redirectUri)).toBe(true);
       expect(new URL(silentLocation).searchParams.get('code')).toEqual(expect.any(String));
       expect(new URL(silentLocation).searchParams.has('error')).toBe(false);
+    } finally {
+      await fixture.cleanup();
+    }
+  });
+
+  it('omits org-only scopes without rejecting them when organizations scope is not requested', async () => {
+    const fixture = await setupConsentScenario({
+      scopeKeys: ['personal', 'org-only'],
+      globalScopeKeys: ['personal'],
+      personalScopeKeys: ['personal'],
+      orgSpecs: [{ name: 'org-a', scopeKeys: ['org-only'] }],
+    });
+
+    try {
+      const [orgA] = fixture.orgs;
+      assert(orgA, new Error('Expected organization'));
+      const personalScope = fixture.scopes.get('personal');
+      const orgOnlyScope = fixture.scopes.get('org-only');
+      assert(personalScope && orgOnlyScope, new Error('Expected scopes'));
+
+      const client = await fixture.signInToConsent({ includeOrganizationsScope: false });
+      const initialConsent = await client.send(getConsentInfo);
+      expect(
+        initialConsent.missingResourceScopes
+          ?.find(({ resource: item }) => item.indicator === fixture.resource.indicator)
+          ?.scopes.map(({ name }) => name)
+      ).toEqual([personalScope.name]);
+      expect(initialConsent.organizations).toEqual([]);
+
+      const { redirectTo } = await client.send(consent);
+      await client.resumeAuthorization(redirectTo);
+      await expect(client.isAuthenticated()).resolves.toBe(true);
+
+      const silentClient = new ExperienceClient({
+        appId: fixture.app.id,
+        appSecret: fixture.app.secret,
+        resources: [fixture.resource.indicator],
+        scopes: [UserScope.Profile, personalScope.name, orgOnlyScope.name],
+        prompt: Prompt.None,
+      });
+      const silentAuth = await silentClient.startAuthorization(
+        redirectUri,
+        {},
+        client.getCookieHeader('/oidc/auth')
+      );
+      expect(silentAuth.status).toBe(303);
+      const silentLocation = silentAuth.headers.get('location') ?? '';
+      expect(silentLocation.startsWith(redirectUri)).toBe(true);
+      expect(new URL(silentLocation).searchParams.get('code')).toEqual(expect.any(String));
+      expect(new URL(silentLocation).searchParams.has('error')).toBe(false);
+      client.mergeRawCookies(silentAuth.headers.getSetCookie());
+
+      // Upgrading to request `UserScope.Organizations` must still prompt and show `org-only`
+      // under `orgA`, proving it was not written to `Grant.rejected` during personal-only auth.
+      const upgradeClient = new ExperienceClient({
+        appId: fixture.app.id,
+        appSecret: fixture.app.secret,
+        resources: [fixture.resource.indicator],
+        scopes: [UserScope.Profile, UserScope.Organizations, personalScope.name, orgOnlyScope.name],
+      });
+      const upgradeAuth = await upgradeClient.startAuthorization(
+        redirectUri,
+        {},
+        client.getCookieHeader('/oidc/auth')
+      );
+      expect(upgradeAuth.status).toBe(303);
+      expect(upgradeAuth.headers.get('location')).toBe(`/consent?app_id=${fixture.app.id}`);
+
+      upgradeClient.assignRawCookies([...client.rawCookies]);
+      upgradeClient.mergeRawCookies(upgradeAuth.headers.getSetCookie());
+
+      const upgradeConsent = await upgradeClient.send(getConsentInfo);
+      expect(upgradeConsent.missingResourceScopes).toEqual([]);
+      expect(
+        upgradeConsent.organizations
+          ?.find(({ id }) => id === orgA.id)
+          ?.missingResourceScopes?.find(
+            ({ resource: item }) => item.indicator === fixture.resource.indicator
+          )
+          ?.scopes.map(({ name }) => name)
+      ).toEqual([orgOnlyScope.name]);
+
+      const { redirectTo: upgradeRedirectTo } = await upgradeClient.send(consent, {
+        organizationIds: [orgA.id],
+      });
+      await upgradeClient.resumeAuthorization(upgradeRedirectTo);
+      await expect(upgradeClient.isAuthenticated()).resolves.toBe(true);
     } finally {
       await fixture.cleanup();
     }

@@ -222,30 +222,44 @@ export default function initOidc(
   };
 
   /**
-   * Resolve consent/authorization-stage API scopes for third-party and CIMD clients as
-   * `(globalRoles ∩ personalConfig) ∪ (orgRoles(organizationId) ∩ orgConfig)`.
-   * When `restrictToConsentedOrganizations` is true (registered apps on post-consent resume or
-   * repeat auth whose Grant already holds `UserScope.Organizations`), narrow org roles to
-   * consented orgs so unconsented orgs cannot re-trigger consent without permanently rejecting
-   * scopes on a long-lived Grant.
+   * Resolve consent/authorization-stage API scopes for third-party and CIMD clients.
+   * Returns only personal scopes when `requestsOrganizationsScope` is false; otherwise unions
+   * `(globalRoles ∩ personalConfig)` with `(orgRoles(targetOrganizations) ∩ orgConfig)`,
+   * narrowing registered apps to consented organizations on post-consent resume or repeat auth
+   * whose Grant already holds `UserScope.Organizations`.
    */
   const findConsentStageApiScopes = async ({
     clientId,
     userId,
     indicator,
     organizationId,
-    restrictToConsentedOrganizations,
+    treatAsCimdClient,
+    hasConsentResult,
+    existingGrantId,
+    requestsOrganizationsScope,
   }: {
     clientId: string;
     userId: string | undefined;
     indicator: string;
     organizationId: string | undefined;
-    restrictToConsentedOrganizations: boolean;
+    treatAsCimdClient: boolean;
+    hasConsentResult: boolean;
+    existingGrantId: string | undefined;
+    requestsOrganizationsScope: boolean;
   }) => {
     if (!userId) {
       return [];
     }
 
+    if (!requestsOrganizationsScope) {
+      return findPersonalApiScopes(clientId, userId, indicator);
+    }
+
+    const restrictToConsentedOrganizations = await shouldRestrictToConsentedOrganizations({
+      treatAsCimdClient,
+      hasConsentResult,
+      existingGrantId,
+    });
     const targetOrganizations = restrictToConsentedOrganizations
       ? await queries.applications.userConsentOrganizations.findOrganizationIds(
           clientId,
@@ -270,6 +284,7 @@ export default function initOidc(
     route = '',
     hasConsentResult,
     existingGrantId,
+    requestsOrganizationsScope,
   }: {
     indicator: string;
     clientId: string | undefined;
@@ -278,6 +293,7 @@ export default function initOidc(
     route: string | undefined;
     hasConsentResult: boolean;
     existingGrantId: string | undefined;
+    requestsOrganizationsScope: boolean;
   }): Promise<Pick<ResourceServer, 'accessTokenFormat' | 'jwt' | 'accessTokenTTL' | 'scope'>> => {
     /**
      * Built-in device demo app is unremovable and uses Device Flow without `redirect_uri`
@@ -323,11 +339,10 @@ export default function initOidc(
           userId,
           indicator,
           organizationId,
-          restrictToConsentedOrganizations: await shouldRestrictToConsentedOrganizations({
-            treatAsCimdClient,
-            hasConsentResult,
-            existingGrantId,
-          }),
+          treatAsCimdClient,
+          hasConsentResult,
+          existingGrantId,
+          requestsOrganizationsScope,
         });
 
         return {
@@ -478,6 +493,9 @@ export default function initOidc(
           const userId = session?.accountId ?? entities.Account?.accountId;
           const organizationId =
             typeof params?.organization_id === 'string' ? params.organization_id : undefined;
+          const requestsOrganizationsScope =
+            typeof params?.scope === 'string' &&
+            params.scope.split(' ').includes(UserScope.Organizations);
 
           return getResourceServerInfoCore({
             indicator,
@@ -487,6 +505,7 @@ export default function initOidc(
             route,
             hasConsentResult: Boolean(result?.consent),
             existingGrantId: conditional(client && session?.grantIdFor(client.clientId)),
+            requestsOrganizationsScope,
           });
         },
       },
