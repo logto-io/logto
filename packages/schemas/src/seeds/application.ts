@@ -67,10 +67,12 @@ const buildNativeApplicationData = (
     id,
     name,
     description,
+    isThirdParty = false,
   }: {
     id: string;
     name: string;
     description: string;
+    isThirdParty?: boolean;
   }
 ): Application => ({
   tenantId,
@@ -82,17 +84,23 @@ const buildNativeApplicationData = (
   oidcClientMetadata: { redirectUris: [], postLogoutRedirectUris: [] },
   customClientMetadata: { isDeviceFlow: true },
   protectedAppMetadata: null,
-  isThirdParty: false,
+  isThirdParty,
   appLevelAccessControlEnabled: false,
   createdAt: 0,
   customData: {},
 });
 
+/**
+ * Built-in device demo app is marked `isThirdParty: true` because Device Authorization Flow does
+ * not validate a `redirect_uri`: treating it as third-party naturally enforces explicit consent
+ * and blocks access to first-party-only Account and Verification APIs.
+ */
 export const buildDeviceDemoAppDataForTenant = (tenantId: string): Application =>
   buildNativeApplicationData(tenantId, {
     id: deviceDemoAppApplicationId,
     name: 'Device Flow Preview',
     description: 'Preview for Device Authorization Flow.',
+    isThirdParty: true,
   });
 
 export type BuiltInApplicationId =
