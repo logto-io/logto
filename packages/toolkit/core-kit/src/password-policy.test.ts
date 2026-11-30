@@ -60,6 +60,9 @@ describe('PasswordPolicyChecker -> check()', () => {
       { code: 'password_rejected.restricted.sequence' },
       { code: 'password_rejected.restricted.repetition' },
     ]);
+    expect(await checker.check('silverhandA1', {})).toEqual([
+      { code: 'password_rejected.restricted.words' },
+    ]);
   });
 
   it('should reject with all failed checks', async () => {
@@ -76,15 +79,16 @@ describe('PasswordPolicyChecker -> check()', () => {
       { code: 'password_rejected.restricted.sequence' },
       { code: 'password_rejected.restricted.user_info' },
     ]);
+  });
+
+  it('should skip the remaining checks for a password over the maximum length', async () => {
+    vi.mocked(global.fetch).mockClear();
 
     expect(await checker.check('aaaaaaaaAAAAAAAAbcdCOK', { name: 'CO' })).toEqual([
       { code: 'password_rejected.too_long', interpolation: { max: 15 } },
       { code: 'password_rejected.character_types', interpolation: { min: 3 } },
-      { code: 'password_rejected.restricted.repetition' },
-      { code: 'password_rejected.restricted.words' },
-      { code: 'password_rejected.restricted.sequence' },
-      { code: 'password_rejected.restricted.user_info' },
     ]);
+    expect(global.fetch).not.toHaveBeenCalled();
   });
 });
 

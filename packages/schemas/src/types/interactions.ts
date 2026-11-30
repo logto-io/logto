@@ -325,7 +325,8 @@ export type IdentifierPayload =
 
 export const profileGuard = z.object({
   username: z.string().regex(usernameRegEx).optional(),
-  email: z.string().regex(emailRegEx).optional(),
+  // Matches the width of the `users.primary_email` column.
+  email: z.string().max(128).regex(emailRegEx).optional(),
   phone: z.string().regex(phoneRegEx).optional(),
   connectorId: z.string().optional(),
   password: z.string().optional(),
