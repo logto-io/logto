@@ -1,5 +1,5 @@
 import { ManagementApiScope, PredefinedScope } from '@logto/schemas';
-import { has } from '@silverhand/essentials';
+import { deduplicate, has, once } from '@silverhand/essentials';
 import type { MiddlewareType } from 'koa';
 import type Router from 'koa-router';
 import type { IMiddleware } from 'koa-router';
@@ -62,11 +62,11 @@ export const normalizeManagementApiPermissionPolicy = (
   );
 };
 
-/** Returns all scope names referenced by a permission policy. */
+/** Returns all deduplicated scope names referenced by a permission policy. */
 export const extractPolicyScopes = (
   policy: ManagementApiPermissionPolicy
 ): ManagementApiScopeName[] =>
-  normalizeManagementApiPermissionPolicy(policy).flatMap((group) => [...group]);
+  deduplicate(normalizeManagementApiPermissionPolicy(policy).flatMap((group) => [...group]));
 
 /**
  * Checks whether `auth.scopes` satisfies `policy`.
@@ -86,7 +86,8 @@ export const hasManagementApiPermission = (
 };
 
 /**
- * Asserts that `auth.scopes` satisfies `policy`, throwing `403 auth.forbidden` otherwise.
+ * Asserts that `auth.scopes` satisfies `policy`, throwing `403 auth.forbidden` with
+ * `{ requiredScopes }` otherwise.
  */
 export const assertHasManagementApiPermission = (
   auth: WithAuthContext['auth'],
@@ -94,16 +95,17 @@ export const assertHasManagementApiPermission = (
 ): void => {
   assertThat(
     hasManagementApiPermission(auth, policy),
-    new RequestError({ code: 'auth.forbidden', status: 403 })
+    new RequestError(
+      { code: 'auth.forbidden', status: 403 },
+      { requiredScopes: extractPolicyScopes(policy) }
+    )
   );
 };
 
 /**
  * Lightweight inline scope guard for cross-domain write switches inside route handlers
- * (e.g. `assertHasScope(ctx.auth, PredefinedScope.All)`).
- *
- * `koaGuard` exempts `auth.forbidden` from route `status` validation (matching `guard.*`), so
- * throwing from inside a handler cleanly returns HTTP `403`.
+ * (e.g. `assertHasScope(ctx.auth, PredefinedScope.All)`). Routes calling this inside a handler
+ * should list `403` in `koaGuard({ status: [...] })`.
  */
 export const assertHasScope = (
   auth: WithAuthContext['auth'],
@@ -111,33 +113,8 @@ export const assertHasScope = (
 ): void => {
   assertThat(
     auth.scopes.has(PredefinedScope.All) || auth.scopes.has(scope),
-    new RequestError({ code: 'auth.forbidden', status: 403 })
+    new RequestError({ code: 'auth.forbidden', status: 403 }, { requiredScopes: [scope] })
   );
-};
-
-/** Placeholder used when masking credentials on Management API `GET` responses. */
-export const maskedCredentialValue = '******';
-
-/**
- * Returns whether credential fields on Management API `GET` responses should be masked for the
- * caller.
- *
- * Returns `true` whenever the caller is read-only (`auth.isReadOnly`) or lacks
- * `PredefinedScope.All` (unless an optional dedicated `credentialScope` is granted).
- */
-export const shouldMaskCredentials = (
-  auth: WithAuthContext['auth'],
-  credentialScope?: ManagementApiScopeName
-): boolean => {
-  if (auth.isReadOnly) {
-    return true;
-  }
-
-  if (auth.scopes.has(PredefinedScope.All)) {
-    return false;
-  }
-
-  return !(credentialScope && auth.scopes.has(credentialScope));
 };
 
 export const isManagementApiPermissionMiddleware = (
@@ -173,33 +150,9 @@ const freezePolicy = (policy: ManagementApiPermissionPolicy): ManagementApiPermi
 };
 
 /**
- * Static route-level Management API permission middleware.
- *
- * Place this middleware **first** on every scoped Management API route — before `koaPagination`,
- * `koaGuard`, `koaQuotaGuard`, and route handlers — so policy metadata is statically readable by
- * OpenAPI generation, CI route-stack checks, and the router-level enforcer in `routes/init.ts`.
- *
- * @remarks
- * **Unit testing guidelines (for both human authors and automated agents/bots):**
- *
- * 1. **Standalone route tests (`createRequester({ authedRoutes: singleRouteModule })`)**:
- *    Mounting a single route module directly bypasses `routes/init.ts`, so the router-level
- *    policy enforcer (`registerManagementApiPolicyEnforcer`) is **not** attached:
- *    - Routes **without** `koaManagementApiPermission` will NOT enforce the default-`all`
- *      fallback in standalone tests.
- *    - Routes **with** `koaManagementApiPermission` will still enforce their declared policy
- *      inside the route's own middleware stack, **after** any file-level `router.use(...)`
- *      middleware in that module.
- *    - Default `createRequester` mock auth includes `PredefinedScope.All`, so existing authorized
- *      unit tests continue passing without changes. To test scoped rejection or inline
- *      `assertHasScope` inside a standalone route test, override `auth.scopes` in the mock context.
- *
- * 2. **Full-stack authorization tests (default-`all` fallback & `router.use()` ordering)**:
- *    To verify that unauthorized tokens receive `403` **before** file-level `router.use(...)` DB
- *    lookups, that undeclared routes reject non-`all` tokens via default-`all`, or that `HEAD` /
- *    `OPTIONS` behavior is preserved, mount routes through `createRouters` (from `routes/init.ts`)
- *    or attach `registerManagementApiPolicyEnforcer(router)` and call its returned `finalize()`
- *    callback after mounting routes.
+ * Static route-level Management API permission middleware. Place first on every scoped route
+ * (before `koaPagination`, `koaGuard`, and `koaQuotaGuard`) so policy metadata is statically
+ * readable by OpenAPI generation, CI checks, and `registerManagementApiPolicyEnforcer`.
  */
 export default function koaManagementApiPermission(
   policy: ManagementApiPermissionPolicy
@@ -221,29 +174,46 @@ export default function koaManagementApiPermission(
 
 /**
  * Registers a router-level Management API policy enforcer immediately after `koaAuth` on
- * `managementRouter` and returns a `finalize()` callback to invoke once all routes (including
- * nested sub-routers such as `SchemaRouter` and `organizationRoutes`) have been mounted.
+ * `managementRouter`, indexing `router.stack` lazily on the first request so routes mounted after
+ * registration cannot be missed.
  *
- * Because `koa-router` flattens nested `router.use(subRouter.routes())` layers into the parent
- * `router.stack` and populates `ctx.matched` before executing any middleware, this enforcer
- * evaluates **both** declared `koaManagementApiPermission` policies and the default-`all`
- * fail-closed fallback **before** any file-level `router.use()`, `koaPagination`, `koaGuard`,
- * `koaQuotaGuard`, or DB lookup can execute.
- *
- * Unmatched requests (e.g. `404`, `405`, `OPTIONS`) pass through unchanged.
+ * Evaluates both declared `koaManagementApiPermission` policies and the default-`all` fail-closed
+ * fallback before any file-level `router.use()`, `koaPagination`, `koaGuard`, `koaQuotaGuard`, or
+ * DB lookup executes. Every matched layer for the HTTP method must be satisfied, so overlapping
+ * routes (e.g. `GET /configs/oidc/session` vs `/configs/oidc/:keyType`) must declare matching
+ * policies. Unmatched requests (`404`, `405`, `OPTIONS`) pass through unchanged.
  */
 export const registerManagementApiPolicyEnforcer = <
   StateT,
   ContextT extends { auth: WithAuthContext['auth'] },
 >(
   router: Router<StateT, ContextT>
-): (() => void) => {
-  const managementLayers = new WeakSet<Router.Layer>();
-  const routePolicyMap = new WeakMap<Router.Layer, ManagementApiPermissionPolicy>();
+): void => {
+  const getRouterIndex = once(() => {
+    const ownLayers = new WeakSet<Router.Layer>(router.stack);
+    const routePolicyMap = new WeakMap<Router.Layer, ManagementApiPermissionPolicy>();
+
+    for (const layer of router.stack) {
+      if (layer.methods.length === 0) {
+        continue;
+      }
+
+      const permissionMiddleware = layer.stack.find((middleware) =>
+        isManagementApiPermissionMiddleware(middleware)
+      );
+
+      if (permissionMiddleware) {
+        routePolicyMap.set(layer, permissionMiddleware.policy);
+      }
+    }
+
+    return { ownLayers, routePolicyMap };
+  });
 
   router.use(async (ctx, next) => {
+    const { ownLayers, routePolicyMap } = getRouterIndex();
     const matchedRoutes = (ctx.matched ?? []).filter(
-      (layer) => layer.methods.includes(ctx.method) && managementLayers.has(layer)
+      (layer) => layer.methods.includes(ctx.method) && ownLayers.has(layer)
     );
 
     if (matchedRoutes.length === 0) {
@@ -262,22 +232,4 @@ export const registerManagementApiPolicyEnforcer = <
 
     return next();
   });
-
-  return () => {
-    for (const layer of router.stack) {
-      managementLayers.add(layer);
-
-      if (layer.methods.length === 0) {
-        continue;
-      }
-
-      const permissionMiddleware = layer.stack.find((middleware) =>
-        isManagementApiPermissionMiddleware(middleware)
-      );
-
-      if (permissionMiddleware) {
-        routePolicyMap.set(layer, permissionMiddleware.policy);
-      }
-    }
-  };
 };

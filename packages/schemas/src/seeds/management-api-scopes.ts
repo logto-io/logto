@@ -3,16 +3,12 @@ import { generateStandardId } from '@logto/shared/universal';
 import { type CreateScope } from '../db-entries/index.js';
 
 /**
- * Built-in fine-grained scopes for each tenant's local Logto Management API resource.
- *
- * Scopes follow `action:resource` naming (`read`, `create`, `update`, `delete`,
- * plus `verify:verification_codes`) and are added incrementally by domain PRs alongside their
- * route bindings and credential masking. Once all domains are finalized, a single
- * backfill alteration and seed update will populate existing and new tenant-local resources.
+ * Built-in fine-grained `action:resource` scopes (`read`, `create`, `update`, `delete`) for each
+ * tenant's local Logto Management API resource.
  */
 export const ManagementApiScope = Object.freeze({} as const);
 
-// eslint-disable-next-line @typescript-eslint/no-redeclare -- companion const object and union type for incremental domain scope additions
+// eslint-disable-next-line @typescript-eslint/no-redeclare -- companion const object and union type
 export type ManagementApiScope = (typeof ManagementApiScope)[keyof typeof ManagementApiScope];
 
 export type ManagementApiScopeDefinition = Readonly<{

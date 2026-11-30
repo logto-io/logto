@@ -78,7 +78,7 @@ export const createRouters = (tenant: TenantContext) => {
 
   const managementRouter: ManagementApiRouter = new Router();
   managementRouter.use(koaAuth(tenant.envSet, getManagementApiResourceIndicator(tenant.id)));
-  const finalizeManagementApiPolicies = registerManagementApiPolicyEnforcer(managementRouter);
+  registerManagementApiPolicyEnforcer(managementRouter);
   managementRouter.use(koaReadOnlyAccess());
   managementRouter.use(koaTenantGuard(tenant.id, tenant.queries));
   managementRouter.use(koaManagementApiHooks(tenant.libraries.hooks));
@@ -112,10 +112,6 @@ export const createRouters = (tenant: TenantContext) => {
   customProfileFieldsRoutes(managementRouter, tenant);
   secretsRoutes(managementRouter, tenant);
   cimdRoutes(managementRouter, tenant);
-
-  // Index all mounted Management API route layers (including nested sub-routers) for the
-  // router-level policy enforcer registered immediately after `koaAuth`.
-  finalizeManagementApiPolicies();
 
   // General anonymous router for publicly accessible APIs
   const anonymousRouter: AnonymousRouter = new Router();

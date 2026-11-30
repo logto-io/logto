@@ -17,10 +17,8 @@ import koaManagementApiPermission, {
   hasManagementApiPermission,
   isKnownManagementApiScope,
   isManagementApiPermissionMiddleware,
-  maskedCredentialValue,
   normalizeManagementApiPermissionPolicy,
   registerManagementApiPolicyEnforcer,
-  shouldMaskCredentials,
 } from './koa-management-api-permission.js';
 
 const { jest } = import.meta;
@@ -38,6 +36,15 @@ const createAuth = (scopes: string[]): WithAuthContext['auth'] => ({
   id: 'app-id',
   scopes: new Set(scopes),
 });
+
+const captureThrownError = (callback: () => void): unknown => {
+  try {
+    callback();
+    return undefined;
+  } catch (error: unknown) {
+    return error;
+  }
+};
 
 describe('koaManagementApiPermission helpers', () => {
   it('recognizes `all` and rejects unknown scopes', () => {
@@ -79,14 +86,28 @@ describe('koaManagementApiPermission helpers', () => {
     expect(hasManagementApiPermission(createAuth([readUsersScope]), anyOfPolicy)).toBe(false);
   });
 
-  it('throws 403 auth.forbidden from assertHasManagementApiPermission and assertHasScope', () => {
-    expect(() => {
-      assertHasManagementApiPermission(createAuth([]), readUsersScope);
-    }).toThrow(new RequestError({ code: 'auth.forbidden', status: 403 }));
+  it('throws 403 auth.forbidden with requiredScopes from assertHasManagementApiPermission and assertHasScope', () => {
+    const permissionError = captureThrownError(() => {
+      assertHasManagementApiPermission(createAuth([]), {
+        anyOf: [updateUsersScope, [readUsersScope, updateUsersScope]],
+      });
+    });
+    expect(permissionError).toBeInstanceOf(RequestError);
+    expect(permissionError).toMatchObject({
+      code: 'auth.forbidden',
+      status: 403,
+      data: { requiredScopes: [updateUsersScope, readUsersScope] },
+    });
 
-    expect(() => {
+    const scopeError = captureThrownError(() => {
       assertHasScope(createAuth([readUsersScope]), PredefinedScope.All);
-    }).toThrow(new RequestError({ code: 'auth.forbidden', status: 403 }));
+    });
+    expect(scopeError).toBeInstanceOf(RequestError);
+    expect(scopeError).toMatchObject({
+      code: 'auth.forbidden',
+      status: 403,
+      data: { requiredScopes: [PredefinedScope.All] },
+    });
 
     expect(() => {
       assertHasScope(createAuth([PredefinedScope.All]), PredefinedScope.All);
@@ -106,17 +127,6 @@ describe('koaManagementApiPermission helpers', () => {
     expect(middleware.policy).toEqual({ anyOf: [readUsersScope] });
     expect(Object.isFrozen(middleware.policy)).toBe(true);
   });
-
-  it('evaluates shouldMaskCredentials for all, scoped, read-only, and dedicated credential scopes', () => {
-    expect(maskedCredentialValue).toBe('******');
-    expect(shouldMaskCredentials(createAuth([PredefinedScope.All]))).toBe(false);
-    expect(shouldMaskCredentials({ ...createAuth([PredefinedScope.All]), isReadOnly: true })).toBe(
-      true
-    );
-    expect(shouldMaskCredentials(createAuth([readUsersScope]))).toBe(true);
-    expect(shouldMaskCredentials(createAuth([readUsersScope]), readUsersScope)).toBe(false);
-    expect(shouldMaskCredentials(createAuth([readHooksScope]), readUsersScope)).toBe(true);
-  });
 });
 
 const buildApp = (scopes: string[]) => {
@@ -130,7 +140,8 @@ const buildApp = (scopes: string[]) => {
     return next();
   });
 
-  const finalize = registerManagementApiPolicyEnforcer(router);
+  // Register before any routes are mounted; lazy first-request indexing covers all subsequent routes
+  registerManagementApiPolicyEnforcer(router);
 
   // Simulate a route file with a `router.use()` DB existence lookup preceding a scoped GET route
   router.use('/items/:id', async (_ctx, next) => {
@@ -166,12 +177,12 @@ const buildApp = (scopes: string[]) => {
     }
   );
 
-  // Route with inline `assertHasScope` inside a `koaGuard` without `403` in `status`
+  // Route with inline `assertHasScope` inside a handler listing `403` in `koaGuard` status
   router.patch(
     '/sign-in-exp',
     koaManagementApiPermission(updateSignInExperienceScope),
     koaGuard({
-      status: [200],
+      status: [200, 403],
     }),
     async (ctx, next) => {
       assertHasScope(ctx.auth, PredefinedScope.All);
@@ -202,7 +213,6 @@ const buildApp = (scopes: string[]) => {
   });
 
   router.use(nested.routes());
-  finalize();
 
   const app = new Koa();
   app.use(koaI18next());
@@ -218,12 +228,16 @@ const buildApp = (scopes: string[]) => {
 };
 
 describe('registerManagementApiPolicyEnforcer', () => {
-  it('rejects unauthorized scoped token with 403 BEFORE router.use() DB lookup on scoped GET', async () => {
+  it('rejects unauthorized scoped token with 403 and requiredScopes BEFORE router.use() DB lookup', async () => {
     const { app, routerUseDbLookup, routeHandler } = buildApp([readUsersScope]);
 
     const response = await request(app.callback()).get('/items/123');
 
     expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({
+      code: 'auth.forbidden',
+      data: { requiredScopes: [readApplicationsScope] },
+    });
     expect(routerUseDbLookup).not.toHaveBeenCalled();
     expect(routeHandler).not.toHaveBeenCalled();
   });
@@ -239,12 +253,16 @@ describe('registerManagementApiPolicyEnforcer', () => {
     expect(routeHandler).toHaveBeenCalledWith('get-item');
   });
 
-  it('rejects non-all token with 403 BEFORE router.use() on undeclared default-all routes', async () => {
+  it('rejects non-all token with 403 and requiredScopes: ["all"] BEFORE router.use() on undeclared routes', async () => {
     const { app, routerUseDbLookup, routeHandler } = buildApp([readApplicationsScope]);
 
     const response = await request(app.callback()).post('/items/123');
 
     expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({
+      code: 'auth.forbidden',
+      data: { requiredScopes: [PredefinedScope.All] },
+    });
     expect(routerUseDbLookup).not.toHaveBeenCalled();
     expect(routeHandler).not.toHaveBeenCalled();
   });
@@ -279,11 +297,15 @@ describe('registerManagementApiPolicyEnforcer', () => {
     expect(headAllowed.status).toBe(200);
   });
 
-  it('allows inline assertHasScope inside koaGuard to return 403 cleanly', async () => {
+  it('allows inline assertHasScope inside koaGuard handler to return 403 with requiredScopes', async () => {
     const { app } = buildApp([updateSignInExperienceScope]);
 
     const response = await request(app.callback()).patch('/sign-in-exp');
     expect(response.status).toBe(403);
+    expect(response.body).toMatchObject({
+      code: 'auth.forbidden',
+      data: { requiredScopes: [PredefinedScope.All] },
+    });
 
     const { app: allApp } = buildApp([PredefinedScope.All]);
     const allowedResponse = await request(allApp.callback()).patch('/sign-in-exp');

@@ -2,6 +2,7 @@ import { ManagementApiScope, PredefinedScope } from '@logto/schemas';
 import Koa from 'koa';
 import type Router from 'koa-router';
 import request from 'supertest';
+import { z } from 'zod';
 
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import { isGuardMiddleware } from '#src/middleware/koa-guard.js';
@@ -10,6 +11,8 @@ import {
   extractPolicyScopes,
   isKnownManagementApiScope,
   isManagementApiPermissionMiddleware,
+  type ManagementApiPermissionPolicy,
+  normalizeManagementApiPermissionPolicy,
 } from '#src/middleware/koa-management-api-permission.js';
 import { isPaginationMiddleware } from '#src/middleware/koa-pagination.js';
 import { isQuotaGuardMiddleware } from '#src/middleware/koa-quota-guard.js';
@@ -17,7 +20,7 @@ import { MockTenant } from '#src/test-utils/tenant.js';
 
 const { jest } = import.meta;
 
-const mockAuthScopes = new Set<string>(['read:users']);
+const mockAuthScopes = new Set<string>(['unrecognized:scope']);
 
 const mockAuthMiddleware = async (ctx: { auth?: unknown }, next: () => Promise<void>) => {
   ctx.auth = { type: 'app', id: 'm2m-app', scopes: mockAuthScopes };
@@ -71,7 +74,7 @@ const allowedDomainsByFirstSegment: Readonly<Record<string, readonly string[]>> 
   connectors: ['connectors'],
   'connector-factories': ['connectors'],
   'sso-connectors': ['connectors'],
-  'sso-connector-factories': ['connectors'],
+  'sso-connector-providers': ['connectors'],
   domains: ['tenant_settings'],
   'email-templates': ['tenant_settings'],
   configs: ['tenant_settings'],
@@ -79,7 +82,7 @@ const allowedDomainsByFirstSegment: Readonly<Record<string, readonly string[]>> 
   'sentinel-activities': ['tenant_settings'],
   'user-assets': ['tenant_settings'],
   secrets: ['tenant_settings'],
-  system: ['tenant_settings'],
+  systems: ['tenant_settings'],
   logs: ['logs'],
   dashboard: ['dashboard'],
   'one-time-tokens': ['one_time_tokens'],
@@ -89,7 +92,7 @@ const allowedDomainsByFirstSegment: Readonly<Record<string, readonly string[]>> 
 
 /**
  * Sensitive write/delete/delegation path patterns that MUST remain `all`-only to
- * prevent privilege escalation or unauthorized secret/IdP mutation.
+ * prevent privilege escalation or unauthorized secret/IdP/code mutation.
  */
 const allOnlyWritePathPatterns: readonly RegExp[] = [
   /^\/roles(?:\/|$)/,
@@ -102,12 +105,28 @@ const allOnlyWritePathPatterns: readonly RegExp[] = [
   /^\/saml-applications(?:\/|$)/,
   /^\/connectors(?:\/|$)/,
   /^\/sso-connectors(?:\/|$)/,
-  /^\/configs\/(?:jwt-customizer|oidc)(?:\/|$)/,
+  /^\/configs\/(?:jwt-customizer|oidc|actions)(?:\/|$)/,
+  /^\/sign-in-exp\/default\/custom-ui-assets(?:\/|$)/,
+  /^\/logs(?:\/|$)/,
   /^\/organizations\/:id\/applications(?:\/|$)/,
+  /^\/organizations\/:id\/users\/(?::userId\/)?roles(?:\/|$)/,
   /^\/organizations\/:id\/jit(?:\/|$)/,
   /^\/organization-roles(?:\/|$)/,
   /^\/organization-scopes(?:\/|$)/,
 ];
+
+const getLayerEffectivePolicy = (layer: Router.Layer): ManagementApiPermissionPolicy => {
+  const permissionMiddleware = layer.stack.find((middleware) =>
+    isManagementApiPermissionMiddleware(middleware)
+  );
+
+  return permissionMiddleware ? permissionMiddleware.policy : PredefinedScope.All;
+};
+
+const buildConcretePath = (layer: Router.Layer): string => {
+  const params = Object.fromEntries(layer.paramNames.map(({ name }) => [name, 'sample-id']));
+  return layer.url(params);
+};
 
 const assertPermissionMiddlewareOrder = (layer: Router.Layer, permissionIndex: number) => {
   const guardIndex = layer.stack.findIndex((middleware) => isGuardMiddleware(middleware));
@@ -155,7 +174,7 @@ const assertMethodAndDomainInvariants = (
 };
 
 describe('Management API route-stack policy validation', () => {
-  it('validates middleware ordering, uniqueness, catalog consistency, and domain/method invariants', () => {
+  it('validates middleware ordering, uniqueness, catalog consistency, overlapping routes, and domain/method invariants', () => {
     const managementRouter = getManagementRouter(new MockTenant());
     const routeLayers = managementRouter.stack.filter((layer) => layer.methods.length > 0);
     const referencedScopes = new Set<string>();
@@ -163,6 +182,29 @@ describe('Management API route-stack policy validation', () => {
     expect(routeLayers.length).toBeGreaterThan(0);
 
     for (const layer of routeLayers) {
+      const [firstSegment = ''] = layer.path.split('/').slice(1);
+      // Every mounted route prefix must be mapped in `allowedDomainsByFirstSegment`
+      expect(allowedDomainsByFirstSegment[firstSegment]).toBeDefined();
+
+      const concretePath = buildConcretePath(layer);
+      expect(layer.match(concretePath)).toBe(true);
+
+      // Overlapping routes for the same HTTP method (e.g. `/configs/oidc/session` vs `/configs/oidc/:keyType`)
+      // must declare identical policies because the enforcer evaluates every matched layer.
+      const normalizedPolicy = normalizeManagementApiPermissionPolicy(
+        getLayerEffectivePolicy(layer)
+      );
+      for (const method of layer.methods) {
+        const overlappingLayers = routeLayers.filter(
+          (candidate) => candidate.methods.includes(method) && candidate.match(concretePath)
+        );
+        for (const overlappingLayer of overlappingLayers) {
+          expect(
+            normalizeManagementApiPermissionPolicy(getLayerEffectivePolicy(overlappingLayer))
+          ).toEqual(normalizedPolicy);
+        }
+      }
+
       const methods = layer.methods.filter((method) => method !== 'HEAD');
       const permissionIndices = layer.stack
         .map((middleware, index) => (isManagementApiPermissionMiddleware(middleware) ? index : -1))
@@ -204,7 +246,7 @@ describe('Management API route-stack policy validation', () => {
     }
   });
 
-  it('rejects non-all tokens with 403 on undeclared routes before router.use() DB lookups', async () => {
+  it('sweeps every mounted route layer × HTTP method to verify 403 rejection before router.use() DB lookups', async () => {
     const validateThirdPartyApplicationById = jest.fn();
     const validateProtectedApplicationById = jest.fn();
     const orgAppsExists = jest.fn();
@@ -222,33 +264,64 @@ describe('Management API route-stack policy validation', () => {
     /* eslint-enable @silverhand/fp/no-mutation */
 
     const managementRouter = getManagementRouter(tenant);
+    const routeLayers = managementRouter.stack.filter((layer) => layer.methods.length > 0);
     const app = new Koa();
     app.use(koaI18next());
     app.use(koaErrorHandler());
     app.use(managementRouter.routes()).use(managementRouter.allowedMethods());
 
-    // All 4 router.use() validator sites must return 403 without triggering their DB lookups
-    const responses = await Promise.all([
-      request(app.callback()).get('/applications/app-1/users/user-1/consent-organizations'),
-      request(app.callback()).get('/applications/app-1/protected-app-metadata/custom-domains'),
-      request(app.callback()).get('/organizations/org-1/applications/app-1/roles'),
-      request(app.callback()).get('/organizations/org-1/users/user-1/roles'),
-    ]);
+    const forbiddenBodyGuard = z.object({
+      code: z.literal('auth.forbidden'),
+      data: z.object({
+        requiredScopes: z.array(z.string()).nonempty(),
+      }),
+    });
 
-    for (const response of responses) {
-      expect(response.status).toBe(403);
+    const server = app.listen(0);
+
+    try {
+      const client = request(server);
+
+      for (const layer of routeLayers) {
+        const concretePath = buildConcretePath(layer);
+
+        for (const method of layer.methods) {
+          const requestByMethod: Record<string, (() => request.Test) | undefined> = {
+            GET: () => client.get(concretePath),
+            HEAD: () => client.head(concretePath),
+            POST: () => client.post(concretePath),
+            PUT: () => client.put(concretePath),
+            PATCH: () => client.patch(concretePath),
+            DELETE: () => client.delete(concretePath),
+          };
+          const buildRequest = requestByMethod[method];
+          if (!buildRequest) {
+            throw new Error(`Unsupported HTTP method in router stack: ${method}`);
+          }
+
+          // eslint-disable-next-line no-await-in-loop -- sequential loopback sweep keeps socket count to 1
+          const response = await buildRequest();
+
+          expect(response.status).toBe(403);
+          if (method !== 'HEAD') {
+            expect(forbiddenBodyGuard.safeParse(response.body).success).toBe(true);
+          }
+        }
+      }
+
+      expect(validateThirdPartyApplicationById).not.toHaveBeenCalled();
+      expect(validateProtectedApplicationById).not.toHaveBeenCalled();
+      expect(orgAppsExists).not.toHaveBeenCalled();
+      expect(orgUsersExists).not.toHaveBeenCalled();
+
+      // OPTIONS and unknown paths fall through instead of 403
+      const optionsResponse = await client.options('/users');
+      expect(optionsResponse.status).toBe(200);
+
+      const notFoundResponse = await client.get('/definitely-not-a-route');
+      expect(notFoundResponse.status).toBe(404);
+    } finally {
+      server.close();
     }
-
-    expect(validateThirdPartyApplicationById).not.toHaveBeenCalled();
-    expect(validateProtectedApplicationById).not.toHaveBeenCalled();
-    expect(orgAppsExists).not.toHaveBeenCalled();
-    expect(orgUsersExists).not.toHaveBeenCalled();
-
-    // OPTIONS and unknown paths fall through instead of 403
-    const optionsResponse = await request(app.callback()).options('/users');
-    expect(optionsResponse.status).toBe(200);
-
-    const notFoundResponse = await request(app.callback()).get('/definitely-not-a-route');
-    expect(notFoundResponse.status).toBe(404);
   });
 });
