@@ -10,6 +10,9 @@ rm -rf node_modules packages/**/node_modules
 echo Install production dependencies
 NODE_ENV=production pnpm i
 
+echo Sign build manifest
+node .scripts/build-manifest.js sign --key-env BUILD_MANIFEST_SIGNING_KEY
+
 echo Prune files
 
 if [[ "${IS_CLOUD}" != @(1|true|y|yes|yep|yeah) ]]; then
