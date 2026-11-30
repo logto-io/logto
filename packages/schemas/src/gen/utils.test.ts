@@ -95,4 +95,18 @@ describe('parseType', () => {
       hasDefaultValue: true,
     });
   });
+
+  it.each([
+    ['@sensitive credential', 'credential'],
+    ['@capability code', 'code'],
+  ] as const)('parses %s independently of the adjacent @use annotation', (tag, classification) => {
+    expect(
+      parseType(`config jsonb /* @use JsonObject */ /* ${tag} */ not null default '{}'::jsonb,`)
+    ).toMatchObject({
+      tsType: 'JsonObject',
+      classification,
+      nullable: false,
+      hasDefaultValue: true,
+    });
+  });
 });

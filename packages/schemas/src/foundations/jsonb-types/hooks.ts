@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { classify } from '../schema-classification.js';
+
 /**
  * We categorize the hook events into three types:
  *
@@ -111,7 +113,10 @@ export const hookConfigGuard = z.object({
   /** Method fixed to `POST` */
   url: z.string(),
   /** Additional headers that attach to the request */
-  headers: z.record(z.string()).optional(),
+  headers: classify(z.record(z.string()), {
+    type: 'credential',
+    keyFilter: (key) => /authorization|cookie|key|secret|token/i.test(key),
+  }).optional(),
   /**
    * @deprecated
    * Retry times when hook response status >= 500.

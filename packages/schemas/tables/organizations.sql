@@ -21,7 +21,7 @@ create table organizations (
   /** The organization's branding configuration. */
   branding jsonb /* @use Branding */ not null default '{}'::jsonb,
   /** The custom CSS of the organization. */
-  custom_css text,
+  custom_css text /* @capability code */,
   /** When the organization was created. */
   created_at timestamptz not null default(now()),
   primary key (id)

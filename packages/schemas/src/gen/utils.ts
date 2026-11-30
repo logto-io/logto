@@ -207,7 +207,10 @@ export const parseType = (tableFieldDefinition: string): Field => {
 
   const hasDefaultValue = restLowercased.includes('default');
   const nullable = !restLowercased.includes('not null');
-  const tsType = /\/\* @use (.*) \*\//.exec(restJoined)?.[1];
+  const tsType = /\/\* @use (.*?) \*\//.exec(restJoined)?.[1];
+  const isCredential = restJoined.includes('/* @sensitive credential */');
+  const isCode = restJoined.includes('/* @capability code */');
+  assert(!(isCredential && isCode), new Error(`Conflicting schema classifications for ${name}`));
 
   assert(
     !(!primitiveType && tsType),
@@ -225,6 +228,7 @@ export const parseType = (tableFieldDefinition: string): Field => {
     maxLength: conditional(isString && parseStringMaxLength(type)),
     customType: conditional(!primitiveType && type),
     tsType,
+    classification: isCredential ? 'credential' : conditional(isCode && 'code'),
     hasDefaultValue,
     nullable,
   };

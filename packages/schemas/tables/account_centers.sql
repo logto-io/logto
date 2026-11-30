@@ -10,7 +10,7 @@ create table account_centers (
   /** URL for custom account deletion endpoint */
   delete_account_url varchar(2048),
   /** User-defined custom CSS for the account center */
-  custom_css text,
+  custom_css text /* @capability code */,
   /** Ordered list of custom profile fields to show in the prebuilt account center */
   profile_fields jsonb /* @use AccountCenterProfileFields */,
   /** How recent a user's authentication must be for the Account API to allow sensitive operations */
