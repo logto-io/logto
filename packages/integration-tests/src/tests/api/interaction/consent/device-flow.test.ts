@@ -1,6 +1,7 @@
 import { UserScope } from '@logto/core-kit';
 import {
   ApplicationType,
+  GrantType,
   InteractionEvent,
   SignInIdentifier,
   deviceDemoAppApplicationId,
@@ -9,8 +10,13 @@ import {
 } from '@logto/schemas';
 import ky, { type Options } from 'ky';
 
+import {
+  enableAllAccountCenterFields,
+  getAccountCenter,
+  updateAccountCenter,
+} from '#src/api/account-center.js';
 import { deleteUser } from '#src/api/admin-user.js';
-import { baseApi, oidcApi } from '#src/api/api.js';
+import api, { baseApi, oidcApi } from '#src/api/api.js';
 import { assignUserConsentScopes } from '#src/api/application-user-consent-scope.js';
 import { createApplication, deleteApplication } from '#src/api/application.js';
 import { consent, getConsentInfo } from '#src/api/interaction.js';
@@ -288,7 +294,9 @@ describe('consent api for device flow', () => {
     await expect(response.json()).resolves.toMatchObject({ error: 'invalid_scope' });
   });
 
-  it('should require explicit consent for device-demo-app on both initial and repeat authorizations', async () => {
+  it('should require explicit consent for device-demo-app on both initial and repeat authorizations and block Account API mutations', async () => {
+    const previousAccountCenter = await getAccountCenter();
+    await enableAllAccountCenterFields();
     const { userProfile, user } = await generateNewUser({ username: true, password: true });
 
     try {
@@ -340,6 +348,28 @@ describe('consent api for device flow', () => {
       expect(resumeResponse.status).toBe(302);
       expect(resumeResponse.headers.get('location')).toBe('/device/success');
 
+      // Tokens issued to device-demo-app are third-party and must be rejected by first-party Account API routes.
+      const { access_token: accessToken } = await oidcApi
+        .post('token', {
+          body: new URLSearchParams({
+            grant_type: GrantType.DeviceCode,
+            device_code: initialAuthorization.device_code,
+            client_id: deviceDemoAppApplicationId,
+          }),
+        })
+        .json<{ access_token: string }>();
+
+      const passwordResponse = await api.post('my-account/password', {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        json: { password: 'NewPassword123!' },
+        throwHttpErrors: false,
+      });
+
+      expect(passwordResponse.status).toBe(403);
+      await expect(passwordResponse.json()).resolves.toMatchObject({
+        code: 'auth.third_party_application_forbidden',
+      });
+
       // A second authorization on the same browser session must still prompt for consent.
       const repeatAuthorization = await oidcApi
         .post('device/auth', {
@@ -362,7 +392,13 @@ describe('consent api for device flow', () => {
       expect(repeatConsentInfo.application.id).toBe(deviceDemoAppApplicationId);
       expect(repeatConsentInfo.user.id).toBe(user.id);
     } finally {
-      await deleteUser(user.id);
+      await Promise.all([
+        deleteUser(user.id),
+        updateAccountCenter({
+          enabled: previousAccountCenter.enabled,
+          fields: previousAccountCenter.fields,
+        }),
+      ]);
     }
   });
 });

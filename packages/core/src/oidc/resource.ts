@@ -1,5 +1,10 @@
 import { ReservedResource } from '@logto/core-kit';
-import { isBuiltInApplicationId, isCimdClientId, type Resource } from '@logto/schemas';
+import {
+  buildBuiltInApplicationDataForTenant,
+  isBuiltInApplicationId,
+  isCimdClientId,
+  type Resource,
+} from '@logto/schemas';
 import { trySafe, type Nullable } from '@silverhand/essentials';
 import { type ResourceServer } from 'oidc-provider';
 
@@ -142,9 +147,10 @@ export const resolveIsThirdPartyApplication = async (
   { applications }: Queries,
   applicationId: string
 ): Promise<boolean | undefined> => {
-  // Built-in clients have no applications row and are always first-party.
+  // Built-in clients have no applications row; derive their third-party status from their
+  // built-in definition (e.g. `device-demo-app` is treated as third-party).
   if (isBuiltInApplicationId(applicationId)) {
-    return false;
+    return buildBuiltInApplicationDataForTenant('', applicationId).isThirdParty;
   }
 
   // A CIMD client identifier is a URL and never names a registered application.
