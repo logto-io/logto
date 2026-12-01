@@ -17,7 +17,7 @@
           {
             "in": "query",
             "name": "includePasswordHash",
-            "description": "If it's provided with a truthy value (`true`, `1`, `yes`), the response will include the `passwordDigest` and `passwordAlgorithm` fields. These fields are omitted by default for security reasons, and always omitted when the request carries the `logto-read-only-access: true` header."
+            "description": "Provide a truthy value (`true`, `1`, `yes`) to include `passwordDigest` and `passwordAlgorithm`. This option requires the `all` scope and is ignored for read-only requests (`logto-read-only-access: true`)."
           }
         ],
         "responses": {
@@ -31,10 +31,10 @@
                       "description": "List of SSO identities associated with the user. Only available when the `includeSsoIdentities` query parameter is provided with a truthy value."
                     },
                     "passwordDigest": {
-                      "description": "The hashed password of the user. Only present when `includePasswordHash` is provided with a truthy value. `null` if the user has no password set."
+                      "description": "The hashed password of the user. Present when `includePasswordHash` is truthy and the request has the `all` scope and write access. `null` if the user has no password set."
                     },
                     "passwordAlgorithm": {
-                      "description": "The algorithm used to hash the password. Only present when `includePasswordHash` is provided with a truthy value. `null` if the user has no password set."
+                      "description": "The algorithm used to hash the password. Present when `includePasswordHash` is truthy and the request has the `all` scope and write access. `null` if the user has no password set."
                     },
                     "cimdClientId": {
                       "description": "The identifier of the CIMD (client ID metadata document) client from the user's first consent. `null` unless the user's first consent was granted to a CIMD client. Mutually exclusive with `applicationId`."
@@ -88,7 +88,7 @@
           }
         },
         "summary": "Update user",
-        "description": "Update user data for the given ID. This method performs a partial update."
+        "description": "Update user data for the given ID. This method performs a partial update. Changing sign-in identifiers can enable account takeover. Custom JWT scripts can use `customData` in token claims."
       },
       "delete": {
         "responses": {
@@ -261,7 +261,7 @@
           }
         },
         "summary": "Create user",
-        "description": "Create a new user with the given data."
+        "description": "Create a new user with the given data and assign the default user roles. Creating a user with a verified email can enable impersonation or grant organization membership through just-in-time provisioning on sign-in."
       }
     },
     "/api/users/{userId}/password": {
@@ -296,7 +296,7 @@
           }
         },
         "summary": "Update user password",
-        "description": "Update user password for the given ID."
+        "description": "Update the password for the given user ID. The new password can be used to sign in as that user."
       }
     },
     "/api/users/{userId}/password/expiration": {
@@ -361,7 +361,7 @@
           }
         },
         "summary": "Verify user password",
-        "description": "Test if the given password matches the user's password."
+        "description": "Test if the given password matches the user's password. This Management API operation does not apply rate limiting or Sentinel lockout to verification attempts."
       }
     },
     "/api/users/{userId}/has-password": {

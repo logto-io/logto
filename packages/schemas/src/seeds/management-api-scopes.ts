@@ -6,7 +6,12 @@ import { type CreateScope } from '../db-entries/index.js';
  * Built-in fine-grained `action:resource` scopes (`read`, `create`, `update`, `delete`) for each
  * tenant's local Logto Management API resource.
  */
-export const ManagementApiScope = Object.freeze({} as const);
+export const ManagementApiScope = Object.freeze({
+  ReadUsers: 'read:users',
+  CreateUsers: 'create:users',
+  UpdateUsers: 'update:users',
+  DeleteUsers: 'delete:users',
+} as const);
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- companion const object and union type
 export type ManagementApiScope = (typeof ManagementApiScope)[keyof typeof ManagementApiScope];
@@ -17,7 +22,15 @@ export type ManagementApiScopeDefinition = Readonly<{
 }>;
 
 export const managementApiScopeDescriptions: Readonly<Record<ManagementApiScope, string>> =
-  Object.freeze({});
+  Object.freeze({
+    [ManagementApiScope.ReadUsers]:
+      'Read users, user profiles, identities, sessions, grants, and related read-only user metadata.',
+    [ManagementApiScope.CreateUsers]:
+      'Create users with an optional password or imported password hash and assign the default user roles. Creating a user with a verified email can enable impersonation and trigger organization membership on sign-in when email-domain just-in-time provisioning is configured.',
+    [ManagementApiScope.UpdateUsers]:
+      'Update user profiles, sign-in identifiers, passwords, custom data, and suspension status, and revoke sessions, grants, or trusted devices. Changing identifiers or passwords can enable account takeover. Custom JWT scripts can include custom data in token claims. This scope also permits password verification without Management API rate limiting or Sentinel lockout.',
+    [ManagementApiScope.DeleteUsers]: 'Delete users.',
+  });
 
 const scopeValues: readonly ManagementApiScope[] =
   Object.values<ManagementApiScope>(ManagementApiScope);
