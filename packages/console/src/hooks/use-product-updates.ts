@@ -1,4 +1,5 @@
 import { useLogto } from '@logto/react';
+import { trySafe } from '@silverhand/essentials';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { isCloud, productUpdatesBaseUrl } from '@/consts/env';
@@ -38,11 +39,6 @@ type FeedState = {
 type UserInteractionSnapshot = {
   readonly userId?: string;
   readonly state: ProductUpdatesInteractionState;
-};
-
-type WatermarkSyncEntry = {
-  readonly date: string;
-  readonly status: 'in_flight' | 'reconciled' | 'failed';
 };
 
 const useProductUpdatesInteractionState = (
@@ -117,7 +113,7 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
     : undefined;
 
   const [feedState, setFeedState] = useState<FeedState>();
-  const watermarkSyncByUserRef = useRef(new Map<string, WatermarkSyncEntry>());
+  const attemptedWatermarkByUserRef = useRef(new Map<string, string>());
 
   const pruneOptions = useMemo(
     (): PruneInteractionStateOptions => ({
@@ -195,30 +191,14 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
       return;
     }
 
-    const syncEntry = watermarkSyncByUserRef.current.get(activeUserId);
-    if (syncEntry?.date === latestEligiblePublishedDate) {
+    if (attemptedWatermarkByUserRef.current.get(activeUserId) === latestEligiblePublishedDate) {
       return;
     }
 
-    watermarkSyncByUserRef.current.set(activeUserId, {
-      date: latestEligiblePublishedDate,
-      status: 'in_flight',
+    attemptedWatermarkByUserRef.current.set(activeUserId, latestEligiblePublishedDate);
+    void trySafe(async () => {
+      await updateUserPreferences({ lastReadUpdateAt: latestEligiblePublishedDate });
     });
-
-    void (async () => {
-      try {
-        await updateUserPreferences({ lastReadUpdateAt: latestEligiblePublishedDate });
-        watermarkSyncByUserRef.current.set(activeUserId, {
-          date: latestEligiblePublishedDate,
-          status: 'reconciled',
-        });
-      } catch {
-        watermarkSyncByUserRef.current.set(activeUserId, {
-          date: latestEligiblePublishedDate,
-          status: 'failed',
-        });
-      }
-    })();
   }, [activeUserId, latestEligiblePublishedDate, shouldReconcileWatermark, updateUserPreferences]);
 
   const dismissItems = useCallback(
