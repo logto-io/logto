@@ -1,3 +1,4 @@
+import { noop } from '@silverhand/essentials';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import GlobalValues, { parseNonNegativeIntegerEnv, parseTimeoutEnv } from './GlobalValues.js';
@@ -10,6 +11,11 @@ const createGlobalValues = () => {
 const unsetEnvironmentVariable = (key: string) => {
   vi.stubEnv(key, '');
   Reflect.deleteProperty(process.env, key);
+};
+
+const stubDatabaseUrls = (value?: string, fallback?: string) => {
+  vi.stubEnv('DB_URL', value);
+  vi.stubEnv('DB_URL_FALLBACK', fallback);
 };
 
 /** The current name, and the narrower one it replaced, which stays supported. */
@@ -106,6 +112,64 @@ describe('SSRF protection', () => {
       expect(values.ssrfAllowedAddresses).toEqual([]);
       expect(values.ssrfAllowedAddressBlockList).toBeUndefined();
     });
+  });
+});
+
+describe('databaseUrl', () => {
+  const plainUrl = 'postgres://primary:password@localhost:5432/logto';
+  const fallbackUrl = 'postgres://fallback:password@localhost:5432/logto';
+  const keyVaultReference = '@Microsoft.KeyVault(VaultName=example-kv;SecretName=region-db-url)';
+  const fallbackKeyVaultReference =
+    '@Microsoft.KeyVault(VaultName=example-kv;SecretName=region-db-url-fallback)';
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.restoreAllMocks();
+  });
+
+  it.each([undefined, fallbackUrl])('uses DB_URL silently when the fallback is %s', (fallback) => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(noop);
+    stubDatabaseUrls(plainUrl, fallback);
+
+    expect(new GlobalValues().databaseUrl).toBe(plainUrl);
+    expect(consoleError).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    [keyVaultReference, 'is an unresolved Key Vault reference'],
+    [keyVaultReference.toLowerCase(), 'is an unresolved Key Vault reference'],
+    [undefined, 'is not set'],
+  ])('uses DB_URL_FALLBACK when DB_URL is %s', (value, reason) => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(noop);
+    stubDatabaseUrls(value, fallbackUrl);
+
+    expect(new GlobalValues().databaseUrl).toBe(fallbackUrl);
+    expect(consoleError).toHaveBeenCalledOnce();
+    expect(consoleError).toHaveBeenCalledWith(
+      `[key-vault-fallback] DB_URL ${reason}; using DB_URL_FALLBACK.`
+    );
+  });
+
+  it.each([undefined, fallbackKeyVaultReference])(
+    'keeps an unresolved DB_URL when the fallback is %s',
+    (fallback) => {
+      const consoleError = vi.spyOn(console, 'error').mockImplementation(noop);
+      stubDatabaseUrls(keyVaultReference, fallback);
+
+      expect(new GlobalValues().databaseUrl).toBe(keyVaultReference);
+      expect(consoleError).toHaveBeenCalledOnce();
+      expect(consoleError).toHaveBeenCalledWith(
+        '[key-vault-fallback] DB_URL is an unresolved Key Vault reference, and DB_URL_FALLBACK is not usable.'
+      );
+    }
+  );
+
+  it('throws when neither DB_URL nor DB_URL_FALLBACK is set', () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(noop);
+    stubDatabaseUrls();
+
+    expect(() => new GlobalValues()).toThrow('env variable DB_URL not found');
+    expect(consoleError).not.toHaveBeenCalledWith(expect.stringContaining('[key-vault-fallback]'));
   });
 });
 

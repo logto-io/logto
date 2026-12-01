@@ -109,6 +109,41 @@ const parseSsrfAllowedAddresses = (entries: string[]): Optional<BlockList> => {
   return list;
 };
 
+/** Azure App Service hands an app the reference text itself when a Key Vault reference fails. */
+const isUsableEnvValue = (value: string) => value !== '' && !/^@microsoft\.keyvault\(/i.test(value);
+
+/**
+ * Like `assertEnv`, but returns `${key}_FALLBACK` when `key` is unset or an unresolved Key Vault
+ * reference and the fallback is usable, logging an error that names both variables. An unresolved
+ * `key` without a usable fallback is logged and returned as is.
+ */
+const assertEnvWithFallback = (key: string): string => {
+  const value = getEnv(key);
+
+  if (isUsableEnvValue(value)) {
+    return value;
+  }
+
+  const fallbackKey = `${key}_FALLBACK`;
+  const fallback = getEnv(fallbackKey);
+
+  if (isUsableEnvValue(fallback)) {
+    const reason = value ? 'is an unresolved Key Vault reference' : 'is not set';
+    console.error(`[key-vault-fallback] ${key} ${reason}; using ${fallbackKey}.`);
+    return fallback;
+  }
+
+  if (value) {
+    console.error(
+      `[key-vault-fallback] ${key} is an unresolved Key Vault reference, and ${fallbackKey} is not usable.`
+    );
+  }
+
+  return assertEnv(key);
+};
+
+const readDatabaseUrl = () => assertEnvWithFallback('DB_URL');
+
 export default class GlobalValues {
   public readonly isProduction = getEnv('NODE_ENV') === 'production';
   public readonly isIntegrationTest = yes(getEnv('INTEGRATION_TEST'));
@@ -266,8 +301,7 @@ export default class GlobalValues {
    */
   public readonly isMultipleCustomDomainsEnabled = yes(getEnv('MULTIPLE_CUSTOM_DOMAINS_ENABLED'));
 
-  // eslint-disable-next-line unicorn/consistent-function-scoping
-  public readonly databaseUrl = tryThat(() => assertEnv('DB_URL'), throwErrorWithDsnMessage);
+  public readonly databaseUrl = tryThat(readDatabaseUrl, throwErrorWithDsnMessage);
   public readonly developmentTenantId = getEnv('DEVELOPMENT_TENANT_ID');
   /** @deprecated Use the built-in user default role configuration (`Roles.isDefault`) instead. */
   public readonly userDefaultRoleNames = getEnvAsStringArray('USER_DEFAULT_ROLE_NAMES');
