@@ -5,14 +5,13 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
 
 import useCurrentUser from './use-current-user';
+import { useProductUpdates, type UseProductUpdatesResult } from './use-product-updates';
 import {
   getProductUpdatesStorageKey,
   getProductUpdatesUrl,
-  useProductUpdates,
   type ProductUpdateFeedItem,
   type ProductUpdateItem,
-  type UseProductUpdatesResult,
-} from './use-product-updates';
+} from './use-product-updates.utils';
 
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/components/Region', () => ({ defaultRegionName: 'US' }));
@@ -105,7 +104,7 @@ describe('useProductUpdates', () => {
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
   });
 
-  it('waits until authenticated and user data are loaded, then derives English item URLs', async () => {
+  it('waits until authenticated and user data are loaded, then fetches with AbortSignal and derives English URLs', async () => {
     mockAuthenticatedUser({ isAuthenticated: false, isLoaded: false });
 
     const { result, rerender } = renderHook(() => useProductUpdates());
@@ -123,32 +122,16 @@ describe('useProductUpdates', () => {
       expect(result.current.items).toEqual([withUrl(feedItem)]);
     });
     expect(mockFetch).toHaveBeenCalledTimes(1);
-    expect(mockFetch).toHaveBeenCalledWith('https://logto.io/updates.json');
+    expect(mockFetch.mock.calls[0]?.[0]).toBe('https://logto.io/updates.json');
+    expect((mockFetch.mock.calls[0]?.[1] as RequestInit | undefined)?.signal).toBeInstanceOf(
+      AbortSignal
+    );
   });
 
-  it('fetches localized feed URL and derives localized item URLs with custom base URL', async () => {
-    mockEnv({ isCloud: true, productUpdatesBaseUrl: 'https://staging.logto.io/' });
-    mockAuthenticatedUser({
-      customData: {
-        [consoleUserPreferenceKey]: { language: 'zh-CN', appearanceMode: Theme.Dark },
-      },
-    });
-    const feedItem = makeFeedItem('zh-update', '2026-11-21T00:00:00.000Z');
-    mockFetch.mockResolvedValue({ ok: true, json: async () => [feedItem] });
-
-    const { result } = renderHook(() => useProductUpdates());
-
-    await waitFor(() => {
-      expect(result.current.items).toEqual([
-        withUrl(feedItem, 'zh-CN', 'https://staging.logto.io'),
-      ]);
-    });
-    expect(mockFetch).toHaveBeenCalledWith('https://staging.logto.io/zh-CN/updates.json');
-  });
-
-  it('switches locale feed cleanly without flashing stale-locale items', async () => {
+  it('aborts in-flight fetch when switching locale and never flashes stale-locale items', async () => {
     const enItem = makeFeedItem('update-en', '2026-11-21T00:00:00.000Z');
     const zhItem = makeFeedItem('update-zh', '2026-11-21T00:00:00.000Z');
+    const signals = new Map<string, AbortSignal | undefined>();
 
     type DeferredResponse = { resolve: (value: unknown) => void };
     const pendingZh: DeferredResponse = {
@@ -157,7 +140,8 @@ describe('useProductUpdates', () => {
       },
     };
 
-    mockFetch.mockImplementation(async (url: string) => {
+    mockFetch.mockImplementation(async (url: string, options?: { signal?: AbortSignal }) => {
+      signals.set(url, options?.signal);
       if (url.includes('/zh-CN/')) {
         return new Promise((resolve) => {
           // eslint-disable-next-line @silverhand/fp/no-mutation -- control async resolution timing in test
@@ -168,7 +152,7 @@ describe('useProductUpdates', () => {
       return { ok: true, json: async () => [enItem] };
     });
 
-    const { result, rerender } = renderHook(() => useProductUpdates());
+    const { result, rerender, unmount } = renderHook(() => useProductUpdates());
 
     await waitFor(() => {
       expect(result.current.items).toEqual([withUrl(enItem, 'en')]);
@@ -181,7 +165,8 @@ describe('useProductUpdates', () => {
     });
     rerender();
 
-    // While zh-CN feed is in flight, English items are not flashed with /zh-CN/ URLs
+    expect(signals.get('https://logto.io/updates.json')?.aborted).toBe(true);
+    expect(signals.get('https://logto.io/zh-CN/updates.json')?.aborted).toBe(false);
     expect(result.current.items).toEqual([]);
 
     await act(async () => {
@@ -191,7 +176,13 @@ describe('useProductUpdates', () => {
     await waitFor(() => {
       expect(result.current.items).toEqual([withUrl(zhItem, 'zh-CN')]);
     });
-    expect(mockFetch).toHaveBeenLastCalledWith('https://logto.io/zh-CN/updates.json');
+    expect(mockFetch.mock.calls[1]?.[0]).toBe('https://logto.io/zh-CN/updates.json');
+    expect((mockFetch.mock.calls[1]?.[1] as RequestInit | undefined)?.signal).toBeInstanceOf(
+      AbortSignal
+    );
+
+    unmount();
+    expect(signals.get('https://logto.io/zh-CN/updates.json')?.aborted).toBe(true);
   });
 
   it.each([
@@ -278,12 +269,14 @@ describe('useProductUpdates', () => {
     expect(secondMount.result.current.items.map(({ id }) => id)).toEqual(['update-1']);
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
 
-    // Dismiss final card #3: writes watermark = newest (eligibleItems[0]) once, preserving other prefs
+    // Dismiss final card #3: reconciles watermark = newest (eligibleItems[0]) once, preserving other prefs
     act(() => {
       secondMount.result.current.dismissItem('update-1');
     });
     expect(secondMount.result.current.items).toEqual([]);
-    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    });
     expect(mockUpdateCustomData).toHaveBeenCalledWith({
       [consoleUserPreferenceKey]: {
         ...existingPreferences,
@@ -292,7 +285,7 @@ describe('useProductUpdates', () => {
     });
   });
 
-  it('writes all dismissed IDs to localStorage and persists watermark once on dismissAll even if Account API fails', async () => {
+  it('retries failed watermark reconciliation on remount while keeping cleared cards hidden locally', async () => {
     const itemA = makeFeedItem('update-a', '2026-11-19T00:00:00.000Z');
     const itemB = makeFeedItem('update-b', '2026-11-21T00:00:00.000Z');
 
@@ -308,29 +301,94 @@ describe('useProductUpdates', () => {
       firstMount.result.current.dismissAll();
     });
     expect(firstMount.result.current.items).toEqual([]);
-    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
-    expect(mockUpdateCustomData.mock.calls[0]?.[0]).toMatchObject({
-      [consoleUserPreferenceKey]: { lastReadUpdateAt: itemB.publishedDate },
+    await waitFor(() => {
+      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
     });
 
-    // Even though PATCH failed, localStorage keeps both cards dismissed across remount
+    // Re-rendering within the same mount does not spam retries after failure
+    firstMount.rerender();
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
     firstMount.unmount();
+
+    // After API recovers, remounting retries reconciliation automatically while cards stay hidden
+    mockUpdateCustomData.mockResolvedValue(undefined);
     const secondMount = renderHook(() => useProductUpdates());
     await waitFor(() => {
-      expect(mockFetch).toHaveBeenCalledTimes(2);
+      expect(mockUpdateCustomData).toHaveBeenCalledTimes(2);
     });
     expect(secondMount.result.current.items).toEqual([]);
+    expect(mockUpdateCustomData.mock.calls[1]?.[0]).toMatchObject({
+      [consoleUserPreferenceKey]: { lastReadUpdateAt: itemB.publishedDate },
+    });
+    secondMount.unmount();
+
+    // Once server lastReadUpdateAt catches up, subsequent remounts make zero writes
+    mockAuthenticatedUser({
+      customData: {
+        [consoleUserPreferenceKey]: { lastReadUpdateAt: itemB.publishedDate },
+      },
+    });
+    const thirdMount = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+    });
+    expect(thirdMount.result.current.items).toEqual([]);
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(2);
   });
 
-  it('prunes stale IDs from localStorage when writing active updates and isolates state per user.id', async () => {
+  it('preserves newer dismissals and shown impressions when a stale tab writes from an older feed snapshot', async () => {
+    const itemA = makeFeedItem('update-a', '2026-11-16T00:00:00.000Z');
+    const itemB = makeFeedItem('update-b', '2026-11-19T00:00:00.000Z');
+    const itemC = makeFeedItem('update-c', '2026-11-22T00:00:00.000Z');
+
+    // Older tab loads [A, B]
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB] });
+    const olderTab = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(olderTab.result.current.items.map(({ id }) => id)).toEqual(['update-b', 'update-a']);
+    });
+
+    // Newer tab loads [A, B, C], shows and dismisses C
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB, itemC] });
+    const newerTab = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(newerTab.result.current.items.map(({ id }) => id)).toEqual([
+        'update-c',
+        'update-b',
+        'update-a',
+      ]);
+    });
+    expect(newerTab.result.current.markItemShown('update-c')).toBe(true);
+    act(() => {
+      newerTab.result.current.dismissItem('update-c');
+    });
+
+    // Older tab (without C in its feed snapshot) dismisses B
+    act(() => {
+      olderTab.result.current.dismissItem('update-b');
+    });
+    olderTab.unmount();
+    newerTab.unmount();
+
+    // Reloading with [A, B, C] keeps C dismissed and shown-deduplicated; only A remains unread
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB, itemC] });
+    const reloadedTab = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(reloadedTab.result.current.items.map(({ id }) => id)).toEqual(['update-a']);
+    });
+    expect(reloadedTab.result.current.markItemShown('update-c')).toBe(false);
+  });
+
+  it('prunes expired or watermark-covered entries from localStorage and isolates state per user.id', async () => {
     const activeItem = makeFeedItem('update-new', '2026-11-21T00:00:00.000Z');
     mockFetch.mockResolvedValue({ ok: true, json: async () => [activeItem] });
 
+    const expiredTs = Date.parse('2026-10-01T00:00:00.000Z');
     localStorage.setItem(
       getProductUpdatesStorageKey('user-1'),
       JSON.stringify({
-        dismissedIds: ['expired-old-update'],
-        shownIds: ['expired-old-update'],
+        dismissed: { 'expired-old-update': expiredTs },
+        shown: { 'expired-old-update': expiredTs },
       })
     );
 
@@ -344,8 +402,8 @@ describe('useProductUpdates', () => {
 
     expect(JSON.parse(localStorage.getItem(getProductUpdatesStorageKey('user-1')) ?? '{}')).toEqual(
       {
-        dismissedIds: [],
-        shownIds: ['update-new'],
+        dismissed: {},
+        shown: { 'update-new': Date.parse(activeItem.publishedDate) },
       }
     );
 
@@ -354,7 +412,7 @@ describe('useProductUpdates', () => {
     });
     expect(result.current.items).toEqual([]);
 
-    // Switching to user-2 isolates dismissedIds and shownIds cleanly
+    // Switching to user-2 isolates dismissed and shown state cleanly
     mockAuthenticatedUser({ id: 'user-2' });
     rerender();
     expect(result.current.items.map(({ id }) => id)).toEqual(['update-new']);
@@ -381,7 +439,6 @@ describe('useProductUpdates', () => {
       throw new Error('Quota exceeded');
     });
 
-    // In-memory fallbacks still deduplicate shown impressions and dismiss cards without crashing
     expect(result.current.markItemShown('update-2')).toBe(true);
     expect(result.current.markItemShown('update-2')).toBe(false);
 

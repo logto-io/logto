@@ -123,7 +123,10 @@ describe('ProductUpdatesContainer', () => {
     // Passive render shows newest item first and fires console:update_card_shown once
     expect(await screen.findByText(item4.title)).not.toBeNull();
     expect(mockFetch).toHaveBeenCalledTimes(1);
-    expect(mockFetch).toHaveBeenCalledWith('https://logto.io/updates.json');
+    expect(mockFetch.mock.calls[0]?.[0]).toBe('https://logto.io/updates.json');
+    expect((mockFetch.mock.calls[0]?.[1] as RequestInit | undefined)?.signal).toBeInstanceOf(
+      AbortSignal
+    );
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
     expect(mockCapture).toHaveBeenCalledTimes(1);
     expect(mockCapture).toHaveBeenLastCalledWith('console:update_card_shown', {
@@ -216,7 +219,10 @@ describe('ProductUpdatesContainer', () => {
     render(<ProductUpdatesContainer />);
 
     expect(await screen.findByText(item.title)).not.toBeNull();
-    expect(mockFetch).toHaveBeenCalledWith('https://logto.io/zh-CN/updates.json');
+    expect(mockFetch.mock.calls[0]?.[0]).toBe('https://logto.io/zh-CN/updates.json');
+    expect((mockFetch.mock.calls[0]?.[1] as RequestInit | undefined)?.signal).toBeInstanceOf(
+      AbortSignal
+    );
     expect(mockCapture).toHaveBeenCalledWith('console:update_card_shown', {
       update_id: item.id,
       language: 'zh-CN',

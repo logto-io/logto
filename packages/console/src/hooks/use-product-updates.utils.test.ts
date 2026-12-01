@@ -1,20 +1,17 @@
-import { type EnvTestUtils } from '@/test-utils/env';
-
 import {
+  emptyProductUpdatesInteractionState,
+  fetchProductUpdatesFeed,
   filterUnreadProductUpdates,
   getProductUpdatesStorageKey,
   getProductUpdatesUrl,
+  mergeInteractionState,
   productUpdateFeedItemGuard,
   productUpdatesFeedGuard,
   productUpdatesMaxAgeMs,
+  pruneInteractionState,
   type FilterUnreadProductUpdatesOptions,
   type ProductUpdateFeedItem,
-} from './use-product-updates';
-
-jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
-jest.mock('@/components/Region', () => ({ defaultRegionName: 'US' }));
-jest.mock('@logto/react', () => ({ useLogto: jest.fn() }));
-jest.mock('./use-current-user', () => ({ __esModule: true, default: jest.fn() }));
+} from './use-product-updates.utils';
 
 const nowIso = '2026-11-23T00:00:00.000Z';
 const nowMs = Date.parse(nowIso);
@@ -172,5 +169,95 @@ describe('filterUnreadProductUpdates', () => {
       filterIds(items, { userCreatedAt: Date.parse('2026-11-01T00:00:00.000Z'), now: nowMs })
     ).toEqual(['newest', 'middle', 'oldest']);
     expect(items).toEqual(snapshot);
+  });
+});
+
+describe('interaction state merge and pruning', () => {
+  it('merges interaction states preserving keys from both snapshots and newer timestamps', () => {
+    const merged = mergeInteractionState(
+      {
+        dismissed: { 'update-a': 100, 'update-b': 200 },
+        shown: { 'update-a': 100 },
+      },
+      {
+        dismissed: { 'update-b': 250, 'update-c': 300 },
+        shown: { 'update-c': 300 },
+      }
+    );
+
+    expect(merged).toEqual({
+      dismissed: { 'update-a': 100, 'update-b': 250, 'update-c': 300 },
+      shown: { 'update-a': 100, 'update-c': 300 },
+    });
+    expect(
+      mergeInteractionState(
+        emptyProductUpdatesInteractionState,
+        emptyProductUpdatesInteractionState
+      )
+    ).toEqual(emptyProductUpdatesInteractionState);
+  });
+
+  it('prunes only entries older than 30 days or covered by watermark while retaining active entries', () => {
+    const expiredTs = nowMs - productUpdatesMaxAgeMs - 1;
+    const coveredTs = Date.parse('2026-11-15T00:00:00.000Z');
+    const activeTs = Date.parse('2026-11-21T00:00:00.000Z');
+    const newerTabTs = Date.parse('2026-11-22T12:00:00.000Z');
+
+    const pruned = pruneInteractionState(
+      {
+        dismissed: {
+          expired: expiredTs,
+          covered: coveredTs,
+          active: activeTs,
+          'from-newer-tab': newerTabTs,
+        },
+        shown: {
+          expired: expiredTs,
+          covered: coveredTs,
+          'from-newer-tab': newerTabTs,
+        },
+      },
+      {
+        userCreatedAt: Date.parse('2026-11-01T00:00:00.000Z'),
+        lastReadUpdateAt: '2026-11-15T00:00:00.000Z',
+        now: nowMs,
+      }
+    );
+
+    expect(pruned).toEqual({
+      dismissed: {
+        active: activeTs,
+        'from-newer-tab': newerTabTs,
+      },
+      shown: {
+        'from-newer-tab': newerTabTs,
+      },
+    });
+  });
+});
+
+describe('fetchProductUpdatesFeed', () => {
+  const originalFetch = global.fetch;
+
+  afterEach(() => {
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- restore global fetch after unit test
+    global.fetch = originalFetch;
+  });
+
+  it('forwards AbortSignal to fetch and returns empty list on abort', async () => {
+    const controller = new AbortController();
+    const mockFetch = jest.fn().mockRejectedValue(new Error('Aborted'));
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- replace global fetch for unit test
+    global.fetch = mockFetch as unknown as typeof fetch;
+
+    const result = await fetchProductUpdatesFeed(
+      'https://logto.io/updates.json',
+      controller.signal
+    );
+
+    expect(result).toEqual([]);
+    expect(mockFetch).toHaveBeenCalledWith('https://logto.io/updates.json', {
+      signal: controller.signal,
+    });
   });
 });
