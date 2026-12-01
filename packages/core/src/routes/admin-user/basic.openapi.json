@@ -407,7 +407,7 @@
           }
         },
         "summary": "Update user suspension status",
-        "description": "Update user suspension status for the given ID."
+        "description": "Update user suspension status for the given ID. Suspending a user, or reactivating a suspended user, revokes the user's sessions and tokens. If revocation fails, the request fails and the user is left suspended."
       }
     }
   }

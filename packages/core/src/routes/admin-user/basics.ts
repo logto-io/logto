@@ -479,7 +479,12 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
         body: { isSuspended },
       } = ctx.guard;
 
-      await findUserById(userId);
+      const { isSuspended: wasSuspended } = await findUserById(userId);
+
+      // Sign out again before lifting the suspension, while the user cannot obtain new tokens.
+      if (wasSuspended && !isSuspended) {
+        await signOutUser(userId);
+      }
 
       const user = await updateUserById(userId, {
         isSuspended,
