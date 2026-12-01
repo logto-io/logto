@@ -19,12 +19,10 @@ export const isScopedManagementApiRequest = ({
 }: IRouterParamContext & { auth?: WithAuthContext['auth'] }) =>
   Boolean(auth?.isManagementApi && !auth.scopes.has(PredefinedScope.All));
 
-type FieldLocation = { depth: number; key?: string };
-type Visit = (
-  value: unknown,
-  classification: SchemaClassification,
-  field: FieldLocation
-) => unknown;
+const credentialMask = '******';
+
+type FieldPath = ReadonlyArray<string | number>;
+type Visit = (value: unknown, classification: SchemaClassification, path: FieldPath) => unknown;
 
 const mapRecord = (
   value: Record<string, unknown>,
@@ -76,14 +74,14 @@ const visitClassifiedFields = (
   schema: unknown,
   value: unknown,
   visit: Visit,
-  field: FieldLocation
+  path: FieldPath
 ): unknown => {
   if (!(schema instanceof z.ZodType) || value === undefined) {
     return value;
   }
 
   const classification = getSchemaClassification(schema);
-  const data = classification ? visit(value, classification, field) : value;
+  const data = classification ? visit(value, classification, path) : value;
   const source = unwrapClassifiedSchema(schema);
 
   // Arbitrary JSON schemas do not declare any fields to walk.
@@ -93,11 +91,11 @@ const visitClassifiedFields = (
 
   const inner = getInnerSchema(schema);
   if (inner) {
-    return visitClassifiedFields(inner, data, visit, field);
+    return visitClassifiedFields(inner, data, visit, path);
   }
 
   const visitSameField = (guard: unknown, entry: unknown) =>
-    visitClassifiedFields(guard, entry, visit, field);
+    visitClassifiedFields(guard, entry, visit, path);
 
   if (schema instanceof z.ZodDiscriminatedUnion && isRecord(data)) {
     const options: ReadonlyMap<unknown, z.ZodType> = schema.optionsMap;
@@ -122,8 +120,8 @@ const visitClassifiedFields = (
     return visitSameField(schema._def.out, visitSameField(schema._def.in, data));
   }
 
-  const visitChild = (guard: unknown, entry: unknown, key?: string) =>
-    visitClassifiedFields(guard, entry, visit, { depth: field.depth + 1, key });
+  const visitChild = (guard: unknown, entry: unknown, segment: string | number) =>
+    visitClassifiedFields(guard, entry, visit, [...path, segment]);
 
   if (schema instanceof z.ZodObject && isRecord(data)) {
     const objectShape: unknown = schema.shape;
@@ -143,14 +141,14 @@ const visitClassifiedFields = (
   }
 
   if (schema instanceof z.ZodArray && Array.isArray(data)) {
-    return mapArray(data, (entry) => visitChild(schema.element, entry));
+    return mapArray(data, (entry, index) => visitChild(schema.element, entry, index));
   }
 
   if (schema instanceof z.ZodTuple && Array.isArray(data)) {
     const tupleItems: unknown = schema.items;
     return mapArray(data, (entry, index) => {
       const item: unknown = (Array.isArray(tupleItems) && tupleItems[index]) || schema._def.rest;
-      return visitChild(item, entry);
+      return visitChild(item, entry, index);
     });
   }
 
@@ -159,7 +157,7 @@ const visitClassifiedFields = (
 
 const maskCredential = (value: unknown): unknown => {
   if (typeof value === 'string') {
-    return value && '******';
+    return value && credentialMask;
   }
 
   if (Array.isArray(value)) {
@@ -173,6 +171,22 @@ const maskCredential = (value: unknown): unknown => {
   return value;
 };
 
+const containsCredentialMask = (value: unknown): boolean => {
+  if (value === credentialMask) {
+    return true;
+  }
+
+  if (Array.isArray(value)) {
+    return value.some((entry) => containsCredentialMask(entry));
+  }
+
+  if (isRecord(value)) {
+    return Object.values(value).some((entry) => containsCredentialMask(entry));
+  }
+
+  return false;
+};
+
 const assertCapability: Visit = (entry, classification) => {
   if (classification.type === 'code') {
     throw new RequestError(
@@ -184,8 +198,26 @@ const assertCapability: Visit = (entry, classification) => {
   return entry;
 };
 
-export const assertManagementApiBodyCapabilities = (schema: z.ZodType, value: unknown): void => {
-  visitClassifiedFields(schema, value, assertCapability, { depth: 0 });
+const assertNoCredentialMask: Visit = (entry, classification, path) => {
+  if (classification.type === 'credential' && containsCredentialMask(entry)) {
+    throw new RequestError(
+      { code: 'guard.invalid_input', type: 'body' },
+      new z.ZodError([
+        {
+          code: z.ZodIssueCode.custom,
+          path: [...path],
+          message: 'Cannot submit a masked credential placeholder.',
+        },
+      ])
+    );
+  }
+
+  return entry;
+};
+
+export const assertScopedManagementApiBody = (schema: z.ZodType, value: unknown): void => {
+  visitClassifiedFields(schema, value, assertCapability, []);
+  visitClassifiedFields(schema, value, assertNoCredentialMask, []);
 };
 
 export const maskManagementApiResponse = <Value>(
@@ -193,22 +225,20 @@ export const maskManagementApiResponse = <Value>(
   value: Value,
   allowUnmaskedCredentials: readonly string[]
 ): Value => {
-  const mask: Visit = (entry, classification, { depth, key }) => {
+  const mask: Visit = (entry, classification, path) => {
+    const [topLevelKey] = path;
     if (
       classification.type !== 'credential' ||
-      (depth === 1 && key !== undefined && allowUnmaskedCredentials.includes(key))
+      (path.length === 1 &&
+        typeof topLevelKey === 'string' &&
+        allowUnmaskedCredentials.includes(topLevelKey))
     ) {
       return entry;
-    }
-
-    if (classification.keyFilter && isRecord(entry)) {
-      const matches = classification.keyFilter;
-      return mapRecord(entry, (item, name) => (matches(name) ? maskCredential(item) : item));
     }
 
     return maskCredential(entry);
   };
 
   // eslint-disable-next-line no-restricted-syntax -- Redactions preserve the wire types of the validated response.
-  return visitClassifiedFields(schema, value, mask, { depth: 0 }) as Value;
+  return visitClassifiedFields(schema, value, mask, []) as Value;
 };

@@ -1,14 +1,6 @@
 import { ZodType, type ZodTypeDef } from 'zod';
 
-export type SchemaClassification =
-  | {
-      type: 'credential';
-      /** Redact only matching values in a string-keyed object. */
-      keyFilter?: (key: string) => boolean;
-      /** Reserved for a future Management API credential scope. */
-      unmaskScope?: string;
-    }
-  | { type: 'code' };
+export type SchemaClassification = { type: 'credential' } | { type: 'code' };
 
 const classifications = new WeakMap<
   object,

@@ -109,4 +109,15 @@ describe('parseType', () => {
       hasDefaultValue: true,
     });
   });
+
+  it.each([
+    '/* @sensitive credentials */',
+    '/* @capability unknown */',
+    '/* @unknown foo */',
+    '/* @use */',
+  ])('throws on unrecognized schema annotation %s', (annotation) => {
+    expect(() => parseType(`secret varchar(64) ${annotation} not null,`)).toThrow(
+      `Unrecognized schema annotation for secret: ${annotation}`
+    );
+  });
 });

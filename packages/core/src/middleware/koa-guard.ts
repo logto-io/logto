@@ -21,7 +21,7 @@ import { getConsoleLogFromContext } from '#src/utils/console.js';
 import { buildAppInsightsTelemetry } from '#src/utils/request.js';
 
 import {
-  assertManagementApiBodyCapabilities,
+  assertScopedManagementApiBody,
   isScopedManagementApiRequest,
   maskManagementApiResponse,
 } from './management-api-schema.js';
@@ -257,7 +257,7 @@ export default function koaGuard<
     } as GuardedRequest<GuardQueryT, GuardBodyT, GuardParametersT, GuardFilesT>; // Have to do this since it's too complicated for TS
 
     if (body && isScopedManagementApiRequest(ctx)) {
-      assertManagementApiBodyCapabilities(body, ctx.guard.body);
+      assertScopedManagementApiBody(body, ctx.guard.body);
     }
 
     return next();

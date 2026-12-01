@@ -185,6 +185,20 @@ const parseStringMaxLength = (rawType: string) => {
   );
 };
 
+const isKnownSchemaAnnotation = (annotation: string) =>
+  /^\/\* @use \S+ \*\/$/.test(annotation) ||
+  annotation === '/* @sensitive credential */' ||
+  annotation === '/* @capability code */';
+
+const assertKnownSchemaAnnotations = (name: string, definition: string) => {
+  for (const [annotation] of definition.matchAll(/\/\*\s*@[^*]*\*\//g)) {
+    assert(
+      isKnownSchemaAnnotation(annotation),
+      new Error(`Unrecognized schema annotation for ${name}: ${annotation}`)
+    );
+  }
+};
+
 export const parseType = (tableFieldDefinition: string): Field => {
   const normalized = stripLeadingJsDocComments(tableFieldDefinition);
   const comments = getLeadingJsDocComments(tableFieldDefinition);
@@ -207,6 +221,9 @@ export const parseType = (tableFieldDefinition: string): Field => {
 
   const hasDefaultValue = restLowercased.includes('default');
   const nullable = !restLowercased.includes('not null');
+
+  assertKnownSchemaAnnotations(name, normalized);
+
   const tsType = /\/\* @use (.*?) \*\//.exec(restJoined)?.[1];
   const isCredential = restJoined.includes('/* @sensitive credential */');
   const isCode = restJoined.includes('/* @capability code */');

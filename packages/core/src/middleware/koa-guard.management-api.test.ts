@@ -11,6 +11,7 @@ import {
 import { createMockUtils } from '@logto/shared/esm';
 import { z } from 'zod';
 
+import RequestError from '#src/errors/RequestError/index.js';
 import { emptyMiddleware, createContextWithRouteParameters } from '#src/utils/test-utils.js';
 
 import { type WithAuthContext } from './koa-auth/types.js';
@@ -20,6 +21,16 @@ const { mockEsm } = createMockUtils(jest);
 
 mockEsm('koa-body', () => ({ koaBody: emptyMiddleware }));
 const { default: koaGuard } = await import('./koa-guard.js');
+
+const expectMaskedRejection = async (run: Promise<unknown>, expectedPath: string) => {
+  const error = await run.catch((error_: unknown) => error_);
+  expect(error).toBeInstanceOf(RequestError);
+  if (error instanceof RequestError) {
+    expect(error.code).toBe('guard.invalid_input');
+    expect(error.status).toBe(400);
+    expect(error.details).toContain(expectedPath);
+  }
+};
 
 describe('scoped Management API schemas', () => {
   const baseCtx = createContextWithRouteParameters();
@@ -37,15 +48,15 @@ describe('scoped Management API schemas', () => {
     .merge(z.object({ hideLogtoBranding: z.boolean() }))
     .partial();
 
-  const makeRequest = (
-    body: z.infer<typeof signInExperienceBody>,
+  const makeRequest = <Body extends typeof baseCtx.request.body>(
+    body: Body,
     auth: WithAuthContext['auth'] = scopedAuth
   ) => ({
     ...baseCtx,
     auth,
     request: { ...baseCtx.request, body },
     response: { ...baseCtx.response, status: 200 },
-    guard: { body: {}, query: undefined, params: undefined, files: undefined },
+    guard: { body, query: undefined, params: undefined, files: undefined },
   });
 
   const makeResponse = <Body>(body: Body, auth: WithAuthContext['auth'] = scopedAuth) => ({
@@ -137,7 +148,7 @@ describe('scoped Management API schemas', () => {
     expect(body.tokens[0]?.value).toBe('pat-credential');
   });
 
-  it('returns a minted signing key and masks existing sensitive headers for scoped callers', async () => {
+  it('returns a minted signing key and masks all hook header values while keeping names', async () => {
     const response = Hooks.guard.pick({ signingKey: true, config: true });
     const body = {
       signingKey: 'new-signing-key',
@@ -152,9 +163,80 @@ describe('scoped Management API schemas', () => {
       ...body,
       config: {
         ...body.config,
-        headers: { Authorization: '******', Cookie: '******', 'X-Locale': 'en' },
+        headers: { Authorization: '******', Cookie: '******', 'X-Locale': '******' },
       },
     });
+  });
+
+  it('rejects masked credential placeholders in scoped request bodies before the handler runs', async () => {
+    const hookPatchBody = Hooks.createGuard.omit({ id: true, signingKey: true }).partial();
+    const next = jest.fn();
+
+    await expectMaskedRejection(
+      koaGuard({ body: hookPatchBody, status: [200, 404] })(
+        makeRequest({
+          config: {
+            url: 'https://example.com',
+            headers: { Authorization: '******' },
+          },
+        }),
+        next
+      ),
+      'config.headers.Authorization'
+    );
+
+    await expectMaskedRejection(
+      koaGuard({ body: z.object({ config: captchaConfigGuard }), status: 200 })(
+        makeRequest({
+          config: { type: CaptchaType.Turnstile as const, siteKey: 'public', secretKey: '******' },
+        }),
+        next
+      ),
+      'config.secretKey'
+    );
+
+    await expectMaskedRejection(
+      koaGuard({ body: SsoConnectors.createGuard.pick({ config: true }), status: 200 })(
+        makeRequest({ config: { nested: { clientSecret: '******' } } }),
+        next
+      ),
+      'config'
+    );
+    expect(next).not.toHaveBeenCalled();
+  });
+
+  it('allows real credential values for scoped callers and placeholders for all or non-Management API callers', async () => {
+    const hookPatchBody = Hooks.createGuard.omit({ id: true, signingKey: true }).partial();
+
+    const scopedNext = jest.fn();
+    await koaGuard({ body: hookPatchBody, status: [200, 404] })(
+      makeRequest({
+        config: {
+          url: 'https://example.com',
+          headers: { Authorization: 'Bearer real-token' },
+        },
+      }),
+      scopedNext
+    );
+    expect(scopedNext).toHaveBeenCalledTimes(1);
+
+    for (const auth of [allAuth, { ...scopedAuth, isManagementApi: false }]) {
+      const next = jest.fn();
+      // eslint-disable-next-line no-await-in-loop -- sequential test assertions
+      await koaGuard({ body: hookPatchBody, status: [200, 404] })(
+        makeRequest(
+          {
+            config: {
+              url: 'https://example.com',
+              headers: { Authorization: '******' },
+            },
+          },
+          auth
+        ),
+        next
+      );
+      expect(next).toHaveBeenCalledTimes(1);
+    }
   });
 
   it.each([allAuth, { ...scopedAuth, isManagementApi: false }])(

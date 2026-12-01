@@ -113,10 +113,7 @@ export const hookConfigGuard = z.object({
   /** Method fixed to `POST` */
   url: z.string(),
   /** Additional headers that attach to the request */
-  headers: classify(z.record(z.string()), {
-    type: 'credential',
-    keyFilter: (key) => /authorization|cookie|key|secret|token/i.test(key),
-  }).optional(),
+  headers: z.record(classify(z.string(), { type: 'credential' })).optional(),
   /**
    * @deprecated
    * Retry times when hook response status >= 500.
