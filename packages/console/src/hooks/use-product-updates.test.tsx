@@ -379,36 +379,76 @@ describe('useProductUpdates', () => {
     expect(reloadedTab.result.current.markItemShown('update-c')).toBe(false);
   });
 
-  it('caps stored IDs in localStorage and isolates state per user.id', async () => {
-    const activeItem = makeFeedItem('update-new', '2026-11-21T00:00:00.000Z');
-    mockFetch.mockResolvedValue({ ok: true, json: async () => [activeItem] });
+  it('evicts known obsolete IDs on write while isolating state per user.id and supporting >50 items', async () => {
+    const expiredItem = makeFeedItem('update-expired', '2026-10-01T00:00:00.000Z');
+    const coveredItem = makeFeedItem('update-covered', '2026-11-10T00:00:00.000Z');
+    const newestItem = makeFeedItem('update-55', '2026-11-22T00:00:00.000Z');
+    const activeItems = [
+      ...Array.from({ length: 54 }, (_, index) =>
+        makeFeedItem(
+          `update-${index + 1}`,
+          new Date(Date.parse('2026-11-15T00:00:00.000Z') + index * 60_000).toISOString()
+        )
+      ),
+      newestItem,
+    ];
+
+    mockAuthenticatedUser({
+      customData: {
+        [consoleUserPreferenceKey]: { lastReadUpdateAt: coveredItem.publishedDate },
+      },
+    });
+    mockFetch.mockResolvedValue({
+      ok: true,
+      json: async () => [expiredItem, coveredItem, ...activeItems],
+    });
+
+    localStorage.setItem(
+      getProductUpdatesStorageKey('user-1'),
+      JSON.stringify({
+        dismissedIds: [expiredItem.id, coveredItem.id],
+        shownIds: [expiredItem.id, coveredItem.id],
+      })
+    );
 
     const { result, rerender } = renderHook(() => useProductUpdates());
     await waitFor(() => {
-      expect(result.current.items.map(({ id }) => id)).toEqual(['update-new']);
+      expect(result.current.items).toHaveLength(55);
     });
 
-    expect(result.current.markItemShown('update-new')).toBe(true);
-    expect(result.current.markItemShown('update-new')).toBe(false);
-
+    // Showing the top card sweeps expired & watermark-covered IDs out of localStorage
+    expect(result.current.markItemShown(newestItem.id)).toBe(true);
+    expect(result.current.markItemShown(newestItem.id)).toBe(false);
     expect(JSON.parse(localStorage.getItem(getProductUpdatesStorageKey('user-1')) ?? '{}')).toEqual(
       {
         dismissedIds: [],
-        shownIds: ['update-new'],
+        shownIds: [newestItem.id],
       }
     );
 
+    // Clear all dismisses all 55 cards with no truncation and writes the watermark once
     act(() => {
-      result.current.dismissItem('update-new');
+      result.current.dismissAll();
     });
     expect(result.current.items).toEqual([]);
+    await waitFor(() => {
+      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    });
+    expect(mockUpdateCustomData.mock.calls[0]?.[0]).toMatchObject({
+      [consoleUserPreferenceKey]: { lastReadUpdateAt: newestItem.publishedDate },
+    });
 
     // Switching to user-2 isolates dismissed and shown state cleanly
-    mockAuthenticatedUser({ id: 'user-2' });
+    mockAuthenticatedUser({
+      id: 'user-2',
+      customData: {
+        [consoleUserPreferenceKey]: { lastReadUpdateAt: coveredItem.publishedDate },
+      },
+    });
     rerender();
-    expect(result.current.items.map(({ id }) => id)).toEqual(['update-new']);
-    expect(result.current.markItemShown('update-new')).toBe(true);
-    expect(result.current.markItemShown('update-new')).toBe(false);
+    expect(result.current.items).toHaveLength(55);
+    expect(result.current.markItemShown(newestItem.id)).toBe(true);
+    expect(result.current.markItemShown(newestItem.id)).toBe(false);
   });
 
   it('degrades gracefully when localStorage contains corrupt JSON or throws', async () => {

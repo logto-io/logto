@@ -40,13 +40,17 @@ type UserInteractionSnapshot = {
 
 const mergeInteractionStates = (
   first: ProductUpdatesInteractionState,
-  second: ProductUpdatesInteractionState
+  second: ProductUpdatesInteractionState,
+  obsoleteIds?: ReadonlySet<string>
 ): ProductUpdatesInteractionState => ({
-  dismissedIds: mergeStoredIds(first.dismissedIds, second.dismissedIds),
-  shownIds: mergeStoredIds(first.shownIds, second.shownIds),
+  dismissedIds: mergeStoredIds([first.dismissedIds, second.dismissedIds], obsoleteIds),
+  shownIds: mergeStoredIds([first.shownIds, second.shownIds], obsoleteIds),
 });
 
-const useProductUpdatesInteractionState = (userId?: string) => {
+const useProductUpdatesInteractionState = (
+  userId: string | undefined,
+  obsoleteIds: ReadonlySet<string>
+) => {
   const fallbackByUserRef = useRef(new Map<string, ProductUpdatesInteractionState>());
 
   const readLatest = useCallback((targetUserId?: string): ProductUpdatesInteractionState => {
@@ -74,10 +78,10 @@ const useProductUpdatesInteractionState = (userId?: string) => {
         return;
       }
 
-      const latest = mergeInteractionStates(currentState, readLatest(userId));
+      const latest = mergeInteractionStates(currentState, readLatest(userId), obsoleteIds);
       const next: ProductUpdatesInteractionState = {
         ...latest,
-        [field]: mergeStoredIds(latest[field], ids),
+        [field]: mergeStoredIds([latest[field], ids], obsoleteIds),
       };
 
       fallbackByUserRef.current.set(userId, next);
@@ -87,7 +91,7 @@ const useProductUpdatesInteractionState = (userId?: string) => {
         setSnapshot({ userId, state: next });
       }
     },
-    [currentState, readLatest, userId]
+    [currentState, obsoleteIds, readLatest, userId]
   );
 
   return {
@@ -116,12 +120,6 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
   const [feedState, setFeedState] = useState<FeedState>();
   const attemptedWatermarkByUserRef = useRef(new Map<string, string>());
 
-  const {
-    state: interactionState,
-    readLatest,
-    appendIds,
-  } = useProductUpdatesInteractionState(activeUserId);
-
   useEffect(() => {
     if (!feedUrl) {
       return;
@@ -144,7 +142,7 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
 
   const feedItems = feedUrl && feedState?.url === feedUrl ? feedState.items : undefined;
 
-  const eligibleItems = useMemo(() => {
+  const unreadFeedItems = useMemo(() => {
     if (!isReady || !user || !feedItems) {
       return [];
     }
@@ -152,16 +150,39 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
     return filterUnreadProductUpdates(feedItems, {
       userCreatedAt: user.createdAt,
       lastReadUpdateAt: userPreferences.lastReadUpdateAt,
-    }).flatMap((item): ProductUpdateItem[] => {
-      const url = getProductUpdatesUrl(
-        userPreferences.language,
-        ['updates', encodeURIComponent(item.id)],
-        productUpdatesBaseUrl
-      );
-
-      return url ? [{ ...item, url }] : [];
     });
-  }, [feedItems, isReady, user, userPreferences.language, userPreferences.lastReadUpdateAt]);
+  }, [feedItems, isReady, user, userPreferences.lastReadUpdateAt]);
+
+  const eligibleItems = useMemo(
+    () =>
+      unreadFeedItems.flatMap((item): ProductUpdateItem[] => {
+        const url = getProductUpdatesUrl(
+          userPreferences.language,
+          ['updates', encodeURIComponent(item.id)],
+          productUpdatesBaseUrl
+        );
+
+        return url ? [{ ...item, url }] : [];
+      }),
+    [unreadFeedItems, userPreferences.language]
+  );
+
+  // Only IDs known in the current feed to be expired or already covered by `lastReadUpdateAt`
+  // are evicted on write—so unseen IDs written by a newer tab are always preserved.
+  const obsoleteItemIds = useMemo(() => {
+    if (!isReady || !user || !feedItems) {
+      return new Set<string>();
+    }
+
+    const unreadIdSet = new Set(unreadFeedItems.map(({ id }) => id));
+    return new Set(feedItems.map(({ id }) => id).filter((id) => !unreadIdSet.has(id)));
+  }, [feedItems, isReady, unreadFeedItems, user]);
+
+  const {
+    state: interactionState,
+    readLatest,
+    appendIds,
+  } = useProductUpdatesInteractionState(activeUserId, obsoleteItemIds);
 
   const items = useMemo(
     () => eligibleItems.filter(({ id }) => !interactionState.dismissedIds.includes(id)),

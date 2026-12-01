@@ -26,7 +26,6 @@ export type ProductUpdatesInteractionState = {
 };
 
 export const productUpdatesMaxAgeMs = 30 * 24 * 60 * 60 * 1000;
-export const maxStoredProductUpdateIds = 50;
 
 export const productUpdateFeedItemGuard = z.object({
   id: z.string().min(1),
@@ -80,8 +79,13 @@ export const filterUnreadProductUpdates = <T extends Pick<ProductUpdateFeedItem,
     .sort((first, second) => Date.parse(second.publishedDate) - Date.parse(first.publishedDate));
 };
 
-export const mergeStoredIds = (...lists: ReadonlyArray<readonly string[]>): string[] =>
-  deduplicate(lists.flat()).slice(-maxStoredProductUpdateIds);
+export const mergeStoredIds = (
+  lists: ReadonlyArray<readonly string[]>,
+  obsoleteIds?: ReadonlySet<string>
+): string[] => {
+  const merged = deduplicate(lists.flat());
+  return obsoleteIds && obsoleteIds.size > 0 ? merged.filter((id) => !obsoleteIds.has(id)) : merged;
+};
 
 export const readInteractionState = (userId?: string): ProductUpdatesInteractionState => {
   if (!userId) {

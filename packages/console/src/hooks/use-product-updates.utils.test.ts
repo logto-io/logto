@@ -3,7 +3,6 @@ import {
   filterUnreadProductUpdates,
   getProductUpdatesStorageKey,
   getProductUpdatesUrl,
-  maxStoredProductUpdateIds,
   mergeStoredIds,
   productUpdateFeedItemGuard,
   productUpdatesFeedGuard,
@@ -172,17 +171,18 @@ describe('filterUnreadProductUpdates', () => {
 });
 
 describe('mergeStoredIds', () => {
-  it('deduplicates and retains the most recent IDs up to the cap', () => {
-    expect(mergeStoredIds(['a', 'b'], ['b', 'c'])).toEqual(['a', 'b', 'c']);
-
-    const overflow = Array.from({ length: maxStoredProductUpdateIds + 5 }, (_, index) =>
-      String(index)
-    );
-    const merged = mergeStoredIds(overflow);
-
-    expect(merged).toHaveLength(maxStoredProductUpdateIds);
-    expect(merged[0]).toBe('5');
-    expect(merged.at(-1)).toBe(String(maxStoredProductUpdateIds + 4));
+  it('deduplicates, removes known obsolete IDs, and preserves unknown IDs', () => {
+    expect(
+      mergeStoredIds([
+        ['a', 'b'],
+        ['b', 'c'],
+      ])
+    ).toEqual(['a', 'b', 'c']);
+    expect(mergeStoredIds([['old', 'a', 'from-newer-tab'], ['b']], new Set(['old']))).toEqual([
+      'a',
+      'from-newer-tab',
+      'b',
+    ]);
   });
 });
 
