@@ -261,7 +261,7 @@
           }
         },
         "summary": "Create user",
-        "description": "Create a new user with the given data and assign the default user roles. Creating a user with a verified email can enable impersonation or grant organization membership through just-in-time provisioning on sign-in. Grant `create:users` only to trusted services."
+        "description": "Create a new user with the given data and assign the default user roles. Creating a user with a verified email can enable impersonation or grant organization membership through just-in-time provisioning on sign-in."
       }
     },
     "/api/users/{userId}/password": {
@@ -361,7 +361,7 @@
           }
         },
         "summary": "Verify user password",
-        "description": "Test if the given password matches the user's password. This Management API operation does not apply rate limiting or Sentinel lockout to verification attempts. Grant `update:users` only to trusted services."
+        "description": "Test if the given password matches the user's password. This Management API operation does not apply rate limiting or Sentinel lockout to verification attempts."
       }
     },
     "/api/users/{userId}/has-password": {
