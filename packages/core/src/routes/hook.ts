@@ -226,6 +226,7 @@ export default function hookRoutes<T extends ManagementApiRouter>(
       }),
       response: Hooks.guard,
       responseForOpenApi: availableHookOpenApiGuard,
+      allowUnmaskedCredentials: ['signingKey'],
       status: [201, 400],
     }),
     koaReportSubscriptionUpdates({
@@ -307,6 +308,7 @@ export default function hookRoutes<T extends ManagementApiRouter>(
       params: z.object({ id: z.string() }),
       response: Hooks.guard,
       responseForOpenApi: availableHookOpenApiGuard,
+      allowUnmaskedCredentials: ['signingKey'],
       status: [200, 404],
     }),
     async (ctx, next) => {

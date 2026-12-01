@@ -6,7 +6,7 @@ create table hooks (
   event varchar(128) /* @use HookEvent */,
   events jsonb /* @use HookEvents */ not null default '[]'::jsonb,
   config jsonb /* @use HookConfig */ not null,
-  signing_key varchar(64) not null default '',
+  signing_key varchar(64) /* @sensitive credential */ not null default '',
   enabled boolean not null default true,
   created_at timestamptz not null default(now()),
   primary key (id)

@@ -1,5 +1,9 @@
 import { z } from 'zod';
 
+import { classify } from '../schema-classification.js';
+
+const captchaSecretKeyGuard = classify(z.string(), { type: 'credential' });
+
 export enum CaptchaType {
   RecaptchaEnterprise = 'RecaptchaEnterprise',
   Turnstile = 'Turnstile',
@@ -16,7 +20,7 @@ export enum RecaptchaEnterpriseMode {
 export const turnstileConfigGuard = z.object({
   type: z.literal(CaptchaType.Turnstile),
   siteKey: z.string(),
-  secretKey: z.string(),
+  secretKey: captchaSecretKeyGuard,
 });
 
 export type TurnstileConfig = z.infer<typeof turnstileConfigGuard>;
@@ -24,7 +28,7 @@ export type TurnstileConfig = z.infer<typeof turnstileConfigGuard>;
 export const recaptchaEnterpriseConfigGuard = z.object({
   type: z.literal(CaptchaType.RecaptchaEnterprise),
   siteKey: z.string(),
-  secretKey: z.string(),
+  secretKey: captchaSecretKeyGuard,
   projectId: z.string(),
   domain: z.string().optional(),
   mode: z.nativeEnum(RecaptchaEnterpriseMode).optional(),
@@ -48,7 +52,7 @@ export const capConfigGuard = z.object({
       message: 'The endpoint must be an HTTP(S) URL.',
     }),
   siteKey: z.string(),
-  secretKey: z.string(),
+  secretKey: captchaSecretKeyGuard,
 });
 
 export type CapConfig = z.infer<typeof capConfigGuard>;
@@ -63,7 +67,7 @@ export const geetestConfigGuard = z.object({
   /** The CAPTCHA ID (`captcha_id`) from the GeeTest dashboard. */
   siteKey: z.string(),
   /** The CAPTCHA key (`captcha_key`) from the GeeTest dashboard. */
-  secretKey: z.string(),
+  secretKey: captchaSecretKeyGuard,
 });
 
 export type GeetestConfig = z.infer<typeof geetestConfigGuard>;
@@ -88,7 +92,7 @@ export const friendlyCaptchaConfigGuard = z.object({
   /** The sitekey from the Friendly Captcha dashboard. */
   siteKey: z.string(),
   /** The API key from the Friendly Captcha dashboard. */
-  secretKey: z.string(),
+  secretKey: captchaSecretKeyGuard,
   /** Defaults to {@link FriendlyCaptchaApiEndpoint.Global}. */
   apiEndpoint: z.nativeEnum(FriendlyCaptchaApiEndpoint).optional(),
 });

@@ -12,6 +12,7 @@ import {
   type UserSsoIdentity,
 } from '../../db-entries/index.js';
 import { mfaFactorsGuard, type MfaFactors } from '../../foundations/index.js';
+import { classify } from '../../foundations/schema-classification.js';
 import { InteractionEvent } from '../interactions.js';
 import { GrantType } from '../oidc-config.js';
 import { scopeResponseGuard, type ScopeResponse } from '../scope.js';
@@ -39,7 +40,7 @@ import { accessTokenPayloadGuard, clientCredentialsPayloadGuard } from './oidc-p
 
 export const jwtCustomizerGuard = z.object({
   script: z.string(),
-  environmentVariables: z.record(z.string()).optional(),
+  environmentVariables: z.record(classify(z.string(), { type: 'credential' })).optional(),
   contextSample: jsonObjectGuard.optional(),
   blockIssuanceOnError: z.boolean().optional(),
 });

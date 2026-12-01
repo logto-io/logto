@@ -4,7 +4,7 @@ import { condArray, condString, conditionalString } from '@silverhand/essentials
 import camelcase from 'camelcase';
 import pluralize from 'pluralize';
 
-import type { TableWithType } from './types.js';
+import type { FieldWithType, TableWithType } from './types.js';
 
 const createTypeRemark = (originalType: string) => [
   '',
@@ -35,6 +35,30 @@ const printComments = (
         newLine && '\n'
       ).join('')
   );
+
+const printPrimitiveGuard = (
+  { name, type, isEnum, isString, maxLength, isArray, nullable, hasDefaultValue }: FieldWithType,
+  creating: boolean
+) => {
+  const requiresNonEmptyString = !nullable && name !== tenantId && (creating || !hasDefaultValue);
+  return `z.${isEnum ? `nativeEnum(${type})` : `${type}()`}${conditionalString(
+    isString && requiresNonEmptyString && '.min(1)'
+  )}${conditionalString(isString && maxLength && `.max(${maxLength})`)}${conditionalString(
+    isArray && '.array()'
+  )}`;
+};
+
+const printFieldGuard = (field: FieldWithType, creating: boolean) => {
+  const { name, nullable, hasDefaultValue, tsType, classification } = field;
+  const isTenantId = name === tenantId;
+  const guard = tsType ? `${camelcase(tsType)}Guard` : printPrimitiveGuard(field, creating);
+  const classified = classification ? `classify(${guard}, { type: '${classification}' })` : guard;
+  const optional = creating && (nullable || hasDefaultValue || (!tsType && isTenantId));
+
+  return `  ${camelcase(name)}: ${classified}${conditionalString(
+    nullable && '.nullable()'
+  )}${conditionalString(optional && '.optional()')},`;
+};
 
 export const generateSchema = ({ name, comments, fields }: TableWithType) => {
   const modelName = pluralize(camelcase(name, { pascalCase: true }), 1);
@@ -74,54 +98,12 @@ export const generateSchema = ({ name, comments, fields }: TableWithType) => {
     '',
     `const createGuard: Guard<${databaseEntryType}> = z.object({`,
 
-    ...fields.map(
-      // eslint-disable-next-line complexity
-      ({ name, type, isArray, isEnum, nullable, hasDefaultValue, tsType, isString, maxLength }) => {
-        if (tsType) {
-          return `  ${camelcase(name)}: ${camelcase(tsType)}Guard${conditionalString(
-            nullable && '.nullable()'
-          )}${conditionalString((nullable || hasDefaultValue) && '.optional()')},`;
-        }
-
-        return `  ${camelcase(name)}: z.${isEnum ? `nativeEnum(${type})` : `${type}()`}${
-          // Non-nullable strings should have a min length of 1
-          conditionalString(isString && !(nullable || name === tenantId) && `.min(1)`)
-        }${
-          // String types value in DB should have a max length
-          conditionalString(isString && maxLength && `.max(${maxLength})`)
-        }${conditionalString(isArray && '.array()')}${conditionalString(
-          nullable && '.nullable()'
-        )}${conditionalString(
-          (nullable || hasDefaultValue || name === tenantId) && '.optional()'
-        )},`;
-      }
-    ),
+    ...fields.map((field) => printFieldGuard(field, true)),
     '});',
     '',
     `const guard: Guard<${modelName}> = z.object({`,
 
-    ...fields.map(
-      // eslint-disable-next-line complexity
-      ({ name, type, isArray, isEnum, nullable, tsType, isString, maxLength, hasDefaultValue }) => {
-        if (tsType) {
-          return `  ${camelcase(name)}: ${camelcase(tsType)}Guard${conditionalString(
-            nullable && '.nullable()'
-          )},`;
-        }
-
-        return `  ${camelcase(name)}: z.${isEnum ? `nativeEnum(${type})` : `${type}()`}${
-          // Non-nullable strings should have a min length of 1
-          conditionalString(
-            isString && !(nullable || hasDefaultValue || name === tenantId) && `.min(1)`
-          )
-        }${
-          // String types value in DB should have a max length
-          conditionalString(isString && maxLength && `.max(${maxLength})`)
-        }${conditionalString(isArray && '.array()')}${conditionalString(
-          nullable && '.nullable()'
-        )},`;
-      }
-    ),
+    ...fields.map((field) => printFieldGuard(field, false)),
     '  });',
     '',
     `export const ${camelcase(name, {

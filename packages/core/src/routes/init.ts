@@ -77,7 +77,9 @@ export const createRouters = (tenant: TenantContext) => {
   experienceApiRoutes(experienceRouter, tenant);
 
   const managementRouter: ManagementApiRouter = new Router();
-  managementRouter.use(koaAuth(tenant.envSet, getManagementApiResourceIndicator(tenant.id)));
+  managementRouter.use(
+    koaAuth(tenant.envSet, getManagementApiResourceIndicator(tenant.id), { isManagementApi: true })
+  );
   registerManagementApiPolicyEnforcer(managementRouter);
   managementRouter.use(koaReadOnlyAccess());
   managementRouter.use(koaTenantGuard(tenant.id, tenant.queries));

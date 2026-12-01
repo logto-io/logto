@@ -1,4 +1,5 @@
 import {
+  AccountCenters,
   accountCenterProfileFieldsGuard,
   deleteAccountUrlGuard,
   maximumAuthenticationAgeInSecondsGuard,
@@ -42,7 +43,7 @@ export default function accountCentersRoutes<T extends ManagementApiRouter>(
         fields: accountCenterFieldsApiGuard.optional(),
         webauthnRelatedOrigins: webauthnRelatedOriginsGuard.optional(),
         deleteAccountUrl: deleteAccountUrlGuard.nullable().optional(),
-        customCss: z.string().nullish(),
+        customCss: AccountCenters.createGuard.shape.customCss,
         profileFields: accountCenterProfileFieldsGuard.nullable().optional(),
         maximumAuthenticationAgeInSeconds: maximumAuthenticationAgeInSecondsGuard.optional(),
       }),

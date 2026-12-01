@@ -8,6 +8,7 @@ import {
   type UserProfile,
   webAuthnTransportGuard,
 } from '../../foundations/index.js';
+import { classify } from '../../foundations/schema-classification.js';
 import { type ToZodObject } from '../../utils/zod.js';
 import {
   InteractionEvent,
@@ -41,7 +42,7 @@ export type LogtoAction = {
 export const logtoActionGuard = z
   .object({
     script: z.string(),
-    environmentVariables: z.record(z.string()).optional(),
+    environmentVariables: z.record(classify(z.string(), { type: 'credential' })).optional(),
     contextSample: jsonGuard.optional(),
     enabled: z.boolean().optional(),
     onExecutionError: z.enum(actionExecutionErrorPolicies).optional(),

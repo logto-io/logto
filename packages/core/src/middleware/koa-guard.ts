@@ -20,6 +20,12 @@ import { ResponseBodyError, StatusCodeError } from '#src/errors/ServerError/inde
 import { getConsoleLogFromContext } from '#src/utils/console.js';
 import { buildAppInsightsTelemetry } from '#src/utils/request.js';
 
+import {
+  assertScopedManagementApiBody,
+  isScopedManagementApiRequest,
+  maskManagementApiResponse,
+} from './management-api-schema.js';
+
 /** Configure what and how to guard. */
 export type GuardConfig<QueryT, BodyT, ParametersT, ResponseT, FilesT> = {
   /**
@@ -59,6 +65,8 @@ export type GuardConfig<QueryT, BodyT, ParametersT, ResponseT, FilesT> = {
   response?: ZodType<ResponseT, ZodTypeDef, unknown>;
   /** Override the response schema used for OpenAPI without changing runtime validation. */
   responseForOpenApi?: ZodType<unknown, ZodTypeDef, unknown>;
+  /** Top-level response fields that return credentials minted by this operation. */
+  allowUnmaskedCredentials?: readonly string[];
   /**
    * Guard response status code. It produces a `ServerError` (500) if the response does not satisfy
    * any of the given value(s).
@@ -185,6 +193,23 @@ const normalizeFiles = (files: ScalarOrArrayFiles | undefined) =>
     Object.entries(files).map(([key, value]) => [key, Array.isArray(value) ? value : [value]])
   );
 
+const parseResponseBody = <Value>(
+  schema: ZodType<Value, ZodTypeDef, unknown>,
+  value: unknown,
+  consoleLog: ReturnType<typeof getConsoleLogFromContext>
+): Value => {
+  const result = schema.safeParse(value);
+  if (!result.success) {
+    consoleLog.error('Invalid response:', result.error);
+    throw new ResponseBodyError(result.error);
+  }
+
+  return result.data;
+};
+
+const isScopedManagementApiPermissionError = (ctx: IRouterParamContext, error: RequestError) =>
+  error.code === 'auth.forbidden' && error.status === 403 && isScopedManagementApiRequest(ctx);
+
 /**
  * Guard middleware factory for request and response.
  *
@@ -204,6 +229,7 @@ export default function koaGuard<
   params,
   response,
   responseForOpenApi,
+  allowUnmaskedCredentials = [],
   status,
   files,
 }: GuardConfig<
@@ -230,7 +256,29 @@ export default function koaGuard<
       files: tryParse('files', files, normalizeFiles(ctx.request.files)),
     } as GuardedRequest<GuardQueryT, GuardBodyT, GuardParametersT, GuardFilesT>; // Have to do this since it's too complicated for TS
 
+    if (body && isScopedManagementApiRequest(ctx)) {
+      assertScopedManagementApiBody(body, ctx.guard.body);
+    }
+
     return next();
+  };
+
+  const guardResponse = (ctx: Parameters<typeof guard>[0]) => {
+    if (!response) {
+      return;
+    }
+
+    const consoleLog = getConsoleLogFromContext(ctx);
+    const parsed = parseResponseBody(response, ctx.body, consoleLog);
+    const masked = isScopedManagementApiRequest(ctx)
+      ? maskManagementApiResponse(response, parsed, allowUnmaskedCredentials)
+      : parsed;
+
+    if (!EnvSet.values.isProduction && !Object.is(masked, parsed)) {
+      parseResponseBody(response, masked, consoleLog);
+    }
+
+    ctx.body = masked;
   };
 
   const guardMiddleware: WithGuardConfig<
@@ -281,9 +329,13 @@ export default function koaGuard<
         : guard(ctx, next));
     } catch (error: unknown) {
       // Assert the status code from `RequestError` that is thrown by inner middleware.
-      // Ignore guard errors since they will be always 400 and can be automatically documented
-      // in the OpenAPI route.
-      if (error instanceof RequestError && !error.code.startsWith('guard.')) {
+      // Input validation and Management API permission errors are documented automatically.
+      // This includes `auth.forbidden` from code-capability checks in this guard.
+      if (
+        error instanceof RequestError &&
+        !error.code.startsWith('guard.') &&
+        !isScopedManagementApiPermissionError(ctx, error)
+      ) {
         assertStatusCode(error.status);
       }
 
@@ -291,24 +343,20 @@ export default function koaGuard<
     }
 
     assertStatusCode(ctx.response.status);
-
-    if (response !== undefined) {
-      const result = response.safeParse(ctx.body);
-
-      if (result.success) {
-        // Overwrite the response body with the parsed one, since it will strip out
-        // the properties that are not defined in the schema.
-        ctx.body = result.data;
-      } else {
-        consoleLog.error('Invalid response:', result.error);
-        throw new ResponseBodyError(result.error);
-      }
-    }
+    guardResponse(ctx);
   };
 
   // Intended
   // eslint-disable-next-line @silverhand/fp/no-mutation
-  guardMiddleware.config = { query, body, params, response, responseForOpenApi, status };
+  guardMiddleware.config = {
+    query,
+    body,
+    params,
+    response,
+    responseForOpenApi,
+    allowUnmaskedCredentials,
+    status,
+  };
 
   return guardMiddleware;
 }

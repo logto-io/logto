@@ -5,6 +5,7 @@ export type Field = {
   type?: string;
   customType?: string;
   tsType?: string;
+  classification?: 'credential' | 'code';
   isString: boolean;
   maxLength?: number;
   hasDefaultValue: boolean;

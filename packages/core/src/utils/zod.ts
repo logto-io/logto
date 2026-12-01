@@ -1,5 +1,10 @@
 import { languages, languageTagGuard } from '@logto/language-kit';
-import { jsonGuard, jsonObjectGuard, translationGuard } from '@logto/schemas';
+import {
+  jsonGuard,
+  jsonObjectGuard,
+  translationGuard,
+  unwrapClassifiedSchema,
+} from '@logto/schemas';
 import type { ValuesOf } from '@silverhand/essentials';
 import { conditional, deduplicate } from '@silverhand/essentials';
 import type { OpenAPIV3 } from 'openapi-types';
@@ -147,8 +152,10 @@ const zodLiteralToSwagger = (zodLiteral: ZodLiteral<unknown>): OpenAPIV3.SchemaO
 // Too many zod types :-)
 // eslint-disable-next-line complexity
 export const zodTypeToSwagger = (
-  config: unknown
+  schema: unknown
 ): OpenAPIV3.SchemaObject | OpenAPIV3.ReferenceObject => {
+  const config = unwrapClassifiedSchema(schema);
+
   if (config === jsonObjectGuard) {
     return {
       type: 'object',

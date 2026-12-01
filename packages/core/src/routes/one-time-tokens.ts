@@ -168,6 +168,7 @@ export default function oneTimeTokenRoutes<T extends ManagementApiRouter>(
         })
       ),
       response: OneTimeTokens.guard,
+      allowUnmaskedCredentials: ['token'],
       status: [201, 400],
     }),
     async (ctx, next) => {
