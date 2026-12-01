@@ -30,17 +30,15 @@ import {
   buildResourceScopesToReject,
   filterAndParseMissingResourceScopes,
   revalidateConsentClient,
+  saveUserConsentOrganizations,
 } from './utils.js';
 
-const { InvalidClient, InvalidRedirectUri, InvalidRequest } = errors;
+const { InvalidClient, InvalidRedirectUri } = errors;
 
 export default function consentRoutes<T extends IRouterParamContext>(
   router: Router<unknown, WithInteractionDetailsContext<T>>,
   { provider, envSet, queries, libraries }: TenantContext
 ) {
-  const {
-    applications: { validateUserConsentOrganizationMembership },
-  } = libraries;
   const consentPath = `${interactionPrefix}/consent`;
 
   router.post(
@@ -91,29 +89,14 @@ export default function consentRoutes<T extends IRouterParamContext>(
       });
 
       // Grant the organizations to the application if the user has selected the organizations
-      if (organizationIds?.length) {
-        /** One grant carries one organization for a CIMD client. */
-        if (treatAsCimdClient) {
-          assertThat(
-            organizationIds.length === 1,
-            new InvalidRequest('at most one organization can be consented to a CIMD client')
-          );
-        }
-
-        // Assert that user is a member of all organizations
-        await validateUserConsentOrganizationMembership(userId, organizationIds);
-
-        /** The CIMD counterpart is grant-keyed — `consent()` writes it after `grant.save()`. */
-        if (!treatAsCimdClient) {
-          await queries.applications.userConsentOrganizations.insert(
-            ...organizationIds.map((organizationId) => ({
-              applicationId,
-              userId,
-              organizationId,
-            }))
-          );
-        }
-      }
+      await saveUserConsentOrganizations({
+        queries,
+        libraries,
+        applicationId,
+        userId,
+        organizationIds,
+        treatAsCimdClient,
+      });
 
       /* === Rebuild resource scopes === */
       // The resource scopes saved in the prompt details lost the organization information.

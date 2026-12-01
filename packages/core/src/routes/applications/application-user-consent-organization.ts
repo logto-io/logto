@@ -14,6 +14,7 @@ export default function applicationUserConsentOrganizationRoutes<T extends Manag
       queries: { applications, users },
       libraries: {
         applications: {
+          getApplicationEnabledOrganizationConsentScopes,
           validateThirdPartyApplicationById,
           validateUserConsentOrganizationMembership,
         },
@@ -101,11 +102,16 @@ export default function applicationUserConsentOrganizationRoutes<T extends Manag
       // Assert that user is a member of all organizations
       await validateUserConsentOrganizationMembership(userId, organizationIds);
 
+      const { resourceScopes, organizationScopes } =
+        await getApplicationEnabledOrganizationConsentScopes(id);
+
       await applications.userConsentOrganizations.insert(
         ...organizationIds.map((organizationId) => ({
           applicationId: id,
           userId,
           organizationId,
+          resourceScopes,
+          organizationScopes,
         }))
       );
 

@@ -3,11 +3,24 @@ import {
   Applications,
   Organizations,
   Users,
+  type ConsentedOrganizationScopes,
+  type ConsentedResourceScopes,
 } from '@logto/schemas';
 import { sql, type CommonQueryMethods } from '@silverhand/slonik';
 
 import RelationQueries from '#src/utils/RelationQueries.js';
 import { conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
+
+export type ApplicationUserConsentOrganizationScopes = {
+  resourceScopes: ConsentedResourceScopes;
+  organizationScopes: ConsentedOrganizationScopes;
+};
+
+type InsertApplicationUserConsentOrganization = {
+  applicationId: string;
+  userId: string;
+  organizationId: string;
+} & ApplicationUserConsentOrganizationScopes;
 
 class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
   [typeof Applications, typeof Users, typeof Organizations]
@@ -32,6 +45,34 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     `);
 
     return rows.map(({ organizationId }) => organizationId);
+  }
+
+  /** Insert consented organizations with paired non-NULL scope JSONB values (`on conflict do nothing`). */
+  override async insert(...data: readonly InsertApplicationUserConsentOrganization[]) {
+    if (data.length === 0) {
+      return;
+    }
+
+    const relations = convertToIdentifiers(ApplicationUserConsentOrganizations);
+
+    return this.pool.query(sql`
+      insert into ${relations.table} (
+        ${relations.fields.applicationId},
+        ${relations.fields.userId},
+        ${relations.fields.organizationId},
+        ${relations.fields.resourceScopes},
+        ${relations.fields.organizationScopes}
+      ) values ${sql.join(
+        data.map(
+          ({ applicationId, userId, organizationId, resourceScopes, organizationScopes }) =>
+            sql`(${applicationId}, ${userId}, ${organizationId}, ${sql.jsonb(
+              resourceScopes
+            )}, ${sql.jsonb(organizationScopes)})`
+        ),
+        sql`, `
+      )}
+      on conflict do nothing
+    `);
   }
 
   /** Replace the organizations of a user consented for the application */
