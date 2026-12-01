@@ -1,4 +1,4 @@
-import { appendPath, condString, trySafe } from '@silverhand/essentials';
+import { appendPath, condString, deduplicate, trySafe } from '@silverhand/essentials';
 import { z } from 'zod';
 
 import { storageKeys } from '@/consts/storage';
@@ -21,17 +21,12 @@ export type FilterUnreadProductUpdatesOptions = {
 };
 
 export type ProductUpdatesInteractionState = {
-  readonly dismissed: Readonly<Record<string, number>>;
-  readonly shown: Readonly<Record<string, number>>;
-};
-
-export type PruneInteractionStateOptions = {
-  userCreatedAt?: number;
-  lastReadUpdateAt?: string;
-  now?: number;
+  readonly dismissedIds: readonly string[];
+  readonly shownIds: readonly string[];
 };
 
 export const productUpdatesMaxAgeMs = 30 * 24 * 60 * 60 * 1000;
+export const maxStoredProductUpdateIds = 50;
 
 export const productUpdateFeedItemGuard = z.object({
   id: z.string().min(1),
@@ -42,14 +37,14 @@ export const productUpdateFeedItemGuard = z.object({
 
 export const productUpdatesFeedGuard = z.array(productUpdateFeedItemGuard);
 
-const productUpdatesInteractionStateGuard = z.object({
-  dismissed: z.record(z.string(), z.number().finite()),
-  shown: z.record(z.string(), z.number().finite()),
+const interactionStateGuard = z.object({
+  dismissedIds: z.array(z.string()),
+  shownIds: z.array(z.string()),
 }) satisfies z.ZodType<ProductUpdatesInteractionState>;
 
-export const emptyProductUpdatesInteractionState: ProductUpdatesInteractionState = {
-  dismissed: {},
-  shown: {},
+export const emptyInteractionState: ProductUpdatesInteractionState = {
+  dismissedIds: [],
+  shownIds: [],
 };
 
 export const getProductUpdatesStorageKey = (userId: string) =>
@@ -68,19 +63,12 @@ export const getProductUpdatesUrl = (
   return trySafe(() => appendPath(new URL(baseUrl), localePrefix, ...pathnames).href);
 };
 
-const getProductUpdatesWatermark = ({
-  userCreatedAt,
-  lastReadUpdateAt,
-}: Pick<FilterUnreadProductUpdatesOptions, 'userCreatedAt' | 'lastReadUpdateAt'>): number => {
-  const lastReadAt = lastReadUpdateAt ? Date.parse(lastReadUpdateAt) : Number.NaN;
-  return Number.isNaN(lastReadAt) ? userCreatedAt : Math.max(userCreatedAt, lastReadAt);
-};
-
 export const filterUnreadProductUpdates = <T extends Pick<ProductUpdateFeedItem, 'publishedDate'>>(
   items: readonly T[],
   { userCreatedAt, lastReadUpdateAt, now = Date.now() }: FilterUnreadProductUpdatesOptions
 ): T[] => {
-  const watermark = getProductUpdatesWatermark({ userCreatedAt, lastReadUpdateAt });
+  const lastReadAt = lastReadUpdateAt ? Date.parse(lastReadUpdateAt) : Number.NaN;
+  const watermark = Number.isNaN(lastReadAt) ? userCreatedAt : Math.max(userCreatedAt, lastReadAt);
   const cutoff = now - productUpdatesMaxAgeMs;
 
   return items
@@ -92,77 +80,24 @@ export const filterUnreadProductUpdates = <T extends Pick<ProductUpdateFeedItem,
     .sort((first, second) => Date.parse(second.publishedDate) - Date.parse(first.publishedDate));
 };
 
-export const resolveProductUpdateTimestamp = (publishedDate?: string, now = Date.now()): number => {
-  const parsed = publishedDate ? Date.parse(publishedDate) : Number.NaN;
-  return Number.isNaN(parsed) ? now : parsed;
-};
+export const mergeStoredIds = (...lists: ReadonlyArray<readonly string[]>): string[] =>
+  deduplicate(lists.flat()).slice(-maxStoredProductUpdateIds);
 
-const mergeTimestampRecords = (
-  first: Readonly<Record<string, number>>,
-  second: Readonly<Record<string, number>>
-): Record<string, number> => ({
-  ...first,
-  ...Object.fromEntries(
-    Object.entries(second).map(([id, timestamp]): [string, number] => [
-      id,
-      Math.max(first[id] ?? Number.NEGATIVE_INFINITY, timestamp),
-    ])
-  ),
-});
-
-export const mergeInteractionState = (
-  first: ProductUpdatesInteractionState,
-  second: ProductUpdatesInteractionState
-): ProductUpdatesInteractionState => ({
-  dismissed: mergeTimestampRecords(first.dismissed, second.dismissed),
-  shown: mergeTimestampRecords(first.shown, second.shown),
-});
-
-const pruneTimestampRecord = (
-  record: Readonly<Record<string, number>>,
-  { userCreatedAt, lastReadUpdateAt, now = Date.now() }: PruneInteractionStateOptions
-): Record<string, number> => {
-  const cutoff = now - productUpdatesMaxAgeMs;
-  const watermark =
-    userCreatedAt === undefined
-      ? Number.NEGATIVE_INFINITY
-      : getProductUpdatesWatermark({ userCreatedAt, lastReadUpdateAt });
-
-  return Object.fromEntries(
-    Object.entries(record).filter(
-      ([, timestamp]) =>
-        Number.isFinite(timestamp) &&
-        timestamp >= cutoff &&
-        (Number.isNaN(watermark) || timestamp > watermark)
-    )
-  );
-};
-
-export const pruneInteractionState = (
-  state: ProductUpdatesInteractionState,
-  options: PruneInteractionStateOptions
-): ProductUpdatesInteractionState => ({
-  dismissed: pruneTimestampRecord(state.dismissed, options),
-  shown: pruneTimestampRecord(state.shown, options),
-});
-
-export const readProductUpdatesInteractionState = (
-  userId?: string
-): ProductUpdatesInteractionState => {
+export const readInteractionState = (userId?: string): ProductUpdatesInteractionState => {
   if (!userId) {
-    return emptyProductUpdatesInteractionState;
+    return emptyInteractionState;
   }
 
   const raw = trySafe(() => localStorage.getItem(getProductUpdatesStorageKey(userId)));
   if (!raw) {
-    return emptyProductUpdatesInteractionState;
+    return emptyInteractionState;
   }
 
-  const parsed = trySafe(() => productUpdatesInteractionStateGuard.safeParse(JSON.parse(raw)));
-  return parsed?.success ? parsed.data : emptyProductUpdatesInteractionState;
+  const parsed = trySafe(() => interactionStateGuard.safeParse(JSON.parse(raw)));
+  return parsed?.success ? parsed.data : emptyInteractionState;
 };
 
-export const writeProductUpdatesInteractionState = (
+export const writeInteractionState = (
   userId: string,
   state: ProductUpdatesInteractionState
 ): void => {

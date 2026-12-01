@@ -379,18 +379,9 @@ describe('useProductUpdates', () => {
     expect(reloadedTab.result.current.markItemShown('update-c')).toBe(false);
   });
 
-  it('prunes expired or watermark-covered entries from localStorage and isolates state per user.id', async () => {
+  it('caps stored IDs in localStorage and isolates state per user.id', async () => {
     const activeItem = makeFeedItem('update-new', '2026-11-21T00:00:00.000Z');
     mockFetch.mockResolvedValue({ ok: true, json: async () => [activeItem] });
-
-    const expiredTs = Date.parse('2026-10-01T00:00:00.000Z');
-    localStorage.setItem(
-      getProductUpdatesStorageKey('user-1'),
-      JSON.stringify({
-        dismissed: { 'expired-old-update': expiredTs },
-        shown: { 'expired-old-update': expiredTs },
-      })
-    );
 
     const { result, rerender } = renderHook(() => useProductUpdates());
     await waitFor(() => {
@@ -402,8 +393,8 @@ describe('useProductUpdates', () => {
 
     expect(JSON.parse(localStorage.getItem(getProductUpdatesStorageKey('user-1')) ?? '{}')).toEqual(
       {
-        dismissed: {},
-        shown: { 'update-new': Date.parse(activeItem.publishedDate) },
+        dismissedIds: [],
+        shownIds: ['update-new'],
       }
     );
 

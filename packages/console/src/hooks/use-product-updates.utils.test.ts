@@ -1,14 +1,13 @@
 import {
-  emptyProductUpdatesInteractionState,
   fetchProductUpdatesFeed,
   filterUnreadProductUpdates,
   getProductUpdatesStorageKey,
   getProductUpdatesUrl,
-  mergeInteractionState,
+  maxStoredProductUpdateIds,
+  mergeStoredIds,
   productUpdateFeedItemGuard,
   productUpdatesFeedGuard,
   productUpdatesMaxAgeMs,
-  pruneInteractionState,
   type FilterUnreadProductUpdatesOptions,
   type ProductUpdateFeedItem,
 } from './use-product-updates.utils';
@@ -172,67 +171,18 @@ describe('filterUnreadProductUpdates', () => {
   });
 });
 
-describe('interaction state merge and pruning', () => {
-  it('merges interaction states preserving keys from both snapshots and newer timestamps', () => {
-    const merged = mergeInteractionState(
-      {
-        dismissed: { 'update-a': 100, 'update-b': 200 },
-        shown: { 'update-a': 100 },
-      },
-      {
-        dismissed: { 'update-b': 250, 'update-c': 300 },
-        shown: { 'update-c': 300 },
-      }
+describe('mergeStoredIds', () => {
+  it('deduplicates and retains the most recent IDs up to the cap', () => {
+    expect(mergeStoredIds(['a', 'b'], ['b', 'c'])).toEqual(['a', 'b', 'c']);
+
+    const overflow = Array.from({ length: maxStoredProductUpdateIds + 5 }, (_, index) =>
+      String(index)
     );
+    const merged = mergeStoredIds(overflow);
 
-    expect(merged).toEqual({
-      dismissed: { 'update-a': 100, 'update-b': 250, 'update-c': 300 },
-      shown: { 'update-a': 100, 'update-c': 300 },
-    });
-    expect(
-      mergeInteractionState(
-        emptyProductUpdatesInteractionState,
-        emptyProductUpdatesInteractionState
-      )
-    ).toEqual(emptyProductUpdatesInteractionState);
-  });
-
-  it('prunes only entries older than 30 days or covered by watermark while retaining active entries', () => {
-    const expiredTs = nowMs - productUpdatesMaxAgeMs - 1;
-    const coveredTs = Date.parse('2026-11-15T00:00:00.000Z');
-    const activeTs = Date.parse('2026-11-21T00:00:00.000Z');
-    const newerTabTs = Date.parse('2026-11-22T12:00:00.000Z');
-
-    const pruned = pruneInteractionState(
-      {
-        dismissed: {
-          expired: expiredTs,
-          covered: coveredTs,
-          active: activeTs,
-          'from-newer-tab': newerTabTs,
-        },
-        shown: {
-          expired: expiredTs,
-          covered: coveredTs,
-          'from-newer-tab': newerTabTs,
-        },
-      },
-      {
-        userCreatedAt: Date.parse('2026-11-01T00:00:00.000Z'),
-        lastReadUpdateAt: '2026-11-15T00:00:00.000Z',
-        now: nowMs,
-      }
-    );
-
-    expect(pruned).toEqual({
-      dismissed: {
-        active: activeTs,
-        'from-newer-tab': newerTabTs,
-      },
-      shown: {
-        'from-newer-tab': newerTabTs,
-      },
-    });
+    expect(merged).toHaveLength(maxStoredProductUpdateIds);
+    expect(merged[0]).toBe('5');
+    expect(merged.at(-1)).toBe(String(maxStoredProductUpdateIds + 4));
   });
 });
 

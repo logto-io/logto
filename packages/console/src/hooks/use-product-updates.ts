@@ -6,19 +6,16 @@ import { isCloud, productUpdatesBaseUrl } from '@/consts/env';
 
 import useCurrentUser from './use-current-user';
 import {
-  emptyProductUpdatesInteractionState,
+  emptyInteractionState,
   fetchProductUpdatesFeed,
   filterUnreadProductUpdates,
   getProductUpdatesUrl,
-  mergeInteractionState,
-  pruneInteractionState,
-  readProductUpdatesInteractionState,
-  resolveProductUpdateTimestamp,
-  writeProductUpdatesInteractionState,
+  mergeStoredIds,
+  readInteractionState,
+  writeInteractionState,
   type ProductUpdateFeedItem,
   type ProductUpdateItem,
   type ProductUpdatesInteractionState,
-  type PruneInteractionStateOptions,
 } from './use-product-updates.utils';
 import useUserPreferences from './use-user-preferences';
 
@@ -41,21 +38,24 @@ type UserInteractionSnapshot = {
   readonly state: ProductUpdatesInteractionState;
 };
 
-const useProductUpdatesInteractionState = (
-  userId: string | undefined,
-  pruneOptions: PruneInteractionStateOptions
-) => {
+const mergeInteractionStates = (
+  first: ProductUpdatesInteractionState,
+  second: ProductUpdatesInteractionState
+): ProductUpdatesInteractionState => ({
+  dismissedIds: mergeStoredIds(first.dismissedIds, second.dismissedIds),
+  shownIds: mergeStoredIds(first.shownIds, second.shownIds),
+});
+
+const useProductUpdatesInteractionState = (userId?: string) => {
   const fallbackByUserRef = useRef(new Map<string, ProductUpdatesInteractionState>());
 
   const readLatest = useCallback((targetUserId?: string): ProductUpdatesInteractionState => {
     if (!targetUserId) {
-      return emptyProductUpdatesInteractionState;
+      return emptyInteractionState;
     }
 
-    const stored = readProductUpdatesInteractionState(targetUserId);
-    const fallback =
-      fallbackByUserRef.current.get(targetUserId) ?? emptyProductUpdatesInteractionState;
-    return mergeInteractionState(fallback, stored);
+    const fallback = fallbackByUserRef.current.get(targetUserId) ?? emptyInteractionState;
+    return mergeInteractionStates(fallback, readInteractionState(targetUserId));
   }, []);
 
   const [snapshot, setSnapshot] = useState<UserInteractionSnapshot>(() => ({
@@ -68,31 +68,32 @@ const useProductUpdatesInteractionState = (
     [readLatest, snapshot, userId]
   );
 
-  const commit = useCallback(
-    (
-      updater: (current: ProductUpdatesInteractionState) => ProductUpdatesInteractionState,
-      { updateReactState }: { updateReactState: boolean }
-    ) => {
-      if (!userId) {
+  const appendIds = useCallback(
+    (field: keyof ProductUpdatesInteractionState, ids: readonly string[]) => {
+      if (!userId || ids.length === 0) {
         return;
       }
 
-      const latest = mergeInteractionState(currentState, readLatest(userId));
-      const next = pruneInteractionState(updater(latest), pruneOptions);
-      fallbackByUserRef.current.set(userId, next);
-      writeProductUpdatesInteractionState(userId, next);
+      const latest = mergeInteractionStates(currentState, readLatest(userId));
+      const next: ProductUpdatesInteractionState = {
+        ...latest,
+        [field]: mergeStoredIds(latest[field], ids),
+      };
 
-      if (updateReactState) {
+      fallbackByUserRef.current.set(userId, next);
+      writeInteractionState(userId, next);
+
+      if (field === 'dismissedIds') {
         setSnapshot({ userId, state: next });
       }
     },
-    [currentState, pruneOptions, readLatest, userId]
+    [currentState, readLatest, userId]
   );
 
   return {
     state: currentState,
     readLatest,
-    commit,
+    appendIds,
   };
 };
 
@@ -115,19 +116,11 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
   const [feedState, setFeedState] = useState<FeedState>();
   const attemptedWatermarkByUserRef = useRef(new Map<string, string>());
 
-  const pruneOptions = useMemo(
-    (): PruneInteractionStateOptions => ({
-      userCreatedAt: user?.createdAt,
-      lastReadUpdateAt: userPreferences.lastReadUpdateAt,
-    }),
-    [user?.createdAt, userPreferences.lastReadUpdateAt]
-  );
-
   const {
     state: interactionState,
     readLatest,
-    commit,
-  } = useProductUpdatesInteractionState(activeUserId, pruneOptions);
+    appendIds,
+  } = useProductUpdatesInteractionState(activeUserId);
 
   useEffect(() => {
     if (!feedUrl) {
@@ -170,14 +163,9 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
     });
   }, [feedItems, isReady, user, userPreferences.language, userPreferences.lastReadUpdateAt]);
 
-  const eligibleItemById = useMemo(
-    () => new Map(eligibleItems.map((item) => [item.id, item])),
-    [eligibleItems]
-  );
-
   const items = useMemo(
-    () => eligibleItems.filter(({ id }) => !(id in interactionState.dismissed)),
-    [eligibleItems, interactionState.dismissed]
+    () => eligibleItems.filter(({ id }) => !interactionState.dismissedIds.includes(id)),
+    [eligibleItems, interactionState.dismissedIds]
   );
 
   const latestEligiblePublishedDate = eligibleItems[0]?.publishedDate;
@@ -201,64 +189,30 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
     });
   }, [activeUserId, latestEligiblePublishedDate, shouldReconcileWatermark, updateUserPreferences]);
 
-  const dismissItems = useCallback(
-    (itemsToDismiss: ReadonlyArray<Pick<ProductUpdateFeedItem, 'id' | 'publishedDate'>>) => {
-      if (!activeUserId || itemsToDismiss.length === 0) {
-        return;
-      }
-
-      const entries = Object.fromEntries(
-        itemsToDismiss.map(({ id, publishedDate }) => [
-          id,
-          resolveProductUpdateTimestamp(publishedDate),
-        ])
-      );
-
-      commit(
-        (current) => ({
-          ...current,
-          dismissed: { ...current.dismissed, ...entries },
-        }),
-        { updateReactState: true }
-      );
-    },
-    [activeUserId, commit]
-  );
-
   const dismissItem = useCallback(
     (id: string) => {
-      const item = eligibleItemById.get(id);
-      dismissItems([{ id, publishedDate: item?.publishedDate ?? '' }]);
+      appendIds('dismissedIds', [id]);
     },
-    [dismissItems, eligibleItemById]
+    [appendIds]
   );
 
   const dismissAll = useCallback(() => {
-    dismissItems(eligibleItems);
-  }, [dismissItems, eligibleItems]);
+    appendIds(
+      'dismissedIds',
+      eligibleItems.map(({ id }) => id)
+    );
+  }, [appendIds, eligibleItems]);
 
   const markItemShown = useCallback(
     (id: string): boolean => {
-      if (!activeUserId) {
+      if (!activeUserId || readLatest(activeUserId).shownIds.includes(id)) {
         return false;
       }
 
-      const latest = readLatest(activeUserId);
-      if (id in latest.shown) {
-        return false;
-      }
-
-      const timestamp = resolveProductUpdateTimestamp(eligibleItemById.get(id)?.publishedDate);
-      commit(
-        (current) => ({
-          ...current,
-          shown: { ...current.shown, [id]: timestamp },
-        }),
-        { updateReactState: false }
-      );
+      appendIds('shownIds', [id]);
       return true;
     },
-    [activeUserId, commit, eligibleItemById, readLatest]
+    [activeUserId, appendIds, readLatest]
   );
 
   return {
