@@ -26,7 +26,24 @@ import {
 import { assert, conditional } from '@silverhand/essentials';
 import { errors, interactionPolicy, type KoaContextWithOIDC } from 'oidc-provider';
 
-const { Check, base } = interactionPolicy;
+const { Check, Prompt, base } = interactionPolicy;
+
+export const selectAccountPrompt = 'select_account';
+
+export const isAccountSelectionPending = ({ oidc }: KoaContextWithOIDC) =>
+  Boolean(oidc.session?.accountId) &&
+  !oidc.result?.login &&
+  !oidc.params?.one_time_token &&
+  oidc.promptPending(selectAccountPrompt);
+
+export const isFreshAccountSignInPending = ({ oidc }: KoaContextWithOIDC) =>
+  !oidc.result?.login &&
+  (oidc.result?.[selectAccountPrompt] === 'another' ||
+    // An app can request account selection by default. Honor the one-time link in that case.
+    (Boolean(oidc.params?.one_time_token) && oidc.promptPending(selectAccountPrompt)));
+
+const hasSessionForStepUp = (ctx: KoaContextWithOIDC) =>
+  Boolean(ctx.oidc.session?.accountId) && !isFreshAccountSignInPending(ctx);
 
 /** The login prompt reason written when an authenticated session does not satisfy the request. */
 export const acrUnmetReason = 'acr_unmet';
@@ -150,7 +167,6 @@ const buildAcrUnmetCheck = () =>
     'requested authentication context could not be obtained',
     'unmet_authentication_requirements',
     (ctx) => {
-      const { oidc } = ctx;
       const requestedAcrValues = getRequestedAcrValues(ctx);
 
       if (!requestedAcrValues) {
@@ -163,7 +179,7 @@ const buildAcrUnmetCheck = () =>
         );
       }
 
-      if (!oidc.session?.accountId) {
+      if (!hasSessionForStepUp(ctx)) {
         return Check.NO_NEED_TO_PROMPT;
       }
 
@@ -223,13 +239,38 @@ const buildAcrUnmetCheck = () =>
  * check above stays silent) can treat the requested list as one more completion requirement. When
  * the check requests a step-up, its own details replace this entry with the full step-up context.
  */
-export const buildInteractionPolicy = (): interactionPolicy.DefaultPolicy => {
+export const buildInteractionPolicy = (
+  isDevFeaturesEnabled = false
+): interactionPolicy.DefaultPolicy => {
   const policy = base();
   const loginPrompt = policy.get('login');
 
   assert(loginPrompt, new TypeError('The default interaction policy has no login prompt'));
 
   loginPrompt.checks.add(buildAcrUnmetCheck(), 0);
+
+  // Account selection for interactive OIDC sign-in.
+  if (isDevFeaturesEnabled) {
+    const selectAccount = new Prompt({ name: selectAccountPrompt, requestable: true });
+    selectAccount.checks.remove(`${selectAccountPrompt}_prompt`);
+    selectAccount.checks.add(
+      new Check(
+        'select_account_prompt',
+        'The end-user must choose an account',
+        'account_selection_required',
+        isAccountSelectionPending
+      )
+    );
+    policy.add(selectAccount, 0);
+    loginPrompt.checks.add(
+      new Check(
+        'sign_in_with_another_account',
+        'The end-user chose to sign in with another account',
+        'login_required',
+        isFreshAccountSignInPending
+      )
+    );
+  }
 
   const { details: baseDetails } = loginPrompt;
 

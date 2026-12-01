@@ -14,6 +14,7 @@ export const sessionNotFoundPath = '/unknown-session';
 
 export const guardedPath = [
   '/sign-in',
+  '/select-account',
   '/consent',
   '/register',
   '/single-sign-on',

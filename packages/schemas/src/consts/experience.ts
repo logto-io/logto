@@ -8,6 +8,7 @@ const routes = Object.freeze({
   identifierSignIn: 'identifier-sign-in',
   identifierRegister: 'identifier-register',
   switchAccount: 'switch-account',
+  selectAccount: 'select-account',
   oneTimeToken: 'one-time-token',
   accountSuspended: 'account-suspended',
   trustedDevice: 'trusted-device',
