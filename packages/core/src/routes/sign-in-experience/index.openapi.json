@@ -138,7 +138,7 @@
       },
       "patch": {
         "summary": "Update default sign-in experience settings",
-        "description": "Update the default sign-in experience settings with the provided data. When using a fine-grained Management API token without `all`, omit `customContent`, `customCss`, `customUiAssets`, and `customUiCsp` from the request body. Setting or clearing these fields requires `all`.",
+        "description": "Update the default sign-in experience settings with the provided data.",
         "parameters": [
           {
             "name": "removeUnusedDemoSocialConnector",

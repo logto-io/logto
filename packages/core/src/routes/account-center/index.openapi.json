@@ -20,7 +20,7 @@
       "patch": {
         "operationId": "UpdateAccountCenterSettings",
         "summary": "Update account center settings",
-        "description": "Update the account center settings with the provided settings. When using a fine-grained Management API token without `all`, omit `customCss` from the request body. Setting or clearing this field requires `all`.",
+        "description": "Update the account center settings with the provided settings.",
         "requestBody": {
           "content": {
             "application/json": {

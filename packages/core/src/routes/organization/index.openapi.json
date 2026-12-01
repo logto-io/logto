@@ -9,7 +9,7 @@
     "/api/organizations": {
       "post": {
         "summary": "Create an organization",
-        "description": "Create a new organization with the given data. When using a fine-grained Management API token without `all`, omit `customCss` from the request body.",
+        "description": "Create a new organization with the given data.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -71,7 +71,7 @@
       },
       "patch": {
         "summary": "Update organization",
-        "description": "Update organization details by ID with the given data. When using a fine-grained Management API token without `all`, omit `customCss` from the request body. Setting or clearing this field requires `all`.",
+        "description": "Update organization details by ID with the given data.",
         "requestBody": {
           "content": {
             "application/json": {
