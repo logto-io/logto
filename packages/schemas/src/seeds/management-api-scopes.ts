@@ -11,6 +11,12 @@ export const ManagementApiScope = Object.freeze({
   CreateUsers: 'create:users',
   UpdateUsers: 'update:users',
   DeleteUsers: 'delete:users',
+  ReadOrganizations: 'read:organizations',
+  CreateOrganizations: 'create:organizations',
+  UpdateOrganizations: 'update:organizations',
+  DeleteOrganizations: 'delete:organizations',
+  ReadOrganizationRoles: 'read:organization_roles',
+  ReadOrganizationScopes: 'read:organization_scopes',
 } as const);
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- companion const object and union type
@@ -30,6 +36,15 @@ export const managementApiScopeDescriptions: Readonly<Record<ManagementApiScope,
     [ManagementApiScope.UpdateUsers]:
       'Update user profiles, sign-in identifiers, passwords, custom data, and suspension status, and revoke sessions, grants, or trusted devices. Changing identifiers or passwords can enable account takeover. Custom JWT scripts can include custom data in token claims. This scope also permits password verification without Management API rate limiting or Sentinel lockout.',
     [ManagementApiScope.DeleteUsers]: 'Delete users.',
+    [ManagementApiScope.ReadOrganizations]:
+      'Read organizations, organization members, applications, just-in-time provisioning settings, and organization invitations.',
+    [ManagementApiScope.CreateOrganizations]: 'Create organizations.',
+    [ManagementApiScope.UpdateOrganizations]:
+      'Update organization settings, including MFA requirements (isMfaRequired), and manage organization user memberships.',
+    [ManagementApiScope.DeleteOrganizations]: 'Delete organizations.',
+    [ManagementApiScope.ReadOrganizationRoles]:
+      'Read organization roles and their assigned organization and API resource scopes.',
+    [ManagementApiScope.ReadOrganizationScopes]: 'Read organization scopes.',
   });
 
 const scopeValues: readonly ManagementApiScope[] =

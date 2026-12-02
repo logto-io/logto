@@ -1,4 +1,4 @@
-import { OrganizationScopes } from '@logto/schemas';
+import { ManagementApiScope, OrganizationScopes } from '@logto/schemas';
 
 import SchemaRouter from '#src/utils/SchemaRouter.js';
 
@@ -29,6 +29,10 @@ export default function organizationScopeRoutes<T extends ManagementApiRouter>(
     errorHandler,
     searchFields: ['name'],
     isPaginationOptional: true,
+    permissions: {
+      get: ManagementApiScope.ReadOrganizationScopes,
+      getById: ManagementApiScope.ReadOrganizationScopes,
+    },
   });
 
   originalRouter.use(router.routes());
