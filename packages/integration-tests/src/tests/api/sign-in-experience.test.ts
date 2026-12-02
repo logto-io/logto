@@ -43,11 +43,11 @@ describe('admin console sign-in experience', () => {
         isDarkModeEnabled: true,
       },
       branding: {
-        logoUrl: 'mock://fake-url/logo.png',
-        darkLogoUrl: 'mock://fake-url/dark-logo.png',
+        logoUrl: 'https://fake-url/logo.png',
+        darkLogoUrl: 'https://fake-url/dark-logo.png',
       },
-      termsOfUseUrl: 'mock://fake-url/terms',
-      privacyPolicyUrl: 'mock://fake-url/privacy',
+      termsOfUseUrl: 'https://fake-url/terms',
+      privacyPolicyUrl: 'https://fake-url/privacy',
       mfa: {
         policy: MfaPolicy.PromptAtSignInAndSignUp,
         factors: [],

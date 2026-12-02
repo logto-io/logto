@@ -136,7 +136,7 @@ describe('server-side rendering', () => {
   });
 
   it('should render the page with data from the server with valid organization ID', async () => {
-    const logoUrl = 'mock://fake-url-for-ssr/logo.png';
+    const logoUrl = 'https://fake-url-for-ssr/logo.png';
     const organizationApi = new OrganizationApiTest();
     const organization = await organizationApi.create({ name: 'foo', branding: { logoUrl } });
     const experience = new ExpectExperience(await browser.newPage());

@@ -32,10 +32,10 @@ describe('overrides', () => {
     isDarkModeEnabled: true,
   } satisfies Color);
   const omniBranding = Object.freeze({
-    logoUrl: 'mock://fake-url-for-omni/logo.png',
-    darkLogoUrl: 'mock://fake-url-for-omni/dark-logo.png',
-    favicon: 'mock://fake-url-for-omni/favicon.ico',
-    darkFavicon: 'mock://fake-url-for-omni/dark-favicon.ico',
+    logoUrl: 'https://fake-url-for-omni/logo.png',
+    darkLogoUrl: 'https://fake-url-for-omni/dark-logo.png',
+    favicon: 'https://fake-url-for-omni/favicon.ico',
+    darkFavicon: 'https://fake-url-for-omni/dark-favicon.ico',
   } satisfies Branding);
   const omniCustomCss = '.logto_main-content { background-color: #f00 !important; }';
 
@@ -44,10 +44,10 @@ describe('overrides', () => {
     darkPrimaryColor: '#f0f',
   } satisfies PartialColor);
   const appBranding = Object.freeze({
-    logoUrl: 'mock://fake-url-for-app/logo.png',
-    darkLogoUrl: 'mock://fake-url-for-app/dark-logo.png',
-    favicon: 'mock://fake-url-for-app/favicon.ico',
-    darkFavicon: 'mock://fake-url-for-app/dark-favicon.ico',
+    logoUrl: 'https://fake-url-for-app/logo.png',
+    darkLogoUrl: 'https://fake-url-for-app/dark-logo.png',
+    favicon: 'https://fake-url-for-app/favicon.ico',
+    darkFavicon: 'https://fake-url-for-app/dark-favicon.ico',
   } satisfies Branding);
   const appCustomCss = '.logto_main-content { background-color: #0f0 !important; }';
 
@@ -56,10 +56,10 @@ describe('overrides', () => {
     darkPrimaryColor: '#ff0',
   } satisfies PartialColor);
   const organizationBranding = Object.freeze({
-    logoUrl: 'mock://fake-url-for-org/logo.png',
-    darkLogoUrl: 'mock://fake-url-for-org/dark-logo.png',
-    favicon: 'mock://fake-url-for-org/favicon.ico',
-    darkFavicon: 'mock://fake-url-for-org/dark-favicon.ico',
+    logoUrl: 'https://fake-url-for-org/logo.png',
+    darkLogoUrl: 'https://fake-url-for-org/dark-logo.png',
+    favicon: 'https://fake-url-for-org/favicon.ico',
+    darkFavicon: 'https://fake-url-for-org/dark-favicon.ico',
   } satisfies Branding);
   const organizationCustomCss = '.logto_main-content { background-color: #00f !important; }';
 
