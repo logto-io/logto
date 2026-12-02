@@ -9,7 +9,7 @@
     "/api/subject-tokens": {
       "post": {
         "summary": "Create a new subject token.",
-        "description": "Create a new subject token for the use of impersonating the user.",
+        "description": "Create a new subject token for user impersonation. Arbitrary `context` data supplied here is exposed as `subjectTokenContext` to Custom JWT scripts.",
         "requestBody": {
           "content": {
             "application/json": {

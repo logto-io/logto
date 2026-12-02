@@ -1,10 +1,11 @@
-import { jsonObjectGuard, subjectTokenResponseGuard } from '@logto/schemas';
+import { jsonObjectGuard, ManagementApiScope, subjectTokenResponseGuard } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { addSeconds } from 'date-fns';
 import { object, string } from 'zod';
 
 import { subjectTokenExpiresIn, subjectTokenPrefix } from '#src/constants/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { koaQuotaGuard } from '#src/middleware/koa-quota-guard.js';
 
 import { type RouterInitArgs, type ManagementApiRouter } from './types.js';
@@ -25,6 +26,7 @@ export default function subjectTokenRoutes<T extends ManagementApiRouter>(
 
   router.post(
     '/subject-tokens',
+    koaManagementApiPermission(ManagementApiScope.CreateSubjectTokens),
     koaQuotaGuard({ key: 'subjectTokenEnabled', quota }),
     koaGuard({
       body: object({

@@ -1,7 +1,9 @@
 import { emailRegEx } from '@logto/core-kit';
 import {
+  ManagementApiScope,
   type OneTimeTokenContext,
   OneTimeTokens,
+  PredefinedScope,
   oneTimeTokenContextGuard,
   oneTimeTokenStatusGuard,
   RoleType,
@@ -13,6 +15,9 @@ import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission, {
+  assertHasScope,
+} from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import { assertNotReadOnly } from '#src/middleware/koa-read-only-access.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -110,6 +115,7 @@ export default function oneTimeTokenRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/one-time-tokens',
+    koaManagementApiPermission(ManagementApiScope.ReadOneTimeTokens),
     koaPagination({ isOptional: true }),
     koaGuard({
       query: z.object({
@@ -139,6 +145,7 @@ export default function oneTimeTokenRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/one-time-tokens/:id',
+    koaManagementApiPermission(ManagementApiScope.ReadOneTimeTokens),
     koaGuard({
       params: z.object({
         id: z.string().min(1),
@@ -159,6 +166,7 @@ export default function oneTimeTokenRoutes<T extends ManagementApiRouter>(
   );
   router.post(
     '/one-time-tokens',
+    koaManagementApiPermission(ManagementApiScope.CreateOneTimeTokens),
     koaGuard({
       body: OneTimeTokens.createGuard.pick({ email: true }).merge(
         z.object({
@@ -169,11 +177,18 @@ export default function oneTimeTokenRoutes<T extends ManagementApiRouter>(
       ),
       response: OneTimeTokens.guard,
       allowUnmaskedCredentials: ['token'],
-      status: [201, 400],
+      status: [201, 400, 403],
     }),
     async (ctx, next) => {
       const { body } = ctx.guard;
       const { expiresIn, ...rest } = body;
+
+      if (
+        (rest.context?.jitOrganizationIds?.length ?? 0) > 0 ||
+        (rest.context?.jitOrganizationRoles?.length ?? 0) > 0
+      ) {
+        assertHasScope(ctx.auth, PredefinedScope.All);
+      }
 
       await assertJitOrganizationContext(rest.context);
 
@@ -196,6 +211,7 @@ export default function oneTimeTokenRoutes<T extends ManagementApiRouter>(
 
   router.post(
     '/one-time-tokens/verify',
+    koaManagementApiPermission(ManagementApiScope.UpdateOneTimeTokens),
     koaGuard({
       body: OneTimeTokens.guard.pick({
         token: true,
@@ -216,6 +232,7 @@ export default function oneTimeTokenRoutes<T extends ManagementApiRouter>(
 
   router.put(
     '/one-time-tokens/:id/status',
+    koaManagementApiPermission(ManagementApiScope.UpdateOneTimeTokens),
     koaGuard({
       params: z.object({
         id: z.string().min(1),
@@ -240,6 +257,7 @@ export default function oneTimeTokenRoutes<T extends ManagementApiRouter>(
 
   router.delete(
     '/one-time-tokens/:id',
+    koaManagementApiPermission(ManagementApiScope.DeleteOneTimeTokens),
     koaGuard({
       params: z.object({
         id: z.string().min(1),
