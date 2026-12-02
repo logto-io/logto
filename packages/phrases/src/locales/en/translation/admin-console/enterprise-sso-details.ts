@@ -122,6 +122,10 @@ const enterprise_sso_details = {
     'The Entra ID (OIDC) connector does not return the `email_verified` claim, meaning that email addresses from Azure are not guaranteed to be verified. By default, Logto will not sync unverified email addresses to the user profile. Enable this option only if you trust all the email addresses from the Entra ID directory.',
   trust_unverified_email_tip_oidc:
     'The OIDC connector may not return the `email_verified` claim, meaning that email addresses from the identity provider are not guaranteed to be verified. By default, Logto will not sync unverified email addresses to the user profile. Enable this option only if you trust all the email addresses from the identity provider.',
+  disable_email_sync: 'Disable email sync',
+  disable_email_sync_label: "Don't use the IdP email for the primary email or account linking",
+  disable_email_sync_tip:
+    'SAML assertions carry no email verification state. When enabled, the email attribute mapped above is still read, but Logto keeps it only on the SSO identity as `unverifiedEmail`: it is not saved as the primary email and not used to link an existing account. A first-time sign-in registers a new account without an email address, or is rejected if registration is disabled.',
   offline_access: {
     label: 'Refresh access token',
     description:

@@ -125,6 +125,11 @@ const enterprise_sso_details = {
     "Entra ID (OIDC) bağlayıcısı `email_verified` bilgisini döndürmez, bu da Azure'dan alınan e-posta adreslerinin doğrulandığının garanti edilmediği anlamına gelir. Varsayılan olarak, Logto doğrulanmamış e-posta adreslerini kullanıcı profiline senkronize etmeyecektir. Bu seçeneği yalnızca Entra ID dizininden gelen tüm e-posta adreslerine güveniyorsanız etkinleştirin.",
   trust_unverified_email_tip_oidc:
     "OIDC bağlayıcısı `email_verified` iddiasını döndürmeyebilir; bu, IdP'den gelen e-posta adreslerinin doğrulandığının garanti edilmediği anlamına gelir. Varsayılan olarak, Logto doğrulanmamış e-posta adreslerini kullanıcı profiline senkronize etmez. Bu seçeneği yalnızca IdP'den gelen tüm e-posta adreslerine güveniyorsanız etkinleştirin.",
+  disable_email_sync: 'E-posta senkronizasyonunu devre dışı bırak',
+  disable_email_sync_label:
+    'IdP e-postasını birincil e-posta olarak veya hesap bağlamak için kullanma',
+  disable_email_sync_tip:
+    'SAML onayları herhangi bir e-posta doğrulama durumu içermez. Etkinleştirildiğinde yukarıda eşlenen e-posta özelliği okunmaya devam eder, ancak Logto bunu yalnızca SSO kimliğinde `unverifiedEmail` olarak saklar: birincil e-posta olarak kaydedilmez ve mevcut bir hesabı bağlamak için kullanılmaz. İlk oturum açma, e-posta adresi olmayan yeni bir hesap oluşturur veya kayıt devre dışıysa reddedilir.',
   offline_access: {
     label: 'Erişim belirtecini yenile',
     description:

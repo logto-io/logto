@@ -38,6 +38,7 @@ export const samlConnectorConfigGuard = z
     attributeMapping: samlAttributeMappingGuard,
     signAuthnRequest: z.boolean(),
     requestSignatureAlgorithm: z.string(),
+    disableEmailSync: z.boolean(),
   })
   .partial();
 

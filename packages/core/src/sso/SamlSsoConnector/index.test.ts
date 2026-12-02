@@ -3,6 +3,7 @@ import { SsoProviderName } from '@logto/schemas';
 import { mockSsoConnector as _mockSsoConnector } from '#src/__mocks__/sso.js';
 import { getTenantEndpoint, EnvSet } from '#src/env-set/index.js';
 
+import { azureAdSsoConnectorFactory } from '../AzureAdSsoConnector/index.js';
 import {
   SsoConnectorConfigErrorCodes,
   SsoConnectorError,
@@ -72,3 +73,45 @@ describe('SamlSsoConnector', () => {
     expect(connector.idpConfig).toEqual(config);
   });
 });
+
+describe.each([samlSsoConnectorFactory, azureAdSsoConnectorFactory])(
+  '$providerName getUserInfoFromSamlAssertion',
+  ({ providerName, constructor: Connector }) => {
+    const getUserInfo = (config: SamlConnectorConfig, attributes: Record<string, string>) =>
+      new Connector(
+        { ...mockSsoConnector, providerName, config },
+        getTenantEndpoint('default_tenant', EnvSet.values)
+      ).getUserInfoFromSamlAssertion({ nameID: 'saml-user-id', attributes });
+
+    it('keeps the email by default', () => {
+      expect(getUserInfo({ metadata: 'metadata' }, { email: 'foo@example.com' })).toEqual({
+        id: 'saml-user-id',
+        email: 'foo@example.com',
+      });
+    });
+
+    it('moves the email to `unverifiedEmail` when email sync is disabled', () => {
+      expect(
+        getUserInfo(
+          { metadata: 'metadata', disableEmailSync: true },
+          { email: 'foo@example.com', name: 'Foo' }
+        )
+      ).toEqual({ id: 'saml-user-id', name: 'Foo', unverifiedEmail: 'foo@example.com' });
+    });
+
+    it('leaves no `email` when an unmapped attribute is named `email`', () => {
+      const userInfo = getUserInfo(
+        { metadata: 'metadata', disableEmailSync: true, attributeMapping: { email: 'mail' } },
+        { mail: 'mapped@example.com', email: 'literal@example.com' }
+      );
+
+      expect(userInfo).not.toHaveProperty('email');
+    });
+
+    it('adds no email fields when the assertion has no email', () => {
+      expect(getUserInfo({ metadata: 'metadata', disableEmailSync: true }, {})).toEqual({
+        id: 'saml-user-id',
+      });
+    });
+  }
+);
