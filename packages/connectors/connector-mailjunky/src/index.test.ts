@@ -203,6 +203,32 @@ describe('MailJunky connector', () => {
     }
   );
 
+  it.each(['  {{application.name}}  ', 'support@{{domain}}', 'Foo <not-an-email>'])(
+    'should fall back to configured sender when sendFrom %j renders empty or invalid address',
+    async (sendFrom) => {
+      getI18nEmailTemplate.mockResolvedValue({
+        subject: 'Passcode {{code}}',
+        content: '<p>{{code}}</p>',
+        contentType: 'text/html',
+        sendFrom,
+      });
+
+      nockSend({
+        from: mockedGenericEmailParameters.from,
+      });
+
+      getConfig.mockResolvedValue(mockedConfig);
+
+      await connector.sendMessage({
+        to: toEmail,
+        type: TemplateType.Generic,
+        payload: { code: '123456', application: {} },
+      });
+
+      expect(nock.isDone()).toBe(true);
+    }
+  );
+
   it('should send plain-text email when custom template contentType is text/plain', async () => {
     getI18nEmailTemplate.mockResolvedValue({
       subject: 'Plain {{code}}',

@@ -258,13 +258,13 @@ describe('Maligun connector', () => {
       to: 'bar@example.com',
       subject: 'Passcode 123456',
       html: '<p>Your passcode is 123456</p>',
-      'h:Reply-To': 'Reply to foo@email.com',
+      'h:Reply-To': 'Reply to <foo@email.com>',
     });
 
     getI18nEmailTemplate.mockResolvedValue({
       subject: 'Passcode {{code}}',
       content: '<p>Your passcode is {{code}}</p>',
-      replyTo: 'Reply to {{user.primaryEmail}}',
+      replyTo: 'Reply to <{{user.primaryEmail}}>',
     } satisfies EmailTemplateDetails);
 
     getConfig.mockResolvedValue({
@@ -285,20 +285,25 @@ describe('Maligun connector', () => {
     });
   });
 
-  it('should send text email with custom i18n template', async () => {
-    nockMessages({
-      from: `Foo <${baseConfig.from}>`,
-      to: 'bar@example.com',
-      subject: 'Passcode 123456',
-      html: 'Your passcode is 123456',
-      text: 'Your passcode is 123456',
-      'h:Reply-To': 'Reply to {{user.primaryEmail}}',
-    });
+  it('should send text email with custom i18n template and omit unresolved replyTo', async () => {
+    const scope = nock('https://api.mailgun.net')
+      .post(`/v3/${domain}/messages`)
+      .basicAuth({ user: 'api', pass: apiKey })
+      .reply((_, body, callback) => {
+        const params = new URLSearchParams(body);
+        expect(params.get('from')).toBe(`Foo <${baseConfig.from}>`);
+        expect(params.get('to')).toBe('bar@example.com');
+        expect(params.get('subject')).toBe('Passcode 123456');
+        expect(params.get('html')).toBe('Your passcode is 123456');
+        expect(params.get('text')).toBe('Your passcode is 123456');
+        expect(params.has('h:Reply-To')).toBe(false);
+        callback(null, [200, 'OK']);
+      });
 
     getI18nEmailTemplate.mockResolvedValue({
       subject: 'Passcode {{code}}',
       content: 'Your passcode is {{code}}',
-      replyTo: 'Reply to {{user.primaryEmail}}',
+      replyTo: 'Reply to <{{user.primaryEmail}}>',
       contentType: 'text/plain',
       sendFrom: `{{application.name}} <${baseConfig.from}>`,
     } satisfies EmailTemplateDetails);
@@ -319,5 +324,103 @@ describe('Maligun connector', () => {
       type: TemplateType.Generic,
       payload: { code: '123456', application: { name: 'Foo' } },
     });
+
+    expect(scope.isDone()).toBe(true);
+  });
+
+  it('should preserve configured from and omit invalid replyTo when custom template fields render empty or invalid', async () => {
+    const scope = nock('https://api.mailgun.net')
+      .post(`/v3/${domain}/messages`)
+      .basicAuth({ user: 'api', pass: apiKey })
+      .reply((_, body, callback) => {
+        const params = new URLSearchParams(body);
+        expect(params.get('from')).toBe(baseConfig.from);
+        expect(params.has('h:Reply-To')).toBe(false);
+        callback(null, [200, 'OK']);
+      });
+
+    getI18nEmailTemplate.mockResolvedValue({
+      subject: 'Passcode {{code}}',
+      content: 'Your passcode is {{code}}',
+      replyTo: '{{user.primaryEmail}}',
+      sendFrom: '  {{application.name}}  ',
+    } satisfies EmailTemplateDetails);
+
+    getConfig.mockResolvedValue({
+      ...baseConfig,
+      deliveries: {},
+    });
+
+    await connector.sendMessage({
+      to: 'bar@example.com',
+      type: TemplateType.Generic,
+      payload: { code: '123456', application: {}, user: {} },
+    });
+
+    expect(scope.isDone()).toBe(true);
+  });
+
+  it('should combine display-name-only sendFrom with configured from address', async () => {
+    nockMessages({
+      from: `My App <${baseConfig.from}>`,
+      to: 'bar@example.com',
+      subject: 'Passcode 123456',
+      html: 'Your passcode is 123456',
+    });
+
+    getI18nEmailTemplate.mockResolvedValue({
+      subject: 'Passcode {{code}}',
+      content: 'Your passcode is {{code}}',
+      sendFrom: '{{application.name}}',
+    } satisfies EmailTemplateDetails);
+
+    getConfig.mockResolvedValue({
+      ...baseConfig,
+      deliveries: {},
+    });
+
+    await connector.sendMessage({
+      to: 'bar@example.com',
+      type: TemplateType.Generic,
+      payload: { code: '123456', application: { name: 'My App' } },
+    });
+  });
+
+  it('should omit empty optional delivery fields after rendering', async () => {
+    // eslint-disable-next-line unicorn/no-useless-undefined
+    getI18nEmailTemplate.mockResolvedValueOnce(undefined);
+
+    const scope = nock('https://api.mailgun.net')
+      .post(`/v3/${domain}/messages`)
+      .basicAuth({ user: 'api', pass: apiKey })
+      .reply((_, body, callback) => {
+        const params = new URLSearchParams(body);
+        expect(params.get('from')).toBe(baseConfig.from);
+        expect(params.get('html')).toBe('<p>Code 123456</p>');
+        expect(params.has('subject')).toBe(false);
+        expect(params.has('text')).toBe(false);
+        expect(params.has('h:Reply-To')).toBe(false);
+        callback(null, [200, 'OK']);
+      });
+
+    getConfig.mockResolvedValue({
+      ...baseConfig,
+      deliveries: {
+        [TemplateType.Generic]: {
+          subject: '{{application.name}}',
+          html: '<p>Code {{code}}</p>',
+          text: '{{application.description}}',
+          replyTo: '{{user.primaryEmail}}',
+        },
+      },
+    });
+
+    await connector.sendMessage({
+      to: 'bar@example.com',
+      type: TemplateType.Generic,
+      payload: { code: '123456', application: {}, user: {} },
+    });
+
+    expect(scope.isDone()).toBe(true);
   });
 });

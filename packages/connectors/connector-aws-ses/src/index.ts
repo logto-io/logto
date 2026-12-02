@@ -14,6 +14,7 @@ import {
   ConnectorErrorCodes,
   ConnectorType,
   getConfigTemplateByType,
+  renderEmailTemplate,
   validateConfig,
 } from '@logto/connector-kit';
 
@@ -45,9 +46,10 @@ const sendMessage =
       )
     );
 
+    const renderedTemplate = renderEmailTemplate(template, payload);
     const client: SESv2Client = makeClient(accessKeyId, accessKeySecret, region);
-    const emailContent = makeEmailContent(template, payload);
-    const command: SendEmailCommand = makeCommand(config, emailContent, to, { template, payload });
+    const emailContent = makeEmailContent(renderedTemplate);
+    const command: SendEmailCommand = makeCommand(config, emailContent, to, renderedTemplate);
 
     try {
       const response: SendEmailCommandOutput = await client.send(command);

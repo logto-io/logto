@@ -15,7 +15,7 @@ import {
   ConnectorType,
   validateConfig,
   parseJson,
-  replaceSendMessageHandlebars,
+  renderEmailTemplate,
   getConfigTemplateByType,
 } from '@logto/connector-kit';
 
@@ -60,14 +60,11 @@ const sendMessage =
       )
     );
 
-    // The i18n email template may customize the reply-to address. Skip it unless it renders to a
-    // valid address for Aliyun (e.g. an unresolved placeholder or a `+` alias is not one).
-    const renderedReplyTo = customTemplate?.replyTo
-      ? replaceSendMessageHandlebars(customTemplate.replyTo, payload).trim()
-      : '';
-    const replyAddress = replyAddressGuard.safeParse(renderedReplyTo).success
-      ? renderedReplyTo
-      : undefined;
+    const { subject, content, sendFrom, replyTo } = renderEmailTemplate(template, payload);
+    // The i18n email template may customize the reply-to address. Skip it unless it also satisfies
+    // Aliyun's stricter address character set (e.g. a `+` alias is rejected).
+    const replyAddress =
+      replyTo && replyAddressGuard.safeParse(replyTo.email).success ? replyTo.email : undefined;
 
     try {
       const httpResponse = await singleSendMail(
@@ -79,11 +76,9 @@ const sendMessage =
           ...(replyAddress && { ReplyAddress: replyAddress }),
           AddressType: '1',
           ToAddress: to,
-          FromAlias: customTemplate?.sendFrom
-            ? replaceSendMessageHandlebars(customTemplate.sendFrom, payload)
-            : fromAlias,
-          Subject: replaceSendMessageHandlebars(template.subject, payload),
-          HtmlBody: replaceSendMessageHandlebars(template.content, payload),
+          FromAlias: sendFrom ?? fromAlias,
+          Subject: subject,
+          HtmlBody: content,
         },
         accessKeySecret
       );
