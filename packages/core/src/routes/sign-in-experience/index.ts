@@ -4,11 +4,14 @@ import { PasswordPolicyChecker } from '@logto/core-kit';
 import {
   ConnectorType,
   CrossOriginOpenerPolicy,
+  ManagementApiScope,
+  PredefinedScope,
   SignInExperiences,
   MfaPolicy,
   ProductEvent,
   type SignInExperience,
   ForgotPasswordMethod,
+  httpUrlGuard,
   mfaGuard,
   passwordExpirationPolicyGuard,
   verificationCodePolicyGuard,
@@ -26,6 +29,9 @@ import {
 } from '#src/libraries/sign-in-experience/index.js';
 import { validateMfa } from '#src/libraries/sign-in-experience/mfa.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission, {
+  assertHasScope,
+} from '#src/middleware/koa-management-api-permission.js';
 
 import RequestError from '../../errors/RequestError/index.js';
 import assertThat from '../../utils/assert-that.js';
@@ -73,6 +79,7 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
    */
   router.get(
     '/sign-in-exp',
+    koaManagementApiPermission(ManagementApiScope.ReadSignInExperience),
     koaGuard({
       response: SignInExperiences.guard,
       status: [200, 404],
@@ -86,6 +93,7 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/sign-in-exp',
+    koaManagementApiPermission(ManagementApiScope.UpdateSignInExperience),
     koaGuard({
       query: z.object({ removeUnusedDemoSocialConnector: z.string().optional() }),
       body: SignInExperiences.createGuard
@@ -102,11 +110,11 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
         })
         .merge(
           object({
-            termsOfUseUrl: string().url().optional().nullable().or(literal('')),
-            privacyPolicyUrl: string().url().optional().nullable().or(literal('')),
+            termsOfUseUrl: httpUrlGuard.optional().nullable().or(literal('')),
+            privacyPolicyUrl: httpUrlGuard.optional().nullable().or(literal('')),
             supportEmail: string().email().optional().nullable().or(literal('')),
-            supportWebsiteUrl: string().url().optional().nullable().or(literal('')),
-            unknownSessionRedirectUrl: string().url().optional().nullable().or(literal('')),
+            supportWebsiteUrl: httpUrlGuard.optional().nullable().or(literal('')),
+            unknownSessionRedirectUrl: httpUrlGuard.optional().nullable().or(literal('')),
             mfa: mfaPatchGuard,
             passwordExpiration: passwordExpirationPolicyGuard,
             verificationCodePolicy: verificationCodePolicyGuard,
@@ -129,6 +137,10 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
           ...rest
         },
       } = ctx.guard;
+
+      if (removeUnusedDemoSocialConnector) {
+        assertHasScope(ctx.auth, PredefinedScope.All);
+      }
       const {
         languageInfo,
         signUp,
@@ -459,6 +471,7 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
 
   router.post(
     '/sign-in-exp/default/check-password',
+    koaManagementApiPermission(ManagementApiScope.ReadSignInExperience),
     koaGuard({
       body: z.object({ password: z.string(), userId: z.string().optional() }),
       response: z.object({ result: z.literal(true) }).or(
@@ -469,10 +482,13 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
           ),
         })
       ),
-      status: [200, 400],
+      status: [200, 400, 403],
     }),
     async (ctx, next) => {
       const { password, userId } = ctx.guard.body;
+      if (userId) {
+        assertHasScope(ctx.auth, ManagementApiScope.ReadUsers);
+      }
       const [signInExperience, user] = await Promise.all([
         findDefaultSignInExperience(),
         userId && findUserById(userId),

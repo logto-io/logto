@@ -23,12 +23,26 @@ export const themeToLogoKey = Object.freeze({
   [Theme.Dark]: 'darkLogoUrl',
 } satisfies Record<Theme, keyof Branding>);
 
+const isHttpUrl = (value: string) => {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+export const httpUrlGuard = z
+  .string()
+  .url()
+  .refine(isHttpUrl, { message: 'URL must use http or https scheme.' });
+
 export const brandingGuard = z
   .object({
-    logoUrl: z.string().url(),
-    darkLogoUrl: z.string().url(),
-    favicon: z.string().url(),
-    darkFavicon: z.string().url(),
+    logoUrl: httpUrlGuard,
+    darkLogoUrl: httpUrlGuard,
+    favicon: httpUrlGuard,
+    darkFavicon: httpUrlGuard,
   })
   .partial();
 

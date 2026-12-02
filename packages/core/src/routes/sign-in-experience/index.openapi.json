@@ -138,12 +138,12 @@
       },
       "patch": {
         "summary": "Update default sign-in experience settings",
-        "description": "Update the default sign-in experience settings with the provided data.",
+        "description": "Update the default sign-in experience settings with the provided data. This operation can weaken or modify authentication security policies including `mfa`, `sentinelPolicy`, `captchaPolicy`, `passwordPolicy`, and `socialSignIn.automaticAccountLinking`. URL fields (`termsOfUseUrl`, `privacyPolicyUrl`, `supportWebsiteUrl`, `unknownSessionRedirectUrl`, and `branding` URLs) must use `http:` or `https:` schemes.",
         "parameters": [
           {
             "name": "removeUnusedDemoSocialConnector",
             "in": "query",
-            "description": "Whether to remove unused demo social connectors. (These demo social connectors are only used during cloud user onboarding)"
+            "description": "Whether to remove unused demo social connectors. (These demo social connectors are only used during cloud user onboarding) Requires the `all` scope."
           }
         ],
         "requestBody": {

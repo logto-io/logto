@@ -17,6 +17,12 @@ export const ManagementApiScope = Object.freeze({
   DeleteOrganizations: 'delete:organizations',
   ReadOrganizationRoles: 'read:organization_roles',
   ReadOrganizationScopes: 'read:organization_scopes',
+  ReadSignInExperience: 'read:sign_in_experience',
+  UpdateSignInExperience: 'update:sign_in_experience',
+  ReadHooks: 'read:hooks',
+  CreateHooks: 'create:hooks',
+  UpdateHooks: 'update:hooks',
+  DeleteHooks: 'delete:hooks',
 } as const);
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- companion const object and union type
@@ -45,6 +51,15 @@ export const managementApiScopeDescriptions: Readonly<Record<ManagementApiScope,
     [ManagementApiScope.ReadOrganizationRoles]:
       'Read organization roles and their assigned organization and API resource scopes.',
     [ManagementApiScope.ReadOrganizationScopes]: 'Read organization scopes.',
+    [ManagementApiScope.ReadSignInExperience]:
+      'Read default sign-in experience, account center settings, custom phrases, custom profile fields, username case-sensitivity conflicts, and check passwords against the tenant password policy.',
+    [ManagementApiScope.UpdateSignInExperience]:
+      'Update sign-in experience, account center settings, custom phrases, and custom profile fields. This scope can weaken authentication security policies such as MFA, Sentinel lockout, CAPTCHA, password policy, automatic social account linking, Account Center personal access token creation, maximum authentication age, and WebAuthn related origins.',
+    [ManagementApiScope.ReadHooks]: 'Read webhooks and recent webhook delivery logs.',
+    [ManagementApiScope.CreateHooks]: 'Create webhooks.',
+    [ManagementApiScope.UpdateHooks]:
+      'Update webhooks, rotate signing keys, and trigger webhook tests or redeliveries. Testing a webhook sends an HTTP POST to a caller-supplied URL and echoes non-2xx response bodies, which can expose internal responses when SSRF protection is disabled or relaxed.',
+    [ManagementApiScope.DeleteHooks]: 'Delete webhooks.',
   });
 
 const scopeValues: readonly ManagementApiScope[] =
