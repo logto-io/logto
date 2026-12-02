@@ -28,16 +28,18 @@ describe('sanitizeSensitiveDataRecord', () => {
     });
   });
 
-  it('masks MFA backup codes and keeps other codes readable', () => {
+  it('masks MFA backup codes and keeps absent or unrelated codes readable', () => {
     expect(
       sanitizeSensitiveDataRecord({
         verification: { type: 'BackupCode', backupCodes: ['a1b2c3d4e5'], code: 'a1b2c3d4e5' },
+        enrollment: { type: 'BackupCode', code: undefined },
         bindMfa: { type: 'BackupCode', codes: ['a1b2c3d4e5'] },
         customData: { codes: ['promo-1'] },
         error: { code: 'session.mfa.invalid_backup_code' },
       })
     ).toEqual({
       verification: { type: 'BackupCode', backupCodes: '******', code: '******' },
+      enrollment: { type: 'BackupCode', code: undefined },
       bindMfa: { type: 'BackupCode', codes: '******' },
       customData: { codes: ['promo-1'] },
       error: { code: 'session.mfa.invalid_backup_code' },
@@ -108,6 +110,53 @@ describe('sanitizeLogContextPayload', () => {
         context: { SAMLResponse: 'encoded-assertion', entityEndpoint },
       })
     ).toEqual({ ...metadata, context: { SAMLResponse: '******', entityEndpoint } });
+  });
+
+  it('masks IdP-initiated SAML assertions and session IDs while keeping connectorId readable', () => {
+    const assertionContent = {
+      nameId: 'user@example.com',
+      attributes: { email: 'user@example.com' },
+    };
+
+    expect(
+      sanitizeLogContextPayload({
+        key: 'Interaction.SignIn.Verification.IdpInitiatedSso.Create',
+        result: LogResult.Success,
+        connectorId: 'sso-connector-1',
+        ssoSessionId: 'sso-session-secret-id',
+        assertionContent,
+      })
+    ).toEqual({
+      key: 'Interaction.SignIn.Verification.IdpInitiatedSso.Create',
+      result: LogResult.Success,
+      connectorId: 'sso-connector-1',
+      ssoSessionId: '******',
+      assertionContent: '******',
+    });
+
+    expect(
+      sanitizeLogContextPayload({
+        key: 'Interaction.SignIn.Identifier.SingleSignOn.Create',
+        result: LogResult.Success,
+        connectorId: 'sso-connector-1',
+        idpInitiatedSamlSsoSession: {
+          id: 'sso-session-secret-id',
+          connectorId: 'sso-connector-1',
+          assertionContent,
+          expiresAt: 1_700_000_000_000,
+        },
+      })
+    ).toEqual({
+      key: 'Interaction.SignIn.Identifier.SingleSignOn.Create',
+      result: LogResult.Success,
+      connectorId: 'sso-connector-1',
+      idpInitiatedSamlSsoSession: {
+        id: '******',
+        connectorId: 'sso-connector-1',
+        assertionContent: '******',
+        expiresAt: 1_700_000_000_000,
+      },
+    });
   });
 
   it('preserves unrelated context and code fields', () => {

@@ -95,6 +95,40 @@ describe('audit log payload masking', () => {
       stored: { context: 'encoded-assertion', entityEndpoint, query: { code: 'oidc-code' } },
       expected: { context: '******', entityEndpoint, query: { code: '******' } },
     },
+    {
+      key: 'Interaction.SignIn.Verification.IdpInitiatedSso.Create',
+      stored: {
+        connectorId: 'sso-connector-1',
+        ssoSessionId: 'sso-session-id',
+        assertionContent: { nameId: 'user@example.com' },
+      },
+      expected: {
+        connectorId: 'sso-connector-1',
+        ssoSessionId: '******',
+        assertionContent: '******',
+      },
+    },
+    {
+      key: 'Interaction.SignIn.Identifier.SingleSignOn.Create',
+      stored: {
+        connectorId: 'sso-connector-1',
+        idpInitiatedSamlSsoSession: {
+          id: 'sso-session-id',
+          connectorId: 'sso-connector-1',
+          assertionContent: { nameId: 'user@example.com' },
+          expiresAt: 1_700_000_000_000,
+        },
+      },
+      expected: {
+        connectorId: 'sso-connector-1',
+        idpInitiatedSamlSsoSession: {
+          id: '******',
+          connectorId: 'sso-connector-1',
+          assertionContent: '******',
+          expiresAt: 1_700_000_000_000,
+        },
+      },
+    },
   ];
 
   it.each(historicalPayloads)(
