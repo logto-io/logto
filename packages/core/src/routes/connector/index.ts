@@ -5,6 +5,7 @@ import { demoConnectorIds, validateConfig } from '@logto/connector-kit';
 import {
   Connectors,
   ConnectorType,
+  ManagementApiScope,
   connectorResponseGuard,
   type JsonObject,
   ProductEvent,
@@ -19,6 +20,7 @@ import RequestError from '#src/errors/RequestError/index.js';
 import { type QuotaLibrary } from '#src/libraries/quota.js';
 import { getForgotPasswordAvailability } from '#src/libraries/sign-in-experience/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
 import { buildExtraInfo } from '#src/utils/connectors/extra-information.js';
 import { loadConnectorFactories, transpileLogtoConnector } from '#src/utils/connectors/index.js';
@@ -219,6 +221,7 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/connectors',
+    koaManagementApiPermission(ManagementApiScope.ReadConnectors),
     koaGuard({
       query: object({
         target: string().optional(),
@@ -257,6 +260,7 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/connectors/:id',
+    koaManagementApiPermission(ManagementApiScope.ReadConnectors),
     koaGuard({
       params: object({ id: string().min(1) }),
       response: connectorResponseGuard,

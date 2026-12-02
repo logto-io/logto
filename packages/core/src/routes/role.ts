@@ -1,5 +1,6 @@
 import type { RoleResponse } from '@logto/schemas';
 import {
+  ManagementApiScope,
   ProductEvent,
   RoleType,
   Roles,
@@ -13,6 +14,7 @@ import { number, object, string, z } from 'zod';
 import RequestError from '#src/errors/RequestError/index.js';
 import { buildManagementApiContext } from '#src/libraries/hook/utils.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import koaRoleRlsErrorHandler from '#src/middleware/koa-role-rls-error-handler.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -58,6 +60,7 @@ export default function roleRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/roles',
+    koaManagementApiPermission(ManagementApiScope.ReadRoles),
     koaPagination(),
     koaGuard({
       query: object({
@@ -256,6 +259,7 @@ export default function roleRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/roles/:id',
+    koaManagementApiPermission(ManagementApiScope.ReadRoles),
     koaGuard({
       params: object({ id: string().min(1) }),
       response: Roles.guard,

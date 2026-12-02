@@ -1,9 +1,10 @@
-import { customDomainsGuard } from '@logto/schemas';
+import { customDomainsGuard, ManagementApiScope } from '@logto/schemas';
 import { z } from 'zod';
 
 import { protectedAppSignInCallbackUrl } from '#src/constants/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
 
 import { type ManagementApiRouter, type RouterInitArgs } from '../types.js';
@@ -43,6 +44,7 @@ export default function applicationProtectedAppMetadataRoutes<T extends Manageme
 
   router.get(
     customDomainsPathname,
+    koaManagementApiPermission(ManagementApiScope.ReadApplications),
     koaGuard({
       params: z.object(params),
       status: [200, 400, 404, 501],

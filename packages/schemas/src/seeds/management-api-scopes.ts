@@ -30,6 +30,13 @@ export const ManagementApiScope = Object.freeze({
   CreateVerificationCodes: 'create:verification_codes',
   UpdateVerificationCodes: 'update:verification_codes',
   CreateSubjectTokens: 'create:subject_tokens',
+  ReadApplications: 'read:applications',
+  ReadRoles: 'read:roles',
+  ReadApiResources: 'read:api_resources',
+  ReadConnectors: 'read:connectors',
+  ReadTenantSettings: 'read:tenant_settings',
+  ReadLogs: 'read:logs',
+  ReadDashboard: 'read:dashboard',
 } as const);
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- companion const object and union type
@@ -78,6 +85,19 @@ export const managementApiScopeDescriptions: Readonly<Record<ManagementApiScope,
     [ManagementApiScope.UpdateVerificationCodes]: 'Verify and consume generic verification codes.',
     [ManagementApiScope.CreateSubjectTokens]:
       'Create subject tokens to impersonate users without granting other management permissions. Custom JWT scripts can read the arbitrary token context as subjectTokenContext.',
+    [ManagementApiScope.ReadApplications]:
+      'Read applications, SAML applications, application secrets metadata, roles, organizations, access control, sign-in experience, custom domains, and user consent scopes without exposing raw secrets.',
+    [ManagementApiScope.ReadRoles]:
+      'Read roles and their assigned users, applications, and scopes.',
+    [ManagementApiScope.ReadApiResources]: 'Read API resources and their scopes.',
+    [ManagementApiScope.ReadConnectors]:
+      'Read social, email, SMS, and enterprise SSO connectors, factories, providers, IdP-initiated auth configs, and public signing certificates without exposing connector secrets.',
+    [ManagementApiScope.ReadTenantSettings]:
+      'Read tenant settings, custom domains, email templates, CAPTCHA provider metadata, OIDC public keys and session settings, Actions and JWT customizer scripts (with environment variable values masked; do not hardcode secrets in scripts), license metadata, and user-assets service status.',
+    [ManagementApiScope.ReadLogs]:
+      'Read audit logs with sensitive payloads sanitized. Note: GET /api/logs excludes webhook delivery logs (TriggerHook.*), but GET /api/logs/{id} is unfiltered by prefix, so callers who know a webhook deliveryId can read that delivery event payload and receiver response body (excluding webhook config headers and signing keys).',
+    [ManagementApiScope.ReadDashboard]:
+      'Read tenant-wide dashboard user statistics (total, new, and active user counts).',
   });
 
 const scopeValues: readonly ManagementApiScope[] =

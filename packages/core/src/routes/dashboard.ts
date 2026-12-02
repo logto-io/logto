@@ -1,9 +1,14 @@
 import { dateRegEx } from '@logto/core-kit';
-import { getActiveUsersResponseGuard, getNewUsersResponseGuard } from '@logto/schemas';
+import {
+  getActiveUsersResponseGuard,
+  getNewUsersResponseGuard,
+  ManagementApiScope,
+} from '@logto/schemas';
 import { endOfDay, format, subDays } from 'date-fns';
 import { number, object, string } from 'zod';
 
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from './types.js';
 
@@ -23,6 +28,7 @@ export default function dashboardRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/dashboard/users/total',
+    koaManagementApiPermission(ManagementApiScope.ReadDashboard),
     koaGuard({
       response: object({
         totalUserCount: number(),
@@ -39,6 +45,7 @@ export default function dashboardRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/dashboard/users/new',
+    koaManagementApiPermission(ManagementApiScope.ReadDashboard),
     koaGuard({
       response: getNewUsersResponseGuard,
       status: [200],
@@ -85,6 +92,7 @@ export default function dashboardRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/dashboard/users/active',
+    koaManagementApiPermission(ManagementApiScope.ReadDashboard),
     koaGuard({
       query: object({ date: string().regex(dateRegEx).optional() }),
       response: getActiveUsersResponseGuard,

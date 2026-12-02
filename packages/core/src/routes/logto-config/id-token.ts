@@ -1,7 +1,8 @@
-import { idTokenConfigGuard } from '@logto/schemas';
+import { idTokenConfigGuard, ManagementApiScope } from '@logto/schemas';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { koaQuotaGuard } from '#src/middleware/koa-quota-guard.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
@@ -11,6 +12,7 @@ export default function idTokenRoutes<T extends ManagementApiRouter>(
 ) {
   router.get(
     '/configs/id-token',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: idTokenConfigGuard,
       status: [200, 404],

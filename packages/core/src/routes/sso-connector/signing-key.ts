@@ -1,4 +1,5 @@
 import {
+  ManagementApiScope,
   SamlSsoConnectorSigningKeys,
   type SamlSsoConnectorSigningKey,
   samlSsoConnectorSigningKeyResponseGuard,
@@ -9,6 +10,7 @@ import { z } from 'zod';
 import RequestError from '#src/errors/RequestError/index.js';
 import { calculateCertificateFingerprints } from '#src/libraries/saml-application/utils.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { ssoConnectorFactories } from '#src/sso/index.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -60,6 +62,7 @@ export default function samlSsoConnectorSigningKeyRoutes<T extends ManagementApi
 
   router.get(
     '/sso-connectors/:id/signing-keys',
+    koaManagementApiPermission(ManagementApiScope.ReadConnectors),
     koaGuard({
       params: z.object({ id: z.string().min(1) }),
       response: samlSsoConnectorSigningKeyResponseGuard.array(),

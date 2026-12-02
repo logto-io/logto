@@ -1,11 +1,13 @@
 import {
   ApplicationSignInExperiences,
+  ManagementApiScope,
   applicationSignInExperienceCreateGuard,
 } from '@logto/schemas';
 import { object, string } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 
@@ -76,6 +78,7 @@ function applicationSignInExperienceRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/applications/:applicationId/sign-in-experience',
+    koaManagementApiPermission(ManagementApiScope.ReadApplications),
     koaGuard({
       params: object({
         applicationId: string(),

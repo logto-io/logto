@@ -1,5 +1,6 @@
 import {
   ApplicationType,
+  ManagementApiScope,
   ProductEvent,
   samlApplicationCreateGuard,
   samlApplicationResponseGuard,
@@ -20,6 +21,7 @@ import {
   validateSamlStaticAttributes,
 } from '#src/libraries/saml-application/utils.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { koaQuotaGuard } from '#src/middleware/koa-quota-guard.js';
 import { buildOidcClientMetadata } from '#src/oidc/utils.js';
 import { generateInternalSecret } from '#src/routes/applications/application-secret.js';
@@ -134,6 +136,7 @@ export default function samlApplicationRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/saml-applications/:id',
+    koaManagementApiPermission(ManagementApiScope.ReadApplications),
     koaGuard({
       params: z.object({
         id: z.string(),
@@ -237,6 +240,7 @@ export default function samlApplicationRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/saml-applications/:id/secrets',
+    koaManagementApiPermission(ManagementApiScope.ReadApplications),
     koaGuard({
       params: z.object({ id: z.string() }),
       response: samlApplicationSecretResponseGuard.array(),

@@ -16,6 +16,7 @@ import {
 } from '#src/middleware/koa-management-api-permission.js';
 import { isPaginationMiddleware } from '#src/middleware/koa-pagination.js';
 import { isQuotaGuardMiddleware } from '#src/middleware/koa-quota-guard.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
 const { jest } = import.meta;
@@ -175,77 +176,94 @@ const assertMethodAndDomainInvariants = (
 };
 
 describe('Management API route-stack policy validation', () => {
-  it('validates middleware ordering, uniqueness, catalog consistency, overlapping routes, and domain/method invariants', () => {
-    const managementRouter = getManagementRouter(new MockTenant());
-    const routeLayers = managementRouter.stack.filter((layer) => layer.methods.length > 0);
-    const referencedScopes = new Set<string>();
-
-    expect(routeLayers.length).toBeGreaterThan(0);
-
-    for (const layer of routeLayers) {
-      const [firstSegment = ''] = layer.path.split('/').slice(1);
-      // Every mounted route prefix must be mapped in `allowedDomainsByFirstSegment`
-      expect(allowedDomainsByFirstSegment[firstSegment]).toBeDefined();
-
-      const concretePath = buildConcretePath(layer);
-      expect(layer.match(concretePath)).toBe(true);
-
-      // Overlapping routes for the same HTTP method (e.g. `/configs/oidc/session` vs `/configs/oidc/:keyType`)
-      // must declare identical policies because the enforcer evaluates every matched layer.
-      const normalizedPolicy = normalizeManagementApiPermissionPolicy(
-        getLayerEffectivePolicy(layer)
-      );
-      for (const method of layer.methods) {
-        const overlappingLayers = routeLayers.filter(
-          (candidate) => candidate.methods.includes(method) && candidate.match(concretePath)
-        );
-        for (const overlappingLayer of overlappingLayers) {
-          expect(
-            normalizeManagementApiPermissionPolicy(getLayerEffectivePolicy(overlappingLayer))
-          ).toEqual(normalizedPolicy);
-        }
-      }
-
-      const methods = layer.methods.filter((method) => method !== 'HEAD');
-      const permissionIndices = layer.stack
-        .map((middleware, index) => (isManagementApiPermissionMiddleware(middleware) ? index : -1))
-        .filter((index) => index >= 0);
-
-      // 1. No duplicate permission middleware per route
-      expect(permissionIndices.length).toBeLessThanOrEqual(1);
-
-      const permissionIndex = permissionIndices[0];
-      if (permissionIndex === undefined) {
-        continue;
-      }
-
-      const permissionMiddleware = layer.stack[permissionIndex];
-      if (!permissionMiddleware || !isManagementApiPermissionMiddleware(permissionMiddleware)) {
-        throw new Error(`Expected permission middleware at index ${permissionIndex}`);
-      }
-
-      // 2. Permission middleware must sit before koaPagination, koaGuard, and koaQuotaGuard
-      assertPermissionMiddlewareOrder(layer, permissionIndex);
-
-      for (const scope of extractPolicyScopes(permissionMiddleware.policy)) {
-        const scopeName = String(scope);
-
-        // 3. Every referenced scope must exist in the built-in catalog
-        expect(isKnownManagementApiScope(scopeName)).toBe(true);
-        referencedScopes.add(scopeName);
-
-        if (scopeName !== PredefinedScope.All) {
-          // 4-6. HTTP method <-> action, sensitive all-only guard, and path prefix <-> domain
-          assertMethodAndDomainInvariants(layer, methods, scopeName);
-        }
-      }
-    }
-
-    // 7. Zero orphan scopes in ManagementApiScope catalog
-    for (const catalogScope of Object.values<string>(ManagementApiScope)) {
-      expect(referencedScopes.has(catalogScope)).toBe(true);
-    }
+  afterEach(() => {
+    resetDevFeaturesEnabled();
   });
+
+  it.each([false, true])(
+    'validates middleware ordering, uniqueness, 100% GET coverage, catalog consistency, overlapping routes, and domain/method invariants (devFeaturesEnabled=%s)',
+    (devFeaturesEnabled) => {
+      setDevFeaturesEnabled(devFeaturesEnabled);
+      const managementRouter = getManagementRouter(new MockTenant());
+      const routeLayers = managementRouter.stack.filter((layer) => layer.methods.length > 0);
+      const referencedScopes = new Set<string>();
+
+      expect(routeLayers.length).toBeGreaterThan(0);
+
+      for (const layer of routeLayers) {
+        const [firstSegment = ''] = layer.path.split('/').slice(1);
+        // Every mounted route prefix must be mapped in `allowedDomainsByFirstSegment`
+        expect(allowedDomainsByFirstSegment[firstSegment]).toBeDefined();
+
+        const concretePath = buildConcretePath(layer);
+        expect(layer.match(concretePath)).toBe(true);
+
+        // Overlapping routes for the same HTTP method (e.g. `/configs/oidc/session` vs `/configs/oidc/:keyType`)
+        // must declare identical policies because the enforcer evaluates every matched layer.
+        const normalizedPolicy = normalizeManagementApiPermissionPolicy(
+          getLayerEffectivePolicy(layer)
+        );
+        for (const method of layer.methods) {
+          const overlappingLayers = routeLayers.filter(
+            (candidate) => candidate.methods.includes(method) && candidate.match(concretePath)
+          );
+          for (const overlappingLayer of overlappingLayers) {
+            expect(
+              normalizeManagementApiPermissionPolicy(getLayerEffectivePolicy(overlappingLayer))
+            ).toEqual(normalizedPolicy);
+          }
+        }
+
+        const methods = layer.methods.filter((method) => method !== 'HEAD');
+        const permissionIndices = layer.stack
+          .map((middleware, index) =>
+            isManagementApiPermissionMiddleware(middleware) ? index : -1
+          )
+          .filter((index) => index >= 0);
+
+        // 1. No duplicate permission middleware per route
+        expect(permissionIndices.length).toBeLessThanOrEqual(1);
+
+        const permissionIndex = permissionIndices[0];
+        if (permissionIndex === undefined) {
+          // Every mounted Management API GET route must declare an explicit policy (a `read:*`
+          // scope, or explicit `koaManagementApiPermission(PredefinedScope.All)` for any future
+          // credential-only GET endpoint).
+          expect({ path: layer.path, hasGet: methods.includes('GET') }).toEqual({
+            path: layer.path,
+            hasGet: false,
+          });
+          continue;
+        }
+
+        const permissionMiddleware = layer.stack[permissionIndex];
+        if (!permissionMiddleware || !isManagementApiPermissionMiddleware(permissionMiddleware)) {
+          throw new Error(`Expected permission middleware at index ${permissionIndex}`);
+        }
+
+        // 2. Permission middleware must sit before koaPagination, koaGuard, and koaQuotaGuard
+        assertPermissionMiddlewareOrder(layer, permissionIndex);
+
+        for (const scope of extractPolicyScopes(permissionMiddleware.policy)) {
+          const scopeName = String(scope);
+
+          // 3. Every referenced scope must exist in the built-in catalog
+          expect(isKnownManagementApiScope(scopeName)).toBe(true);
+          referencedScopes.add(scopeName);
+
+          if (scopeName !== PredefinedScope.All) {
+            // 4-6. HTTP method <-> action, sensitive all-only guard, and path prefix <-> domain
+            assertMethodAndDomainInvariants(layer, methods, scopeName);
+          }
+        }
+      }
+
+      // 7. Zero orphan scopes in ManagementApiScope catalog
+      for (const catalogScope of Object.values<string>(ManagementApiScope)) {
+        expect(referencedScopes.has(catalogScope)).toBe(true);
+      }
+    }
+  );
 
   it('sweeps every mounted route layer × HTTP method to verify 403 rejection before router.use() DB lookups', async () => {
     const validateThirdPartyApplicationById = jest.fn();
