@@ -2,4 +2,4 @@
 "@logto/core": patch
 ---
 
-mask SAML callback assertions, submitted backup codes, and IdP-initiated SSO session IDs in audit logs
+mask SAML callback assertions and submitted backup codes in audit logs
