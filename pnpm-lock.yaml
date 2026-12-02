@@ -292,6 +292,9 @@ importers:
       react-top-loading-bar:
         specifier: ^2.3.1
         version: 2.3.1(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -4162,6 +4165,9 @@ importers:
       remark-gfm:
         specifier: ^4.0.0
         version: 4.0.1(supports-color@10.0.0)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -4631,6 +4637,9 @@ importers:
       react-i18next:
         specifier: ^12.3.1
         version: 12.3.1(i18next@22.4.15)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -4700,6 +4709,9 @@ importers:
       react-dom:
         specifier: ^18.3.1
         version: 18.3.1(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -4992,6 +5004,9 @@ importers:
       react-top-loading-bar:
         specifier: ^2.3.1
         version: 2.3.1(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
