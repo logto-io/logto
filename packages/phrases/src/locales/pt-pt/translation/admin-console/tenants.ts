@@ -61,9 +61,9 @@ const tenants = {
     build_integrity_unofficial: 'Não oficial',
     build_integrity_modified: 'Modificada',
     build_integrity_unofficial_description:
-      'Esta implementação não está a executar uma compilação oficial de lançamento do Logto. Os planos auto-alojados foram concebidos para versões oficiais e o suporte do Logto pode não conseguir ajudar em problemas causados por código modificado. Não é permitido adulterar a verificação de licença nos Termos de Subscrição Auto-Alojada.',
+      'Esta implementação não está a executar uma compilação oficial de lançamento do Logto. O suporte do Logto pode não conseguir ajudar em problemas causados por código modificado. Não é permitido adulterar a verificação de licença nos Termos de Subscrição Auto-Alojada.',
     build_integrity_modified_description:
-      'Alguns ficheiros nesta compilação de lançamento do Logto foram modificados. Os planos auto-alojados foram concebidos para versões oficiais e o suporte do Logto pode não conseguir ajudar em problemas causados por código modificado. Não é permitido adulterar a verificação de licença nos Termos de Subscrição Auto-Alojada.',
+      'Alguns ficheiros nesta compilação de lançamento do Logto foram modificados. O suporte do Logto pode não conseguir ajudar em problemas causados por código modificado. Não é permitido adulterar a verificação de licença nos Termos de Subscrição Auto-Alojada.',
     build_integrity_terms_action: 'Ver termos',
   },
   members: {

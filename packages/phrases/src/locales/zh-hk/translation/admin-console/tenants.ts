@@ -58,9 +58,9 @@ const tenants = {
     build_integrity_unofficial: '非官方版本',
     build_integrity_modified: '已修改',
     build_integrity_unofficial_description:
-      '此實例未運行官方發佈的 Logto 建置版本。自託管計劃專為官方發佈版本設計，Logto 支援團隊可能無法協助解決由修改程式碼引起的問題。根據自託管訂閱條款，禁止竄改授權驗證機制。',
+      '此實例未運行官方發佈的 Logto 建置版本。Logto 支援團隊可能無法協助解決由修改程式碼引起的問題。根據自託管訂閱條款，禁止竄改授權驗證機制。',
     build_integrity_modified_description:
-      '此 Logto 發佈版本中的部分檔案已被修改。自託管計劃專為官方發佈版本設計，Logto 支援團隊可能無法協助解決由修改程式碼引起的問題。根據自託管訂閱條款，禁止竄改授權驗證機制。',
+      '此 Logto 發佈版本中的部分檔案已被修改。Logto 支援團隊可能無法協助解決由修改程式碼引起的問題。根據自託管訂閱條款，禁止竄改授權驗證機制。',
     build_integrity_terms_action: '查看條款',
   },
   members: {

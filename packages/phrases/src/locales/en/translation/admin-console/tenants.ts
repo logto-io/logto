@@ -59,9 +59,9 @@ const tenants = {
     build_integrity_unofficial: 'Unofficial',
     build_integrity_modified: 'Modified',
     build_integrity_unofficial_description:
-      'This deployment is not running an official Logto release build. Self-hosted plans are designed for official releases, and Logto Support may be unable to help with issues caused by modified code. Tampering with license verification is not permitted under the Self-hosted Subscription Terms.',
+      'This deployment is not running an official Logto release build. Logto Support may be unable to help with issues caused by modified code. Tampering with license verification is not permitted under the Self-hosted Subscription Terms.',
     build_integrity_modified_description:
-      'Some files in this Logto release build have been modified. Self-hosted plans are designed for official releases, and Logto Support may be unable to help with issues caused by modified code. Tampering with license verification is not permitted under the Self-hosted Subscription Terms.',
+      'Some files in this Logto release build have been modified. Logto Support may be unable to help with issues caused by modified code. Tampering with license verification is not permitted under the Self-hosted Subscription Terms.',
     build_integrity_terms_action: 'View terms',
   },
   members: {

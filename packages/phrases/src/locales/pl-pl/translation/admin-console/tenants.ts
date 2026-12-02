@@ -61,9 +61,9 @@ const tenants = {
     build_integrity_unofficial: 'Nieoficjalna',
     build_integrity_modified: 'Zmodyfikowana',
     build_integrity_unofficial_description:
-      'To wdrożenie nie korzysta z oficjalnej kompilacji wydania Logto. Plany self-hosted są przeznaczone dla oficjalnych wydań, a wsparcie Logto może nie być w stanie pomóc w problemach spowodowanych zmodyfikowanym kodem. Ingerowanie w weryfikację licencji jest niedozwolone zgodnie z Warunkami subskrypcji self-hosted.',
+      'To wdrożenie nie korzysta z oficjalnej kompilacji wydania Logto. Wsparcie Logto może nie być w stanie pomóc w problemach spowodowanych zmodyfikowanym kodem. Ingerowanie w weryfikację licencji jest niedozwolone zgodnie z Warunkami subskrypcji self-hosted.',
     build_integrity_modified_description:
-      'Niektóre pliki w tej kompilacji wydania Logto zostały zmodyfikowane. Plany self-hosted są przeznaczone dla oficjalnych wydań, a wsparcie Logto może nie być w stanie pomóc w problemach spowodowanych zmodyfikowanym kodem. Ingerowanie w weryfikację licencji jest niedozwolone zgodnie z Warunkami subskrypcji self-hosted.',
+      'Niektóre pliki w tej kompilacji wydania Logto zostały zmodyfikowane. Wsparcie Logto może nie być w stanie pomóc w problemach spowodowanych zmodyfikowanym kodem. Ingerowanie w weryfikację licencji jest niedozwolone zgodnie z Warunkami subskrypcji self-hosted.',
     build_integrity_terms_action: 'Zobacz warunki',
   },
   members: {

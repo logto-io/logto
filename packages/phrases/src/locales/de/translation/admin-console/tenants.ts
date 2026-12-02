@@ -62,9 +62,9 @@ const tenants = {
     build_integrity_unofficial: 'Inoffiziell',
     build_integrity_modified: 'Geändert',
     build_integrity_unofficial_description:
-      'Diese Bereitstellung verwendet keinen offiziellen Logto-Release-Build. Self-Hosted-Pläne sind für offizielle Releases ausgelegt, und der Logto-Support kann bei Problemen durch geänderten Code möglicherweise nicht helfen. Manipulationen an der Lizenzprüfung sind gemäß den Self-Hosted-Abonnementbedingungen nicht zulässig.',
+      'Diese Bereitstellung verwendet keinen offiziellen Logto-Release-Build. Der Logto-Support kann bei Problemen durch geänderten Code möglicherweise nicht helfen. Manipulationen an der Lizenzprüfung sind gemäß den Self-Hosted-Abonnementbedingungen nicht zulässig.',
     build_integrity_modified_description:
-      'Einige Dateien in diesem Logto-Release-Build wurden geändert. Self-Hosted-Pläne sind für offizielle Releases ausgelegt, und der Logto-Support kann bei Problemen durch geänderten Code möglicherweise nicht helfen. Manipulationen an der Lizenzprüfung sind gemäß den Self-Hosted-Abonnementbedingungen nicht zulässig.',
+      'Einige Dateien in diesem Logto-Release-Build wurden geändert. Der Logto-Support kann bei Problemen durch geänderten Code möglicherweise nicht helfen. Manipulationen an der Lizenzprüfung sind gemäß den Self-Hosted-Abonnementbedingungen nicht zulässig.',
     build_integrity_terms_action: 'Bedingungen anzeigen',
   },
   members: {
