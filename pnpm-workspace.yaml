@@ -20,7 +20,7 @@ overrides:
   "brace-expansion@>=4.0.0 <5.0.12": "^5.0.12"
   "browserslist@<4.28.7": "^4.28.7"
   "colord@<2.9.4": "^2.9.4"
-  "cross-spawn@<6.0.6": "^6.0.6"
+  "cross-spawn@<6.0.6": "^8.0.0"
   "decode-uri-component@<0.5.1": "^0.5.1"
   "diff@>=6.0.0 <8.0.3": "^8.0.3"
   "dompurify@<3.4.16": "^3.4.16"
