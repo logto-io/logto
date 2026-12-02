@@ -164,6 +164,7 @@ const buildSieApp = (
   return {
     app,
     router,
+    findDefaultSignInExperience,
     updateDefaultSignInExperience,
     updateDefaultAccountCenter,
     findUserById,
@@ -306,34 +307,59 @@ describe('Sign-in Experience capability gating, URL validation, and inline guard
     expect(full.updateDefaultAccountCenter).toHaveBeenCalledTimes(1);
   });
 
-  /* eslint-disable no-script-url -- verify non-http(s) script URLs are rejected */
+  /* eslint-disable no-script-url -- verify non-http(s) script URLs are rejected for scoped requests */
   it.each([
     { termsOfUseUrl: 'javascript:alert(1)' },
     { privacyPolicyUrl: 'javascript:alert(1)' },
-    { supportWebsiteUrl: 'data:text/html,<script>alert(1)</script>' },
-    { unknownSessionRedirectUrl: 'ftp://example.com/redirect' },
+    { supportWebsiteUrl: 'mailto:support@logto.dev' },
+    { unknownSessionRedirectUrl: 'myapp://callback' },
     { branding: { logoUrl: 'javascript:alert(1)' } },
     { branding: { darkLogoUrl: 'data:image/svg+xml,<svg/>' } },
     { branding: { favicon: 'javascript:void(0)' } },
     { branding: { darkFavicon: 'ftp://example.com/favicon.ico' } },
-  ])('rejects non-http(s) URL payload %p on PATCH /sign-in-exp', async (payload) => {
-    /* eslint-enable no-script-url */
-    const { app, updateDefaultSignInExperience } = buildSieApp([All]);
-    const response = await request(app.callback()).patch('/sign-in-exp').send(payload);
+  ])(
+    'rejects non-http(s) URL payload %p on PATCH /sign-in-exp for scoped tokens',
+    async (payload) => {
+      /* eslint-enable no-script-url */
+      const { app, updateDefaultSignInExperience } = buildSieApp([UpdateSignInExperience]);
+      const response = await request(app.callback()).patch('/sign-in-exp').send(payload);
 
-    expect(response.status).toBe(400);
-    expect(updateDefaultSignInExperience).not.toHaveBeenCalled();
+      expect(response.status).toBe(400);
+      expect(response.body).toMatchObject({ code: 'guard.invalid_input' });
+      expect(updateDefaultSignInExperience).not.toHaveBeenCalled();
+    }
+  );
+
+  it('keeps legacy non-http(s) URL support for all scope on PATCH and GET /sign-in-exp', async () => {
+    const { app, findDefaultSignInExperience, updateDefaultSignInExperience } = buildSieApp([All]);
+    const legacyBranding = { logoUrl: 'data:image/svg+xml,<svg/>' };
+    findDefaultSignInExperience.mockResolvedValueOnce({
+      ...mockSignInExperienceForTest,
+      branding: legacyBranding,
+    });
+
+    const getResponse = await request(app.callback()).get('/sign-in-exp');
+    expect(getResponse.status).toBe(200);
+    expect(getResponse.body).toMatchObject({ branding: legacyBranding });
+
+    const patchResponse = await request(app.callback()).patch('/sign-in-exp').send({
+      supportWebsiteUrl: 'mailto:support@logto.dev',
+      unknownSessionRedirectUrl: 'myapp://callback',
+      branding: legacyBranding,
+    });
+    expect(patchResponse.status).toBe(200);
+    expect(updateDefaultSignInExperience).toHaveBeenCalledTimes(1);
   });
 
-  it('accepts valid http(s) URLs on PATCH /sign-in-exp', async () => {
+  it('accepts valid http(s) URLs and empty/null clearing values on PATCH /sign-in-exp for scoped tokens', async () => {
     const { app, updateDefaultSignInExperience } = buildSieApp([UpdateSignInExperience]);
     const response = await request(app.callback())
       .patch('/sign-in-exp')
       .send({
         termsOfUseUrl: 'https://logto.dev/terms',
         privacyPolicyUrl: 'http://logto.dev/privacy',
-        supportWebsiteUrl: 'https://logto.dev/support',
-        unknownSessionRedirectUrl: 'https://logto.dev/sign-in',
+        supportWebsiteUrl: '',
+        unknownSessionRedirectUrl: null,
         branding: {
           logoUrl: 'https://logto.dev/logo.png',
           darkLogoUrl: 'http://logto.dev/logo-dark.png',

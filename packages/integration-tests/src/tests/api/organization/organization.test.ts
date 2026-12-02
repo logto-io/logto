@@ -124,8 +124,8 @@ describe('organization APIs', () => {
         darkPrimaryColor: '#0f0',
       },
       branding: {
-        logoUrl: 'https://fake-url-for-org/logo.png',
-        darkLogoUrl: 'https://fake-url-for-org/dark-logo.png',
+        logoUrl: 'mock://fake-url-for-org/logo.png',
+        darkLogoUrl: 'mock://fake-url-for-org/dark-logo.png',
       },
       customCss: 'test css',
     };
