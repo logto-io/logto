@@ -1,4 +1,6 @@
-import { sanitizeSensitiveDataRecord } from './sensitive-data.js';
+import { LogResult } from '@logto/schemas';
+
+import { sanitizeLogContextPayload, sanitizeSensitiveDataRecord } from './sensitive-data.js';
 
 describe('sanitizeSensitiveDataRecord', () => {
   it('uses one canonical policy for omitted, masked, and explicitly safe fields', () => {
@@ -29,16 +31,95 @@ describe('sanitizeSensitiveDataRecord', () => {
   it('masks MFA backup codes and keeps other codes readable', () => {
     expect(
       sanitizeSensitiveDataRecord({
-        verification: { type: 'BackupCode', backupCodes: ['a1b2c3d4e5'] },
+        verification: { type: 'BackupCode', backupCodes: ['a1b2c3d4e5'], code: 'a1b2c3d4e5' },
         bindMfa: { type: 'BackupCode', codes: ['a1b2c3d4e5'] },
         customData: { codes: ['promo-1'] },
         error: { code: 'session.mfa.invalid_backup_code' },
       })
     ).toEqual({
-      verification: { type: 'BackupCode', backupCodes: '******' },
+      verification: { type: 'BackupCode', backupCodes: '******', code: '******' },
       bindMfa: { type: 'BackupCode', codes: '******' },
       customData: { codes: ['promo-1'] },
       error: { code: 'session.mfa.invalid_backup_code' },
     });
+  });
+});
+
+describe('sanitizeLogContextPayload', () => {
+  it.each([
+    'Interaction.SignIn.Identifier.VerificationCode.Submit',
+    'Interaction.SignIn.Verification.EmailVerificationCode.Submit',
+    'Interaction.Register.Verification.PhoneVerificationCode.Submit',
+    'Interaction.SignIn.Verification.MfaEmailVerificationCode.Submit',
+    'Interaction.SignIn.Verification.MfaPhoneVerificationCode.Submit',
+    'Interaction.SignIn.Verification.BackupCode.Submit',
+    'Interaction.SignIn.Verification.Totp.Submit',
+  ])('masks submitted codes in %s and preserves diagnostic codes', (key) => {
+    const content = {
+      identifier: { type: 'email', value: 'user@example.com' },
+      verificationId: 'verification-1',
+    };
+    const metadata = {
+      key,
+      result: LogResult.Error,
+      error: { code: 'verification_code.code_mismatch' },
+      deliveryId: 'delivery-1',
+      details: { code: 'diagnostic-code' },
+    };
+
+    expect(
+      sanitizeLogContextPayload({
+        ...metadata,
+        verificationCode: '123456',
+        payload: { ...content, code: '123456' },
+      })
+    ).toEqual({
+      ...metadata,
+      verificationCode: '******',
+      payload: { ...content, code: '******' },
+    });
+  });
+
+  it('masks SAML callback assertions and query codes while preserving diagnostic metadata', () => {
+    const metadata = {
+      key: 'SamlApplication.Callback',
+      result: LogResult.Error,
+      error: { code: 'oidc.invalid_redirect_uri' },
+    };
+    const entityEndpoint = 'https://example.com/acs';
+
+    expect(
+      sanitizeLogContextPayload({
+        ...metadata,
+        context: 'encoded-assertion',
+        entityEndpoint,
+        query: { code: 'oidc-code', state: 'oidc-state' },
+      })
+    ).toEqual({
+      ...metadata,
+      context: '******',
+      entityEndpoint,
+      query: { code: '******', state: 'oidc-state' },
+    });
+
+    expect(
+      sanitizeLogContextPayload({
+        ...metadata,
+        context: { SAMLResponse: 'encoded-assertion', entityEndpoint },
+      })
+    ).toEqual({ ...metadata, context: { SAMLResponse: '******', entityEndpoint } });
+  });
+
+  it('preserves unrelated context and code fields', () => {
+    const payload = {
+      key: 'TriggerHook.User.Created',
+      result: LogResult.Success,
+      deliveryId: 'delivery-1',
+      context: 'delivery context',
+      payload: { code: 'customer-code' },
+      response: { code: 'status-code' },
+    };
+
+    expect(sanitizeLogContextPayload(payload)).toEqual(payload);
   });
 });

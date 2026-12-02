@@ -356,6 +356,12 @@ describe('koaAuditLog middleware', () => {
             hasPassword: 'private-password-status',
             passwordVerified: true,
           },
+          verificationRecords: [
+            {
+              connectorId: 'connector-1',
+              connectorSession: { codeVerifier: 'private-code-verifier', state: 'private-state' },
+            },
+          ],
         },
       });
     };
@@ -377,11 +383,43 @@ describe('koaAuditLog middleware', () => {
             hasPassword: '******',
             passwordVerified: true,
           },
+          verificationRecords: [{ connectorId: 'connector-1', connectorSession: '******' }],
         },
       }),
     });
     const serializedPayload = JSON.stringify(insertLog.mock.calls);
     expect(serializedPayload).not.toContain('private-');
+  });
+
+  it('masks SAML assertions and submitted codes before inserting log rows', async () => {
+    const ctx = createTestContext({});
+    const callbackKey = 'SamlApplication.Callback';
+    const verificationKey = 'Interaction.SignIn.Verification.EmailVerificationCode.Submit';
+    const entityEndpoint = 'https://example.com/acs';
+    const identifier = { type: 'email', value: 'user@example.com' };
+
+    await koaLog(queries)(ctx, async () => {
+      ctx.createLog(callbackKey).append({
+        context: 'encoded-assertion',
+        query: { code: 'authorization-code' },
+        applicationId: 'application-1',
+        entityEndpoint,
+      });
+      ctx.createLog(verificationKey).append({ payload: { identifier, code: '123456' } });
+    });
+
+    expect(insertLog.mock.calls.map(([row]) => row)).toMatchObject([
+      {
+        key: callbackKey,
+        payload: {
+          context: '******',
+          query: { code: '******' },
+          applicationId: 'application-1',
+          entityEndpoint,
+        },
+      },
+      { key: verificationKey, payload: { payload: { identifier, code: '******' } } },
+    ]);
   });
 
   it('should strip null characters so the payload is safe to store as jsonb', async () => {

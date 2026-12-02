@@ -70,26 +70,35 @@ describe('findLogs()', () => {
 });
 
 describe('log reads', () => {
+  const key = 'Interaction.SignIn.Verification.EmailVerificationCode.Submit';
   const storedLog = {
     id: 'log-1',
-    key: 'Interaction.SignIn.Submit',
+    key,
     payload: {
-      key: 'Interaction.SignIn.Submit',
+      key,
       result: 'Success',
       params: { password: 'plain-password' },
+      payload: { code: '123456', verificationId: 'verification-1' },
       interaction: {
         mfa: { backupCode: { type: 'BackupCode', codes: ['a1b2c3d4e5'] } },
-        verificationRecords: [{ id: 'verification-1', backupCodes: ['a1b2c3d4e5'] }],
+        verificationRecords: [
+          { id: 'verification-1', backupCodes: ['a1b2c3d4e5'] },
+          { connectorId: 'connector-1', connectorSession: { codeVerifier: 'private-verifier' } },
+        ],
       },
     },
   };
   const maskedPayload = {
-    key: 'Interaction.SignIn.Submit',
+    key,
     result: 'Success',
     params: { password: '******' },
+    payload: { code: '******', verificationId: 'verification-1' },
     interaction: {
       mfa: { backupCode: { type: 'BackupCode', codes: '******' } },
-      verificationRecords: [{ id: 'verification-1', backupCodes: '******' }],
+      verificationRecords: [
+        { id: 'verification-1', backupCodes: '******' },
+        { connectorId: 'connector-1', connectorSession: '******' },
+      ],
     },
   };
 
