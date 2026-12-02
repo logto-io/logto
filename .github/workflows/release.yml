@@ -227,19 +227,18 @@ jobs:
           pnpm-version: 12
           node-version: ^26.0.0
 
-      - name: Validate build manifest signing key
+      - name: Build
+        run: pnpm -r build
+
+      - name: Sign build manifest
         env:
           BUILD_MANIFEST_SIGNING_KEY: ${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
         run: |
           : "${BUILD_MANIFEST_SIGNING_KEY:?BUILD_MANIFEST_SIGNING_KEY is required for release builds}"
-
-      - name: Build
-        run: pnpm -r build
+          node .scripts/build-manifest.js sign --key-env BUILD_MANIFEST_SIGNING_KEY
 
       # `package.sh` removes `.scripts` and `src`, so keep the verifier and Core's public key for the next step
       - name: Package
-        env:
-          BUILD_MANIFEST_SIGNING_KEY: ${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
         run: |
           cp .scripts/build-manifest.js "$RUNNER_TEMP/build-manifest.mjs"
           cp packages/core/src/build-integrity/public-key.json "$RUNNER_TEMP/build-manifest-public-key.json"

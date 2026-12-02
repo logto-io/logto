@@ -5,9 +5,10 @@ import {
   sign as cryptoSign,
   verify as cryptoVerify,
 } from 'node:crypto';
+import { realpathSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath } from 'node:url';
 
 export const manifestFileName = 'build-manifest.json';
 export const manifestSignatureFileName = 'build-manifest.sig';
@@ -67,25 +68,16 @@ export const parsePrivateKey = (raw) => {
   return createPrivateKey(trimmed);
 };
 
-/**
- * Parse a public ES256 key from either public JWK JSON or SPKI PEM.
- */
-export const parsePublicKey = (raw) => {
-  const trimmed = raw.trim();
-
-  if (trimmed.startsWith('{')) {
-    const jwk = JSON.parse(trimmed);
-    if (jwk?.kty !== 'EC' || jwk?.crv !== 'P-256' || typeof jwk?.x !== 'string' || typeof jwk?.y !== 'string') {
-      throw new TypeError('Invalid build manifest public key: expected an ES256 public JWK.');
-    }
-
-    return createPublicKey({
-      key: { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y },
-      format: 'jwk',
-    });
+const parsePublicKey = (raw) => {
+  const jwk = JSON.parse(raw);
+  if (jwk?.kty !== 'EC' || jwk?.crv !== 'P-256' || typeof jwk?.x !== 'string' || typeof jwk?.y !== 'string') {
+    throw new TypeError('Invalid build manifest public key: expected an ES256 public JWK.');
   }
 
-  return createPublicKey(trimmed);
+  return createPublicKey({
+    key: { kty: 'EC', crv: 'P-256', x: jwk.x, y: jwk.y },
+    format: 'jwk',
+  });
 };
 
 /**
@@ -423,7 +415,6 @@ const runCli = async () => {
   if (command === 'verify') {
     const publicKeyRaw = await readOptionalInput({
       filePath: options['public-key-file'],
-      envName: options['public-key-env'],
     });
 
     if (!publicKeyRaw) {
@@ -443,25 +434,9 @@ const runCli = async () => {
     return;
   }
 
-  if (command === 'derive-public-key') {
-    const privateKeyRaw = await readOptionalInput({
-      filePath: options['key-file'],
-      envName: options['key-env'],
-    });
-
-    if (!privateKeyRaw) {
-      console.error('Missing build manifest signing key.');
-      process.exitCode = 1;
-      return;
-    }
-
-    console.log(derivePublicKeyJwk(privateKeyRaw));
-    return;
-  }
-
   throw new Error(`Unknown command: ${command ?? '(none)'}`);
 };
 
-if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+if (process.argv[1] && fileURLToPath(import.meta.url) === realpathSync(process.argv[1])) {
   await runCli();
 }

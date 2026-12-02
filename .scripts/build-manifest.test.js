@@ -1,5 +1,5 @@
 import assert from 'node:assert';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { generateKeyPairSync } from 'node:crypto';
 import fs from 'node:fs/promises';
 import os from 'node:os';
@@ -160,6 +160,23 @@ await runTest('verifyBuildManifest returns unofficial when Core version mismatch
 
     const verified = await verifyBuildManifest({ rootDir, publicKeyRaw: keys.publicJwk });
     assert.strictEqual(verified.status, 'unofficial');
+  });
+});
+
+await runTest('CLI verify rejects an unsigned build when invoked through a symlink', async () => {
+  await withTempTree(async (rootDir) => {
+    const scriptLink = path.join(rootDir, 'build-manifest.js');
+    const publicKeyFile = path.join(rootDir, 'public-key.json');
+    await fs.symlink(fileURLToPath(new URL('./build-manifest.js', import.meta.url)), scriptLink);
+    await fs.writeFile(publicKeyFile, keys.publicJwk);
+
+    const result = spawnSync(
+      process.execPath,
+      [scriptLink, 'verify', '--root', rootDir, '--public-key-file', publicKeyFile],
+      { encoding: 'utf8' }
+    );
+    assert.strictEqual(result.status, 1);
+    assert.match(result.stderr, /Build manifest or signature is missing/);
   });
 });
 
