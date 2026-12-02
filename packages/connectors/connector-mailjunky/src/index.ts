@@ -1,5 +1,6 @@
-import { assert, trySafe } from '@silverhand/essentials';
+import { assert, conditional, trySafe } from '@silverhand/essentials';
 import got, { HTTPError } from 'got';
+import { z } from 'zod';
 
 import type {
   CreateConnector,
@@ -53,17 +54,33 @@ type BuildMailJunkyBodyInput = {
   payload: SendMessagePayload;
   fromEmail: string;
   fromName?: string;
+  replyTo?: string;
 };
 
+const replyToAddressGuard = z.string().trim().email();
+
 const buildParameters = (input: BuildMailJunkyBodyInput): PublicParameters => {
-  const { to, subject, content, contentType = 'text/html', payload, fromEmail, fromName } = input;
+  const {
+    to,
+    subject,
+    content,
+    contentType = 'text/html',
+    payload,
+    fromEmail,
+    fromName,
+    replyTo,
+  } = input;
   const renderedSubject = replaceSendMessageHandlebars(subject, payload);
   const renderedContent = replaceSendMessageHandlebars(content, payload);
+  const replyToAddress = replyTo
+    ? replyToAddressGuard.safeParse(replaceSendMessageHandlebars(replyTo, payload))
+    : undefined;
 
   const base: PublicParameters = {
     from: formatMailbox(fromEmail, fromName),
     to,
     subject: renderedSubject,
+    ...conditional(replyToAddress?.success && { reply_to: replyToAddress.data }),
   };
 
   if (contentType === 'text/plain') {
@@ -101,7 +118,7 @@ const sendMessage =
       fromEmail: string,
       fromName?: string
     ): PublicParameters => {
-      const { subject, content, contentType = 'text/html', sendFrom } = details;
+      const { subject, content, contentType = 'text/html', sendFrom, replyTo } = details;
       const renderedSendFrom = sendFrom
         ? replaceSendMessageHandlebars(sendFrom, payload)
         : undefined;
@@ -117,6 +134,7 @@ const sendMessage =
         payload,
         fromEmail: parsedFromEmail,
         fromName: parsedFromName,
+        replyTo,
       });
     };
 
