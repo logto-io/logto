@@ -328,7 +328,7 @@ importers:
         version: 6.1.0(typescript@5.9.3)
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.57.0
         version: 8.57.0(supports-color@10.0.0)
@@ -371,7 +371,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -480,7 +480,7 @@ importers:
         version: 17.0.13
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       '@withtyped/server':
         specifier: ^0.14.0
         version: 0.14.0(zod@3.24.3)
@@ -544,7 +544,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -611,7 +611,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -669,7 +669,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -727,7 +727,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -785,7 +785,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -846,7 +846,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -910,7 +910,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -974,7 +974,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1035,7 +1035,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1102,7 +1102,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1160,7 +1160,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1218,7 +1218,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1276,7 +1276,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1334,7 +1334,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1395,7 +1395,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1462,7 +1462,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1523,7 +1523,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1578,7 +1578,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1630,7 +1630,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1685,7 +1685,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1743,7 +1743,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1801,7 +1801,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1856,7 +1856,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1917,7 +1917,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1978,7 +1978,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2039,7 +2039,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2097,7 +2097,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2155,7 +2155,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2213,7 +2213,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2271,7 +2271,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2329,7 +2329,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2387,7 +2387,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2445,7 +2445,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2503,7 +2503,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2570,7 +2570,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2640,7 +2640,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2698,7 +2698,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2753,7 +2753,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2811,7 +2811,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2827,6 +2827,61 @@ importers:
       supertest:
         specifier: ^7.0.0
         version: 7.0.0(supports-color@10.0.0)
+      tsup:
+        specifier: ^8.5.1
+        version: 8.5.1(@swc/core@1.3.52(@swc/helpers@0.5.1))(jiti@1.21.0)(postcss@8.5.23)(supports-color@10.0.0)(typescript@5.9.3)(yaml@2.8.4)
+      typescript:
+        specifier: ^5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^4.1.12
+        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(lightningcss@1.25.1)(sass@1.77.8)(yaml@2.8.4))
+
+  packages/connectors/connector-resend-email:
+    dependencies:
+      '@logto/connector-kit':
+        specifier: workspace:^
+        version: link:../../toolkit/connector-kit
+      '@silverhand/essentials':
+        specifier: ^2.9.3
+        version: 2.9.3
+      got:
+        specifier: ^14.0.0
+        version: 14.0.0
+      zod:
+        specifier: 3.24.3
+        version: 3.24.3
+    devDependencies:
+      '@silverhand/eslint-config':
+        specifier: ^6.1.0
+        version: 6.1.0(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint@8.57.0(supports-color@10.0.0))(prettier@3.5.3)(supports-color@10.0.0)(typescript@5.9.3)
+      '@silverhand/ts-config':
+        specifier: ^6.1.0
+        version: 6.1.0(typescript@5.9.3)
+      '@types/node':
+        specifier: ^26.0.0
+        version: 26.6.5
+      '@types/supertest':
+        specifier: ^6.0.2
+        version: 6.0.2
+      '@vitest/coverage-v8':
+        specifier: ^4.1.12
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+      eslint:
+        specifier: ^8.56.0
+        version: 8.57.0(supports-color@10.0.0)
+      lint-staged:
+        specifier: ^15.0.2
+        version: 15.0.2(supports-color@10.0.0)
+      nock:
+        specifier: ^14.0.3
+        version: 14.0.6
+      prettier:
+        specifier: ^3.5.3
+        version: 3.5.3
+      supertest:
+        specifier: ^7.0.0
+        version: 7.3.1(supports-color@10.0.0)
       tsup:
         specifier: ^8.5.1
         version: 8.5.1(@swc/core@1.3.52(@swc/helpers@0.5.1))(jiti@1.21.0)(postcss@8.5.23)(supports-color@10.0.0)(typescript@5.9.3)(yaml@2.8.4)
@@ -2875,7 +2930,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2933,7 +2988,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2988,7 +3043,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3049,7 +3104,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3107,7 +3162,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3162,7 +3217,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3226,7 +3281,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3281,7 +3336,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3339,7 +3394,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3397,7 +3452,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3455,7 +3510,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3510,7 +3565,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3568,7 +3623,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3629,7 +3684,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3684,7 +3739,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3745,7 +3800,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3800,7 +3855,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3855,7 +3910,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5149,7 +5204,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5284,7 +5339,7 @@ importers:
         version: 0.0.33
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       camelcase:
         specifier: ^8.0.0
         version: 8.0.0
@@ -5348,7 +5403,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5397,7 +5452,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5459,7 +5514,7 @@ importers:
         version: 18.3.3
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5502,7 +5557,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5591,7 +5646,7 @@ importers:
         version: 17.0.13
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5658,7 +5713,7 @@ importers:
         version: 17.0.13
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(vitest@4.1.12)
+        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -19274,7 +19329,7 @@ snapshots:
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       eslint-plugin-consistent-default-export-name: 0.0.15
       eslint-plugin-eslint-comments: 3.2.0(eslint@8.57.0(supports-color@10.0.0))
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       eslint-plugin-n: 17.2.1(eslint@8.57.0(supports-color@10.0.0))
       eslint-plugin-no-use-extend-native: 0.5.0
       eslint-plugin-prettier: 5.1.3(eslint-config-prettier@9.1.0(eslint@8.57.0(supports-color@10.0.0)))(eslint@8.57.0(supports-color@10.0.0))(prettier@3.5.3)
@@ -19302,7 +19357,7 @@ snapshots:
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       eslint-plugin-consistent-default-export-name: 0.0.15
       eslint-plugin-eslint-comments: 3.2.0(eslint@8.57.0(supports-color@5.5.0))
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       eslint-plugin-n: 17.2.1(eslint@8.57.0(supports-color@5.5.0))
       eslint-plugin-no-use-extend-native: 0.5.0
       eslint-plugin-prettier: 5.1.3(eslint-config-prettier@9.1.0(eslint@8.57.0(supports-color@5.5.0)))(eslint@8.57.0(supports-color@5.5.0))(prettier@3.5.3)
@@ -20588,7 +20643,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/coverage-v8@4.1.12(vitest@4.1.12)':
+  '@vitest/coverage-v8@4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)':
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
       '@vitest/utils': 4.1.12
@@ -20601,6 +20656,8 @@ snapshots:
       std-env: 4.1.0
       tinyrainbow: 3.1.0
       vitest: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(lightningcss@1.25.1)(sass@1.77.8)(yaml@2.8.4))
+    transitivePeerDependencies:
+      - '@opentelemetry/api'
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -22876,8 +22933,8 @@ snapshots:
       debug: 4.4.3(supports-color@10.0.0)
       enhanced-resolve: 5.16.0
       eslint: 8.57.0(supports-color@10.0.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       fast-glob: 3.3.2
       get-tsconfig: 4.7.3
       is-core-module: 2.13.1
@@ -22893,8 +22950,8 @@ snapshots:
       debug: 4.4.3(supports-color@5.5.0)
       enhanced-resolve: 5.16.0
       eslint: 8.57.0(supports-color@5.5.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       fast-glob: 3.3.2
       get-tsconfig: 4.7.3
       is-core-module: 2.13.1
@@ -22905,7 +22962,7 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
+  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
     dependencies:
       debug: 3.2.7(supports-color@10.0.0)
     optionalDependencies:
@@ -22914,9 +22971,10 @@ snapshots:
       eslint-import-resolver-node: 0.3.9(supports-color@10.0.0)
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
     transitivePeerDependencies:
+      - eslint-plugin-import
       - supports-color
 
-  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
+  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
     dependencies:
       debug: 3.2.7(supports-color@5.5.0)
     optionalDependencies:
@@ -22925,6 +22983,7 @@ snapshots:
       eslint-import-resolver-node: 0.3.9(supports-color@5.5.0)
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
     transitivePeerDependencies:
+      - eslint-plugin-import
       - supports-color
 
   eslint-plugin-consistent-default-export-name@0.0.15:
@@ -22958,7 +23017,7 @@ snapshots:
       eslint: 8.57.0(supports-color@5.5.0)
       ignore: 5.3.1
 
-  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
+  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
     dependencies:
       array-includes: 3.1.8
       array.prototype.findlastindex: 1.2.5
@@ -22968,7 +23027,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 8.57.0(supports-color@10.0.0)
       eslint-import-resolver-node: 0.3.9(supports-color@10.0.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       hasown: 2.0.4
       is-core-module: 2.13.1
       is-glob: 4.0.3
@@ -22981,11 +23040,12 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/parser': 7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3)
     transitivePeerDependencies:
+      - eslint-import-resolver-node
       - eslint-import-resolver-typescript
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
+  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
     dependencies:
       array-includes: 3.1.8
       array.prototype.findlastindex: 1.2.5
@@ -22995,7 +23055,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 8.57.0(supports-color@5.5.0)
       eslint-import-resolver-node: 0.3.9(supports-color@5.5.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       hasown: 2.0.4
       is-core-module: 2.13.1
       is-glob: 4.0.3
@@ -23008,6 +23068,7 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/parser': 7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3)
     transitivePeerDependencies:
+      - eslint-import-resolver-node
       - eslint-import-resolver-typescript
       - eslint-import-resolver-webpack
       - supports-color
@@ -29490,7 +29551,7 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.8.0
       '@types/node': 26.6.5
-      '@vitest/coverage-v8': 4.1.12(vitest@4.1.12)
+      '@vitest/coverage-v8': 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
       jsdom: 20.0.2(supports-color@10.0.0)
     transitivePeerDependencies:
       - msw
