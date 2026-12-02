@@ -6,20 +6,8 @@ const sensitiveDataMask = '******';
 
 const nullCharacter = String.fromCodePoint(0);
 const safeSensitiveDataKeys = new Set(['passwordverified', 'haspassword']);
-const exactSensitiveDataKeys = new Set([
-  'authorization',
-  'xfunctionskey',
-  'token',
-  'backupcodes',
-  'connectorsession',
-  'samlresponse',
-  'ssosessionid',
-  'assertioncontent',
-]);
-const idpInitiatedSamlSsoSessionKey = 'idpinitiatedsamlssosession';
-const codeVerificationLogKey =
-  /^Interaction\.[^.]+\.(?:Identifier\.VerificationCode|Verification\.(?:(?:Mfa)?(?:Email|Phone)VerificationCode|BackupCode|Totp))\.(?:Create|Submit)$/;
-const submittedCodeKeys = new Set(['code', 'verificationcode']);
+const exactSensitiveDataKeys = new Set(['authorization', 'xfunctionskey', 'token', 'backupcodes']);
+const backupCodeVerificationSubmitLogKey = /^Interaction\.[^.]+\.Verification\.BackupCode\.Submit$/;
 const sensitiveDataKeyFragments = [
   'secret',
   'password',
@@ -33,14 +21,21 @@ const sensitiveDataKeyFragments = [
 const stripNullCharactersFromString = (value: string): string =>
   value.includes(nullCharacter) ? value.replaceAll(nullCharacter, '') : value;
 
-const normalizeSensitiveDataKey = (key: string) => key.replaceAll(/[_-]/g, '').toLowerCase();
+const normalizeSensitiveDataKey = (key: string) =>
+  stripNullCharactersFromString(key).replaceAll(/[_-]/g, '').toLowerCase();
 
-const shouldOmitSensitiveDataKey = (normalizedKey: string) =>
-  normalizedKey.startsWith('script') ||
-  normalizedKey.endsWith('script') ||
-  normalizedKey.includes('environmentvariables');
+const shouldOmitSensitiveDataKey = (key: string) => {
+  const normalizedKey = normalizeSensitiveDataKey(key);
 
-const isSensitiveDataKey = (normalizedKey: string, value: unknown) => {
+  return (
+    normalizedKey.startsWith('script') ||
+    normalizedKey.endsWith('script') ||
+    normalizedKey.includes('environmentvariables')
+  );
+};
+
+const isSensitiveDataKey = (key: string, value: unknown) => {
+  const normalizedKey = normalizeSensitiveDataKey(key);
   const isSafePasswordStatus =
     safeSensitiveDataKeys.has(normalizedKey) && typeof value === 'boolean';
   const isSafeApplicationSecretMetadata =
@@ -59,100 +54,77 @@ const isSensitiveDataKey = (normalizedKey: string, value: unknown) => {
 };
 
 /**
- * Logto stores every backup code list (`codes`) and verified backup code (`code`) next to
- * `type: 'BackupCode'`. Other `code` / `codes` keys, such as ones in custom data or identity
- * provider profiles, stay readable.
+ * Logto stores every backup code list next to `type: 'BackupCode'`. Other `codes` keys, such as
+ * ones in custom data or identity provider profiles, stay readable.
  */
-const isBackupCodeField = (normalizedKey: string, record: Record<string, unknown>) =>
-  (normalizedKey === 'codes' || normalizedKey === 'code') && record.type === MfaFactor.BackupCode;
-
-type SanitizeOptions = {
-  logKey?: string;
-  maskCode?: boolean;
-  maskId?: boolean;
-};
-
-const isScopedSensitiveKey = ({
-  normalizedKey,
-  element,
-  record,
-  isSamlCallback,
-  maskSubmittedCode,
-  maskId,
-}: {
-  normalizedKey: string;
-  element: unknown;
-  record: Record<string, unknown>;
-  isSamlCallback: boolean;
-  maskSubmittedCode: boolean;
-  maskId: boolean;
-}) =>
-  isBackupCodeField(normalizedKey, record) ||
-  // The SAML POST binding logs the encoded assertion directly as `context`.
-  (isSamlCallback && normalizedKey === 'context' && typeof element === 'string') ||
-  (maskSubmittedCode && submittedCodeKeys.has(normalizedKey)) ||
-  (maskId && normalizedKey === 'id');
+const isBackupCodeList = (key: string, record: Record<string, unknown>) =>
+  normalizeSensitiveDataKey(key) === 'codes' && record.type === MfaFactor.BackupCode;
 
 export const sanitizeSensitiveDataRecord = (
-  value: Record<string, unknown>,
-  { logKey, maskCode = false, maskId = false }: SanitizeOptions = {}
-): Record<string, unknown> => {
-  const isSamlCallback = logKey === 'SamlApplication.Callback';
-  const isCodeVerification = logKey !== undefined && codeVerificationLogKey.test(logKey);
-  const maskSubmittedCode = maskCode || isCodeVerification;
-  // Scope code masking to submitted inputs so `error.code` stays readable.
-  const nestedCodeContainer = isCodeVerification ? 'payload' : isSamlCallback ? 'query' : undefined;
-
-  return Object.fromEntries(
+  value: Record<string, unknown>
+): Record<string, unknown> =>
+  Object.fromEntries(
     Object.entries(value).flatMap(([key, element]) => {
       const sanitizedKey = stripNullCharactersFromString(key);
-      const normalizedKey = normalizeSensitiveDataKey(sanitizedKey);
 
-      if (shouldOmitSensitiveDataKey(normalizedKey)) {
+      if (shouldOmitSensitiveDataKey(sanitizedKey)) {
         return [];
       }
 
-      const shouldMask =
-        element !== undefined &&
-        (isSensitiveDataKey(normalizedKey, element) ||
-          isScopedSensitiveKey({
-            normalizedKey,
-            element,
-            record: value,
-            isSamlCallback,
-            maskSubmittedCode,
-            maskId,
-          }));
-
-      const sanitizedElement = shouldMask
-        ? sensitiveDataMask
-        : sanitizeSensitiveData(element, {
-            maskCode: normalizedKey === nestedCodeContainer,
-            maskId: normalizedKey === idpInitiatedSamlSsoSessionKey,
-          });
-
-      return [[sanitizedKey, sanitizedElement]];
+      return [
+        [
+          sanitizedKey,
+          isSensitiveDataKey(sanitizedKey, element) || isBackupCodeList(sanitizedKey, value)
+            ? sensitiveDataMask
+            : sanitizeSensitiveData(element),
+        ],
+      ];
     })
   );
-};
 
-const sanitizeSensitiveData = (
-  value: unknown,
-  options: Pick<SanitizeOptions, 'maskCode' | 'maskId'>
-): unknown => {
+const sanitizeSensitiveData = (value: unknown): unknown => {
   if (typeof value === 'string') {
     return stripNullCharactersFromString(value);
   }
 
   if (isArray(value)) {
-    return value.map((element) => sanitizeSensitiveData(element, options));
+    return value.map((element) => sanitizeSensitiveData(element));
   }
 
   if (isRecord(value)) {
-    return sanitizeSensitiveDataRecord(value, options);
+    return sanitizeSensitiveDataRecord(value);
   }
 
   return value;
+};
+
+const maskLogKeySensitiveFields = (
+  logKey: string,
+  payload: Record<string, unknown>
+): Record<string, unknown> => {
+  // The SAML POST binding logs the encoded signed assertion directly as `context`.
+  if (logKey === 'SamlApplication.Callback' && typeof payload.context === 'string') {
+    return { ...payload, context: sensitiveDataMask };
+  }
+
+  // Backup codes do not expire and stay unused if the attempt is blocked or rejected early.
+  if (
+    backupCodeVerificationSubmitLogKey.test(logKey) &&
+    isRecord(payload.payload) &&
+    payload.payload.code !== undefined
+  ) {
+    return { ...payload, payload: { ...payload.payload, code: sensitiveDataMask } };
+  }
+
+  // The IdP-initiated SSO session cookie ID is still unconsumed when this callback log is written.
+  if (
+    logKey === 'Interaction.SignIn.Verification.IdpInitiatedSso.Create' &&
+    payload.ssoSessionId !== undefined
+  ) {
+    return { ...payload, ssoSessionId: sensitiveDataMask };
+  }
+
+  return payload;
 };
 
 /**
@@ -167,7 +139,7 @@ export const sanitizeLogContextPayload = ({
   const logKey = stripNullCharactersFromString(key);
 
   return {
-    ...sanitizeSensitiveDataRecord(payload, { logKey }),
+    ...maskLogKeySensitiveFields(logKey, sanitizeSensitiveDataRecord(payload)),
     key: logKey,
     result,
   };

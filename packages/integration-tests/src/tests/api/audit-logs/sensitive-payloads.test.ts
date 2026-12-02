@@ -1,4 +1,4 @@
-import { LogResult, SignInIdentifier, defaultTenantId, type Log } from '@logto/schemas';
+import { LogResult, defaultTenantId, type Log } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { assertEnv } from '@silverhand/essentials';
 import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
@@ -7,10 +7,10 @@ import { getAuditLogs, getLog } from '#src/api/logs.js';
 import { initExperienceClient } from '#src/helpers/client.js';
 import { expectRejects } from '#src/helpers/index.js';
 import { runAsTenant } from '#src/helpers/tenant-role.js';
-import { generateEmail } from '#src/utils.js';
 
-const verificationKey = 'Interaction.SignIn.Verification.EmailVerificationCode.Submit';
+const backupCodeKey = 'Interaction.SignIn.Verification.BackupCode.Submit';
 const samlCallbackKey = 'SamlApplication.Callback';
+const idpInitiatedSsoKey = 'Interaction.SignIn.Verification.IdpInitiatedSso.Create';
 const entityEndpoint = 'https://example.com/acs';
 
 describe('audit log payload masking', () => {
@@ -26,38 +26,34 @@ describe('audit log payload masking', () => {
     await pool.end();
   });
 
-  it('stores a masked verification code and returns it masked in both log APIs', async () => {
-    const verificationId = generateStandardId();
-    const identifier = { type: SignInIdentifier.Email, value: generateEmail() } as const;
-    const client = await initExperienceClient();
-    const errorCode = 'session.verification_session_not_found';
+  it('stores a masked backup code and returns it masked in both log APIs', async () => {
+    const userAgent = `backup-code-mask-test-${generateStandardId()}`;
+    const client = await initExperienceClient({ extraHeaders: { 'user-agent': userAgent } });
+    const errorCode = 'session.identifier_not_found';
 
-    await expectRejects(
-      client.verifyVerificationCode({ identifier, verificationId, code: '123456' }),
-      {
-        code: errorCode,
-        status: 404,
-      }
-    );
+    await expectRejects(client.verifyBackupCode({ code: 'a1b2c3d4e5' }), {
+      code: errorCode,
+      status: 404,
+    });
 
     const { id, payload, createdAt } = await pool.one<
       Pick<Log, 'id' | 'payload' | 'createdAt'>
     >(sql`
       select id, payload, created_at from logs
-      where tenant_id = ${defaultTenantId} and key = ${verificationKey}
-        and payload -> 'payload' ->> 'verificationId' = ${verificationId}
+      where tenant_id = ${defaultTenantId} and key = ${backupCodeKey}
+        and payload ->> 'userAgent' = ${userAgent}
     `);
     const expectedPayload = {
-      key: verificationKey,
+      key: backupCodeKey,
       result: LogResult.Error,
       error: { code: errorCode },
-      payload: { identifier, verificationId, code: '******' },
+      payload: { code: '******' },
     };
 
     expect(payload).toMatchObject(expectedPayload);
     const logs = await getAuditLogs(
       new URLSearchParams({
-        logKey: verificationKey,
+        logKey: backupCodeKey,
         start_time: String(createdAt),
         end_time: String(createdAt),
       })
@@ -69,34 +65,17 @@ describe('audit log payload masking', () => {
 
   const historicalPayloads = [
     {
-      key: verificationKey,
-      stored: {
-        payload: { code: '123456', verificationId: 'verification-1' },
-        interaction: {
-          interactionEvent: 'SignIn',
-          verificationRecords: [
-            {
-              connectorId: 'connector-1',
-              connectorSession: { codeVerifier: 'pkce-verifier', state: 'oauth-state' },
-            },
-          ],
-        },
-      },
-      expected: {
-        payload: { code: '******', verificationId: 'verification-1' },
-        interaction: {
-          interactionEvent: 'SignIn',
-          verificationRecords: [{ connectorId: 'connector-1', connectorSession: '******' }],
-        },
-      },
+      key: backupCodeKey,
+      stored: { payload: { code: 'a1b2c3d4e5' } },
+      expected: { payload: { code: '******' } },
     },
     {
       key: samlCallbackKey,
       stored: { context: 'encoded-assertion', entityEndpoint, query: { code: 'oidc-code' } },
-      expected: { context: '******', entityEndpoint, query: { code: '******' } },
+      expected: { context: '******', entityEndpoint, query: { code: 'oidc-code' } },
     },
     {
-      key: 'Interaction.SignIn.Verification.IdpInitiatedSso.Create',
+      key: idpInitiatedSsoKey,
       stored: {
         connectorId: 'sso-connector-1',
         ssoSessionId: 'sso-session-id',
@@ -105,28 +84,7 @@ describe('audit log payload masking', () => {
       expected: {
         connectorId: 'sso-connector-1',
         ssoSessionId: '******',
-        assertionContent: '******',
-      },
-    },
-    {
-      key: 'Interaction.SignIn.Identifier.SingleSignOn.Create',
-      stored: {
-        connectorId: 'sso-connector-1',
-        idpInitiatedSamlSsoSession: {
-          id: 'sso-session-id',
-          connectorId: 'sso-connector-1',
-          assertionContent: { nameId: 'user@example.com' },
-          expiresAt: 1_700_000_000_000,
-        },
-      },
-      expected: {
-        connectorId: 'sso-connector-1',
-        idpInitiatedSamlSsoSession: {
-          id: '******',
-          connectorId: 'sso-connector-1',
-          assertionContent: '******',
-          expiresAt: 1_700_000_000_000,
-        },
+        assertionContent: { nameId: 'user@example.com' },
       },
     },
   ];

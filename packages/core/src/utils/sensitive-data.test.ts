@@ -28,18 +28,16 @@ describe('sanitizeSensitiveDataRecord', () => {
     });
   });
 
-  it('masks MFA backup codes and keeps absent or unrelated codes readable', () => {
+  it('masks MFA backup codes and keeps other codes readable', () => {
     expect(
       sanitizeSensitiveDataRecord({
-        verification: { type: 'BackupCode', backupCodes: ['a1b2c3d4e5'], code: 'a1b2c3d4e5' },
-        enrollment: { type: 'BackupCode', code: undefined },
+        verification: { type: 'BackupCode', backupCodes: ['a1b2c3d4e5'] },
         bindMfa: { type: 'BackupCode', codes: ['a1b2c3d4e5'] },
         customData: { codes: ['promo-1'] },
         error: { code: 'session.mfa.invalid_backup_code' },
       })
     ).toEqual({
-      verification: { type: 'BackupCode', backupCodes: '******', code: '******' },
-      enrollment: { type: 'BackupCode', code: undefined },
+      verification: { type: 'BackupCode', backupCodes: '******' },
       bindMfa: { type: 'BackupCode', codes: '******' },
       customData: { codes: ['promo-1'] },
       error: { code: 'session.mfa.invalid_backup_code' },
@@ -49,70 +47,57 @@ describe('sanitizeSensitiveDataRecord', () => {
 
 describe('sanitizeLogContextPayload', () => {
   it.each([
-    'Interaction.SignIn.Identifier.VerificationCode.Submit',
-    'Interaction.SignIn.Verification.EmailVerificationCode.Submit',
-    'Interaction.Register.Verification.PhoneVerificationCode.Submit',
-    'Interaction.SignIn.Verification.MfaEmailVerificationCode.Submit',
-    'Interaction.SignIn.Verification.MfaPhoneVerificationCode.Submit',
     'Interaction.SignIn.Verification.BackupCode.Submit',
-    'Interaction.SignIn.Verification.Totp.Submit',
-  ])('masks submitted codes in %s and preserves diagnostic codes', (key) => {
-    const content = {
-      identifier: { type: 'email', value: 'user@example.com' },
-      verificationId: 'verification-1',
-    };
+    'Interaction.Register.Verification.BackupCode.Submit',
+    'Interaction.ForgotPassword.Verification.BackupCode.Submit',
+  ])('masks submitted backup code in %s and preserves diagnostic codes', (key) => {
     const metadata = {
       key,
       result: LogResult.Error,
-      error: { code: 'verification_code.code_mismatch' },
-      deliveryId: 'delivery-1',
-      details: { code: 'diagnostic-code' },
+      error: { code: 'session.identifier_not_found' },
     };
 
     expect(
       sanitizeLogContextPayload({
         ...metadata,
-        verificationCode: '123456',
-        payload: { ...content, code: '123456' },
+        payload: { code: 'a1b2c3d4e5' },
       })
     ).toEqual({
       ...metadata,
-      verificationCode: '******',
-      payload: { ...content, code: '******' },
+      payload: { code: '******' },
+    });
+
+    expect(sanitizeLogContextPayload({ ...metadata, payload: {} })).toEqual({
+      ...metadata,
+      payload: {},
     });
   });
 
-  it('masks SAML callback assertions and query codes while preserving diagnostic metadata', () => {
+  it('masks SAML callback assertion context while preserving query and diagnostic metadata', () => {
     const metadata = {
       key: 'SamlApplication.Callback',
       result: LogResult.Error,
       error: { code: 'oidc.invalid_redirect_uri' },
     };
     const entityEndpoint = 'https://example.com/acs';
+    const query = { code: 'oidc-code', state: 'oidc-state' };
 
     expect(
       sanitizeLogContextPayload({
         ...metadata,
         context: 'encoded-assertion',
         entityEndpoint,
-        query: { code: 'oidc-code', state: 'oidc-state' },
+        query,
       })
     ).toEqual({
       ...metadata,
       context: '******',
       entityEndpoint,
-      query: { code: '******', state: 'oidc-state' },
+      query,
     });
-
-    expect(
-      sanitizeLogContextPayload({
-        ...metadata,
-        context: { SAMLResponse: 'encoded-assertion', entityEndpoint },
-      })
-    ).toEqual({ ...metadata, context: { SAMLResponse: '******', entityEndpoint } });
   });
 
-  it('masks IdP-initiated SAML assertions and session IDs while keeping connectorId readable', () => {
+  it('masks ssoSessionId in IdpInitiatedSso.Create while keeping connectorId and assertionContent readable', () => {
     const assertionContent = {
       nameId: 'user@example.com',
       attributes: { email: 'user@example.com' },
@@ -131,44 +116,42 @@ describe('sanitizeLogContextPayload', () => {
       result: LogResult.Success,
       connectorId: 'sso-connector-1',
       ssoSessionId: '******',
-      assertionContent: '******',
-    });
-
-    expect(
-      sanitizeLogContextPayload({
-        key: 'Interaction.SignIn.Identifier.SingleSignOn.Create',
-        result: LogResult.Success,
-        connectorId: 'sso-connector-1',
-        idpInitiatedSamlSsoSession: {
-          id: 'sso-session-secret-id',
-          connectorId: 'sso-connector-1',
-          assertionContent,
-          expiresAt: 1_700_000_000_000,
-        },
-      })
-    ).toEqual({
-      key: 'Interaction.SignIn.Identifier.SingleSignOn.Create',
-      result: LogResult.Success,
-      connectorId: 'sso-connector-1',
-      idpInitiatedSamlSsoSession: {
-        id: '******',
-        connectorId: 'sso-connector-1',
-        assertionContent: '******',
-        expiresAt: 1_700_000_000_000,
-      },
+      assertionContent,
     });
   });
 
-  it('preserves unrelated context and code fields', () => {
-    const payload = {
+  it('preserves context, code, and ssoSessionId on unrelated log keys', () => {
+    const hookPayload = {
       key: 'TriggerHook.User.Created',
       result: LogResult.Success,
       deliveryId: 'delivery-1',
       context: 'delivery context',
+      ssoSessionId: 'custom-session-id',
       payload: { code: 'customer-code' },
-      response: { code: 'status-code' },
+    };
+    const emailCodePayload = {
+      key: 'Interaction.SignIn.Verification.EmailVerificationCode.Submit',
+      result: LogResult.Success,
+      payload: {
+        identifier: { type: 'email', value: 'user@example.com' },
+        verificationId: 'verification-1',
+        code: '123456',
+      },
+    };
+    const ssoContinuationPayload = {
+      key: 'Interaction.SignIn.Identifier.SingleSignOn.Create',
+      result: LogResult.Success,
+      connectorId: 'sso-connector-1',
+      idpInitiatedSamlSsoSession: {
+        id: 'sso-session-1',
+        connectorId: 'sso-connector-1',
+        assertionContent: { nameId: 'user@example.com' },
+        expiresAt: 1_700_000_000_000,
+      },
     };
 
-    expect(sanitizeLogContextPayload(payload)).toEqual(payload);
+    expect(sanitizeLogContextPayload(hookPayload)).toEqual(hookPayload);
+    expect(sanitizeLogContextPayload(emailCodePayload)).toEqual(emailCodePayload);
+    expect(sanitizeLogContextPayload(ssoContinuationPayload)).toEqual(ssoContinuationPayload);
   });
 });

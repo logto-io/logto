@@ -356,12 +356,6 @@ describe('koaAuditLog middleware', () => {
             hasPassword: 'private-password-status',
             passwordVerified: true,
           },
-          verificationRecords: [
-            {
-              connectorId: 'connector-1',
-              connectorSession: { codeVerifier: 'private-code-verifier', state: 'private-state' },
-            },
-          ],
         },
       });
     };
@@ -383,7 +377,6 @@ describe('koaAuditLog middleware', () => {
             hasPassword: '******',
             passwordVerified: true,
           },
-          verificationRecords: [{ connectorId: 'connector-1', connectorSession: '******' }],
         },
       }),
     });
@@ -391,12 +384,13 @@ describe('koaAuditLog middleware', () => {
     expect(serializedPayload).not.toContain('private-');
   });
 
-  it('masks SAML assertions and submitted codes before inserting log rows', async () => {
+  it('masks log-key-scoped sensitive fields before inserting log rows', async () => {
     const ctx = createTestContext({});
     const callbackKey = 'SamlApplication.Callback';
-    const verificationKey = 'Interaction.SignIn.Verification.EmailVerificationCode.Submit';
+    const backupCodeKey = 'Interaction.SignIn.Verification.BackupCode.Submit';
+    const idpSsoKey = 'Interaction.SignIn.Verification.IdpInitiatedSso.Create';
     const entityEndpoint = 'https://example.com/acs';
-    const identifier = { type: 'email', value: 'user@example.com' };
+    const assertionContent = { nameId: 'user@example.com' };
 
     await koaLog(queries)(ctx, async () => {
       ctx.createLog(callbackKey).append({
@@ -405,7 +399,12 @@ describe('koaAuditLog middleware', () => {
         applicationId: 'application-1',
         entityEndpoint,
       });
-      ctx.createLog(verificationKey).append({ payload: { identifier, code: '123456' } });
+      ctx.createLog(backupCodeKey).append({ payload: { code: 'a1b2c3d4e5' } });
+      ctx.createLog(idpSsoKey).append({
+        connectorId: 'sso-connector-1',
+        ssoSessionId: 'sso-session-1',
+        assertionContent,
+      });
     });
 
     expect(insertLog.mock.calls.map(([row]) => row)).toMatchObject([
@@ -413,12 +412,20 @@ describe('koaAuditLog middleware', () => {
         key: callbackKey,
         payload: {
           context: '******',
-          query: { code: '******' },
+          query: { code: 'authorization-code' },
           applicationId: 'application-1',
           entityEndpoint,
         },
       },
-      { key: verificationKey, payload: { payload: { identifier, code: '******' } } },
+      { key: backupCodeKey, payload: { payload: { code: '******' } } },
+      {
+        key: idpSsoKey,
+        payload: {
+          connectorId: 'sso-connector-1',
+          ssoSessionId: '******',
+          assertionContent,
+        },
+      },
     ]);
   });
 

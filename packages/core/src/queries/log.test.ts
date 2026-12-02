@@ -70,42 +70,63 @@ describe('findLogs()', () => {
 });
 
 describe('log reads', () => {
-  const key = 'Interaction.SignIn.Verification.EmailVerificationCode.Submit';
+  const backupCodeKey = 'Interaction.SignIn.Verification.BackupCode.Submit';
   const storedLog = {
     id: 'log-1',
-    key,
+    key: backupCodeKey,
     payload: {
-      key,
+      key: backupCodeKey,
       result: 'Success',
       params: { password: 'plain-password' },
-      payload: { code: '123456', verificationId: 'verification-1' },
+      payload: { code: 'a1b2c3d4e5' },
       interaction: {
         mfa: { backupCode: { type: 'BackupCode', codes: ['a1b2c3d4e5'] } },
-        verificationRecords: [
-          { id: 'verification-1', backupCodes: ['a1b2c3d4e5'] },
-          { connectorId: 'connector-1', connectorSession: { codeVerifier: 'private-verifier' } },
-        ],
+        verificationRecords: [{ id: 'verification-1', backupCodes: ['a1b2c3d4e5'] }],
       },
     },
   };
   const maskedPayload = {
-    key,
+    key: backupCodeKey,
     result: 'Success',
     params: { password: '******' },
-    payload: { code: '******', verificationId: 'verification-1' },
+    payload: { code: '******' },
     interaction: {
       mfa: { backupCode: { type: 'BackupCode', codes: '******' } },
-      verificationRecords: [
-        { id: 'verification-1', backupCodes: '******' },
-        { connectorId: 'connector-1', connectorSession: '******' },
-      ],
+      verificationRecords: [{ id: 'verification-1', backupCodes: '******' }],
     },
   };
 
   it('masks stored secrets in findLogs()', async () => {
-    mockQuery.mockResolvedValueOnce(createMockQueryResult([storedLog] as never));
+    const samlCallbackLog = {
+      id: 'log-2',
+      key: 'SamlApplication.Callback',
+      payload: {
+        key: 'SamlApplication.Callback',
+        result: 'Success',
+        context: 'encoded-assertion',
+        entityEndpoint: 'https://example.com/acs',
+      },
+    };
+    const idpSsoLog = {
+      id: 'log-3',
+      key: 'Interaction.SignIn.Verification.IdpInitiatedSso.Create',
+      payload: {
+        key: 'Interaction.SignIn.Verification.IdpInitiatedSso.Create',
+        result: 'Success',
+        connectorId: 'sso-connector-1',
+        ssoSessionId: 'sso-session-1',
+        assertionContent: { nameId: 'user@example.com' },
+      },
+    };
+    mockQuery.mockResolvedValueOnce(
+      createMockQueryResult([storedLog, samlCallbackLog, idpSsoLog] as never)
+    );
 
-    await expect(findLogs(20, 0, {})).resolves.toEqual([{ ...storedLog, payload: maskedPayload }]);
+    await expect(findLogs(20, 0, {})).resolves.toEqual([
+      { ...storedLog, payload: maskedPayload },
+      { ...samlCallbackLog, payload: { ...samlCallbackLog.payload, context: '******' } },
+      { ...idpSsoLog, payload: { ...idpSsoLog.payload, ssoSessionId: '******' } },
+    ]);
   });
 
   it('masks stored secrets in findLogById()', async () => {
