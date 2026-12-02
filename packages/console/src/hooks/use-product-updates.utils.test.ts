@@ -4,9 +4,11 @@ import {
   getProductUpdatesStorageKey,
   getProductUpdatesUrl,
   mergeStoredIds,
+  pickLaterIsoDate,
   productUpdateFeedItemGuard,
   productUpdatesFeedGuard,
   productUpdatesMaxAgeMs,
+  readInteractionState,
   type FilterUnreadProductUpdatesOptions,
   type ProductUpdateFeedItem,
 } from './use-product-updates.utils';
@@ -183,6 +185,54 @@ describe('mergeStoredIds', () => {
       'from-newer-tab',
       'b',
     ]);
+  });
+});
+
+describe('pickLaterIsoDate', () => {
+  it('keeps the monotonically later valid ISO date and ignores missing or invalid values', () => {
+    const earlier = '2026-11-16T00:00:00.000Z';
+    const later = '2026-11-22T00:00:00.000Z';
+
+    expect(pickLaterIsoDate()).toBeUndefined();
+    expect(pickLaterIsoDate('not-a-date', 'still-invalid')).toBeUndefined();
+    expect(pickLaterIsoDate(earlier)).toBe(earlier);
+    expect(pickLaterIsoDate(undefined, later)).toBe(later);
+    expect(pickLaterIsoDate('not-a-date', later)).toBe(later);
+    expect(pickLaterIsoDate(earlier, 'not-a-date')).toBe(earlier);
+    expect(pickLaterIsoDate(earlier, later)).toBe(later);
+    expect(pickLaterIsoDate(later, earlier)).toBe(later);
+    expect(pickLaterIsoDate(later, later)).toBe(later);
+  });
+});
+
+describe('readInteractionState', () => {
+  afterEach(() => {
+    localStorage.clear();
+  });
+
+  it('parses interaction state both with and without optional pendingWatermark', () => {
+    localStorage.setItem(
+      getProductUpdatesStorageKey('user-1'),
+      JSON.stringify({ dismissedIds: ['a'], shownIds: ['a'] })
+    );
+    expect(readInteractionState('user-1')).toEqual({
+      dismissedIds: ['a'],
+      shownIds: ['a'],
+    });
+
+    localStorage.setItem(
+      getProductUpdatesStorageKey('user-1'),
+      JSON.stringify({
+        dismissedIds: ['a'],
+        shownIds: ['a'],
+        pendingWatermark: '2026-11-22T00:00:00.000Z',
+      })
+    );
+    expect(readInteractionState('user-1')).toEqual({
+      dismissedIds: ['a'],
+      shownIds: ['a'],
+      pendingWatermark: '2026-11-22T00:00:00.000Z',
+    });
   });
 });
 

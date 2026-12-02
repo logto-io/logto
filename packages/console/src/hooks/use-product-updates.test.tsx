@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Keep product updates hook regression tests together with their shared mocks. */
 import { useLogto } from '@logto/react';
 import { consoleUserPreferenceKey, Theme, type JsonObject } from '@logto/schemas';
 import { act, renderHook, waitFor } from '@testing-library/react';
@@ -9,6 +10,7 @@ import { useProductUpdates, type UseProductUpdatesResult } from './use-product-u
 import {
   getProductUpdatesStorageKey,
   getProductUpdatesUrl,
+  readInteractionState,
   type ProductUpdateFeedItem,
   type ProductUpdateItem,
 } from './use-product-updates.utils';
@@ -379,6 +381,182 @@ describe('useProductUpdates', () => {
     expect(reloadedTab.result.current.markItemShown('update-c')).toBe(false);
   });
 
+  it('does not regress lastReadUpdateAt when a stale tab remounts after a newer tab cleared the stack', async () => {
+    const t0 = '2026-11-10T00:00:00.000Z';
+    const t1 = '2026-11-16T00:00:00.000Z';
+    const t2 = '2026-11-22T00:00:00.000Z';
+    const itemA = makeFeedItem('update-a', t1);
+    const itemB = makeFeedItem('update-b', t1);
+    const itemC = makeFeedItem('update-c', t2);
+
+    mockAuthenticatedUser({
+      customData: {
+        [consoleUserPreferenceKey]: { lastReadUpdateAt: t0 },
+      },
+    });
+
+    // Newer tab fetches [A(T1), B(T1), C(T2)] and clears all, syncing T2 and clearing pendingWatermark
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB, itemC] });
+    const newerTab = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(newerTab.result.current.items.map(({ id }) => id)).toEqual([
+        'update-c',
+        'update-a',
+        'update-b',
+      ]);
+    });
+
+    act(() => {
+      newerTab.result.current.dismissAll();
+    });
+    await waitFor(() => {
+      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+      expect(readInteractionState('user-1').pendingWatermark).toBeUndefined();
+    });
+    expect(mockUpdateCustomData.mock.calls[0]?.[0]).toMatchObject({
+      [consoleUserPreferenceKey]: { lastReadUpdateAt: t2 },
+    });
+    newerTab.unmount();
+
+    // Older tab remounts with stale feed [A(T1), B(T1)] and stale userPreferences (T0)
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB] });
+    const olderTab = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+    });
+
+    expect(olderTab.result.current.items).toEqual([]);
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+  });
+
+  it('retries a failed newer-tab watermark with T2 when a stale tab remounts and clears pendingWatermark on success', async () => {
+    const t0 = '2026-11-10T00:00:00.000Z';
+    const t1 = '2026-11-16T00:00:00.000Z';
+    const t2 = '2026-11-22T00:00:00.000Z';
+    const itemA = makeFeedItem('update-a', t1);
+    const itemB = makeFeedItem('update-b', t1);
+    const itemC = makeFeedItem('update-c', t2);
+
+    mockAuthenticatedUser({
+      customData: {
+        [consoleUserPreferenceKey]: { lastReadUpdateAt: t0 },
+      },
+    });
+    mockUpdateCustomData.mockRejectedValueOnce(new Error('Account API error'));
+
+    // Newer tab clears [A(T1), B(T1), C(T2)] but PATCH(T2) fails, leaving pendingWatermark = T2
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB, itemC] });
+    const newerTab = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(newerTab.result.current.items).toHaveLength(3);
+    });
+
+    act(() => {
+      newerTab.result.current.dismissAll();
+    });
+    await waitFor(() => {
+      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    });
+    expect(readInteractionState('user-1').pendingWatermark).toBe(t2);
+    newerTab.unmount();
+
+    // Older tab remounts with stale feed [A(T1), B(T1)] and stale userPreferences (T0);
+    // it retries with T2 (never T1) and clears pendingWatermark once the write resolves.
+    mockUpdateCustomData.mockResolvedValue(undefined);
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB] });
+    const olderTab = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(mockUpdateCustomData).toHaveBeenCalledTimes(2);
+      expect(readInteractionState('user-1').pendingWatermark).toBeUndefined();
+    });
+    expect(olderTab.result.current.items).toEqual([]);
+    expect(mockUpdateCustomData.mock.calls[1]?.[0]).toMatchObject({
+      [consoleUserPreferenceKey]: { lastReadUpdateAt: t2 },
+    });
+    olderTab.unmount();
+
+    // Subsequent stale remount makes zero writes once pendingWatermark is cleared
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB] });
+    const thirdMount = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+    });
+    expect(thirdMount.result.current.items).toEqual([]);
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(2);
+  });
+
+  it('clears pendingWatermark without writing when server lastReadUpdateAt is already ahead and preserves newer concurrent pendingWatermark', async () => {
+    const t1 = '2026-11-16T00:00:00.000Z';
+    const t2 = '2026-11-22T00:00:00.000Z';
+    const itemA = makeFeedItem('update-a', t1);
+
+    // Server already at T2 >= pendingWatermark T1: clears pendingWatermark with zero PATCH calls
+    localStorage.setItem(
+      getProductUpdatesStorageKey('user-1'),
+      JSON.stringify({ dismissedIds: [itemA.id], shownIds: [], pendingWatermark: t1 })
+    );
+    mockAuthenticatedUser({
+      customData: {
+        [consoleUserPreferenceKey]: { lastReadUpdateAt: t2 },
+      },
+    });
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA] });
+
+    const caughtUpMount = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(readInteractionState('user-1').pendingWatermark).toBeUndefined();
+    });
+    expect(mockUpdateCustomData).not.toHaveBeenCalled();
+    caughtUpMount.unmount();
+
+    // If a newer pendingWatermark (T2) is written while PATCH(T1) is still in flight,
+    // resolving PATCH(T1) must not clear T2.
+    localStorage.clear();
+    mockAuthenticatedUser({
+      customData: {
+        [consoleUserPreferenceKey]: { lastReadUpdateAt: '2026-11-10T00:00:00.000Z' },
+      },
+    });
+    mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA] });
+
+    const deferredUpdate = {
+      resolve: () => {
+        // Replaced when mockUpdateCustomData is called
+      },
+    };
+    mockUpdateCustomData.mockImplementationOnce(
+      async () =>
+        new Promise<void>((resolve) => {
+          // eslint-disable-next-line @silverhand/fp/no-mutation -- control async resolution timing in test
+          deferredUpdate.resolve = resolve;
+        })
+    );
+
+    const mount = renderHook(() => useProductUpdates());
+    await waitFor(() => {
+      expect(mount.result.current.items.map(({ id }) => id)).toEqual([itemA.id]);
+    });
+
+    act(() => {
+      mount.result.current.dismissAll();
+    });
+    await waitFor(() => {
+      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    });
+
+    // Simulate a newer tab writing pendingWatermark = T2 while PATCH(T1) is in flight
+    localStorage.setItem(
+      getProductUpdatesStorageKey('user-1'),
+      JSON.stringify({ dismissedIds: [itemA.id, 'update-b'], shownIds: [], pendingWatermark: t2 })
+    );
+
+    await act(async () => {
+      deferredUpdate.resolve();
+    });
+
+    expect(readInteractionState('user-1').pendingWatermark).toBe(t2);
+  });
+
   it('evicts known obsolete IDs on write while isolating state per user.id and supporting >50 items', async () => {
     const expiredItem = makeFeedItem('update-expired', '2026-10-01T00:00:00.000Z');
     const coveredItem = makeFeedItem('update-covered', '2026-11-10T00:00:00.000Z');
@@ -479,3 +657,4 @@ describe('useProductUpdates', () => {
     expect(result.current.items.map(({ id }) => id)).toEqual(['update-1']);
   });
 });
+/* eslint-enable max-lines */

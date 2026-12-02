@@ -23,6 +23,7 @@ export type FilterUnreadProductUpdatesOptions = {
 export type ProductUpdatesInteractionState = {
   readonly dismissedIds: readonly string[];
   readonly shownIds: readonly string[];
+  readonly pendingWatermark?: string;
 };
 
 export const productUpdatesMaxAgeMs = 30 * 24 * 60 * 60 * 1000;
@@ -39,6 +40,7 @@ export const productUpdatesFeedGuard = z.array(productUpdateFeedItemGuard);
 const interactionStateGuard = z.object({
   dismissedIds: z.array(z.string()),
   shownIds: z.array(z.string()),
+  pendingWatermark: z.string().optional(),
 }) satisfies z.ZodType<ProductUpdatesInteractionState>;
 
 export const emptyInteractionState: ProductUpdatesInteractionState = {
@@ -85,6 +87,21 @@ export const mergeStoredIds = (
 ): string[] => {
   const merged = deduplicate(lists.flat());
   return obsoleteIds && obsoleteIds.size > 0 ? merged.filter((id) => !obsoleteIds.has(id)) : merged;
+};
+
+export const pickLaterIsoDate = (first?: string, second?: string): string | undefined => {
+  const firstTime = first ? Date.parse(first) : Number.NaN;
+  const secondTime = second ? Date.parse(second) : Number.NaN;
+
+  if (Number.isNaN(firstTime)) {
+    return Number.isNaN(secondTime) ? undefined : second;
+  }
+
+  if (Number.isNaN(secondTime)) {
+    return first;
+  }
+
+  return secondTime > firstTime ? second : first;
 };
 
 export const readInteractionState = (userId?: string): ProductUpdatesInteractionState => {

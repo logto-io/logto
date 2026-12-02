@@ -11,6 +11,7 @@ import {
   filterUnreadProductUpdates,
   getProductUpdatesUrl,
   mergeStoredIds,
+  pickLaterIsoDate,
   readInteractionState,
   writeInteractionState,
   type ProductUpdateFeedItem,
@@ -38,14 +39,21 @@ type UserInteractionSnapshot = {
   readonly state: ProductUpdatesInteractionState;
 };
 
+type InteractionIdField = 'dismissedIds' | 'shownIds';
+
 const mergeInteractionStates = (
   first: ProductUpdatesInteractionState,
   second: ProductUpdatesInteractionState,
   obsoleteIds?: ReadonlySet<string>
-): ProductUpdatesInteractionState => ({
-  dismissedIds: mergeStoredIds([first.dismissedIds, second.dismissedIds], obsoleteIds),
-  shownIds: mergeStoredIds([first.shownIds, second.shownIds], obsoleteIds),
-});
+): ProductUpdatesInteractionState => {
+  const pendingWatermark = pickLaterIsoDate(first.pendingWatermark, second.pendingWatermark);
+
+  return {
+    dismissedIds: mergeStoredIds([first.dismissedIds, second.dismissedIds], obsoleteIds),
+    shownIds: mergeStoredIds([first.shownIds, second.shownIds], obsoleteIds),
+    ...(pendingWatermark ? { pendingWatermark } : {}),
+  };
+};
 
 const useProductUpdatesInteractionState = (
   userId: string | undefined,
@@ -73,15 +81,25 @@ const useProductUpdatesInteractionState = (
   );
 
   const appendIds = useCallback(
-    (field: keyof ProductUpdatesInteractionState, ids: readonly string[]) => {
+    (
+      field: InteractionIdField,
+      ids: readonly string[],
+      getPendingWatermark?: (nextIds: readonly string[]) => string | undefined
+    ) => {
       if (!userId || ids.length === 0) {
         return;
       }
 
       const latest = mergeInteractionStates(currentState, readLatest(userId), obsoleteIds);
+      const nextFieldIds = mergeStoredIds([latest[field], ids], obsoleteIds);
+      const pendingWatermark = pickLaterIsoDate(
+        latest.pendingWatermark,
+        getPendingWatermark?.(nextFieldIds)
+      );
       const next: ProductUpdatesInteractionState = {
         ...latest,
-        [field]: mergeStoredIds([latest[field], ids], obsoleteIds),
+        [field]: nextFieldIds,
+        ...(pendingWatermark ? { pendingWatermark } : {}),
       };
 
       fallbackByUserRef.current.set(userId, next);
@@ -94,10 +112,31 @@ const useProductUpdatesInteractionState = (
     [currentState, obsoleteIds, readLatest, userId]
   );
 
+  const clearPendingWatermark = useCallback(
+    (targetUserId: string, watermark: string) => {
+      const latest = readLatest(targetUserId);
+
+      if (latest.pendingWatermark !== watermark) {
+        return;
+      }
+
+      const next: ProductUpdatesInteractionState = {
+        dismissedIds: latest.dismissedIds,
+        shownIds: latest.shownIds,
+      };
+
+      fallbackByUserRef.current.set(targetUserId, next);
+      writeInteractionState(targetUserId, next);
+      setSnapshot({ userId: targetUserId, state: next });
+    },
+    [readLatest]
+  );
+
   return {
     state: currentState,
     readLatest,
     appendIds,
+    clearPendingWatermark,
   };
 };
 
@@ -182,6 +221,7 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
     state: interactionState,
     readLatest,
     appendIds,
+    clearPendingWatermark,
   } = useProductUpdatesInteractionState(activeUserId, obsoleteItemIds);
 
   const items = useMemo(
@@ -189,40 +229,70 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
     [eligibleItems, interactionState.dismissedIds]
   );
 
-  const latestEligiblePublishedDate = eligibleItems[0]?.publishedDate;
-  const shouldReconcileWatermark =
-    isReady && Boolean(activeUserId) && Boolean(latestEligiblePublishedDate) && items.length === 0;
+  const { pendingWatermark } = interactionState;
 
-  // Reconcile the server watermark whenever every eligible card is locally dismissed
-  // (both on immediate clear and on subsequent remount/reload after a transient write failure).
+  // Reconcile a pending watermark recorded by an explicit stack clear (both immediately and on
+  // subsequent remounts after a transient write failure) without letting stale tabs regress it.
   useEffect(() => {
-    if (!shouldReconcileWatermark || !activeUserId || !latestEligiblePublishedDate) {
+    if (!isReady || !activeUserId || !pendingWatermark) {
       return;
     }
 
-    if (attemptedWatermarkByUserRef.current.get(activeUserId) === latestEligiblePublishedDate) {
+    const lastReadTime = userPreferences.lastReadUpdateAt
+      ? Date.parse(userPreferences.lastReadUpdateAt)
+      : Number.NaN;
+
+    if (!Number.isNaN(lastReadTime) && lastReadTime >= Date.parse(pendingWatermark)) {
+      clearPendingWatermark(activeUserId, pendingWatermark);
       return;
     }
 
-    attemptedWatermarkByUserRef.current.set(activeUserId, latestEligiblePublishedDate);
+    if (attemptedWatermarkByUserRef.current.get(activeUserId) === pendingWatermark) {
+      return;
+    }
+
+    attemptedWatermarkByUserRef.current.set(activeUserId, pendingWatermark);
     void trySafe(async () => {
-      await updateUserPreferences({ lastReadUpdateAt: latestEligiblePublishedDate });
+      await updateUserPreferences({ lastReadUpdateAt: pendingWatermark });
+      clearPendingWatermark(activeUserId, pendingWatermark);
     });
-  }, [activeUserId, latestEligiblePublishedDate, shouldReconcileWatermark, updateUserPreferences]);
+  }, [
+    activeUserId,
+    clearPendingWatermark,
+    isReady,
+    pendingWatermark,
+    updateUserPreferences,
+    userPreferences.lastReadUpdateAt,
+  ]);
+
+  const getPendingWatermarkIfCleared = useCallback(
+    (nextDismissedIds: readonly string[]) => {
+      if (eligibleItems.length === 0) {
+        return;
+      }
+
+      const dismissedIdSet = new Set(nextDismissedIds);
+      return eligibleItems.every(({ id }) => dismissedIdSet.has(id))
+        ? eligibleItems[0]?.publishedDate
+        : undefined;
+    },
+    [eligibleItems]
+  );
 
   const dismissItem = useCallback(
     (id: string) => {
-      appendIds('dismissedIds', [id]);
+      appendIds('dismissedIds', [id], getPendingWatermarkIfCleared);
     },
-    [appendIds]
+    [appendIds, getPendingWatermarkIfCleared]
   );
 
   const dismissAll = useCallback(() => {
     appendIds(
       'dismissedIds',
-      eligibleItems.map(({ id }) => id)
+      eligibleItems.map(({ id }) => id),
+      getPendingWatermarkIfCleared
     );
-  }, [appendIds, eligibleItems]);
+  }, [appendIds, eligibleItems, getPendingWatermarkIfCleared]);
 
   const markItemShown = useCallback(
     (id: string): boolean => {
