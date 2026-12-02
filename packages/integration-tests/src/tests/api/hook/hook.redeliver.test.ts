@@ -398,7 +398,10 @@ describe('webhook manual redelivery and 48-hour recent-logs window', () => {
 
       const retryingLog = await pollHookLog(hook.id, (logs) =>
         logs.find(
-          (entry) => entry.id === retryingLogId && typeof entry.payload.nextAttemptAt === 'number'
+          (entry) =>
+            entry.id === retryingLogId &&
+            entry.payload.attempts === 1 &&
+            typeof entry.payload.nextAttemptAt === 'number'
         )
       );
       expect(retryingLog).toBeDefined();

@@ -120,7 +120,7 @@ describe('webhook log payload OpenAPI fields', () => {
         nextAttemptAt: {
           type: 'number',
           description:
-            'The scheduled time of the next retry attempt, in unix milliseconds. Present only while a retry is pending.',
+            "The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending.",
         },
         redeliveredFrom: {
           type: 'string',
@@ -149,7 +149,7 @@ describe('webhook log payload OpenAPI fields', () => {
                   logId: {
                     type: 'string',
                     description:
-                      'The ID of the log entry that will record this redelivery once its first attempt finishes.',
+                      'The ID of the new redelivery log entry. It can be retrieved immediately and has zero attempts until the first attempt finishes.',
                   },
                 },
               },

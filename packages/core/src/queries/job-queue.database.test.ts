@@ -34,6 +34,7 @@ import { WaitingRowCapCache } from '#src/job-queue/waiting-row-cap-cache.js';
 import {
   buildExpiredWebhookLog,
   createWebhookJobHandler,
+  serializeWebhookRedeliveryJobPayload,
   webhookJobType,
 } from '#src/job-queue/webhook-handler.js';
 import { HookContextManager } from '#src/libraries/hook/context-manager.js';
@@ -1030,6 +1031,9 @@ describeWithDatabase('job queue queries on Postgres', () => {
           deliveryId,
         });
 
+      const rawBody = makePayload('jq-exp-original');
+      const redeliveredFrom = 'jq-exp-prior-log';
+
       await pool.query(sql`
         insert into jobs (
           tenant_id, id, type, group_key, payload, attempts, next_attempt_at, created_at
@@ -1038,6 +1042,9 @@ describeWithDatabase('job queue queries on Postgres', () => {
           (${defaultTenantId}, 'jq-exp-unattempted', ${webhookJobType}, 'jq-hook-exp',
             ${makePayload('jq-exp-unattempted')}, 0, now() - interval '10 seconds',
             now() - interval '25 hours'),
+          (${defaultTenantId}, 'jq-exp-redelivery', ${webhookJobType}, 'jq-hook-exp',
+            ${serializeWebhookRedeliveryJobPayload({ rawBody, redeliveredFrom })},
+            0, now() - interval '10 seconds', now() - interval '25 hours'),
           (${defaultTenantId}, 'jq-exp-attempted', ${webhookJobType}, 'jq-hook-exp',
             ${makePayload('jq-exp-attempted')}, 2, now() - interval '10 seconds',
             now() - interval '25 hours'),
@@ -1055,6 +1062,15 @@ describeWithDatabase('job queue queries on Postgres', () => {
       await pool.query(sql`
         insert into logs (tenant_id, id, key, payload)
         values
+          (${defaultTenantId}, 'jq-exp-redelivery', 'TriggerHook.PostSignIn', ${JSON.stringify({
+            key: 'TriggerHook.PostSignIn',
+            result: LogResult.Error,
+            hookId: 'jq-hook-exp',
+            attempts: 0,
+            redeliveredFrom,
+            hookRequest: { body: JSON.parse(rawBody) as unknown },
+            nextAttemptAt: Date.now() - 5000,
+          })}::jsonb),
           (${defaultTenantId}, 'jq-exp-attempted', 'TriggerHook.PostSignIn', ${JSON.stringify({
             key: 'TriggerHook.PostSignIn',
             result: LogResult.Error,
@@ -1087,9 +1103,10 @@ describeWithDatabase('job queue queries on Postgres', () => {
         })
       ).resolves.toBe(1);
 
-      expect(onBulkExpired).toHaveBeenCalledWith(4);
+      expect(onBulkExpired).toHaveBeenCalledWith(5);
       await expect(findJob('jq-exp-waiting')).resolves.toBeNull();
       await expect(findJob('jq-exp-unattempted')).resolves.toBeNull();
+      await expect(findJob('jq-exp-redelivery')).resolves.toBeNull();
       await expect(findJob('jq-exp-attempted')).resolves.toBeNull();
       await expect(findJob('jq-exp-foreign')).resolves.toBeNull();
 
@@ -1109,6 +1126,16 @@ describeWithDatabase('job queue queries on Postgres', () => {
         },
       });
       expect(fallbackLog?.payload).not.toHaveProperty('nextAttemptAt');
+
+      const redeliveryLog = await findLog('jq-exp-redelivery');
+      expect(redeliveryLog?.payload).toMatchObject({
+        result: LogResult.Error,
+        attempts: 0,
+        redeliveredFrom,
+        hookRequest: { body: { deliveryId: 'jq-exp-original' } },
+        error: 'Webhook delivery retry window expired while circuit breaker was open.',
+      });
+      expect(redeliveryLog?.payload).not.toHaveProperty('nextAttemptAt');
 
       const attemptedLog = await findLog('jq-exp-attempted');
       expect(attemptedLog?.payload).toMatchObject({
