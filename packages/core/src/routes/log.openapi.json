@@ -75,7 +75,7 @@
                           },
                           "nextAttemptAt": {
                             "x-logto-dev-feature": true,
-                            "description": "The scheduled time of the next retry attempt, in unix milliseconds. Present only while a retry is pending."
+                            "description": "The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending."
                           },
                           "redeliveredFrom": {
                             "x-logto-dev-feature": true,
@@ -141,7 +141,7 @@
                         },
                         "nextAttemptAt": {
                           "x-logto-dev-feature": true,
-                          "description": "The scheduled time of the next retry attempt, in unix milliseconds. Present only while a retry is pending."
+                          "description": "The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending."
                         },
                         "redeliveredFrom": {
                           "x-logto-dev-feature": true,

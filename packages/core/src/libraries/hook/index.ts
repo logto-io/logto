@@ -44,7 +44,7 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
     // TODO: @gao should we use the library function thus we can pass full userinfo to the payload?
     users: { findUserById },
     hooks: { findAllHooks, findHookById },
-    jobs: { enqueueJob, countJobsByGroup, countJobsByType },
+    jobs: { enqueueJob, enqueueJobWithLog, countJobsByGroup, countJobsByType },
   } = queries;
 
   const queue = options?.jobQueue ?? jobQueue;
@@ -315,7 +315,7 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
   const redeliverHookLog = createRedeliverHookLog({
     findHookById,
     findLogById,
-    enqueueJob,
+    enqueueJobWithLog,
     countJobsByGroup,
     countJobsByType,
     queue,

@@ -11,6 +11,7 @@ import {
   webhookMaxWaitingRowsPerHook,
   webhookMaxWaitingRowsPerTenant,
 } from '#src/job-queue/webhook-handler.js';
+import { LogEntry } from '#src/middleware/koa-audit-log.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -26,7 +27,7 @@ const redeliverableHookRequestGuard = z.object({
 type CreateRedeliverHookLogInput = {
   findHookById: Queries['hooks']['findHookById'];
   findLogById: Queries['logs']['findLogById'];
-  enqueueJob: Queries['jobs']['enqueueJob'];
+  enqueueJobWithLog: Queries['jobs']['enqueueJobWithLog'];
   countJobsByGroup: Queries['jobs']['countJobsByGroup'];
   countJobsByType: Queries['jobs']['countJobsByType'];
   queue: Pick<CoreJobQueue, 'tryReserveWaitingRow' | 'wake'>;
@@ -44,7 +45,7 @@ export const createRedeliverHookLog =
   ({
     findHookById,
     findLogById,
-    enqueueJob,
+    enqueueJobWithLog,
     countJobsByGroup,
     countJobsByType,
     queue,
@@ -100,16 +101,26 @@ export const createRedeliverHookLog =
     );
 
     try {
-      await enqueueJob({
-        id: newLogId,
-        type: webhookJobType,
-        groupKey: hookId,
-        dedupeKey: deliveryId,
-        payload: serializeWebhookRedeliveryJobPayload({
-          rawBody,
-          redeliveredFrom: logId,
-        }),
+      const pendingLog = new LogEntry(`TriggerHook.${body.event}`);
+      pendingLog.append({
+        hookId,
+        attempts: 0,
+        nextAttemptAt: Date.now(),
+        redeliveredFrom: logId,
+        hookRequest: { body },
+        result: LogResult.Error,
       });
+
+      await enqueueJobWithLog(
+        {
+          id: newLogId,
+          type: webhookJobType,
+          groupKey: hookId,
+          dedupeKey: deliveryId,
+          payload: serializeWebhookRedeliveryJobPayload({ rawBody, redeliveredFrom: logId }),
+        },
+        { key: pendingLog.key, payload: pendingLog.payload }
+      );
     } catch (error: unknown) {
       reservation.release();
 
