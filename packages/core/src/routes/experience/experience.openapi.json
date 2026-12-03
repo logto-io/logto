@@ -11,6 +11,7 @@
         "tags": ["Dev feature"],
         "operationId": "GetSelectableAccount",
         "summary": "Get the current account for selection",
+        "description": "Returns the account associated with the active session for the current account selection interaction.",
         "responses": {
           "200": { "description": "The account from the active Logto session." },
           "404": { "description": "The account selection interaction or session is unavailable." }

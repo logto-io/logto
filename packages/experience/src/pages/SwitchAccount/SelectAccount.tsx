@@ -50,7 +50,11 @@ const SelectAccount = () => {
   const name = user.primaryEmail ?? user.username ?? user.primaryPhone ?? user.name ?? user.id;
 
   return (
-    <SwitchAccountLayout user={user} title={<DynamicT forKey="description.sign_in" />}>
+    <SwitchAccountLayout
+      user={user}
+      title={<DynamicT forKey="description.sign_in" />}
+      titleKey="description.sign_in"
+    >
       <Button
         className={styles.button}
         title="action.continue_as"

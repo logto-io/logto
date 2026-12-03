@@ -57,6 +57,7 @@ const SwitchAccount = () => {
   return (
     <SwitchAccountLayout
       user={consentData.user}
+      titleKey="description.switch_account"
       title={
         <DynamicT
           forKey="description.switch_account_title"
