@@ -93,7 +93,7 @@ export const managementApiScopeDescriptions: Readonly<Record<ManagementApiScope,
     [ManagementApiScope.ReadConnectors]:
       'Read social, email, SMS, and enterprise SSO connectors, factories, providers, IdP-initiated auth configs, and public signing certificates without exposing connector secrets.',
     [ManagementApiScope.ReadTenantSettings]:
-      'Read tenant settings, custom domains, email templates, CAPTCHA provider metadata, OIDC public keys and session settings, Actions and JWT customizer scripts (with environment variable values masked; do not hardcode secrets in scripts), license metadata, and user-assets service status.',
+      'Read tenant settings, custom domains, email templates, CAPTCHA provider metadata, OIDC key metadata and session settings, Actions and JWT customizer scripts (with environment variable values masked; do not hardcode secrets in scripts), license metadata, and user-assets service status.',
     [ManagementApiScope.ReadLogs]:
       'Read audit logs with sensitive payloads sanitized. Note: GET /api/logs excludes webhook delivery logs (TriggerHook.*), but GET /api/logs/{id} is unfiltered by prefix, so callers who know a webhook deliveryId can read that delivery event payload and receiver response body (excluding webhook config headers and signing keys).',
     [ManagementApiScope.ReadDashboard]:

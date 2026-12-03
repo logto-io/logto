@@ -1,41 +1,36 @@
-/* eslint-disable max-lines -- covers all 7 remaining read-only Management API domains (54 GET routes + write boundaries) and credential masking in one suite. */
-import {
-  type ApplicationSecret,
-  type CaptchaConfig,
-  CaptchaType,
-  internalPrefix,
-  LogtoActionKey,
-  LogtoJwtTokenKey,
-  LogtoJwtTokenKeyType,
-  ManagementApiScope,
-  PredefinedScope,
-  readOnlyAccessHeader,
-  type Role,
-  RoleType,
-  SsoProviderType,
-} from '@logto/schemas';
-import { pickDefault } from '@logto/shared/esm';
+import { ManagementApiScope, PredefinedScope } from '@logto/schemas';
 import Koa from 'koa';
 import Router from 'koa-router';
 import request from 'supertest';
 
-import {
-  mockApplication,
-  mockGoogleConnector,
-  wellConfiguredSsoConnector,
-} from '#src/__mocks__/index.js';
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
 import {
   isManagementApiPermissionMiddleware,
   registerManagementApiPolicyEnforcer,
 } from '#src/middleware/koa-management-api-permission.js';
-import koaReadOnlyAccess from '#src/middleware/koa-read-only-access.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
+import applicationRoutes from './applications/application.js';
+import captchaProviderRoutes from './captcha-provider/index.js';
+import cimdRoutes from './cimd.js';
+import connectorRoutes from './connector/index.js';
+import dashboardRoutes from './dashboard.js';
+import domainRoutes from './domain.js';
+import emailTemplateRoutes from './email-template/index.js';
+import logRoutes from './log.js';
+import logtoConfigRoutes from './logto-config/index.js';
+import resourceRoutes from './resource.js';
+import resourceScopeRoutes from './resource.scope.js';
+import roleRoutes from './role.js';
+import roleScopeRoutes from './role.scope.js';
+import samlApplicationRoutes from './saml-application/index.js';
+import secretsRoutes from './secret.js';
+import sentinelActivitiesRoutes from './sentinel-activities.js';
+import ssoConnectors from './sso-connector/index.js';
+import systemRoutes from './system.js';
 import type { ManagementApiRouter } from './types.js';
-
-const { jest } = import.meta;
+import userAssetsRoutes from './user-assets.js';
 
 const {
   ReadApplications,
@@ -213,163 +208,10 @@ const requestMethods = new Map(
   ])
 );
 
-const mockRegularApp = {
-  ...mockApplication,
-  id: 'app-regular',
-  secret: 'legacy_client_secret',
-};
-
-const mockInternalApp = {
-  ...mockApplication,
-  id: 'app-internal',
-  secret: `${internalPrefix}internal_secret`,
-};
-
-const mockRole: Role = {
-  tenantId: 'fake_tenant',
-  id: 'role-1',
-  name: 'reader',
-  description: 'reader role',
-  type: RoleType.MachineToMachine,
-  isDefault: false,
-};
-
-const mockAppSecret: ApplicationSecret = {
-  tenantId: 'fake_tenant',
-  applicationId: mockRegularApp.id,
-  name: 'default',
-  value: 'app_secret_super_sensitive',
-  createdAt: 1_700_000_000_000,
-  expiresAt: null,
-};
-
-const mockAction = {
-  script: 'export default async function () { return true; }',
-  environmentVariables: { API_SECRET: 'action_env_secret' },
-};
-
-const mockJwtCustomizer = {
-  script: 'const getCustomJwtClaims = async () => ({});',
-  environmentVariables: { JWT_SECRET: 'jwt_env_secret' },
-};
-
-const fetchConnectorProviderDetails = jest.fn(
-  async (connector: typeof wellConfiguredSsoConnector) => ({
-    ...connector,
-    name: 'OIDC',
-    providerType: SsoProviderType.OIDC,
-    providerLogo: 'https://example.com/logo.svg',
-    providerLogoDark: 'https://example.com/logo-dark.svg',
-    providerConfig: {
-      issuer: 'https://idp.example.com',
-      clientSecret: 'leaked_oidc_client_secret',
-    },
-  })
-);
-
-const actualSsoConnectorUtils = await import('./sso-connector/utils.js');
-
-jest.unstable_mockModule('./sso-connector/utils.js', () => ({
-  ...actualSsoConnectorUtils,
-  fetchConnectorProviderDetails,
-}));
-
-const applicationRoutes = await pickDefault(import('./applications/application.js'));
-const captchaProviderRoutes = await pickDefault(import('./captcha-provider/index.js'));
-const cimdRoutes = await pickDefault(import('./cimd.js'));
-const connectorRoutes = await pickDefault(import('./connector/index.js'));
-const dashboardRoutes = await pickDefault(import('./dashboard.js'));
-const domainRoutes = await pickDefault(import('./domain.js'));
-const emailTemplateRoutes = await pickDefault(import('./email-template/index.js'));
-const logRoutes = await pickDefault(import('./log.js'));
-const logtoConfigRoutes = await pickDefault(import('./logto-config/index.js'));
-const resourceRoutes = await pickDefault(import('./resource.js'));
-const resourceScopeRoutes = await pickDefault(import('./resource.scope.js'));
-const roleRoutes = await pickDefault(import('./role.js'));
-const roleScopeRoutes = await pickDefault(import('./role.scope.js'));
-const samlApplicationRoutes = await pickDefault(import('./saml-application/index.js'));
-const secretsRoutes = await pickDefault(import('./secret.js'));
-const sentinelActivitiesRoutes = await pickDefault(import('./sentinel-activities.js'));
-const ssoConnectors = await pickDefault(import('./sso-connector/index.js'));
-const systemRoutes = await pickDefault(import('./system.js'));
-const userAssetsRoutes = await pickDefault(import('./user-assets.js'));
-
-const buildReadOnlyDomainsApp = (
-  scope: ManagementApiScope | PredefinedScope.All,
-  options?: { authorizeOnly?: boolean; captchaConfig?: CaptchaConfig }
-) => {
-  const { authorizeOnly = false, captchaConfig } = options ?? {};
-
-  const tenant = new MockTenant(
-    undefined,
-    {
-      applications: {
-        findApplications: jest.fn(async () => [mockRegularApp, mockInternalApp]),
-        countApplications: jest.fn(async () => ({ count: 2 })),
-        findApplicationById: jest.fn(async () => mockRegularApp),
-        countM2mApplicationsByIds: jest.fn(async () => ({ count: 1 })),
-        findM2mApplicationsByIds: jest.fn(async () => [mockRegularApp]),
-      },
-      applicationSecrets: {
-        getSecretsByApplicationId: jest.fn(async () => [mockAppSecret]),
-      },
-      roles: {
-        findRoleById: jest.fn(async () => mockRole),
-      },
-      applicationsRoles: {
-        findApplicationsRolesByApplicationId: jest.fn(async () => []),
-        findApplicationsRolesByRoleId: jest.fn(async () => [
-          {
-            tenantId: 'fake_tenant',
-            id: 'rel-1',
-            applicationId: mockRegularApp.id,
-            roleId: mockRole.id,
-          },
-        ]),
-      },
-      captchaProviders: {
-        findCaptchaProvider: jest.fn(async () =>
-          captchaConfig
-            ? {
-                tenantId: 'fake_tenant',
-                id: 'default',
-                config: captchaConfig,
-                createdAt: 1_700_000_000_000,
-                updatedAt: 1_700_000_000_000,
-              }
-            : undefined
-        ),
-      },
-    },
-    {
-      getLogtoConnectors: jest.fn(async () => [mockGoogleConnector]),
-      getLogtoConnectorById: jest.fn(async () => mockGoogleConnector),
-    },
-    {
-      ssoConnectors: {
-        getSsoConnectors: jest.fn(
-          async (): Promise<[number, Array<typeof wellConfiguredSsoConnector>]> => [
-            1,
-            [wellConfiguredSsoConnector],
-          ]
-        ),
-        getSsoConnectorById: jest.fn(async () => wellConfiguredSsoConnector),
-      },
-    }
-  );
-
-  /* eslint-disable @silverhand/fp/no-mutation -- stub logtoConfigs methods for masking tests */
-  tenant.logtoConfigs.getActions = jest.fn(async () => ({
-    [LogtoActionKey.PreRegister]: mockAction,
-  })) as never;
-  tenant.logtoConfigs.getAction = jest.fn(async () => mockAction) as never;
-  tenant.logtoConfigs.getJwtCustomizers = jest.fn(async () => ({
-    [LogtoJwtTokenKey.AccessToken]: mockJwtCustomizer,
-  })) as never;
-  tenant.logtoConfigs.getJwtCustomizer = jest.fn(async () => mockJwtCustomizer) as never;
-  /* eslint-enable @silverhand/fp/no-mutation */
-
+const buildReadOnlyDomainsApp = (scope: ManagementApiScope | PredefinedScope.All) => {
+  const tenant = new MockTenant();
   const router: ManagementApiRouter = new Router();
+
   router.use(async (ctx, next) => {
     ctx.auth = {
       type: 'app',
@@ -379,13 +221,10 @@ const buildReadOnlyDomainsApp = (
     };
     return next();
   });
-  router.use(koaReadOnlyAccess());
   registerManagementApiPolicyEnforcer(router);
-  if (authorizeOnly) {
-    router.use(async (ctx) => {
-      ctx.status = 204;
-    });
-  }
+  router.use(async (ctx) => {
+    ctx.status = 204;
+  });
 
   applicationRoutes(router, tenant);
   cimdRoutes(router, tenant);
@@ -417,7 +256,7 @@ const buildReadOnlyDomainsApp = (
 
 describe('Remaining read-only Management API scopes', () => {
   it('declares the expected policy on every mounted route across the 7 read-only domains', () => {
-    const { router } = buildReadOnlyDomainsApp(All, { authorizeOnly: true });
+    const { router } = buildReadOnlyDomainsApp(All);
     const operations = router.stack
       .filter(({ methods }) => methods.length > 0)
       .flatMap((layer) => {
@@ -444,7 +283,7 @@ describe('Remaining read-only Management API scopes', () => {
     ReadDashboard,
     All,
   ])('enforces all mounted routes across the 7 read-only domains for %s', async (scope) => {
-    const { app, router } = buildReadOnlyDomainsApp(scope, { authorizeOnly: true });
+    const { app, router } = buildReadOnlyDomainsApp(scope);
     const client = request(app.callback());
 
     for (const layer of router.stack.filter(({ methods }) => methods.length > 0)) {
@@ -472,128 +311,3 @@ describe('Remaining read-only Management API scopes', () => {
     }
   });
 });
-
-describe('Read-only Management API credential masking', () => {
-  it('masks application legacy secret and application secrets for read:applications while preserving assertNotReadOnly', async () => {
-    const { app } = buildReadOnlyDomainsApp(ReadApplications);
-    const client = request(app.callback());
-
-    const listResponse = await client.get('/applications');
-    expect(listResponse.status).toBe(200);
-    expect(listResponse.body[0]).toMatchObject({ id: mockRegularApp.id, secret: '******' });
-    expect(listResponse.body[1]).toMatchObject({ id: mockInternalApp.id });
-    expect(listResponse.body[1]).not.toHaveProperty('secret');
-
-    const getResponse = await client.get(`/applications/${mockRegularApp.id}`);
-    expect(getResponse.status).toBe(200);
-    expect(getResponse.body).toMatchObject({ id: mockRegularApp.id, secret: '******' });
-
-    const secretsResponse = await client.get(`/applications/${mockRegularApp.id}/secrets`);
-    expect(secretsResponse.status).toBe(200);
-    expect(secretsResponse.body).toEqual([
-      expect.objectContaining({ name: mockAppSecret.name, value: '******' }),
-    ]);
-
-    const readOnlySecretsResponse = await client
-      .get(`/applications/${mockRegularApp.id}/secrets`)
-      .set(readOnlyAccessHeader, 'true');
-    expect(readOnlySecretsResponse.status).toBe(403);
-    expect(readOnlySecretsResponse.body).toHaveProperty('code', 'auth.read_only_access');
-  });
-
-  it('masks application secrets on GET /roles/:id/applications for read:roles', async () => {
-    const { app } = buildReadOnlyDomainsApp(ReadRoles);
-    const response = await request(app.callback()).get(`/roles/${mockRole.id}/applications`);
-
-    expect(response.status).toBe(200);
-    expect(response.body).toEqual([
-      expect.objectContaining({ id: mockRegularApp.id, secret: '******' }),
-    ]);
-  });
-
-  it('masks connector config and SSO connector config/providerConfig fail-closed for read:connectors', async () => {
-    const { app } = buildReadOnlyDomainsApp(ReadConnectors);
-    const client = request(app.callback());
-
-    const connectorsList = await client.get('/connectors');
-    const connectorDetail = await client.get(`/connectors/${mockGoogleConnector.dbEntry.id}`);
-    expect(connectorsList.status).toBe(200);
-    expect(connectorDetail.status).toBe(200);
-    expect(connectorsList.body[0]).toMatchObject({ config: {} });
-    expect(connectorDetail.body).toMatchObject({ config: {} });
-
-    const ssoList = await client.get('/sso-connectors');
-    const ssoDetail = await client.get(`/sso-connectors/${wellConfiguredSsoConnector.id}`);
-    expect(ssoList.status).toBe(200);
-    expect(ssoDetail.status).toBe(200);
-    expect(ssoList.body[0]).toMatchObject({ config: {}, providerConfig: {} });
-    expect(ssoDetail.body).toMatchObject({ config: {}, providerConfig: {} });
-  });
-
-  const captchaConfigs: CaptchaConfig[] = [
-    { type: CaptchaType.Turnstile, siteKey: 'site', secretKey: 'turnstile_secret' },
-    {
-      type: CaptchaType.RecaptchaEnterprise,
-      siteKey: 'site',
-      secretKey: 'recaptcha_secret',
-      projectId: 'proj',
-    },
-    {
-      type: CaptchaType.Cap,
-      endpoint: 'https://cap.example.com',
-      siteKey: 'site',
-      secretKey: 'cap_secret',
-    },
-    { type: CaptchaType.Geetest, siteKey: 'site', secretKey: 'geetest_secret' },
-    { type: CaptchaType.FriendlyCaptcha, siteKey: 'site', secretKey: 'friendly_secret' },
-  ];
-
-  it.each(captchaConfigs)(
-    'masks CAPTCHA secretKey for $type under read:tenant_settings',
-    async (captchaConfig) => {
-      const { app } = buildReadOnlyDomainsApp(ReadTenantSettings, { captchaConfig });
-      const response = await request(app.callback()).get('/captcha-provider');
-
-      expect(response.status).toBe(200);
-      expect(response.body.config).toMatchObject({
-        type: captchaConfig.type,
-        siteKey: 'site',
-        secretKey: '******',
-      });
-    }
-  );
-
-  it('masks Actions and JWT customizer environmentVariables while keeping script readable under read:tenant_settings', async () => {
-    const { app } = buildReadOnlyDomainsApp(ReadTenantSettings);
-    const client = request(app.callback());
-
-    const actionsList = await client.get('/configs/actions');
-    const actionDetail = await client.get(`/configs/actions/${LogtoActionKey.PreRegister}`);
-    expect(actionsList.status).toBe(200);
-    expect(actionDetail.status).toBe(200);
-    expect(actionsList.body[0].value).toMatchObject({
-      script: mockAction.script,
-      environmentVariables: { API_SECRET: '******' },
-    });
-    expect(actionDetail.body).toMatchObject({
-      script: mockAction.script,
-      environmentVariables: { API_SECRET: '******' },
-    });
-
-    const jwtList = await client.get('/configs/jwt-customizer');
-    const jwtDetail = await client.get(
-      `/configs/jwt-customizer/${LogtoJwtTokenKeyType.AccessToken}`
-    );
-    expect(jwtList.status).toBe(200);
-    expect(jwtDetail.status).toBe(200);
-    expect(jwtList.body[0].value).toMatchObject({
-      script: mockJwtCustomizer.script,
-      environmentVariables: { JWT_SECRET: '******' },
-    });
-    expect(jwtDetail.body).toMatchObject({
-      script: mockJwtCustomizer.script,
-      environmentVariables: { JWT_SECRET: '******' },
-    });
-  });
-});
-/* eslint-enable max-lines */

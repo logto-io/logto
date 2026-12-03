@@ -53,6 +53,12 @@ const getManagementRouter = (tenant: MockTenant) => {
 const readScopeNonGetAllowlist = new Set<string>(['POST /sign-in-exp/default/check-password']);
 
 /**
+ * Mounted Management API GET routes explicitly allowed to stay `all`-only (for example, a future
+ * credential-only GET endpoint). Keep empty unless an exception is explicitly added here.
+ */
+const allOnlyGetAllowlist = new Set<string>();
+
+/**
  * Allowed scope resource suffixes per route path prefix (first path segment).
  * Prevents copy-paste mistakes such as attaching `read:users` to an `/organizations` route.
  */
@@ -175,6 +181,24 @@ const assertMethodAndDomainInvariants = (
   expect(allowedDomains).toContain(domain);
 };
 
+const assertAllOnlyGetAllowlisted = (
+  layer: Router.Layer,
+  methods: readonly string[],
+  policyScopes: readonly string[]
+) => {
+  if (methods.includes('GET') && policyScopes.includes(PredefinedScope.All)) {
+    // Any GET route that stays `all`-only must be explicitly allowlisted so 100% `read:*`
+    // GET coverage cannot silently shrink.
+    expect({
+      path: layer.path,
+      allowedAllOnlyGet: allOnlyGetAllowlist.has(`GET ${layer.path}`),
+    }).toEqual({
+      path: layer.path,
+      allowedAllOnlyGet: true,
+    });
+  }
+};
+
 describe('Management API route-stack policy validation', () => {
   afterEach(() => {
     resetDevFeaturesEnabled();
@@ -227,8 +251,8 @@ describe('Management API route-stack policy validation', () => {
         const permissionIndex = permissionIndices[0];
         if (permissionIndex === undefined) {
           // Every mounted Management API GET route must declare an explicit policy (a `read:*`
-          // scope, or explicit `koaManagementApiPermission(PredefinedScope.All)` for any future
-          // credential-only GET endpoint).
+          // scope, or an allowlisted `koaManagementApiPermission(PredefinedScope.All)` entry in
+          // `allOnlyGetAllowlist` for any future credential-only GET endpoint).
           expect({ path: layer.path, hasGet: methods.includes('GET') }).toEqual({
             path: layer.path,
             hasGet: false,
@@ -244,9 +268,10 @@ describe('Management API route-stack policy validation', () => {
         // 2. Permission middleware must sit before koaPagination, koaGuard, and koaQuotaGuard
         assertPermissionMiddlewareOrder(layer, permissionIndex);
 
-        for (const scope of extractPolicyScopes(permissionMiddleware.policy)) {
-          const scopeName = String(scope);
+        const policyScopes = extractPolicyScopes(permissionMiddleware.policy).map(String);
+        assertAllOnlyGetAllowlisted(layer, methods, policyScopes);
 
+        for (const scopeName of policyScopes) {
           // 3. Every referenced scope must exist in the built-in catalog
           expect(isKnownManagementApiScope(scopeName)).toBe(true);
           referencedScopes.add(scopeName);
