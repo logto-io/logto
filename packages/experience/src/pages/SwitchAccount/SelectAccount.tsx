@@ -5,6 +5,7 @@ import { getSelectableAccount, selectAccount } from '@/apis/experience/interacti
 import useApi from '@/hooks/use-api';
 import useErrorHandler from '@/hooks/use-error-handler';
 import useGlobalRedirectTo from '@/hooks/use-global-redirect-to';
+import ErrorPage from '@/pages/ErrorPage';
 import Button from '@/shared/components/Button';
 import DynamicT from '@/shared/components/DynamicT';
 import LoadingLayer from '@/shared/components/LoadingLayer';
@@ -14,6 +15,7 @@ import styles from './index.module.scss';
 
 const SelectAccount = () => {
   const [user, setUser] = useState<PublicUserInfo>();
+  const [loadError, setLoadError] = useState<'unavailable' | 'invalid-session'>();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const fetchAccount = useApi(getSelectableAccount);
   const submitSelection = useApi(selectAccount);
@@ -24,7 +26,14 @@ const SelectAccount = () => {
     void (async () => {
       const [error, account] = await fetchAccount();
       if (error) {
-        await handleError(error);
+        setLoadError('unavailable');
+        const showInvalidSession = () => {
+          setLoadError('invalid-session');
+        };
+        await handleError(error, {
+          'session.not_found': showInvalidSession,
+          'session.interaction_not_found': showInvalidSession,
+        });
         return;
       }
       setUser(account);
@@ -42,6 +51,15 @@ const SelectAccount = () => {
     setIsSubmitting(false);
     await handleError(error);
   };
+
+  if (loadError) {
+    return (
+      <ErrorPage
+        title="error.something_went_wrong"
+        message={loadError === 'invalid-session' ? 'error.invalid_session' : undefined}
+      />
+    );
+  }
 
   if (!user) {
     return <LoadingLayer />;
