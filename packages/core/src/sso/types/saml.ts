@@ -73,6 +73,14 @@ const samlSigningConfigGuard = z.object({
   requestSignatureAlgorithm: z.nativeEnum(SamlAuthnRequestSignatureAlgorithm).optional(),
 });
 
+const samlUserInfoConfigGuard = z.object({
+  /**
+   * Move the assertion's email to `unverifiedEmail`, so it is neither saved as the primary email
+   * nor used to link an existing account.
+   */
+  disableEmailSync: z.boolean().optional(),
+});
+
 export const samlConnectorConfigGuard = z.union([
   // Config using Metadata URL
   z
@@ -80,20 +88,23 @@ export const samlConnectorConfigGuard = z.union([
       metadataUrl: z.string(),
       attributeMapping: customizableAttributeMapGuard.optional(),
     })
-    .merge(samlSigningConfigGuard),
+    .merge(samlSigningConfigGuard)
+    .merge(samlUserInfoConfigGuard),
   // Config using Metadata XML
   z
     .object({
       metadata: z.string(),
       attributeMapping: customizableAttributeMapGuard.optional(),
     })
-    .merge(samlSigningConfigGuard),
+    .merge(samlSigningConfigGuard)
+    .merge(samlUserInfoConfigGuard),
   // Config using Metadata detail
   manualSamlConnectorConfigGuard
     .extend({
       attributeMapping: customizableAttributeMapGuard.optional(),
     })
-    .merge(samlSigningConfigGuard),
+    .merge(samlSigningConfigGuard)
+    .merge(samlUserInfoConfigGuard),
 ]);
 export type SamlConnectorConfig = z.infer<typeof samlConnectorConfigGuard>;
 

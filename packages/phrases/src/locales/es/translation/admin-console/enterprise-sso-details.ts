@@ -127,6 +127,11 @@ const enterprise_sso_details = {
     'El conector Entra ID (OIDC) no devuelve la reclamación `email_verified`, lo que significa que las direcciones de correo electrónico de Azure no están garantizadas como verificadas. Por defecto, Logto no sincronizará direcciones de correo electrónico no verificadas con el perfil del usuario. Habilite esta opción solo si confía en todas las direcciones de correo electrónico del directorio Entra ID.',
   trust_unverified_email_tip_oidc:
     'El conector OIDC puede no devolver la reclamación `email_verified`, lo que significa que las direcciones de correo electrónico del IdP no están garantizadas como verificadas. Por defecto, Logto no sincronizará direcciones de correo electrónico no verificadas con el perfil del usuario. Habilite esta opción solo si confía en todas las direcciones de correo electrónico del IdP.',
+  disable_email_sync: 'Desactivar la sincronización del correo electrónico',
+  disable_email_sync_label:
+    'No usar el correo electrónico del IdP como correo principal ni para vincular cuentas',
+  disable_email_sync_tip:
+    'Las aserciones SAML no incluyen ningún estado de verificación del correo electrónico. Si se activa, el atributo de correo electrónico mapeado arriba se sigue leyendo, pero Logto solo lo conserva en la identidad SSO como `unverifiedEmail`: no se guarda como correo principal ni se usa para vincular una cuenta existente. El primer inicio de sesión crea una cuenta nueva sin dirección de correo electrónico, o se rechaza si el registro está desactivado.',
   offline_access: {
     label: 'Refrescar token de acceso',
     description:

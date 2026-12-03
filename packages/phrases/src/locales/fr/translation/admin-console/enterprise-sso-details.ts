@@ -129,6 +129,11 @@ const enterprise_sso_details = {
     "Le connecteur Entra ID (OIDC) ne retourne pas la revendication `email_verified`, ce qui signifie que les adresses électroniques d'Azure ne sont pas garanties comme étant vérifiées. Par défaut, Logto ne synchronisera pas les adresses email non vérifiées vers le profil utilisateur. Activez cette option uniquement si vous faites confiance à toutes les adresses email du répertoire Entra ID.",
   trust_unverified_email_tip_oidc:
     "Le connecteur OIDC peut ne pas renvoyer la revendication `email_verified`, ce qui signifie que les adresses e-mail de l'IdP ne sont pas garanties comme vérifiées. Par défaut, Logto ne synchronisera pas les adresses e-mail non vérifiées vers le profil utilisateur. Activez cette option uniquement si vous faites confiance à toutes les adresses e-mail de l'IdP.",
+  disable_email_sync: 'Désactiver la synchronisation du courriel',
+  disable_email_sync_label:
+    "Ne pas utiliser le courriel de l'IdP comme courriel principal ni pour lier des comptes",
+  disable_email_sync_tip:
+    "Les assertions SAML ne contiennent aucun état de vérification du courriel. Lorsque cette option est activée, l'attribut de courriel mappé ci-dessus est toujours lu, mais Logto le conserve uniquement dans l'identité SSO sous `unverifiedEmail` : il n'est pas enregistré comme courriel principal et n'est pas utilisé pour lier un compte existant. Une première connexion crée un nouveau compte sans adresse courriel, ou est refusée si l'inscription est désactivée.",
   offline_access: {
     label: "Actualiser le jeton d'accès",
     description:

@@ -2,7 +2,9 @@ import { VerificationType } from '@logto/schemas';
 
 import { mockSamlSsoConnector, wellConfiguredSsoConnector } from '#src/__mocks__/sso.js';
 import { mockUser } from '#src/__mocks__/user.js';
+import { EnvSet, getTenantEndpoint } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import { SamlSsoConnector } from '#src/sso/SamlSsoConnector/index.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
 import { EnterpriseSsoVerification } from './enterprise-sso-verification.js';
@@ -32,6 +34,30 @@ const createVerification = (email: string, connectorId = wellConfiguredSsoConnec
     enterpriseSsoUserInfo: { id: 'sso-user-id', email },
     issuer: 'https://foo.com',
   });
+
+const createSamlVerification = (disableEmailSync: boolean) => {
+  const connectorData = {
+    ...mockSamlSsoConnector,
+    config: { ...mockSamlSsoConnector.config, disableEmailSync },
+  };
+  getSsoConnectorById.mockResolvedValue(connectorData);
+
+  const enterpriseSsoUserInfo = new SamlSsoConnector(
+    connectorData,
+    getTenantEndpoint('default_tenant', EnvSet.values)
+  ).getUserInfoFromSamlAssertion({
+    nameID: 'saml-user-id',
+    attributes: { email: 'bar@foo.com' },
+  });
+
+  return new EnterpriseSsoVerification(tenant.libraries, tenant.queries, {
+    id: 'sso-verification-id',
+    type: VerificationType.EnterpriseSso,
+    connectorId: connectorData.id,
+    enterpriseSsoUserInfo,
+    issuer: 'https://idp.foo.com',
+  });
+};
 
 describe('EnterpriseSsoVerification', () => {
   beforeEach(() => {
@@ -73,6 +99,26 @@ describe('EnterpriseSsoVerification', () => {
         new RequestError({ code: 'user.sso_identity_not_exist', status: 404 })
       );
       expect(findUserByEmail).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('SAML sign-in whose email matches an existing account', () => {
+    it('links the account by default', async () => {
+      await expect(createSamlVerification(false).identifyRelatedUser()).resolves.toBe(mockUser);
+      expect(findUserByEmail).toHaveBeenCalledWith('bar@foo.com');
+    });
+
+    it('neither links nor sets a primary email when email sync is disabled', async () => {
+      const verification = createSamlVerification(true);
+
+      await expect(verification.identifyRelatedUser()).rejects.toMatchError(
+        new RequestError({ code: 'user.sso_identity_not_exist', status: 404 })
+      );
+      expect(findUserByEmail).not.toHaveBeenCalled();
+      await expect(verification.toSyncedProfile(true)).resolves.not.toHaveProperty('primaryEmail');
+      expect(verification.toUserProfile().enterpriseSsoIdentity.detail).toMatchObject({
+        unverifiedEmail: 'bar@foo.com',
+      });
     });
   });
 
