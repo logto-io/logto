@@ -45,7 +45,7 @@ export const managementApiScopeDescriptions: Readonly<Record<ManagementApiScope,
     [ManagementApiScope.ReadUsers]:
       'Read users, user profiles, identities, sessions, grants, and related read-only user metadata.',
     [ManagementApiScope.CreateUsers]:
-      'Create users with an optional password or imported password hash and assign the default user roles. Creating a user with a verified email can enable impersonation and trigger organization membership on sign-in when email-domain just-in-time provisioning is configured.',
+      'Create users with an optional password or imported password hash and assign the default user roles. Creating a user with a verified email can enable impersonation.',
     [ManagementApiScope.UpdateUsers]:
       'Update user profiles, sign-in identifiers, passwords, custom data, and suspension status, and revoke sessions, grants, or trusted devices. Changing identifiers or passwords can enable account takeover. Custom JWT scripts can include custom data in token claims. This scope also permits password verification without Management API rate limiting or Sentinel lockout.',
     [ManagementApiScope.DeleteUsers]: 'Delete users.',
@@ -70,7 +70,7 @@ export const managementApiScopeDescriptions: Readonly<Record<ManagementApiScope,
     [ManagementApiScope.ReadOneTimeTokens]:
       'Read one-time token metadata without exposing raw token values.',
     [ManagementApiScope.CreateOneTimeTokens]:
-      'Create one-time tokens for magic-link sign-in or verification for any email address. Minting a one-time token can enable user impersonation. Assigning just-in-time organization memberships or roles requires the all scope.',
+      'Create one-time tokens for magic-link sign-in or verification for any email address. A magic link signs in as the existing user with that email, which enables impersonation, or registers a new account even when sign-up is disabled, which applies email-domain just-in-time organization provisioning. Explicit just-in-time organizations or roles in the token context require the all scope.',
     [ManagementApiScope.UpdateOneTimeTokens]:
       'Verify and consume one-time tokens or update their status.',
     [ManagementApiScope.DeleteOneTimeTokens]: 'Delete one-time tokens.',
