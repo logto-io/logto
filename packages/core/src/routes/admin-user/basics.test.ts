@@ -179,6 +179,41 @@ describe('adminUserRoutes', () => {
     ).resolves.toHaveProperty('status', 200);
   });
 
+  it('POST /users with a password digest at the cost limits', async () => {
+    await expect(
+      userRequest.post('/users').send({
+        username: 'MJAtLogto',
+        passwordDigest: '$2a$14$WQMqTfbtcZFBC1C1u8wpie6lXOSciUr5kk/8yEydoIMKltb9UKJ.6',
+        passwordAlgorithm: UsersPasswordEncryptionMethod.Bcrypt,
+      })
+    ).resolves.toHaveProperty('status', 200);
+  });
+
+  it.each([
+    [
+      UsersPasswordEncryptionMethod.Argon2i,
+      '$argon2i$v=19$m=131072,t=9,p=1$VW1JcEJrMjN1Vnp3Tm5JUA$0uzNwxbjs/f/1e5r4uX7JQ',
+    ],
+    [
+      UsersPasswordEncryptionMethod.Bcrypt,
+      '$2a$15$WQMqTfbtcZFBC1C1u8wpie6lXOSciUr5kk/8yEydoIMKltb9UKJ.6',
+    ],
+    [
+      UsersPasswordEncryptionMethod.Legacy,
+      JSON.stringify(['pbkdf2', ['salt', '2000001', '32', 'sha256', '@'], 'hash']),
+    ],
+  ])(
+    'POST /users should reject a %s digest over the cost limits',
+    async (passwordAlgorithm, passwordDigest) => {
+      await expect(
+        userRequest
+          .post('/users')
+          .send({ username: 'MJAtLogto', passwordDigest, passwordAlgorithm })
+      ).resolves.toHaveProperty('status', 400);
+      expect(usersLibraries.insertUser).not.toHaveBeenCalled();
+    }
+  );
+
   describe('POST /users with custom id', () => {
     const originalIsCloud = EnvSet.values.isCloud;
 

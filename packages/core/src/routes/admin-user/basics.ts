@@ -23,6 +23,7 @@ import {
   buildAdminUserLogtoConfigResponse,
   buildUpdatedUserLogtoConfig,
 } from '#src/libraries/user-logto-config.js';
+import { isPasswordDigestCostAllowed } from '#src/libraries/user-password-verification.js';
 import {
   buildUserPasswordPayload,
   buildUserPasswordPayloadFromPassword,
@@ -314,6 +315,16 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
       if (passwordAlgorithm === UsersPasswordEncryptionMethod.Legacy) {
         parseLegacyPassword(passwordDigest);
       }
+
+      assertThat(
+        !passwordDigest ||
+          !passwordAlgorithm ||
+          isPasswordDigestCostAllowed(passwordAlgorithm, passwordDigest),
+        new RequestError({
+          code: 'request.invalid_input',
+          details: 'The password digest format or cost parameters are not supported.',
+        })
+      );
 
       const id = customId ?? (await generateUserId());
       const passwordPayload = password

@@ -83,6 +83,22 @@ describe('parseLegacyPassword', () => {
     expect(() => parseLegacyPassword(expression)).not.toThrow();
   });
 
+  it.each([
+    [['salt', '2000001', '32', 'sha256', '@']],
+    [['salt', '1000001', '64', 'sha256', '@']],
+    [['salt', '1', '65', 'sha512', '@']],
+    [['salt', '0', '32', 'sha256', '@']],
+    [['salt', '1000', '0', 'sha256', '@']],
+    [['salt', '@', '32', 'sha256']],
+    [['salt', '1000', '@', 'sha256']],
+    [['salt', '1000', '32', '@']],
+  ])('should throw for PBKDF2 arguments outside the cost limits or not literal: %j', (args) => {
+    const expression = JSON.stringify(['pbkdf2', args, 'hash']);
+    expect(() => parseLegacyPassword(expression)).toThrow(
+      new RequestError({ code: 'password.invalid_legacy_password_format' })
+    );
+  });
+
   it('should accept all OpenSSL supported hash algorithms', () => {
     const algorithms = ['md5', 'sha1', 'sha256', 'sha512', 'sha3-256', 'blake2b512'];
 
@@ -156,6 +172,24 @@ describe('executeLegacyHash', () => {
     await expect(executeLegacyHash(parsedExpression, 'Password123!')).rejects.toThrow(
       new RequestError({ code: 'password.invalid_legacy_password_format' })
     );
+  });
+
+  it('should verify a PBKDF2 expression at the cost limits', async () => {
+    // Two SHA-256 blocks of 1,000,000 iterations each
+    const stored = JSON.stringify([
+      'pbkdf2',
+      ['salt', '1000000', '64', 'sha256', '@'],
+      '7bdc44ebed6817466f18706bad682ee5b7c3b2406cab799660024a3ba208c0b150ea0b8c7b29c80dc397e8c151d368334e155fd0f837fa2da57b5da698cb8438',
+    ]);
+
+    await expect(legacyVerify(stored, 'Password123!')).resolves.toBe(true);
+  });
+
+  it('should not verify a PBKDF2 expression over the cost limits', async () => {
+    const hash = crypto.pbkdf2Sync('Password123!', 'salt', 1, 65, 'sha512').toString('hex');
+    const stored = JSON.stringify(['pbkdf2', ['salt', '1', '65', 'sha512', '@'], hash]);
+
+    await expect(legacyVerify(stored, 'Password123!')).resolves.toBe(false);
   });
 
   const firebaseScryptExpression = {

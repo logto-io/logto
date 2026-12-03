@@ -17,8 +17,8 @@ const findUserById = jest.fn().mockResolvedValue({
 
 const tenantContext = new MockTenant(undefined, { users: { findUserById } });
 
-const { argon2Verify } = mockEsm('hash-wasm', () => ({
-  argon2Verify: jest.fn(),
+const { isPasswordValid } = mockEsm('#src/libraries/user-password-verification.js', () => ({
+  isPasswordValid: jest.fn(),
 }));
 
 const verifyProfile = await pickDefault(import('./profile-verification.js'));
@@ -28,6 +28,11 @@ describe('forgot password interaction profile verification', () => {
     event: InteractionEvent.ForgotPassword,
     identifiers: [{ key: 'accountId', value: 'foo' }] as Identifier[],
     accountId: 'foo',
+  };
+  const passwordVerification = {
+    password: 'password',
+    passwordEncrypted: 'passwordHash',
+    passwordEncryptionMethod: UsersPasswordEncryptionMethod.Argon2i,
   };
 
   it('missing profile', async () => {
@@ -40,7 +45,7 @@ describe('forgot password interaction profile verification', () => {
   });
 
   it('same password', async () => {
-    argon2Verify.mockResolvedValueOnce(true);
+    isPasswordValid.mockResolvedValueOnce(true);
     const interaction = {
       ...baseInteraction,
       profile: {
@@ -55,7 +60,7 @@ describe('forgot password interaction profile verification', () => {
       })
     );
     expect(findUserById).toBeCalledWith(interaction.accountId);
-    expect(argon2Verify).toBeCalledWith({ password: 'password', hash: 'passwordHash' });
+    expect(isPasswordValid).toBeCalledWith(passwordVerification);
   });
 
   it('proper set password', async () => {
@@ -68,6 +73,6 @@ describe('forgot password interaction profile verification', () => {
 
     await expect(verifyProfile(tenantContext, interaction)).resolves.not.toThrow();
     expect(findUserById).toBeCalledWith(interaction.accountId);
-    expect(argon2Verify).toBeCalledWith({ password: 'password', hash: 'passwordHash' });
+    expect(isPasswordValid).toBeCalledWith(passwordVerification);
   });
 });
