@@ -73,6 +73,7 @@ const filterIssuableScopes = async ({
   return allowedScopes.map(({ name }) => name);
 };
 
+/** Third-party apps and CIMD clients only; first-party callers use live role scopes directly. */
 export const resolveIssuableResourceScopes = async ({
   envSet,
   queries,
@@ -109,6 +110,7 @@ export const resolveIssuableResourceScopes = async ({
   });
 };
 
+/** Third-party apps and CIMD clients only; first-party callers use live role scopes directly. */
 export const resolveIssuableOrganizationScopes = async ({
   envSet,
   queries,
@@ -129,11 +131,10 @@ export const resolveIssuableOrganizationScopes = async ({
     clientId,
     filterIndicator: ReservedResource.Organization,
     roleScopes,
-    filterOptions: {},
   });
 
-  // `oidc-provider` skips `grant.getResourceScopeFiltered` on Logto's custom organization token
-  // branch, so we must intersect `grant` here to prevent cross-resource scope name collisions.
+  // The refresh-token grant's organization-token branch skips `grant.getResourceScopeFiltered`, and
+  // the flat RT scope set can't tell an organization scope from a same-named API or OIDC scope.
   const grantedScopes = new Set(
     grant.getResourceScope(ReservedResource.Organization).split(' ').filter(Boolean)
   );
