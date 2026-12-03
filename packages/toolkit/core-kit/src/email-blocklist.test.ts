@@ -46,6 +46,20 @@ describe('email blocklist helpers', () => {
       expect(matchesEmailBlocklistItem('foo.+*@example.com', 'fooxbar@example.com')).toBe(false);
     });
 
+    it('lets wildcards in items match an empty run', () => {
+      expect(matchesEmailBlocklistItem('foo*@example.com', 'foo@example.com')).toBe(true);
+      expect(matchesEmailBlocklistItem('@*example.com', 'foo@example.com')).toBe(true);
+    });
+
+    it.each([
+      ['@*.*.*.*.*.*.corp.com', `u@${'a.'.repeat(62)}x`],
+      ['*a*a*a*a*a*@corp.com', `${'a'.repeat(70)}@x.com`],
+    ])('returns quickly for many wildcards: %s', (item, email) => {
+      const start = performance.now();
+      expect(matchesEmailBlocklistItem(item, email)).toBe(false);
+      expect(performance.now() - start).toBeLessThan(100);
+    });
+
     it('treats Gmail domain aliases and local-part dot variants as the same address', () => {
       expect(matchesEmailBlocklistItem('foo.bar@gmail.com', 'foobar@gmail.com')).toBe(true);
       expect(matchesEmailBlocklistItem('foobar@gmail.com', 'f.o.o.b.a.r@gmail.com')).toBe(true);
@@ -54,6 +68,7 @@ describe('email blocklist helpers', () => {
       expect(matchesEmailBlocklistItem('foo.bar@gmail.com', 'foobar@googlemail.com')).toBe(true);
       expect(matchesEmailBlocklistItem('foo.bar@googlemail.com', 'foobar@gmail.com')).toBe(true);
       expect(matchesEmailBlocklistItem('foo@googlemail.*', 'f.oo@gmail.com')).toBe(true);
+      expect(matchesEmailBlocklistItem('foo.bar*@gmail.com', 'foobar@googlemail.com')).toBe(true);
       expect(matchesEmailBlocklistItem('@gmail.com', 'foo@googlemail.com')).toBe(true);
       expect(matchesEmailBlocklistItem('@googlemail.com', 'foo@gmail.com')).toBe(true);
     });
