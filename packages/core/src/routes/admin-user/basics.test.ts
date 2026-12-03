@@ -581,6 +581,30 @@ describe('adminUserRoutes', () => {
     });
   });
 
+  it('PATCH /users/:userId/is-suspended signs out before reactivating', async () => {
+    const mockedUserId = 'foo';
+    findUserById.mockResolvedValueOnce({ ...mockUser, isSuspended: true });
+    const response = await userRequest
+      .patch(`/users/${mockedUserId}/is-suspended`)
+      .send({ isSuspended: false });
+    expect(response.status).toEqual(200);
+    expect(signOutUser).toHaveBeenCalledTimes(1);
+    expect(signOutUser).toHaveBeenCalledWith(mockedUserId);
+    expect(signOutUser.mock.invocationCallOrder[0]).toBeLessThan(
+      updateUserById.mock.invocationCallOrder[0] ?? 0
+    );
+  });
+
+  it('PATCH /users/:userId/is-suspended keeps an active user signed in', async () => {
+    const mockedUserId = 'foo';
+    const response = await userRequest
+      .patch(`/users/${mockedUserId}/is-suspended`)
+      .send({ isSuspended: false });
+    expect(response.status).toEqual(200);
+    expect(updateUserById).toHaveBeenCalledWith(mockedUserId, { isSuspended: false });
+    expect(signOutUser).not.toHaveBeenCalled();
+  });
+
   it('DELETE /users/:userId', async () => {
     const userId = 'fooUser';
     const response = await userRequest.delete(`/users/${userId}`);
