@@ -22,7 +22,7 @@ import {
   stripHeaderControlChars,
 } from '@logto/connector-kit';
 
-import { defaultMetadata, endpoint } from './constant.js';
+import { defaultMetadata, defaultTimeout, endpoint } from './constant.js';
 import { ContentType, resendEmailConfigGuard } from './types.js';
 import type { ResendEmailConfig, ResendEmailRequest } from './types.js';
 
@@ -95,6 +95,7 @@ const sendMessage =
         },
         json: requestPayload,
         responseType: 'json',
+        timeout: { request: defaultTimeout },
       });
     } catch (error: unknown) {
       if (error instanceof HTTPError) {
