@@ -7,6 +7,7 @@ const sensitiveDataMask = '******';
 const nullCharacter = String.fromCodePoint(0);
 const safeSensitiveDataKeys = new Set(['passwordverified', 'haspassword']);
 const exactSensitiveDataKeys = new Set(['authorization', 'xfunctionskey', 'token', 'backupcodes']);
+const backupCodeVerificationSubmitLogKey = /^Interaction\.[^.]+\.Verification\.BackupCode\.Submit$/;
 const sensitiveDataKeyFragments = [
   'secret',
   'password',
@@ -97,6 +98,35 @@ const sanitizeSensitiveData = (value: unknown): unknown => {
   return value;
 };
 
+const maskLogKeySensitiveFields = (
+  logKey: string,
+  payload: Record<string, unknown>
+): Record<string, unknown> => {
+  // The SAML POST binding logs the encoded signed assertion directly as `context`.
+  if (logKey === 'SamlApplication.Callback' && typeof payload.context === 'string') {
+    return { ...payload, context: sensitiveDataMask };
+  }
+
+  // Backup codes do not expire and stay unused if the attempt is blocked or rejected early.
+  if (
+    backupCodeVerificationSubmitLogKey.test(logKey) &&
+    isRecord(payload.payload) &&
+    payload.payload.code !== undefined
+  ) {
+    return { ...payload, payload: { ...payload.payload, code: sensitiveDataMask } };
+  }
+
+  // The IdP-initiated SSO session cookie ID is still unconsumed when this callback log is written.
+  if (
+    logKey === 'Interaction.SignIn.Verification.IdpInitiatedSso.Create' &&
+    payload.ssoSessionId !== undefined
+  ) {
+    return { ...payload, ssoSessionId: sensitiveDataMask };
+  }
+
+  return payload;
+};
+
 /**
  * Reapply reserved fields after canonicalizing catch-all keys, so inputs such as `\0key` cannot
  * collide with the fields that define the log entry.
@@ -105,8 +135,12 @@ export const sanitizeLogContextPayload = ({
   key,
   result,
   ...payload
-}: LogContextPayload): LogContextPayload => ({
-  ...sanitizeSensitiveDataRecord(payload),
-  key: stripNullCharactersFromString(key),
-  result,
-});
+}: LogContextPayload): LogContextPayload => {
+  const logKey = stripNullCharactersFromString(key);
+
+  return {
+    ...maskLogKeySensitiveFields(logKey, sanitizeSensitiveDataRecord(payload)),
+    key: logKey,
+    result,
+  };
+};
