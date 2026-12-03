@@ -75,6 +75,7 @@
     "react-i18next": "^12.3.1",
     "react-modal": "^3.15.1",
     "react-top-loading-bar": "^2.3.1",
+    "sass": "^1.77.8",
     "stylelint": "^15.0.0",
     "superstruct": "^2.0.0",
     "typescript": "^5.9.3",
