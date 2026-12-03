@@ -71,7 +71,7 @@
       },
       "patch": {
         "summary": "Update organization",
-        "description": "Update organization details by ID with the given data. This includes organization security settings such as `isMfaRequired`, which controls whether MFA is required for organization members.",
+        "description": "Update organization details by ID with the given data. This includes organization security settings such as `isMfaRequired` and `isTrustedDeviceAllowed`, which control MFA and trusted device requirements for organization members.",
         "requestBody": {
           "content": {
             "application/json": {

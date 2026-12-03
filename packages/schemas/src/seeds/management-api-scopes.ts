@@ -37,10 +37,10 @@ export const managementApiScopeDescriptions: Readonly<Record<ManagementApiScope,
       'Update user profiles, sign-in identifiers, passwords, custom data, and suspension status, and revoke sessions, grants, or trusted devices. Changing identifiers or passwords can enable account takeover. Custom JWT scripts can include custom data in token claims. This scope also permits password verification without Management API rate limiting or Sentinel lockout.',
     [ManagementApiScope.DeleteUsers]: 'Delete users.',
     [ManagementApiScope.ReadOrganizations]:
-      'Read organizations, organization members, applications, just-in-time provisioning settings, and organization invitations.',
+      "Read organizations, their members' user profiles (including contact details, custom data, and social identities), applications, member and application role assignments, just-in-time provisioning settings, and organization invitations.",
     [ManagementApiScope.CreateOrganizations]: 'Create organizations.',
     [ManagementApiScope.UpdateOrganizations]:
-      'Update organization settings, including MFA requirements (isMfaRequired), and manage organization user memberships.',
+      'Update organization settings and add, replace, or remove organization members. Turning off isMfaRequired, turning on isTrustedDeviceAllowed, or removing a member from an organization that requires MFA can weaken MFA for those members. Changing organization membership can also grant or revoke sign-in access to applications restricted by organization membership.',
     [ManagementApiScope.DeleteOrganizations]: 'Delete organizations.',
     [ManagementApiScope.ReadOrganizationRoles]:
       'Read organization roles and their assigned organization and API resource scopes.',

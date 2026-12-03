@@ -111,6 +111,7 @@ const allOnlyWritePathPatterns: readonly RegExp[] = [
   /^\/organizations\/:id\/applications(?:\/|$)/,
   /^\/organizations\/:id\/users\/(?::userId\/)?roles(?:\/|$)/,
   /^\/organizations\/:id\/jit(?:\/|$)/,
+  /^\/organization-invitations(?:\/|$)/,
   /^\/organization-roles(?:\/|$)/,
   /^\/organization-scopes(?:\/|$)/,
 ];
