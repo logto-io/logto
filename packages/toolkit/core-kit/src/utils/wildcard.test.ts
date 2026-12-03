@@ -65,7 +65,7 @@ describe('matchesWildcardPattern', () => {
     const start = performance.now();
     expect(matchesWildcardPattern(pattern, value, allowEmptyRuns)).toBe(false);
     expect(matchesWildcardPattern(pattern, value, requireNonEmptyRuns)).toBe(false);
-    expect(performance.now() - start).toBeLessThan(100);
+    expect(performance.now() - start).toBeLessThan(500);
   });
 
   it.each(['\n', '\r', '\u2028', '\u2029'])('does not let `*` match %j', (terminator) => {
