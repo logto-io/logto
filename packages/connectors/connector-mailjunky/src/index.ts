@@ -1,6 +1,5 @@
 import { assert, conditional, trySafe } from '@silverhand/essentials';
 import got, { HTTPError } from 'got';
-import { z } from 'zod';
 
 import type {
   CreateConnector,
@@ -9,7 +8,6 @@ import type {
   GetI18nEmailTemplate,
   EmailTemplateDetails,
   SendMessageFunction,
-  SendMessagePayload,
 } from '@logto/connector-kit';
 import {
   ConnectorError,
@@ -18,7 +16,7 @@ import {
   formatMailbox,
   getConfigTemplateByType,
   parseSendFrom,
-  replaceSendMessageHandlebars,
+  renderEmailTemplate,
   validateConfig,
 } from '@logto/connector-kit';
 import { convert as htmlToText } from 'html-to-text';
@@ -51,49 +49,32 @@ type BuildMailJunkyBodyInput = {
   subject: string;
   content: string;
   contentType?: 'text/html' | 'text/plain';
-  payload: SendMessagePayload;
   fromEmail: string;
   fromName?: string;
   replyTo?: string;
 };
 
-const replyToAddressGuard = z.string().trim().email();
-
 const buildParameters = (input: BuildMailJunkyBodyInput): PublicParameters => {
-  const {
-    to,
-    subject,
-    content,
-    contentType = 'text/html',
-    payload,
-    fromEmail,
-    fromName,
-    replyTo,
-  } = input;
-  const renderedSubject = replaceSendMessageHandlebars(subject, payload);
-  const renderedContent = replaceSendMessageHandlebars(content, payload);
-  const replyToAddress = replyTo
-    ? replyToAddressGuard.safeParse(replaceSendMessageHandlebars(replyTo, payload))
-    : undefined;
+  const { to, subject, content, contentType = 'text/html', fromEmail, fromName, replyTo } = input;
 
   const base: PublicParameters = {
     from: formatMailbox(fromEmail, fromName),
     to,
-    subject: renderedSubject,
-    ...conditional(replyToAddress?.success && { reply_to: replyToAddress.data }),
+    subject,
+    ...conditional(replyTo && { reply_to: replyTo }),
   };
 
   if (contentType === 'text/plain') {
     return {
       ...base,
-      text: renderedContent,
+      text: content,
     };
   }
 
   return {
     ...base,
-    html: renderedContent,
-    text: htmlToPlainTextForEmail(renderedContent),
+    html: content,
+    text: htmlToPlainTextForEmail(content),
   };
 };
 
@@ -118,12 +99,15 @@ const sendMessage =
       fromEmail: string,
       fromName?: string
     ): PublicParameters => {
-      const { subject, content, contentType = 'text/html', sendFrom, replyTo } = details;
-      const renderedSendFrom = sendFrom
-        ? replaceSendMessageHandlebars(sendFrom, payload)
-        : undefined;
-      const { email: parsedFromEmail, name: parsedFromName } = renderedSendFrom
-        ? parseSendFrom(renderedSendFrom, fromEmail, fromName)
+      const {
+        subject,
+        content,
+        contentType = 'text/html',
+        sendFrom,
+        replyTo,
+      } = renderEmailTemplate(details, payload);
+      const { email: parsedFromEmail, name: parsedFromName } = sendFrom
+        ? parseSendFrom(sendFrom, fromEmail, fromName)
         : { email: fromEmail, name: fromName };
 
       return buildParameters({
@@ -131,10 +115,9 @@ const sendMessage =
         subject,
         content,
         contentType,
-        payload,
         fromEmail: parsedFromEmail,
         fromName: parsedFromName,
-        replyTo,
+        replyTo: replyTo?.email,
       });
     };
 
@@ -143,13 +126,13 @@ const sendMessage =
       ? buildParametersFromCustomTemplate(customTemplate, config.fromEmail, config.fromName)
       : (() => {
           assert(template, new ConnectorError(ConnectorErrorCodes.TemplateNotFound));
+          const { subject, content } = renderEmailTemplate(template, payload);
 
           return buildParameters({
             to,
-            subject: template.subject,
-            content: template.content,
+            subject,
+            content,
             contentType: template.type,
-            payload,
             fromEmail: config.fromEmail,
             fromName: config.fromName,
           });

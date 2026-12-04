@@ -1,3 +1,10 @@
+import { z } from 'zod';
+
+export type EmailMailbox = {
+  email: string;
+  name?: string;
+};
+
 /** Strip ASCII control characters that must not appear in SMTP header fields (RFC 5322). */
 export const stripHeaderControlChars = (value: string): string =>
   [...value]
@@ -6,6 +13,12 @@ export const stripHeaderControlChars = (value: string): string =>
       return code !== undefined && code > 31 && code !== 127;
     })
     .join('');
+
+/** Validates a bare email address after stripping ASCII control characters and trimming whitespace. */
+export const emailAddressGuard = z
+  .string()
+  .transform((value) => stripHeaderControlChars(value).trim())
+  .pipe(z.string().email());
 
 /**
  * Sanitize a display name for `From: Name <addr>` so CR/LF cannot inject extra headers and
@@ -53,33 +66,99 @@ const parseMailboxFormat = (value: string): { name?: string; email: string } | u
   return { name: name.length > 0 ? name : undefined, email };
 };
 
+/**
+ * Parse a strict RFC 5322 mailbox (`email` or `Name <email>`). Returns `undefined` when the value
+ * is empty, retains unresolved placeholders, or does not contain a valid email address.
+ */
+export const parseMailbox = (value: string): EmailMailbox | undefined => {
+  const cleaned = stripHeaderControlChars(value).trim();
+
+  if (!cleaned) {
+    return undefined;
+  }
+
+  const parsed = parseMailboxFormat(cleaned);
+
+  if (parsed) {
+    const emailResult = emailAddressGuard.safeParse(sanitizeMailboxAddress(parsed.email));
+
+    if (!emailResult.success) {
+      return undefined;
+    }
+
+    const name = parsed.name ? sanitizeMailboxDisplayName(parsed.name) : undefined;
+    return {
+      email: emailResult.data,
+      ...(name && name.length > 0 && { name }),
+    };
+  }
+
+  const emailResult = emailAddressGuard.safeParse(cleaned);
+
+  return emailResult.success ? { email: emailResult.data } : undefined;
+};
+
+const resolveFallbackMailbox = (fallbackEmail: string, fallbackName?: string): EmailMailbox => {
+  const cleanedFallback = stripHeaderControlChars(fallbackEmail).trim();
+  const parsedFallback = parseMailboxFormat(cleanedFallback);
+
+  if (parsedFallback) {
+    const rawName = fallbackName ?? parsedFallback.name;
+    const safeName = rawName ? sanitizeMailboxDisplayName(rawName) : undefined;
+    return {
+      email: sanitizeMailboxAddress(parsedFallback.email),
+      name: safeName && safeName.length > 0 ? safeName : undefined,
+    };
+  }
+
+  const safeName = fallbackName ? sanitizeMailboxDisplayName(fallbackName) : undefined;
+  return {
+    email: sanitizeMailboxAddress(fallbackEmail),
+    name: safeName && safeName.length > 0 ? safeName : undefined,
+  };
+};
+
 export const parseSendFrom = (
   renderedSendFrom: string,
   fallbackEmail: string,
   fallbackName?: string
 ): { email: string; name?: string } => {
+  const fallback = resolveFallbackMailbox(fallbackEmail, fallbackName);
   const value = stripHeaderControlChars(renderedSendFrom).trim();
+
+  if (!value) {
+    return fallback;
+  }
+
   const parsed = parseMailboxFormat(value);
 
   if (parsed) {
+    const email = sanitizeMailboxAddress(parsed.email);
+
+    if (!emailAddressGuard.safeParse(email).success) {
+      return fallback;
+    }
+
+    const name = parsed.name ? sanitizeMailboxDisplayName(parsed.name) : undefined;
     return {
-      email: sanitizeMailboxAddress(parsed.email),
-      name: parsed.name ? sanitizeMailboxDisplayName(parsed.name) : undefined,
+      email,
+      name: name && name.length > 0 ? name : undefined,
     };
   }
 
   if (value.includes('@') && !value.includes(' ')) {
-    return { email: sanitizeMailboxAddress(value), name: undefined };
+    const email = sanitizeMailboxAddress(value);
+
+    if (!emailAddressGuard.safeParse(email).success) {
+      return fallback;
+    }
+
+    return { email, name: undefined };
   }
 
-  const rawDisplay = value.length > 0 ? value : fallbackName;
-  if (!rawDisplay) {
-    return { email: sanitizeMailboxAddress(fallbackEmail), name: undefined };
-  }
-
-  const safeName = sanitizeMailboxDisplayName(rawDisplay);
+  const safeName = sanitizeMailboxDisplayName(value);
   return {
-    email: sanitizeMailboxAddress(fallbackEmail),
-    name: safeName.length > 0 ? safeName : undefined,
+    email: fallback.email,
+    name: safeName.length > 0 ? safeName : fallback.name,
   };
 };

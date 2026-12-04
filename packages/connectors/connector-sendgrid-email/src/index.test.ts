@@ -146,8 +146,8 @@ describe('SendGrid connector', () => {
       subject: 'Passcode {{code}}',
       content: '<p>Your passcode is {{code}}</p>',
       contentType: 'text/html',
-      sendFrom: '{{application.name}}',
-      replyTo: 'support@{{domain}}',
+      sendFrom: ' {{application.name}} ',
+      replyTo: ' support@{{domain}} ',
     });
 
     nock('https://api.sendgrid.com')
@@ -171,6 +171,65 @@ describe('SendGrid connector', () => {
       type: TemplateType.Generic,
       payload: { code: '123456', domain: 'example.com', application: { name: 'Test app' } },
     });
+  });
+
+  it.each(['{{user.primaryEmail}}', '{{organization.name}}', 'invalid-address'])(
+    'should omit reply_to when %s does not render to a valid email',
+    async (replyTo) => {
+      getI18nEmailTemplate.mockResolvedValueOnce({
+        subject: 'Passcode {{code}}',
+        content: 'Your passcode is {{code}}',
+        replyTo,
+      });
+      getConfig.mockResolvedValue(mockedConfig);
+
+      const scope = nock('https://api.sendgrid.com')
+        .post('/v3/mail/send')
+        .matchHeader('authorization', `Bearer ${mockedConfig.apiKey}`)
+        .reply((_, body, callback) => {
+          expect(body).not.toHaveProperty('reply_to');
+          callback(null, [202]);
+        });
+
+      await connector.sendMessage({
+        to: toEmail,
+        type: TemplateType.Generic,
+        payload: { code: '123456', user: {} },
+      });
+
+      expect(scope.isDone()).toBe(true);
+    }
+  );
+
+  it('should fall back to the configured fromName when sendFrom renders to empty or whitespace', async () => {
+    getI18nEmailTemplate.mockResolvedValueOnce({
+      subject: 'Passcode {{code}}',
+      content: 'Your passcode is {{code}}',
+      contentType: 'text/plain',
+      sendFrom: '  {{application.name}}  ',
+    });
+    getConfig.mockResolvedValue(mockedConfig);
+
+    const scope = nock('https://api.sendgrid.com')
+      .post('/v3/mail/send')
+      .matchHeader('authorization', `Bearer ${mockedConfig.apiKey}`)
+      .reply((_, body, callback) => {
+        expect(body).toEqual({
+          personalizations: [{ to: [{ email: toEmail }] }],
+          from: { email: fromEmail, name: fromName },
+          subject: 'Passcode 123456',
+          content: [{ type: 'text/plain', value: 'Your passcode is 123456' }],
+        });
+        callback(null, [200, 'OK']);
+      });
+
+    await connector.sendMessage({
+      to: toEmail,
+      type: TemplateType.Generic,
+      payload: { code: '123456', application: {} },
+    });
+
+    expect(scope.isDone()).toBe(true);
   });
 
   it('should fall back to the configured fromName when the i18n template has no sendFrom', async () => {

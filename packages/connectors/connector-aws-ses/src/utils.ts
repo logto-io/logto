@@ -1,16 +1,9 @@
-import { z } from 'zod';
-
 import type { EmailContent } from '@aws-sdk/client-sesv2';
 import { SendEmailCommand, SESv2Client } from '@aws-sdk/client-sesv2';
 import type { AwsCredentialIdentity } from '@aws-sdk/types';
-import {
-  type EmailTemplateDetails,
-  parseSendFrom,
-  replaceSendMessageHandlebars,
-  type SendMessagePayload,
-} from '@logto/connector-kit';
+import { parseSendFrom, type RenderedEmailTemplate } from '@logto/connector-kit';
 
-import type { AwsSesConfig, Template } from './types.js';
+import type { AwsSesConfig } from './types.js';
 
 export const makeClient = (
   accessKeyId: string,
@@ -25,23 +18,21 @@ export const makeClient = (
   return new SESv2Client({ credentials, region });
 };
 
-export const makeEmailContent = (
-  template: Template | EmailTemplateDetails,
-  payload: SendMessagePayload
-): EmailContent => {
+export const makeEmailContent = ({
+  subject,
+  content,
+}: Pick<RenderedEmailTemplate, 'subject' | 'content'>): EmailContent => {
   return {
     Simple: {
-      Subject: { Data: replaceSendMessageHandlebars(template.subject, payload), Charset: 'utf8' },
+      Subject: { Data: subject, Charset: 'utf8' },
       Body: {
         Html: {
-          Data: replaceSendMessageHandlebars(template.content, payload),
+          Data: content,
         },
       },
     },
   };
 };
-
-const emailGuard = z.string().email();
 
 /** `parseSendFrom` keeps the quotes of `"Name" <addr>`; strip them and undo the escapes. */
 const unquote = (name: string): string =>
@@ -95,23 +86,15 @@ const formatSesMailbox = (email: string, name?: string): string => {
  * `sendFrom` of the i18n email template is either a full mailbox (`Name <addr>` or `addr`), or just
  * a display name, which is combined with the configured address (SES rejects a bare name).
  */
-const getFromEmailAddress = (
-  emailAddress?: string,
-  sendFrom?: string,
-  payload?: SendMessagePayload
-): string | undefined => {
-  const resolved = sendFrom && payload ? replaceSendMessageHandlebars(sendFrom, payload) : '';
-
-  if (!resolved.trim()) {
+const getFromEmailAddress = (emailAddress?: string, sendFrom?: string): string | undefined => {
+  if (!sendFrom) {
     return emailAddress;
   }
 
-  // The configured address may carry its own display name (`Logto<noreply@logto.io>`).
-  const configured = emailAddress ? parseSendFrom(emailAddress, emailAddress) : undefined;
-  const { email, name } = parseSendFrom(resolved, configured?.email ?? '');
+  const { email, name } = parseSendFrom(sendFrom, emailAddress ?? '');
 
-  // The configured address is trusted as is; an address taken from the template must be valid.
-  if (email !== configured?.email && !emailGuard.safeParse(email).success) {
+  // A bare display name without a configured address cannot form a valid SES sender.
+  if (!email) {
     return emailAddress;
   }
 
@@ -122,26 +105,19 @@ export const makeCommand = (
   config: AwsSesConfig,
   emailContent: EmailContent,
   to: string,
-  {
-    template,
-    payload,
-  }: { template?: Template | EmailTemplateDetails; payload?: SendMessagePayload } = {}
+  template?: Pick<RenderedEmailTemplate, 'sendFrom' | 'replyTo'>
 ): SendEmailCommand => {
-  // The i18n email template may customize the sender and the reply-to address.
-  const sendFrom = template && 'sendFrom' in template ? template.sendFrom : undefined;
-  const replyTo = template && 'replyTo' in template ? template.replyTo : undefined;
-
-  const renderedReplyTo =
-    replyTo && payload ? replaceSendMessageHandlebars(replyTo, payload).trim() : '';
-  // An unresolved placeholder (e.g. `{{user.primaryEmail}}` without a user) is not an address.
-  const replyToAddress = emailGuard.safeParse(renderedReplyTo).success
-    ? renderedReplyTo
+  const replyToAddress = template?.replyTo
+    ? formatSesMailbox(
+        template.replyTo.email,
+        template.replyTo.name && unquote(template.replyTo.name)
+      )
     : undefined;
 
   return new SendEmailCommand({
     Destination: { ToAddresses: [to] },
     Content: emailContent,
-    FromEmailAddress: getFromEmailAddress(config.emailAddress, sendFrom, payload),
+    FromEmailAddress: getFromEmailAddress(config.emailAddress, template?.sendFrom),
     // SES rejects an empty reply-to address, so skip it unless the template renders to a valid address.
     ...(replyToAddress && { ReplyToAddresses: [replyToAddress] }),
     FromEmailAddressIdentityArn: config.emailAddressIdentityArn,

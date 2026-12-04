@@ -15,7 +15,7 @@ import {
   validateConfig,
   ConnectorType,
   mockConnectorFilePaths,
-  replaceSendMessageHandlebars,
+  renderEmailTemplate,
   getConfigTemplateByType,
 } from '@logto/connector-kit';
 
@@ -41,6 +41,7 @@ const sendMessage =
       )
     );
 
+    const { subject, content } = renderEmailTemplate(template, payload);
     const filePath = mockConnectorFilePaths.Email;
     await fs.mkdir(path.dirname(filePath), { recursive: true });
     await fs.writeFile(
@@ -51,8 +52,8 @@ const sendMessage =
         type,
         payload,
         template,
-        subject: replaceSendMessageHandlebars(template.subject, payload),
-        content: replaceSendMessageHandlebars(template.content, payload),
+        subject,
+        content,
       }) + '\n'
     );
 

@@ -14,7 +14,9 @@ import {
   ConnectorErrorCodes,
   validateConfig,
   ConnectorType,
-  replaceSendMessageHandlebars,
+  formatMailbox,
+  parseSendFrom,
+  renderEmailTemplate,
   getConfigTemplateByType,
 } from '@logto/connector-kit';
 import nodemailer from 'nodemailer';
@@ -30,21 +32,18 @@ const buildMailOptions = (
   payload: SendMessagePayload,
   to: string
 ): Mail.Options => {
+  const { subject, content, contentType, sendFrom, replyTo } = renderEmailTemplate(
+    template,
+    payload
+  );
+  const from = sendFrom ? parseSendFrom(sendFrom, config.fromEmail) : undefined;
+
   return {
     to,
-    replyTo:
-      'replyTo' in template && template.replyTo
-        ? replaceSendMessageHandlebars(template.replyTo, payload)
-        : config.replyTo,
-    from:
-      'sendFrom' in template && template.sendFrom
-        ? replaceSendMessageHandlebars(template.sendFrom, payload)
-        : config.fromEmail,
-    subject: replaceSendMessageHandlebars(template.subject, payload),
-    [template.contentType === ContextType.Text ? 'text' : 'html']: replaceSendMessageHandlebars(
-      template.content,
-      payload
-    ),
+    replyTo: replyTo ? formatMailbox(replyTo.email, replyTo.name) : config.replyTo,
+    from: from ? formatMailbox(from.email, from.name) : config.fromEmail,
+    subject,
+    [contentType === ContextType.Text ? 'text' : 'html']: content,
     ...conditional(
       config.customHeaders &&
         Object.entries(config.customHeaders).length > 0 && {

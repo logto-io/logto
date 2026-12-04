@@ -197,4 +197,68 @@ describe('Test SMTP connector with custom i18n templates', () => {
       replyTo: 'test@email.com',
     });
   });
+
+  it('should fall back to configured fromEmail and replyTo when custom template fields render empty or invalid', async () => {
+    getI18nEmailTemplate.mockResolvedValue({
+      subject: 'Custom subject {{code}}',
+      content: 'Your verification code is {{code}}',
+      contentType: 'text/plain',
+      replyTo: '{{user.primaryEmail}}',
+      sendFrom: '  {{application.name}}  ',
+    } satisfies EmailTemplateDetails);
+
+    const connector = await createConnector({
+      getConfig: vi.fn().mockResolvedValue({
+        ...mockedConfig,
+        replyTo: 'fallback@test.smtp',
+      }),
+      getI18nEmailTemplate,
+    });
+
+    await connector.sendMessage({
+      to: 'bar',
+      type: TemplateType.SignIn,
+      payload: {
+        code: '234567',
+        user: {},
+        application: {},
+      },
+    });
+
+    expect(sendMail).toHaveBeenCalledWith({
+      from: '<notice@test.smtp>',
+      subject: 'Custom subject 234567',
+      text: 'Your verification code is 234567',
+      to: 'bar',
+      replyTo: 'fallback@test.smtp',
+    });
+  });
+
+  it('should combine display-name-only sendFrom with configured fromEmail', async () => {
+    getI18nEmailTemplate.mockResolvedValue({
+      subject: 'Custom subject {{code}}',
+      content: 'Your verification code is {{code}}',
+      contentType: 'text/plain',
+      sendFrom: '{{application.name}}',
+    } satisfies EmailTemplateDetails);
+
+    const connector = await createConnector({ getConfig, getI18nEmailTemplate });
+
+    await connector.sendMessage({
+      to: 'bar',
+      type: TemplateType.SignIn,
+      payload: {
+        code: '234567',
+        application: { name: 'Test app' },
+      },
+    });
+
+    expect(sendMail).toHaveBeenCalledWith({
+      from: 'Test app <notice@test.smtp>',
+      subject: 'Custom subject 234567',
+      text: 'Your verification code is 234567',
+      to: 'bar',
+      replyTo: undefined,
+    });
+  });
 });

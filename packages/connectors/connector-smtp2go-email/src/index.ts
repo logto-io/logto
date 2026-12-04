@@ -15,11 +15,10 @@ import {
   ConnectorErrorCodes,
   validateConfig,
   ConnectorType,
-  replaceSendMessageHandlebars,
   getConfigTemplateByType,
   formatMailbox,
   parseSendFrom,
-  stripHeaderControlChars,
+  renderEmailTemplate,
 } from '@logto/connector-kit';
 
 import { defaultMetadata, endpoint } from './constant.js';
@@ -32,8 +31,7 @@ const buildRequestFromDefaultTemplate = (
   template: Smtp2goEmailConfig['templates'][0],
   payload: SendMessagePayload
 ): Smtp2goEmailRequest => {
-  const subject = replaceSendMessageHandlebars(template.subject, payload);
-  const content = replaceSendMessageHandlebars(template.content, payload);
+  const { subject, content } = renderEmailTemplate(template, payload);
 
   return {
     api_key: config.apiKey,
@@ -47,30 +45,29 @@ const buildRequestFromDefaultTemplate = (
 const buildRequestFromCustomTemplate = (
   to: string,
   config: Smtp2goEmailConfig,
-  { subject, content, sendFrom, replyTo, contentType = 'text/html' }: EmailTemplateDetails,
+  template: EmailTemplateDetails,
   payload: SendMessagePayload
 ): Smtp2goEmailRequest => {
-  const processedSubject = replaceSendMessageHandlebars(subject, payload);
-  const processedContent = replaceSendMessageHandlebars(content, payload);
-  const renderedSendFrom = sendFrom ? replaceSendMessageHandlebars(sendFrom, payload) : undefined;
-  const { email: senderEmail, name: senderName } = renderedSendFrom
-    ? parseSendFrom(renderedSendFrom, config.sender, config.senderName)
+  const {
+    subject,
+    content,
+    sendFrom,
+    replyTo,
+    contentType = 'text/html',
+  } = renderEmailTemplate(template, payload);
+  const { email: senderEmail, name: senderName } = sendFrom
+    ? parseSendFrom(sendFrom, config.sender, config.senderName)
     : { email: config.sender, name: config.senderName };
-  const processedReplyTo = replyTo
-    ? stripHeaderControlChars(replaceSendMessageHandlebars(replyTo, payload)).trim()
-    : undefined;
 
   return {
     api_key: config.apiKey,
     to: [to],
     sender: formatMailbox(senderEmail, senderName),
-    subject: processedSubject,
-    ...(contentType === 'text/html'
-      ? { html_body: processedContent }
-      : { text_body: processedContent }),
+    subject,
+    ...(contentType === 'text/html' ? { html_body: content } : { text_body: content }),
     ...conditional(
-      processedReplyTo && {
-        custom_headers: [{ header: 'Reply-To', value: processedReplyTo }],
+      replyTo && {
+        custom_headers: [{ header: 'Reply-To', value: formatMailbox(replyTo.email, replyTo.name) }],
       }
     ),
   };
