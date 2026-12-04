@@ -12,7 +12,6 @@ import ClientIdentifier from '@/components/ClientIdentifier';
 import DetailsPage from '@/components/DetailsPage';
 import PageMeta from '@/components/PageMeta';
 import UserName from '@/components/UserName';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import { logEventTitle } from '@/consts/logs';
 import Card from '@/ds-components/Card';
 import CodeEditor from '@/ds-components/CodeEditor';
@@ -74,8 +73,7 @@ function AuditLogDetails() {
   }
 
   const isWebHookEvent = isWebhookEventLogKey(data?.key ?? '');
-  // Durable job queue: webhook delivery attempts, pending retries, and manual redelivery source
-  const webhookDelivery = conditional(isDevFeaturesEnabled && isWebHookEvent && data?.payload);
+  const webhookDelivery = conditional(isWebHookEvent && data?.payload);
 
   return (
     <DetailsPage

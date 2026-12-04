@@ -3,7 +3,6 @@ import fs from 'node:fs/promises';
 import Router from 'koa-router';
 import { type OpenAPIV3 } from 'openapi-types';
 
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { type DeepPartial, MockTenant } from '#src/test-utils/tenant.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
 
@@ -88,26 +87,7 @@ const webhookLogPaths = [
 ] as const;
 
 describe('webhook log payload OpenAPI fields', () => {
-  afterEach(resetDevFeaturesEnabled);
-
-  it('hides the retry fields without dev features', async () => {
-    setDevFeaturesEnabled(false);
-    const document = await buildLogOpenApiDocument();
-
-    for (const [path, isArray] of webhookLogPaths) {
-      const payloadProperties = getResponsePayloadProperties(document, path, isArray);
-      expect(payloadProperties).toBeDefined();
-      expect(payloadProperties).not.toHaveProperty('attempts');
-      expect(payloadProperties).not.toHaveProperty('nextAttemptAt');
-      expect(payloadProperties).not.toHaveProperty('redeliveredFrom');
-    }
-
-    expect(document.paths).not.toHaveProperty('/api/hooks/{id}/recent-logs/{logId}/redeliver');
-    expect(JSON.stringify(document)).not.toContain(devFeatureSchemaExtension);
-  });
-
-  it('exposes the retry fields with dev features', async () => {
-    setDevFeaturesEnabled(true);
+  it('exposes the retry fields and the redeliver operation', async () => {
     const document = await buildLogOpenApiDocument();
 
     for (const [path, isArray] of webhookLogPaths) {
@@ -137,7 +117,7 @@ describe('webhook log payload OpenAPI fields', () => {
     expect(redeliverOperation).toMatchObject({
       operationId: 'CreateHookRecentLogRedeliver',
       summary: 'Redeliver a failed webhook log',
-      tags: ['Hooks', 'Dev feature'],
+      tags: ['Hooks'],
       responses: {
         202: {
           content: {
