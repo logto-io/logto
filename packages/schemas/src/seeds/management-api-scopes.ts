@@ -23,6 +23,13 @@ export const ManagementApiScope = Object.freeze({
   CreateHooks: 'create:hooks',
   UpdateHooks: 'update:hooks',
   DeleteHooks: 'delete:hooks',
+  ReadOneTimeTokens: 'read:one_time_tokens',
+  CreateOneTimeTokens: 'create:one_time_tokens',
+  UpdateOneTimeTokens: 'update:one_time_tokens',
+  DeleteOneTimeTokens: 'delete:one_time_tokens',
+  CreateVerificationCodes: 'create:verification_codes',
+  UpdateVerificationCodes: 'update:verification_codes',
+  CreateSubjectTokens: 'create:subject_tokens',
 } as const);
 
 // eslint-disable-next-line @typescript-eslint/no-redeclare -- companion const object and union type
@@ -38,7 +45,7 @@ export const managementApiScopeDescriptions: Readonly<Record<ManagementApiScope,
     [ManagementApiScope.ReadUsers]:
       'Read users, user profiles, identities, sessions, grants, and related read-only user metadata.',
     [ManagementApiScope.CreateUsers]:
-      'Create users with an optional password or imported password hash and assign the default user roles. Creating a user with a verified email can enable impersonation and trigger organization membership on sign-in when email-domain just-in-time provisioning is configured.',
+      'Create users with an optional password or imported password hash and assign the default user roles. Creating a user with a verified email can enable impersonation.',
     [ManagementApiScope.UpdateUsers]:
       'Update user profiles, sign-in identifiers, passwords, custom data, and suspension status, and revoke sessions, grants, or trusted devices. Changing identifiers or passwords can enable account takeover. Custom JWT scripts can include custom data in token claims. This scope also permits password verification without Management API rate limiting or Sentinel lockout.',
     [ManagementApiScope.DeleteUsers]: 'Delete users.',
@@ -60,6 +67,17 @@ export const managementApiScopeDescriptions: Readonly<Record<ManagementApiScope,
     [ManagementApiScope.UpdateHooks]:
       'Update webhooks, rotate signing keys, and trigger webhook tests or redeliveries. Testing a webhook sends an HTTP POST to a caller-supplied URL and echoes non-2xx response bodies, which can expose internal responses when SSRF protection is disabled or relaxed.',
     [ManagementApiScope.DeleteHooks]: 'Delete webhooks.',
+    [ManagementApiScope.ReadOneTimeTokens]:
+      'Read one-time token metadata without exposing raw token values.',
+    [ManagementApiScope.CreateOneTimeTokens]:
+      'Create one-time tokens for magic-link sign-in or verification for any email address. A magic link signs in as the existing user with that email, which enables impersonation, or registers a new account even when sign-up is disabled, which applies email-domain just-in-time organization provisioning. Explicit just-in-time organizations or roles in the token context require the all scope.',
+    [ManagementApiScope.UpdateOneTimeTokens]:
+      'Verify and consume one-time tokens or update their status.',
+    [ManagementApiScope.DeleteOneTimeTokens]: 'Delete one-time tokens.',
+    [ManagementApiScope.CreateVerificationCodes]: 'Request and send generic verification codes.',
+    [ManagementApiScope.UpdateVerificationCodes]: 'Verify and consume generic verification codes.',
+    [ManagementApiScope.CreateSubjectTokens]:
+      'Create subject tokens to impersonate users without granting other management permissions. Custom JWT scripts can read the arbitrary token context as subjectTokenContext.',
   });
 
 const scopeValues: readonly ManagementApiScope[] =
