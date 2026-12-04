@@ -56,6 +56,15 @@ const tenants = {
     usage_metric_mau: '月間アクティブユーザー',
     usage_metric_access_tokens: '月間アクセストークン',
     usage_metric_production_deployments: '本番デプロイ',
+    build_integrity_field: 'ビルド',
+    build_integrity_official: '公式',
+    build_integrity_unofficial: '非公式',
+    build_integrity_modified: '変更済み',
+    build_integrity_unofficial_description:
+      'このデプロイメントは公式の Logto リリースビルドを実行していません。変更されたコードによる問題には Logto サポートが対応できない場合があります。ライセンス検証の改ざんはセルフホストサブスクリプション規約により禁止されています。',
+    build_integrity_modified_description:
+      'この Logto リリースビルドの一部のファイルが変更されています。変更されたコードによる問題には Logto サポートが対応できない場合があります。ライセンス検証の改ざんはセルフホストサブスクリプション規約により禁止されています。',
+    build_integrity_terms_action: '規約を見る',
   },
   members: {
     card_title: 'Logto Cloud でテナントをより安全に管理',

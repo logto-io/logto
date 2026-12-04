@@ -57,6 +57,15 @@ const tenants = {
     usage_metric_mau: 'Aylık aktif kullanıcılar',
     usage_metric_access_tokens: 'Aylık erişim belirteçleri',
     usage_metric_production_deployments: 'Üretim dağıtımları',
+    build_integrity_field: 'Derleme',
+    build_integrity_official: 'Resmi',
+    build_integrity_unofficial: 'Resmi olmayan',
+    build_integrity_modified: 'Değiştirilmiş',
+    build_integrity_unofficial_description:
+      'Bu dağıtım resmi bir Logto sürüm derlemesi çalıştırmıyor. Logto Destek, değiştirilmiş koddan kaynaklanan sorunlarda yardımcı olamayabilir. Kendi Sunucunuzda Barındırılan Abonelik Koşulları kapsamında lisans doğrulamasına müdahale edilmesine izin verilmez.',
+    build_integrity_modified_description:
+      'Bu Logto sürüm derlemesindeki bazı dosyalar değiştirilmiş. Logto Destek, değiştirilmiş koddan kaynaklanan sorunlarda yardımcı olamayabilir. Kendi Sunucunuzda Barındırılan Abonelik Koşulları kapsamında lisans doğrulamasına müdahale edilmesine izin verilmez.',
+    build_integrity_terms_action: 'Koşulları görüntüle',
   },
   members: {
     card_title: 'Kiracıları Logto Cloud ile daha güvenli yönetin',

@@ -57,6 +57,15 @@ const tenants = {
     usage_metric_mau: 'Monatlich aktive Nutzer',
     usage_metric_access_tokens: 'Monatliche Zugriffstoken',
     usage_metric_production_deployments: 'Produktionsbereitstellungen',
+    build_integrity_field: 'Build',
+    build_integrity_official: 'Offiziell',
+    build_integrity_unofficial: 'Inoffiziell',
+    build_integrity_modified: 'Geändert',
+    build_integrity_unofficial_description:
+      'Diese Bereitstellung verwendet keinen offiziellen Logto-Release-Build. Der Logto-Support kann bei Problemen durch geänderten Code möglicherweise nicht helfen. Manipulationen an der Lizenzprüfung sind gemäß den Self-Hosted-Abonnementbedingungen nicht zulässig.',
+    build_integrity_modified_description:
+      'Einige Dateien in diesem Logto-Release-Build wurden geändert. Der Logto-Support kann bei Problemen durch geänderten Code möglicherweise nicht helfen. Manipulationen an der Lizenzprüfung sind gemäß den Self-Hosted-Abonnementbedingungen nicht zulässig.',
+    build_integrity_terms_action: 'Bedingungen anzeigen',
   },
   members: {
     card_title: 'Verwalten Sie Mandanten sicherer mit Logto Cloud',

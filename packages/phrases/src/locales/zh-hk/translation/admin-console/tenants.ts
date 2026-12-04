@@ -53,6 +53,15 @@ const tenants = {
     usage_metric_mau: '月活躍用戶',
     usage_metric_access_tokens: '每月存取權杖',
     usage_metric_production_deployments: '生產實例',
+    build_integrity_field: '建置版本',
+    build_integrity_official: '官方版本',
+    build_integrity_unofficial: '非官方版本',
+    build_integrity_modified: '已修改',
+    build_integrity_unofficial_description:
+      '此實例未運行官方發佈的 Logto 建置版本。Logto 支援團隊可能無法協助解決由修改程式碼引起的問題。根據自託管訂閱條款，禁止竄改授權驗證機制。',
+    build_integrity_modified_description:
+      '此 Logto 發佈版本中的部分檔案已被修改。Logto 支援團隊可能無法協助解決由修改程式碼引起的問題。根據自託管訂閱條款，禁止竄改授權驗證機制。',
+    build_integrity_terms_action: '查看條款',
   },
   members: {
     card_title: '透過 Logto Cloud 更安全地管理租戶',

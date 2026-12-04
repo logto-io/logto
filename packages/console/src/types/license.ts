@@ -1,4 +1,5 @@
 import {
+  type BuildIntegrityStatus,
   type LicenseEnv,
   type LicenseQuota,
   type LicenseUsageWarning,
@@ -29,4 +30,6 @@ export type License = {
   refusalReason?: string;
   /** The metrics above their limits, evaluated locally and merged with the license service notices. */
   usageWarnings?: LicenseUsageWarning[];
+  /** Whether this deployment matches an official Logto release build. */
+  buildIntegrity?: BuildIntegrityStatus;
 };

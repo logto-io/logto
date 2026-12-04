@@ -56,6 +56,15 @@ const tenants = {
     usage_metric_mau: 'Месячная активная аудитория',
     usage_metric_access_tokens: 'Токены доступа за месяц',
     usage_metric_production_deployments: 'Производственные развёртывания',
+    build_integrity_field: 'Сборка',
+    build_integrity_official: 'Официальная',
+    build_integrity_unofficial: 'Неофициальная',
+    build_integrity_modified: 'Изменена',
+    build_integrity_unofficial_description:
+      'Это развёртывание использует неофициальную сборку Logto. Поддержка Logto может не иметь возможности помочь с проблемами, вызванными изменённым кодом. Вмешательство в проверку лицензии запрещено Условиями подписки Self-hosted.',
+    build_integrity_modified_description:
+      'Некоторые файлы в этой релизной сборке Logto были изменены. Поддержка Logto может не иметь возможности помочь с проблемами, вызванными изменённым кодом. Вмешательство в проверку лицензии запрещено Условиями подписки Self-hosted.',
+    build_integrity_terms_action: 'Условия',
   },
   members: {
     card_title: 'Управляйте арендаторами безопаснее с Logto Cloud',
