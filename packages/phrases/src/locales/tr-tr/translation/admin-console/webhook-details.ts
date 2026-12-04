@@ -20,6 +20,7 @@ const webhook_details = {
   logs: {
     attempts: 'Denemeler',
     retrying: 'Yeniden deneniyor',
+    queued: 'Kuyrukta',
     redeliver: 'Yeniden teslim et',
     redelivery_queued: 'Yeniden teslim sıraya alındı.',
   },

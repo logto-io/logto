@@ -20,6 +20,7 @@ const webhook_details = {
   logs: {
     attempts: '試行回数',
     retrying: '再試行中',
+    queued: 'キュー待ち',
     redeliver: '再配信',
     redelivery_queued: '再配信をキューに追加しました。',
   },

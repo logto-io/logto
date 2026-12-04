@@ -18,6 +18,7 @@ const webhook_details = {
   logs: {
     attempts: '尝试次数',
     retrying: '重试中',
+    queued: '排队中',
     redeliver: '重新投递',
     redelivery_queued: '已加入重新投递队列。',
   },

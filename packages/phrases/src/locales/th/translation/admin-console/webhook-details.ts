@@ -19,6 +19,7 @@ const webhook_details = {
   logs: {
     attempts: 'จำนวนครั้งที่พยายาม',
     retrying: 'กำลังลองใหม่',
+    queued: 'อยู่ในคิว',
     redeliver: 'ส่งใหม่',
     redelivery_queued: 'เพิ่มการส่งใหม่เข้าคิวแล้ว',
   },

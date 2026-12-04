@@ -20,6 +20,7 @@ const webhook_details = {
   logs: {
     attempts: 'Tentativas',
     retrying: 'A tentar novamente',
+    queued: 'Em fila',
     redeliver: 'Reenviar',
     redelivery_queued: 'Reenvio colocado em fila.',
   },

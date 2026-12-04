@@ -20,6 +20,7 @@ const webhook_details = {
   logs: {
     attempts: 'Tentativi',
     retrying: 'Nuovo tentativo in corso',
+    queued: 'In coda',
     redeliver: 'Riconsegna',
     redelivery_queued: 'Riconsegna in coda.',
   },
