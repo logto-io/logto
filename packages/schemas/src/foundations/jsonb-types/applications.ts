@@ -42,3 +42,11 @@ export const protectedAppMetadataGuard = z.object({
 });
 
 export type ProtectedAppMetadata = z.infer<typeof protectedAppMetadataGuard>;
+
+export const consentedResourceScopesGuard = z.record(z.string(), z.array(z.string()));
+
+export type ConsentedResourceScopes = z.infer<typeof consentedResourceScopesGuard>;
+
+export const consentedOrganizationScopesGuard = z.array(z.string());
+
+export type ConsentedOrganizationScopes = z.infer<typeof consentedOrganizationScopesGuard>;
