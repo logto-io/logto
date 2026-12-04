@@ -1,6 +1,6 @@
 {
   "name": "@logto/connector-alipay-web",
-  "version": "1.6.7",
+  "version": "1.6.8",
   "description": "Alipay implementation.",
   "dependencies": {
     "@logto/connector-kit": "workspace:^",

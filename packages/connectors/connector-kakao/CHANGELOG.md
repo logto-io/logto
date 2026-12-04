@@ -1,5 +1,13 @@
 # @logto/connector-kakao
 
+## 1.4.9
+
+### Patch Changes
+
+- 0309523: mark credential fields as confidential in built-in connector configuration metadata
+
+  Mark `authToken` (Twilio), `serverToken` (Postmark), `accessToken` (WhatsApp), `apikey` (Yunpian), `apiToken` (GatewayAPI), `authorization` (HTTP Email and HTTP SMS), and SAML private key password fields as confidential so they are masked by default in the Console UI.
+
 ## 1.4.8
 
 ### Patch Changes

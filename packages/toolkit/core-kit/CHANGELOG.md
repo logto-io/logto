@@ -1,5 +1,28 @@
 # Change Log
 
+## 2.15.0
+
+### Minor Changes
+
+- 94fd102: add `matchesWildcardPattern` and use it to speed up wildcard matching for email blocklist and allowlist items
+
+  `matchesWildcardPattern` matches a pattern whose `*` wildcards stand for runs of characters other than line terminators, optionally requiring each run to be non-empty. It takes time proportional to the combined length of the pattern and the value, however many wildcards the pattern has. Each email blocklist and allowlist item matches the same email addresses as before.
+
+### Patch Changes
+
+- a585093: tighten `emailRegEx` to accept exactly one `@` and non-empty domain labels
+
+  The pattern no longer matches an address that has more than one `@`, contains a control character or any of `"`, `(`, `)`, `,`, `:`, `;`, `<`, `>`, `[`, `\` or `]`, or has an empty domain label or a trailing dot. For example, `a@b@c.com`, `a@b.com,c@d.com`, `"a"@b.com`, `a@[1.2.3.4]`, `a@b..com` and `a@b.com.` are now rejected.
+
+- 088a3cd: recognize bracketed IPv6 loopback URLs in `isLocalhost`
+- 716cf22: reject a password longer than the policy maximum without running the other password policy checks
+
+  A too-long password now gets only the length and character type issues, without the pwned, repetition, sequence, words and user information checks.
+
+- 0befe5e: raise the maximum custom tenant ID length from 19 to 36 characters
+
+  A canonical lowercase UUID now fits as a custom tenant ID. Derived admin tenant IDs such as `m-<tenantId>` and `t-<tenantId>` reach 38 characters, within the 64-character ID columns.
+
 ## 2.14.0
 
 ### Minor Changes
