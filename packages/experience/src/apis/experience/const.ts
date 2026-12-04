@@ -7,6 +7,7 @@ export const experienceApiRoutes = Object.freeze({
   submit: `${prefix}/submit`,
   abort: `${prefix}/abort`,
   directSignIn: `${prefix}/interaction/direct-sign-in`,
+  selectAccount: `${prefix}/interaction/select-account`,
   verification: `${prefix}/verification`,
   profile: `${prefix}/profile`,
   mfa: `${prefix}/profile/mfa`,

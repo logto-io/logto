@@ -406,6 +406,15 @@ export const buildLoginPromptUrl = (
   return firstScreen + getSearchParamString();
 };
 
+export const buildSelectAccountPromptUrl = (sharedParams: SharedExperienceParams): string => {
+  const searchParams = new URLSearchParams();
+  appendSharedExperienceSearchParams(searchParams, sharedParams);
+
+  return (
+    experience.routes.selectAccount + (searchParams.size > 0 ? `?${searchParams.toString()}` : '')
+  );
+};
+
 export const buildConsentPromptUrl = (appId?: unknown): string => {
   const searchParams = new URLSearchParams();
   if (appId) {

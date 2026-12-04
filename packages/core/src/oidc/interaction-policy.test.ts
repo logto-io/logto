@@ -8,6 +8,7 @@ import {
   acrUnmetReason,
   buildInteractionPolicy,
   resolveRequestedAcrValues,
+  selectAccountPrompt,
 } from './interaction-policy.js';
 
 const { jest } = import.meta;
@@ -16,8 +17,8 @@ const { provider } = createOidcContext().oidc;
 const accountId = 'account-id';
 const nowInSeconds = () => Math.floor(Date.now() / 1000);
 
-const getLoginPrompt = () => {
-  const loginPrompt = buildInteractionPolicy().get('login');
+const getLoginPrompt = (isDevFeaturesEnabled = false) => {
+  const loginPrompt = buildInteractionPolicy(isDevFeaturesEnabled).get('login');
 
   if (!loginPrompt) {
     throw new TypeError('login prompt not found');
@@ -26,8 +27,8 @@ const getLoginPrompt = () => {
   return loginPrompt;
 };
 
-const getAcrUnmetCheck = () => {
-  const check = getLoginPrompt().checks.get(acrUnmetReason);
+const getAcrUnmetCheck = (isDevFeaturesEnabled = false) => {
+  const check = getLoginPrompt(isDevFeaturesEnabled).checks.get(acrUnmetReason);
 
   if (!check) {
     throw new TypeError('acr_unmet check not found');
@@ -98,6 +99,49 @@ describe('resolveRequestedAcrValues', () => {
 });
 
 describe('buildInteractionPolicy', () => {
+  it('shows the account picker for an existing session but skips it following fresh sign-in', () => {
+    const check = buildInteractionPolicy(true)
+      .get(selectAccountPrompt)
+      ?.checks.get('select_account_prompt');
+
+    expect(check).toBeDefined();
+    const pendingPrompts = [selectAccountPrompt];
+    expect(check?.check(buildContext({ session: {}, pendingPrompts }))).toBe(true);
+    expect(check?.check(buildContext({ pendingPrompts }))).toBe(false);
+    expect(
+      check?.check(
+        buildContext({
+          session: {},
+          pendingPrompts,
+          result: { login: { accountId } },
+          route: 'resume',
+        })
+      )
+    ).toBe(false);
+  });
+
+  it.each([
+    [{ result: { select_account: 'another' } }, true],
+    [{ params: { one_time_token: 'token' }, pendingPrompts: [selectAccountPrompt] }, true],
+    [{ result: { select_account: 'another', login: { accountId } } }, false],
+  ] satisfies Array<[Parameters<typeof buildContext>[0], boolean]>)(
+    'checks whether fresh sign-in is needed for %j',
+    (context, expected) => {
+      const check = getLoginPrompt(true).checks.get('sign_in_with_another_account');
+      expect(check?.check(buildContext(context))).toBe(expected);
+    }
+  );
+
+  it('does not pin account switching to a session that fails acr_values', async () => {
+    const context = buildContext({
+      session: { acr: LogtoAcr.FirstFactor },
+      params: { acr_values: LogtoAcr.Mfa },
+      result: { select_account: 'another' },
+      route: 'resume',
+    });
+    await expect(getAcrUnmetCheck(true).check(context)).resolves.toBe(false);
+  });
+
   it('registers the acr_unmet check first in the login prompt and keeps the default prompts', () => {
     const policy = buildInteractionPolicy();
     const loginPrompt = policy.get('login');

@@ -1,6 +1,7 @@
 import {
   type InteractionEvent,
   type IdentificationApiPayload,
+  type PublicUserInfo,
   type UpdateProfileApiPayload,
 } from '@logto/schemas';
 
@@ -69,3 +70,11 @@ export type DirectSignInResponse = {
  */
 export const getDirectSignIn = async () =>
   api.get(experienceApiRoutes.directSignIn).json<DirectSignInResponse>();
+
+export const getSelectableAccount = async () =>
+  api.get(experienceApiRoutes.selectAccount).json<PublicUserInfo>();
+
+export const selectAccount = async (choice: 'current' | 'another') =>
+  api
+    .post(experienceApiRoutes.selectAccount, { json: { choice } })
+    .json<SubmitInteractionResponse>();

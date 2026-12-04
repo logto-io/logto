@@ -98,7 +98,8 @@ const saveInteractionLastSubmissionToSession = async (
 ) => {
   const { session, lastSubmission } = interactionDetails;
 
-  if (!session || !lastSubmission) {
+  // Account selection can reach consent without authenticating the user again.
+  if (!session || !lastSubmission?.login) {
     return;
   }
 

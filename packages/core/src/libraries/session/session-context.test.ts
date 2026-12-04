@@ -38,17 +38,37 @@ const context = createContextWithRouteParameters();
 
 type Interaction = Awaited<ReturnType<Provider['interactionDetails']>>;
 
-const buildInteractionDetails = (clientId: string) =>
+const loginSubmission = { login: { accountId: mockUser.id } };
+
+const buildInteractionDetails = (
+  clientId: string,
+  lastSubmission: Interaction['lastSubmission'] = loginSubmission
+) =>
   ({
     session: { accountId: mockUser.id, uid: 'sessionUid' },
     params: { client_id: clientId },
     prompt: { details: {} },
-    lastSubmission: { foo: 'bar' },
+    lastSubmission,
   }) as unknown as Interaction;
 
 describe('saveInteractionLastSubmissionToSession', () => {
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('preserves the stored login when consent follows account selection', async () => {
+    const interactionDetails = buildInteractionDetails('clientId', { select_account: 'current' });
+    const provider = createMockProvider(jest.fn().mockResolvedValue(interactionDetails), Grant);
+
+    await consent({
+      ctx: context,
+      provider,
+      envSet: mockEnvSet,
+      queries,
+      interactionDetails,
+    });
+
+    expect(oidcSessionExtensionsInsert).not.toHaveBeenCalled();
   });
 
   it('should persist lastSubmission to session', async () => {
@@ -57,7 +77,7 @@ describe('saveInteractionLastSubmissionToSession', () => {
       session: { accountId: mockUser.id, uid: 'sessionUid' },
       params: { client_id: 'clientId' },
       prompt: { details: {} },
-      lastSubmission: { foo: 'bar' },
+      lastSubmission: loginSubmission,
       result: { signInContext },
     } as unknown as Interaction;
 
@@ -74,7 +94,7 @@ describe('saveInteractionLastSubmissionToSession', () => {
     expect(oidcSessionExtensionsInsert).toHaveBeenCalledWith({
       sessionUid: 'sessionUid',
       accountId: mockUser.id,
-      lastSubmission: { foo: 'bar' },
+      lastSubmission: loginSubmission,
       clientId: 'clientId',
       cimdClientId: null,
     });
@@ -130,7 +150,7 @@ describe('saveInteractionLastSubmissionToSession while CIMD is effectively enabl
     expect(oidcSessionExtensionsInsert).toHaveBeenCalledWith({
       sessionUid: 'sessionUid',
       accountId: mockUser.id,
-      lastSubmission: { foo: 'bar' },
+      lastSubmission: loginSubmission,
       clientId: null,
       cimdClientId,
     });
@@ -226,7 +246,7 @@ describe('saveInteractionLastSubmissionToSession while CIMD is effectively enabl
     expect(oidcSessionExtensionsInsert).toHaveBeenCalledWith({
       sessionUid: 'sessionUid',
       accountId: mockUser.id,
-      lastSubmission: { foo: 'bar' },
+      lastSubmission: loginSubmission,
       clientId: 'registeredClientId',
       cimdClientId: null,
     });

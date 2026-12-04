@@ -6,6 +6,42 @@
     }
   ],
   "paths": {
+    "/api/experience/interaction/select-account": {
+      "get": {
+        "tags": ["Dev feature"],
+        "operationId": "GetSelectableAccount",
+        "summary": "Get the current account for selection",
+        "description": "Returns the account associated with the active session for the current account selection interaction.",
+        "responses": {
+          "200": { "description": "The account from the active Logto session." },
+          "404": { "description": "The account selection interaction or session is unavailable." }
+        }
+      },
+      "post": {
+        "tags": ["Dev feature"],
+        "operationId": "SelectAccount",
+        "summary": "Submit an account selection",
+        "description": "Continue the current authorization request using the existing account, or start sign-in for another account. Follow the response's `redirectTo` URL to resume authorization.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "choice": {
+                    "description": "Use `current` to continue with the active session, or `another` to sign in again."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "The selection was saved. Follow `redirectTo` to continue." },
+          "400": { "description": "The account selection is invalid." },
+          "404": { "description": "The account selection interaction or session is unavailable." }
+        }
+      }
+    },
     "/api/experience": {
       "put": {
         "operationId": "InitInteraction",
