@@ -73,7 +73,6 @@ function AuditLogDetails() {
   }
 
   const isWebHookEvent = isWebhookEventLogKey(data?.key ?? '');
-  // Webhook delivery attempts, pending retries, and manual redelivery source
   const webhookDelivery = conditional(isWebHookEvent && data?.payload);
 
   return (

@@ -11,7 +11,7 @@ import {
 import { LogEntry } from '#src/middleware/koa-audit-log.js';
 import type Queries from '#src/tenants/Queries.js';
 
-/** A payload before `sendWebhook` stamps it with the hook id and the delivery id. */
+/** A payload before the dispatcher stamps it with the hook id and the delivery id. */
 type HookEventPayloadWithoutHookId = BetterOmit<HookEventPayload, 'hookId' | 'deliveryId'>;
 
 export type TenantRequestSlot = {
@@ -32,9 +32,7 @@ type CreateWebhookDispatcherInput = {
   };
 };
 
-/**
- * Create the webhook delivery and job-queue enqueue dispatcher used by {@link createHookLibrary}.
- */
+/** Create the webhook enqueue dispatcher used by {@link createHookLibrary}. */
 export const createWebhookDispatcher = ({
   insertLog,
   enqueueJob,

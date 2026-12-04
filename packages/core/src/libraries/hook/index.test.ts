@@ -57,7 +57,6 @@ const dataHook: Hook = {
 };
 
 const enqueueJob = jest.fn<Promise<void>, Parameters<Queries['jobs']['enqueueJob']>>();
-/** The webhook bodies queued for delivery, in call order. */
 const enqueuedBodies = () =>
   enqueueJob.mock.calls.map(([{ payload }]) => {
     return JSON.parse(payload ?? '') as unknown;
