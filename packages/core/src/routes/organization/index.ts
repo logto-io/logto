@@ -1,4 +1,5 @@
 import {
+  ManagementApiScope,
   type OrganizationWithFeatured,
   Organizations,
   ProductEvent,
@@ -8,6 +9,7 @@ import { yes } from '@silverhand/essentials';
 import { z } from 'zod';
 
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import { koaQuotaGuard, koaReportSubscriptionUpdates } from '#src/middleware/koa-quota-guard.js';
 import SchemaRouter from '#src/utils/SchemaRouter.js';
@@ -60,6 +62,12 @@ export default function organizationRoutes<T extends ManagementApiRouter>(
     disabled: { get: true },
     idLength: 12,
     entityGuard: organizationResponseGuard,
+    permissions: {
+      post: ManagementApiScope.CreateOrganizations,
+      getById: ManagementApiScope.ReadOrganizations,
+      patchById: ManagementApiScope.UpdateOrganizations,
+      deleteById: ManagementApiScope.DeleteOrganizations,
+    },
     hooks: {
       afterInsert: async (ctx) => {
         captureEvent({ tenantId, request: ctx.req }, ProductEvent.OrganizationCreated);
@@ -72,6 +80,7 @@ export default function organizationRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/',
+    koaManagementApiPermission(ManagementApiScope.ReadOrganizations),
     koaPagination(),
     koaGuard({
       query: z.object({

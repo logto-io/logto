@@ -1,4 +1,5 @@
 import {
+  ManagementApiScope,
   type OrganizationKeys,
   type CreateOrganization,
   type Organization,
@@ -8,6 +9,7 @@ import { z } from 'zod';
 
 import { buildManagementApiContext, truncateMembershipDelta } from '#src/libraries/hook/utils.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import { applicationSearchKeys } from '#src/queries/application.js';
 import type OrganizationQueries from '#src/queries/organization/index.js';
@@ -135,6 +137,7 @@ export default function applicationRoutes(
 ) {
   router.get(
     '/:id/applications',
+    koaManagementApiPermission(ManagementApiScope.ReadOrganizations),
     koaPagination(),
     koaGuard({
       query: z.object({ q: z.string().optional() }),

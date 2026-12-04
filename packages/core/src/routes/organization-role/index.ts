@@ -1,4 +1,5 @@
 import {
+  ManagementApiScope,
   OrganizationRoles,
   organizationRoleWithScopesGuard,
   ProductEvent,
@@ -12,6 +13,7 @@ import { z } from 'zod';
 
 import { buildManagementApiContext } from '#src/libraries/hook/utils.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import { organizationRoleSearchKeys } from '#src/queries/organization/index.js';
 import SchemaRouter from '#src/utils/SchemaRouter.js';
@@ -51,6 +53,9 @@ export default function organizationRoleRoutes<T extends ManagementApiRouter>(
     disabled: { get: true, post: true },
     errorHandler,
     searchFields: ['name'],
+    permissions: {
+      getById: ManagementApiScope.ReadOrganizationRoles,
+    },
     hooks: {
       afterDelete: (ctx) =>
         captureEvent({ tenantId, request: ctx.req }, ProductEvent.OrganizationRoleDeleted),
@@ -59,6 +64,7 @@ export default function organizationRoleRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/',
+    koaManagementApiPermission(ManagementApiScope.ReadOrganizationRoles),
     koaPagination(),
     koaGuard({
       query: z.object({ q: z.string().optional() }),
@@ -132,8 +138,14 @@ export default function organizationRoleRoutes<T extends ManagementApiRouter>(
     }
   );
 
-  router.addRelationRoutes(rolesScopes, 'scopes', { isPaginationOptional: true });
-  router.addRelationRoutes(rolesResourceScopes, 'resource-scopes', { isPaginationOptional: true });
+  router.addRelationRoutes(rolesScopes, 'scopes', {
+    isPaginationOptional: true,
+    permissions: { get: ManagementApiScope.ReadOrganizationRoles },
+  });
+  router.addRelationRoutes(rolesResourceScopes, 'resource-scopes', {
+    isPaginationOptional: true,
+    permissions: { get: ManagementApiScope.ReadOrganizationRoles },
+  });
 
   originalRouter.use(router.routes());
 }

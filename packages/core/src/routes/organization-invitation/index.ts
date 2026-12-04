@@ -1,5 +1,6 @@
 import { sendMessagePayloadGuard } from '@logto/connector-kit';
 import {
+  ManagementApiScope,
   OrganizationInvitationStatus,
   OrganizationInvitations,
   organizationInvitationEntityGuard,
@@ -9,6 +10,7 @@ import { z } from 'zod';
 import RequestError from '#src/errors/RequestError/index.js';
 import { buildManagementApiContext, truncateMembershipDelta } from '#src/libraries/hook/utils.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import SchemaRouter from '#src/utils/SchemaRouter.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -34,10 +36,14 @@ export default function organizationInvitationRoutes<T extends ManagementApiRout
       patchById: true,
     },
     entityGuard: organizationInvitationEntityGuard,
+    permissions: {
+      getById: ManagementApiScope.ReadOrganizations,
+    },
   });
 
   router.get(
     '/',
+    koaManagementApiPermission(ManagementApiScope.ReadOrganizations),
     koaGuard({
       query: z
         .object({ organizationId: z.string(), inviterId: z.string(), invitee: z.string() })
