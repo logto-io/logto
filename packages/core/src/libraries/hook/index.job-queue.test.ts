@@ -1,18 +1,11 @@
 import { appInsights } from '@logto/app-insights/node';
-import {
-  InteractionEvent,
-  InteractionHookEvent,
-  LogResult,
-  type Hook,
-  type HookEvent,
-} from '@logto/schemas';
+import { InteractionEvent, InteractionHookEvent, type Hook, type HookEvent } from '@logto/schemas';
 import { ConsoleLog } from '@logto/shared';
 import { createMockUtils } from '@logto/shared/esm';
 
 import { CoreJobQueue, jobQueueMetricNames } from '#src/job-queue/index.js';
 import { webhookJobType } from '#src/job-queue/webhook-handler.js';
 import type Queries from '#src/tenants/Queries.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockId, mockIdGenerators } from '#src/test-utils/nanoid.js';
 
 import { generateHookTestPayload, parseResponse } from './utils.js';
@@ -87,7 +80,6 @@ describe('createHookLibrary job queue integration', () => {
   };
 
   beforeEach(() => {
-    setDevFeaturesEnabled(true);
     retainRequestSlot.mockReturnValue(true);
     findApplicationById.mockResolvedValue({ id: 'app-1', name: 'App 1' });
     findUserById.mockResolvedValue({ id: 'user-1', username: 'alice' });
@@ -100,10 +92,6 @@ describe('createHookLibrary job queue integration', () => {
     appInsights.client = originalClient;
     jest.clearAllMocks();
     jest.useRealTimers();
-  });
-
-  afterAll(() => {
-    resetDevFeaturesEnabled();
   });
 
   it('enqueues data, exception, interaction, and OIDC events without sending inline', async () => {
@@ -193,7 +181,7 @@ describe('createHookLibrary job queue integration', () => {
     expect(releaseRequestSlot).toHaveBeenCalledTimes(4);
   });
 
-  it('keeps triggerTestHook synchronous even when dev features are enabled', async () => {
+  it('keeps triggerTestHook synchronous', async () => {
     const testHook = makeHook('hook-test', [InteractionHookEvent.PostSignIn]);
     findHookById.mockResolvedValueOnce(testHook);
 
@@ -317,26 +305,5 @@ describe('createHookLibrary job queue integration', () => {
       name: jobQueueMetricNames.failedEnqueues,
       value: 1,
     });
-  });
-
-  it('falls back to inline send and insertLog when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
-    findAllHooks.mockResolvedValueOnce([makeHook('hook-1', ['Role.Created'])]);
-
-    const { library } = setup();
-    const dataContext = new HookContextManager({ ip: '1.2.3.4' });
-    dataContext.appendDataHookContext('Role.Created', { data: { id: 'role-1' } });
-
-    await library.triggerDataHooks(new ConsoleLog(), dataContext);
-
-    expect(sendWebhookRequest).toHaveBeenCalledTimes(1);
-    expect(insertLog).toHaveBeenCalledTimes(1);
-    expect(insertLog.mock.calls[0]?.[0]).toMatchObject({
-      id: mockId,
-      key: 'TriggerHook.Role.Created',
-      payload: { result: LogResult.Success },
-    });
-    expect(enqueueJob).not.toHaveBeenCalled();
-    expect(retainRequestSlot).not.toHaveBeenCalled();
   });
 });

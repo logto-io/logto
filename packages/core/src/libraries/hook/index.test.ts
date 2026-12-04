@@ -1,10 +1,11 @@
 import type { Hook } from '@logto/schemas';
-import { InteractionEvent, InteractionHookEvent, LogResult } from '@logto/schemas';
+import { InteractionEvent, InteractionHookEvent } from '@logto/schemas';
 import { ConsoleLog } from '@logto/shared';
 import { createMockUtils } from '@logto/shared/esm';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
+import { CoreJobQueue } from '#src/job-queue/index.js';
+import type Queries from '#src/tenants/Queries.js';
 import { mockId, mockIdGenerators } from '#src/test-utils/nanoid.js';
 
 import { generateHookTestPayload, parseResponse } from './utils.js';
@@ -55,7 +56,12 @@ const dataHook: Hook = {
   createdAt: Date.now() / 1000,
 };
 
-const insertLog = jest.fn();
+const enqueueJob = jest.fn<Promise<void>, Parameters<Queries['jobs']['enqueueJob']>>();
+/** The webhook bodies queued for delivery, in call order. */
+const enqueuedBodies = () =>
+  enqueueJob.mock.calls.map(([{ payload }]) => {
+    return JSON.parse(payload ?? '') as unknown;
+  });
 const mockHookState = { requestCount: 100, successCount: 10 };
 const getHookExecutionStatsByHookId = jest.fn().mockResolvedValue(mockHookState);
 const findAllHooks = jest.fn().mockResolvedValue([hook, dataHook]);
@@ -76,24 +82,18 @@ const { triggerInteractionHooks, triggerTestHook, triggerDataHooks } = createHoo
     applications: {
       findApplicationById,
     },
-    logs: { insertLog, getHookExecutionStatsByHookId },
+    logs: { getHookExecutionStatsByHookId },
     hooks: { findAllHooks, findHookById },
-  })
+    jobs: { enqueueJob },
+  }),
+  { jobQueue: new CoreJobQueue() }
 );
 
 const { HookContextManager, InteractionHookContextManager } = await import('./context-manager.js');
 
 describe('triggerInteractionHooks()', () => {
-  beforeEach(() => {
-    setDevFeaturesEnabled(false);
-  });
-
   afterEach(() => {
     jest.clearAllMocks();
-  });
-
-  afterAll(() => {
-    resetDevFeaturesEnabled();
   });
 
   it('should set correct payload when hook triggered', async () => {
@@ -116,9 +116,11 @@ describe('triggerInteractionHooks()', () => {
 
     expect(findAllHooks).toHaveBeenCalled();
     expect(findApplicationById).toHaveBeenCalledWith('some_client');
-    expect(sendWebhookRequest).toHaveBeenCalledWith({
-      hookConfig: hook.config,
-      payload: {
+    expect(enqueueJob).toHaveBeenCalledWith(
+      expect.objectContaining({ id: mockId, groupKey: 'foo', dedupeKey: mockId })
+    );
+    expect(enqueuedBodies()).toEqual([
+      {
         deliveryId: mockId,
         hookId: 'foo',
         event: 'PostSignIn',
@@ -133,26 +135,7 @@ describe('triggerInteractionHooks()', () => {
         application: { id: 'app_id' },
         createdAt: new Date(100_000).toISOString(),
       },
-      signingKey: hook.signingKey,
-    });
-
-    const calledPayload: unknown = insertLog.mock.calls[0][0];
-    expect(calledPayload).toHaveProperty('id', mockId);
-    expect(calledPayload).toHaveProperty('key', 'TriggerHook.' + InteractionHookEvent.PostSignIn);
-    expect(calledPayload).toHaveProperty('payload.result', LogResult.Success);
-    expect(calledPayload).toHaveProperty('payload.hookId', 'foo');
-    expect(calledPayload).toHaveProperty(
-      'payload.hookRequest.body.event',
-      InteractionHookEvent.PostSignIn
-    );
-    expect(calledPayload).toHaveProperty(
-      'payload.hookRequest.body.interactionEvent',
-      InteractionEvent.SignIn
-    );
-    expect(calledPayload).toHaveProperty('payload.hookRequest.body.hookId', 'foo');
-    expect(calledPayload).toHaveProperty('payload.hookRequest.body.userId', '123');
-    expect(calledPayload).toHaveProperty('payload.response.statusCode', 200);
-    expect(calledPayload).toHaveProperty('payload.response.body.message', 'ok');
+    ]);
     jest.useRealTimers();
   });
 
@@ -195,28 +178,23 @@ describe('triggerInteractionHooks()', () => {
       interactionHookResults: interactionHookContext.interactionHookResults,
     });
 
-    expect(sendWebhookRequest).toHaveBeenCalledWith(
-      expect.objectContaining({
-        hookConfig: adaptiveMfaHook.config,
-        payload: expect.objectContaining({
+    expect(enqueuedBodies()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          hookId: adaptiveMfaHook.id,
           event: InteractionHookEvent.PostSignInAdaptiveMfaTriggered,
           interactionEvent: InteractionEvent.SignIn,
           adaptiveMfaResult: {
             requiresMfa: true,
             triggeredRules: [{ rule: 'untrusted_ip' }],
           },
-        }) as unknown,
-      })
-    );
-
-    expect(sendWebhookRequest).toHaveBeenCalledWith(
-      expect.objectContaining({
-        hookConfig: hook.config,
-        payload: expect.objectContaining({
+        }),
+        expect.objectContaining({
+          hookId: hook.id,
           event: InteractionHookEvent.PostSignIn,
           interactionEvent: InteractionEvent.SignIn,
-        }) as unknown,
-      })
+        }),
+      ])
     );
   });
 
@@ -252,16 +230,14 @@ describe('triggerInteractionHooks()', () => {
       interactionHookContext.getReleaseAnywayDispatchContext()
     );
 
-    expect(sendWebhookRequest).toHaveBeenCalledWith(
+    expect(enqueuedBodies()).toEqual([
       expect.objectContaining({
-        payload: expect.objectContaining({
-          event: InteractionHookEvent.PostSignInAdaptiveMfaTriggered,
-          userId: '123',
-          interactionEvent: InteractionEvent.SignIn,
-          sessionId: 'some_jti',
-        }) as unknown,
-      })
-    );
+        event: InteractionHookEvent.PostSignInAdaptiveMfaTriggered,
+        userId: '123',
+        interactionEvent: InteractionEvent.SignIn,
+        sessionId: 'some_jti',
+      }),
+    ]);
   });
 });
 
@@ -312,16 +288,8 @@ describe('triggerTestHook', () => {
 });
 
 describe('triggerDataHooks()', () => {
-  beforeEach(() => {
-    setDevFeaturesEnabled(false);
-  });
-
   afterEach(() => {
     jest.clearAllMocks();
-  });
-
-  afterAll(() => {
-    resetDevFeaturesEnabled();
   });
 
   it('should set correct payload when hook triggered by management API', async () => {
@@ -337,9 +305,8 @@ describe('triggerDataHooks()', () => {
 
     expect(findAllHooks).toHaveBeenCalled();
     expect(findApplicationById).not.toHaveBeenCalled();
-    expect(sendWebhookRequest).toHaveBeenCalledWith({
-      hookConfig: dataHook.config,
-      payload: {
+    expect(enqueuedBodies()).toEqual([
+      {
         deliveryId: mockId,
         hookId: 'foo',
         event: 'Role.Created',
@@ -347,31 +314,7 @@ describe('triggerDataHooks()', () => {
         ...hookData,
         ...metadata,
       },
-      signingKey: dataHook.signingKey,
-    });
-
-    const calledPayload: unknown = insertLog.mock.calls[0][0];
-
-    expect(calledPayload).toMatchObject({
-      id: mockId,
-      key: 'TriggerHook.Role.Created',
-      payload: {
-        result: LogResult.Success,
-        hookId: 'foo',
-        hookRequest: {
-          body: {
-            event: 'Role.Created',
-            deliveryId: mockId,
-            hookId: 'foo',
-            ...hookData,
-          },
-        },
-        response: {
-          statusCode: 200,
-          body: { message: 'ok' },
-        },
-      },
-    });
+    ]);
 
     jest.useRealTimers();
   });
@@ -397,9 +340,8 @@ describe('triggerDataHooks()', () => {
 
     expect(findAllHooks).toHaveBeenCalled();
     expect(findApplicationById).toHaveBeenCalledWith('some_client');
-    expect(sendWebhookRequest).toHaveBeenCalledWith({
-      hookConfig: dataHook.config,
-      payload: {
+    expect(enqueuedBodies()).toEqual([
+      {
         deliveryId: mockId,
         hookId: 'foo',
         event: 'Role.Created',
@@ -408,8 +350,7 @@ describe('triggerDataHooks()', () => {
         ...metadata,
         application: { id: 'app_id' },
       },
-      signingKey: dataHook.signingKey,
-    });
+    ]);
   });
 
   it('should omit request IP from trusted-device lifecycle payloads', async () => {
@@ -430,9 +371,8 @@ describe('triggerDataHooks()', () => {
 
     await triggerDataHooks(new ConsoleLog(), hooksManager);
 
-    expect(sendWebhookRequest).toHaveBeenCalledWith({
-      hookConfig: trustedDeviceHook.config,
-      payload: {
+    expect(enqueuedBodies()).toEqual([
+      {
         deliveryId: mockId,
         hookId: trustedDeviceHook.id,
         event: 'TrustedDevice.Created',
@@ -440,8 +380,7 @@ describe('triggerDataHooks()', () => {
         data,
         userAgent: 'ua',
       },
-      signingKey: trustedDeviceHook.signingKey,
-    });
+    ]);
 
     jest.useRealTimers();
   });

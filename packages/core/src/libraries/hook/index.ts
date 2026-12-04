@@ -87,7 +87,7 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
       return;
     }
 
-    await runWithTriggerLifecycle(async (useJobQueue) => {
+    await runWithTriggerLifecycle(async () => {
       const { interactionEvent, sessionId, applicationId, cimdClientId, userIp, userAgent } =
         metadata;
 
@@ -144,7 +144,7 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
         webhooks.push(...hooks.map((hook) => ({ hook, payload })));
       }
 
-      await dispatchWebhooks(webhooks, consoleLog, useJobQueue);
+      await dispatchWebhooks(webhooks, consoleLog);
     });
   };
 
@@ -156,11 +156,11 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
       return;
     }
 
-    await runWithTriggerLifecycle(async (useJobQueue) => {
+    await runWithTriggerLifecycle(async () => {
       const { dataHookContextArray: contextArray, metadata } = contextManager;
 
       const webhooks = await buildWebhooks({ contextArray, metadata });
-      await dispatchWebhooks(webhooks, consoleLog, useJobQueue);
+      await dispatchWebhooks(webhooks, consoleLog);
     });
   };
 
@@ -175,11 +175,11 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
       return;
     }
 
-    await runWithTriggerLifecycle(async (useJobQueue) => {
+    await runWithTriggerLifecycle(async () => {
       const { exceptionHookContextArray: contextArray, metadata } = contextManager;
 
       const webhooks = await buildWebhooks({ contextArray, metadata });
-      await dispatchWebhooks(webhooks, consoleLog, useJobQueue);
+      await dispatchWebhooks(webhooks, consoleLog);
     });
   };
 
@@ -278,7 +278,7 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
     payload: GrantLimitExceededEventData,
     metadata?: { ip?: string; userAgent?: string }
   ) => {
-    await runWithTriggerLifecycle(async (useJobQueue) => {
+    await runWithTriggerLifecycle(async () => {
       const hooks = await findAllHooks();
       const matchingHooks = hooks.filter(
         ({ event: hookEvent, events, enabled }) =>
@@ -308,7 +308,7 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
         } satisfies BetterOmit<ExceptionHookEventPayload, 'hookId' | 'deliveryId'>,
       }));
 
-      await dispatchWebhooks(webhookPayloads, consoleLog, useJobQueue);
+      await dispatchWebhooks(webhookPayloads, consoleLog);
     });
   };
 

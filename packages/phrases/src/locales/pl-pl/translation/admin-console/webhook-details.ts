@@ -15,7 +15,6 @@ const webhook_details = {
     'Usuwasz ten webhook. Po jego usunięciu nie będzie wysyłany żaden żądanie HTTP do adresu URL końcowego.',
   deleted: 'Webhook został pomyślnie usunięty.',
   settings_tab: 'Ustawienia',
-  recent_requests_tab: 'Najnowsze żądania (24h)',
   recent_requests_tab_48h: 'Najnowsze żądania (48h)',
   logs: {
     attempts: 'Próby',
