@@ -25,10 +25,16 @@ export type WithPaginationContext<ContextT, IsOptional extends boolean> = Contex
   pagination: IsOptional extends true ? Pagination | DisabledPagination : Pagination;
 };
 
+type PaginationSkipContext = {
+  request: { query: Record<string, unknown> };
+};
+
 type PaginationConfig<IsOptional extends boolean> = {
   defaultPageSize?: number;
   maxPageSize?: number;
   isOptional?: IsOptional;
+  /** Skip pagination processing for requests that use another pagination mode. */
+  skip?: (ctx: PaginationSkipContext) => boolean;
 };
 
 export const isPaginationMiddleware = <Type extends IMiddleware>(
@@ -52,6 +58,7 @@ function koaPagination<IsOptional extends boolean>({
   defaultPageSize = fallbackDefaultPageSize,
   maxPageSize = 100,
   isOptional,
+  skip,
 }: PaginationConfig<IsOptional> = {}): MiddlewareType<
   unknown,
   WithPaginationContext<unknown, true>
@@ -62,6 +69,11 @@ function koaPagination<IsOptional extends boolean>({
     WithPaginationContext<unknown, true>
     // eslint-disable-next-line complexity -- maybe refactor me
   > = async (ctx, next) => {
+    if (skip?.(ctx)) {
+      await next();
+      return;
+    }
+
     try {
       const {
         request: {
