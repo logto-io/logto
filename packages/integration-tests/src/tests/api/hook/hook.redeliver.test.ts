@@ -1,4 +1,6 @@
 /* eslint-disable @silverhand/fp/no-mutation, @silverhand/fp/no-mutating-methods -- mock webhook fixture state is updated per request */
+import { once } from 'node:events';
+
 import { type HookResponse, LogResult, type LogResponse, defaultTenantId } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { assertEnv } from '@silverhand/essentials';
@@ -24,6 +26,7 @@ type MockServerState = {
   statusCode: number;
   succeedOnAttempt: number;
   retryAfter: string | undefined;
+  responseGate?: Promise<unknown>;
   receivedPayloads: Array<{ rawPayload: string; signature: string; deliveryId: unknown }>;
 };
 
@@ -143,7 +146,7 @@ const webhookBodyWithDeliveryIdGuard = z.object({
 
 describe('webhook manual redelivery and 48-hour recent-logs window', () => {
   const webHookApi = new WebHookApiTest();
-  const webhookServer = new WebhookMockServer(redeliverPort, (body, _request, response) => {
+  const webhookServer = new WebhookMockServer(redeliverPort, async (body, _request, response) => {
     state.requestCount += 1;
 
     const parsedBody: unknown = JSON.parse(body);
@@ -156,6 +159,7 @@ describe('webhook manual redelivery and 48-hour recent-logs window', () => {
     });
 
     const status = state.requestCount >= state.succeedOnAttempt ? 200 : state.statusCode;
+    await state.responseGate;
 
     if (status >= 400) {
       if (state.retryAfter !== undefined) {
@@ -179,6 +183,7 @@ describe('webhook manual redelivery and 48-hour recent-logs window', () => {
     state.statusCode = 200;
     state.succeedOnAttempt = Number.POSITIVE_INFINITY;
     state.retryAfter = undefined;
+    state.responseGate = undefined;
     state.receivedPayloads = [];
 
     await webHookApi.create({
@@ -288,11 +293,30 @@ describe('webhook manual redelivery and 48-hour recent-logs window', () => {
       state.statusCode = 200;
       state.receivedPayloads = [];
 
-      const redeliverResponse = await redeliverWebhookLog(hook.id, originalLog.id);
-      expect(redeliverResponse.status).toBe(202);
-      const { logId: redeliveryLogId } = await redeliverResponse.json<{ logId: string }>();
-      expect(redeliveryLogId).toBeTruthy();
-      expect(redeliveryLogId).not.toBe(originalLog.id);
+      const responseGate = new AbortController();
+      state.responseGate = once(responseGate.signal, 'abort');
+
+      const redeliveryLogId = await (async () => {
+        try {
+          const redeliverResponse = await redeliverWebhookLog(hook.id, originalLog.id);
+          expect(redeliverResponse.status).toBe(202);
+          const { logId } = await redeliverResponse.json<{ logId: string }>();
+          expect(logId).not.toBe(originalLog.id);
+
+          const pendingLog = await getLog(logId);
+          expect(pendingLog.payload).toMatchObject({
+            attempts: 0,
+            redeliveredFrom: originalLog.id,
+            hookRequest: { body: { deliveryId: originalLog.id } },
+          });
+          expect(typeof pendingLog.payload.nextAttemptAt).toBe('number');
+          const recentLogs = await getWebhookRecentLogs(hook.id);
+          expect(recentLogs.map(({ id }) => id)).toContain(logId);
+          return logId;
+        } finally {
+          responseGate.abort();
+        }
+      })();
 
       const redeliveryLog = await pollHookLog(hook.id, (logs) =>
         logs.find(
@@ -374,7 +398,10 @@ describe('webhook manual redelivery and 48-hour recent-logs window', () => {
 
       const retryingLog = await pollHookLog(hook.id, (logs) =>
         logs.find(
-          (entry) => entry.id === retryingLogId && typeof entry.payload.nextAttemptAt === 'number'
+          (entry) =>
+            entry.id === retryingLogId &&
+            entry.payload.attempts === 1 &&
+            typeof entry.payload.nextAttemptAt === 'number'
         )
       );
       expect(retryingLog).toBeDefined();

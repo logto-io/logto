@@ -64,7 +64,7 @@ const makeLog = (overrides?: Partial<Log>): Log => ({
 describe('createHookLibrary redeliverHookLog', () => {
   const findHookById = jest.fn<Promise<Hook>, [id: string]>();
   const findLogById = jest.fn<Promise<Log>, [id: string]>();
-  const enqueueJob = jest.fn<Promise<void>, Parameters<Queries['jobs']['enqueueJob']>>();
+  const enqueueJob = jest.fn<Promise<void>, Parameters<Queries['jobs']['enqueueJobWithLog']>>();
   const countJobsByGroup = jest.fn<
     Promise<number>,
     Parameters<Queries['jobs']['countJobsByGroup']>
@@ -86,7 +86,7 @@ describe('createHookLibrary redeliverHookLog', () => {
     const queries = new MockQueries({
       hooks: { findHookById },
       logs: { findLogById },
-      jobs: { enqueueJob, countJobsByGroup, countJobsByType },
+      jobs: { enqueueJobWithLog: enqueueJob, countJobsByGroup, countJobsByType },
     });
 
     return {
@@ -156,7 +156,7 @@ describe('createHookLibrary redeliverHookLog', () => {
       logId: mockId,
     });
 
-    expect(enqueueJob).toHaveBeenCalledWith({
+    expect(enqueueJob.mock.calls[0]?.[0]).toEqual({
       id: mockId,
       type: webhookJobType,
       groupKey: 'hook-1',
