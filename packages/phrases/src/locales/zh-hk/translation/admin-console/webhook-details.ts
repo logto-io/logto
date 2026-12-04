@@ -20,6 +20,7 @@ const webhook_details = {
     request_error: '請求錯誤',
     attempts: '嘗試次數',
     retrying: '重試中',
+    queued: '排隊中',
     redeliver: '重新投遞',
     redelivery_queued: '已加入重新投遞佇列。',
   },

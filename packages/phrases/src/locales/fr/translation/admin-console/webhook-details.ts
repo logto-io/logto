@@ -22,6 +22,7 @@ const webhook_details = {
     request_error: 'Erreur de requête',
     attempts: 'Tentatives',
     retrying: 'Nouvelle tentative en cours',
+    queued: 'En file d’attente',
     redeliver: 'Renvoyer',
     redelivery_queued: 'Renvoi mis en file d’attente.',
   },

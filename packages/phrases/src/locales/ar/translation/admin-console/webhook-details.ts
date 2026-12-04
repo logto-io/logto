@@ -22,6 +22,7 @@ const webhook_details = {
     request_error: 'خطأ في الطلب',
     attempts: 'المحاولات',
     retrying: 'جارٍ إعادة المحاولة',
+    queued: 'في قائمة الانتظار',
     redeliver: 'إعادة التسليم',
     redelivery_queued: 'تمت إضافة إعادة التسليم إلى قائمة الانتظار.',
   },

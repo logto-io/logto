@@ -22,6 +22,7 @@ const webhook_details = {
     request_error: 'Errore di richiesta',
     attempts: 'Tentativi',
     retrying: 'Nuovo tentativo in corso',
+    queued: 'In coda',
     redeliver: 'Riconsegna',
     redelivery_queued: 'Riconsegna in coda.',
   },

@@ -76,6 +76,9 @@ function AuditLogDetails() {
   const isWebHookEvent = isWebhookEventLogKey(data?.key ?? '');
   // Durable job queue: webhook delivery attempts, pending retries, and manual redelivery source
   const webhookDelivery = conditional(isDevFeaturesEnabled && isWebHookEvent && data?.payload);
+  // A delivery that has never been attempted has no known first attempt time while it waits
+  // behind the hook's circuit breaker, so `nextAttemptAt` only marks it as pending.
+  const isQueued = webhookDelivery?.attempts === 0;
 
   return (
     <DetailsPage
@@ -98,7 +101,9 @@ function AuditLogDetails() {
                 {isImpersonationLog(data) && <Tag status="alert">Impersonation</Tag>}
                 {webhookDelivery?.nextAttemptAt !== undefined && (
                   <Tag type="state" status="alert">
-                    {t('webhook_details.logs.retrying')}
+                    {isQueued
+                      ? t('webhook_details.logs.queued')
+                      : t('webhook_details.logs.retrying')}
                   </Tag>
                 )}
               </div>
@@ -157,7 +162,11 @@ function AuditLogDetails() {
                 {webhookDelivery?.nextAttemptAt !== undefined && (
                   <div className={styles.infoItem}>
                     <div className={styles.label}>{t('log_details.next_attempt_time')}</div>
-                    <div>{new Date(webhookDelivery.nextAttemptAt).toLocaleString()}</div>
+                    <div>
+                      {isQueued
+                        ? t('webhook_details.logs.queued')
+                        : new Date(webhookDelivery.nextAttemptAt).toLocaleString()}
+                    </div>
                   </div>
                 )}
                 {webhookDelivery?.redeliveredFrom && (

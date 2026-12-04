@@ -22,6 +22,7 @@ const webhook_details = {
     request_error: 'Request error',
     attempts: 'Attempts',
     retrying: 'Retrying',
+    queued: 'Queued',
     redeliver: 'Redeliver',
     redelivery_queued: 'Redelivery queued.',
   },

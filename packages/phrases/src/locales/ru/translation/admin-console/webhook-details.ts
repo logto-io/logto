@@ -22,6 +22,7 @@ const webhook_details = {
     request_error: 'Ошибка запроса',
     attempts: 'Попытки',
     retrying: 'Повторная попытка',
+    queued: 'В очереди',
     redeliver: 'Доставить повторно',
     redelivery_queued: 'Повторная доставка поставлена в очередь.',
   },

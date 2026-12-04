@@ -22,6 +22,7 @@ const webhook_details = {
     request_error: 'İstek hatası',
     attempts: 'Denemeler',
     retrying: 'Yeniden deneniyor',
+    queued: 'Kuyrukta',
     redeliver: 'Yeniden teslim et',
     redelivery_queued: 'Yeniden teslim sıraya alındı.',
   },

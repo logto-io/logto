@@ -22,6 +22,7 @@ const webhook_details = {
     request_error: 'Błąd żądania',
     attempts: 'Próby',
     retrying: 'Ponawianie',
+    queued: 'W kolejce',
     redeliver: 'Dostarcz ponownie',
     redelivery_queued: 'Ponowne dostarczenie dodane do kolejki.',
   },

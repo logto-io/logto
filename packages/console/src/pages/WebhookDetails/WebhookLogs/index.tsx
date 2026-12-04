@@ -102,7 +102,9 @@ function WebhookLogs() {
             if (isDevFeaturesEnabled && payload.nextAttemptAt !== undefined) {
               return (
                 <Tag type="state" status="alert">
-                  {t('webhook_details.logs.retrying')}
+                  {payload.attempts === 0
+                    ? t('webhook_details.logs.queued')
+                    : t('webhook_details.logs.retrying')}
                 </Tag>
               );
             }

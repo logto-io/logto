@@ -22,6 +22,7 @@ const webhook_details = {
     request_error: '요청 오류',
     attempts: '시도 횟수',
     retrying: '재시도 중',
+    queued: '대기 중',
     redeliver: '재전송',
     redelivery_queued: '재전송이 대기열에 추가되었습니다.',
   },
