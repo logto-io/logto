@@ -75,8 +75,18 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     `);
   }
 
-  /** Replace the organizations of a user consented for the application */
-  async replace(applicationId: string, userId: string, organizationIds: string[]) {
+  /**
+   * Replace the organizations of a user consented for the application.
+   *
+   * Deletes deselected organization rows and inserts newly added rows (`on conflict do nothing`),
+   * preserving existing `resource_scopes` and `organization_scopes` on retained rows.
+   */
+  async replace(
+    applicationId: string,
+    userId: string,
+    organizationIds: readonly string[],
+    { resourceScopes, organizationScopes }: ApplicationUserConsentOrganizationScopes
+  ) {
     const users = convertToIdentifiers(Users);
     const relations = convertToIdentifiers(ApplicationUserConsentOrganizations);
 
@@ -89,29 +99,36 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
         for update
       `);
 
-      // Delete existing relations
+      // Delete removed relations while keeping retained rows and their consented scopes intact
       await transaction.query(sql`
         delete from ${relations.table}
         where ${relations.fields.applicationId} = ${applicationId}
         and ${relations.fields.userId} = ${userId}
+        and not (${relations.fields.organizationId} = any(${sql.array(organizationIds, 'varchar')}))
       `);
 
-      // Insert new relations
       if (organizationIds.length === 0) {
         return;
       }
 
+      // Insert newly added relations; existing retained rows and duplicate input ids are ignored on conflict
       await transaction.query(sql`
         insert into ${relations.table} (
           ${relations.fields.applicationId},
           ${relations.fields.organizationId},
-          ${relations.fields.userId}
+          ${relations.fields.userId},
+          ${relations.fields.resourceScopes},
+          ${relations.fields.organizationScopes}
         ) values ${sql.join(
           organizationIds.map(
-            (organizationId) => sql`(${applicationId}, ${organizationId}, ${userId})`
+            (organizationId) =>
+              sql`(${applicationId}, ${organizationId}, ${userId}, ${sql.jsonb(
+                resourceScopes
+              )}, ${sql.jsonb(organizationScopes)})`
           ),
           sql`, `
         )}
+        on conflict do nothing
       `);
     });
   }

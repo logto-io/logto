@@ -83,7 +83,17 @@ export default function applicationUserConsentOrganizationRoutes<T extends Manag
       // Assert that user is a member of all organizations
       await validateUserConsentOrganizationMembership(userId, organizationIds);
 
-      await applications.userConsentOrganizations.replace(id, userId, organizationIds);
+      const defaultScopes =
+        organizationIds.length > 0
+          ? await getApplicationEnabledOrganizationConsentScopes(id)
+          : { resourceScopes: {}, organizationScopes: [] };
+
+      await applications.userConsentOrganizations.replace(
+        id,
+        userId,
+        organizationIds,
+        defaultScopes
+      );
 
       ctx.status = 204;
       return next();
