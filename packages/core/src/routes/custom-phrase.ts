@@ -1,12 +1,13 @@
 import { languageTagGuard } from '@logto/language-kit';
 import resource from '@logto/phrases-experience';
 import type { Translation } from '@logto/schemas';
-import { CustomPhrases, translationGuard } from '@logto/schemas';
+import { CustomPhrases, ManagementApiScope, translationGuard } from '@logto/schemas';
 import cleanDeep from 'clean-deep';
 import { object } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
 import { isStrictlyPartial } from '#src/utils/translation.js';
 
@@ -32,6 +33,7 @@ export default function customPhraseRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/custom-phrases',
+    koaManagementApiPermission(ManagementApiScope.ReadSignInExperience),
     koaGuard({
       response: CustomPhrases.guard.array(),
       status: [200],
@@ -45,6 +47,7 @@ export default function customPhraseRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/custom-phrases/:languageTag',
+    koaManagementApiPermission(ManagementApiScope.ReadSignInExperience),
     koaGuard({
       params: object({ languageTag: languageTagGuard }),
       response: CustomPhrases.guard,
@@ -63,6 +66,7 @@ export default function customPhraseRoutes<T extends ManagementApiRouter>(
 
   router.put(
     '/custom-phrases/:languageTag',
+    koaManagementApiPermission(ManagementApiScope.UpdateSignInExperience),
     koaGuard({
       params: object({ languageTag: languageTagGuard }),
       body: translationGuard,
@@ -91,6 +95,7 @@ export default function customPhraseRoutes<T extends ManagementApiRouter>(
 
   router.delete(
     '/custom-phrases/:languageTag',
+    koaManagementApiPermission(ManagementApiScope.UpdateSignInExperience),
     koaGuard({
       params: object({ languageTag: languageTagGuard }),
       status: [204, 404, 409],

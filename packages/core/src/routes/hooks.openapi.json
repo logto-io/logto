@@ -239,7 +239,7 @@
     "/api/hooks/{id}/test": {
       "post": {
         "summary": "Test hook",
-        "description": "Test the specified hook with the given events and config.",
+        "description": "Test the specified hook with the given events and config. Sends an HTTP POST request to the caller-supplied `config.url` and echoes non-2xx response bodies in error details. Self-hosted deployments with `SSRF_PROTECTION_DISABLED=true` or `SSRF_ALLOWED_ADDRESSES` may expose internal non-2xx responses.",
         "requestBody": {
           "content": {
             "application/json": {

@@ -20,7 +20,7 @@
       "patch": {
         "operationId": "UpdateAccountCenterSettings",
         "summary": "Update account center settings",
-        "description": "Update the account center settings with the provided settings.",
+        "description": "Update the account center settings with the provided settings. This operation can enable end-user personal access token creation (`fields.personalAccessToken = 'Edit'`), relax `maximumAuthenticationAgeInSeconds`, or modify `webauthnRelatedOrigins`.",
         "requestBody": {
           "content": {
             "application/json": {
