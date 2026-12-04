@@ -1,4 +1,11 @@
-import { ApplicationType, type Organization } from '@logto/schemas';
+import {
+  type ApplicationUserConsentOrganization,
+  ApplicationType,
+  defaultTenantId,
+  type Organization,
+} from '@logto/schemas';
+import { assertEnv } from '@silverhand/essentials';
+import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 
 import {
   postApplicationUserConsentOrganization,
@@ -6,10 +13,15 @@ import {
   putApplicationUserConsentOrganization,
   deleteApplicationUserConsentOrganization,
 } from '#src/api/application-user-consent-organization.js';
+import { assignUserConsentScopes } from '#src/api/application-user-consent-scope.js';
 import { createApplication, deleteApplication } from '#src/api/application.js';
+import { OrganizationScopeApi } from '#src/api/organization-scope.js';
 import { OrganizationApi } from '#src/api/organization.js';
+import { createResource, deleteResource } from '#src/api/resource.js';
+import { createScope } from '#src/api/scope.js';
 import { expectRejects } from '#src/helpers/index.js';
 import { UserApiTest } from '#src/helpers/user.js';
+import { generateResourceIndicator, generateResourceName, generateScopeName } from '#src/utils.js';
 
 const testPrefix = 'application-user-consent-organization';
 
@@ -211,6 +223,105 @@ describe('assign user consent organizations to application', () => {
         await getApplicationUserConsentOrganization(applicationId, guestUser);
 
       expect(consentOrganizationsAfterDelete).toHaveLength(0);
+    });
+  });
+
+  describe('organization consent scope columns persistence', () => {
+    /* eslint-disable @silverhand/fp/no-let -- pool handle assigned in beforeAll */
+    let pool: DatabasePool;
+    /* eslint-enable @silverhand/fp/no-let */
+
+    const findConsentRow = async (applicationId: string, userId: string, organizationId: string) =>
+      pool.maybeOne<
+        Pick<ApplicationUserConsentOrganization, 'resourceScopes' | 'organizationScopes'>
+      >(sql`
+        select resource_scopes, organization_scopes
+        from application_user_consent_organizations
+        where tenant_id = ${defaultTenantId}
+          and application_id = ${applicationId}
+          and user_id = ${userId}
+          and organization_id = ${organizationId}
+      `);
+
+    beforeAll(async () => {
+      /* eslint-disable @silverhand/fp/no-mutation -- pool handle assigned in beforeAll */
+      pool = await createPool(assertEnv('DB_URL'), {
+        interceptors: createInterceptorsPreset(),
+      });
+      /* eslint-enable @silverhand/fp/no-mutation */
+    });
+
+    afterAll(async () => {
+      await pool.end();
+    });
+
+    it('POST populates empty [] and {} when the app has no enabled org-level consent scopes', async () => {
+      const app = await createApplication(
+        `${testPrefix}:empty-scopes-app`,
+        ApplicationType.Traditional,
+        {
+          isThirdParty: true,
+        }
+      );
+      const adminUser = userIds.get('adminUser')!;
+      const adminOrg = organizations.get('adminOrganization')!;
+
+      try {
+        await postApplicationUserConsentOrganization(app.id, adminUser, {
+          organizationIds: [adminOrg.id],
+        });
+
+        await expect(findConsentRow(app.id, adminUser, adminOrg.id)).resolves.toEqual({
+          resourceScopes: {},
+          organizationScopes: [],
+        });
+      } finally {
+        await deleteApplication(app.id);
+      }
+    });
+
+    it('POST populates enabled org-level scopes and excludes personal-only scopes', async () => {
+      const app = await createApplication(
+        `${testPrefix}:configured-scopes-app`,
+        ApplicationType.Traditional,
+        { isThirdParty: true }
+      );
+      const organizationScopeApi = new OrganizationScopeApi();
+      const orgScope = await organizationScopeApi.create({ name: generateScopeName() });
+      const resource = await createResource(generateResourceName(), generateResourceIndicator());
+      const [orgResourceScope, personalOnlyScope] = await Promise.all([
+        createScope(resource.id, generateScopeName()),
+        createScope(resource.id, generateScopeName()),
+      ]);
+      const adminUser = userIds.get('adminUser')!;
+      const adminOrg = organizations.get('adminOrganization')!;
+      const guestOrg = organizations.get('guestOrganization')!;
+
+      try {
+        await assignUserConsentScopes(app.id, {
+          organizationScopes: [orgScope.id],
+          organizationResourceScopes: [orgResourceScope.id],
+          resourceScopes: [personalOnlyScope.id],
+        });
+
+        await postApplicationUserConsentOrganization(app.id, adminUser, {
+          organizationIds: [adminOrg.id, guestOrg.id],
+        });
+
+        const expected = {
+          resourceScopes: { [resource.indicator]: [orgResourceScope.name] },
+          organizationScopes: [orgScope.name],
+        };
+
+        await expect(findConsentRow(app.id, adminUser, adminOrg.id)).resolves.toEqual(expected);
+        await expect(findConsentRow(app.id, adminUser, guestOrg.id)).resolves.toEqual(expected);
+      } finally {
+        await Promise.all([
+          deleteApplication(app.id),
+          organizationScopeApi.delete(orgScope.id),
+          deleteResource(resource.id),
+        ]);
+      }
     });
   });
 });

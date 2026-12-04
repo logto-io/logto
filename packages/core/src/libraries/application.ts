@@ -8,6 +8,7 @@ import {
 } from '@logto/schemas';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -40,7 +41,7 @@ export const createApplicationLibrary = (queries: Queries) => {
     rolesScopes: { findRolesScopesByRoleIds },
     organizations: { scopes: organizationScopesQuery, relations: organizationRelations },
     scopes: { findScopesByIdsAndResourceIndicator, findScopesByIds },
-    resources: { findResourceById },
+    resources: { findResourceById, findResourcesByIds },
   } = queries;
 
   const findApplicationScopesForResourceIndicator = async (
@@ -216,12 +217,42 @@ export const createApplicationLibrary = (queries: Queries) => {
 
     const groupedScopes = groupResourceScopesByResourceId(scopes);
 
-    return Promise.all(
-      groupedScopes.map(async ({ resourceId, scopes }) => ({
-        resource: await findResourceById(resourceId),
-        scopes,
-      }))
-    );
+    if (groupedScopes.length === 0) {
+      return [];
+    }
+
+    const resources = await findResourcesByIds(groupedScopes.map(({ resourceId }) => resourceId));
+    const resourceMap = new Map(resources.map((resource) => [resource.id, resource]));
+
+    return groupedScopes.flatMap(({ resourceId, scopes }) => {
+      const resource = resourceMap.get(resourceId);
+
+      return resource ? [{ resource, scopes }] : [];
+    });
+  };
+
+  /**
+   * Derive the application's currently enabled organization-level consent scopes
+   * (`resource_scopes` grouped by resource indicator and `organization_scopes`).
+   * Returns `{ resourceScopes: {}, organizationScopes: [] }` when none are configured.
+   */
+  const getApplicationEnabledOrganizationConsentScopes = async (
+    applicationId: string
+  ): Promise<ApplicationUserConsentOrganizationScopes> => {
+    const [organizationResourceScopes, organizationScopes] = await Promise.all([
+      getApplicationUserConsentOrganizationResourceScopes(applicationId),
+      getApplicationUserConsentOrganizationScopes(applicationId),
+    ]);
+
+    return {
+      resourceScopes: Object.fromEntries(
+        organizationResourceScopes.map(({ resource, scopes }) => [
+          resource.indicator,
+          scopes.map(({ name }) => name),
+        ])
+      ),
+      organizationScopes: organizationScopes.map(({ name }) => name),
+    };
   };
 
   const getApplicationUserConsentScopes = async (applicationId: string) =>
@@ -298,6 +329,7 @@ export const createApplicationLibrary = (queries: Queries) => {
     getApplicationUserConsentOrganizationScopes,
     getApplicationUserConsentResourceScopes,
     getApplicationUserConsentOrganizationResourceScopes,
+    getApplicationEnabledOrganizationConsentScopes,
     getApplicationUserConsentScopes,
     deleteApplicationUserConsentScopesByTypeAndScopeId,
     validateUserConsentOrganizationMembership,
