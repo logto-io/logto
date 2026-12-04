@@ -1,4 +1,5 @@
 import {
+  isManagementApi,
   Organizations,
   OrganizationRoles,
   OrganizationScopes,
@@ -59,7 +60,10 @@ export class UserRoleRelationQueries extends RelationQueries<
     resourceIndicator: string,
     organizationId?: string | readonly string[]
   ): Promise<readonly ResourceScopeEntity[]> {
-    if (Array.isArray(organizationId) && organizationId.length === 0) {
+    if (
+      isManagementApi(resourceIndicator) ||
+      (Array.isArray(organizationId) && organizationId.length === 0)
+    ) {
       return [];
     }
 

@@ -3,14 +3,22 @@ import {
   Applications,
   demoAppApplicationId,
   deviceDemoAppApplicationId,
+  getManagementApiResourceIndicator,
   type Application,
 } from '@logto/schemas';
+import { createMockPool, createMockQueryResult } from '@silverhand/slonik';
 
-import { mockApplication } from '#src/__mocks__/index.js';
+import { mockApplication, mockScope } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
-import { MockQueries } from '#src/test-utils/tenant.js';
+import { ApplicationRoleRelationQueries } from '#src/queries/organization/application-role-relations.js';
+import { UserRoleRelationQueries } from '#src/queries/organization/user-role-relations.js';
+import { MockQueries, MockTenant } from '#src/test-utils/tenant.js';
 
-import { isThirdPartyApplication, resolveIsThirdPartyApplication } from './resource.js';
+import {
+  findResourceScopes,
+  isThirdPartyApplication,
+  resolveIsThirdPartyApplication,
+} from './resource.js';
 
 const { jest } = import.meta;
 
@@ -115,5 +123,61 @@ describe('resolveIsThirdPartyApplication()', () => {
     findApplicationById.mockRejectedValueOnce(error);
 
     await expect(resolveIsThirdPartyApplication(queries, mockApplication.id)).rejects.toBe(error);
+  });
+});
+
+describe('Management API organization-role scope isolation', () => {
+  const managementApiIndicator = getManagementApiResourceIndicator('default');
+  const customerApiIndicator = 'https://api.example.com';
+
+  it('returns empty scopes for organization M2M requests targeting a Management API', async () => {
+    const getApplicationResourceScopes = jest.fn(async () => [mockScope]);
+    const tenant = new MockTenant();
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- spy on org app-role scope lookup
+    tenant.queries.organizations.relations.appsRoles.getApplicationResourceScopes =
+      getApplicationResourceScopes;
+
+    await expect(
+      findResourceScopes({
+        queries: tenant.queries,
+        libraries: tenant.libraries,
+        indicator: managementApiIndicator,
+        findFromOrganizations: false,
+        applicationId: 'm2m-app',
+        organizationId: 'org-1',
+      })
+    ).resolves.toEqual([]);
+    expect(getApplicationResourceScopes).not.toHaveBeenCalled();
+
+    await expect(
+      findResourceScopes({
+        queries: tenant.queries,
+        libraries: tenant.libraries,
+        indicator: customerApiIndicator,
+        findFromOrganizations: false,
+        applicationId: 'm2m-app',
+        organizationId: 'org-1',
+      })
+    ).resolves.toEqual([mockScope]);
+    expect(getApplicationResourceScopes).toHaveBeenCalledWith(
+      'org-1',
+      'm2m-app',
+      customerApiIndicator
+    );
+  });
+
+  it('short-circuits organization role resource scope queries for Management API indicators', async () => {
+    const querySpy = jest.fn(async () => createMockQueryResult([]));
+    const pool = createMockPool({ query: querySpy });
+    const userRoleRelations = new UserRoleRelationQueries(pool);
+    const appRoleRelations = new ApplicationRoleRelationQueries(pool);
+
+    await expect(
+      userRoleRelations.getUserResourceScopes('user-1', managementApiIndicator, 'org-1')
+    ).resolves.toEqual([]);
+    await expect(
+      appRoleRelations.getApplicationResourceScopes('org-1', 'm2m-app', managementApiIndicator)
+    ).resolves.toEqual([]);
+    expect(querySpy).not.toHaveBeenCalled();
   });
 });

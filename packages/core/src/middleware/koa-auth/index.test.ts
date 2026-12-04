@@ -232,6 +232,59 @@ describe('koaAuth middleware', () => {
     await expect(koaAuth(mockEnvSet, audience)(ctx, next)).rejects.toMatchError(forbiddenError);
   });
 
+  it.each([false, true])(
+    'rejects Management API tokens carrying organization_id even with `all` (devFeaturesEnabled=%s)',
+    async (enabled) => {
+      const stub = Sinon.stub(EnvSet, 'values').value({
+        ...EnvSet.values,
+        isDevFeaturesEnabled: enabled,
+      });
+
+      try {
+        for (const organizationId of ['org-1', '', null]) {
+          jwtVerify.mockImplementationOnce(() => ({
+            payload: {
+              sub: 'm2m-app',
+              client_id: 'm2m-app',
+              organization_id: organizationId,
+              scope: 'all',
+            },
+          }));
+
+          ctx.request = {
+            ...ctx.request,
+            headers: {
+              authorization: 'Bearer access_token',
+            },
+          };
+
+          // eslint-disable-next-line no-await-in-loop -- sequential assertions for each organization_id payload variant
+          await expect(
+            koaAuth(mockEnvSet, audience, { isManagementApi: true })(ctx, next)
+          ).rejects.toMatchError(forbiddenError);
+        }
+      } finally {
+        stub.restore();
+      }
+    }
+  );
+
+  it('does not apply Management API organization_id rejection when isManagementApi is false', async () => {
+    jwtVerify.mockImplementationOnce(() => ({
+      payload: { sub: 'fooUser', organization_id: 'org-1', scope: 'all' },
+    }));
+
+    ctx.request = {
+      ...ctx.request,
+      headers: {
+        authorization: 'Bearer access_token',
+      },
+    };
+
+    await koaAuth(mockEnvSet, audience)(ctx, next);
+    expect(ctx.auth).toEqual({ type: 'user', id: 'fooUser', scopes: new Set(['all']) });
+  });
+
   it('expect to throw unauthorized error if unknown error occurs', async () => {
     jwtVerify.mockImplementationOnce(() => {
       throw new Error('unknown error');
