@@ -94,7 +94,7 @@ function WebhookLogs() {
       }
       columns={[
         {
-          title: 'Status',
+          title: t('webhook_details.logs.status'),
           dataIndex: 'status',
           colSpan: 5,
           render: ({ payload }) => {
@@ -115,7 +115,7 @@ function WebhookLogs() {
             const isError = !statusCode || statusCode >= 400;
             return (
               <Tag type="result" status={isError ? 'error' : 'success'}>
-                {statusCode ?? 'Request error'}
+                {statusCode ?? t('webhook_details.logs.request_error')}
               </Tag>
             );
           },

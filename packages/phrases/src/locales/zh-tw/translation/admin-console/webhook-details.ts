@@ -16,6 +16,8 @@ const webhook_details = {
   recent_requests_tab: '最近的請求 (24h)',
   recent_requests_tab_48h: '最近的請求 (48h)',
   logs: {
+    status: '狀態',
+    request_error: '請求錯誤',
     attempts: '嘗試次數',
     retrying: '重試中',
     redeliver: '重新投遞',

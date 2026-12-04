@@ -17,6 +17,8 @@ const webhook_details = {
   recent_requests_tab: 'คำขอล่าสุด (24 ชม.)',
   recent_requests_tab_48h: 'คำขอล่าสุด (48 ชม.)',
   logs: {
+    status: 'สถานะ',
+    request_error: 'คำขอผิดพลาด',
     attempts: 'จำนวนครั้งที่พยายาม',
     retrying: 'กำลังลองใหม่',
     redeliver: 'ส่งใหม่',
