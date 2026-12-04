@@ -4,6 +4,7 @@ import {
 } from '@logto/cli/lib/commands/database/utils.js';
 import {
   LogtoOidcConfigKey,
+  ManagementApiScope,
   adminConsoleDataGuard,
   oidcConfigKeysResponseGuard,
   SupportedSigningKeyAlgorithm,
@@ -15,6 +16,7 @@ import { z } from 'zod';
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import defaults from '#src/oidc/defaults.js';
 import { getConsoleLogFromContext } from '#src/utils/console.js';
 
@@ -48,6 +50,7 @@ export default function logtoConfigRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/configs/admin-console',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({ response: adminConsoleDataGuard, status: [200, 404] }),
     async (ctx, next) => {
       const { value } = await getAdminConsoleConfig();
@@ -74,6 +77,7 @@ export default function logtoConfigRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/configs/oidc/session',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: oidcSessionConfigResponseGuard,
       status: [200],
@@ -120,6 +124,7 @@ export default function logtoConfigRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/configs/oidc/:keyType',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       params: z.object({
         keyType: z.nativeEnum(LogtoOidcConfigKeyType),

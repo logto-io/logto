@@ -128,7 +128,7 @@
     "/api/configs/jwt-customizer": {
       "get": {
         "summary": "Get all JWT customizers",
-        "description": "Get all JWT customizers for the tenant.",
+        "description": "Get all JWT customizers for the tenant. Do not hardcode secrets directly in `script`; store sensitive values in `environmentVariables` instead.",
         "responses": {
           "200": {
             "description": "The JWT customizers."
@@ -322,7 +322,7 @@
     "/api/configs/actions": {
       "get": {
         "summary": "Get all actions",
-        "description": "Get all action configurations for the tenant.",
+        "description": "Get all action configurations for the tenant. Do not hardcode secrets directly in `script`; store sensitive values in `environmentVariables` instead.",
         "responses": {
           "200": {
             "description": "The action configurations."

@@ -1,5 +1,6 @@
 import {
   CustomProfileFields,
+  ManagementApiScope,
   updateCustomProfileFieldSieOrderGuard,
   customProfileFieldUnionGuard,
   updateCustomProfileFieldDataGuard,
@@ -7,6 +8,7 @@ import {
 import { z } from 'zod';
 
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 
 import RequestError from '../errors/RequestError/index.js';
 import { koaQuotaGuard } from '../middleware/koa-quota-guard.js';
@@ -32,6 +34,7 @@ export default function customProfileFieldsRoutes<T extends ManagementApiRouter>
 
   router.get(
     '/custom-profile-fields',
+    koaManagementApiPermission(ManagementApiScope.ReadSignInExperience),
     koaGuard({
       response: z.array(CustomProfileFields.guard),
       status: [200],
@@ -45,6 +48,7 @@ export default function customProfileFieldsRoutes<T extends ManagementApiRouter>
 
   router.get(
     '/custom-profile-fields/:name',
+    koaManagementApiPermission(ManagementApiScope.ReadSignInExperience),
     koaGuard({
       params: z.object({
         name: z.string().min(1),
@@ -67,6 +71,7 @@ export default function customProfileFieldsRoutes<T extends ManagementApiRouter>
 
   router.post(
     '/custom-profile-fields',
+    koaManagementApiPermission(ManagementApiScope.UpdateSignInExperience),
     koaQuotaGuard({ key: 'collectUserProfileEnabled', quota: libraries.quota }),
     koaGuard({
       body: customProfileFieldUnionGuard,
@@ -84,6 +89,7 @@ export default function customProfileFieldsRoutes<T extends ManagementApiRouter>
 
   router.post(
     '/custom-profile-fields/batch',
+    koaManagementApiPermission(ManagementApiScope.UpdateSignInExperience),
     koaQuotaGuard({ key: 'collectUserProfileEnabled', quota: libraries.quota }),
     koaGuard({
       body: z.array(customProfileFieldUnionGuard).max(batchItemsLimit),
@@ -102,6 +108,7 @@ export default function customProfileFieldsRoutes<T extends ManagementApiRouter>
 
   router.put(
     '/custom-profile-fields/:name',
+    koaManagementApiPermission(ManagementApiScope.UpdateSignInExperience),
     koaGuard({
       params: z.object({
         name: z.string().min(1),
@@ -123,6 +130,7 @@ export default function customProfileFieldsRoutes<T extends ManagementApiRouter>
 
   router.delete(
     '/custom-profile-fields/:name',
+    koaManagementApiPermission(ManagementApiScope.UpdateSignInExperience),
     koaGuard({
       params: z.object({
         name: z.string().min(1),
@@ -141,6 +149,7 @@ export default function customProfileFieldsRoutes<T extends ManagementApiRouter>
 
   router.post(
     '/custom-profile-fields/properties/sie-order',
+    koaManagementApiPermission(ManagementApiScope.UpdateSignInExperience),
     koaGuard({
       body: z.object({
         order: z.array(updateCustomProfileFieldSieOrderGuard),

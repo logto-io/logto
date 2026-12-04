@@ -164,6 +164,16 @@ describe('interaction routes', () => {
       expect(storeInteractionResult).toBeCalled();
       expect(response.status).toEqual(204);
     });
+
+    it('should reject a profile email longer than 128 characters', async () => {
+      const response = await sessionRequest.put(path).send({
+        event: InteractionEvent.ForgotPassword,
+        profile: { email: `${'a'.repeat(120)}@logto.io`, password: 'password' },
+      });
+
+      expect(response.status).toEqual(400);
+      expect(validatePassword).not.toBeCalled();
+    });
   });
 
   describe('DELETE /interaction', () => {

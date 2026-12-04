@@ -1,9 +1,9 @@
-import { accountCenterApplicationId } from '@logto/schemas';
+import { accountCenterApplicationId, deviceDemoAppApplicationId } from '@logto/schemas';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
-import { assertFirstPartyClient } from './assert-first-party-client.js';
+import { assertFirstPartyClient, isFirstPartyClient } from './assert-first-party-client.js';
 
 const { jest } = import.meta;
 
@@ -31,10 +31,18 @@ describe('assertFirstPartyClient', () => {
     );
   });
 
-  it('should pass for a built-in application without looking up anything', async () => {
+  it('should pass for a built-in first-party application without looking up anything', async () => {
     await expect(
       assertFirstPartyClient(queries, accountCenterApplicationId)
     ).resolves.toBeUndefined();
+    expect(findApplicationById).not.toHaveBeenCalled();
+  });
+
+  it('should reject the built-in device-demo-app client without looking up anything', async () => {
+    await expect(isFirstPartyClient(queries, deviceDemoAppApplicationId)).resolves.toBe(false);
+    await expect(assertFirstPartyClient(queries, deviceDemoAppApplicationId)).rejects.toMatchObject(
+      new RequestError({ code: 'auth.third_party_application_forbidden', status: 403 })
+    );
     expect(findApplicationById).not.toHaveBeenCalled();
   });
 

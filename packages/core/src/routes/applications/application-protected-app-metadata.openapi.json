@@ -3,7 +3,7 @@
     "/api/applications/{id}/protected-app-metadata/custom-domains": {
       "get": {
         "summary": "Get application custom domains.",
-        "description": "Get custom domains of the specified application, the application type should be protected app.",
+        "description": "Get custom domains of the specified protected application. Calling this endpoint triggers outbound domain-status synchronization with the remote edge provider, so avoid high-frequency polling.",
         "responses": {
           "200": {
             "description": "An array of the application custom domains."

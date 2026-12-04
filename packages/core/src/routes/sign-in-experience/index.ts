@@ -4,6 +4,8 @@ import { PasswordPolicyChecker } from '@logto/core-kit';
 import {
   ConnectorType,
   CrossOriginOpenerPolicy,
+  ManagementApiScope,
+  PredefinedScope,
   SignInExperiences,
   MfaPolicy,
   ProductEvent,
@@ -13,7 +15,7 @@ import {
   passwordExpirationPolicyGuard,
   verificationCodePolicyGuard,
 } from '@logto/schemas';
-import { conditional, type Optional, tryThat } from '@silverhand/essentials';
+import { conditional, type Nullable, type Optional, tryThat } from '@silverhand/essentials';
 import { literal, object, string, z } from 'zod';
 
 import { EnvSet } from '#src/env-set/index.js';
@@ -26,6 +28,10 @@ import {
 } from '#src/libraries/sign-in-experience/index.js';
 import { validateMfa } from '#src/libraries/sign-in-experience/mfa.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission, {
+  assertHasScope,
+} from '#src/middleware/koa-management-api-permission.js';
+import { isScopedManagementApiRequest } from '#src/middleware/management-api-schema.js';
 
 import RequestError from '../../errors/RequestError/index.js';
 import assertThat from '../../utils/assert-that.js';
@@ -44,6 +50,56 @@ const isNonSkippableMfaPromptPolicy = (policy: MfaPolicy) =>
   [MfaPolicy.PromptAtSignInAndSignUpMandatory, MfaPolicy.PromptOnlyAtSignInMandatory].includes(
     policy
   );
+
+const isHttpUrl = (value: string) => {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+};
+
+const scopedHttpUrlFields = [
+  'termsOfUseUrl',
+  'privacyPolicyUrl',
+  'supportWebsiteUrl',
+  'unknownSessionRedirectUrl',
+] as const;
+
+const scopedBrandingUrlFields = ['logoUrl', 'darkLogoUrl', 'favicon', 'darkFavicon'] as const;
+
+/**
+ * Restricts URL fields on `PATCH /sign-in-exp` to `http:` / `https:` for scoped Management API
+ * requests so `update:sign_in_experience` cannot store `javascript:` or other non-HTTP(S) schemes
+ * without breaking legacy `all` callers (e.g. Console deep links, `mailto:`, or `data:` logos).
+ */
+const assertScopedHttpUrls = (body: {
+  termsOfUseUrl?: Nullable<string>;
+  privacyPolicyUrl?: Nullable<string>;
+  supportWebsiteUrl?: Nullable<string>;
+  unknownSessionRedirectUrl?: Nullable<string>;
+  branding?: Partial<SignInExperience['branding']>;
+}) => {
+  const entries: ReadonlyArray<readonly [readonly string[], Optional<Nullable<string>>]> = [
+    ...scopedHttpUrlFields.map((field) => [[field], body[field]] as const),
+    ...scopedBrandingUrlFields.map(
+      (field) => [['branding', field], body.branding?.[field]] as const
+    ),
+  ];
+
+  const issues: z.ZodIssue[] = entries
+    .filter(([, value]) => typeof value === 'string' && value.length > 0 && !isHttpUrl(value))
+    .map(([path]) => ({
+      code: z.ZodIssueCode.custom,
+      path: [...path],
+      message: 'URL must use http or https scheme.',
+    }));
+
+  if (issues.length > 0) {
+    throw new RequestError({ code: 'guard.invalid_input', type: 'body' }, new z.ZodError(issues));
+  }
+};
 
 // Normalize deprecated UserControlled to PromptAtSignInAndSignUp while keeping OpenAPI enum generation intact.
 const mfaPatchGuard = mfaGuard.extend({
@@ -73,6 +129,7 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
    */
   router.get(
     '/sign-in-exp',
+    koaManagementApiPermission(ManagementApiScope.ReadSignInExperience),
     koaGuard({
       response: SignInExperiences.guard,
       status: [200, 404],
@@ -86,6 +143,7 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/sign-in-exp',
+    koaManagementApiPermission(ManagementApiScope.UpdateSignInExperience),
     koaGuard({
       query: z.object({ removeUnusedDemoSocialConnector: z.string().optional() }),
       body: SignInExperiences.createGuard
@@ -129,6 +187,14 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
           ...rest
         },
       } = ctx.guard;
+
+      if (removeUnusedDemoSocialConnector) {
+        assertHasScope(ctx.auth, PredefinedScope.All);
+      }
+
+      if (isScopedManagementApiRequest(ctx)) {
+        assertScopedHttpUrls(rest);
+      }
       const {
         languageInfo,
         signUp,
@@ -459,6 +525,7 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
 
   router.post(
     '/sign-in-exp/default/check-password',
+    koaManagementApiPermission(ManagementApiScope.ReadSignInExperience),
     koaGuard({
       body: z.object({ password: z.string(), userId: z.string().optional() }),
       response: z.object({ result: z.literal(true) }).or(
@@ -469,10 +536,13 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
           ),
         })
       ),
-      status: [200, 400],
+      status: [200, 400, 403],
     }),
     async (ctx, next) => {
       const { password, userId } = ctx.guard.body;
+      if (userId) {
+        assertHasScope(ctx.auth, ManagementApiScope.ReadUsers);
+      }
       const [signInExperience, user] = await Promise.all([
         findDefaultSignInExperience(),
         userId && findUserById(userId),

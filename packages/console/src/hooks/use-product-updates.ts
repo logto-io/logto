@@ -1,117 +1,143 @@
 import { useLogto } from '@logto/react';
-import { appendPath, condString, trySafe } from '@silverhand/essentials';
-import { useCallback, useMemo, useState } from 'react';
-import useSWR from 'swr';
-import { z } from 'zod';
+import { trySafe } from '@silverhand/essentials';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { isCloud, productUpdatesBaseUrl } from '@/consts/env';
 
 import useCurrentUser from './use-current-user';
+import {
+  emptyInteractionState,
+  fetchProductUpdatesFeed,
+  filterUnreadProductUpdates,
+  getProductUpdatesUrl,
+  mergeStoredIds,
+  pickLaterIsoDate,
+  readInteractionState,
+  writeInteractionState,
+  type ProductUpdateFeedItem,
+  type ProductUpdateItem,
+  type ProductUpdatesInteractionState,
+} from './use-product-updates.utils';
 import useUserPreferences from './use-user-preferences';
 
-export type ProductUpdateFeedItem = {
-  id: string;
-  title: string;
-  summary: string;
-  publishedDate: string;
-};
-
-export type ProductUpdateItem = ProductUpdateFeedItem & {
-  url: string;
-};
-
-export type FilterUnreadProductUpdatesOptions = {
-  userCreatedAt: number;
-  lastReadUpdateAt?: string;
-  now?: number;
-};
+export type { ProductUpdateFeedItem, ProductUpdateItem } from './use-product-updates.utils';
 
 export type UseProductUpdatesResult = {
   readonly items: readonly ProductUpdateItem[];
   readonly dismissItem: (id: string) => void;
   readonly dismissAll: () => void;
-  readonly markInteracted: () => void;
+  readonly markItemShown: (id: string) => boolean;
 };
 
-type SessionState = {
-  readonly userId: string;
-  readonly initialLastReadUpdateAt?: string;
-  readonly dismissedIds: readonly string[];
-  readonly isDismissedAll: boolean;
-  readonly hasPersistedWatermark: boolean;
+type FeedState = {
+  readonly url: string;
+  readonly items: readonly ProductUpdateFeedItem[];
 };
 
-export const productUpdatesMaxAgeMs = 30 * 24 * 60 * 60 * 1000;
-
-export const productUpdateFeedItemGuard = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  summary: z.string(),
-  publishedDate: z.string().min(1),
-}) satisfies z.ZodType<ProductUpdateFeedItem>;
-
-export const productUpdatesFeedGuard = z.array(productUpdateFeedItemGuard);
-
-export const getProductUpdatesUrl = (
-  language: string,
-  pathnames: readonly string[],
-  baseUrl: string = productUpdatesBaseUrl
-): string | undefined => {
-  const trimmedLanguage = language.trim();
-  const localePrefix = condString(
-    trimmedLanguage && trimmedLanguage.toLowerCase() !== 'en' && encodeURIComponent(trimmedLanguage)
-  );
-
-  return trySafe(() => appendPath(new URL(baseUrl), localePrefix, ...pathnames).href);
+type UserInteractionSnapshot = {
+  readonly userId?: string;
+  readonly state: ProductUpdatesInteractionState;
 };
 
-export const isProductUpdatesFeedUrl = (
-  key: string,
-  baseUrl: string = productUpdatesBaseUrl
-): boolean => {
-  const parsedBaseUrl = trySafe(() => new URL(baseUrl));
-  const parsedKey = trySafe(() => new URL(key));
+type InteractionIdField = 'dismissedIds' | 'shownIds';
 
-  return Boolean(
-    parsedBaseUrl &&
-      parsedKey &&
-      parsedKey.origin === parsedBaseUrl.origin &&
-      parsedKey.pathname.endsWith('/updates.json')
-  );
+const mergeInteractionStates = (
+  first: ProductUpdatesInteractionState,
+  second: ProductUpdatesInteractionState,
+  obsoleteIds?: ReadonlySet<string>
+): ProductUpdatesInteractionState => {
+  const pendingWatermark = pickLaterIsoDate(first.pendingWatermark, second.pendingWatermark);
+
+  return {
+    dismissedIds: mergeStoredIds([first.dismissedIds, second.dismissedIds], obsoleteIds),
+    shownIds: mergeStoredIds([first.shownIds, second.shownIds], obsoleteIds),
+    ...(pendingWatermark ? { pendingWatermark } : {}),
+  };
 };
 
-export const filterUnreadProductUpdates = <T extends Pick<ProductUpdateFeedItem, 'publishedDate'>>(
-  items: readonly T[],
-  { userCreatedAt, lastReadUpdateAt, now = Date.now() }: FilterUnreadProductUpdatesOptions
-): T[] => {
-  const lastReadAt = lastReadUpdateAt ? Date.parse(lastReadUpdateAt) : Number.NaN;
-  const watermark = Number.isNaN(lastReadAt) ? userCreatedAt : Math.max(userCreatedAt, lastReadAt);
-  const cutoff = now - productUpdatesMaxAgeMs;
+const useProductUpdatesInteractionState = (
+  userId: string | undefined,
+  obsoleteIds: ReadonlySet<string>
+) => {
+  const fallbackByUserRef = useRef(new Map<string, ProductUpdatesInteractionState>());
 
-  return items
-    .filter(({ publishedDate }) => {
-      const publishedAt = Date.parse(publishedDate);
-      return publishedAt > watermark && publishedAt >= cutoff;
-    })
-    .slice()
-    .sort((first, second) => Date.parse(second.publishedDate) - Date.parse(first.publishedDate));
-};
-
-const fetchProductUpdatesFeed = async (url: string): Promise<readonly ProductUpdateFeedItem[]> => {
-  try {
-    const response = await fetch(url);
-
-    if (!response.ok) {
-      return [];
+  const readLatest = useCallback((targetUserId?: string): ProductUpdatesInteractionState => {
+    if (!targetUserId) {
+      return emptyInteractionState;
     }
 
-    const payload: unknown = await response.json();
-    const parsed = productUpdatesFeedGuard.safeParse(payload);
+    const fallback = fallbackByUserRef.current.get(targetUserId) ?? emptyInteractionState;
+    return mergeInteractionStates(fallback, readInteractionState(targetUserId));
+  }, []);
 
-    return parsed.success ? parsed.data : [];
-  } catch {
-    return [];
-  }
+  const [snapshot, setSnapshot] = useState<UserInteractionSnapshot>(() => ({
+    userId,
+    state: readLatest(userId),
+  }));
+
+  const currentState = useMemo(
+    () => (snapshot.userId === userId ? snapshot.state : readLatest(userId)),
+    [readLatest, snapshot, userId]
+  );
+
+  const appendIds = useCallback(
+    (
+      field: InteractionIdField,
+      ids: readonly string[],
+      getPendingWatermark?: (nextIds: readonly string[]) => string | undefined
+    ) => {
+      if (!userId || ids.length === 0) {
+        return;
+      }
+
+      const latest = mergeInteractionStates(currentState, readLatest(userId), obsoleteIds);
+      const nextFieldIds = mergeStoredIds([latest[field], ids], obsoleteIds);
+      const pendingWatermark = pickLaterIsoDate(
+        latest.pendingWatermark,
+        getPendingWatermark?.(nextFieldIds)
+      );
+      const next: ProductUpdatesInteractionState = {
+        ...latest,
+        [field]: nextFieldIds,
+        ...(pendingWatermark ? { pendingWatermark } : {}),
+      };
+
+      fallbackByUserRef.current.set(userId, next);
+      writeInteractionState(userId, next);
+
+      if (field === 'dismissedIds') {
+        setSnapshot({ userId, state: next });
+      }
+    },
+    [currentState, obsoleteIds, readLatest, userId]
+  );
+
+  const clearPendingWatermark = useCallback(
+    (targetUserId: string, watermark: string) => {
+      const latest = readLatest(targetUserId);
+
+      if (latest.pendingWatermark !== watermark) {
+        return;
+      }
+
+      const next: ProductUpdatesInteractionState = {
+        dismissedIds: latest.dismissedIds,
+        shownIds: latest.shownIds,
+      };
+
+      fallbackByUserRef.current.set(targetUserId, next);
+      writeInteractionState(targetUserId, next);
+      setSnapshot({ userId: targetUserId, state: next });
+    },
+    [readLatest]
+  );
+
+  return {
+    state: currentState,
+    readLatest,
+    appendIds,
+    clearPendingWatermark,
+  };
 };
 
 export const useProductUpdates = (): UseProductUpdatesResult => {
@@ -125,126 +151,165 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
 
   const isReady =
     isCloud && isAuthenticated && isUserLoaded && Boolean(user) && isPreferencesLoaded;
+  const activeUserId = isAuthenticated && isUserLoaded ? user?.id : undefined;
   const feedUrl = isReady
-    ? (getProductUpdatesUrl(userPreferences.language, ['updates.json']) ?? null)
-    : null;
+    ? getProductUpdatesUrl(userPreferences.language, ['updates.json'], productUpdatesBaseUrl)
+    : undefined;
 
-  const { data: feedItems } = useSWR<readonly ProductUpdateFeedItem[]>(
-    feedUrl,
-    fetchProductUpdatesFeed,
-    {
-      revalidateOnFocus: false,
-      revalidateOnReconnect: false,
-      revalidateIfStale: false,
-      shouldRetryOnError: false,
+  const [feedState, setFeedState] = useState<FeedState>();
+  const attemptedWatermarkByUserRef = useRef(new Map<string, string>());
+
+  useEffect(() => {
+    if (!feedUrl) {
+      return;
     }
-  );
 
-  const [session, setSession] = useState<SessionState>();
-  const activeSession = user && session?.userId === user.id ? session : undefined;
-  const effectiveLastReadUpdateAt = activeSession
-    ? activeSession.initialLastReadUpdateAt
-    : userPreferences.lastReadUpdateAt;
+    const controller = new AbortController();
 
-  const initialUnread = useMemo(() => {
+    void (async () => {
+      const items = await fetchProductUpdatesFeed(feedUrl, controller.signal);
+
+      if (!controller.signal.aborted) {
+        setFeedState({ url: feedUrl, items });
+      }
+    })();
+
+    return () => {
+      controller.abort();
+    };
+  }, [feedUrl]);
+
+  const feedItems = feedUrl && feedState?.url === feedUrl ? feedState.items : undefined;
+
+  const unreadFeedItems = useMemo(() => {
     if (!isReady || !user || !feedItems) {
       return [];
     }
 
     return filterUnreadProductUpdates(feedItems, {
       userCreatedAt: user.createdAt,
-      lastReadUpdateAt: effectiveLastReadUpdateAt,
-    }).flatMap((item): ProductUpdateItem[] => {
-      const url = getProductUpdatesUrl(userPreferences.language, [
-        'updates',
-        encodeURIComponent(item.id),
-      ]);
-
-      return url ? [{ ...item, url }] : [];
+      lastReadUpdateAt: userPreferences.lastReadUpdateAt,
     });
-  }, [effectiveLastReadUpdateAt, feedItems, isReady, user, userPreferences.language]);
+  }, [feedItems, isReady, user, userPreferences.lastReadUpdateAt]);
 
-  const items = useMemo(() => {
-    if (!activeSession) {
-      return initialUnread;
+  const eligibleItems = useMemo(
+    () =>
+      unreadFeedItems.flatMap((item): ProductUpdateItem[] => {
+        const url = getProductUpdatesUrl(
+          userPreferences.language,
+          ['updates', encodeURIComponent(item.id)],
+          productUpdatesBaseUrl
+        );
+
+        return url ? [{ ...item, url }] : [];
+      }),
+    [unreadFeedItems, userPreferences.language]
+  );
+
+  // Only IDs known in the current feed to be expired or already covered by `lastReadUpdateAt`
+  // are evicted on write—so unseen IDs written by a newer tab are always preserved.
+  const obsoleteItemIds = useMemo(() => {
+    if (!isReady || !user || !feedItems) {
+      return new Set<string>();
     }
 
-    if (activeSession.isDismissedAll) {
-      return [];
+    const unreadIdSet = new Set(unreadFeedItems.map(({ id }) => id));
+    return new Set(feedItems.map(({ id }) => id).filter((id) => !unreadIdSet.has(id)));
+  }, [feedItems, isReady, unreadFeedItems, user]);
+
+  const {
+    state: interactionState,
+    readLatest,
+    appendIds,
+    clearPendingWatermark,
+  } = useProductUpdatesInteractionState(activeUserId, obsoleteItemIds);
+
+  const items = useMemo(
+    () => eligibleItems.filter(({ id }) => !interactionState.dismissedIds.includes(id)),
+    [eligibleItems, interactionState.dismissedIds]
+  );
+
+  const { pendingWatermark } = interactionState;
+
+  // Reconcile a pending watermark recorded by an explicit stack clear (both immediately and on
+  // subsequent remounts after a transient write failure) without letting stale tabs regress it.
+  useEffect(() => {
+    if (!isReady || !activeUserId || !pendingWatermark) {
+      return;
     }
 
-    return initialUnread.filter(({ id }) => !activeSession.dismissedIds.includes(id));
-  }, [activeSession, initialUnread]);
+    const lastReadTime = userPreferences.lastReadUpdateAt
+      ? Date.parse(userPreferences.lastReadUpdateAt)
+      : Number.NaN;
 
-  const applySessionInteraction = useCallback(
-    (updater: (current: SessionState) => SessionState) => {
-      if (!user) {
+    if (!Number.isNaN(lastReadTime) && lastReadTime >= Date.parse(pendingWatermark)) {
+      clearPendingWatermark(activeUserId, pendingWatermark);
+      return;
+    }
+
+    if (attemptedWatermarkByUserRef.current.get(activeUserId) === pendingWatermark) {
+      return;
+    }
+
+    attemptedWatermarkByUserRef.current.set(activeUserId, pendingWatermark);
+    void trySafe(async () => {
+      await updateUserPreferences({ lastReadUpdateAt: pendingWatermark });
+      clearPendingWatermark(activeUserId, pendingWatermark);
+    });
+  }, [
+    activeUserId,
+    clearPendingWatermark,
+    isReady,
+    pendingWatermark,
+    updateUserPreferences,
+    userPreferences.lastReadUpdateAt,
+  ]);
+
+  const getPendingWatermarkIfCleared = useCallback(
+    (nextDismissedIds: readonly string[]) => {
+      if (eligibleItems.length === 0) {
         return;
       }
 
-      const latestPublishedDate = initialUnread[0]?.publishedDate;
-      const shouldPersist = Boolean(latestPublishedDate && !activeSession?.hasPersistedWatermark);
-
-      setSession((current) => {
-        const base: SessionState =
-          current?.userId === user.id
-            ? current
-            : {
-                userId: user.id,
-                initialLastReadUpdateAt: userPreferences.lastReadUpdateAt,
-                dismissedIds: [],
-                isDismissedAll: false,
-                hasPersistedWatermark: false,
-              };
-
-        return updater({
-          ...base,
-          hasPersistedWatermark: base.hasPersistedWatermark || shouldPersist,
-        });
-      });
-
-      if (shouldPersist && latestPublishedDate) {
-        void trySafe(async () => {
-          await updateUserPreferences({ lastReadUpdateAt: latestPublishedDate });
-        });
-      }
+      const dismissedIdSet = new Set(nextDismissedIds);
+      return eligibleItems.every(({ id }) => dismissedIdSet.has(id))
+        ? eligibleItems[0]?.publishedDate
+        : undefined;
     },
-    [
-      activeSession?.hasPersistedWatermark,
-      initialUnread,
-      updateUserPreferences,
-      user,
-      userPreferences.lastReadUpdateAt,
-    ]
+    [eligibleItems]
   );
-
-  const markInteracted = useCallback(() => {
-    applySessionInteraction((current) => current);
-  }, [applySessionInteraction]);
 
   const dismissItem = useCallback(
     (id: string) => {
-      applySessionInteraction((current) => ({
-        ...current,
-        dismissedIds: current.dismissedIds.includes(id)
-          ? current.dismissedIds
-          : [...current.dismissedIds, id],
-      }));
+      appendIds('dismissedIds', [id], getPendingWatermarkIfCleared);
     },
-    [applySessionInteraction]
+    [appendIds, getPendingWatermarkIfCleared]
   );
 
   const dismissAll = useCallback(() => {
-    applySessionInteraction((current) => ({
-      ...current,
-      isDismissedAll: true,
-    }));
-  }, [applySessionInteraction]);
+    appendIds(
+      'dismissedIds',
+      eligibleItems.map(({ id }) => id),
+      getPendingWatermarkIfCleared
+    );
+  }, [appendIds, eligibleItems, getPendingWatermarkIfCleared]);
+
+  const markItemShown = useCallback(
+    (id: string): boolean => {
+      if (!activeUserId || readLatest(activeUserId).shownIds.includes(id)) {
+        return false;
+      }
+
+      appendIds('shownIds', [id]);
+      return true;
+    },
+    [activeUserId, appendIds, readLatest]
+  );
 
   return {
     items,
     dismissItem,
     dismissAll,
-    markInteracted,
+    markItemShown,
   };
 };

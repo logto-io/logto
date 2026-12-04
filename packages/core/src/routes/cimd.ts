@@ -1,12 +1,14 @@
 import { UserScope } from '@logto/core-kit';
 import {
   ApplicationUserConsentScopeType,
+  ManagementApiScope,
   applicationUserConsentScopesResponseGuard,
 } from '@logto/schemas';
 import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from './types.js';
@@ -39,6 +41,7 @@ export default function cimdRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/cimd/user-consent-scopes',
+    koaManagementApiPermission(ManagementApiScope.ReadApplications),
     koaGuard({
       response: applicationUserConsentScopesResponseGuard,
       status: [200],

@@ -1,4 +1,4 @@
-import { type CreateJob, Jobs } from '@logto/schemas';
+import { type CreateJob, Jobs, type Log, Logs } from '@logto/schemas';
 import { type CommonQueryMethods, sql } from '@silverhand/slonik';
 
 import { buildInsertIntoWithPool } from '#src/database/insert-into.js';
@@ -17,6 +17,13 @@ export const createJobQueries = (pool: CommonQueryMethods) => {
    * `dedupeKey` that matches an active row of the same type fails with a unique violation.
    */
   const enqueueJob = async (data: EnqueueJobData) => insertJob(data);
+
+  const enqueueJobWithLog = async (job: EnqueueJobData, log: Pick<Log, 'key' | 'payload'>) =>
+    pool.transaction(async (connection) => {
+      const insertInto = buildInsertIntoWithPool(connection);
+      await insertInto(Jobs)(job);
+      await insertInto(Logs)({ ...log, id: job.id });
+    });
 
   /**
    * Count active jobs of the given `type` for the current tenant, bounded at `limit` via an
@@ -49,5 +56,5 @@ export const createJobQueries = (pool: CommonQueryMethods) => {
       ) as bounded
     `);
 
-  return { enqueueJob, countJobsByType, countJobsByGroup };
+  return { enqueueJob, enqueueJobWithLog, countJobsByType, countJobsByGroup };
 };

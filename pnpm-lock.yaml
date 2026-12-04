@@ -292,6 +292,9 @@ importers:
       react-top-loading-bar:
         specifier: ^2.3.1
         version: 2.3.1(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -4162,6 +4165,9 @@ importers:
       remark-gfm:
         specifier: ^4.0.0
         version: 4.0.1(supports-color@10.0.0)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -4508,6 +4514,9 @@ importers:
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@5.5.0)
+      eslint-plugin-node-security:
+        specifier: ^6.3.8
+        version: 6.3.10(eslint@8.57.0(supports-color@5.5.0))(typescript@5.9.3)
       jest:
         specifier: ^29.7.0
         version: 29.7.0(@types/node@26.6.5)(supports-color@5.5.0)(ts-node@10.9.2(@swc/core@1.3.52(@swc/helpers@0.5.1))(@types/node@26.6.5)(typescript@5.9.3))
@@ -4628,6 +4637,9 @@ importers:
       react-i18next:
         specifier: ^12.3.1
         version: 12.3.1(i18next@22.4.15)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -4697,6 +4709,9 @@ importers:
       react-dom:
         specifier: ^18.3.1
         version: 18.3.1(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -4989,6 +5004,9 @@ importers:
       react-top-loading-bar:
         specifier: ^2.3.1
         version: 2.3.1(react@18.3.1)
+      sass:
+        specifier: ^1.77.8
+        version: 1.77.8
       stylelint:
         specifier: ^15.0.0
         version: 15.11.0(supports-color@10.0.0)(typescript@5.9.3)
@@ -6577,6 +6595,21 @@ packages:
       '@types/node': '>=18'
     peerDependenciesMeta:
       '@types/node':
+        optional: true
+
+  '@interlace/eslint-devkit@2.5.3':
+    resolution: {integrity: sha512-4Pnf7PxZSve3Gc1tD8E9KKzTrZ07TgjZM/jmjMJwDJTYVZ5FUW1pYxYqMOQeDbH0Ruuga/aZFMvz3kI7P/LICg==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+    peerDependencies:
+      eslint: ^8.40.0 || ^9.0.0 || ^10.0.0
+      oxc-resolver: ^11.24.2
+      typescript: '>=4.8.4'
+    peerDependenciesMeta:
+      eslint:
+        optional: true
+      oxc-resolver:
+        optional: true
+      typescript:
         optional: true
 
   '@isaacs/fs-minipass@4.0.1':
@@ -10778,6 +10811,15 @@ packages:
   eslint-plugin-no-use-extend-native@0.5.0:
     resolution: {integrity: sha512-dBNjs8hor8rJgeXLH4HTut5eD3RGWf9JUsadIfuL7UosVQ/dnvOKwxEcRrXrFxrMZ8llUVWT+hOimxJABsAUzQ==}
     engines: {node: '>=6.0.0'}
+
+  eslint-plugin-node-security@6.3.10:
+    resolution: {integrity: sha512-FS92BwCbpyFyS2MaK+P0y5R0TDlcX6axaHlJxdJCJ6SVFDMAb+Ihdylx/GLey+KZB5lWWdEvOF0+CBIOmJtYIA==}
+    engines: {node: '>=22.13.0'}
+    peerDependencies:
+      eslint: ^8.40.0 || ^9.0.0 || ^10.0.0
+    peerDependenciesMeta:
+      eslint:
+        optional: true
 
   eslint-plugin-prettier@5.1.3:
     resolution: {integrity: sha512-C9GCVAs4Eq7ZC/XFQHITLiHJxQngdtraXaM+LoUFoFp/lHNl2Zn8f3WQbe9HvTBBQ9YnKFB0/2Ajdqwo5D1EAw==}
@@ -17620,6 +17662,11 @@ snapshots:
     optionalDependencies:
       '@types/node': 26.6.5
 
+  '@interlace/eslint-devkit@2.5.3(eslint@8.57.0(supports-color@5.5.0))(typescript@5.9.3)':
+    optionalDependencies:
+      eslint: 8.57.0(supports-color@5.5.0)
+      typescript: 5.9.3
+
   '@isaacs/fs-minipass@4.0.1':
     dependencies:
       minipass: 7.1.3
@@ -23030,6 +23077,15 @@ snapshots:
       is-js-type: 2.0.0
       is-obj-prop: 1.0.0
       is-proto-prop: 2.0.0
+
+  eslint-plugin-node-security@6.3.10(eslint@8.57.0(supports-color@5.5.0))(typescript@5.9.3):
+    dependencies:
+      '@interlace/eslint-devkit': 2.5.3(eslint@8.57.0(supports-color@5.5.0))(typescript@5.9.3)
+    optionalDependencies:
+      eslint: 8.57.0(supports-color@5.5.0)
+    transitivePeerDependencies:
+      - oxc-resolver
+      - typescript
 
   eslint-plugin-prettier@5.1.3(eslint-config-prettier@9.1.0(eslint@8.57.0(supports-color@10.0.0)))(eslint@8.57.0(supports-color@10.0.0))(prettier@3.5.3):
     dependencies:

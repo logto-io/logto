@@ -172,6 +172,11 @@ export class PasswordPolicyChecker {
   async check(password: string, userInfo?: UserInfo): Promise<PasswordIssue[]> {
     const issues: PasswordIssue[] = this.fastCheck(password);
 
+    // Already rejected, and the restricted-phrase scan below is quadratic in the password length.
+    if (password.length > this.policy.length.max) {
+      return issues;
+    }
+
     if (this.policy.rejects.pwned && (await this.hasBeenPwned(password))) {
       issues.push({
         code: 'password_rejected.pwned',

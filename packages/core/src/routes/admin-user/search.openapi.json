@@ -5,6 +5,14 @@
         "parameters": [
           {
             "in": "query",
+            "name": "includePasswordHash",
+            "description": "Provide a truthy value (`true`, `1`, `yes`) to include `passwordDigest` and `passwordAlgorithm` for each user. This option requires the `all` scope and is ignored for read-only requests (`logto-read-only-access: true`).",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
             "name": "identityType",
             "description": "The external identity type to use for an exact user lookup. Use `social` for a social connector identity or `sso` for an enterprise SSO identity. Must be provided together with `identityProvider` and `identityId`. External identity filters are combined with other user filters using AND logic.",
             "schema": {
@@ -64,6 +72,12 @@
                 "schema": {
                   "items": {
                     "properties": {
+                      "passwordDigest": {
+                        "description": "The hashed password of the user. Present when `includePasswordHash` is truthy, the caller has the `all` scope, and the request is not read-only. `null` if the user has no password set."
+                      },
+                      "passwordAlgorithm": {
+                        "description": "The algorithm used to hash the password. Present when `includePasswordHash` is truthy, the caller has the `all` scope, and the request is not read-only. `null` if the user has no password set."
+                      },
                       "cimdClientId": {
                         "description": "The identifier of the CIMD (client ID metadata document) client from the user's first consent. `null` unless the user's first consent was granted to a CIMD client. Mutually exclusive with `applicationId`."
                       }

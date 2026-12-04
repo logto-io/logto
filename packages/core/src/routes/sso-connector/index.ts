@@ -1,4 +1,5 @@
 import {
+  ManagementApiScope,
   ProductEvent,
   SsoConnectors,
   SsoProviderType,
@@ -12,6 +13,7 @@ import { z } from 'zod';
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import { koaReportSubscriptionUpdates, koaQuotaGuard } from '#src/middleware/koa-quota-guard.js';
 import { ssoConnectorCreateGuard, ssoConnectorPatchGuard } from '#src/routes/sso-connector/type.js';
@@ -63,6 +65,7 @@ export default function singleSignOnConnectorsRoutes<T extends ManagementApiRout
   */
   router.get(
     '/sso-connector-providers',
+    koaManagementApiPermission(ManagementApiScope.ReadConnectors),
     koaGuard({
       response: ssoConnectorProvidersResponseGuard,
       status: [200],
@@ -175,6 +178,7 @@ export default function singleSignOnConnectorsRoutes<T extends ManagementApiRout
   /* Get all single sign on connectors */
   router.get(
     pathname,
+    koaManagementApiPermission(ManagementApiScope.ReadConnectors),
     koaPagination({ isOptional: true }),
     koaGuard({
       response: ssoConnectorWithProviderConfigGuard.array(),
@@ -206,6 +210,7 @@ export default function singleSignOnConnectorsRoutes<T extends ManagementApiRout
   /* Get a single sign on connector by id */
   router.get(
     `${pathname}/:id`,
+    koaManagementApiPermission(ManagementApiScope.ReadConnectors),
     koaGuard({
       params: z.object({ id: z.string().min(1) }),
       response: ssoConnectorWithProviderConfigGuard,

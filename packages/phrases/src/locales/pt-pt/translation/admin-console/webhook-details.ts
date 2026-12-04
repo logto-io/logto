@@ -16,6 +16,16 @@ const webhook_details = {
   deleted: 'O webhook foi excluído com sucesso.',
   settings_tab: 'Configurações',
   recent_requests_tab: 'Solicitações recentes (24h)',
+  recent_requests_tab_48h: 'Solicitações recentes (48h)',
+  logs: {
+    status: 'Estado',
+    request_error: 'Erro no pedido',
+    attempts: 'Tentativas',
+    retrying: 'A tentar novamente',
+    queued: 'Em fila',
+    redeliver: 'Reenviar',
+    redelivery_queued: 'Reenvio colocado em fila.',
+  },
   settings: {
     settings: 'Configurações',
     settings_description:

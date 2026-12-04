@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 
 import type { UserAssets } from '@logto/schemas';
 import {
+  ManagementApiScope,
   StorageProvider,
   userAssetsGuard,
   userAssetsServiceStatusGuard,
@@ -15,6 +16,7 @@ import { object } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import SystemContext from '#src/tenants/SystemContext.js';
 import assertThat from '#src/utils/assert-that.js';
 import { getConsoleLogFromContext } from '#src/utils/console.js';
@@ -28,6 +30,7 @@ export default function userAssetsRoutes<T extends ManagementApiRouter>(
 ) {
   router.get(
     '/user-assets/service-status',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: userAssetsServiceStatusGuard,
     }),

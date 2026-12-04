@@ -1,5 +1,6 @@
 import {
   Domains,
+  ManagementApiScope,
   ProductEvent,
   domainResponseGuard,
   domainSelectFields,
@@ -10,6 +11,7 @@ import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
 
 import { EnvSet } from '../env-set/index.js';
@@ -58,6 +60,7 @@ export default function domainRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/domains',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({ response: domainResponseGuard.array(), status: 200 }),
     async (ctx, next) => {
       const domains = await findAllDomains();
@@ -78,6 +81,7 @@ export default function domainRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/domains/:id',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       params: z.object({ id: z.string() }),
       response: domainResponseGuard,
@@ -112,6 +116,7 @@ export default function domainRoutes<T extends ManagementApiRouter>(
 
   router.get(
     verificationFilesPath,
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       params: z.object({ id: z.string() }),
       response: domainVerificationFilesGuard,

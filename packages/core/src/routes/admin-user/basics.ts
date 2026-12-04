@@ -1,6 +1,8 @@
 /* eslint-disable max-lines */
 import { emailRegEx, phoneRegEx, usernameRegEx } from '@logto/core-kit';
 import {
+  ManagementApiScope,
+  PredefinedScope,
   ProductEvent,
   UsersPasswordEncryptionMethod,
   adminTenantId,
@@ -21,12 +23,14 @@ import {
   buildAdminUserLogtoConfigResponse,
   buildUpdatedUserLogtoConfig,
 } from '#src/libraries/user-logto-config.js';
+import { isPasswordDigestCostAllowed } from '#src/libraries/user-password-verification.js';
 import {
   buildUserPasswordPayload,
   buildUserPasswordPayloadFromPassword,
   encryptUserPassword,
 } from '#src/libraries/user.utils.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
 import { getConsoleLogFromContext } from '#src/utils/console.js';
 
@@ -74,6 +78,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/users/:userId',
+    koaManagementApiPermission(ManagementApiScope.ReadUsers),
     koaGuard({
       params: object({ userId: string() }),
       query: object({
@@ -95,7 +100,10 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
         ssoIdentities: conditional(
           yes(includeSsoIdentities) && [...(await findUserSsoIdentities(userId))]
         ),
-        includePasswordHash: yes(includePasswordHash) && !ctx.auth.isReadOnly,
+        includePasswordHash:
+          yes(includePasswordHash) &&
+          !ctx.auth.isReadOnly &&
+          ctx.auth.scopes.has(PredefinedScope.All),
       });
 
       return next();
@@ -104,6 +112,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/users/:userId/custom-data',
+    koaManagementApiPermission(ManagementApiScope.ReadUsers),
     koaGuard({
       params: object({ userId: string() }),
       response: jsonObjectGuard,
@@ -123,6 +132,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/users/:userId/custom-data',
+    koaManagementApiPermission(ManagementApiScope.UpdateUsers),
     koaGuard({
       params: object({ userId: string() }),
       body: object({ customData: jsonObjectGuard }),
@@ -149,6 +159,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/users/:userId/logto-configs',
+    koaManagementApiPermission(ManagementApiScope.ReadUsers),
     koaGuard({
       params: object({ userId: string() }),
       response: adminUserLogtoConfigResponseGuard,
@@ -203,6 +214,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/users/:userId/profile',
+    koaManagementApiPermission(ManagementApiScope.UpdateUsers),
     koaGuard({
       params: object({ userId: string() }),
       body: object({ profile: userProfileGuard }),
@@ -229,6 +241,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.post(
     '/users',
+    koaManagementApiPermission(ManagementApiScope.CreateUsers),
     koaGuard({
       body: object({
         id: string().regex(customUserIdRegEx),
@@ -303,6 +316,16 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
         parseLegacyPassword(passwordDigest);
       }
 
+      assertThat(
+        !passwordDigest ||
+          !passwordAlgorithm ||
+          isPasswordDigestCostAllowed(passwordAlgorithm, passwordDigest),
+        new RequestError({
+          code: 'request.invalid_input',
+          details: 'The password digest format or cost parameters are not supported.',
+        })
+      );
+
       const id = customId ?? (await generateUserId());
       const passwordPayload = password
         ? buildUserPasswordPayload(await encryptUserPassword(password))
@@ -332,6 +355,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/users/:userId',
+    koaManagementApiPermission(ManagementApiScope.UpdateUsers),
     koaGuard({
       params: object({ userId: string() }),
       body: object({
@@ -364,6 +388,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/users/:userId/password',
+    koaManagementApiPermission(ManagementApiScope.UpdateUsers),
     koaGuard({
       params: object({ userId: string() }),
       body: object({ password: string().min(1) }),
@@ -391,6 +416,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/users/:userId/password/expiration',
+    koaManagementApiPermission(ManagementApiScope.UpdateUsers),
     koaGuard({
       params: object({ userId: string() }),
       body: object({ isExpired: boolean() }),
@@ -426,6 +452,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.post(
     '/users/:userId/password/verify',
+    koaManagementApiPermission(ManagementApiScope.UpdateUsers),
     koaGuard({
       params: object({ userId: string() }),
       body: object({ password: string().min(1) }),
@@ -448,6 +475,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/users/:userId/has-password',
+    koaManagementApiPermission(ManagementApiScope.ReadUsers),
     koaGuard({
       params: object({ userId: string() }),
       response: object({ hasPassword: boolean() }),
@@ -467,6 +495,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/users/:userId/is-suspended',
+    koaManagementApiPermission(ManagementApiScope.UpdateUsers),
     koaGuard({
       params: object({ userId: string() }),
       body: object({ isSuspended: boolean() }),
@@ -479,7 +508,12 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
         body: { isSuspended },
       } = ctx.guard;
 
-      await findUserById(userId);
+      const { isSuspended: wasSuspended } = await findUserById(userId);
+
+      // Sign out again before lifting the suspension, while the user cannot obtain new tokens.
+      if (wasSuspended && !isSuspended) {
+        await signOutUser(userId);
+      }
 
       const user = await updateUserById(userId, {
         isSuspended,
@@ -497,6 +531,7 @@ export default function adminUserBasicsRoutes<T extends ManagementApiRouter>(
 
   router.delete(
     '/users/:userId',
+    koaManagementApiPermission(ManagementApiScope.DeleteUsers),
     koaGuard({
       params: object({ userId: string() }),
       status: [204, 400, 404],

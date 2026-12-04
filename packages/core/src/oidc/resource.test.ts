@@ -22,13 +22,18 @@ describe('isThirdPartyApplication()', () => {
     findApplicationById.mockClear();
   });
 
-  it.each([demoAppApplicationId, accountCenterApplicationId, deviceDemoAppApplicationId])(
+  it.each([demoAppApplicationId, accountCenterApplicationId])(
     'should treat the built-in client %s as first-party without a database lookup',
     async (applicationId) => {
       await expect(isThirdPartyApplication(queries, applicationId)).resolves.toBe(false);
       expect(findApplicationById).not.toHaveBeenCalled();
     }
   );
+
+  it('should treat the built-in device-demo-app client as third-party without a database lookup', async () => {
+    await expect(isThirdPartyApplication(queries, deviceDemoAppApplicationId)).resolves.toBe(true);
+    expect(findApplicationById).not.toHaveBeenCalled();
+  });
 
   it('should return the stored flag for a registered application', async () => {
     findApplicationById.mockResolvedValueOnce({ ...mockApplication, isThirdParty: true });
@@ -59,13 +64,20 @@ describe('resolveIsThirdPartyApplication()', () => {
     findApplicationById.mockClear();
   });
 
-  it.each([demoAppApplicationId, accountCenterApplicationId, deviceDemoAppApplicationId])(
+  it.each([demoAppApplicationId, accountCenterApplicationId])(
     'should treat the built-in client %s as first-party without a database lookup',
     async (applicationId) => {
       await expect(resolveIsThirdPartyApplication(queries, applicationId)).resolves.toBe(false);
       expect(findApplicationById).not.toHaveBeenCalled();
     }
   );
+
+  it('should treat the built-in device-demo-app client as third-party without a database lookup', async () => {
+    await expect(resolveIsThirdPartyApplication(queries, deviceDemoAppApplicationId)).resolves.toBe(
+      true
+    );
+    expect(findApplicationById).not.toHaveBeenCalled();
+  });
 
   it('should treat a CIMD client identifier as third-party without a database lookup', async () => {
     await expect(

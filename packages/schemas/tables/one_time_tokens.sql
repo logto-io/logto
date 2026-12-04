@@ -5,7 +5,7 @@ create table one_time_tokens (
     references tenants (id) on update cascade on delete cascade,
   id varchar(21) not null,
   email varchar(128) not null,
-  token varchar(256) not null,
+  token varchar(256) /* @sensitive credential */ not null,
   context jsonb /* @use OneTimeTokenContext */ not null default '{}'::jsonb,
   status varchar(64) /* @use OneTimeTokenStatus */ not null default 'active',
   created_at timestamptz not null default(now()),

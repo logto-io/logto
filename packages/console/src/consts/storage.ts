@@ -12,7 +12,8 @@ export type StorageType =
   | 'oss_sidebar_cloud_upsell_dismissed_until'
   | 'license_usage_banner_dismissed_until'
   | 'manage_account_self_reconsent_attempted'
-  | 'subscription_cancel_feedback_submitted';
+  | 'subscription_cancel_feedback_submitted'
+  | 'product_updates';
 
 export const getStorageKey = <T extends StorageType>(forType: T) =>
   `logto:admin_console:${forType}` as const;
@@ -34,4 +35,6 @@ export const storageKeys = Object.freeze({
   manageAccountSelfReconsentAttempted: getStorageKey('manage_account_self_reconsent_attempted'),
   /** Whether this tab session has submitted cancellation feedback for a tenant, suffixed with the tenant ID. */
   subscriptionCancelFeedbackSubmitted: getStorageKey('subscription_cancel_feedback_submitted'),
+  /** Dismissed and shown product update IDs for a user, suffixed with the user ID. */
+  productUpdates: getStorageKey('product_updates'),
 } satisfies Record<CamelCase<StorageType>, string>);

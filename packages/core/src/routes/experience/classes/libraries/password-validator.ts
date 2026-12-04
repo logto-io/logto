@@ -1,8 +1,8 @@
 import { PasswordPolicyChecker, type UserInfo } from '@logto/core-kit';
 import { UsersPasswordEncryptionMethod, type SignInExperience, type User } from '@logto/schemas';
-import { argon2Verify } from 'hash-wasm';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { isPasswordValid } from '#src/libraries/user-password-verification.js';
 import { encryptUserPassword } from '#src/libraries/user.utils.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -61,7 +61,11 @@ export class PasswordValidator {
         !oldPasswordEncrypted ||
           // If the password is not encrypted with Argon2i, allow to reset the same password with Argon2i
           passwordEncryptionMethod !== UsersPasswordEncryptionMethod.Argon2i ||
-          !(await argon2Verify({ password, hash: oldPasswordEncrypted })),
+          !(await isPasswordValid({
+            password,
+            passwordEncrypted: oldPasswordEncrypted,
+            passwordEncryptionMethod,
+          })),
         new RequestError({ code: 'user.same_password', status: 422 })
       );
     }

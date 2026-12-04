@@ -5,10 +5,11 @@ import { readFileSync } from 'node:fs';
 import querystring from 'node:querystring';
 
 import { logtoGoogleOneTapCookieKey } from '@logto/connector-kit';
-import { userClaims } from '@logto/core-kit';
+import { UserScope, userClaims } from '@logto/core-kit';
 import type { I18nKey } from '@logto/phrases';
 import {
   customClientMetadataDefault,
+  deviceDemoAppApplicationId,
   extraParamsObjectGuard,
   inSeconds,
   logtoCookieKey,
@@ -16,7 +17,7 @@ import {
   ExtraParamsKey,
   type Json,
 } from '@logto/schemas';
-import { conditional, trySafe } from '@silverhand/essentials';
+import { conditional, deduplicateByKey, trySafe } from '@silverhand/essentials';
 import { NotFoundError } from '@silverhand/slonik';
 import { type i18n } from 'i18next';
 import { type KoaContextWithOIDC, Provider, type ResourceServer, errors } from 'oidc-provider';
@@ -75,10 +76,12 @@ import {
 import { getProviderFetchConfig } from './fetch.js';
 import { registerGrants } from './grants/index.js';
 import { installWildcardRedirectUriMatching } from './redirect-uri/index.js';
+import { resolveIssuableResourceScopes } from './resolve-issuable-scopes.js';
 import {
   findResource,
   findResourceScopes,
   getSharedResourceServerData,
+  isReservedResource,
   isThirdPartyApplication,
   filterResourceScopesForTheThirdPartyApplication,
 } from './resource.js';
@@ -90,6 +93,27 @@ const supportedSigningAlgs = Object.freeze(['RS256', 'PS256', 'ES256', 'ES384', 
 // Routes where findAccount loads the browser session's account without rotating the session ID, so
 // destroying the session removes its stored row. `resume` and `device_resume` rotate it first.
 const sessionAccountRoutes = new Set(['authorization', 'code_verification']);
+
+/**
+ * CIMD organization access is grant-scoped, so a Grant must never serve more than one
+ * authorization. The built-in device demo app also skips session grant reuse so every device
+ * authorization goes through the explicit consent screen instead of silently reusing an earlier
+ * preview grant.
+ */
+const canReuseSessionGrant = (envSet: EnvSet, clientId: string): boolean =>
+  !shouldTreatAsCimdClient(envSet, clientId) && clientId !== deviceDemoAppApplicationId;
+
+// Consent / authorization-stage routes where no single target organization is selected yet.
+// All other routes fail closed into isolated token-route scope resolution for third-party and
+// CIMD clients (including `pushed_authorization_request` and `device_authorization`, which call
+// `getResourceServerInfo` via `checkResource` solely to validate resource indicators without
+// persisting resource scopes).
+export const consentAuthorizationRoutes: ReadonlySet<string> = new Set([
+  'authorization',
+  'resume',
+  'code_verification',
+  'device_resume',
+]);
 
 export default function initOidc(
   tenantId: string,
@@ -114,12 +138,151 @@ export default function initOidc(
     overwrite: true,
   } as const);
 
-  const getResourceServerInfoCore = async (
+  const findPersonalApiScopes = async (clientId: string, userId: string, indicator: string) => {
+    const scopes = await libraries.users.findUserScopesForResourceIndicator(userId, indicator);
+    const personalOnly = { includeOrganizationResourceScopes: false };
+
+    return shouldTreatAsCimdClient(envSet, clientId)
+      ? filterResourceScopesForTheCimdClient(queries, indicator, scopes, personalOnly)
+      : filterResourceScopesForTheThirdPartyApplication(
+          libraries,
+          clientId,
+          indicator,
+          scopes,
+          personalOnly
+        );
+  };
+
+  const findOrganizationApiScopes = async (
+    clientId: string,
+    userId: string,
     indicator: string,
-    clientId: string | undefined,
-    userId: string | undefined,
-    organizationId: string | undefined
-  ): Promise<Pick<ResourceServer, 'accessTokenFormat' | 'jwt' | 'accessTokenTTL' | 'scope'>> => {
+    organizationId?: string | readonly string[]
+  ) => {
+    const scopes = await queries.organizations.relations.usersRoles.getUserResourceScopes(
+      userId,
+      indicator,
+      organizationId
+    );
+    const organizationOnly = { includeResourceScopes: false };
+
+    return shouldTreatAsCimdClient(envSet, clientId)
+      ? filterResourceScopesForTheCimdClient(queries, indicator, scopes, organizationOnly)
+      : filterResourceScopesForTheThirdPartyApplication(
+          libraries,
+          clientId,
+          indicator,
+          scopes,
+          organizationOnly
+        );
+  };
+
+  const shouldRestrictToConsentedOrganizations = async ({
+    treatAsCimdClient,
+    hasConsentResult,
+    existingGrantId,
+  }: {
+    treatAsCimdClient: boolean;
+    hasConsentResult: boolean;
+    existingGrantId: string | undefined;
+  }) => {
+    if (treatAsCimdClient) {
+      return false;
+    }
+
+    if (hasConsentResult) {
+      return true;
+    }
+
+    if (!existingGrantId) {
+      return false;
+    }
+
+    const grant = await oidc.Grant.find(existingGrantId);
+    return Boolean(grant?.getOIDCScope().split(' ').includes(UserScope.Organizations));
+  };
+
+  /**
+   * Resolve consent/authorization-stage API scopes for third-party and CIMD clients.
+   * Returns only personal scopes when `requestsOrganizationsScope` is false; otherwise unions
+   * `(globalRoles ∩ personalConfig)` with `(orgRoles(targetOrganizations) ∩ orgConfig)`,
+   * narrowing registered apps to consented organizations on post-consent resume or repeat auth
+   * whose Grant already holds `UserScope.Organizations`.
+   */
+  const findConsentStageApiScopes = async ({
+    clientId,
+    userId,
+    indicator,
+    organizationId,
+    treatAsCimdClient,
+    hasConsentResult,
+    existingGrantId,
+    requestsOrganizationsScope,
+  }: {
+    clientId: string;
+    userId: string | undefined;
+    indicator: string;
+    organizationId: string | undefined;
+    treatAsCimdClient: boolean;
+    hasConsentResult: boolean;
+    existingGrantId: string | undefined;
+    requestsOrganizationsScope: boolean;
+  }) => {
+    if (!userId) {
+      return [];
+    }
+
+    if (!requestsOrganizationsScope) {
+      return findPersonalApiScopes(clientId, userId, indicator);
+    }
+
+    const restrictToConsentedOrganizations = await shouldRestrictToConsentedOrganizations({
+      treatAsCimdClient,
+      hasConsentResult,
+      existingGrantId,
+    });
+    const targetOrganizations = restrictToConsentedOrganizations
+      ? await queries.applications.userConsentOrganizations.findOrganizationIds(
+          clientId,
+          userId,
+          organizationId
+        )
+      : organizationId;
+
+    const [personalScopes, organizationScopes] = await Promise.all([
+      findPersonalApiScopes(clientId, userId, indicator),
+      findOrganizationApiScopes(clientId, userId, indicator, targetOrganizations),
+    ]);
+
+    return deduplicateByKey([...personalScopes, ...organizationScopes], 'id');
+  };
+  const getResourceServerInfoCore = async ({
+    indicator,
+    clientId,
+    userId,
+    organizationId,
+    route = '',
+    hasConsentResult,
+    existingGrantId,
+    requestsOrganizationsScope,
+  }: {
+    indicator: string;
+    clientId: string | undefined;
+    userId: string | undefined;
+    organizationId: string | undefined;
+    route: string | undefined;
+    hasConsentResult: boolean;
+    existingGrantId: string | undefined;
+    requestsOrganizationsScope: boolean;
+  }): Promise<Pick<ResourceServer, 'accessTokenFormat' | 'jwt' | 'accessTokenTTL' | 'scope'>> => {
+    /**
+     * Built-in device demo app is unremovable and uses Device Flow without `redirect_uri`
+     * protection; never allow it to obtain API resource access tokens on any tenant.
+     */
+    if (clientId === deviceDemoAppApplicationId) {
+      throw new errors.InvalidTarget('device demo app is not allowed to request API resources');
+    }
+
     const resourceServer = await findResource(queries, indicator);
 
     if (!resourceServer) {
@@ -127,6 +290,74 @@ export default function initOidc(
     }
 
     const { accessTokenTtl: accessTokenTTL } = resourceServer;
+    const treatAsCimdClient = shouldTreatAsCimdClient(envSet, clientId);
+    const isThirdParty =
+      treatAsCimdClient ||
+      (clientId !== undefined && (await isThirdPartyApplication(queries, clientId)));
+
+    if (isThirdParty && clientId) {
+      if (!consentAuthorizationRoutes.has(route)) {
+        const resolvedScopes = await resolveIssuableResourceScopes({
+          envSet,
+          queries,
+          libraries,
+          clientId,
+          userId,
+          indicator,
+          organizationId,
+        });
+
+        return {
+          ...getSharedResourceServerData(envSet),
+          accessTokenTTL,
+          scope: resolvedScopes.join(' '),
+        };
+      }
+
+      if (!isReservedResource(indicator)) {
+        const resolvedScopes = await findConsentStageApiScopes({
+          clientId,
+          userId,
+          indicator,
+          organizationId,
+          treatAsCimdClient,
+          hasConsentResult,
+          existingGrantId,
+          requestsOrganizationsScope,
+        });
+
+        return {
+          ...getSharedResourceServerData(envSet),
+          accessTokenTTL,
+          scope: resolvedScopes.map(({ name }) => name).join(' '),
+        };
+      }
+
+      // Preserve `ReservedResource.Organization` resolution on consent/authorization routes.
+      const scopes = await findResourceScopes({
+        queries,
+        libraries,
+        indicator,
+        findFromOrganizations: true,
+        organizationId,
+        applicationId: clientId,
+        userId,
+      });
+      const filteredScopes = treatAsCimdClient
+        ? await filterResourceScopesForTheCimdClient(queries, indicator, scopes)
+        : await filterResourceScopesForTheThirdPartyApplication(
+            libraries,
+            clientId,
+            indicator,
+            scopes
+          );
+
+      return {
+        ...getSharedResourceServerData(envSet),
+        accessTokenTTL,
+        scope: filteredScopes.map(({ name }) => name).join(' '),
+      };
+    }
 
     const scopes = await findResourceScopes({
       queries,
@@ -137,35 +368,6 @@ export default function initOidc(
       applicationId: clientId,
       userId,
     });
-
-    if (shouldTreatAsCimdClient(envSet, clientId)) {
-      /**
-       * CIMD clients are unregistered: the tenant-wide ceiling replaces the per-application
-       * consent configuration the third-party filter below reads.
-       */
-      const filteredScopes = await filterResourceScopesForTheCimdClient(queries, indicator, scopes);
-
-      return {
-        ...getSharedResourceServerData(envSet),
-        accessTokenTTL,
-        scope: filteredScopes.map(({ name }) => name).join(' '),
-      };
-    }
-
-    if (clientId && (await isThirdPartyApplication(queries, clientId))) {
-      const filteredScopes = await filterResourceScopesForTheThirdPartyApplication(
-        libraries,
-        clientId,
-        indicator,
-        scopes
-      );
-
-      return {
-        ...getSharedResourceServerData(envSet),
-        accessTokenTTL,
-        scope: filteredScopes.map(({ name }) => name).join(' '),
-      };
-    }
 
     return {
       ...getSharedResourceServerData(envSet),
@@ -254,7 +456,12 @@ export default function initOidc(
       // https://github.com/panva/node-oidc-provider/blob/main/docs/README.md#featuresresourceindicators
       resourceIndicators: {
         enabled: true,
-        defaultResource: async () => {
+        defaultResource: async (_ctx, client) => {
+          if (client.clientId === deviceDemoAppApplicationId) {
+            // eslint-disable-next-line @typescript-eslint/no-non-null-assertion -- Matches oidc-provider's default implementation returning `undefined`.
+            return undefined!;
+          }
+
           const resource = await findDefaultResource();
           // The default implementation returns `undefined` - https://github.com/panva/node-oidc-provider/blob/0c52469f08b0a4a1854d90a96546a3f7aa090e5e/lib/helpers/defaults.js#L195
           // eslint-disable-next-line @typescript-eslint/no-non-null-assertion
@@ -263,12 +470,24 @@ export default function initOidc(
         // Disable the auto use of authorization_code granted resource feature
         useGrantedResource: () => false,
         getResourceServerInfo: async (ctx, indicator) => {
-          const { client, params, session, entities } = ctx.oidc;
+          const { client, params, session, entities, route, result } = ctx.oidc;
           const userId = session?.accountId ?? entities.Account?.accountId;
           const organizationId =
             typeof params?.organization_id === 'string' ? params.organization_id : undefined;
+          const requestsOrganizationsScope =
+            typeof params?.scope === 'string' &&
+            params.scope.split(' ').includes(UserScope.Organizations);
 
-          return getResourceServerInfoCore(indicator, client?.clientId, userId, organizationId);
+          return getResourceServerInfoCore({
+            indicator,
+            clientId: client?.clientId,
+            userId,
+            organizationId,
+            route,
+            hasConsentResult: Boolean(result?.consent),
+            existingGrantId: conditional(client && session?.grantIdFor(client.clientId)),
+            requestsOrganizationsScope,
+          });
         },
       },
     },
@@ -373,14 +592,15 @@ export default function initOidc(
       const { account, client, provider, result, session } = ctx.oidc;
       const treatAsCimdClient = shouldTreatAsCimdClient(envSet, client?.clientId);
       /**
-       * CIMD organization access is grant-scoped, so a Grant must never serve more than one
-       * authorization — skip the session grant reuse. The `result.consent.grantId` branch
-       * stays: it is this same authorization's grant on the post-consent resume.
+       * The `result.consent.grantId` branch stays: it is this same authorization's grant on the
+       * post-consent resume.
        */
       const grantId =
         // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Keep oidc-provider's default loadExistingGrant fallback semantics.
         result?.consent?.grantId ||
-        (client && !treatAsCimdClient && session?.grantIdFor(client.clientId));
+        (client &&
+          canReuseSessionGrant(envSet, client.clientId) &&
+          session?.grantIdFor(client.clientId));
       const shouldCheckApplicationAccess =
         account &&
         client &&
@@ -436,7 +656,7 @@ export default function initOidc(
       const [tokenExchangeClaims, organizationApiResourceClaims, jwtCustomizedClaims] =
         await Promise.all([
           getExtraTokenClaimsForTokenExchange(ctx, token),
-          getExtraTokenClaimsForOrganizationApiResource(ctx, token),
+          getExtraTokenClaimsForOrganizationApiResource(ctx, token, { envSet, queries }),
           getExtraTokenClaimsForJwtCustomization(
             // eslint-disable-next-line no-restricted-syntax -- see `oidc.use(koaAuditLog(queries))` below;
             ctx as KoaContextWithOIDC & WithLogContext,

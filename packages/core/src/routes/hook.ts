@@ -1,5 +1,7 @@
+/* eslint-disable max-lines -- Webhook routes exceed 300 lines after attaching static Management API permission declarations. */
 import {
   Hooks,
+  ManagementApiScope,
   logResponseGuard,
   ProductEvent,
   type WebhookLogPrefix,
@@ -18,6 +20,7 @@ import { z } from 'zod';
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import { koaReportSubscriptionUpdates, koaQuotaGuard } from '#src/middleware/koa-quota-guard.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -68,6 +71,7 @@ export default function hookRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/hooks',
+    koaManagementApiPermission(ManagementApiScope.ReadHooks),
     koaPagination({ isOptional: true }),
     koaGuard({
       query: z.object({ includeExecutionStats: z.string().optional() }),
@@ -110,6 +114,7 @@ export default function hookRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/hooks/:id',
+    koaManagementApiPermission(ManagementApiScope.ReadHooks),
     koaGuard({
       params: z.object({ id: z.string() }),
       query: z.object({ includeExecutionStats: z.string().optional() }),
@@ -133,6 +138,7 @@ export default function hookRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/hooks/:id/recent-logs',
+    koaManagementApiPermission(ManagementApiScope.ReadHooks),
     koaPagination(),
     koaGuard({
       params: z.object({ id: z.string() }),
@@ -200,6 +206,7 @@ export default function hookRoutes<T extends ManagementApiRouter>(
   if (EnvSet.values.isDevFeaturesEnabled) {
     router.post(
       '/hooks/:id/recent-logs/:logId/redeliver',
+      koaManagementApiPermission(ManagementApiScope.UpdateHooks),
       koaGuard({
         params: z.object({ id: z.string(), logId: z.string() }),
         response: z.object({ logId: z.string() }),
@@ -218,6 +225,7 @@ export default function hookRoutes<T extends ManagementApiRouter>(
 
   router.post(
     '/hooks',
+    koaManagementApiPermission(ManagementApiScope.CreateHooks),
     koaQuotaGuard({ key: 'hooksLimit', quota }),
     koaGuard({
       body: Hooks.createGuard.omit({ id: true, signingKey: true }).extend({
@@ -226,6 +234,7 @@ export default function hookRoutes<T extends ManagementApiRouter>(
       }),
       response: Hooks.guard,
       responseForOpenApi: availableHookOpenApiGuard,
+      allowUnmaskedCredentials: ['signingKey'],
       status: [201, 400],
     }),
     koaReportSubscriptionUpdates({
@@ -255,6 +264,7 @@ export default function hookRoutes<T extends ManagementApiRouter>(
 
   router.post(
     '/hooks/:id/test',
+    koaManagementApiPermission(ManagementApiScope.UpdateHooks),
     koaGuard({
       params: z.object({ id: z.string() }),
       body: z.object({ events: nonemptyUniqueHookEventsGuard, config: hookConfigGuard }),
@@ -276,6 +286,7 @@ export default function hookRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/hooks/:id',
+    koaManagementApiPermission(ManagementApiScope.UpdateHooks),
     koaGuard({
       params: z.object({ id: z.string() }),
       body: Hooks.createGuard
@@ -303,10 +314,12 @@ export default function hookRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/hooks/:id/signing-key',
+    koaManagementApiPermission(ManagementApiScope.UpdateHooks),
     koaGuard({
       params: z.object({ id: z.string() }),
       response: Hooks.guard,
       responseForOpenApi: availableHookOpenApiGuard,
+      allowUnmaskedCredentials: ['signingKey'],
       status: [200, 404],
     }),
     async (ctx, next) => {
@@ -324,6 +337,7 @@ export default function hookRoutes<T extends ManagementApiRouter>(
 
   router.delete(
     '/hooks/:id',
+    koaManagementApiPermission(ManagementApiScope.DeleteHooks),
     koaGuard({ params: z.object({ id: z.string() }), status: [204, 404] }),
     koaReportSubscriptionUpdates({
       key: 'hooksLimit',
@@ -339,3 +353,4 @@ export default function hookRoutes<T extends ManagementApiRouter>(
     }
   );
 }
+/* eslint-enable max-lines */

@@ -1,4 +1,11 @@
-export const emailRegEx = /^\S+@\S+\.\S+$/;
+/**
+ * Excludes the address syntax that mail libraries parse (quotes, comments, groups, lists and domain
+ * literals) and control characters, which some of them drop, so an accepted value names exactly one
+ * mailbox. Each part also excludes the separator that follows it (`@` after the local part, `.`
+ * after a domain label), which keeps matching linear in the input length.
+ */
+export const emailRegEx =
+  /^[^\s\p{Cc}"(),:;<>@[\\\]]+@[^\s\p{Cc}"(),.:;<>@[\\\]]+(?:\.[^\s\p{Cc}"(),.:;<>@[\\\]]+)+$/u;
 /** Validates full email address or email domain. */
 export const emailOrEmailDomainRegEx =
   /^(?:[^\s@]+@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+|@[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?)+)$(?![\s\S])/u;

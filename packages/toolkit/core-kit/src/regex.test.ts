@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { dateRegEx, domainRegEx, emailOrEmailDomainRegEx, isValidCustomTenantId } from './regex.js';
+import {
+  dateRegEx,
+  domainRegEx,
+  emailOrEmailDomainRegEx,
+  emailRegEx,
+  isValidCustomTenantId,
+} from './regex.js';
 
 describe('Regular expressions should work as expected', () => {
   it('should allow valid domains that consists of 3 parts. E.g. foo.bar.com', () => {
@@ -71,6 +77,57 @@ describe('Regular expressions should work as expected', () => {
       expect(emailOrEmailDomainRegEx.test('@example..com')).toBe(false);
       expect(emailOrEmailDomainRegEx.test('@example_.com')).toBe(false);
       expect(emailOrEmailDomainRegEx.test('@example.com extra')).toBe(false);
+    });
+  });
+
+  describe('emailRegEx', () => {
+    it('should allow common email addresses', () => {
+      expect(emailRegEx.test('foo@bar.com')).toBe(true);
+      expect(emailRegEx.test('a.b+c@x.y.co')).toBe(true);
+      expect(emailRegEx.test("o'brien@example.io")).toBe(true);
+      expect(emailRegEx.test('用户@例子.广告')).toBe(true);
+    });
+
+    it('should not allow more than one @ or a list of addresses', () => {
+      expect(emailRegEx.test('foo@bar@baz.com')).toBe(false);
+      expect(emailRegEx.test('a@b.com,c@d.com')).toBe(false);
+    });
+
+    it('should not allow quoted, bracketed or empty domain labels', () => {
+      expect(emailRegEx.test('"x"@b.com')).toBe(false);
+      expect(emailRegEx.test('a@[1.2.3.4]')).toBe(false);
+      expect(emailRegEx.test('a@b..com')).toBe(false);
+      expect(emailRegEx.test('a@.b.com')).toBe(false);
+      expect(emailRegEx.test('a@b.com.')).toBe(false);
+    });
+
+    it.each([
+      ' ',
+      '"',
+      '(',
+      ')',
+      ',',
+      ':',
+      ';',
+      '<',
+      '>',
+      '[',
+      '\\',
+      ']',
+      '\u0001',
+      '\u007F',
+      '\u0085',
+    ])('should not allow %j in the local part or domain', (character) => {
+      expect(emailRegEx.test(`a${character}b@c.com`)).toBe(false);
+      expect(emailRegEx.test(`a@b${character}c.com`)).toBe(false);
+    });
+
+    it('should reject long invalid input in linear time', () => {
+      const start = performance.now();
+
+      expect(emailRegEx.test('@.'.repeat(1024) + ' ')).toBe(false);
+      expect(emailRegEx.test('a@' + 'b.'.repeat(16_384) + ' ')).toBe(false);
+      expect(performance.now() - start).toBeLessThan(100);
     });
   });
 

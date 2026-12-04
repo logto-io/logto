@@ -9,7 +9,7 @@
     "/api/domains": {
       "get": {
         "summary": "Get domains",
-        "description": "Get all of your custom domains.",
+        "description": "Get all of your custom domains. Calling this endpoint triggers outbound domain-status synchronization with the remote DNS/edge provider for each domain, so avoid high-frequency polling.",
         "parameters": [],
         "responses": {
           "200": {
@@ -70,7 +70,7 @@
     "/api/domains/{id}": {
       "get": {
         "summary": "Get domain",
-        "description": "Get domain details by ID, by calling this API, the domain status will be synced from remote provider.",
+        "description": "Get domain details by ID. Calling this endpoint triggers outbound domain-status synchronization with the remote DNS/edge provider, so avoid high-frequency polling.",
         "responses": {
           "200": {
             "description": "Details of the domain."

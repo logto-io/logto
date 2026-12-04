@@ -81,6 +81,22 @@ describe('koaAuth middleware', () => {
     stub.restore();
   });
 
+  it.each([true, false])('marks Management API auth when dev features are %s', async (enabled) => {
+    const stub = Sinon.stub(EnvSet, 'values').value({
+      ...EnvSet.values,
+      developmentUserId: 'foo',
+      isDevFeaturesEnabled: enabled,
+    });
+
+    try {
+      await koaAuth(mockEnvSet, audience, { isManagementApi: true })(ctx, next);
+      expect(ctx.auth.isManagementApi).toBe(enabled ? true : undefined);
+      expect(ctx.auth.scopes).toEqual(new Set(['all']));
+    } finally {
+      stub.restore();
+    }
+  });
+
   it('should read `development-user-id` from headers if not production and not integration test', async () => {
     const mockCtx = {
       ...ctx,

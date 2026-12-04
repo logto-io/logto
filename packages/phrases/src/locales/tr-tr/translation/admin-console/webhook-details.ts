@@ -16,6 +16,16 @@ const webhook_details = {
   deleted: 'Webhook başarıyla silindi.',
   settings_tab: 'Ayarlar',
   recent_requests_tab: 'Son istekler (24s)',
+  recent_requests_tab_48h: 'Son istekler (48s)',
+  logs: {
+    status: 'Durum',
+    request_error: 'İstek hatası',
+    attempts: 'Denemeler',
+    retrying: 'Yeniden deneniyor',
+    queued: 'Kuyrukta',
+    redeliver: 'Yeniden teslim et',
+    redelivery_queued: 'Yeniden teslim sıraya alındı.',
+  },
   settings: {
     settings: 'Ayarlar',
     settings_description:

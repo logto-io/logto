@@ -1,8 +1,9 @@
-import { connectorFactoryResponseGuard } from '@logto/schemas';
+import { ManagementApiScope, connectorFactoryResponseGuard } from '@logto/schemas';
 import { string, object } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
 import { loadConnectorFactories, transpileConnectorFactory } from '#src/utils/connectors/index.js';
 
@@ -13,6 +14,7 @@ export default function connectorFactoryRoutes<T extends ManagementApiRouter>(
 ) {
   router.get(
     '/connector-factories',
+    koaManagementApiPermission(ManagementApiScope.ReadConnectors),
     koaGuard({
       response: connectorFactoryResponseGuard.array(),
       status: [200],
@@ -29,6 +31,7 @@ export default function connectorFactoryRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/connector-factories/:id',
+    koaManagementApiPermission(ManagementApiScope.ReadConnectors),
     koaGuard({
       params: object({ id: string().min(1) }),
       response: connectorFactoryResponseGuard,

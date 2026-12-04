@@ -1,4 +1,4 @@
-import { OrganizationRoles } from '@logto/schemas';
+import { ManagementApiScope, OrganizationRoles } from '@logto/schemas';
 import type Router from 'koa-router';
 import { z } from 'zod';
 
@@ -6,6 +6,7 @@ import RequestError from '#src/errors/RequestError/index.js';
 import { type WithAuthContext } from '#src/middleware/koa-auth/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import { type WithHookContext } from '#src/middleware/koa-management-api-hooks.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import type OrganizationQueries from '#src/queries/organization/index.js';
 
@@ -36,6 +37,7 @@ export default function applicationRoleRelationRoutes(
 
   router.get(
     pathname,
+    koaManagementApiPermission(ManagementApiScope.ReadOrganizations),
     koaPagination({ isOptional: true }),
     koaGuard({
       params: z.object(params),

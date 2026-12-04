@@ -1,5 +1,6 @@
 import {
   logResponseGuard,
+  ManagementApiScope,
   action,
   interaction,
   token,
@@ -15,6 +16,7 @@ import type { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import assertThat from '#src/utils/assert-that.js';
 import { buildLogCursorPage, decodeLogCursor } from '#src/utils/log-cursor.js';
@@ -211,6 +213,7 @@ export default function logRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/logs',
+    koaManagementApiPermission(ManagementApiScope.ReadLogs),
     koaPagination({
       skip: (context) => context.request.query.pagination === 'cursor',
     }),
@@ -267,6 +270,7 @@ export default function logRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/logs/:id',
+    koaManagementApiPermission(ManagementApiScope.ReadLogs),
     koaGuard({
       params: object({ id: string().min(1) }),
       response: logResponseGuard,

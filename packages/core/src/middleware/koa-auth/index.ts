@@ -94,7 +94,8 @@ export const isKoaAuthMiddleware = <Type extends IMiddleware>(function_: Type) =
 
 export default function koaAuth<StateT, ContextT extends IRouterParamContext, ResponseBodyT>(
   envSet: EnvSet,
-  audience: string
+  audience: string,
+  { isManagementApi = false }: { isManagementApi?: boolean } = {}
 ): MiddlewareType<StateT, WithAuthContext<ContextT>, ResponseBodyT> {
   const authMiddleware: MiddlewareType<StateT, WithAuthContext<ContextT>, ResponseBodyT> = async (
     ctx,
@@ -115,6 +116,8 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
       type: sub === clientId ? 'app' : 'user',
       id: sub,
       scopes: new Set(scopes),
+      // Fine-grained Management API access is enabled only on the Management API router.
+      ...(isManagementApi && EnvSet.values.isDevFeaturesEnabled && { isManagementApi }),
     };
 
     return next();

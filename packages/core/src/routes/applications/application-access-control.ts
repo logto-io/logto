@@ -1,9 +1,14 @@
-import { applicationAccessControlGuard, type ApplicationAccessControl } from '@logto/schemas';
+import {
+  applicationAccessControlGuard,
+  type ApplicationAccessControl,
+  ManagementApiScope,
+} from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard, { parse } from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
@@ -58,6 +63,7 @@ export default function applicationAccessControlRoutes<T extends ManagementApiRo
 
   router.get(
     pathname,
+    koaManagementApiPermission(ManagementApiScope.ReadApplications),
     koaGuard({
       params,
       response: applicationAccessControlOpenApiGuard,

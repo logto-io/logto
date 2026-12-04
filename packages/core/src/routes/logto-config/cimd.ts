@@ -1,8 +1,9 @@
-import { cimdConfigGuard, ProductEvent } from '@logto/schemas';
+import { cimdConfigGuard, ManagementApiScope, ProductEvent } from '@logto/schemas';
 
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
 import { captureEvent } from '#src/utils/posthog.js';
 
@@ -20,6 +21,7 @@ export default function logtoConfigCimdRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/configs/cimd',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: cimdConfigGuard,
       status: [200],

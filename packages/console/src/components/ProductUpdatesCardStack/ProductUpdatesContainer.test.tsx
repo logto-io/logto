@@ -4,8 +4,6 @@ import { consoleUserPreferenceKey, Theme, type JsonObject } from '@logto/schemas
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import i18next from 'i18next';
 import { usePostHog } from 'posthog-js/react';
-import { type ReactNode } from 'react';
-import { SWRConfig } from 'swr';
 
 import useCurrentUser from '@/hooks/use-current-user';
 import { type ProductUpdateItem } from '@/hooks/use-product-updates';
@@ -29,12 +27,6 @@ const makeItem = (id: string, publishedDate: string): ProductUpdateItem => ({
   publishedDate,
   url: `https://logto.io/updates/${id}`,
 });
-
-const createSwrWrapper =
-  (cache = new Map()) =>
-  ({ children }: { readonly children: ReactNode }) => (
-    <SWRConfig value={{ provider: () => cache }}>{children}</SWRConfig>
-  );
 
 describe('ProductUpdatesContainer', () => {
   const originalFetch = global.fetch;
@@ -77,6 +69,7 @@ describe('ProductUpdatesContainer', () => {
   beforeEach(() => {
     jest.spyOn(Date, 'now').mockReturnValue(nowMs);
     jest.clearAllMocks();
+    localStorage.clear();
     resetMockEnv();
     mockUpdateCustomData.mockResolvedValue(undefined);
     jest.mocked(usePostHog).mockReturnValue({
@@ -88,6 +81,7 @@ describe('ProductUpdatesContainer', () => {
   });
 
   afterEach(() => {
+    localStorage.clear();
     jest.restoreAllMocks();
     // eslint-disable-next-line @silverhand/fp/no-mutation -- restore global fetch after integration test
     global.fetch = originalFetch;
@@ -96,7 +90,7 @@ describe('ProductUpdatesContainer', () => {
   it('is a complete no-op in OSS builds (isCloud = false)', () => {
     mockEnv({ isCloud: false });
 
-    const { container } = render(<ProductUpdatesContainer />, { wrapper: createSwrWrapper() });
+    const { container } = render(<ProductUpdatesContainer />);
 
     expect(container.firstChild).toBeNull();
     expect(mockFetch).not.toHaveBeenCalled();
@@ -124,13 +118,15 @@ describe('ProductUpdatesContainer', () => {
     const item4 = makeItem('update-4', '2026-11-22T09:00:00.000Z');
     mockFetch.mockResolvedValue({ ok: true, json: async () => [item1, item4, item2, item3] });
 
-    const wrapper = createSwrWrapper();
-    const { rerender } = render(<ProductUpdatesContainer />, { wrapper });
+    const { rerender } = render(<ProductUpdatesContainer />);
 
     // Passive render shows newest item first and fires console:update_card_shown once
     expect(await screen.findByText(item4.title)).not.toBeNull();
     expect(mockFetch).toHaveBeenCalledTimes(1);
-    expect(mockFetch).toHaveBeenCalledWith('https://logto.io/updates.json');
+    expect(mockFetch.mock.calls[0]?.[0]).toBe('https://logto.io/updates.json');
+    expect((mockFetch.mock.calls[0]?.[1] as RequestInit | undefined)?.signal).toBeInstanceOf(
+      AbortSignal
+    );
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
     expect(mockCapture).toHaveBeenCalledTimes(1);
     expect(mockCapture).toHaveBeenLastCalledWith('console:update_card_shown', {
@@ -147,7 +143,7 @@ describe('ProductUpdatesContainer', () => {
     expect(mockCapture).toHaveBeenCalledTimes(1);
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
 
-    // Clicking/opening top card fires update_card_clicked, removes card, writes watermark once, and shows next card
+    // Clicking/opening top card fires update_card_clicked, removes card, shows next card (no premature watermark write)
     const topLink = screen.getByRole('link');
     expect(topLink.getAttribute('href')).toBe(item4.url);
     expect(topLink.getAttribute('target')).toBe('_blank');
@@ -158,13 +154,7 @@ describe('ProductUpdatesContainer', () => {
       expect(screen.getByText(item3.title)).not.toBeNull();
     });
     expect(screen.queryByText(item4.title)).toBeNull();
-    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
-    expect(mockUpdateCustomData).toHaveBeenCalledWith({
-      [consoleUserPreferenceKey]: {
-        ...existingPreferences,
-        lastReadUpdateAt: item4.publishedDate,
-      },
-    });
+    expect(mockUpdateCustomData).not.toHaveBeenCalled();
     expect(mockCapture).toHaveBeenNthCalledWith(2, 'console:update_card_clicked', {
       update_id: item4.id,
       language: 'en',
@@ -174,14 +164,14 @@ describe('ProductUpdatesContainer', () => {
       language: 'en',
     });
 
-    // Dismissing single card fires update_card_dismissed, removes card, and does NOT write watermark again
+    // Dismissing single card fires update_card_dismissed, removes card, and waits until stack clears
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
 
     await waitFor(() => {
       expect(screen.getByText(item2.title)).not.toBeNull();
     });
     expect(screen.queryByText(item3.title)).toBeNull();
-    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    expect(mockUpdateCustomData).not.toHaveBeenCalled();
     expect(mockCapture).toHaveBeenNthCalledWith(4, 'console:update_card_dismissed', {
       update_id: item3.id,
       language: 'en',
@@ -191,13 +181,19 @@ describe('ProductUpdatesContainer', () => {
       language: 'en',
     });
 
-    // Clear All fires update_dismiss_all with remaining count & IDs and clears the stack
+    // Clear All fires update_dismiss_all, clears stack, and persists watermark = newest card once
     fireEvent.click(screen.getByRole('button', { name: 'Clear all (2)' }));
 
     await waitFor(() => {
       expect(screen.queryByRole('region', { name: 'Product updates' })).toBeNull();
     });
     expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    expect(mockUpdateCustomData).toHaveBeenCalledWith({
+      [consoleUserPreferenceKey]: {
+        ...existingPreferences,
+        lastReadUpdateAt: item4.publishedDate,
+      },
+    });
     expect(mockCapture).toHaveBeenCalledTimes(6);
     expect(mockCapture).toHaveBeenNthCalledWith(6, 'console:update_dismiss_all', {
       count: 2,
@@ -220,13 +216,60 @@ describe('ProductUpdatesContainer', () => {
     const item = makeItem('zh-update', '2026-11-22T00:00:00.000Z');
     mockFetch.mockResolvedValue({ ok: true, json: async () => [item] });
 
-    render(<ProductUpdatesContainer />, { wrapper: createSwrWrapper() });
+    render(<ProductUpdatesContainer />);
 
     expect(await screen.findByText(item.title)).not.toBeNull();
-    expect(mockFetch).toHaveBeenCalledWith('https://logto.io/zh-CN/updates.json');
+    expect(mockFetch.mock.calls[0]?.[0]).toBe('https://logto.io/zh-CN/updates.json');
+    expect((mockFetch.mock.calls[0]?.[1] as RequestInit | undefined)?.signal).toBeInstanceOf(
+      AbortSignal
+    );
     expect(mockCapture).toHaveBeenCalledWith('console:update_card_shown', {
       update_id: item.id,
       language: 'zh-CN',
     });
+  });
+
+  it('isolates dismissals and shown dedup per user.id while persisting across reloads for the same user', async () => {
+    mockEnv({
+      isCloud: true,
+      productUpdatesBaseUrl: 'https://logto.io',
+    });
+
+    const item1 = makeItem('shared-update-1', '2026-11-20T00:00:00.000Z');
+    const item2 = makeItem('shared-update-2', '2026-11-22T00:00:00.000Z');
+    mockFetch.mockResolvedValue({ ok: true, json: async () => [item1, item2] });
+
+    mockUser({ id: 'user-1' });
+    const firstRender = render(<ProductUpdatesContainer />);
+
+    expect(await screen.findByText(item2.title)).not.toBeNull();
+    expect(mockCapture).toHaveBeenCalledTimes(1);
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_card_shown', {
+      update_id: item2.id,
+      language: 'en',
+    });
+
+    // Dismiss top card as user-1
+    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    await waitFor(() => {
+      expect(screen.getByText(item1.title)).not.toBeNull();
+    });
+    expect(mockCapture).toHaveBeenCalledTimes(3);
+
+    // Switching directly to user-2 isolates storage cleanly
+    mockUser({ id: 'user-2' });
+    firstRender.rerender(<ProductUpdatesContainer />);
+    expect(screen.getByText(item2.title)).not.toBeNull();
+    expect(mockCapture).toHaveBeenCalledTimes(4);
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_card_shown', {
+      update_id: item2.id,
+      language: 'en',
+    });
+
+    // Unmounting and remounting (reload / new session) for user-2 stays deduplicated via localStorage
+    firstRender.unmount();
+    render(<ProductUpdatesContainer />);
+    expect(await screen.findByText(item2.title)).not.toBeNull();
+    expect(mockCapture).toHaveBeenCalledTimes(4);
   });
 });

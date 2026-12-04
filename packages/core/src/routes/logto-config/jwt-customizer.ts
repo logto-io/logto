@@ -1,6 +1,7 @@
 import {
   LogtoJwtTokenKey,
   LogtoJwtTokenKeyType,
+  ManagementApiScope,
   ProductEvent,
   accessTokenJwtCustomizerGuard,
   adminTenantId,
@@ -17,6 +18,7 @@ import { EnvSet } from '#src/env-set/index.js';
 import RequestError, { formatZodError } from '#src/errors/RequestError/index.js';
 import { JwtCustomizerLibrary } from '#src/libraries/jwt-customizer.js';
 import koaGuard, { parse } from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { koaQuotaGuard } from '#src/middleware/koa-quota-guard.js';
 import { getConsoleLogFromContext } from '#src/utils/console.js';
 import { isAccessDeniedError, parseCustomJwtResponseError } from '#src/utils/custom-jwt/index.js';
@@ -121,6 +123,7 @@ export default function logtoConfigJwtCustomizerRoutes<T extends ManagementApiRo
 
   router.get(
     '/configs/jwt-customizer',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: jwtCustomizerConfigsGuard.array(),
       status: [200],
@@ -136,6 +139,7 @@ export default function logtoConfigJwtCustomizerRoutes<T extends ManagementApiRo
 
   router.get(
     '/configs/jwt-customizer/:tokenTypePath',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       params: z.object({
         tokenTypePath: z.nativeEnum(LogtoJwtTokenKeyType),

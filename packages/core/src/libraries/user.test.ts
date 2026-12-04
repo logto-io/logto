@@ -40,7 +40,7 @@ mockEsm('#src/utils/password.js', () => ({
   legacyVerify: jest.fn().mockResolvedValue(true),
 }));
 
-const { argon2Verify } = await import('hash-wasm');
+const { argon2Verify, bcryptVerify } = await import('hash-wasm');
 
 const { MockQueries } = await import('#src/test-utils/tenant.js');
 const { createUserLibrary } = await import('./user.js');
@@ -112,6 +112,7 @@ describe('verifyUserPassword()', () => {
 
   afterEach(() => {
     jest.mocked(argon2Verify).mockClear();
+    jest.mocked(bcryptVerify).mockClear();
   });
 
   describe('missing user or password', () => {
@@ -276,6 +277,31 @@ describe('verifyUserPassword()', () => {
       await expect(verifyUserPassword(user, 'wrong')).rejects.toThrowError(
         new RequestError({ code: 'session.invalid_credentials', status: 422 })
       );
+    });
+  });
+
+  describe('digests over the cost limits', () => {
+    it.each([
+      [
+        UsersPasswordEncryptionMethod.Argon2id,
+        '$argon2id$v=19$m=131072,t=9,p=1$VW1JcEJrMjN1Vnp3Tm5JUA$0uzNwxbjs/f/1e5r4uX7JQ',
+      ],
+      [
+        UsersPasswordEncryptionMethod.Argon2d,
+        '$argon2d$v=19$m=131072,t=9,p=1$VW1JcEJrMjN1Vnp3Tm5JUA$Ddl/I6Zem7vbZ4r5jPCb/g',
+      ],
+      [
+        UsersPasswordEncryptionMethod.Bcrypt,
+        '$2a$15$WQMqTfbtcZFBC1C1u8wpie6lXOSciUr5kk/8yEydoIMKltb9UKJ.6',
+      ],
+    ])('rejects %s without verifying', async (passwordEncryptionMethod, passwordEncrypted) => {
+      const user = { ...mockUser, passwordEncrypted, passwordEncryptionMethod };
+
+      await expect(verifyUserPassword(user, 'password')).rejects.toThrowError(
+        new RequestError({ code: 'session.invalid_credentials', status: 422 })
+      );
+      expect(argon2Verify).not.toHaveBeenCalled();
+      expect(bcryptVerify).not.toHaveBeenCalled();
     });
   });
 

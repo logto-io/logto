@@ -256,6 +256,25 @@ describe('isOriginAllowed', () => {
     ).toBeFalsy();
   });
 
+  it('should require a hostname wildcard to match at least one character', () => {
+    expect(
+      isOriginAllowed('https://app-.example.com', {}, ['https://app-*.example.com/callback'])
+    ).toBeFalsy();
+    expect(
+      isOriginAllowed('https://app-1.example.com', {}, ['https://App-*.example.com/callback'])
+    ).toBeTruthy();
+  });
+
+  it('should return quickly for a hostname pattern with many wildcards', () => {
+    const start = performance.now();
+    expect(
+      isOriginAllowed(`https://${'x'.repeat(80)}y.example.com`, {}, [
+        'https://x*x*x*x*x*x*x.example.com/callback',
+      ])
+    ).toBeFalsy();
+    expect(performance.now() - start).toBeLessThan(100);
+  });
+
   it('should handle port matching with wildcards correctly', () => {
     // Same port should match
     expect(

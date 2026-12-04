@@ -78,6 +78,28 @@ describe('wildcardUrlMatch', () => {
       wildcardUrlMatch('https://*.example.com/cb', new URL('https://a.example.com:8443/cb'))
     ).toBe(false);
   });
+
+  it('requires hostname wildcards, but not path wildcards, to match a character', () => {
+    expect(
+      wildcardUrlMatch('https://app-*.example.com/cb', new URL('https://app-.example.com/cb'))
+    ).toBe(false);
+    expect(
+      wildcardUrlMatch('https://App-*.example.com/cb', new URL('https://app-1.example.com/cb'))
+    ).toBe(true);
+    expect(
+      wildcardUrlMatch('https://app.example.com/cb/*', new URL('https://app.example.com/cb/'))
+    ).toBe(true);
+  });
+
+  it.each([
+    ['https://app.example.com/*a*a*a*a*a', `https://app.example.com/${'a'.repeat(110)}b`],
+    ['https://x*x*x*x*x*x*x.example.com/cb', `https://${'x'.repeat(80)}y.example.com/cb`],
+  ])('returns quickly for many wildcards: %s', (pattern, url) => {
+    const actual = new URL(url);
+    const start = performance.now();
+    expect(wildcardUrlMatch(pattern, actual)).toBe(false);
+    expect(performance.now() - start).toBeLessThan(100);
+  });
 });
 
 describe('isValidWildcardRedirectUriPattern', () => {

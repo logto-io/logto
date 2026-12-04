@@ -1,6 +1,8 @@
+import { ManagementApiScope } from '@logto/schemas';
 import { z } from 'zod';
 
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 
@@ -16,6 +18,7 @@ export default function usernamePolicyRoutes<T extends ManagementApiRouter>(
    */
   router.get(
     '/sign-in-exp/username-policy/case-sensitivity-conflicts',
+    koaManagementApiPermission(ManagementApiScope.ReadSignInExperience),
     koaGuard({
       query: z.object({ limit: z.coerce.number().int().min(1).max(100).default(20) }),
       response: z.object({

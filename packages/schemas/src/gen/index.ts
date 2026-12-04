@@ -157,6 +157,10 @@ const generate = async () => {
             customTypes.push(finalType);
           }
 
+          if (rest.classification) {
+            tsTypes.push('classify');
+          }
+
           return { ...rest, tsType, type: finalType, isEnum: !tsType && !type };
         }),
       }));

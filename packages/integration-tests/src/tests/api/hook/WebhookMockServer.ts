@@ -30,7 +30,11 @@ class WebhookMockServer {
     /** The port number to listen on. */
     private readonly port: number,
     /** A callback that is called with the request body when a request is received. */
-    requestCallback?: (body: string, request: IncomingMessage, response: ServerResponse) => void
+    requestCallback?: (
+      body: string,
+      request: IncomingMessage,
+      response: ServerResponse
+    ) => void | Promise<void>
   ) {
     const requestListener: RequestListener = (request, response) => {
       const data: Uint8Array[] = [];
@@ -40,7 +44,7 @@ class WebhookMockServer {
         data.push(chunk);
       });
 
-      request.on('end', () => {
+      request.on('end', async () => {
         // Keep the raw payload for signature verification
         const rawPayload = Buffer.concat(data).toString();
         const payload: unknown = JSON.parse(rawPayload);
@@ -51,7 +55,7 @@ class WebhookMockServer {
           rawPayload,
         });
 
-        requestCallback?.(body, request, response);
+        await requestCallback?.(body, request, response);
 
         if (!response.headersSent) {
           response.writeHead(200, { 'Content-Type': 'application/json' });

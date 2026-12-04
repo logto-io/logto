@@ -658,6 +658,38 @@ describe('Single sign on util methods tests', () => {
       );
       expect(deleteIdpInitiatedSamlSsoSessionMock).toBeCalledWith(samlSsoSessionId);
     });
+
+    it('should assign the assertion email as unverifiedEmail if email sync is disabled', async () => {
+      findIdpInitiatedSamlSsoSessionMock.mockResolvedValueOnce({
+        id: samlSsoSessionId,
+        connectorId: mockSamlSsoConnector.id,
+        expiresAt: Date.now() + 1000 * 60 * 10,
+        assertionContent: {
+          nameID: mockSsoUserInfo.id,
+          attributes: { email: mockSsoUserInfo.email },
+        },
+      });
+
+      await getSsoAuthorizationUrl(
+        mockContextWithIdpInitiatedSsoSession,
+        tenant,
+        {
+          ...mockSamlSsoConnector,
+          config: { ...mockSamlSsoConnector.config, disableEmailSync: true },
+        },
+        payload
+      );
+
+      expect(assignSingleSignOnSessionResultMock).toBeCalledWith(
+        mockContextWithIdpInitiatedSsoSession,
+        mockProvider,
+        {
+          connectorId: mockSamlSsoConnector.id,
+          ...payload,
+          userInfo: { id: mockSsoUserInfo.id, unverifiedEmail: mockSsoUserInfo.email },
+        }
+      );
+    });
   });
 
   describe('getSsoAuthorizationUrl tests with signed AuthnRequest', () => {

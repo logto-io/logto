@@ -124,6 +124,10 @@ const enterprise_sso_details = {
     'Entra ID (OIDC) コネクタは `email_verified` クレームを返さないため、Azure からのメールアドレスは確認済みであることは保証されません。デフォルトでは、Logto は未検証のメールアドレスをユーザープロファイルに同期しません。Entra ID ディレクトリからのすべてのメールアドレスを信頼する場合にのみ、このオプションを有効にしてください。',
   trust_unverified_email_tip_oidc:
     'OIDC コネクタは `email_verified` クレームを返さない場合があり、IdP からのメールアドレスが検証済みである保証はありません。既定では、Logto は未検証のメールアドレスをユーザープロファイルに同期しません。IdP のすべてのメールアドレスを信頼できる場合にのみ有効化してください。',
+  disable_email_sync: 'メール同期を無効にする',
+  disable_email_sync_label: 'IdP のメールをプライマリメールやアカウントのリンクに使用しない',
+  disable_email_sync_tip:
+    'SAML アサーションにはメールの検証状態が含まれていません。有効にすると、上でマッピングしたメール属性は引き続き読み取られますが、Logto は SSO アイデンティティに `unverifiedEmail` として保持するだけで、プライマリメールとして保存せず、既存のアカウントとのリンクにも使用しません。初回サインイン時には、メールアドレスのない新しいアカウントが作成されます（登録が無効な場合は拒否されます）。',
   offline_access: {
     label: 'アクセス トークンを更新',
     description:

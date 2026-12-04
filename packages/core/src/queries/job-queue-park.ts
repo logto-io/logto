@@ -14,9 +14,9 @@ export type ExpiredJobRow = Pick<
 
 export type CreateJobQueueQueriesOptions = {
   /**
-   * Build the fallback log entry written when `parkDueGroup` bulk-expires a waiting row that
-   * has no `logs` row yet. Existing `logs` rows keep their previous payload and only have
-   * `nextAttemptAt` cleared.
+   * Build the fallback log entry written when `parkDueGroup` bulk-expires a waiting row with
+   * no log yet or a pending log for a job with zero attempts. Logs of attempted jobs keep
+   * their previous payload and only have `nextAttemptAt` cleared.
    */
   buildExpiredLog?: (row: ExpiredJobRow) => JobLogUpsert | undefined;
   /** Invoked after `parkDueGroup` commits a non-zero number of bulk-expired rows. */
@@ -111,7 +111,10 @@ export const createParkDueGroup =
               )}
             ) as v(tenant_id, id, key, payload)
             on conflict (id) do update
-              set payload = logs.payload - 'nextAttemptAt'
+              set payload = case
+                when excluded.payload->'attempts' = '0'::jsonb then excluded.payload
+                else logs.payload - 'nextAttemptAt'
+              end
               where logs.tenant_id = excluded.tenant_id
                 and logs.payload ? 'nextAttemptAt'
           `);

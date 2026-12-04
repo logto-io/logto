@@ -1,4 +1,5 @@
 import { emailOrEmailDomainRegEx } from './regex.js';
+import { matchesWildcardPattern } from './utils/wildcard.js';
 
 const wildcard = '*';
 const emailSeparator = '@';
@@ -8,14 +9,6 @@ const whitespaceRegEx = /\s/u;
 const wildcardOnlyDomainRegEx = /^[*.]+$/u;
 
 const hasWildcard = (value: string) => value.includes(wildcard);
-
-const escapeRegExp = (value: string) => value.replaceAll(/[.+?^${}()|[\]\\]/gu, '\\$&');
-
-const buildWildcardRegExp = (pattern: string) =>
-  new RegExp(`^${escapeRegExp(pattern).replaceAll(wildcard, '.*')}$`, 'u');
-
-const matchesPattern = (pattern: string, value: string) =>
-  hasWildcard(pattern) ? buildWildcardRegExp(pattern).test(value) : pattern === value;
 
 const removeDotsFromLocalPart = (value: string) => {
   const separatorIndex = value.indexOf(emailSeparator);
@@ -107,7 +100,7 @@ export const matchesEmailBlocklistItem = (item: string, email: string) => {
     const comparableDomains = gmailDomains.has(domain) ? gmailDomains : [domain];
 
     return Array.from(comparableDomains).some((comparableDomain) =>
-      matchesPattern(normalizedItem.slice(1), comparableDomain)
+      matchesWildcardPattern(normalizedItem.slice(1), comparableDomain, { allowEmptyRuns: true })
     );
   }
 
@@ -119,6 +112,6 @@ export const matchesEmailBlocklistItem = (item: string, email: string) => {
       : [normalizedEmail];
 
   return comparableEmails.some((comparableEmail) =>
-    matchesPattern(comparableItem, comparableEmail)
+    matchesWildcardPattern(comparableItem, comparableEmail, { allowEmptyRuns: true })
   );
 };
