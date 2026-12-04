@@ -1,10 +1,11 @@
-import { scopeResponseGuard, Scopes } from '@logto/schemas';
+import { ManagementApiScope, scopeResponseGuard, Scopes } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { tryThat } from '@silverhand/essentials';
 import { object, string } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import { parseSearchParamsForSearch } from '#src/utils/search.js';
 
@@ -26,6 +27,7 @@ export default function roleScopeRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/roles/:id/scopes',
+    koaManagementApiPermission(ManagementApiScope.ReadRoles),
     koaPagination({ isOptional: true }),
     koaGuard({
       params: object({ id: string().min(1) }),

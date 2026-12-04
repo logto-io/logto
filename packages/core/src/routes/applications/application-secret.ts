@@ -1,6 +1,7 @@
 import {
   ApplicationSecrets,
   ApplicationType,
+  ManagementApiScope,
   applicationResponseGuard,
   internalPrefix,
 } from '@logto/schemas';
@@ -9,6 +10,7 @@ import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { assertNotReadOnly } from '#src/middleware/koa-read-only-access.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -61,6 +63,7 @@ export default function applicationSecretRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/applications/:id/secrets',
+    koaManagementApiPermission(ManagementApiScope.ReadApplications),
     koaGuard({
       params: z.object({ id: z.string() }),
       response: ApplicationSecrets.guard.array(),

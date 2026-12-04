@@ -125,7 +125,7 @@
     "/api/logs/{id}": {
       "get": {
         "summary": "Get log",
-        "description": "Get log details by ID.",
+        "description": "Get log details by ID. Unlike `GET /api/logs`, this endpoint does not filter out `TriggerHook.*` entries so callers can look up a webhook delivery by `deliveryId`. Callers who know a `deliveryId` can therefore read that webhook delivery's event payload and receiver response body (excluding webhook `config.headers` and `signingKey`).",
         "responses": {
           "200": {
             "description": "Log details. Sensitive values in `payload` are masked the same way as in `GET /api/logs`.",

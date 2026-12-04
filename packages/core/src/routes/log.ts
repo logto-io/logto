@@ -1,5 +1,6 @@
 import {
   logResponseGuard,
+  ManagementApiScope,
   action,
   interaction,
   token,
@@ -14,6 +15,7 @@ import { boolean, number, object, string } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import assertThat from '#src/utils/assert-that.js';
 import { parseTimestampParam, validateTimeWindow } from '#src/utils/time-window.js';
@@ -84,6 +86,7 @@ export default function logRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/logs',
+    koaManagementApiPermission(ManagementApiScope.ReadLogs),
     koaPagination(),
     koaGuard({
       query: object({
@@ -141,6 +144,7 @@ export default function logRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/logs/:id',
+    koaManagementApiPermission(ManagementApiScope.ReadLogs),
     koaGuard({
       params: object({ id: string().min(1) }),
       response: logResponseGuard,

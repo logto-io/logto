@@ -1,4 +1,5 @@
 import {
+  ManagementApiScope,
   SsoConnectors,
   SsoConnectorIdpInitiatedAuthConfigs,
   SsoProviderType,
@@ -7,6 +8,7 @@ import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { ssoConnectorFactories } from '#src/sso/index.js';
 import { tableToPathname } from '#src/utils/SchemaRouter.js';
 
@@ -70,6 +72,7 @@ export default function ssoConnectorIdpInitiatedAuthConfigRoutes<T extends Manag
 
   router.get(
     pathPrefix,
+    koaManagementApiPermission(ManagementApiScope.ReadConnectors),
     koaGuard({
       params: z.object({ id: z.string().min(1) }),
       response: SsoConnectorIdpInitiatedAuthConfigs.guard,

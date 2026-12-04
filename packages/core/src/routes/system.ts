@@ -1,6 +1,7 @@
 import {
   LicenseEnv,
   LicenseKey,
+  ManagementApiScope,
   licenseDeploymentIdGuard,
   licenseQuotaGuard,
   licenseUsageGuard,
@@ -31,6 +32,7 @@ import {
   verifyLicenseKey,
 } from '#src/license/verify.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { createSystemsQuery } from '#src/queries/system.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -128,6 +130,7 @@ export default function systemRoutes<T extends ManagementApiRouter>(
 ) {
   router.get(
     '/systems/application',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: z.object({ protectedApps: z.object({ defaultDomain: z.string() }) }),
       status: [200, 501],
@@ -143,6 +146,7 @@ export default function systemRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/systems/license',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: licenseResponseGuard,
       status: [200, 404, 501],
@@ -173,6 +177,7 @@ export default function systemRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/systems/license/usage-statement',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: licenseUsageStatementGuard,
       status: [200, 404, 501],

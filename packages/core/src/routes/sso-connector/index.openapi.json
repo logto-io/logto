@@ -24,7 +24,7 @@
     "/api/sso-connectors": {
       "get": {
         "summary": "List SSO connectors",
-        "description": "Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.",
+        "description": "Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.",
         "responses": {
           "200": {
             "description": "A list of SSO connectors."
@@ -60,7 +60,7 @@
     "/api/sso-connectors/{id}": {
       "get": {
         "summary": "Get SSO connector",
-        "description": "Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.",
+        "description": "Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.",
         "responses": {
           "200": {
             "description": "The SSO connector data with the given ID."
