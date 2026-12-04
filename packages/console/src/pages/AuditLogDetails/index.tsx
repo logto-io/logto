@@ -89,7 +89,9 @@ function AuditLogDetails() {
       {data && (
         <>
           <Card className={styles.header}>
-            <EventIcon isSuccess={data.payload.result === 'Success'} />
+            {webhookDelivery?.nextAttemptAt === undefined && (
+              <EventIcon isSuccess={data.payload.result === 'Success'} />
+            )}
             <div className={styles.content}>
               <div className={styles.eventName}>
                 {logEventTitle[data.key]}
