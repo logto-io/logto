@@ -26,6 +26,10 @@
   }
 }
 
+.ellipsis {
+  @include _.text-ellipsis;
+}
+
 .messageId {
   display: flex;
   align-items: center;
