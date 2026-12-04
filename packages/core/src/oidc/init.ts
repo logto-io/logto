@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import querystring from 'node:querystring';
 
 import { logtoGoogleOneTapCookieKey } from '@logto/connector-kit';
-import { ReservedResource, UserScope, userClaims } from '@logto/core-kit';
+import { UserScope, userClaims } from '@logto/core-kit';
 import type { I18nKey } from '@logto/phrases';
 import {
   customClientMetadataDefault,
@@ -76,6 +76,7 @@ import {
 import { getProviderFetchConfig } from './fetch.js';
 import { registerGrants } from './grants/index.js';
 import { installWildcardRedirectUriMatching } from './redirect-uri/index.js';
+import { resolveIssuableResourceScopes } from './resolve-issuable-scopes.js';
 import {
   findResource,
   findResourceScopes,
@@ -176,26 +177,6 @@ export default function initOidc(
         );
   };
 
-  const findIsolatedTokenRouteScopes = async ({
-    clientId,
-    userId,
-    indicator,
-    organizationId,
-  }: {
-    clientId: string;
-    userId: string | undefined;
-    indicator: string;
-    organizationId: string | undefined;
-  }) => {
-    if (indicator === ReservedResource.Organization || !userId) {
-      return [];
-    }
-
-    return organizationId
-      ? findOrganizationApiScopes(clientId, userId, indicator, organizationId)
-      : findPersonalApiScopes(clientId, userId, indicator);
-  };
-
   const shouldRestrictToConsentedOrganizations = async ({
     treatAsCimdClient,
     hasConsentResult,
@@ -275,7 +256,6 @@ export default function initOidc(
 
     return deduplicateByKey([...personalScopes, ...organizationScopes], 'id');
   };
-
   const getResourceServerInfoCore = async ({
     indicator,
     clientId,
@@ -317,9 +297,10 @@ export default function initOidc(
 
     if (isThirdParty && clientId) {
       if (!consentAuthorizationRoutes.has(route)) {
-        // Token-issuance and other non-consent routes fail closed into context-isolated scope
-        // resolution for third-party apps and CIMD clients (Cases 1, 2 & 4).
-        const resolvedScopes = await findIsolatedTokenRouteScopes({
+        const resolvedScopes = await resolveIssuableResourceScopes({
+          envSet,
+          queries,
+          libraries,
           clientId,
           userId,
           indicator,
@@ -329,7 +310,7 @@ export default function initOidc(
         return {
           ...getSharedResourceServerData(envSet),
           accessTokenTTL,
-          scope: resolvedScopes.map(({ name }) => name).join(' '),
+          scope: resolvedScopes.join(' '),
         };
       }
 

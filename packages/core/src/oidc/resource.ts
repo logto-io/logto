@@ -188,7 +188,7 @@ export const isThirdPartyApplication = async (queries: Queries, applicationId: s
  * Available resource scopes can be found using {@link findResourceScopes}.
  */
 export const filterResourceScopesForTheThirdPartyApplication = async (
-  libraries: Libraries,
+  libraries: Pick<Libraries, 'applications'>,
   applicationId: string,
   indicator: string,
   scopes: ReadonlyArray<{ name: string; id: string }>,
@@ -210,13 +210,11 @@ export const filterResourceScopesForTheThirdPartyApplication = async (
       case ReservedResource.Organization: {
         const userConsentOrganizationScopes =
           await getApplicationUserConsentOrganizationScopes(applicationId);
-
-        // Filter out the organization scopes that are not enabled in the application
-        return scopes.filter(({ id: organizationScopeId }) =>
-          userConsentOrganizationScopes.some(
-            ({ id: consentOrganizationId }) => consentOrganizationId === organizationScopeId
-          )
+        const allowedOrganizationScopeIds = new Set(
+          userConsentOrganizationScopes.map(({ id }) => id)
         );
+
+        return scopes.filter(({ id }) => allowedOrganizationScopeIds.has(id));
       }
       // FIXME: @simeng double check if it's necessary
       // Return all the scopes for the reserved resources
@@ -241,16 +239,12 @@ export const filterResourceScopesForTheThirdPartyApplication = async (
     ({ resource }) => resource.indicator === indicator
   );
 
-  const resourceScopes = [
-    ...(userConsentResource?.scopes ?? []),
-    ...(userConsentOrganizationResource?.scopes ?? []),
-  ];
+  const allowedResourceScopeIds = new Set([
+    ...(userConsentResource?.scopes ?? []).map(({ id }) => id),
+    ...(userConsentOrganizationResource?.scopes ?? []).map(({ id }) => id),
+  ]);
 
-  return scopes.filter(({ id: resourceScopeId }) =>
-    resourceScopes.some(
-      ({ id: consentResourceScopeId }) => consentResourceScopeId === resourceScopeId
-    )
-  );
+  return scopes.filter(({ id }) => allowedResourceScopeIds.has(id));
 };
 
 /**
