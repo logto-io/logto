@@ -18,6 +18,8 @@ const webhook_details = {
   recent_requests_tab: 'Richieste recenti (24h)',
   recent_requests_tab_48h: 'Richieste recenti (48h)',
   logs: {
+    status: 'Stato',
+    request_error: 'Errore di richiesta',
     attempts: 'Tentativi',
     retrying: 'Nuovo tentativo in corso',
     redeliver: 'Riconsegna',

@@ -18,6 +18,8 @@ const webhook_details = {
   recent_requests_tab: 'Son istekler (24s)',
   recent_requests_tab_48h: 'Son istekler (48s)',
   logs: {
+    status: 'Durum',
+    request_error: 'İstek hatası',
     attempts: 'Denemeler',
     retrying: 'Yeniden deneniyor',
     redeliver: 'Yeniden teslim et',

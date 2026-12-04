@@ -18,6 +18,8 @@ const webhook_details = {
   recent_requests_tab: '最近のリクエスト（24時間）',
   recent_requests_tab_48h: '最近のリクエスト（48時間）',
   logs: {
+    status: 'ステータス',
+    request_error: 'リクエストエラー',
     attempts: '試行回数',
     retrying: '再試行中',
     redeliver: '再配信',
