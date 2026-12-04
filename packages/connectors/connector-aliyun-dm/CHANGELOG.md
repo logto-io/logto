@@ -1,5 +1,17 @@
 # @logto/connector-aliyun-dm
 
+## 1.6.4
+
+### Patch Changes
+
+- 0a5237b: honor `replyTo` of the i18n email template
+
+  With a custom i18n email template, the Aliyun Direct Mail connector always sent `ReplyToAddress: 'false'` and ignored the template's `replyTo`. It now sends the rendered address as `ReplyAddress` (with handlebars replaced) when it is a valid email, like the SMTP, SendGrid and AWS SES connectors; otherwise the behavior is unchanged.
+
+- 0309523: mark credential fields as confidential in built-in connector configuration metadata
+
+  Mark `authToken` (Twilio), `serverToken` (Postmark), `accessToken` (WhatsApp), `apikey` (Yunpian), `apiToken` (GatewayAPI), `authorization` (HTTP Email and HTTP SMS), and SAML private key password fields as confidential so they are masked by default in the Console UI.
+
 ## 1.6.3
 
 ### Patch Changes

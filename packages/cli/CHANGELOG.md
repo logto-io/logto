@@ -1,5 +1,34 @@
 # Change Log
 
+## 1.47.0
+
+### Patch Changes
+
+- Updated dependencies [59f7e27]
+- Updated dependencies [e1f121e]
+- Updated dependencies [f2caf27]
+- Updated dependencies [a585093]
+- Updated dependencies [94fd102]
+- Updated dependencies [32abb20]
+- Updated dependencies [088a3cd]
+- Updated dependencies [108dc00]
+- Updated dependencies [37ccbfa]
+- Updated dependencies [0567ce3]
+- Updated dependencies [8640acb]
+- Updated dependencies [72cc06b]
+- Updated dependencies [716cf22]
+- Updated dependencies [450fa7d]
+- Updated dependencies [f101e4b]
+- Updated dependencies [0befe5e]
+- Updated dependencies [805da84]
+- Updated dependencies [93d3f39]
+- Updated dependencies [2566695]
+- Updated dependencies [716cf22]
+- Updated dependencies [941e67c]
+- Updated dependencies [34d5ffc]
+  - @logto/schemas@1.47.0
+  - @logto/core-kit@2.15.0
+
 ## 1.46.0
 
 ### Patch Changes

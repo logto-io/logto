@@ -1,5 +1,19 @@
 # @logto/connector-saml
 
+## 1.4.0
+
+### Minor Changes
+
+- 51564b0: add a `disableEmailSync` switch to the SAML connector
+
+  The connector always synced the attribute that `Profile Mapping` maps to `email` to the user profile. This switch makes that configurable, matching the control the Microsoft Azure AD and standard OAuth2 connectors already offer. It is off by default, so existing connectors keep their current behavior.
+
+### Patch Changes
+
+- 0309523: mark credential fields as confidential in built-in connector configuration metadata
+
+  Mark `authToken` (Twilio), `serverToken` (Postmark), `accessToken` (WhatsApp), `apikey` (Yunpian), `apiToken` (GatewayAPI), `authorization` (HTTP Email and HTTP SMS), and SAML private key password fields as confidential so they are masked by default in the Console UI.
+
 ## 1.3.8
 
 ### Patch Changes
