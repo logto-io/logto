@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
 
 import { type PasswordPolicyChecker } from '@logto/core-kit';
 import { type User, UsersPasswordEncryptionMethod } from '@logto/schemas';
@@ -61,6 +62,8 @@ function parsePbkdf2Salt(salt: string): crypto.BinaryLike {
 
   return Buffer.from(hexSalt, 'hex');
 }
+
+const pbkdf2 = promisify(crypto.pbkdf2);
 
 const pbkdf2KeyLengthMax = 64;
 /** PBKDF2 runs `iterations` HMAC rounds for each digest-sized block of the key. */
@@ -175,15 +178,15 @@ export const executeLegacyHash = async (
       throw new RequestError({ code: 'password.invalid_legacy_password_format' });
     }
 
-    return crypto
-      .pbkdf2Sync(
-        inputPassword,
-        parsePbkdf2Salt(salt),
-        Number.parseInt(`${iterations}`, 10),
-        Number.parseInt(`${keylen}`, 10),
-        digest
-      )
-      .toString('hex');
+    const derivedKey = await pbkdf2(
+      inputPassword,
+      parsePbkdf2Salt(salt),
+      Number.parseInt(`${iterations}`, 10),
+      Number.parseInt(`${keylen}`, 10),
+      digest
+    );
+
+    return derivedKey.toString('hex');
   }
 
   // Use `node:crypto` for hash calculation
