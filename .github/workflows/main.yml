@@ -49,6 +49,12 @@ jobs:
       - name: Build
         run: pnpm ci:build
 
+      - name: Telemetry preload smoke
+        working-directory: ./packages/core
+        run: |
+          node --import ./build/telemetry.js -e "process.exit(0)"
+          DEV_FEATURES_ENABLED=true OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 node --import ./build/telemetry.js -e "process.exit(0)"
+
   main-check:
     runs-on: ubuntu-latest
 
