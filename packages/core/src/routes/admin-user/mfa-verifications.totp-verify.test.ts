@@ -1,4 +1,5 @@
 import {
+  AdditionalIdentifier,
   SentinelActionResult,
   SentinelActivityAction,
   SentinelActivityTargetType,
@@ -45,6 +46,9 @@ const adminUserRoutes = await pickDefault(import('./mfa-verifications.js'));
 describe('POST /users/:userId/mfa-verifications/totp/verify', () => {
   const tenantContext = new MockTenant(undefined, mockedQueries);
   const reportActivitySpy = jest.spyOn(tenantContext.sentinel, 'reportActivity');
+  const triggerExceptionHooksSpy = jest
+    .spyOn(tenantContext.libraries.hooks, 'triggerExceptionHooks')
+    .mockResolvedValue();
   const userRequest = createRequester<unknown, WithI18nContext & WithHookContext, unknown>({
     middlewares: [
       koaI18next(),
@@ -87,7 +91,7 @@ describe('POST /users/:userId/mfa-verifications/totp/verify', () => {
       targetHash: await sha256(mockUser.id),
       action: SentinelActivityAction.MfaTotp,
       actionResult: SentinelActionResult.Success,
-      payload: {},
+      payload: { applicationId: 'foo' },
     });
   });
 
@@ -111,7 +115,7 @@ describe('POST /users/:userId/mfa-verifications/totp/verify', () => {
       targetHash: await sha256(mockUser.id),
       action: SentinelActivityAction.MfaTotp,
       actionResult: SentinelActionResult.Failed,
-      payload: {},
+      payload: { applicationId: 'foo' },
     });
   });
 
@@ -165,7 +169,7 @@ describe('POST /users/:userId/mfa-verifications/totp/verify', () => {
     expect(updateUserTotpMfaVerificationLastUsed).not.toHaveBeenCalled();
   });
 
-  it('should return 400 when blocked by Sentinel', async () => {
+  it('should return 400 and trigger lockout hook when blocked by Sentinel on a valid code', async () => {
     findUserById.mockResolvedValueOnce({
       ...mockUser,
       mfaVerifications: [mockUserTotpMfaVerification],
@@ -180,17 +184,55 @@ describe('POST /users/:userId/mfa-verifications/totp/verify', () => {
     expect(response.body).toMatchObject({
       code: 'session.verification_blocked_too_many_attempts',
     });
+    // `withSentinel` evaluates the verification before checking the decision, matching sign-in.
+    expect(updateUserTotpMfaVerificationLastUsed).toHaveBeenCalledWith(
+      mockUser.id,
+      mockUserTotpMfaVerification.id,
+      100
+    );
+    expect(triggerExceptionHooksSpy).toHaveBeenCalledTimes(1);
+    const hookManager = triggerExceptionHooksSpy.mock.calls[0]?.[1];
+    expect(hookManager?.exceptionHookContextArray).toEqual([
+      {
+        event: 'Identifier.Lockout',
+        type: AdditionalIdentifier.UserId,
+        value: mockUser.id,
+      },
+    ]);
   });
 
-  it('should return 400 when code is empty', async () => {
+  it('should return blocked error over invalid_totp_code when blocked by Sentinel on an invalid code', async () => {
+    findUserById.mockResolvedValueOnce({
+      ...mockUser,
+      mfaVerifications: [mockUserTotpMfaVerification],
+    });
+    // eslint-disable-next-line unicorn/no-useless-undefined -- mock an invalid TOTP check returning undefined
+    getTotpTokenTimeStep.mockReturnValueOnce(undefined);
+    reportActivitySpy.mockResolvedValueOnce([SentinelDecision.Blocked, Date.now() + 60_000]);
+
     const response = await userRequest
       .post(`/users/${mockUser.id}/mfa-verifications/totp/verify`)
-      .send({ code: '' });
+      .send({ code: '000000' });
 
     expect(response.status).toEqual(400);
-    expect(findUserById).not.toHaveBeenCalled();
-    expect(reportActivitySpy).not.toHaveBeenCalled();
+    expect(response.body).toMatchObject({
+      code: 'session.verification_blocked_too_many_attempts',
+    });
+    expect(updateUserTotpMfaVerificationLastUsed).not.toHaveBeenCalled();
   });
+
+  it.each([{ code: '' }, {}, { code: 123_456 }])(
+    'should return 400 for invalid request body %j',
+    async (body) => {
+      const response = await userRequest
+        .post(`/users/${mockUser.id}/mfa-verifications/totp/verify`)
+        .send(body);
+
+      expect(response.status).toEqual(400);
+      expect(findUserById).not.toHaveBeenCalled();
+      expect(reportActivitySpy).not.toHaveBeenCalled();
+    }
+  );
 
   it('should return 404 when the user does not exist', async () => {
     findUserById.mockRejectedValueOnce(new RequestError({ code: 'entity.not_found', status: 404 }));

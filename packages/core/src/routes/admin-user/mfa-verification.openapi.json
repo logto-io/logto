@@ -101,7 +101,7 @@
               "schema": {
                 "properties": {
                   "code": {
-                    "description": "The TOTP verification code to verify."
+                    "description": "The 6-digit TOTP verification code to verify."
                   }
                 }
               }
@@ -113,11 +113,11 @@
             "description": "The TOTP verification code is valid."
           },
           "400": {
-            "description": "The TOTP verification code is invalid, has already been used, the user has no TOTP MFA factor configured, or verification attempts are temporarily blocked by Sentinel."
+            "description": "Bad request. Possible error codes: `guard.invalid_input` (missing or empty `code`), `session.mfa.invalid_totp_code` (invalid code, already used within its time step, or the user has no TOTP factor configured), or `session.verification_blocked_too_many_attempts` (temporarily blocked by Sentinel)."
           }
         },
         "summary": "Verify a user's TOTP code",
-        "description": "Verify a TOTP code against the user's configured TOTP MFA factor. Replay protection is enforced per time step and repeated failed attempts are rate-limited by Sentinel."
+        "description": "Verify a TOTP code against the user's configured TOTP MFA factor. Requires the `all` scope. Callers must pass the authenticated user's own `userId` and should apply per-user rate limiting. Replay protection (`lastUsedAt` and time step) and Sentinel lockout state are shared with sign-in TOTP verification, so a code used here cannot be reused at sign-in (and vice versa), and repeated failures can lock out the user's TOTP verification during sign-in."
       }
     },
     "/api/users/{userId}/mfa-verifications/{verificationId}": {

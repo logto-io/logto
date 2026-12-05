@@ -123,7 +123,11 @@ export class TotpVerification implements MfaVerificationRecord<VerificationType.
    *
    * @throws RequestError with 400, if the TOTP secret is not found or the code is invalid.
    */
-  async verifyUserExistingTotp(code: string, user?: Pick<User, 'mfaVerifications'>) {
+  async verifyUserExistingTotp(code: string, user?: Pick<User, 'id' | 'mfaVerifications'>) {
+    if (user && user.id !== this.userId) {
+      throw new Error('User ID mismatch.');
+    }
+
     const {
       users: { findUserById, updateUserTotpMfaVerificationLastUsed },
     } = this.queries;

@@ -216,7 +216,9 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
             type: AdditionalIdentifier.UserId,
             value: user.id,
           },
-          payload: {},
+          payload: {
+            applicationId: ctx.auth.id,
+          },
         },
         totpVerification.verifyUserExistingTotp(code, user)
       );
