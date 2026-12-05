@@ -84,20 +84,22 @@ export const getSafeStaticFilePath = async (staticPath: string, requestUrl: stri
 
 const readFile = async (requestPath: string, start?: number, end?: number) => {
   const fileHandle = await fs.open(requestPath, 'r');
-  const { size } = await fileHandle.stat();
-  const readStart = start ?? 0;
-  // Clamp the requested range to the file size
-  const readEnd = Math.min(end ?? size - 1, size - 1);
+  try {
+    const { size } = await fileHandle.stat();
+    const readStart = start ?? 0;
+    // Clamp the requested range to the file size
+    const readEnd = Math.min(end ?? size - 1, size - 1);
 
-  if (start !== undefined && start > readEnd) {
+    if (start !== undefined && start > readEnd) {
+      throw new Error('Range not satisfiable.');
+    }
+
+    const buffer = Buffer.alloc(readEnd - readStart + 1);
+    await fileHandle.read(buffer, 0, buffer.length, readStart);
+    return { buffer, totalFileSize: size, readStart, readEnd };
+  } finally {
     await fileHandle.close();
-    throw new Error('Range not satisfiable.');
   }
-
-  const buffer = Buffer.alloc(readEnd - readStart + 1);
-  await fileHandle.read(buffer, 0, buffer.length, readStart);
-  await fileHandle.close();
-  return { buffer, totalFileSize: size, readStart, readEnd };
 };
 
 const setRangeHeaders = (
