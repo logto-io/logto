@@ -123,12 +123,12 @@ export class TotpVerification implements MfaVerificationRecord<VerificationType.
    *
    * @throws RequestError with 400, if the TOTP secret is not found or the code is invalid.
    */
-  async verifyUserExistingTotp(code: string) {
+  async verifyUserExistingTotp(code: string, user?: Pick<User, 'mfaVerifications'>) {
     const {
       users: { findUserById, updateUserTotpMfaVerificationLastUsed },
     } = this.queries;
 
-    const { mfaVerifications } = await findUserById(this.userId);
+    const { mfaVerifications } = user ?? (await findUserById(this.userId));
 
     // User can only have one TOTP MFA record in the profile
     const totpVerification = findUserTotp(mfaVerifications);
