@@ -317,7 +317,9 @@ export class PasswordPolicyChecker {
       .join('');
     const hashPrefix = hashHex.slice(0, 5);
     const hashSuffix = hashHex.slice(5);
-    const response = await fetch(`https://api.pwnedpasswords.com/range/${hashPrefix}`);
+    const response = await fetch(`https://api.pwnedpasswords.com/range/${hashPrefix}`, {
+      signal: AbortSignal.timeout(5000),
+    });
     const text = await response.text();
     const hashes = text.split('\n');
     const found = hashes.some((hex) => hex.toLowerCase().startsWith(hashSuffix));

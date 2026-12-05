@@ -137,6 +137,19 @@ describe('PasswordPolicyChecker -> hasBeenPwned()', () => {
   it('should accept non-pwned password', async () => {
     expect(await checker.hasBeenPwned('1')).toBe(false);
   });
+
+  it('should pass an AbortSignal timeout to fetch and propagate TimeoutError', async () => {
+    const timeoutError = new DOMException(
+      'The operation was aborted due to timeout',
+      'TimeoutError'
+    );
+    vi.mocked(global.fetch).mockRejectedValueOnce(timeoutError);
+
+    await expect(checker.hasBeenPwned('123456')).rejects.toThrow(timeoutError);
+    const [requestUrl, requestInit] = vi.mocked(global.fetch).mock.lastCall ?? [];
+    expect(requestUrl).toMatch(/^https:\/\/api\.pwnedpasswords\.com\/range\/[\da-f]{5}$/);
+    expect(requestInit?.signal).toBeInstanceOf(AbortSignal);
+  });
 });
 
 describe('PasswordPolicyChecker -> repetitionLength()', () => {
