@@ -332,7 +332,7 @@ importers:
         version: 6.1.0(typescript@5.9.3)
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.57.0
         version: 8.57.0(supports-color@10.0.0)
@@ -375,7 +375,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -481,7 +481,7 @@ importers:
         version: 17.0.13
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       '@withtyped/server':
         specifier: ^0.14.0
         version: 0.14.0(zod@3.24.3)
@@ -545,7 +545,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -612,7 +612,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -670,7 +670,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -728,7 +728,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -786,7 +786,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -847,7 +847,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -911,7 +911,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -975,7 +975,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1036,7 +1036,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1103,7 +1103,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1161,7 +1161,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1219,7 +1219,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1277,7 +1277,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1335,7 +1335,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1396,7 +1396,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1463,7 +1463,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1524,7 +1524,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1579,7 +1579,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1631,7 +1631,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1686,7 +1686,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1744,7 +1744,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1802,7 +1802,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1857,7 +1857,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1918,7 +1918,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1979,7 +1979,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2040,7 +2040,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2089,7 +2089,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       '@withtyped/server':
         specifier: ^0.14.0
         version: 0.14.0(zod@3.24.3)
@@ -2144,7 +2144,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2202,7 +2202,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2260,7 +2260,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2318,7 +2318,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2376,7 +2376,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2434,7 +2434,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2492,7 +2492,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2550,7 +2550,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2617,7 +2617,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2687,7 +2687,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2745,7 +2745,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2800,7 +2800,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2858,7 +2858,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2913,7 +2913,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2977,7 +2977,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3035,7 +3035,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3090,7 +3090,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3151,7 +3151,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3209,7 +3209,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3264,7 +3264,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3328,7 +3328,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3383,7 +3383,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3441,7 +3441,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3499,7 +3499,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3557,7 +3557,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3612,7 +3612,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3670,7 +3670,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3731,7 +3731,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3786,7 +3786,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3847,7 +3847,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3902,7 +3902,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3957,7 +3957,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -4363,6 +4363,33 @@ importers:
       '@logto/shared':
         specifier: workspace:^
         version: link:../shared
+      '@opentelemetry/api':
+        specifier: ^1.10.0
+        version: 1.10.0
+      '@opentelemetry/exporter-trace-otlp-http':
+        specifier: ^0.302.0
+        version: 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/instrumentation-http':
+        specifier: ^0.302.0
+        version: 0.302.0(@opentelemetry/api@1.10.0)(supports-color@5.5.0)
+      '@opentelemetry/instrumentation-pg':
+        specifier: ^0.79.1
+        version: 0.79.1(@opentelemetry/api@1.10.0)(supports-color@5.5.0)
+      '@opentelemetry/instrumentation-redis':
+        specifier: ^0.74.1
+        version: 0.74.1(@opentelemetry/api@1.10.0)(supports-color@5.5.0)
+      '@opentelemetry/instrumentation-undici':
+        specifier: ^0.36.1
+        version: 0.36.1(@opentelemetry/api@1.10.0)(supports-color@5.5.0)
+      '@opentelemetry/resources':
+        specifier: ^3.1.2
+        version: 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-node':
+        specifier: ^0.302.0
+        version: 0.302.0(@opentelemetry/api@1.10.0)(supports-color@5.5.0)
+      '@opentelemetry/semantic-conventions':
+        specifier: ^1.45.0
+        version: 1.45.0
       '@silverhand/essentials':
         specifier: ^2.9.3
         version: 2.9.3
@@ -5266,7 +5293,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5401,7 +5428,7 @@ importers:
         version: 0.0.33
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       camelcase:
         specifier: ^8.0.0
         version: 8.0.0
@@ -5465,7 +5492,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5514,7 +5541,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5576,7 +5603,7 @@ importers:
         version: 18.3.3
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5619,7 +5646,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5708,7 +5735,7 @@ importers:
         version: 17.0.13
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5775,7 +5802,7 @@ importers:
         version: 17.0.13
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -6638,6 +6665,15 @@ packages:
     resolution: {integrity: sha512-aBNejLVzHpI7C8eJSMpBpfdq1lxvYuHqG+zy/xvs032RyPRxuu45DLMeXuAbgwyx1VBsxWGYifrPDx+O7hJrmw==}
     engines: {node: '>=14'}
 
+  '@grpc/grpc-js@1.14.7':
+    resolution: {integrity: sha512-W4W/fcBMGRVtG6dW2c7cw2mnpS3hvbBd+oQXjh2iYFTZDk1JJmcNqkM5KSaPubQpamlUUurrlb7G1s9NJeERmQ==}
+    engines: {node: '>=12.10.0'}
+
+  '@grpc/proto-loader@0.8.1':
+    resolution: {integrity: sha512-wtF6h+DY6M3YaDBPAmvuuA6jV8Sif9MjtOI5euKFWRgCDl5PeDpPsHR9u2l6St5ceY8AZgoNDww5+HvEsXFsGg==}
+    engines: {node: '>=6'}
+    hasBin: true
+
   '@hapi/bourne@3.0.0':
     resolution: {integrity: sha512-Waj1cwPXJDucOib4a3bAISsKJVb15MKi9IvmTI/7ssVEm6sywXGjVJDhl6/umt1pK1ZS7PacXU3A1PmFKHEZ2w==}
 
@@ -6806,6 +6842,9 @@ packages:
   '@jridgewell/trace-mapping@0.3.31':
     resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
+  '@js-sdsl/ordered-map@4.4.2':
+    resolution: {integrity: sha512-iUKgm52T8HOE/makSxjqoWhe95ZJA1/G1sYsGev2JDKUSS14KAgg1LHb+Ba+IPow0xflbnSkOsZcO08C7w1gYw==}
+
   '@jsdevtools/ono@7.1.3':
     resolution: {integrity: sha512-4JQNk+3mVzK3xh2rqd6RB4J46qUR19azEHBneZyTZM+c456qOrbbM/5xcR8huNCCcbVt7+UmizG6GuUvPvKUYg==}
 
@@ -6962,9 +7001,23 @@ packages:
   '@open-wc/testing@4.0.0':
     resolution: {integrity: sha512-KI70O0CJEpBWs3jrTju4BFCy7V/d4tFfYWkg8pMzncsDhD7TYNHLw5cy+s1FHXIgVFetnMDhPpwlKIPvtTQW7w==}
 
+  '@opentelemetry/api-config@0.302.0':
+    resolution: {integrity: sha512-IJboc3K8crc3KMNmDA4Q3G1KYsVwWU9qma+RjEORA8o0KQ17DnC6ARilFBEFEY+ur4IG6cFqJ5YgTkDRWgw85Q==}
+    engines: {node: '>=8.0.0'}
+
+  '@opentelemetry/api@1.10.0':
+    resolution: {integrity: sha512-lMkyes8iHrG+mk6WH7X70MdCLI2RS0FwNBY1PyQ8UemaijE2m5mv5A0Niy3HtbYTFrgkUEQjFMXmSAk2hQDuPQ==}
+    engines: {node: '>=8.0.0'}
+
   '@opentelemetry/api@1.8.0':
     resolution: {integrity: sha512-I/s6F7yKUDdtMsoBWXJe8Qz40Tui5vsuKCWJEWVL+5q9sSWRzzx6v2KeNsOBEwd94j0eWkpWCH4yB6rZg9Mf0w==}
     engines: {node: '>=8.0.0'}
+
+  '@opentelemetry/context-async-hooks@3.1.2':
+    resolution: {integrity: sha512-2TDXgwntFgi+A3/7eu7IBhBuxtyFSKiId+piSBGv6+MYxx1qMMYRslf2iwl8CiT0hOHnzo8XU9WeDI4xOxkgeg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.0.0 <1.11.0'
 
   '@opentelemetry/core@2.8.0':
     resolution: {integrity: sha512-hd1Lfh8p545nNz+jq1Ejfz+Mn1hyLuxYn1YzTfFNrxr8urEWMNQLPf1Th8kjOH+HxwawCrtgBp8JpBUR4ZSgww==}
@@ -6972,17 +7025,177 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.10.0'
 
+  '@opentelemetry/core@3.1.2':
+    resolution: {integrity: sha512-Vbur9GXZq8dev/3urTac9519yJjQohCOyWBl1F2wF8oLvBmHo13QYL5VmBJUaU2GVyoGzYwv/tupCv/34s79OQ==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/exporter-logs-otlp-grpc@0.302.0':
+    resolution: {integrity: sha512-PLwQBwEqUSi5oPJoJbU0x/XNu+/o1+CODuu8X5/drCAEvtPuuLDsscyk+53U5+pHoVzgmonfWxWZ8sI7XZWT9Q==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/exporter-logs-otlp-http@0.302.0':
+    resolution: {integrity: sha512-V/7EpIpYWbLJEbfz7Hi4iPameXA3IuAhe9CEVQkguEpRqXDx7wrb5JXPUum/0dI+rin/KOcK82D0EX/zT5F9Qg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/exporter-logs-otlp-proto@0.302.0':
+    resolution: {integrity: sha512-gvdGBpr6rIa8JdWHcVihjDlmZ+sUYr1+yaMCo/9mHhTjYr7IonXg9uweytdna3BKDV59nvO6QEETmtK7LANCVg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/exporter-metrics-otlp-grpc@0.302.0':
+    resolution: {integrity: sha512-iYU55wYNICYF/dZDTFqv2IiyXcmC4yp3RhHi7LQB3ud7zjAn9m37R9kPMnhxS5GJJeTleK7cIUjx0oCEaEprgg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/exporter-metrics-otlp-http@0.302.0':
+    resolution: {integrity: sha512-S8nvqhgAz01pMvpVEAiRnA71ca6Q+jLEtURBRIJ65QfAHylK1cFatpKxeCUleyaG9aYUkCMNDmyI2vqB5jb9oA==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/exporter-metrics-otlp-proto@0.302.0':
+    resolution: {integrity: sha512-VGQFQXef0XSt/PDv1sW96g8o7GQVZVQW8STqvzRe4AJNZnw9FvNpDb6SXCItGH+uH1NajWSPOGUzs2WffGjxUg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/exporter-prometheus@0.302.0':
+    resolution: {integrity: sha512-L7eLd+K1P1sXZLGq58djszkCr0FnvTnoSTt7UfCQMbTRwJ3zuLrTHJgtLOopTdX8tJ710e74a4PXIfojVEY4YQ==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/exporter-trace-otlp-grpc@0.302.0':
+    resolution: {integrity: sha512-qPEkzrpJLLjeq4cMYFR5wQqUj2ug6xEtCj4mNPs0KYtTgNFwFuE89qedc6uAILeHEcluXcquT87d8doHJGNs0w==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/exporter-trace-otlp-http@0.302.0':
+    resolution: {integrity: sha512-JIhzcga7ERPg6mi2sV9adK8/QcGitnk8Of7HQMbAnKw4KsDJNOgCtpumSUKKVqbRDsmmGvuKtXVhUh9erdIJWw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/exporter-trace-otlp-proto@0.302.0':
+    resolution: {integrity: sha512-/FYekXR/DNP1N+JN4xeZWND/fIbtlgRBwCgdYllmfgM4kBB9gJ94T7cLo//hYOEdh4r1cvFqRhthoIIGsPY0cQ==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/exporter-zipkin@3.1.2':
+    resolution: {integrity: sha512-9onISOIb37HaqqbuiUSxH6X4uq82k7L9iY0jmEQQxtVpVjkbDvfa86VtqavdaKUPkY/aii/CUKcqDpHeAObLJQ==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/instrumentation-http@0.302.0':
+    resolution: {integrity: sha512-EZ0rfJmDyWJrKqdwlhkgIo3zs2OQPp+LlWLE2jBjcOUHXjpKooviu3MszZCN36hxoKHSzpCHzJ3y7jxwKLsQPA==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/instrumentation-pg@0.79.1':
+    resolution: {integrity: sha512-j8bOX3t+HWMvJm4Su7TPol+g4JycR8D9jdVeVLsuldlH4eXYZZq5uQaE4YSVXZJPRtqKtLvU5vbx5kQSSQJvTg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/instrumentation-redis@0.74.1':
+    resolution: {integrity: sha512-TRNcnRcyRGqaLqCXi1r4d0vXqqylmOvhOJBmEmDMz+gvq2GViRF2iyVc0QkuHNUeVzNmDZboU61XKReZ6NSdxw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/instrumentation-undici@0.36.1':
+    resolution: {integrity: sha512-lC+JTfch7xmqPyak3x7bZ+rUUucmtPyN4cRKTyFhiUWLn5L68h8huSKLlriDj6A8u3lYoFZeKi5ECwJk+TIx3Q==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/instrumentation@0.302.0':
+    resolution: {integrity: sha512-O0pLYfhVeFakXHMOmaoATv1y6DYAh/mblWbhlJVx4F2rqmBgYJp/cmzi7jaWp3i+2WSLfEJmY4cN0OL9lmSCBw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
   '@opentelemetry/instrumentation@0.41.2':
     resolution: {integrity: sha512-rxU72E0pKNH6ae2w5+xgVYZLzc5mlxAbGzF4shxMVK8YC2QQsfN38B2GPbj0jvrKWWNUElfclQ+YTykkNg/grw==}
     engines: {node: '>=14'}
     peerDependencies:
       '@opentelemetry/api': ^1.3.0
 
+  '@opentelemetry/otlp-exporter-base@0.302.0':
+    resolution: {integrity: sha512-gZhzzeTkN5wc1yPclYCoRcPkqN9ro9ZBP/2GzfVSX3OR5LqmqurnfGCOPLiaPEPxQc3RkMlBQ8vhgDmhVT9SHA==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/otlp-grpc-exporter-base@0.302.0':
+    resolution: {integrity: sha512-P2H+pergCYl860JCs/5EIxPbCwwF9jyFeIAZqE/TgG9NzxBShmDRNBUwMWqVxk/0qgN/3UaQ+cyGewFCnM/VMw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/otlp-transformer@0.302.0':
+    resolution: {integrity: sha512-xla6PaPPlqqAGeHWv7c+J1Rk94fgaXynBTbDLnahzoVknyJO12wZ3Kd31+9qHkhefv+bZxjuwOwUFVFutfUPKw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/propagator-b3@3.1.2':
+    resolution: {integrity: sha512-+D3cxLi3SiBc3PokZ+qiZxW6WI3wm4/UjQRpELmyNmjER4jvtIDO1zsR3mHFRkyC8WuYrpWquYI5mpyRq4/fTw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/redis-common@0.39.0':
+    resolution: {integrity: sha512-LwhsURMcyCigjnQHni9RAt0ezrVRxcb6kIE2UTbVI1cxxteeH8mTpPV7xBOVEG2GEm1GniEPLeVkXFHgiIw3xg==}
+    engines: {node: '>=22.15.0'}
+
   '@opentelemetry/resources@1.23.0':
     resolution: {integrity: sha512-iPRLfVfcEQynYGo7e4Di+ti+YQTAY0h5mQEUJcHlU9JOqpb4x965O6PZ+wMcwYVY63G96KtdS86YCM1BF1vQZg==}
     engines: {node: '>=14'}
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.9.0'
+
+  '@opentelemetry/resources@3.1.2':
+    resolution: {integrity: sha512-/ac9vd4ociBgZmFSJp/p6E5FR3FAf2/q0wHpybVZnw7o6Xm4HVNh83HUxvq8LzDftqREtMO8bkyl3bou6Hayiw==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/sdk-config@0.302.0':
+    resolution: {integrity: sha512-TxAIpXQk5Szc8FAfoHky5vpM7DO9P/FdJYy5tIALFyIp3Kf8OwUx1HfHdyiBsC9f1MNJLTGASHzkwDuVdRS7mg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
+
+  '@opentelemetry/sdk-logs@3.1.2':
+    resolution: {integrity: sha512-7v4vYf/zjc/FH42IhkDoc+cEkAGkkH+40TqOwPoA7zmWxYHFTXe4ForjdiI4jHT84SKoeIOhHLOh2HRVMhs2Ug==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/sdk-metrics@3.1.2':
+    resolution: {integrity: sha512-YtvERiB1MNAU3KXe0f5MEW1ShaVZz4avY8ugM0Tp2BQQ1H1MCMLy4cPmCig48mCsArrsxDxKkASZAw+vTHkGxQ==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
+  '@opentelemetry/sdk-node@0.302.0':
+    resolution: {integrity: sha512-miSmRqTm7mp9PiAo6eIM02D/p+OHxbqTi9NTbaSgyMpb9ixoWJKMGaXjcppFHy89y+6H7yAQIXY+uqivwdlWJg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
 
   '@opentelemetry/sdk-trace-base@1.23.0':
     resolution: {integrity: sha512-PzBmZM8hBomUqvCddF/5Olyyviayka44O5nDWq673np3ctnvwMOvNrsUORZjKja1zJbwEuD9niAGbnVrz3jwRQ==}
@@ -6991,6 +7204,12 @@ packages:
     peerDependencies:
       '@opentelemetry/api': '>=1.0.0 <1.9.0'
 
+  '@opentelemetry/sdk-trace@3.1.2':
+    resolution: {integrity: sha512-zRZ9ECT3aZnBlVW9cuvnHJzs1Vl6nMT3PeeJLzRapCrOJ/Y/MPkkSV0FYu/P3mXSmtf8MSWTxUiwLPppCiJscg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': '>=1.10.0 <1.11.0'
+
   '@opentelemetry/semantic-conventions@1.23.0':
     resolution: {integrity: sha512-MiqFvfOzfR31t8cc74CTP1OZfz7MbqpAnLCra8NqQoaHJX6ncIRTdYOQYBDQ2uFISDq0WY8Y9dDTWvsgzzBYRg==}
     engines: {node: '>=14'}
@@ -6998,6 +7217,16 @@ packages:
   '@opentelemetry/semantic-conventions@1.41.1':
     resolution: {integrity: sha512-/UhIkaZgPutTFmQ7RnIJGgDXZmtEJ7Dvi86xNTFWcnRxVRNk/aotsqDJYeEvDP+FSMB2SdW+pQzNMcWP0rwuNA==}
     engines: {node: '>=14'}
+
+  '@opentelemetry/semantic-conventions@1.45.0':
+    resolution: {integrity: sha512-aOP45mbcOKbQVvFWfQmgoOPT8R2iwbbbgl83k4CujGV9BrJhFr3qG55MFpwFs4YLabpuW3HhzUY9eQxPlDqaZw==}
+    engines: {node: '>=14'}
+
+  '@opentelemetry/sql-common@0.43.1':
+    resolution: {integrity: sha512-a6QbfVVjLUatgzpcE37pWK1GIHCcG6nXJF5FS+O+ExU64VPs1HtGhdZ96CERhwTY5fOP1pJfFsYUpEqtOY1Uqg==}
+    engines: {node: '>=22.15.0'}
+    peerDependencies:
+      '@opentelemetry/api': ^1.10.0
 
   '@otplib/core@12.0.1':
     resolution: {integrity: sha512-4sGntwbA/AC+SbPhbsziRiD+jNDdIzsZ3JUyfZwjtKyc/wufl1pnSIaG4Uqx8ymPagujub0o92kgBnB89cuAMA==}
@@ -7088,6 +7317,33 @@ packages:
 
   '@posthog/core@1.2.2':
     resolution: {integrity: sha512-f16Ozx6LIigRG+HsJdt+7kgSxZTHeX5f1JlCGKI1lXcvlZgfsCR338FuMI2QRYXGl+jg/vYFzGOTQBxl90lnBg==}
+
+  '@protobufjs/aspromise@1.1.2':
+    resolution: {integrity: sha512-j+gKExEuLmKwvz3OgROXtrJ2UG2x8Ch2YZUxahh+s1F2HZ+wAceUNLkvy6zKCPVRkU++ZWQrdxsUeQXmcg4uoQ==}
+
+  '@protobufjs/base64@1.1.2':
+    resolution: {integrity: sha512-AZkcAA5vnN/v4PDqKyMR5lx7hZttPDgClv83E//FMNhR2TMcLUhfRUBHCmSl0oi9zMgDDqRUJkSxO3wm85+XLg==}
+
+  '@protobufjs/codegen@2.0.5':
+    resolution: {integrity: sha512-zgXFLzW3Ap33e6d0Wlj4MGIm6Ce8O89n/apUaGNB/jx+hw+ruWEp7EwGUshdLKVRCxZW12fp9r40E1mQrf/34g==}
+
+  '@protobufjs/eventemitter@1.1.1':
+    resolution: {integrity: sha512-vW1GmwMZNnL+gMRaovlh9yZX74kc+TTU3FObkkurpMaRtBfLP3ldjS9KQWlwZgraRE0+dheEEoAxdzcJQ8eXZg==}
+
+  '@protobufjs/fetch@1.1.1':
+    resolution: {integrity: sha512-GpptLrs57adMSuHi3VNj0mAF8dwh36LMaYF6XyJ6JMWlVsc+t42tm1HSEDmOs3A8fC9yyeisgLhsTVQokOZ0zw==}
+
+  '@protobufjs/float@1.0.2':
+    resolution: {integrity: sha512-Ddb+kVXlXst9d+R9PfTIxh1EdNkgoRe5tOX6t01f1lYWOvJnSPDBlG241QLzcyPdoNTsblLUdujGSE4RzrTZGQ==}
+
+  '@protobufjs/path@1.1.2':
+    resolution: {integrity: sha512-6JOcJ5Tm08dOHAbdR3GrvP+yUUfkjG5ePsHYczMFLq3ZmMkAD98cDgcT2iA1lJ9NVwFd4tH/iSSoe44YWkltEA==}
+
+  '@protobufjs/pool@1.1.0':
+    resolution: {integrity: sha512-0kELaGSIDBKvcgS4zkjz1PeddatrjYcmMWOlAuAPwAeccUrPHdUqo/J6LiymHHEiJT5NrF1UVwxY14f+fy4WQw==}
+
+  '@protobufjs/utf8@1.1.2':
+    resolution: {integrity: sha512-b1UQwcEZ4yCnMCD8DAL1VlbvBJE9/IX4FTIp7BG1xYpf29SLazLSrqUkj4w7Y5y7cCVP6E5tcqqcI0xemPkHug==}
 
   '@puppeteer/browsers@2.10.0':
     resolution: {integrity: sha512-HdHF4rny4JCvIcm7V1dpvpctIGqM3/Me255CB44vW7hDG1zYMmcBMjpNqZEDxdCfXGLkx5kP0+Jz5DUS+ukqtA==}
@@ -8787,8 +9043,14 @@ packages:
   '@types/parse5@6.0.3':
     resolution: {integrity: sha512-SuT16Q1K51EAVPz1K29DJ/sXjhSQ0zjvsypYJ6tlwVsRV9jwW5Adq2ch8Dq8kDBCkYnELS7N7VNCSB5nC56t/g==}
 
+  '@types/pg-pool@2.0.7':
+    resolution: {integrity: sha512-U4CwmGVQcbEuqpyju8/ptOKg6gEC+Tqsvj2xS9o1g71bUh8twxnC6ZL5rZKCsGN0iyH0CwgUyc9VR5owNQF9Ng==}
+
   '@types/pg@8.11.2':
     resolution: {integrity: sha512-G2Mjygf2jFMU/9hCaTYxJrwdObdcnuQde1gndooZSOHsNSaCehAuwc7EIuSA34Do8Jx2yZ19KtvW8P0j4EuUXw==}
+
+  '@types/pg@8.15.6':
+    resolution: {integrity: sha512-NoaMtzhxOrubeL/7UZuNTrejB4MPAJ0RpxZqXQf2qXuVlTPuG6Y8p4u9dKRaue4yjmC7ZhzVO2/Yyyn25znrPQ==}
 
   '@types/pluralize@0.0.33':
     resolution: {integrity: sha512-JOqsl+ZoCpP4e8TDke9W79FDcSgPAR0l6pixx2JHkhnRjvShyYiAYw2LVsnA7K08Y6DeOnaU6ujmENO4os/cYg==}
@@ -9815,6 +10077,9 @@ packages:
   cjs-module-lexer@1.2.2:
     resolution: {integrity: sha512-cOU9usZw8/dXIXKtwa8pM0OTJQuJkxMN6w30csNRUerHfeQ5R6U3kkU/FtJeIf3M202OHfY2U8ccInBG7/xogA==}
 
+  cjs-module-lexer@2.3.0:
+    resolution: {integrity: sha512-lmNyBzi6iYiqyrExTctfmjd8tInx+dHu9PBomTfH5RXS53c27JMFJgzNv5TyAnm3PgGf+MLy0+Ws41/HlVxdKQ==}
+
   class-variance-authority@0.7.1:
     resolution: {integrity: sha512-Ka+9Trutv7G8M6WT6SeiRWz792K5qEqIGEGzXKhAE6xOWAY6pPH8U+9IY3oCMv6kqTmLsv7Xh/2w2RigkePMsg==}
 
@@ -10693,6 +10958,9 @@ packages:
   es-module-lexer@2.1.0:
     resolution: {integrity: sha512-n27zTYMjYu1aj4MjCWzSP7G9r75utsaoc8m61weK+W8JMBGGQybd43GstCXZ3WNmSFtGT9wi59qQTW6mhTR5LQ==}
 
+  es-module-lexer@3.0.5:
+    resolution: {integrity: sha512-RNq2lKJw53c7z9QRHeiKeA6Ez0oikOqiBGdmxQhKDxEiOX1g5QJR4IoFVwicn8uCZcRWNrXC3NZaJihgK7aEbg==}
+
   es-object-atoms@1.1.1:
     resolution: {integrity: sha512-FGgH2h8zKNim9ljj7dankFPcICIK9Cp5bm+c2gQSYePhpaG5+esrLODihIorn+Pe6FGJzWhXQotPv73jTaldXA==}
     engines: {node: '>= 0.4'}
@@ -11250,6 +11518,9 @@ packages:
     resolution: {integrity: sha512-YikH+7CUTOtP44ZTnUhR7Ic2UASBPOqmaRkRKxRbywPTe5VxF7RRCck4af9wutiZ/QKM5nME9Bie2fFaPz5Gug==}
     engines: {node: '>=14.0.0'}
 
+  forwarded-parse@2.2.0:
+    resolution: {integrity: sha512-jYQDJm+NayL3VZVE+tydz/Ja3dy8xurckRr9R1mmVkpdOdQlTqJktv4ZVDThu2iZj3mLZL/qpL3CKfJe1eS7Cw==}
+
   fresh@0.5.2:
     resolution: {integrity: sha512-zJ2mQYM18rEFOudeV4GShTGIQ7RbzA7ozbU9I/XBpm7kqgMywgmylMwXHxZJmkVoYkna9d2pVXVXPdYTP9ej8Q==}
     engines: {node: '>= 0.6'}
@@ -11717,6 +11988,10 @@ packages:
 
   import-in-the-middle@1.4.2:
     resolution: {integrity: sha512-9WOz1Yh/cvO/p69sxRmhyQwrIGGSp7EIdcb+fFNVi7CzQGQB8U1/1XrKVSbEd/GNOAeM0peJtmi7+qphe7NvAw==}
+
+  import-in-the-middle@3.7.1:
+    resolution: {integrity: sha512-Bxnb2pIpS1C2PdtpQH6rar03EPLcOWUSb1xH+3MLKcEBwe/OiKide3RzMYbTAiasYjzJriehz5rdPZ5KFJSN6w==}
+    engines: {node: '>=18'}
 
   import-lazy@4.0.0:
     resolution: {integrity: sha512-rKtvo6a868b5Hu3heneU+L4yEQ4jYKLtjpnPeUdK7h0yzXGmyBTypknlkCvHFBqfX9YlorEiMM6Dnq/5atfHkw==}
@@ -12692,6 +12967,9 @@ packages:
     resolution: {integrity: sha512-5UtUDQ/6edw4ofyljDNcOVJQ4c7OjDro4h3y8e1GQL5iYElYclVHJ3zeWchylvMaKnDbDilC8irOVyexnA/Slw==}
     engines: {node: ^12.20.0 || ^14.13.1 || >=16.0.0}
 
+  long@5.3.2:
+    resolution: {integrity: sha512-mNAgZ1GmyNhD7AuqnTG3/VQ26o760+ZYBPKjPvugO8+nLbYfX6TVpJPseBvopbdY+qpZ/lKUnmEc1LeZYS3QAA==}
+
   longest-streak@3.0.1:
     resolution: {integrity: sha512-cHlYSUpL2s7Fb3394mYxwTYj8niTaNHUCLr0qdiCXQfSjfuA7CKofpX2uSwEfFDQ0EB7JcnMnm+GjbqqoinYYg==}
 
@@ -13199,6 +13477,9 @@ packages:
 
   module-details-from-path@1.0.3:
     resolution: {integrity: sha512-ySViT69/76t8VhE1xXHK6Ch4NcDd26gx0MzKXLO+F7NOtnqH68d9zF94nT8ZWSxXh8ELOERsnJO/sWt1xZYw5A==}
+
+  module-details-from-path@1.0.4:
+    resolution: {integrity: sha512-EGWKgxALGMgzvxYF1UyGTy0HXX/2vHLkw6+NvDKW2jypWbHpjQuj4UMcqQWXHERJhVGKikolT06G3bcKe4fi7w==}
 
   monaco-editor@0.47.0:
     resolution: {integrity: sha512-VabVvHvQ9QmMwXu4du008ZDuyLnHs9j7ThVFsiJoXSOQk18+LF89N4ADzPbFenm0W4V2bGHnFBztIRQTgBfxzw==}
@@ -14025,6 +14306,10 @@ packages:
     resolution: {integrity: sha512-2yma2tog9VaRZY2mn3Wq51uiSW4NcPYT1cQdBagwyrznrilKSZwIZ0UG3ZPL/mx+axEns0hE35T5ufOYZXEnBQ==}
     engines: {node: '>=4'}
 
+  protobufjs@7.6.6:
+    resolution: {integrity: sha512-dYDWdjSl5RNb7SgPxGQcRU+GtvP7s2fpkrY0r432PcOIaZ0/rBcxEZnQN67iJhFuQiVw754JDoPruPCNdGsbjg==}
+    engines: {node: '>=12.0.0'}
+
   proxy-agent@6.5.0:
     resolution: {integrity: sha512-TmatMXdr2KlRiA2CyDu8GqR8EjahTG3aY3nXjdzFyoZbmB8hrBsTyMezhULIXKnC0jpfjlmiZ3+EaCzoInSu/A==}
     engines: {node: '>= 14'}
@@ -14493,6 +14778,10 @@ packages:
   require-in-the-middle@7.2.0:
     resolution: {integrity: sha512-3TLx5TGyAY6AOqLBoXmHkNql0HIf2RGbuMgCDT2WO/uGVAPJs6h7Kl+bN6TIZGd9bWhWPwnDnTHGtW8Iu77sdw==}
     engines: {node: '>=8.6.0'}
+
+  require-in-the-middle@8.0.1:
+    resolution: {integrity: sha512-QT7FVMXfWOYFbeRBF6nu+I6tr2Tf3u0q8RIEjNob/heKY/nh7drD/k7eeMFmSQgnTtCzLDcCu/XEnpW2wk4xCQ==}
+    engines: {node: '>=9.3.0 || >=8.10.0 <9.0.0'}
 
   require-main-filename@2.0.0:
     resolution: {integrity: sha512-NKN5kMDylKuldxYLSUfrbo5Tuzh4hd+2E8NPPX02mZtn1VuREQToYe/ZdlJy+J3uCpfaiGF05e7B8W0iXbQHmg==}
@@ -17483,6 +17772,18 @@ snapshots:
       - encoding
       - supports-color
 
+  '@grpc/grpc-js@1.14.7':
+    dependencies:
+      '@grpc/proto-loader': 0.8.1
+      '@js-sdsl/ordered-map': 4.4.2
+
+  '@grpc/proto-loader@0.8.1':
+    dependencies:
+      lodash.camelcase: 4.3.0
+      long: 5.3.2
+      protobufjs: 7.6.6
+      yargs: 17.7.2
+
   '@hapi/bourne@3.0.0': {}
 
   '@hapi/hoek@9.3.0': {}
@@ -17918,6 +18219,8 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.5.5
 
+  '@js-sdsl/ordered-map@4.4.2': {}
+
   '@jsdevtools/ono@7.1.3': {}
 
   '@koa/cors@5.0.0':
@@ -18163,12 +18466,156 @@ snapshots:
       - supports-color
       - utf-8-validate
 
+  '@opentelemetry/api-config@0.302.0': {}
+
+  '@opentelemetry/api@1.10.0': {}
+
   '@opentelemetry/api@1.8.0': {}
+
+  '@opentelemetry/context-async-hooks@3.1.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
 
   '@opentelemetry/core@2.8.0(@opentelemetry/api@1.8.0)':
     dependencies:
       '@opentelemetry/api': 1.8.0
       '@opentelemetry/semantic-conventions': 1.41.1
+
+  '@opentelemetry/core@3.1.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/semantic-conventions': 1.41.1
+
+  '@opentelemetry/exporter-logs-otlp-grpc@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/otlp-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-grpc-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-logs': 3.1.2(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/exporter-logs-otlp-http@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/otlp-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-logs': 3.1.2(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/exporter-logs-otlp-proto@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/otlp-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-logs': 3.1.2(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/exporter-metrics-otlp-grpc@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/exporter-metrics-otlp-http': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-grpc-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/exporter-metrics-otlp-http@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-metrics': 3.1.2(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/exporter-metrics-otlp-proto@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/exporter-metrics-otlp-http': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/exporter-prometheus@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-metrics': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/semantic-conventions': 1.41.1
+
+  '@opentelemetry/exporter-trace-otlp-grpc@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/otlp-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-grpc-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace': 3.1.2(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/exporter-trace-otlp-http@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/otlp-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace': 3.1.2(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/exporter-trace-otlp-proto@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/otlp-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace': 3.1.2(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/exporter-zipkin@3.1.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/semantic-conventions': 1.41.1
+
+  '@opentelemetry/instrumentation-http@0.302.0(@opentelemetry/api@1.10.0)(supports-color@5.5.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/api-config': 0.302.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/instrumentation': 0.302.0(@opentelemetry/api@1.10.0)(supports-color@5.5.0)
+      '@opentelemetry/semantic-conventions': 1.41.1
+      forwarded-parse: 2.2.0
+    transitivePeerDependencies:
+      - supports-color
+
+  '@opentelemetry/instrumentation-pg@0.79.1(@opentelemetry/api@1.10.0)(supports-color@5.5.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/instrumentation': 0.302.0(@opentelemetry/api@1.10.0)(supports-color@5.5.0)
+      '@opentelemetry/semantic-conventions': 1.41.1
+      '@opentelemetry/sql-common': 0.43.1(@opentelemetry/api@1.10.0)
+      '@types/pg': 8.15.6
+      '@types/pg-pool': 2.0.7
+    transitivePeerDependencies:
+      - supports-color
+
+  '@opentelemetry/instrumentation-redis@0.74.1(@opentelemetry/api@1.10.0)(supports-color@5.5.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/instrumentation': 0.302.0(@opentelemetry/api@1.10.0)(supports-color@5.5.0)
+      '@opentelemetry/redis-common': 0.39.0
+      '@opentelemetry/semantic-conventions': 1.41.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@opentelemetry/instrumentation-undici@0.36.1(@opentelemetry/api@1.10.0)(supports-color@5.5.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/instrumentation': 0.302.0(@opentelemetry/api@1.10.0)(supports-color@5.5.0)
+      '@opentelemetry/semantic-conventions': 1.41.1
+    transitivePeerDependencies:
+      - supports-color
+
+  '@opentelemetry/instrumentation@0.302.0(@opentelemetry/api@1.10.0)(supports-color@5.5.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/api-config': 0.302.0
+      import-in-the-middle: 3.7.1
+      require-in-the-middle: 8.0.1(supports-color@5.5.0)
+    transitivePeerDependencies:
+      - supports-color
 
   '@opentelemetry/instrumentation@0.41.2(@opentelemetry/api@1.8.0)(supports-color@10.0.0)':
     dependencies:
@@ -18181,11 +18628,97 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
+  '@opentelemetry/otlp-exporter-base@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/otlp-grpc-exporter-base@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@grpc/grpc-js': 1.14.7
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-transformer': 0.302.0(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/otlp-transformer@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-logs': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-metrics': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace': 3.1.2(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/propagator-b3@3.1.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/redis-common@0.39.0': {}
+
   '@opentelemetry/resources@1.23.0(@opentelemetry/api@1.8.0)':
     dependencies:
       '@opentelemetry/api': 1.8.0
       '@opentelemetry/core': 2.8.0(@opentelemetry/api@1.8.0)
       '@opentelemetry/semantic-conventions': 1.23.0
+
+  '@opentelemetry/resources@3.1.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/semantic-conventions': 1.41.1
+
+  '@opentelemetry/sdk-config@0.302.0(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/api-config': 0.302.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      yaml: 2.8.4
+
+  '@opentelemetry/sdk-logs@3.1.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/semantic-conventions': 1.41.1
+
+  '@opentelemetry/sdk-metrics@3.1.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
+
+  '@opentelemetry/sdk-node@0.302.0(@opentelemetry/api@1.10.0)(supports-color@5.5.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/api-config': 0.302.0
+      '@opentelemetry/context-async-hooks': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-logs-otlp-grpc': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-logs-otlp-http': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-logs-otlp-proto': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-metrics-otlp-grpc': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-metrics-otlp-http': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-metrics-otlp-proto': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-prometheus': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-trace-otlp-grpc': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-trace-otlp-http': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-trace-otlp-proto': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/exporter-zipkin': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/instrumentation': 0.302.0(@opentelemetry/api@1.10.0)(supports-color@5.5.0)
+      '@opentelemetry/otlp-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/otlp-grpc-exporter-base': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/propagator-b3': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-config': 0.302.0(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-logs': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-metrics': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/sdk-trace': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/semantic-conventions': 1.41.1
+    transitivePeerDependencies:
+      - supports-color
 
   '@opentelemetry/sdk-trace-base@1.23.0(@opentelemetry/api@1.8.0)':
     dependencies:
@@ -18194,9 +18727,23 @@ snapshots:
       '@opentelemetry/resources': 1.23.0(@opentelemetry/api@1.8.0)
       '@opentelemetry/semantic-conventions': 1.23.0
 
+  '@opentelemetry/sdk-trace@3.1.2(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/resources': 3.1.2(@opentelemetry/api@1.10.0)
+      '@opentelemetry/semantic-conventions': 1.41.1
+
   '@opentelemetry/semantic-conventions@1.23.0': {}
 
   '@opentelemetry/semantic-conventions@1.41.1': {}
+
+  '@opentelemetry/semantic-conventions@1.45.0': {}
+
+  '@opentelemetry/sql-common@0.43.1(@opentelemetry/api@1.10.0)':
+    dependencies:
+      '@opentelemetry/api': 1.10.0
+      '@opentelemetry/core': 3.1.2(@opentelemetry/api@1.10.0)
 
   '@otplib/core@12.0.1': {}
 
@@ -18338,6 +18885,26 @@ snapshots:
   '@posthog/core@1.2.1': {}
 
   '@posthog/core@1.2.2': {}
+
+  '@protobufjs/aspromise@1.1.2': {}
+
+  '@protobufjs/base64@1.1.2': {}
+
+  '@protobufjs/codegen@2.0.5': {}
+
+  '@protobufjs/eventemitter@1.1.1': {}
+
+  '@protobufjs/fetch@1.1.1':
+    dependencies:
+      '@protobufjs/aspromise': 1.1.2
+
+  '@protobufjs/float@1.0.2': {}
+
+  '@protobufjs/path@1.1.2': {}
+
+  '@protobufjs/pool@1.1.0': {}
+
+  '@protobufjs/utf8@1.1.2': {}
 
   '@puppeteer/browsers@2.10.0(supports-color@10.0.0)':
     dependencies:
@@ -19227,7 +19794,7 @@ snapshots:
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       eslint-plugin-consistent-default-export-name: 0.0.15
       eslint-plugin-eslint-comments: 3.2.0(eslint@8.57.0(supports-color@10.0.0))
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       eslint-plugin-n: 17.2.1(eslint@8.57.0(supports-color@10.0.0))
       eslint-plugin-no-use-extend-native: 0.5.0
       eslint-plugin-prettier: 5.1.3(eslint-config-prettier@9.1.0(eslint@8.57.0(supports-color@10.0.0)))(eslint@8.57.0(supports-color@10.0.0))(prettier@3.5.3)
@@ -19255,7 +19822,7 @@ snapshots:
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       eslint-plugin-consistent-default-export-name: 0.0.15
       eslint-plugin-eslint-comments: 3.2.0(eslint@8.57.0(supports-color@5.5.0))
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       eslint-plugin-n: 17.2.1(eslint@8.57.0(supports-color@5.5.0))
       eslint-plugin-no-use-extend-native: 0.5.0
       eslint-plugin-prettier: 5.1.3(eslint-config-prettier@9.1.0(eslint@8.57.0(supports-color@5.5.0)))(eslint@8.57.0(supports-color@5.5.0))(prettier@3.5.3)
@@ -20195,11 +20762,21 @@ snapshots:
 
   '@types/parse5@6.0.3': {}
 
+  '@types/pg-pool@2.0.7':
+    dependencies:
+      '@types/pg': 8.11.2
+
   '@types/pg@8.11.2':
     dependencies:
       '@types/node': 26.6.5
       pg-protocol: 1.6.0
       pg-types: 4.0.2
+
+  '@types/pg@8.15.6':
+    dependencies:
+      '@types/node': 26.6.5
+      pg-protocol: 1.8.0
+      pg-types: 2.2.0
 
   '@types/pluralize@0.0.33': {}
 
@@ -20518,7 +21095,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/coverage-v8@4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)':
+  '@vitest/coverage-v8@4.1.12(vitest@4.1.12)':
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
       '@vitest/utils': 4.1.12
@@ -20531,8 +21108,6 @@ snapshots:
       std-env: 4.1.0
       tinyrainbow: 3.1.0
       vitest: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -21075,8 +21650,8 @@ snapshots:
     optionalDependencies:
       ajv: 8.20.0
 
-  ajv-formats@2.1.1:
-    dependencies:
+  ajv-formats@2.1.1(ajv@8.20.0):
+    optionalDependencies:
       ajv: 8.20.0
 
   ajv@6.15.0:
@@ -21712,6 +22287,8 @@ snapshots:
   ci-info@4.0.0: {}
 
   cjs-module-lexer@1.2.2: {}
+
+  cjs-module-lexer@2.3.0: {}
 
   class-variance-authority@0.7.1:
     dependencies:
@@ -22641,6 +23218,8 @@ snapshots:
 
   es-module-lexer@2.1.0: {}
 
+  es-module-lexer@3.0.5: {}
+
   es-object-atoms@1.1.1:
     dependencies:
       es-errors: 1.3.0
@@ -22789,8 +23368,8 @@ snapshots:
       debug: 4.4.3(supports-color@10.0.0)
       enhanced-resolve: 5.16.0
       eslint: 8.57.0(supports-color@10.0.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       fast-glob: 3.3.2
       get-tsconfig: 4.7.3
       is-core-module: 2.13.1
@@ -22806,8 +23385,8 @@ snapshots:
       debug: 4.4.3(supports-color@5.5.0)
       enhanced-resolve: 5.16.0
       eslint: 8.57.0(supports-color@5.5.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       fast-glob: 3.3.2
       get-tsconfig: 4.7.3
       is-core-module: 2.13.1
@@ -22818,7 +23397,7 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
+  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
     dependencies:
       debug: 3.2.7(supports-color@10.0.0)
     optionalDependencies:
@@ -22827,10 +23406,9 @@ snapshots:
       eslint-import-resolver-node: 0.3.9(supports-color@10.0.0)
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
     transitivePeerDependencies:
-      - eslint-plugin-import
       - supports-color
 
-  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
+  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
     dependencies:
       debug: 3.2.7(supports-color@5.5.0)
     optionalDependencies:
@@ -22839,7 +23417,6 @@ snapshots:
       eslint-import-resolver-node: 0.3.9(supports-color@5.5.0)
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
     transitivePeerDependencies:
-      - eslint-plugin-import
       - supports-color
 
   eslint-plugin-consistent-default-export-name@0.0.15:
@@ -22873,7 +23450,7 @@ snapshots:
       eslint: 8.57.0(supports-color@5.5.0)
       ignore: 5.3.1
 
-  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
+  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
     dependencies:
       array-includes: 3.1.8
       array.prototype.findlastindex: 1.2.5
@@ -22883,7 +23460,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 8.57.0(supports-color@10.0.0)
       eslint-import-resolver-node: 0.3.9(supports-color@10.0.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       hasown: 2.0.4
       is-core-module: 2.13.1
       is-glob: 4.0.3
@@ -22896,12 +23473,11 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/parser': 7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3)
     transitivePeerDependencies:
-      - eslint-import-resolver-node
       - eslint-import-resolver-typescript
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
+  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
     dependencies:
       array-includes: 3.1.8
       array.prototype.findlastindex: 1.2.5
@@ -22911,7 +23487,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 8.57.0(supports-color@5.5.0)
       eslint-import-resolver-node: 0.3.9(supports-color@5.5.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       hasown: 2.0.4
       is-core-module: 2.13.1
       is-glob: 4.0.3
@@ -22924,7 +23500,6 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/parser': 7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3)
     transitivePeerDependencies:
-      - eslint-import-resolver-node
       - eslint-import-resolver-typescript
       - eslint-import-resolver-webpack
       - supports-color
@@ -23558,6 +24133,8 @@ snapshots:
       dezalgo: 1.0.4
       once: 1.4.0
 
+  forwarded-parse@2.2.0: {}
+
   fresh@0.5.2: {}
 
   fromentries@1.3.2: {}
@@ -24185,6 +24762,12 @@ snapshots:
       acorn-import-assertions: 1.9.0(acorn@8.17.0)
       cjs-module-lexer: 1.2.2
       module-details-from-path: 1.0.3
+
+  import-in-the-middle@3.7.1:
+    dependencies:
+      cjs-module-lexer: 2.3.0
+      es-module-lexer: 3.0.5
+      module-details-from-path: 1.0.4
 
   import-lazy@4.0.0: {}
 
@@ -25646,6 +26229,8 @@ snapshots:
       strip-ansi: 7.1.0
       wrap-ansi: 8.1.0
 
+  long@5.3.2: {}
+
   longest-streak@3.0.1: {}
 
   loose-envify@1.4.0:
@@ -26555,6 +27140,8 @@ snapshots:
 
   module-details-from-path@1.0.3: {}
 
+  module-details-from-path@1.0.4: {}
+
   monaco-editor@0.47.0: {}
 
   mri@1.2.0: {}
@@ -26821,7 +27408,7 @@ snapshots:
   openapi-schema-validator@12.1.3:
     dependencies:
       ajv: 8.20.0
-      ajv-formats: 2.1.1
+      ajv-formats: 2.1.1(ajv@8.20.0)
       lodash.merge: 4.6.2
       openapi-types: 12.1.3
 
@@ -27405,6 +27992,20 @@ snapshots:
 
   proto-props@2.0.0: {}
 
+  protobufjs@7.6.6:
+    dependencies:
+      '@protobufjs/aspromise': 1.1.2
+      '@protobufjs/base64': 1.1.2
+      '@protobufjs/codegen': 2.0.5
+      '@protobufjs/eventemitter': 1.1.1
+      '@protobufjs/fetch': 1.1.1
+      '@protobufjs/float': 1.0.2
+      '@protobufjs/path': 1.1.2
+      '@protobufjs/pool': 1.1.0
+      '@protobufjs/utf8': 1.1.2
+      '@types/node': 26.6.5
+      long: 5.3.2
+
   proxy-agent@6.5.0(supports-color@10.0.0):
     dependencies:
       agent-base: 7.1.3
@@ -27982,6 +28583,13 @@ snapshots:
       debug: 4.4.3(supports-color@10.0.0)
       module-details-from-path: 1.0.3
       resolve: 1.22.8
+    transitivePeerDependencies:
+      - supports-color
+
+  require-in-the-middle@8.0.1(supports-color@5.5.0):
+    dependencies:
+      debug: 4.4.3(supports-color@5.5.0)
+      module-details-from-path: 1.0.3
     transitivePeerDependencies:
       - supports-color
 
@@ -29319,7 +29927,7 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.8.0
       '@types/node': 26.6.5
-      '@vitest/coverage-v8': 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+      '@vitest/coverage-v8': 4.1.12(vitest@4.1.12)
       jsdom: 20.0.2(supports-color@10.0.0)
     transitivePeerDependencies:
       - msw
