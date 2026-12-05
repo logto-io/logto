@@ -5,12 +5,30 @@ import {
   createUserMfaVerification,
   deleteUser,
   deleteUserMfaVerification,
+  getSignInExperience,
   getUserLogtoConfig,
   getUserMfaVerifications,
+  updateSignInExperience,
   updateUserLogtoConfig,
   verifyUserMfaTotp,
 } from '#src/api/index.js';
 import { createUserByAdmin, expectRejects } from '#src/helpers/index.js';
+
+const getWrongTotpCode = (secret: string) => {
+  const now = Date.now();
+  const validCodes = new Set(
+    [-1, 0, 1].map((delta) => authenticator.clone({ epoch: now + delta * 30_000 }).generate(secret))
+  );
+  const wrongCode = ['000000', '111111', '222222', '333333'].find(
+    (candidate) => !validCodes.has(candidate)
+  );
+
+  if (!wrongCode) {
+    throw new Error('Failed to pick a non-matching 6-digit TOTP code');
+  }
+
+  return wrongCode;
+};
 
 describe('admin console user management (mfa verifications)', () => {
   it('should get empty list successfully', async () => {
@@ -82,14 +100,55 @@ describe('admin console user management (mfa verifications)', () => {
 
     it('should reject an invalid TOTP code', async () => {
       const user = await createUserByAdmin();
-      await createUserMfaVerification(user.id, MfaFactor.TOTP);
+      const response = await createUserMfaVerification(user.id, MfaFactor.TOTP);
+      if (response.type !== MfaFactor.TOTP) {
+        throw new Error('Expected TOTP MFA verification response');
+      }
 
-      await expectRejects(verifyUserMfaTotp(user.id, '1234'), {
+      await expectRejects(verifyUserMfaTotp(user.id, getWrongTotpCode(response.secret)), {
         code: 'session.mfa.invalid_totp_code',
         status: 400,
       });
 
       await deleteUser(user.id);
+    });
+
+    it('should block repeated failed TOTP attempts through Sentinel', async () => {
+      const originalSignInExperience = await getSignInExperience();
+      const user = await createUserByAdmin();
+
+      try {
+        await updateSignInExperience({ sentinelPolicy: { maxAttempts: 3, lockoutDuration: 60 } });
+        const response = await createUserMfaVerification(user.id, MfaFactor.TOTP);
+        if (response.type !== MfaFactor.TOTP) {
+          throw new Error('Expected TOTP MFA verification response');
+        }
+
+        const wrongCode = getWrongTotpCode(response.secret);
+
+        await expectRejects(verifyUserMfaTotp(user.id, wrongCode), {
+          code: 'session.mfa.invalid_totp_code',
+          status: 400,
+        });
+        await expectRejects(verifyUserMfaTotp(user.id, wrongCode), {
+          code: 'session.mfa.invalid_totp_code',
+          status: 400,
+        });
+        await expectRejects(verifyUserMfaTotp(user.id, wrongCode), {
+          code: 'session.verification_blocked_too_many_attempts',
+          status: 400,
+        });
+
+        // Even a valid code must be rejected while the user is locked out.
+        const validCode = authenticator.generate(response.secret);
+        await expectRejects(verifyUserMfaTotp(user.id, validCode), {
+          code: 'session.verification_blocked_too_many_attempts',
+          status: 400,
+        });
+      } finally {
+        await updateSignInExperience({ sentinelPolicy: originalSignInExperience.sentinelPolicy });
+        await deleteUser(user.id);
+      }
     });
 
     it('should reject when the user has no TOTP factor configured', async () => {
