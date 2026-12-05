@@ -1,4 +1,4 @@
-import { yes } from '@silverhand/essentials';
+import { type Optional, yes } from '@silverhand/essentials';
 import dotenv from 'dotenv';
 import { findUp } from 'find-up';
 
@@ -20,7 +20,7 @@ const defaultServiceName = 'logto-core';
  * @param cwd - Directory to start searching from. Defaults to `process.cwd()`.
  * @returns The path of the loaded `.env` file, if any.
  */
-export const loadDotEnv = async (cwd?: string): Promise<string | undefined> => {
+export const loadDotEnv = async (cwd?: string): Promise<Optional<string>> => {
   const envPath = await findUp('.env', cwd ? { cwd } : {});
 
   if (envPath) {
@@ -43,7 +43,7 @@ export const loadDotEnv = async (cwd?: string): Promise<string | undefined> => {
 export const resolveTelemetryConfig = (
   env: NodeJS.ProcessEnv,
   isMainThread: boolean
-): TelemetryConfig | undefined => {
+): Optional<TelemetryConfig> => {
   // `--import` is inherited by Worker threads; only the main thread should own the SDK.
   if (!isMainThread) {
     return;
