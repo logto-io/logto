@@ -1,8 +1,10 @@
 import {
+  AdditionalIdentifier,
   isVerificationCodeMfaFactor,
   ManagementApiScope,
   MfaFactor,
   PredefinedScope,
+  SentinelActivityAction,
 } from '@logto/schemas';
 import { getUserDisplayName } from '@logto/shared';
 import { yes } from '@silverhand/essentials';
@@ -28,20 +30,17 @@ import {
   transpileUserMfaVerifications,
 } from '#src/utils/user.js';
 
+import { withSentinel } from '../experience/classes/libraries/sentinel-guard.js';
+import { TotpVerification } from '../experience/classes/verifications/totp-verification.js';
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 
 export default function adminUserMfaVerificationsRoutes<T extends ManagementApiRouter>(
   ...args: RouterInitArgs<T>
 ) {
-  const [
-    router,
-    {
-      queries,
-      libraries: {
-        users: { addUserMfaVerification },
-      },
-    },
-  ] = args;
+  const [router, { queries, libraries, sentinel }] = args;
+  const {
+    users: { addUserMfaVerification },
+  } = libraries;
   const {
     users: { findUserById, updateUserById },
   } = queries;
@@ -187,6 +186,45 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
       const codes = ctx.guard.body.codes ?? generateBackupCodes();
       await addUserMfaVerification(id, { type: MfaFactor.BackupCode, codes });
       ctx.body = { codes, type: MfaFactor.BackupCode };
+      return next();
+    }
+  );
+
+  router.post(
+    '/users/:userId/mfa-verifications/totp/verify',
+    koaGuard({
+      params: object({ userId: string() }),
+      body: object({ code: string().min(1) }),
+      status: [204, 400, 404],
+    }),
+    async (ctx, next) => {
+      const {
+        params: { userId },
+        body: { code },
+      } = ctx.guard;
+
+      const user = await findUserById(userId);
+      const totpVerification = TotpVerification.create(libraries, queries, user.id);
+
+      await withSentinel(
+        {
+          ctx,
+          sentinel,
+          queries,
+          action: SentinelActivityAction.MfaTotp,
+          identifier: {
+            type: AdditionalIdentifier.UserId,
+            value: user.id,
+          },
+          payload: {
+            applicationId: ctx.auth.id,
+          },
+        },
+        totpVerification.verifyUserExistingTotp(code, user)
+      );
+
+      ctx.status = 204;
+
       return next();
     }
   );

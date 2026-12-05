@@ -157,6 +157,9 @@ export const getUserMfaVerifications = async (userId: string) =>
 export const deleteUserMfaVerification = async (userId: string, mfaVerificationId: string) =>
   authedAdminApi.delete(`users/${userId}/mfa-verifications/${mfaVerificationId}`);
 
+export const verifyUserMfaTotp = async (userId: string, code: string) =>
+  authedAdminApi.post(`users/${userId}/mfa-verifications/totp/verify`, { json: { code } });
+
 export const createUserMfaVerification = async (userId: string, type: MfaFactor) =>
   authedAdminApi.post(`users/${userId}/mfa-verifications`, { json: { type } }).json<
     | { type: MfaFactor.TOTP; secret: string; secretQrCode: string }
