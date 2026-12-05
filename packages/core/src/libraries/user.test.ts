@@ -1,6 +1,7 @@
 /* eslint-disable max-lines -- Covers every function of the user library in one place. */
 import {
   defaultTenantId,
+  getManagementApiResourceIndicator,
   MfaFactor,
   RoleType,
   type User,
@@ -332,6 +333,43 @@ describe('findUserScopesForResourceId()', () => {
     await expect(
       findUserScopesForResourceIndicator(mockUser.id, mockResource.indicator)
     ).resolves.toEqual([mockScope]);
+  });
+
+  it('excludes organization-inherited scopes for Management API indicators', async () => {
+    const getUserResourceScopes = jest.fn(async () => [
+      { id: 'org-mapi-scope', name: 'all', resource: { id: 'res-1', name: 'Resource' } },
+    ]);
+    const findScopesByIdsAndResourceIndicator = jest.fn(async () => []);
+    const testQueries = new MockQueries({
+      usersRoles: { findUsersRolesByUserId: async () => [] },
+      rolesScopes: { findRolesScopesByRoleIds: async () => [] },
+      scopes: { findScopesByIdsAndResourceIndicator },
+    });
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- spy on org user-role scope lookup
+    testQueries.organizations.relations.usersRoles.getUserResourceScopes = getUserResourceScopes;
+
+    const { findUserScopesForResourceIndicator: findScopes } = createUserLibrary(
+      defaultTenantId,
+      testQueries
+    );
+    const managementApiIndicator = getManagementApiResourceIndicator(defaultTenantId);
+
+    await findScopes(mockUser.id, managementApiIndicator, true, 'org-1');
+
+    expect(getUserResourceScopes).not.toHaveBeenCalled();
+    expect(findScopesByIdsAndResourceIndicator).toHaveBeenCalledWith([], managementApiIndicator);
+
+    await findScopes(mockUser.id, mockResource.indicator, true, 'org-1');
+
+    expect(getUserResourceScopes).toHaveBeenCalledWith(
+      mockUser.id,
+      mockResource.indicator,
+      'org-1'
+    );
+    expect(findScopesByIdsAndResourceIndicator).toHaveBeenCalledWith(
+      ['org-mapi-scope'],
+      mockResource.indicator
+    );
   });
 });
 

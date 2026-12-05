@@ -3,6 +3,7 @@ import {
   buildBuiltInApplicationDataForTenant,
   isBuiltInApplicationId,
   isCimdClientId,
+  isManagementApi,
   type Resource,
 } from '@logto/schemas';
 import { trySafe, type Nullable } from '@silverhand/essentials';
@@ -93,6 +94,10 @@ export const findResourceScopes = async ({
   }
 
   if (applicationId && organizationId) {
+    if (isManagementApi(indicator)) {
+      return [];
+    }
+
     return queries.organizations.relations.appsRoles.getApplicationResourceScopes(
       organizationId,
       applicationId,

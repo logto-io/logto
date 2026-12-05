@@ -3,6 +3,8 @@ const role = {
   scope_exists: 'Die Scope-ID {{scopeId}} wurde bereits zu dieser Rolle hinzugefügt.',
   management_api_scopes_not_assignable_to_user_role:
     'Kann Management API Scopes nicht einem Benutzerrolle zuweisen.',
+  management_api_scopes_not_assignable_to_organization_role:
+    'Management API Scopes können keiner Organisationsrolle zugewiesen werden.',
   user_exists: 'Die Benutzer-ID {{userId}} wurde bereits zu dieser Rolle hinzugefügt.',
   application_exists:
     'Die Anwendungs-ID {{applicationId}} wurde bereits zu dieser Rolle hinzugefügt.',

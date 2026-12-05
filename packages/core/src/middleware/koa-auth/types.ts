@@ -44,5 +44,6 @@ export type WithAuthContext<ContextT extends IRouterParamContext = IRouterParamC
 export type TokenInfo = {
   sub: string;
   clientId: unknown;
+  organizationId?: unknown;
   scopes: string[];
 };
