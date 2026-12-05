@@ -2,18 +2,35 @@ import assert from 'node:assert';
 
 import { ApplicationType, isManagementApi, RoleType } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
+import { appendPath } from '@silverhand/essentials';
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { HTTPError } from 'ky';
 
-import { oidcApi } from '#src/api/api.js';
-import { createApplicationWithSecret, deleteApplication } from '#src/api/application.js';
+import api, { oidcApi } from '#src/api/api.js';
+import {
+  assignRolesToApplication,
+  createApplicationWithSecret,
+  deleteApplication,
+} from '#src/api/application.js';
 import { getResources } from '#src/api/resource.js';
+import { createRole, deleteRole } from '#src/api/role.js';
 import { getScopes } from '#src/api/scope.js';
+import { logtoUrl } from '#src/constants.js';
+import { expectRejects } from '#src/helpers/index.js';
 import { OrganizationApiTest } from '#src/helpers/organization.js';
 import { ScopeApiTest } from '#src/helpers/resource.js';
+
+type TokenResponse = {
+  access_token: string;
+  token_type: string;
+  expires_in: number;
+  scope?: string;
+};
 
 const randomId = () => generateStandardId(4);
 
 describe('organization role Management API boundary', () => {
+  const jwkSet = createRemoteJWKSet(appendPath(new URL(logtoUrl), 'oidc/jwks'));
   const organizationApi = new OrganizationApiTest();
   const scopeApi = new ScopeApiTest();
 
@@ -88,21 +105,57 @@ describe('organization role Management API boundary', () => {
     }
   });
 
-  it('cannot mint a Management API token via client_credentials with organization_id', async () => {
+  it('strips Management API scopes and rejects organization-scoped tokens on the Management API', async () => {
     const resources = await getResources();
     const managementApiResource = resources.find(({ indicator }) => isManagementApi(indicator));
     assert(managementApiResource, 'Expected tenant Management API resource');
+    const managementApiScopes = await getScopes(managementApiResource.id);
+    const managementApiAllScope = managementApiScopes.find(({ name }) => name === 'all');
+    assert(managementApiAllScope, 'Expected Management API `all` scope');
 
     const organization = await organizationApi.create({ name: 'test-org-' + randomId() });
     const app = await createApplicationWithSecret(
       'test-m2m-' + randomId(),
       ApplicationType.MachineToMachine
     );
+    const role = await createRole({
+      name: 'test-mapi-role-' + randomId(),
+      type: RoleType.MachineToMachine,
+      scopeIds: [managementApiAllScope.id],
+    });
 
     try {
+      await assignRolesToApplication(app.id, [role.id]);
       await organizationApi.applications.add(organization.id, [app.id]);
 
-      const error: unknown = await oidcApi
+      // Sanity check: a global M2M token without `organization_id` still receives `all` and works.
+      const globalTokenResponse = await oidcApi
+        .post('token', {
+          body: new URLSearchParams({
+            client_id: app.id,
+            client_secret: app.secret,
+            grant_type: 'client_credentials',
+            resource: managementApiResource.indicator,
+            scope: 'all',
+          }),
+        })
+        .json<TokenResponse>();
+
+      expect(globalTokenResponse.scope).toBe('all');
+      const globalVerified = await jwtVerify(globalTokenResponse.access_token, jwkSet, {
+        audience: managementApiResource.indicator,
+      });
+      expect(globalVerified.payload.scope).toBe('all');
+      expect(globalVerified.payload.organization_id).toBeUndefined();
+
+      const globalResponse = await api.get('applications', {
+        headers: { authorization: `Bearer ${globalTokenResponse.access_token}` },
+      });
+      expect(globalResponse.status).toBe(200);
+
+      // Organization-scoped `client_credentials` targeting the Management API must strip
+      // Management API scopes and be rejected by Management API `koaAuth` with 403.
+      const orgTokenResponse = await oidcApi
         .post('token', {
           body: new URLSearchParams({
             client_id: app.id,
@@ -113,12 +166,26 @@ describe('organization role Management API boundary', () => {
             scope: 'all',
           }),
         })
-        .catch((error_: unknown) => error_);
+        .json<TokenResponse>();
 
-      assert(error instanceof HTTPError);
-      expect(error.response.status).toBe(400);
+      expect(orgTokenResponse.scope).toBeUndefined();
+      const orgVerified = await jwtVerify(orgTokenResponse.access_token, jwkSet, {
+        audience: managementApiResource.indicator,
+      });
+      expect(orgVerified.payload.scope).toBeUndefined();
+      expect(orgVerified.payload.organization_id).toBe(organization.id);
+
+      await expectRejects(
+        api.get('applications', {
+          headers: { authorization: `Bearer ${orgTokenResponse.access_token}` },
+        }),
+        {
+          code: 'auth.forbidden',
+          status: 403,
+        }
+      );
     } finally {
-      await deleteApplication(app.id);
+      await Promise.all([deleteApplication(app.id), deleteRole(role.id)]);
     }
   });
 });
