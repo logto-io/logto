@@ -2,4 +2,4 @@
 "@logto/tunnel": patch
 ---
 
-close file handle in `finally` when `readFile` fails after `open`
+prevent file-descriptor leaks when serving static files encounters a read error
