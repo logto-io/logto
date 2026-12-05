@@ -1,4 +1,5 @@
 import { MfaFactor } from '@logto/schemas';
+import { authenticator } from 'otplib';
 
 import {
   createUserMfaVerification,
@@ -7,8 +8,9 @@ import {
   getUserLogtoConfig,
   getUserMfaVerifications,
   updateUserLogtoConfig,
+  verifyUserMfaTotp,
 } from '#src/api/index.js';
-import { createUserByAdmin } from '#src/helpers/index.js';
+import { createUserByAdmin, expectRejects } from '#src/helpers/index.js';
 
 describe('admin console user management (mfa verifications)', () => {
   it('should get empty list successfully', async () => {
@@ -55,6 +57,58 @@ describe('admin console user management (mfa verifications)', () => {
       expect(mfaVerifications2.length).toBe(0);
     }
     await deleteUser(user.id);
+  });
+
+  describe('verify user TOTP code', () => {
+    it('should verify a valid TOTP code and reject replay of the same code', async () => {
+      const user = await createUserByAdmin();
+
+      const response = await createUserMfaVerification(user.id, MfaFactor.TOTP);
+      if (response.type !== MfaFactor.TOTP) {
+        throw new Error('Expected TOTP MFA verification response');
+      }
+
+      const code = authenticator.generate(response.secret);
+      const verifyResponse = await verifyUserMfaTotp(user.id, code);
+      expect(verifyResponse.status).toBe(204);
+
+      await expectRejects(verifyUserMfaTotp(user.id, code), {
+        code: 'session.mfa.invalid_totp_code',
+        status: 400,
+      });
+
+      await deleteUser(user.id);
+    });
+
+    it('should reject an invalid TOTP code', async () => {
+      const user = await createUserByAdmin();
+      await createUserMfaVerification(user.id, MfaFactor.TOTP);
+
+      await expectRejects(verifyUserMfaTotp(user.id, '1234'), {
+        code: 'session.mfa.invalid_totp_code',
+        status: 400,
+      });
+
+      await deleteUser(user.id);
+    });
+
+    it('should reject when the user has no TOTP factor configured', async () => {
+      const user = await createUserByAdmin();
+
+      await expectRejects(verifyUserMfaTotp(user.id, '123456'), {
+        code: 'session.mfa.invalid_totp_code',
+        status: 400,
+      });
+
+      await deleteUser(user.id);
+    });
+
+    it('should return 404 when the user does not exist', async () => {
+      await expectRejects(verifyUserMfaTotp('non-existent-user-id', '123456'), {
+        code: 'entity.not_found',
+        status: 404,
+      });
+    });
   });
 
   it('should update logto_config MFA skip state successfully', async () => {
