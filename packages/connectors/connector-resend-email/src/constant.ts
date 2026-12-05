@@ -51,22 +51,19 @@ export const defaultMetadata: ConnectorMetadata = {
           usageType: 'SignIn',
           type: 'text/plain',
           subject: 'Logto Sign-In Verification Code',
-          content:
-            'Your Logto sign-in verification code is {{code}}.',
+          content: 'Your Logto sign-in verification code is {{code}}.',
         },
         {
           usageType: 'Register',
           type: 'text/plain',
           subject: 'Logto Registration Verification Code',
-          content:
-            'Your Logto sign-up verification code is {{code}}.',
+          content: 'Your Logto sign-up verification code is {{code}}.',
         },
         {
           usageType: 'ForgotPassword',
           type: 'text/plain',
           subject: 'Logto Password Reset Verification Code',
-          content:
-            'Your Logto password reset verification code is {{code}}.',
+          content: 'Your Logto password reset verification code is {{code}}.',
         },
         {
           usageType: 'OrganizationInvitation',
@@ -79,36 +76,31 @@ export const defaultMetadata: ConnectorMetadata = {
           usageType: 'Generic',
           type: 'text/plain',
           subject: 'Logto Verification Code',
-          content:
-            'Your Logto verification code is {{code}}.',
+          content: 'Your Logto verification code is {{code}}.',
         },
         {
           usageType: 'UserPermissionValidation',
           type: 'text/plain',
           subject: 'Logto Permission Validation Code',
-          content:
-            'Your Logto permission validation code is {{code}}.',
+          content: 'Your Logto permission validation code is {{code}}.',
         },
         {
           usageType: 'BindNewIdentifier',
           type: 'text/plain',
           subject: 'Logto New Identifier Binding Code',
-          content:
-            'Your Logto new identifier binding code is {{code}}.',
+          content: 'Your Logto new identifier binding code is {{code}}.',
         },
         {
           usageType: 'MfaVerification',
           type: 'text/plain',
           subject: 'Logto MFA Verification Code',
-          content:
-            'Your Logto MFA verification code is {{code}}.',
+          content: 'Your Logto MFA verification code is {{code}}.',
         },
         {
           usageType: 'BindMfa',
           type: 'text/plain',
           subject: 'Logto 2-Step Verification Setup Code',
-          content:
-            'Your Logto 2-step verification setup code is {{code}}.',
+          content: 'Your Logto 2-step verification setup code is {{code}}.',
         },
       ],
     },
