@@ -253,7 +253,7 @@
                     "properties": {
                       "retries": {
                         "deprecated": true,
-                        "description": "Now the retry times is fixed to 3. Keep for backward compatibility."
+                        "description": "Maximum retry attempts on 5xx responses for test requests (0–3, defaults to 3). Kept for backward compatibility."
                       }
                     }
                   }

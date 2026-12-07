@@ -1,5 +1,6 @@
 import { appInsights } from '@logto/app-insights/node';
 import { InteractionHookEvent } from '@logto/schemas';
+import { noop } from '@silverhand/essentials';
 import { createMockPool, createMockQueryResult } from '@silverhand/slonik';
 
 import { CoreJobQueue, jobQueueMetricNames } from './index.js';
@@ -225,5 +226,36 @@ describe('CoreJobQueue', () => {
       name: jobQueueMetricNames.exhaustedDeliveries,
       value: 1,
     });
+  });
+
+  it('logs console fallback metrics only when at least one metric is non-zero', async () => {
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- test the fallback without App Insights
+    appInsights.client = undefined;
+    const logSpy = jest.spyOn(console, 'log').mockImplementation(noop);
+
+    try {
+      const queue = new CoreJobQueue();
+
+      await queue.reportMetrics(async () => ({ depth: 0, oldestWaitingAgeMs: 0 }));
+      expect(logSpy).not.toHaveBeenCalled();
+
+      await queue.reportMetrics(async () => ({ depth: 1, oldestWaitingAgeMs: 500 }));
+      expect(logSpy).toHaveBeenCalledTimes(1);
+      expect(logSpy.mock.calls[0]).toContain('Job queue metrics:');
+      expect(logSpy.mock.calls[0]?.at(-1)).toMatchObject({
+        [jobQueueMetricNames.depth]: 1,
+        [jobQueueMetricNames.oldestWaitingAgeMs]: 500,
+      });
+
+      logSpy.mockClear();
+      queue.recordExhaustedDeliveries(1);
+      await queue.reportMetrics(async () => ({ depth: 0, oldestWaitingAgeMs: 0 }));
+      expect(logSpy).toHaveBeenCalledTimes(1);
+      expect(logSpy.mock.calls[0]?.at(-1)).toMatchObject({
+        [jobQueueMetricNames.exhaustedDeliveries]: 1,
+      });
+    } finally {
+      logSpy.mockRestore();
+    }
   });
 });

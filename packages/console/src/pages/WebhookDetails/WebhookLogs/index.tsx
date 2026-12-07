@@ -97,7 +97,7 @@ function WebhookLogs() {
           dataIndex: 'status',
           colSpan: 5,
           render: ({ payload }) => {
-            // Show deliveries waiting for a retry as retrying instead of failed
+            // Show pending deliveries as queued (before first attempt) or retrying instead of failed
             if (payload.nextAttemptAt !== undefined) {
               return (
                 <Tag type="state" status="alert">
