@@ -1,6 +1,6 @@
 import type { ConnectorFactory } from '@logto/cli/lib/connector/index.js';
 import type router from '@logto/cloud/routes';
-import { TemplateType } from '@logto/connector-kit';
+import { ServiceConnector, TemplateType } from '@logto/connector-kit';
 import type { EmailConnector, SmsConnector } from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import { pickDefault, createMockUtils } from '@logto/shared/esm';
@@ -91,6 +91,7 @@ describe('connector services route', () => {
         { test: 123 }
       );
       expect(response).toHaveProperty('statusCode', 204);
+      expect(buildRawConnector.mock.calls[0]?.[4]).toBeUndefined();
     });
 
     it('should get email connector and send test message', async () => {
@@ -119,6 +120,45 @@ describe('connector services route', () => {
         { test: 123 }
       );
       expect(response).toHaveProperty('statusCode', 204);
+      expect(buildRawConnector.mock.calls[0]?.[4]).toBeUndefined();
+    });
+
+    it('injects getHostedMessagingClient for built-in service SMS connector', async () => {
+      const sendMessage = jest.fn();
+      const mockedServiceSmsFactory: ConnectorFactory<typeof router, SmsConnector> = {
+        ...mockConnectorFactory,
+        metadata: { ...mockMetadata, id: ServiceConnector.Sms },
+        type: ConnectorType.Sms,
+        createConnector: jest.fn(),
+      };
+      loadConnectorFactories.mockResolvedValueOnce([mockedServiceSmsFactory]);
+      buildRawConnector.mockResolvedValueOnce({ rawConnector: { sendMessage } });
+
+      const response = await connectorRequest
+        .post(`/connectors/${ServiceConnector.Sms}/test`)
+        .send({ phone: '12345678901', config: {} });
+
+      expect(response).toHaveProperty('statusCode', 204);
+      expect(typeof buildRawConnector.mock.calls[0]?.[4]).toBe('function');
+    });
+
+    it('injects getHostedMessagingClient for built-in service email connector', async () => {
+      const sendMessage = jest.fn();
+      const mockedServiceEmailFactory: ConnectorFactory<typeof router, EmailConnector> = {
+        ...mockConnectorFactory,
+        metadata: { ...mockMetadata, id: ServiceConnector.Email },
+        type: ConnectorType.Email,
+        createConnector: jest.fn(),
+      };
+      loadConnectorFactories.mockResolvedValueOnce([mockedServiceEmailFactory]);
+      buildRawConnector.mockResolvedValueOnce({ rawConnector: { sendMessage } });
+
+      const response = await connectorRequest
+        .post(`/connectors/${ServiceConnector.Email}/test`)
+        .send({ email: 'test@email.com', config: {} });
+
+      expect(response).toHaveProperty('statusCode', 204);
+      expect(typeof buildRawConnector.mock.calls[0]?.[4]).toBe('function');
     });
 
     it('should throw when neither phone nor email is provided', async () => {

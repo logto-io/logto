@@ -11,6 +11,7 @@ import type router from '@logto/cloud/routes';
 import {
   demoConnectorIds,
   ConnectorType,
+  ServiceConnector,
   type EmailConnector,
   type GetUsageFunction,
   type SmsConnector,
@@ -141,5 +142,9 @@ export const loadConnectorFactories = async () => {
 
   checkDuplicateConnectorFactoriesId(connectorFactories);
 
-  return connectorFactories;
+  return connectorFactories.filter(
+    ({ metadata }) =>
+      // Built-in SMS service
+      EnvSet.values.isDevFeaturesEnabled || metadata.id !== ServiceConnector.Sms
+  );
 };

@@ -8,6 +8,7 @@ import type {
 } from '@logto/connector-kit';
 import {
   validateConfig,
+  serviceConnectorIds,
   ServiceConnector,
   ConnectorType,
   TemplateType,
@@ -21,15 +22,20 @@ import { loadConnectorFactories } from '#src/utils/connectors/index.js';
 import type { LogtoConnector, LogtoConnectorWellKnown } from '#src/utils/connectors/types.js';
 
 import { type CloudConnectionLibrary } from './cloud-connection.js';
+import { createCloudHostedMessagingClient } from './hosted-messaging.js';
 
 export type ConnectorLibrary = ReturnType<typeof createConnectorLibrary>;
 
 export const createConnectorLibrary = (
   queries: Queries,
-  cloudConnection: Pick<CloudConnectionLibrary, 'getClient'>
+  cloudConnection: Pick<
+    CloudConnectionLibrary,
+    'getClient' | 'getCloudConnectionData' | 'getAccessToken'
+  >
 ) => {
   const { findAllConnectors, findAllConnectorsWellKnown } = queries.connectors;
   const { getClient } = cloudConnection;
+  const getHostedMessagingClient = async () => createCloudHostedMessagingClient(cloudConnection);
 
   const getConnectorConfig = async (id: string): Promise<unknown> => {
     const connectors = await findAllConnectors();
@@ -90,7 +96,10 @@ export const createConnectorLibrary = (
             connectorFactory,
             async () => getConnectorConfig(id),
             conditional(connectorFactory.metadata.id === ServiceConnector.Email && getClient),
-            conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate)
+            conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate),
+            conditional(
+              serviceConnectorIds.includes(connectorFactory.metadata.id) && getHostedMessagingClient
+            )
           );
 
           const connector: AllConnector = {

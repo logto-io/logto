@@ -73,6 +73,8 @@ const queries = new MockQueries({
 });
 const connectorLibrary = createConnectorLibrary(queries, {
   getClient: jest.fn(),
+  getCloudConnectionData: jest.fn(),
+  getAccessToken: jest.fn(),
 });
 
 const getLogtoConnectors = jest.spyOn(connectorLibrary, 'getLogtoConnectors');
