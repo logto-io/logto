@@ -1,4 +1,5 @@
 import { type PublicUserInfo } from '@logto/schemas';
+import { getUserDisplayName } from '@logto/shared/universal';
 import { useEffect, useState } from 'react';
 
 import LandingPageLayout from '@/Layout/LandingPageLayout';
@@ -14,11 +15,6 @@ import DynamicT from '@/shared/components/DynamicT';
 import LoadingLayer from '@/shared/components/LoadingLayer';
 
 import styles from './index.module.scss';
-
-const getDisplayName = ({ name, primaryEmail, username, primaryPhone, id }: PublicUserInfo) =>
-  [name, primaryEmail, username, primaryPhone].find(
-    (value): value is string => typeof value === 'string' && value.length > 0
-  ) ?? id;
 
 /**
  * Single-session account selection page for OIDC `prompt=select_account`.
@@ -80,7 +76,7 @@ const SelectAccount = () => {
     return <LoadingLayer />;
   }
 
-  const name = getDisplayName(user);
+  const name = getUserDisplayName(user) ?? user.id;
 
   return (
     <LandingPageLayout title="description.select_account">
