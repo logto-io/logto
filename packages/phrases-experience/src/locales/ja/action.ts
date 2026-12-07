@@ -36,6 +36,7 @@ const action = {
   single_sign_on: 'シングルサインオン',
   authorize: '認証する',
   use_another_account: '別のアカウントを使用する',
+  sign_in_with_another_account: '別のアカウントでサインイン',
   back_to_current_account: '現在のアカウントに戻る',
   done: '完了',
   close: '閉じる',

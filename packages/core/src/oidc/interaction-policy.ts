@@ -28,6 +28,14 @@ import { errors, interactionPolicy, type KoaContextWithOIDC } from 'oidc-provide
 
 const { Check, Prompt, base } = interactionPolicy;
 
+/**
+ * Single-session OIDC `prompt=select_account` prompt name.
+ *
+ * Logto maintains a single active session per browser (not concurrent multi-account sessions):
+ * when an active session exists, the user can confirm continuing with that account (preserving
+ * the original `auth_time`) or choose `'another'` to start a fresh sign-in that signs out and
+ * replaces the current session if a different account authenticates.
+ */
 export const selectAccountPrompt = 'select_account';
 
 export const isAccountSelectionPending = ({ oidc }: KoaContextWithOIDC) =>
@@ -239,9 +247,7 @@ const buildAcrUnmetCheck = () =>
  * check above stays silent) can treat the requested list as one more completion requirement. When
  * the check requests a step-up, its own details replace this entry with the full step-up context.
  */
-export const buildInteractionPolicy = (
-  isDevFeaturesEnabled = false
-): interactionPolicy.DefaultPolicy => {
+export const buildInteractionPolicy = (): interactionPolicy.DefaultPolicy => {
   const policy = base();
   const loginPrompt = policy.get('login');
 
@@ -249,28 +255,26 @@ export const buildInteractionPolicy = (
 
   loginPrompt.checks.add(buildAcrUnmetCheck(), 0);
 
-  // Account selection for interactive OIDC sign-in.
-  if (isDevFeaturesEnabled) {
-    const selectAccount = new Prompt({ name: selectAccountPrompt, requestable: true });
-    selectAccount.checks.remove(`${selectAccountPrompt}_prompt`);
-    selectAccount.checks.add(
-      new Check(
-        'select_account_prompt',
-        'The end-user must choose an account',
-        'account_selection_required',
-        isAccountSelectionPending
-      )
-    );
-    policy.add(selectAccount, 0);
-    loginPrompt.checks.add(
-      new Check(
-        'sign_in_with_another_account',
-        'The end-user chose to sign in with another account',
-        'login_required',
-        isFreshAccountSignInPending
-      )
-    );
-  }
+  // Single-session account selection for interactive OIDC sign-in (`prompt=select_account`).
+  const selectAccount = new Prompt({ name: selectAccountPrompt, requestable: true });
+  selectAccount.checks.remove(`${selectAccountPrompt}_prompt`);
+  selectAccount.checks.add(
+    new Check(
+      'select_account_prompt',
+      'The end-user must choose an account',
+      'account_selection_required',
+      isAccountSelectionPending
+    )
+  );
+  policy.add(selectAccount, 0);
+  loginPrompt.checks.add(
+    new Check(
+      'sign_in_with_another_account',
+      'The end-user chose to sign in with another account',
+      'login_required',
+      isFreshAccountSignInPending
+    )
+  );
 
   const { details: baseDetails } = loginPrompt;
 

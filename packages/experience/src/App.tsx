@@ -10,7 +10,6 @@ import LoadingLayerProvider from './Providers/LoadingLayerProvider';
 import PageContextProvider from './Providers/PageContextProvider';
 import SettingsProvider from './Providers/SettingsProvider';
 import UserInteractionContextProvider from './Providers/UserInteractionContextProvider';
-import { isDevFeaturesEnabled } from './constants/env';
 import DevelopmentTenantNotification from './containers/DevelopmentTenantNotification';
 import MfaVerificationGuard from './containers/MfaVerificationGuard';
 import StepUpEntryGuard from './containers/StepUpEntryGuard';
@@ -48,6 +47,7 @@ import Register from './pages/Register';
 import RegisterPassword from './pages/RegisterPassword';
 import ResetPassword from './pages/ResetPassword';
 import ResetPasswordLanding from './pages/ResetPasswordLanding';
+import SelectAccount from './pages/SelectAccount';
 import SignIn from './pages/SignIn';
 import SignInPasskeyVerification from './pages/SignInPasskeyVerification';
 import SignInPassword from './pages/SignInPassword';
@@ -63,7 +63,6 @@ import StepUpPassword from './pages/StepUp/Password';
 import SubjectMismatch from './pages/StepUp/SubjectMismatch';
 import StepUpVerificationCode from './pages/StepUp/VerificationCode';
 import SwitchAccount from './pages/SwitchAccount';
-import SelectAccount from './pages/SwitchAccount/SelectAccount';
 import TrustedDevice from './pages/TrustedDevice';
 import VerificationCode from './pages/VerificationCode';
 import { UserMfaFlow } from './types';
@@ -130,13 +129,8 @@ const App = () => {
                        */}
                       <Route element={<StepUpEntryGuard />}>
                         <Route path={experience.routes.switchAccount} element={<SwitchAccount />} />
-                        {/* Account selection for interactive OIDC sign-in. */}
-                        {isDevFeaturesEnabled && (
-                          <Route
-                            path={experience.routes.selectAccount}
-                            element={<SelectAccount />}
-                          />
-                        )}
+                        {/* Single-session account selection for interactive OIDC sign-in (`prompt=select_account`). */}
+                        <Route path={experience.routes.selectAccount} element={<SelectAccount />} />
 
                         {/* Sign-in */}
                         <Route path={experience.routes.signIn}>

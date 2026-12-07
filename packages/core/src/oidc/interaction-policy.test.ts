@@ -17,8 +17,8 @@ const { provider } = createOidcContext().oidc;
 const accountId = 'account-id';
 const nowInSeconds = () => Math.floor(Date.now() / 1000);
 
-const getLoginPrompt = (isDevFeaturesEnabled = false) => {
-  const loginPrompt = buildInteractionPolicy(isDevFeaturesEnabled).get('login');
+const getLoginPrompt = () => {
+  const loginPrompt = buildInteractionPolicy().get('login');
 
   if (!loginPrompt) {
     throw new TypeError('login prompt not found');
@@ -27,8 +27,8 @@ const getLoginPrompt = (isDevFeaturesEnabled = false) => {
   return loginPrompt;
 };
 
-const getAcrUnmetCheck = (isDevFeaturesEnabled = false) => {
-  const check = getLoginPrompt(isDevFeaturesEnabled).checks.get(acrUnmetReason);
+const getAcrUnmetCheck = () => {
+  const check = getLoginPrompt().checks.get(acrUnmetReason);
 
   if (!check) {
     throw new TypeError('acr_unmet check not found');
@@ -100,7 +100,7 @@ describe('resolveRequestedAcrValues', () => {
 
 describe('buildInteractionPolicy', () => {
   it('shows the account picker for an existing session but skips it following fresh sign-in', () => {
-    const check = buildInteractionPolicy(true)
+    const check = buildInteractionPolicy()
       .get(selectAccountPrompt)
       ?.checks.get('select_account_prompt');
 
@@ -127,7 +127,7 @@ describe('buildInteractionPolicy', () => {
   ] satisfies Array<[Parameters<typeof buildContext>[0], boolean]>)(
     'checks whether fresh sign-in is needed for %j',
     (context, expected) => {
-      const check = getLoginPrompt(true).checks.get('sign_in_with_another_account');
+      const check = getLoginPrompt().checks.get('sign_in_with_another_account');
       expect(check?.check(buildContext(context))).toBe(expected);
     }
   );
@@ -139,14 +139,14 @@ describe('buildInteractionPolicy', () => {
       result: { select_account: 'another' },
       route: 'resume',
     });
-    await expect(getAcrUnmetCheck(true).check(context)).resolves.toBe(false);
+    await expect(getAcrUnmetCheck().check(context)).resolves.toBe(false);
   });
 
-  it('registers the acr_unmet check first in the login prompt and keeps the default prompts', () => {
+  it('registers select_account and acr_unmet checks in the expected order', () => {
     const policy = buildInteractionPolicy();
     const loginPrompt = policy.get('login');
 
-    expect(policy.map(({ name }) => name)).toEqual(['login', 'consent']);
+    expect(policy.map(({ name }) => name)).toEqual([selectAccountPrompt, 'login', 'consent']);
     expect(loginPrompt?.checks.map(({ reason }) => reason)).toEqual([
       acrUnmetReason,
       'login_prompt',
@@ -156,6 +156,7 @@ describe('buildInteractionPolicy', () => {
       'claims_id_token_sub_value',
       'essential_acrs',
       'essential_acr',
+      'sign_in_with_another_account',
     ]);
     expect(loginPrompt?.checks.get(acrUnmetReason)?.error).toBe(
       'unmet_authentication_requirements'

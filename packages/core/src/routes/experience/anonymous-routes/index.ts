@@ -6,7 +6,6 @@ import {
 import type Router from 'koa-router';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { assignInteractionResults } from '#src/libraries/session/index.js';
 import { buildSsoConnectorMetadata } from '#src/libraries/sign-in-experience/index.js';
@@ -38,39 +37,40 @@ export default function experienceAnonymousRoutes<
 >(router: Router<unknown, T>, tenantContext: TenantContext) {
   const { libraries, queries, provider } = tenantContext;
 
-  // Account selection for interactive OIDC sign-in.
-  if (EnvSet.values.isDevFeaturesEnabled) {
-    router.get(
-      experienceRoutes.selectAccount,
-      koaGuard({ response: publicUserInfoGuard, status: [200, 404] }),
-      async (ctx, next) => {
-        const accountId = getAccountSelectionSubject(ctx.interactionDetails);
-        const user = await queries.users.findUserById(accountId);
+  // Single-session account selection for interactive OIDC sign-in (`prompt=select_account`).
+  // Logto maintains a single active session per browser (not multi-account concurrent sessions):
+  // GET returns that single signed-in account, while POST either continues with it (preserving
+  // `auth_time`) or triggers fresh sign-in so another account logs out and replaces the session.
+  router.get(
+    experienceRoutes.selectAccount,
+    koaGuard({ response: publicUserInfoGuard, status: [200, 404] }),
+    async (ctx, next) => {
+      const accountId = getAccountSelectionSubject(ctx.interactionDetails);
+      const user = await queries.users.findUserById(accountId);
 
-        ctx.set('Cache-Control', 'no-store');
-        ctx.body = publicUserInfoGuard.parse(user);
-        return next();
-      }
-    );
+      ctx.set('Cache-Control', 'no-store');
+      ctx.body = publicUserInfoGuard.parse(user);
+      return next();
+    }
+  );
 
-    router.post(
-      experienceRoutes.selectAccount,
-      koaGuard({
-        body: z.object({ choice: z.enum(['current', 'another']) }),
-        response: z.object({ redirectTo: z.string() }),
-        status: [200, 400, 404],
-      }),
-      async (ctx, next) => {
-        getAccountSelectionSubject(ctx.interactionDetails);
+  router.post(
+    experienceRoutes.selectAccount,
+    koaGuard({
+      body: z.object({ choice: z.enum(['current', 'another']) }),
+      response: z.object({ redirectTo: z.string() }),
+      status: [200, 400, 404],
+    }),
+    async (ctx, next) => {
+      getAccountSelectionSubject(ctx.interactionDetails);
 
-        // No new credential was verified. A login result would reset the session's auth_time.
-        await assignInteractionResults(ctx, provider, {
-          [selectAccountPrompt]: ctx.guard.body.choice,
-        });
-        return next();
-      }
-    );
-  }
+      // No new credential was verified. A login result would reset the session's auth_time.
+      await assignInteractionResults(ctx, provider, {
+        [selectAccountPrompt]: ctx.guard.body.choice,
+      });
+      return next();
+    }
+  );
 
   router.get(
     `${experienceRoutes.prefix}/sso-connectors`,

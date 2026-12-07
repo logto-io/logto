@@ -11,6 +11,7 @@ const description = {
   privacy_policy: 'Политикой конфиденциальности',
   create_account: 'Создать аккаунт',
   switch_account: 'Сменить аккаунт',
+  select_account: 'Выберите аккаунт',
   or: 'или',
   and: 'и',
   enter_passcode: 'Код подтверждения был отправлен на {{address}}',
@@ -134,6 +135,7 @@ const description = {
   switch_account_title: 'В настоящее время вы вошли как {{account}}',
   switch_account_description:
     'Чтобы продолжить, вы будете выйти из текущей учетной записи и автоматически переключены на новую учетную запись.',
+  select_account_description: 'После входа в другой аккаунт вы автоматически выйдете из текущего.',
   continue_to_app_title: 'Вернуться в приложение',
   continue_to_app_description: 'Продолжите, чтобы вернуться в приложение.',
   about_yourself: 'Расскажите нам о себе',

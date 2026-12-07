@@ -11,6 +11,7 @@ const description = {
   privacy_policy: '개인정보처리방침',
   create_account: '계정 생성',
   switch_account: '계정 전환',
+  select_account: '계정 선택',
   or: '또는',
   and: '그리고',
   enter_passcode: '{{address}} {{target}} 으로 비밀번호가 전송되었어요.',
@@ -123,6 +124,7 @@ const description = {
   switch_account_title: '현재 {{account}}으로 로그인 중입니다',
   switch_account_description:
     '계속 진행하려면 현재 계정에서 로그아웃되고 새 계정으로 자동 전환됩니다.',
+  select_account_description: '다른 계정으로 로그인하면 현재 계정에서 자동으로 로그아웃됩니다.',
   continue_to_app_title: '앱으로 돌아가기',
   continue_to_app_description: '계속하여 앱으로 돌아가세요.',
   about_yourself: '자신에 대해 알려주세요',

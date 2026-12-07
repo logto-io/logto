@@ -1,22 +1,37 @@
 import { type PublicUserInfo } from '@logto/schemas';
 import { useEffect, useState } from 'react';
 
+import LandingPageLayout from '@/Layout/LandingPageLayout';
 import { getSelectableAccount, selectAccount } from '@/apis/experience/interaction';
+import TextLink from '@/components/TextLink';
 import useApi from '@/hooks/use-api';
 import useErrorHandler from '@/hooks/use-error-handler';
 import useGlobalRedirectTo from '@/hooks/use-global-redirect-to';
+import UserProfile from '@/pages/Consent/UserProfile';
 import ErrorPage from '@/pages/ErrorPage';
 import Button from '@/shared/components/Button';
 import DynamicT from '@/shared/components/DynamicT';
 import LoadingLayer from '@/shared/components/LoadingLayer';
 
-import SwitchAccountLayout from './SwitchAccountLayout';
 import styles from './index.module.scss';
 
+const getDisplayName = ({ name, primaryEmail, username, primaryPhone, id }: PublicUserInfo) =>
+  [name, primaryEmail, username, primaryPhone].find(
+    (value): value is string => typeof value === 'string' && value.length > 0
+  ) ?? id;
+
+/**
+ * Single-session account selection page for OIDC `prompt=select_account`.
+ *
+ * Logto maintains a single active session per browser (not concurrent multi-account sessions):
+ * users can continue with the currently signed-in account (preserving `auth_time`) or proceed to
+ * sign in with another account, which signs out and replaces the current session once the other
+ * account completes sign-in.
+ */
 const SelectAccount = () => {
   const [user, setUser] = useState<PublicUserInfo>();
   const [loadError, setLoadError] = useState<'unavailable' | 'invalid-session'>();
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittingChoice, setSubmittingChoice] = useState<'current' | 'another'>();
   const fetchAccount = useApi(getSelectableAccount);
   const submitSelection = useApi(selectAccount);
   const handleError = useErrorHandler();
@@ -41,14 +56,14 @@ const SelectAccount = () => {
   }, [fetchAccount, handleError]);
 
   const choose = async (choice: Parameters<typeof selectAccount>[0]) => {
-    setIsSubmitting(true);
+    setSubmittingChoice(choice);
     const [error, result] = await submitSelection(choice);
     if (result) {
       await redirectTo(result.redirectTo);
       return;
     }
 
-    setIsSubmitting(false);
+    setSubmittingChoice(undefined);
     await handleError(error);
   };
 
@@ -65,33 +80,39 @@ const SelectAccount = () => {
     return <LoadingLayer />;
   }
 
-  const name = user.primaryEmail ?? user.username ?? user.primaryPhone ?? user.name ?? user.id;
+  const name = getDisplayName(user);
 
   return (
-    <SwitchAccountLayout
-      user={user}
-      title={<DynamicT forKey="description.sign_in" />}
-      titleKey="description.sign_in"
-    >
+    <LandingPageLayout title="description.select_account">
+      <UserProfile user={user} className={styles.userProfile} />
       <Button
-        className={styles.button}
+        className={styles.continueButton}
+        type="primary"
+        size="large"
         title="action.continue_as"
         i18nProps={{ name }}
-        isDisabled={isSubmitting}
+        isLoading={submittingChoice === 'current'}
+        isDisabled={submittingChoice !== undefined}
         onClick={() => {
           void choose('current');
         }}
       />
-      <Button
-        className={styles.linkButton}
-        type="secondary"
-        title="action.use_another_account"
-        isDisabled={isSubmitting}
-        onClick={() => {
-          void choose('another');
-        }}
-      />
-    </SwitchAccountLayout>
+      <div className={styles.secondaryAction}>
+        <TextLink
+          className={styles.secondaryLink}
+          text="action.sign_in_with_another_account"
+          aria-disabled={submittingChoice !== undefined}
+          onClick={() => {
+            if (submittingChoice === undefined) {
+              void choose('another');
+            }
+          }}
+        />
+        <div className={styles.helperText}>
+          <DynamicT forKey="description.select_account_description" />
+        </div>
+      </div>
+    </LandingPageLayout>
   );
 };
 

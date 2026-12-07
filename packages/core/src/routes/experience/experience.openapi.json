@@ -8,27 +8,25 @@
   "paths": {
     "/api/experience/interaction/select-account": {
       "get": {
-        "tags": ["Dev feature"],
         "operationId": "GetSelectableAccount",
-        "summary": "Get the current account for selection",
-        "description": "Returns the account associated with the active session for the current account selection interaction.",
+        "summary": "Get the current account for single-session selection",
+        "description": "Returns the single signed-in account from the active Logto session for the current `prompt=select_account` interaction. Logto uses a single active session per browser rather than concurrent multi-account sessions.",
         "responses": {
-          "200": { "description": "The account from the active Logto session." },
+          "200": { "description": "The single account from the active Logto session." },
           "404": { "description": "The account selection interaction or session is unavailable." }
         }
       },
       "post": {
-        "tags": ["Dev feature"],
         "operationId": "SelectAccount",
-        "summary": "Submit an account selection",
-        "description": "Continue the current authorization request using the existing account, or start sign-in for another account. Follow the response's `redirectTo` URL to resume authorization.",
+        "summary": "Submit a single-session account selection",
+        "description": "Continue the current authorization request with the active session's account (preserving its original `auth_time`), or choose another account to start a fresh sign-in — signing in with a different account signs out and replaces the current session. Follow the response's `redirectTo` URL to resume authorization.",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "properties": {
                   "choice": {
-                    "description": "Use `current` to continue with the active session, or `another` to sign in again."
+                    "description": "Use `current` to continue with the active session (preserving `auth_time`), or `another` to sign in with another account and replace the current session."
                   }
                 }
               }

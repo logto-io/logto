@@ -120,10 +120,28 @@ export const consentAuthorizationRoutes: ReadonlySet<string> = new Set([
   'device_resume',
 ]);
 
-// An existing grant for the current account must not prevent choosing another account.
+// Single-session account selection (`prompt=select_account`): an existing grant for the current
+// account must not bypass the prompt or prevent signing in with (and replacing the session as)
+// another account.
 const shouldDeferGrantLoad = (ctx: KoaContextWithOIDC) =>
-  EnvSet.values.isDevFeaturesEnabled &&
-  (isAccountSelectionPending(ctx) || isFreshAccountSignInPending(ctx));
+  isAccountSelectionPending(ctx) || isFreshAccountSignInPending(ctx);
+
+/**
+ * Return the `isStepUp` cookie hint for prompts whose SPA entry routes sit behind
+ * `StepUpEntryGuard`, or `undefined` for prompts (such as `consent`) that do not write it.
+ */
+const getInteractionStepUpHint = (prompt: {
+  name: string;
+  details?: unknown;
+}): boolean | undefined => {
+  if (prompt.name === 'login') {
+    return isStepUpPrompt(prompt.details);
+  }
+
+  if (prompt.name === selectAccountPrompt) {
+    return false;
+  }
+};
 
 export default function initOidc(
   tenantId: string,
@@ -534,7 +552,7 @@ export default function initOidc(
     interactions: {
       // Evaluate `acr_values` and `max_age` strictly and route step-up prompts; without the policy
       // the provider ignores `acr_values`, which OIDC treats as voluntary.
-      policy: buildInteractionPolicy(EnvSet.values.isDevFeaturesEnabled),
+      policy: buildInteractionPolicy(),
       url: async (ctx, { params: { client_id: appId }, prompt }) => {
         const params = trySafe(() => extraParamsObjectGuard.parse(ctx.oidc.params ?? {})) ?? {};
         const resolvedAppId = readOptionalQueryString(appId);
@@ -555,16 +573,18 @@ export default function initOidc(
           ? { ...sharedParams, appId: undefined }
           : sharedParams;
 
-        const isLoginPrompt = prompt.name === 'login';
+        const isStepUp = getInteractionStepUpHint(prompt);
 
-        // Cookies are required to apply the correct server-side rendering. The login prompt also
-        // writes the entry guard's step-up hint here, before the SPA loads, so a normal entry page
-        // does not need a second interaction read. Core still enforces the route allow-list.
+        // Cookies are required to apply the correct server-side rendering. Login and account
+        // selection prompts also write the entry guard's step-up hint here, before the SPA loads,
+        // so normal entry pages do not need a second interaction read (avoiding a 404 fallback on
+        // `/select-account` before any Experience interaction exists). Core still enforces the
+        // route allow-list.
         ctx.cookies.set(
           logtoCookieKey,
           JSON.stringify({
             ...buildSharedExperienceCookie(cookieParams),
-            ...(isLoginPrompt && { isStepUp: isStepUpPrompt(prompt.details) }),
+            ...(isStepUp !== undefined && { isStepUp }),
           }),
           {
             sameSite: 'lax',
@@ -587,6 +607,8 @@ export default function initOidc(
         }
 
         switch (prompt.name) {
+          // Single-session account selection: lets the user continue with the active session or
+          // sign in with another account (which signs out and replaces the active session).
           case selectAccountPrompt: {
             return '/' + buildSelectAccountPromptUrl(sharedParams);
           }

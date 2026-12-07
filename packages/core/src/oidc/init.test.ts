@@ -31,6 +31,7 @@ import {
   markAppLevelAccessControlChecked,
 } from './application-access-control.js';
 import initOidc from './init.js';
+import { selectAccountPrompt } from './interaction-policy.js';
 
 const { jest } = import.meta;
 
@@ -861,6 +862,22 @@ describe('experience cookie for login prompts', () => {
     expect(ctx.cookies.set).toHaveBeenCalledWith(
       logtoCookieKey,
       JSON.stringify({ appId: clientId, isStepUp: true }),
+      expect.anything()
+    );
+  });
+
+  it('should mark a select_account prompt as not step-up and route to /select-account', async () => {
+    const provider = createProvider(new MockTenant());
+
+    const { ctx, url } = runInteractionUrl(provider, clientId, {
+      name: selectAccountPrompt,
+      details: {},
+    });
+
+    await expect(url).resolves.toBe(`/select-account?app_id=${clientId}`);
+    expect(ctx.cookies.set).toHaveBeenCalledWith(
+      logtoCookieKey,
+      JSON.stringify({ appId: clientId, isStepUp: false }),
       expect.anything()
     );
   });
