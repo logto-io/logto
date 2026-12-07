@@ -99,15 +99,12 @@
                       "payload": {
                         "properties": {
                           "attempts": {
-                            "x-logto-dev-feature": true,
                             "description": "The number of delivery attempts made for this webhook event."
                           },
                           "nextAttemptAt": {
-                            "x-logto-dev-feature": true,
                             "description": "The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending."
                           },
                           "redeliveredFrom": {
-                            "x-logto-dev-feature": true,
                             "description": "The ID of the failed webhook log entry that this manual redelivery was triggered from."
                           }
                         }
@@ -165,15 +162,12 @@
                     "payload": {
                       "properties": {
                         "attempts": {
-                          "x-logto-dev-feature": true,
                           "description": "The number of delivery attempts made for this webhook event."
                         },
                         "nextAttemptAt": {
-                          "x-logto-dev-feature": true,
                           "description": "The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending."
                         },
                         "redeliveredFrom": {
-                          "x-logto-dev-feature": true,
                           "description": "The ID of the failed webhook log entry that this manual redelivery was triggered from."
                         }
                       }

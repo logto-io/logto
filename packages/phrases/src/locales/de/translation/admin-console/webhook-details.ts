@@ -15,7 +15,6 @@ const webhook_details = {
     'Sie entfernen diesen Webhook. Nach dem Löschen wird keine HTTP-Anforderung an die Endpunkt-URL gesendet.',
   deleted: 'Der Webhook wurde erfolgreich gelöscht.',
   settings_tab: 'Einstellungen',
-  recent_requests_tab: 'Letzte Anforderungen (24h)',
   recent_requests_tab_48h: 'Letzte Anforderungen (48h)',
   logs: {
     status: 'Status',

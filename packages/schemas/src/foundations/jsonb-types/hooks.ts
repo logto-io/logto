@@ -117,7 +117,7 @@ export const hookConfigGuard = z.object({
   /**
    * @deprecated
    * Retry times when hook response status >= 500.
-   * Now the retry times is fixed to 3.
+   * No longer affects deliveries, which are retried with exponential backoff for up to 24 hours.
    * Keep for backward compatibility.
    */
   retries: z.number().gte(0).lte(3).optional(),

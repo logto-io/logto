@@ -45,7 +45,7 @@
                     "properties": {
                       "retries": {
                         "deprecated": true,
-                        "description": "Now the retry times is fixed to 3. Keep for backward compatibility."
+                        "description": "No longer has any effect: failed deliveries are retried with exponential backoff for up to 24 hours. Kept for backward compatibility."
                       }
                     }
                   }
@@ -100,7 +100,7 @@
                     "properties": {
                       "retries": {
                         "deprecated": true,
-                        "description": "Now the retry times is fixed to 3. Keep for backward compatibility."
+                        "description": "No longer has any effect: failed deliveries are retried with exponential backoff for up to 24 hours. Kept for backward compatibility."
                       }
                     }
                   }
@@ -138,17 +138,17 @@
           {
             "name": "start_time",
             "in": "query",
-            "description": "Inclusive lower bound on `createdAt`, in unix milliseconds. Supplying either `start_time` or `end_time` replaces the endpoint's default 24-hour lower bound, so callers can query an arbitrary historical window. Returns `400` if `start_time > end_time` when both are present."
+            "description": "Inclusive lower bound on `createdAt`, in unix milliseconds. Supplying either `start_time` or `end_time` replaces the endpoint's default 48-hour lower bound, so callers can query an arbitrary historical window. Returns `400` if `start_time > end_time` when both are present."
           },
           {
             "name": "end_time",
             "in": "query",
-            "description": "Inclusive upper bound on `createdAt`, in unix milliseconds. Supplying either `start_time` or `end_time` replaces the endpoint's default 24-hour lower bound."
+            "description": "Inclusive upper bound on `createdAt`, in unix milliseconds. Supplying either `start_time` or `end_time` replaces the endpoint's default 48-hour lower bound."
           },
           {
             "name": "enableCap",
             "in": "query",
-            "description": "When `true`, short-circuits the underlying `count(*)` query: results with more than 10,000 matching logs saturate `Total-Number` at the sentinel `10001` and emit `Total-Number-Is-Capped: true`; the `Link` header omits `rel=\"last\"` and `rel=\"next\"`. Default `false`. (This endpoint is already scoped to a single hook over the last 24 hours, so the cap rarely triggers in practice.)"
+            "description": "When `true`, short-circuits the underlying `count(*)` query: results with more than 10,000 matching logs saturate `Total-Number` at the sentinel `10001` and emit `Total-Number-Is-Capped: true`; the `Link` header omits `rel=\"last\"` and `rel=\"next\"`. Default `false`. (This endpoint is already scoped to a single hook over the last 48 hours by default, so the cap rarely triggers in practice.)"
           }
         ],
         "responses": {
@@ -179,15 +179,12 @@
                       "payload": {
                         "properties": {
                           "attempts": {
-                            "x-logto-dev-feature": true,
                             "description": "The number of delivery attempts made for this webhook event."
                           },
                           "nextAttemptAt": {
-                            "x-logto-dev-feature": true,
                             "description": "The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending."
                           },
                           "redeliveredFrom": {
-                            "x-logto-dev-feature": true,
                             "description": "The ID of the failed webhook log entry that this manual redelivery was triggered from."
                           }
                         }
@@ -203,7 +200,6 @@
     },
     "/api/hooks/{id}/recent-logs/{logId}/redeliver": {
       "post": {
-        "tags": ["Dev feature"],
         "summary": "Redeliver a failed webhook log",
         "description": "Re-enqueue a permanently failed webhook delivery log entry for the specified hook. Reconstructs the request body from the stored log payload while keeping the original `deliveryId`, signs it with the hook's current signing key, and sends it to the hook's current endpoint. Because the request body is read from the sanitized audit log, fields redacted when the log was recorded (such as masked secrets or passwords replaced with `******` and omitted `script` keys) are sent in their sanitized form. A new log entry linked to the original via `redeliveredFrom` is created when the redelivery is queued and updated as attempts finish.",
         "responses": {
@@ -257,7 +253,7 @@
                     "properties": {
                       "retries": {
                         "deprecated": true,
-                        "description": "Now the retry times is fixed to 3. Keep for backward compatibility."
+                        "description": "Maximum retry attempts on 5xx responses for test requests (0–3, defaults to 3). Kept for backward compatibility."
                       }
                     }
                   }

@@ -40,7 +40,6 @@ import {
 import { HookContextManager } from '#src/libraries/hook/context-manager.js';
 import { createHookLibrary } from '#src/libraries/hook/index.js';
 import Queries from '#src/tenants/Queries.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 
 import { createJobQueueQueries, type CoreJobSettlementMeta } from './job-queue.js';
 import { createJobQueries } from './jobs.js';
@@ -1640,10 +1639,6 @@ describeWithDatabase('job queue queries on Postgres', () => {
   });
 
   describe('waiting-row caps', () => {
-    afterEach(() => {
-      resetDevFeaturesEnabled();
-    });
-
     it('counts jobs bounded by limit per group and per type under tenant RLS', async () => {
       await seed([
         { id: 'cnt-a1', tenantId: defaultTenantId, groupKey: 'hook-a' },
@@ -1675,7 +1670,6 @@ describeWithDatabase('job queue queries on Postgres', () => {
     });
 
     it('enforces per-hook and per-tenant caps end-to-end, writes overflow logs, and refreshes after TTL', async () => {
-      setDevFeaturesEnabled(true);
       await seedHook({
         id: 'jq-cap-hook-a',
         tenantId: defaultTenantId,

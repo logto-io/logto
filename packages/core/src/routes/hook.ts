@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- Webhook routes exceed 300 lines after attaching static Management API permission declarations. */
 import {
   Hooks,
   ManagementApiScope,
@@ -17,7 +16,6 @@ import { conditional, deduplicate, yes } from '@silverhand/essentials';
 import { subDays } from 'date-fns';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
@@ -164,14 +162,10 @@ export default function hookRoutes<T extends ManagementApiRouter>(
       validateTimeWindow(userStart, userEnd);
 
       const includeKeyPrefix: WebhookLogPrefix[] = [hook.Type.TriggerHook];
-      // Durable job queue: widen the default lookback window from 24h to 48h when dev features are
-      // enabled so entries that fail after the 24h retry window remain visible for 24h to redeliver.
-      // When the caller supplies either bound, honor their window as-is and skip the default.
-      const defaultLookbackDays = EnvSet.values.isDevFeaturesEnabled ? 2 : 1;
+      // Default to 48 hours so entries that fail after the 24-hour retry window stay visible for
+      // 24 hours to redeliver. When the caller supplies either bound, honor their window as-is.
       const hasExplicitWindow = userStart !== undefined || userEnd !== undefined;
-      const startTime = hasExplicitWindow
-        ? userStart
-        : subDays(new Date(), defaultLookbackDays).getTime();
+      const startTime = hasExplicitWindow ? userStart : subDays(new Date(), 2).getTime();
       const endTime = userEnd;
 
       const [{ count, isCapped }, logs] = await Promise.all([
@@ -202,26 +196,23 @@ export default function hookRoutes<T extends ManagementApiRouter>(
     }
   );
 
-  // Durable job queue: expose webhook manual redelivery only when dev features are enabled.
-  if (EnvSet.values.isDevFeaturesEnabled) {
-    router.post(
-      '/hooks/:id/recent-logs/:logId/redeliver',
-      koaManagementApiPermission(ManagementApiScope.UpdateHooks),
-      koaGuard({
-        params: z.object({ id: z.string(), logId: z.string() }),
-        response: z.object({ logId: z.string() }),
-        status: [202, 404, 409, 422, 429],
-      }),
-      async (ctx, next) => {
-        const { id, logId } = ctx.guard.params;
+  router.post(
+    '/hooks/:id/recent-logs/:logId/redeliver',
+    koaManagementApiPermission(ManagementApiScope.UpdateHooks),
+    koaGuard({
+      params: z.object({ id: z.string(), logId: z.string() }),
+      response: z.object({ logId: z.string() }),
+      status: [202, 404, 409, 422, 429],
+    }),
+    async (ctx, next) => {
+      const { id, logId } = ctx.guard.params;
 
-        ctx.body = await redeliverHookLog(id, logId);
-        ctx.status = 202;
+      ctx.body = await redeliverHookLog(id, logId);
+      ctx.status = 202;
 
-        return next();
-      }
-    );
-  }
+      return next();
+    }
+  );
 
   router.post(
     '/hooks',
@@ -353,4 +344,3 @@ export default function hookRoutes<T extends ManagementApiRouter>(
     }
   );
 }
-/* eslint-enable max-lines */

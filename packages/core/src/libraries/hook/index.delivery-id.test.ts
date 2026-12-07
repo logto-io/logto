@@ -4,7 +4,6 @@ import { ConsoleLog } from '@logto/shared';
 import { createMockUtils } from '@logto/shared/esm';
 
 import { CoreJobQueue } from '#src/job-queue/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 
 import { generateHookTestPayload, parseResponse } from './utils.js';
 
@@ -76,44 +75,7 @@ describe('webhook delivery id', () => {
     jest.clearAllMocks();
   });
 
-  afterAll(() => {
-    resetDevFeaturesEnabled();
-  });
-
-  it('should give each hook its own delivery id and record it as the audit log id when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
-
-    const interactionHookContext = new InteractionHookContextManager({
-      interactionEvent: InteractionEvent.SignIn,
-      applicationId: 'app_id',
-      sessionId: 'session_id',
-    });
-    interactionHookContext.assignReleaseOnSuccessInteractionHookResult({ userId: 'user_id' });
-
-    await triggerInteractionHooks(
-      new ConsoleLog(),
-      interactionHookContext.getReleaseOnSuccessDispatchContext()
-    );
-
-    expect(sendWebhookRequest).toHaveBeenCalledTimes(2);
-    expect(enqueueJob).not.toHaveBeenCalled();
-    const sent = sendWebhookRequest.mock.calls.map(
-      ([{ payload }]: [{ payload: SentPayload }]) => payload
-    );
-
-    // The same event, two hooks, two delivery ids
-    expect(sent.map(({ hookId }) => hookId)).toEqual(['first', 'second']);
-    expect(sent.map(({ deliveryId }) => deliveryId)).toEqual(['delivery-1', 'delivery-2']);
-
-    // Each delivery's audit log entry is keyed on the delivery id it sent
-    expect(insertLog).toHaveBeenCalledTimes(2);
-    const logged = insertLog.mock.calls.map(([entry]: [{ id: string }]) => entry.id);
-    expect(logged.slice().sort()).toEqual(['delivery-1', 'delivery-2']);
-  });
-
-  it('should give each queued hook its own delivery id as job id, dedupeKey, and serialized payload when dev features are enabled', async () => {
-    setDevFeaturesEnabled(true);
-
+  it('should give each queued hook its own delivery id as job id, dedupeKey, and serialized payload', async () => {
     const interactionHookContext = new InteractionHookContextManager({
       interactionEvent: InteractionEvent.SignIn,
       applicationId: 'app_id',

@@ -15,7 +15,6 @@ const webhook_details = {
     "Vous êtes en train de supprimer ce webhook. Après suppression, il n'enverra plus de requête HTTP à l'endpoint URL.",
   deleted: 'Le webhook a été supprimé avec succès.',
   settings_tab: 'Paramètres',
-  recent_requests_tab: 'Demandes récentes (24 h)',
   recent_requests_tab_48h: 'Demandes récentes (48 h)',
   logs: {
     status: 'Statut',
