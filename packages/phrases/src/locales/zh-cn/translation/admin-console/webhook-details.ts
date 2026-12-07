@@ -13,7 +13,6 @@ const webhook_details = {
   deletion_reminder: '您正在删除此 Webhook。删除后，将不会向端点 URL 发送 HTTP 请求。',
   deleted: 'Webhook 已成功删除。',
   settings_tab: '设置',
-  recent_requests_tab: '最近请求（24小时）',
   recent_requests_tab_48h: '最近请求（48小时）',
   logs: {
     status: '状态',

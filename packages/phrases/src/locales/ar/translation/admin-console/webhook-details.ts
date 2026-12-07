@@ -15,7 +15,6 @@ const webhook_details = {
     'أنت تقوم بإزالة هذا الويب هوك. بعد الحذف، لن يتم إرسال طلب HTTP إلى عنوان URL النهائي.',
   deleted: 'تم حذف الويب هوك بنجاح.',
   settings_tab: 'الإعدادات',
-  recent_requests_tab: 'الطلبات الأخيرة (24 ساعة)',
   recent_requests_tab_48h: 'الطلبات الأخيرة (48 ساعة)',
   logs: {
     status: 'الحالة',

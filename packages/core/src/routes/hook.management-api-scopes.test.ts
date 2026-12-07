@@ -11,7 +11,6 @@ import {
   isManagementApiPermissionMiddleware,
   registerManagementApiPolicyEnforcer,
 } from '#src/middleware/koa-management-api-permission.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
@@ -22,7 +21,7 @@ const { jest } = import.meta;
 const { ReadHooks, CreateHooks, UpdateHooks, DeleteHooks } = ManagementApiScope;
 const { All } = PredefinedScope;
 
-const baseExpectedRouteScopes: Readonly<
+const expectedRouteScopes: Readonly<
   Record<string, ManagementApiScope | PredefinedScope.All | undefined>
 > = {
   'GET /hooks': ReadHooks,
@@ -33,12 +32,6 @@ const baseExpectedRouteScopes: Readonly<
   'GET /hooks/:id/recent-logs': ReadHooks,
   'POST /hooks/:id/test': UpdateHooks,
   'PATCH /hooks/:id/signing-key': UpdateHooks,
-};
-
-const devExpectedRouteScopes: Readonly<
-  Record<string, ManagementApiScope | PredefinedScope.All | undefined>
-> = {
-  ...baseExpectedRouteScopes,
   'POST /hooks/:id/recent-logs/:logId/redeliver': UpdateHooks,
 };
 
@@ -126,39 +119,27 @@ const buildHooksApp = (scope: ManagementApiScope | PredefinedScope.All, authoriz
 };
 
 describe('Webhooks Management API scopes', () => {
-  afterEach(() => {
-    resetDevFeaturesEnabled();
+  it('declares the expected policy on every mounted Hooks route', () => {
+    const { router } = buildHooksApp(All, true);
+    const operations = router.stack
+      .filter(({ methods }) => methods.length > 0)
+      .flatMap((layer) => {
+        const permission = layer.stack.find((middleware) =>
+          isManagementApiPermissionMiddleware(middleware)
+        );
+        const policy = permission ? permission.policy : All;
+        return layer.methods
+          .filter((method) => method !== 'HEAD')
+          .map((method) => [`${method} ${layer.path}`, policy] as const);
+      });
+
+    expect(operations).toHaveLength(Object.keys(expectedRouteScopes).length);
+    expect(Object.fromEntries(operations)).toEqual(expectedRouteScopes);
   });
 
-  it.each([
-    { devFeaturesEnabled: false, expected: baseExpectedRouteScopes },
-    { devFeaturesEnabled: true, expected: devExpectedRouteScopes },
-  ])(
-    'declares the expected policy on every mounted Hooks route (devFeaturesEnabled=$devFeaturesEnabled)',
-    ({ devFeaturesEnabled, expected }) => {
-      setDevFeaturesEnabled(devFeaturesEnabled);
-      const { router } = buildHooksApp(All, true);
-      const operations = router.stack
-        .filter(({ methods }) => methods.length > 0)
-        .flatMap((layer) => {
-          const permission = layer.stack.find((middleware) =>
-            isManagementApiPermissionMiddleware(middleware)
-          );
-          const policy = permission ? permission.policy : All;
-          return layer.methods
-            .filter((method) => method !== 'HEAD')
-            .map((method) => [`${method} ${layer.path}`, policy] as const);
-        });
-
-      expect(operations).toHaveLength(Object.keys(expected).length);
-      expect(Object.fromEntries(operations)).toEqual(expected);
-    }
-  );
-
   it.each([ReadHooks, CreateHooks, UpdateHooks, DeleteHooks, All])(
-    'enforces all mounted Hooks routes (including dev redeliver) for %s',
+    'enforces all mounted Hooks routes for %s',
     async (scope) => {
-      setDevFeaturesEnabled(true);
       const { app, router } = buildHooksApp(scope, true);
       const client = request(app.callback());
 
@@ -167,7 +148,7 @@ describe('Webhooks Management API scopes', () => {
         const path = layer.url(parameters);
         for (const method of layer.methods) {
           const route = `${method === 'HEAD' ? 'GET' : method} ${layer.path}`;
-          const requiredScope = devExpectedRouteScopes[route];
+          const requiredScope = expectedRouteScopes[route];
           const verb = requestMethods.get(method);
           if (!requiredScope || !verb) {
             throw new Error(`Unexpected Hooks route: ${method} ${layer.path}`);

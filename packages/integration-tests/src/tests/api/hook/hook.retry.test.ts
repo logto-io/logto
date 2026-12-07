@@ -4,9 +4,8 @@ import { LogResult, type LogResponse } from '@logto/schemas';
 import { authedAdminApi } from '#src/api/api.js';
 import { getWebhookRecentLogs } from '#src/api/logs.js';
 import { createRole, deleteRole } from '#src/api/role.js';
-import { isDevFeaturesEnabled } from '#src/constants.js';
 import { WebHookApiTest } from '#src/helpers/hook.js';
-import { devFeatureDisabledTest, devFeatureTest, waitFor } from '#src/utils.js';
+import { waitFor } from '#src/utils.js';
 
 import WebhookMockServer from './WebhookMockServer.js';
 import { assertHookLogResult } from './utils.js';
@@ -115,38 +114,6 @@ describe('webhook delivery retries', () => {
     await webHookApi.cleanUp();
   });
 
-  devFeatureDisabledTest.it(
-    'retries POST 500 responses three times and records a single error log',
-    async () => {
-      state.statusCode = 500;
-
-      const { logs } = await triggerRoleCreated({
-        description: 'webhook-retry-500',
-        expectedLog: { errorMessage: '500' },
-      });
-
-      expect(state.requestCount).toBe(4);
-      expect(logs).toHaveLength(1);
-      expect(logs[0]?.payload.result).toBe(LogResult.Error);
-    }
-  );
-
-  devFeatureDisabledTest.it(
-    'stops retrying after a successful attempt and records a single success log',
-    async () => {
-      state.statusCode = 500;
-      state.succeedOnAttempt = 3;
-
-      const { logs } = await triggerRoleCreated({
-        description: 'webhook-retry-eventual-success',
-        expectedLog: { hookPayload: { event: hookEvent } },
-      });
-
-      expect(state.requestCount).toBe(3);
-      expect(logs).toHaveLength(1);
-    }
-  );
-
   it('does not retry 4xx responses', async () => {
     state.statusCode = 400;
 
@@ -156,70 +123,62 @@ describe('webhook delivery retries', () => {
     });
 
     expect(state.requestCount).toBe(1);
-    if (isDevFeaturesEnabled) {
-      expect(logs[0]?.payload.attempts).toBe(1);
-      expect(logs[0]?.payload.nextAttemptAt).toBeUndefined();
+    expect(logs[0]?.payload.attempts).toBe(1);
+    expect(logs[0]?.payload.nextAttemptAt).toBeUndefined();
+  });
+
+  it('retries 503 and updates the single log entry in place to success with attempts = 2', async () => {
+    state.statusCode = 503;
+    state.retryAfter = '0';
+    state.succeedOnAttempt = 2;
+
+    const hook = webHookApi.hooks.get(hookName)!;
+    const role = await createRole({ description: 'webhook-queued-retry-503' });
+
+    try {
+      const settledLog = await pollHookLog(
+        hook.id,
+        (log) => log?.payload.result === LogResult.Success
+      );
+      expect(settledLog?.payload.result).toBe(LogResult.Success);
+      expect(settledLog?.payload.attempts).toBe(2);
+      expect(settledLog?.payload.nextAttemptAt).toBeUndefined();
+
+      const logs = await getWebhookRecentLogs(
+        hook.id,
+        new URLSearchParams({ logKey: `TriggerHook.${hookEvent}`, page_size: '10' })
+      );
+      expect(logs).toHaveLength(1);
+      expect(state.requestCount).toBe(2);
+    } finally {
+      await deleteRole(role.id);
     }
   });
 
-  devFeatureTest.it(
-    'retries 503 and updates the single log entry in place to success with attempts = 2',
-    async () => {
-      state.statusCode = 503;
-      state.retryAfter = '0';
-      state.succeedOnAttempt = 2;
+  it('schedules a queued retry on 500 without in-call retries and ignores deprecated retries config', async () => {
+    state.statusCode = 500;
+    const hook = webHookApi.hooks.get(hookName)!;
+    await authedAdminApi.patch(`hooks/${hook.id}`, {
+      json: { config: { url: webhookServer.endpoint, retries: 3 } },
+    });
 
-      const hook = webHookApi.hooks.get(hookName)!;
-      const role = await createRole({ description: 'webhook-queued-retry-503' });
+    const startedAt = Date.now();
+    const { logs } = await triggerRoleCreated({
+      description: 'webhook-queued-retry-500',
+      expectedLog: { errorMessage: '500' },
+    });
 
-      try {
-        const settledLog = await pollHookLog(
-          hook.id,
-          (log) => log?.payload.result === LogResult.Success
-        );
-        expect(settledLog?.payload.result).toBe(LogResult.Success);
-        expect(settledLog?.payload.attempts).toBe(2);
-        expect(settledLog?.payload.nextAttemptAt).toBeUndefined();
+    expect(state.requestCount).toBe(1);
+    expect(logs).toHaveLength(1);
+    expect(logs[0]?.payload.result).toBe(LogResult.Error);
+    expect(logs[0]?.payload.attempts).toBe(1);
+    const nextAttemptAt = logs[0]?.payload.nextAttemptAt;
+    expect(typeof nextAttemptAt).toBe('number');
+    expect(nextAttemptAt).toBeGreaterThan(startedAt + 5000);
+    expect(nextAttemptAt).toBeLessThanOrEqual(startedAt + 30_000);
+  });
 
-        const logs = await getWebhookRecentLogs(
-          hook.id,
-          new URLSearchParams({ logKey: `TriggerHook.${hookEvent}`, page_size: '10' })
-        );
-        expect(logs).toHaveLength(1);
-        expect(state.requestCount).toBe(2);
-      } finally {
-        await deleteRole(role.id);
-      }
-    }
-  );
-
-  devFeatureTest.it(
-    'schedules a queued retry on 500 without in-call retries and ignores deprecated retries config',
-    async () => {
-      state.statusCode = 500;
-      const hook = webHookApi.hooks.get(hookName)!;
-      await authedAdminApi.patch(`hooks/${hook.id}`, {
-        json: { config: { url: webhookServer.endpoint, retries: 3 } },
-      });
-
-      const startedAt = Date.now();
-      const { logs } = await triggerRoleCreated({
-        description: 'webhook-queued-retry-500',
-        expectedLog: { errorMessage: '500' },
-      });
-
-      expect(state.requestCount).toBe(1);
-      expect(logs).toHaveLength(1);
-      expect(logs[0]?.payload.result).toBe(LogResult.Error);
-      expect(logs[0]?.payload.attempts).toBe(1);
-      const nextAttemptAt = logs[0]?.payload.nextAttemptAt;
-      expect(typeof nextAttemptAt).toBe('number');
-      expect(nextAttemptAt).toBeGreaterThan(startedAt + 5000);
-      expect(nextAttemptAt).toBeLessThanOrEqual(startedAt + 30_000);
-    }
-  );
-
-  devFeatureTest.it('retries 429 and caps Retry-After at 4 hours', async () => {
+  it('retries 429 and caps Retry-After at 4 hours', async () => {
     state.statusCode = 429;
     state.retryAfter = '86400';
 

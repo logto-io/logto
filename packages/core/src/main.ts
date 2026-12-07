@@ -64,11 +64,7 @@ const startCore = async () => {
     });
 
     const servers = await initApp(app);
-
-    // Durable job queue: the worker only runs with dev features on.
-    if (EnvSet.values.isDevFeaturesEnabled) {
-      jobQueue.start(sharedAdminPool);
-    }
+    jobQueue.start(sharedAdminPool);
 
     return servers;
   } catch (error: unknown) {
@@ -111,61 +107,39 @@ const closeServer = async (server: (typeof servers)[number]) =>
     sweep();
   });
 
-// Durable job queue: graceful shutdown replaces the integration-test-only exit once released.
-if (EnvSet.values.isDevFeaturesEnabled) {
-  // eslint-disable-next-line @silverhand/fp/no-let -- created once by the first shutdown step
-  let serversClosed: Promise<unknown> | undefined;
-  const closeServers = async () => {
-    // eslint-disable-next-line @silverhand/fp/no-mutation -- `close` and `drain` share one close
-    serversClosed ??= Promise.all(servers.map(async (server) => closeServer(server)));
-    return serversClosed;
-  };
+// eslint-disable-next-line @silverhand/fp/no-let -- created once by the first shutdown step
+let serversClosed: Promise<unknown> | undefined;
+const closeServers = async () => {
+  // eslint-disable-next-line @silverhand/fp/no-mutation -- `close` and `drain` share one close
+  serversClosed ??= Promise.all(servers.map(async (server) => closeServer(server)));
+  return serversClosed;
+};
 
-  installGracefulShutdown({
-    // Requests still running can enqueue jobs, so enqueues drain after the servers close.
-    drain: async () => jobQueue.drain(closeServers()),
-    drainTimeoutMs: shutdownDrainTimeoutMs,
-    onDrainTimeout: async () =>
-      withTimeout(
-        jobQueue.releaseClaimed(),
-        shutdownReleaseTimeoutMs,
-        'Timed out releasing claimed jobs.'
-      ),
-    close: async () =>
-      withTimeout(closeServers(), shutdownDrainTimeoutMs, 'Timed out closing HTTP servers.'),
-    cleanup: async () =>
-      withTimeout(
-        Promise.all([
-          trySafe(tenantPool.endAll()),
-          trySafe(async () => {
-            const sharedPool = await EnvSet.sharedPool;
-            await sharedPool.end();
-          }),
-          trySafe(redisCache.disconnect()),
-          shutdownPostHog(),
-        ]),
-        shutdownCleanupTimeoutMs,
-        'Timed out closing database pools.'
-      ),
-    log: consoleLog,
-  });
-} else if (EnvSet.values.isIntegrationTest) {
-  // eslint-disable-next-line @silverhand/fp/no-let
-  let isExiting = false;
-
-  const gracefullyExit = () => {
-    if (isExiting) {
-      return;
-    }
-
-    // eslint-disable-next-line @silverhand/fp/no-mutation
-    isExiting = true;
-    // `process.exit(0)` is used to override the default behavior of Node to exit with non-zero
-    // code, which may cause `nyc` to not collect coverage information.
-    // eslint-disable-next-line unicorn/no-process-exit
-    process.exit(0);
-  };
-
-  process.on('SIGINT', gracefullyExit);
-  process.on('SIGTERM', gracefullyExit);
-}
+installGracefulShutdown({
+  // Requests still running can enqueue jobs, so enqueues drain after the servers close.
+  drain: async () => jobQueue.drain(closeServers()),
+  drainTimeoutMs: shutdownDrainTimeoutMs,
+  onDrainTimeout: async () =>
+    withTimeout(
+      jobQueue.releaseClaimed(),
+      shutdownReleaseTimeoutMs,
+      'Timed out releasing claimed jobs.'
+    ),
+  close: async () =>
+    withTimeout(closeServers(), shutdownDrainTimeoutMs, 'Timed out closing HTTP servers.'),
+  cleanup: async () =>
+    withTimeout(
+      Promise.all([
+        trySafe(tenantPool.endAll()),
+        trySafe(async () => {
+          const sharedPool = await EnvSet.sharedPool;
+          await sharedPool.end();
+        }),
+        trySafe(redisCache.disconnect()),
+        shutdownPostHog(),
+      ]),
+      shutdownCleanupTimeoutMs,
+      'Timed out closing database pools.'
+    ),
+  log: consoleLog,
+});

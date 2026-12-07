@@ -15,7 +15,6 @@ const webhook_details = {
     'このWebhookを削除しています。削除した後はエンドポイントURLにHTTPリクエストが送信されなくなります。',
   deleted: 'Webhookは削除されました。',
   settings_tab: '設定',
-  recent_requests_tab: '最近のリクエスト（24時間）',
   recent_requests_tab_48h: '最近のリクエスト（48時間）',
   logs: {
     status: 'ステータス',

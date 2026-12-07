@@ -14,7 +14,6 @@ const webhook_details = {
   deletion_reminder: 'คุณกำลังลบเว็บฮุคนี้ หลังลบแล้วจะไม่ส่งคำขอ HTTP ไปยัง URL ปลายทาง',
   deleted: 'ลบเว็บฮุคเรียบร้อยแล้ว',
   settings_tab: 'การตั้งค่า',
-  recent_requests_tab: 'คำขอล่าสุด (24 ชม.)',
   recent_requests_tab_48h: 'คำขอล่าสุด (48 ชม.)',
   logs: {
     status: 'สถานะ',

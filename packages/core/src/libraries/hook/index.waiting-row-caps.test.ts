@@ -7,7 +7,6 @@ import { CoreJobQueue, jobQueueMetricNames } from '#src/job-queue/index.js';
 import { WaitingRowCapCache } from '#src/job-queue/waiting-row-cap-cache.js';
 import { webhookJobType } from '#src/job-queue/webhook-handler.js';
 import type Queries from '#src/tenants/Queries.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockId, mockIdGenerators } from '#src/test-utils/nanoid.js';
 
 import { generateHookTestPayload, parseResponse } from './utils.js';
@@ -88,7 +87,6 @@ describe('createHookLibrary waiting-row caps', () => {
   };
 
   beforeEach(() => {
-    setDevFeaturesEnabled(true);
     findAllHooks.mockReset();
     enqueueJob.mockReset();
     insertLog.mockReset();
@@ -103,10 +101,6 @@ describe('createHookLibrary waiting-row caps', () => {
     // eslint-disable-next-line @silverhand/fp/no-mutation -- restore the shared client
     appInsights.client = originalClient;
     jest.clearAllMocks();
-  });
-
-  afterAll(() => {
-    resetDevFeaturesEnabled();
   });
 
   it('drops events at the per-hook cap, logs a permanent failure with deliveryId, and records droppedAtGroupCap', async () => {
