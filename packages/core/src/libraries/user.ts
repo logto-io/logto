@@ -8,7 +8,6 @@ import type {
 } from '@logto/schemas';
 import {
   adminTenantId,
-  isManagementApi,
   ProductEvent,
   RoleType,
   UsersPasswordEncryptionMethod,
@@ -174,14 +173,13 @@ export const createUserLibrary = (tenantId: string, queries: Queries) => {
   ): Promise<readonly Scope[]> => {
     const usersRoles = await findUsersRolesByUserId(userId);
     const rolesScopes = await findRolesScopesByRoleIds(usersRoles.map(({ roleId }) => roleId));
-    const organizationScopes =
-      findFromOrganizations && !isManagementApi(resourceIndicator)
-        ? await organizations.relations.usersRoles.getUserResourceScopes(
-            userId,
-            resourceIndicator,
-            organizationId
-          )
-        : [];
+    const organizationScopes = findFromOrganizations
+      ? await organizations.relations.usersRoles.getUserResourceScopes(
+          userId,
+          resourceIndicator,
+          organizationId
+        )
+      : [];
 
     const scopes = await findScopesByIdsAndResourceIndicator(
       [...rolesScopes.map(({ scopeId }) => scopeId), ...organizationScopes.map(({ id }) => id)],

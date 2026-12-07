@@ -1,8 +1,9 @@
 import assert from 'node:assert';
 
-import { ApplicationType, isManagementApi, RoleType } from '@logto/schemas';
+import { ApplicationType, defaultTenantId, isManagementApi, RoleType } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
-import { appendPath } from '@silverhand/essentials';
+import { appendPath, assertEnv } from '@silverhand/essentials';
+import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { HTTPError } from 'ky';
 
@@ -34,12 +35,21 @@ describe('organization role Management API boundary', () => {
   const organizationApi = new OrganizationApiTest();
   const scopeApi = new ScopeApiTest();
 
+  /* eslint-disable @silverhand/fp/no-let -- pool handle assigned in beforeAll */
+  let pool: DatabasePool;
+  /* eslint-enable @silverhand/fp/no-let */
+
   beforeAll(async () => {
     await scopeApi.initResource();
+    /* eslint-disable @silverhand/fp/no-mutation -- pool handle assigned in beforeAll */
+    pool = await createPool(assertEnv('DB_URL'), {
+      interceptors: createInterceptorsPreset(),
+    });
+    /* eslint-enable @silverhand/fp/no-mutation */
   });
 
   afterAll(async () => {
-    await Promise.all([organizationApi.cleanUp(), scopeApi.cleanUp()]);
+    await Promise.all([organizationApi.cleanUp(), scopeApi.cleanUp(), pool.end()]);
   });
 
   afterEach(async () => {
@@ -123,10 +133,29 @@ describe('organization role Management API boundary', () => {
       type: RoleType.MachineToMachine,
       scopeIds: [managementApiAllScope.id],
     });
+    const organizationRole = await organizationApi.roleApi.create({
+      name: 'test-org-mapi-role-' + randomId(),
+      type: RoleType.MachineToMachine,
+    });
 
     try {
       await assignRolesToApplication(app.id, [role.id]);
       await organizationApi.applications.add(organization.id, [app.id]);
+      // Seed a legacy/bypassed Management API scope relation directly in the database so this test
+      // exercises runtime OIDC scope stripping rather than an empty organization role.
+      await pool.query(sql`
+        insert into organization_role_resource_scope_relations (
+          tenant_id,
+          organization_role_id,
+          scope_id
+        )
+        values (
+          ${defaultTenantId},
+          ${organizationRole.id},
+          ${managementApiAllScope.id}
+        )
+      `);
+      await organizationApi.addApplicationRoles(organization.id, app.id, [organizationRole.id]);
 
       // Sanity check: a global M2M token without `organization_id` still receives `all` and works.
       const globalTokenResponse = await oidcApi

@@ -233,7 +233,7 @@ describe('koaAuth middleware', () => {
   });
 
   it.each([false, true])(
-    'rejects Management API tokens carrying organization_id even with `all` (devFeaturesEnabled=%s)',
+    'rejects Management API tokens carrying a non-empty string organization_id even with `all` (devFeaturesEnabled=%s)',
     async (enabled) => {
       const stub = Sinon.stub(EnvSet, 'values').value({
         ...EnvSet.values,
@@ -241,31 +241,52 @@ describe('koaAuth middleware', () => {
       });
 
       try {
-        for (const organizationId of ['org-1', '', null]) {
-          jwtVerify.mockImplementationOnce(() => ({
-            payload: {
-              sub: 'm2m-app',
-              client_id: 'm2m-app',
-              organization_id: organizationId,
-              scope: 'all',
-            },
-          }));
+        jwtVerify.mockImplementationOnce(() => ({
+          payload: {
+            sub: 'm2m-app',
+            client_id: 'm2m-app',
+            organization_id: 'org-1',
+            scope: 'all',
+          },
+        }));
 
-          ctx.request = {
-            ...ctx.request,
-            headers: {
-              authorization: 'Bearer access_token',
-            },
-          };
+        ctx.request = {
+          ...ctx.request,
+          headers: {
+            authorization: 'Bearer access_token',
+          },
+        };
 
-          // eslint-disable-next-line no-await-in-loop -- sequential assertions for each organization_id payload variant
-          await expect(
-            koaAuth(mockEnvSet, audience, { isManagementApi: true })(ctx, next)
-          ).rejects.toMatchError(forbiddenError);
-        }
+        await expect(
+          koaAuth(mockEnvSet, audience, { isManagementApi: true })(ctx, next)
+        ).rejects.toMatchError(forbiddenError);
       } finally {
         stub.restore();
       }
+    }
+  );
+
+  it.each(['', null])(
+    'allows Management API tokens when organization_id is %p (not a non-empty string)',
+    async (organizationId) => {
+      jwtVerify.mockImplementationOnce(() => ({
+        payload: {
+          sub: 'm2m-app',
+          client_id: 'm2m-app',
+          organization_id: organizationId,
+          scope: 'all',
+        },
+      }));
+
+      ctx.request = {
+        ...ctx.request,
+        headers: {
+          authorization: 'Bearer access_token',
+        },
+      };
+
+      await koaAuth(mockEnvSet, audience, { isManagementApi: true })(ctx, next);
+      expect(ctx.auth).toMatchObject({ type: 'app', id: 'm2m-app', scopes: new Set(['all']) });
     }
   );
 

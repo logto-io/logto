@@ -73,7 +73,7 @@ export const verifyBearerTokenFromRequest = async (
       sub,
       clientId,
       organizationId,
-      scopes: z.string().parse(scope).split(' ').filter(Boolean),
+      scopes: z.string().parse(scope).split(' '),
     };
   } catch (error: unknown) {
     if (error instanceof RequestError) {
@@ -112,8 +112,10 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
       audience
     );
 
+    const hasOrganizationId = typeof organizationId === 'string' && organizationId.length > 0;
+
     assertThat(
-      !isManagementApi || organizationId === undefined,
+      !isManagementApi || !hasOrganizationId,
       new RequestError({ code: 'auth.forbidden', status: 403 })
     );
 

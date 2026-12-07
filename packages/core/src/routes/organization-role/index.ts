@@ -47,18 +47,10 @@ export default function organizationRoleRoutes<T extends ManagementApiRouter>(
   } = organizations;
 
   const assertNoManagementApiScopes = async (scopeIds: readonly string[]) => {
-    if (scopeIds.length === 0) {
-      return;
-    }
-
     const foundScopes = await scopes.findScopesByIds([...scopeIds]);
     const resourceIds = deduplicate(foundScopes.map(({ resourceId }) => resourceId));
-
-    if (resourceIds.length === 0) {
-      return;
-    }
-
     const foundResources = await resources.findResourcesByIds(resourceIds);
+
     assertThat(
       foundResources.every(({ indicator }) => !isManagementApi(indicator)),
       new RequestError({
