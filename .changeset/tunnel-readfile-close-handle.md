@@ -2,4 +2,4 @@
 "@logto/tunnel": patch
 ---
 
-prevent file-descriptor leaks when serving static files encounters a read error
+fix file descriptor leaks that could crash the tunnel on Node.js 26 when a static file fails to be read
