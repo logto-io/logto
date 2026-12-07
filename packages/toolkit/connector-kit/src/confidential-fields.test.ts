@@ -16,6 +16,7 @@ const connectorDirectories = readdirSync(connectorsDirectory, { withFileTypes: t
 
 const connectorsWithoutConfidentialFormItems = new Set([
   'connector-apple', // The client secret is configured outside the generated form.
+  'connector-logto-sms',
   'connector-logto-social-demo',
   'connector-mock-email',
   'connector-mock-email-alternative',
