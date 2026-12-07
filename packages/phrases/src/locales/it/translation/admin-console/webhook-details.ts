@@ -17,8 +17,11 @@ const webhook_details = {
   settings_tab: 'Impostazioni',
   recent_requests_tab_48h: 'Richieste recenti (48h)',
   logs: {
+    status: 'Stato',
+    request_error: 'Errore di richiesta',
     attempts: 'Tentativi',
     retrying: 'Nuovo tentativo in corso',
+    queued: 'In coda',
     redeliver: 'Riconsegna',
     redelivery_queued: 'Riconsegna in coda.',
   },

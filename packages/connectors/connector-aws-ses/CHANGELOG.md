@@ -1,5 +1,17 @@
 # @logto/connector-aws-ses
 
+## 1.5.7
+
+### Patch Changes
+
+- 7eca559: honor `sendFrom` and `replyTo` of the i18n email template
+
+  With a custom i18n email template, the AWS SES connector always sent from the configured `emailAddress` and ignored the template's `sendFrom` and `replyTo`. It now uses them (with handlebars replaced), like the SMTP and SendGrid connectors; without them, the behavior is unchanged.
+
+- 0309523: mark credential fields as confidential in built-in connector configuration metadata
+
+  Mark `authToken` (Twilio), `serverToken` (Postmark), `accessToken` (WhatsApp), `apikey` (Yunpian), `apiToken` (GatewayAPI), `authorization` (HTTP Email and HTTP SMS), and SAML private key password fields as confidential so they are masked by default in the Console UI.
+
 ## 1.5.6
 
 ### Patch Changes

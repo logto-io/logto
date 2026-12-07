@@ -16,8 +16,11 @@ const webhook_details = {
   settings_tab: 'การตั้งค่า',
   recent_requests_tab_48h: 'คำขอล่าสุด (48 ชม.)',
   logs: {
+    status: 'สถานะ',
+    request_error: 'คำขอผิดพลาด',
     attempts: 'จำนวนครั้งที่พยายาม',
     retrying: 'กำลังลองใหม่',
+    queued: 'อยู่ในคิว',
     redeliver: 'ส่งใหม่',
     redelivery_queued: 'เพิ่มการส่งใหม่เข้าคิวแล้ว',
   },

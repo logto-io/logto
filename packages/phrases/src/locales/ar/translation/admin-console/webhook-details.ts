@@ -17,8 +17,11 @@ const webhook_details = {
   settings_tab: 'الإعدادات',
   recent_requests_tab_48h: 'الطلبات الأخيرة (48 ساعة)',
   logs: {
+    status: 'الحالة',
+    request_error: 'خطأ في الطلب',
     attempts: 'المحاولات',
     retrying: 'جارٍ إعادة المحاولة',
+    queued: 'في قائمة الانتظار',
     redeliver: 'إعادة التسليم',
     redelivery_queued: 'تمت إضافة إعادة التسليم إلى قائمة الانتظار.',
   },

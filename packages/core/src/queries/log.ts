@@ -3,6 +3,7 @@ import {
   Logs,
   type HookExecutionStats,
   type Log,
+  type LogResponse,
   type WebhookLogPrefix,
 } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
@@ -12,13 +13,14 @@ import { subDays } from 'date-fns';
 
 import { buildFindEntityByIdWithPool } from '#src/database/find-entity-by-id.js';
 import { buildInsertIntoWithPool } from '#src/database/insert-into.js';
+import type { LogCursor } from '#src/utils/log-cursor.js';
 import { sanitizeLogContextPayload } from '#src/utils/sensitive-data.js';
 import { conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
 
 const { table, fields } = convertToIdentifiers(Logs);
 
 // Rows written before the current masking rules may still hold secrets, so mask on read as well.
-const sanitizeLog = (log: Log): Log => ({
+const sanitizeLog = <T extends { payload: Log['payload'] }>(log: T): T => ({
   ...log,
   payload: sanitizeLogContextPayload(log.payload),
 });
@@ -38,7 +40,12 @@ type LogCondition = {
    */
   endTime?: number;
   includeKeyPrefix?: AllowedKeyPrefix[];
+  /** Resume a cursor read after this row. */
+  after?: LogCursor;
 };
+
+/** A log row plus the exact timestamp needed to resume a cursor read after it. */
+export type LogCursorRow = LogResponse & { createdAtCursor: string };
 
 /**
  * Bounds the rows counted to avoid a full `count(*)` traversal on tenants with
@@ -55,36 +62,45 @@ type CountLogsResult = {
 };
 
 const buildLogConditionSql = (logCondition: LogCondition) =>
-  conditionalSql(logCondition, ({ logKey, payload, startTime, endTime, includeKeyPrefix = [] }) => {
-    const keyPrefixFilter = conditional(
-      includeKeyPrefix.length > 0 &&
-        includeKeyPrefix.map((prefix) => sql`${fields.key} like ${`${prefix}%`}`)
-    );
-    const subConditions = [
-      conditionalSql(
-        keyPrefixFilter,
-        (keyPrefixFilter) => sql`(${sql.join(keyPrefixFilter, sql` or `)})`
-      ),
-      conditionalSql(payload?.userId, (userId) => sql`${fields.payloadUserId}=${userId}`),
-      conditionalSql(
-        payload?.applicationId,
-        (applicationId) => sql`${fields.payloadApplicationId}=${applicationId}`
-      ),
-      conditionalSql(payload?.hookId, (hookId) => sql`${fields.payloadHookId}=${hookId}`),
-      conditionalSql(logKey, (logKey) => sql`${fields.key}=${logKey}`),
-      // Use `!== undefined` (not `conditionalSql`) so a legitimate `start_time=0`
-      // or `end_time=0` window still applies — `conditionalSql` treats `0` as
-      // falsy and would silently drop the filter.
-      startTime === undefined
-        ? sql``
-        : sql`${fields.createdAt} >= to_timestamp(${startTime}::double precision / 1000)`,
-      endTime === undefined
-        ? sql``
-        : sql`${fields.createdAt} < to_timestamp(${endTime}::double precision / 1000) + interval '1 millisecond'`,
-    ].filter(({ sql }) => sql);
+  conditionalSql(
+    logCondition,
+    ({ logKey, payload, startTime, endTime, includeKeyPrefix = [], after }) => {
+      const keyPrefixFilter = conditional(
+        includeKeyPrefix.length > 0 &&
+          includeKeyPrefix.map((prefix) => sql`${fields.key} like ${`${prefix}%`}`)
+      );
+      const subConditions = [
+        conditionalSql(
+          keyPrefixFilter,
+          (keyPrefixFilter) => sql`(${sql.join(keyPrefixFilter, sql` or `)})`
+        ),
+        conditionalSql(payload?.userId, (userId) => sql`${fields.payloadUserId}=${userId}`),
+        conditionalSql(
+          payload?.applicationId,
+          (applicationId) => sql`${fields.payloadApplicationId}=${applicationId}`
+        ),
+        conditionalSql(payload?.hookId, (hookId) => sql`${fields.payloadHookId}=${hookId}`),
+        conditionalSql(logKey, (logKey) => sql`${fields.key}=${logKey}`),
+        // Use `!== undefined` (not `conditionalSql`) so a legitimate `start_time=0`
+        // or `end_time=0` window still applies — `conditionalSql` treats `0` as
+        // falsy and would silently drop the filter.
+        startTime === undefined
+          ? sql``
+          : sql`${fields.createdAt} >= to_timestamp(${startTime}::double precision / 1000)`,
+        endTime === undefined
+          ? sql``
+          : sql`${fields.createdAt} < to_timestamp(${endTime}::double precision / 1000) + interval '1 millisecond'`,
+        // Compare the timestamp and id as a row so the `(tenant_id, created_at, id)` index
+        // serves both the filter and the ascending order. The cursor timestamp is exact text,
+        // not the millisecond number exposed by the API.
+        after === undefined
+          ? sql``
+          : sql`(${fields.createdAt}, ${fields.id}) > (${after.createdAt}::timestamptz, ${after.id})`,
+      ].filter(({ sql }) => sql);
 
-    return subConditions.length > 0 ? sql`where ${sql.join(subConditions, sql` and `)}` : sql``;
-  });
+      return subConditions.length > 0 ? sql`where ${sql.join(subConditions, sql` and `)}` : sql``;
+    }
+  );
 
 export const createLogQueries = (pool: CommonQueryMethods) => {
   const insertLog = buildInsertIntoWithPool(pool)(Logs);
@@ -131,6 +147,38 @@ export const createLogQueries = (pool: CommonQueryMethods) => {
     `);
 
     return logs.map((log) => sanitizeLog(log));
+  };
+
+  /**
+   * Read one keyset page for the cursor mode of `GET /logs`.
+   *
+   * `createdAt` is selected twice: once as the unix-millisecond value the Management API
+   * exposes, and once as exact UTC text for the next page's cursor. The default `timestamptz`
+   * parser is `Date.parse`, which truncates microseconds; feeding that millisecond value back
+   * into the cursor would move the cursor backward and re-read rows that share a millisecond.
+   */
+  const findLogsForCursor = async (
+    limit: number,
+    logCondition: LogCondition
+  ): Promise<readonly LogCursorRow[]> => {
+    const rows = await pool.any<LogCursorRow>(sql`
+      select
+        ${fields.tenantId},
+        ${fields.id},
+        ${fields.key},
+        ${fields.payload},
+        ${fields.createdAt},
+        to_char(
+          ${fields.createdAt} at time zone 'UTC',
+          'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'
+        ) as ${sql.identifier(['created_at_cursor'])}
+      from ${table}
+      ${buildLogConditionSql(logCondition)}
+      order by ${fields.createdAt}, ${fields.id}
+      limit ${limit}
+    `);
+
+    return rows.map((row) => sanitizeLog(row));
   };
 
   const findRawLogById = buildFindEntityByIdWithPool(pool)(Logs);
@@ -221,6 +269,7 @@ export const createLogQueries = (pool: CommonQueryMethods) => {
     insertLogIfNotExists,
     countLogs,
     findLogs,
+    findLogsForCursor,
     findLogById,
     deleteLogsInRange,
     getHookExecutionStatsByHookId,

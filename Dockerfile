@@ -49,6 +49,10 @@ RUN test ! -e node_modules/husky \
   && cd packages/core \
   && node --input-type=module -e "await import('@logto/connector-kit')"
 
+### Sign build manifest (skipped when signing key secret is absent) ###
+RUN --mount=type=secret,id=build_manifest_signing_key \
+  node .scripts/build-manifest.js sign --key-file /run/secrets/build_manifest_signing_key
+
 ### Clean up ###
 RUN rm -rf .scripts pnpm-*.yaml packages/cloud packages/integration-tests packages/create
 

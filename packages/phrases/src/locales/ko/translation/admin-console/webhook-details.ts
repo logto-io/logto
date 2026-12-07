@@ -17,8 +17,11 @@ const webhook_details = {
   settings_tab: '설정',
   recent_requests_tab_48h: '최근 요청 (48시간)',
   logs: {
+    status: '상태',
+    request_error: '요청 오류',
     attempts: '시도 횟수',
     retrying: '재시도 중',
+    queued: '대기 중',
     redeliver: '재전송',
     redelivery_queued: '재전송이 대기열에 추가되었습니다.',
   },
