@@ -31,10 +31,16 @@ const accessTokenResponseGuard = z.object({
  * The `CloudScope.FetchCustomJwt` is added for now because it needs to call the cloud custom JWT service API.
  * The `CloudScope.ReportSubscriptionUpdates` is added since we need to report subscription updates to the cloud.
  */
-const scopes: string[] = [
+const baseScopes: readonly string[] = [
   CloudScope.SendEmail,
   CloudScope.FetchCustomJwt,
   CloudScope.ReportSubscriptionUpdates,
+];
+
+const getScopes = (): string[] => [
+  ...baseScopes,
+  // Built-in SMS service: gate send:sms behind dev features until legacy /services/send-sms is removed in Cloud
+  ...(EnvSet.values.isDevFeaturesEnabled ? [CloudScope.SendSms] : []),
 ];
 const accessTokenExpirationMargin = 60;
 
@@ -84,7 +90,7 @@ export class CloudConnectionLibrary {
    * @returns The access token for the Cloud service.
    */
   public getAccessToken = async (): Promise<string> =>
-    this.getCachedAccessToken(cloudResourceCacheKey, scopes.join(' '));
+    this.getCachedAccessToken(cloudResourceCacheKey, getScopes().join(' '));
 
   /**
    * Get the access token for invoking the script-runner Worker directly, minted with the same

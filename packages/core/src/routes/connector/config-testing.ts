@@ -7,13 +7,14 @@ import {
   demoConnectorIds,
   TemplateType,
 } from '@logto/connector-kit';
-import { ServiceConnector } from '@logto/connector-kit';
+import { ServiceConnector, serviceConnectorIds } from '@logto/connector-kit';
 import { phoneRegEx, emailRegEx } from '@logto/core-kit';
 import { jsonObjectGuard, ConnectorType } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { string, object } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { createCloudHostedMessagingClient } from '#src/libraries/hosted-messaging.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import assertThat from '#src/utils/assert-that.js';
 import { loadConnectorFactories } from '#src/utils/connectors/index.js';
@@ -25,6 +26,7 @@ export default function connectorConfigTestingRoutes<T extends ManagementApiRout
 ) {
   const { getClient } = cloudConnection;
   const { getI18nEmailTemplate } = connectors;
+  const getHostedMessagingClient = async () => createCloudHostedMessagingClient(cloudConnection);
 
   router.post(
     '/connectors/:factoryId/test',
@@ -78,7 +80,10 @@ export default function connectorConfigTestingRoutes<T extends ManagementApiRout
         connectorFactory,
         notImplemented,
         conditional(ServiceConnector.Email === connectorFactory.metadata.id && getClient),
-        conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate)
+        conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate),
+        conditional(
+          serviceConnectorIds.includes(connectorFactory.metadata.id) && getHostedMessagingClient
+        )
       );
 
       await sendMessage(
