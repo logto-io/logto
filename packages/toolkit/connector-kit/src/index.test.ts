@@ -10,6 +10,12 @@ import {
   getValue,
   getAccessTokenByRefreshToken,
   ConnectorErrorCodes,
+  DemoConnector,
+  ServiceConnector,
+  demoConnectorIds,
+  serviceConnectorIds,
+  HostedMessagingError,
+  HostedMessagingErrorReason,
 } from './index.js';
 
 describe('validateConfig', () => {
@@ -221,5 +227,31 @@ describe('getAccessTokenByRefreshToken', () => {
       code: ConnectorErrorCodes.General,
       data: { message: JSON.stringify(errorBody) },
     });
+  });
+});
+
+describe('connector identifiers and hosted messaging exports', () => {
+  it('excludes legacy logto-sms from demo connectors and exposes ServiceConnector.Sms', () => {
+    expect(DemoConnector).toEqual({
+      Social: 'logto-social-demo',
+    });
+    expect(demoConnectorIds).toEqual(['logto-social-demo']);
+    expect(demoConnectorIds).not.toContain('logto-sms');
+
+    expect(ServiceConnector).toEqual({
+      Email: 'logto-email',
+      Sms: 'logto-sms-service',
+    });
+    expect(serviceConnectorIds).toEqual(['logto-email', 'logto-sms-service']);
+  });
+
+  it('re-exports HostedMessagingError from root entrypoint', () => {
+    const error = new HostedMessagingError({
+      reason: HostedMessagingErrorReason.InsufficientBalance,
+    });
+
+    expect(error).toBeInstanceOf(HostedMessagingError);
+    expect(error.code).toBe(ConnectorErrorCodes.UsageLimitExceeded);
+    expect(error.reason).toBe(HostedMessagingErrorReason.InsufficientBalance);
   });
 });

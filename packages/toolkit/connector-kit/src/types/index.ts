@@ -2,11 +2,13 @@ import type Client from '@withtyped/client';
 import type { BaseRoutes, Router } from '@withtyped/server';
 
 import { type EmailTemplateDetails } from './email-template.js';
+import { type GetHostedMessagingClient } from './hosted-messaging.js';
 import { type SmsConnector, type EmailConnector, type TemplateType } from './passwordless.js';
 import { type SocialConnector } from './social.js';
 
 export * from './config-form.js';
 export * from './error.js';
+export * from './hosted-messaging.js';
 export * from './metadata.js';
 export * from './foundation.js';
 export * from './passwordless.js';
@@ -45,23 +47,24 @@ export type CreateConnector<
 > = (options: {
   getConfig: GetConnectorConfig;
   getCloudServiceClient?: GetCloudServiceClient<U>;
+  getHostedMessagingClient?: GetHostedMessagingClient;
   getI18nEmailTemplate?: T extends EmailConnector ? GetI18nEmailTemplate : undefined;
 }) => Promise<T>;
 
 export type AllConnector = SmsConnector | EmailConnector | SocialConnector;
 
 export enum DemoConnector {
-  Sms = 'logto-sms',
   Social = 'logto-social-demo',
 }
 
-export const demoConnectorIds: readonly string[] = Object.freeze([
-  DemoConnector.Sms,
-  DemoConnector.Social,
-]);
+export const demoConnectorIds: readonly string[] = Object.freeze([DemoConnector.Social]);
 
 export enum ServiceConnector {
   Email = 'logto-email',
+  Sms = 'logto-sms-service',
 }
 
-export const serviceConnectorIds: readonly string[] = Object.freeze([ServiceConnector.Email]);
+export const serviceConnectorIds: readonly string[] = Object.freeze([
+  ServiceConnector.Email,
+  ServiceConnector.Sms,
+]);
