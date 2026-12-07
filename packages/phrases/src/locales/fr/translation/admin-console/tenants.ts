@@ -62,9 +62,9 @@ const tenants = {
     build_integrity_unofficial: 'Non officiel',
     build_integrity_modified: 'Modifié',
     build_integrity_unofficial_description:
-      'Ce déploiement n’exécute pas une version officielle de Logto. Les plans auto-hébergés sont conçus pour les versions officielles et le support Logto peut ne pas être en mesure d’aider pour des problèmes causés par du code modifié. Toute altération de la vérification de licence est interdite par les conditions d’abonnement auto-hébergé.',
+      'Ce déploiement n’exécute pas une version officielle de Logto. Le support Logto peut ne pas être en mesure d’aider pour des problèmes causés par du code modifié. Toute altération de la vérification de licence est interdite par les conditions d’abonnement auto-hébergé.',
     build_integrity_modified_description:
-      'Certains fichiers de cette version de Logto ont été modifiés. Les plans auto-hébergés sont conçus pour les versions officielles et le support Logto peut ne pas être en mesure d’aider pour des problèmes causés par du code modifié. Toute altération de la vérification de licence est interdite par les conditions d’abonnement auto-hébergé.',
+      'Certains fichiers de cette version de Logto ont été modifiés. Le support Logto peut ne pas être en mesure d’aider pour des problèmes causés par du code modifié. Toute altération de la vérification de licence est interdite par les conditions d’abonnement auto-hébergé.',
     build_integrity_terms_action: 'Voir les conditions',
   },
   members: {

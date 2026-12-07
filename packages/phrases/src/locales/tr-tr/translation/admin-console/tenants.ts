@@ -62,9 +62,9 @@ const tenants = {
     build_integrity_unofficial: 'Resmi olmayan',
     build_integrity_modified: 'Değiştirilmiş',
     build_integrity_unofficial_description:
-      'Bu dağıtım resmi bir Logto sürüm derlemesi çalıştırmıyor. Kendi sunucunuzda barındırılan planlar resmi sürümler için tasarlanmıştır ve Logto Destek, değiştirilmiş koddan kaynaklanan sorunlarda yardımcı olamayabilir. Kendi Sunucunuzda Barındırılan Abonelik Koşulları kapsamında lisans doğrulamasına müdahale edilmesine izin verilmez.',
+      'Bu dağıtım resmi bir Logto sürüm derlemesi çalıştırmıyor. Logto Destek, değiştirilmiş koddan kaynaklanan sorunlarda yardımcı olamayabilir. Kendi Sunucunuzda Barındırılan Abonelik Koşulları kapsamında lisans doğrulamasına müdahale edilmesine izin verilmez.',
     build_integrity_modified_description:
-      'Bu Logto sürüm derlemesindeki bazı dosyalar değiştirilmiş. Kendi sunucunuzda barındırılan planlar resmi sürümler için tasarlanmıştır ve Logto Destek, değiştirilmiş koddan kaynaklanan sorunlarda yardımcı olamayabilir. Kendi Sunucunuzda Barındırılan Abonelik Koşulları kapsamında lisans doğrulamasına müdahale edilmesine izin verilmez.',
+      'Bu Logto sürüm derlemesindeki bazı dosyalar değiştirilmiş. Logto Destek, değiştirilmiş koddan kaynaklanan sorunlarda yardımcı olamayabilir. Kendi Sunucunuzda Barındırılan Abonelik Koşulları kapsamında lisans doğrulamasına müdahale edilmesine izin verilmez.',
     build_integrity_terms_action: 'Koşulları görüntüle',
   },
   members: {
