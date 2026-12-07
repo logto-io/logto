@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import querystring from 'node:querystring';
 
 import { logtoGoogleOneTapCookieKey } from '@logto/connector-kit';
-import { UserScope, userClaims } from '@logto/core-kit';
+import { ReservedResource, UserScope, userClaims } from '@logto/core-kit';
 import type { I18nKey } from '@logto/phrases';
 import {
   customClientMetadataDefault,
@@ -76,7 +76,10 @@ import {
 import { getProviderFetchConfig } from './fetch.js';
 import { registerGrants } from './grants/index.js';
 import { installWildcardRedirectUriMatching } from './redirect-uri/index.js';
-import { resolveIssuableResourceScopes } from './resolve-issuable-scopes.js';
+import {
+  resolveIssuableResourceScopes,
+  resolveOrganizationConsentedScopes,
+} from './resolve-issuable-scopes.js';
 import {
   findResource,
   findResourceScopes,
@@ -256,6 +259,41 @@ export default function initOidc(
 
     return deduplicateByKey([...personalScopes, ...organizationScopes], 'id');
   };
+
+  // DEV: Incremental organization consent
+  const getOrgConsentedScopesForTokenRoute = async ({
+    clientId,
+    userId,
+    organizationId,
+    indicator,
+    treatAsCimdClient,
+  }: {
+    clientId: string;
+    userId: string | undefined;
+    organizationId: string | undefined;
+    indicator: string;
+    treatAsCimdClient: boolean;
+  }) => {
+    if (
+      !EnvSet.values.isDevFeaturesEnabled ||
+      treatAsCimdClient ||
+      !organizationId ||
+      !userId ||
+      indicator === ReservedResource.Organization
+    ) {
+      return;
+    }
+
+    return resolveOrganizationConsentedScopes({
+      queries,
+      libraries,
+      applicationId: clientId,
+      userId,
+      organizationId,
+      indicator,
+    });
+  };
+
   const getResourceServerInfoCore = async ({
     indicator,
     clientId,
@@ -297,6 +335,14 @@ export default function initOidc(
 
     if (isThirdParty && clientId) {
       if (!consentAuthorizationRoutes.has(route)) {
+        const orgConsentedScopes = await getOrgConsentedScopesForTokenRoute({
+          clientId,
+          userId,
+          organizationId,
+          indicator,
+          treatAsCimdClient,
+        });
+
         const resolvedScopes = await resolveIssuableResourceScopes({
           envSet,
           queries,
@@ -305,6 +351,7 @@ export default function initOidc(
           userId,
           indicator,
           organizationId,
+          orgConsentedScopes,
         });
 
         return {

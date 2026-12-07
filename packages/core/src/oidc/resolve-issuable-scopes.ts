@@ -24,6 +24,7 @@ type FilterIssuableScopesOptions = {
   filterIndicator: string;
   roleScopes: ReadonlyArray<{ id: string; name: string }>;
   filterOptions?: ScopeFilterOptions;
+  orgConsentedScopes?: ReadonlySet<string>;
 };
 
 type ResolveIssuableResourceScopesOptions = {
@@ -34,6 +35,7 @@ type ResolveIssuableResourceScopesOptions = {
   userId: string | undefined;
   indicator: string;
   organizationId?: string;
+  orgConsentedScopes?: ReadonlySet<string>;
 };
 
 type ResolveIssuableOrganizationScopesOptions = {
@@ -44,6 +46,50 @@ type ResolveIssuableOrganizationScopesOptions = {
   userId: string;
   organizationId: string;
   grant: Grant;
+  orgConsentedScopes?: ReadonlySet<string>;
+};
+
+// DEV: Incremental organization consent
+export const resolveOrganizationConsentedScopes = async ({
+  queries,
+  libraries,
+  applicationId,
+  userId,
+  organizationId,
+  indicator,
+}: {
+  queries: Queries;
+  libraries: Pick<Libraries, 'applications'>;
+  applicationId: string;
+  userId: string;
+  organizationId: string;
+  indicator?: string;
+}): Promise<ReadonlySet<string>> => {
+  const row = await queries.applications.userConsentOrganizations.findConsent({
+    applicationId,
+    userId,
+    organizationId,
+  });
+
+  if (!row) {
+    return new Set();
+  }
+
+  // Temporary fallback for pre-backfill legacy NULL rows while dev features are enabled.
+  if (row.resourceScopes === null && row.organizationScopes === null) {
+    const { resourceScopes, organizationScopes } =
+      await libraries.applications.getApplicationEnabledOrganizationConsentScopes(applicationId);
+
+    return new Set(
+      typeof indicator === 'string' ? (resourceScopes[indicator] ?? []) : organizationScopes
+    );
+  }
+
+  return new Set(
+    typeof indicator === 'string'
+      ? (row.resourceScopes?.[indicator] ?? [])
+      : (row.organizationScopes ?? [])
+  );
 };
 
 const filterIssuableScopes = async ({
@@ -54,6 +100,7 @@ const filterIssuableScopes = async ({
   filterIndicator,
   roleScopes,
   filterOptions = {},
+  orgConsentedScopes,
 }: FilterIssuableScopesOptions): Promise<string[]> => {
   const allowedScopes = shouldTreatAsCimdClient(envSet, clientId)
     ? await filterResourceScopesForTheCimdClient(
@@ -70,7 +117,10 @@ const filterIssuableScopes = async ({
         filterOptions
       );
 
-  return allowedScopes.map(({ name }) => name);
+  const scopeNames = allowedScopes.map(({ name }) => name);
+  return orgConsentedScopes
+    ? scopeNames.filter((name) => orgConsentedScopes.has(name))
+    : scopeNames;
 };
 
 /** Third-party apps and CIMD clients only; first-party callers use live role scopes directly. */
@@ -82,6 +132,7 @@ export const resolveIssuableResourceScopes = async ({
   userId,
   indicator,
   organizationId,
+  orgConsentedScopes,
 }: ResolveIssuableResourceScopesOptions): Promise<string[]> => {
   // `ReservedResource.Organization` is a consent-only virtual indicator; real organization tokens
   // are issued via `resolveIssuableOrganizationScopes`.
@@ -107,6 +158,7 @@ export const resolveIssuableResourceScopes = async ({
     filterOptions: organizationId
       ? { includeResourceScopes: false }
       : { includeOrganizationResourceScopes: false },
+    orgConsentedScopes: organizationId ? orgConsentedScopes : undefined,
   });
 };
 
@@ -119,6 +171,7 @@ export const resolveIssuableOrganizationScopes = async ({
   userId,
   organizationId,
   grant,
+  orgConsentedScopes,
 }: ResolveIssuableOrganizationScopesOptions): Promise<string[]> => {
   const roleScopes = await queries.organizations.relations.usersRoles.getUserScopes(
     organizationId,
@@ -131,6 +184,7 @@ export const resolveIssuableOrganizationScopes = async ({
     clientId,
     filterIndicator: ReservedResource.Organization,
     roleScopes,
+    orgConsentedScopes,
   });
 
   // The refresh-token grant's organization-token branch skips `grant.getResourceScopeFiltered`, and

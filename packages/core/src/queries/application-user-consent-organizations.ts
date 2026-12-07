@@ -3,9 +3,11 @@ import {
   Applications,
   Organizations,
   Users,
+  type ApplicationUserConsentOrganization,
   type ConsentedOrganizationScopes,
   type ConsentedResourceScopes,
 } from '@logto/schemas';
+import { type Nullable } from '@silverhand/essentials';
 import { sql, type CommonQueryMethods } from '@silverhand/slonik';
 
 import RelationQueries from '#src/utils/RelationQueries.js';
@@ -27,6 +29,26 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
 > {
   constructor(pool: CommonQueryMethods) {
     super(pool, ApplicationUserConsentOrganizations.table, Applications, Users, Organizations);
+  }
+
+  async findConsent({
+    applicationId,
+    userId,
+    organizationId,
+  }: {
+    applicationId: string;
+    userId: string;
+    organizationId: string;
+  }): Promise<Nullable<ApplicationUserConsentOrganization>> {
+    const { table, fields } = convertToIdentifiers(ApplicationUserConsentOrganizations);
+
+    return this.pool.maybeOne<ApplicationUserConsentOrganization>(sql`
+      select ${sql.join(Object.values(fields), sql`, `)}
+      from ${table}
+      where ${fields.applicationId} = ${applicationId}
+      and ${fields.userId} = ${userId}
+      and ${fields.organizationId} = ${organizationId}
+    `);
   }
 
   /** Get the organization IDs consented by a user for an application. */

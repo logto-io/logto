@@ -1,3 +1,4 @@
+import { type Nullable } from '@silverhand/essentials';
 import {
   createMockPool,
   createMockQueryResult,
@@ -10,7 +11,7 @@ import { expectSqlAssert } from '#src/utils/test-utils.js';
 
 import ApplicationUserConsentOrganizationsQuery from './application-user-consent-organizations.js';
 
-const createCapturingPool = (responses: QueryResultRow[]) => {
+const createCapturingPool = (responses: Array<Nullable<Record<string, unknown>>>) => {
   const captured: Array<{ sql: string; values: readonly PrimitiveValueExpression[] }> = [];
   // eslint-disable-next-line @silverhand/fp/no-let -- cursor advances per captured query
   let cursor = 0;
@@ -25,7 +26,7 @@ const createCapturingPool = (responses: QueryResultRow[]) => {
       }
       // eslint-disable-next-line @silverhand/fp/no-mutation -- cursor advances per captured query
       cursor += 1;
-      return createMockQueryResult([row]);
+      return createMockQueryResult(row === null ? [] : [row as QueryResultRow]);
     },
   });
 
@@ -33,6 +34,56 @@ const createCapturingPool = (responses: QueryResultRow[]) => {
 };
 
 describe('ApplicationUserConsentOrganizationsQuery', () => {
+  it('findConsent() returns the matched row by primary key', async () => {
+    const consentRow = {
+      tenantId: 'default',
+      applicationId: 'app-1',
+      organizationId: 'org-1',
+      userId: 'user-1',
+      resourceScopes: { 'https://api.example.com': ['read:project'] },
+      organizationScopes: ['manage:member'],
+    };
+    const { pool, captured } = createCapturingPool([consentRow]);
+    const query = new ApplicationUserConsentOrganizationsQuery(pool);
+
+    await expect(
+      query.findConsent({
+        applicationId: 'app-1',
+        userId: 'user-1',
+        organizationId: 'org-1',
+      })
+    ).resolves.toEqual(consentRow);
+
+    expect(captured).toHaveLength(1);
+    expectSqlAssert(
+      captured[0]?.sql ?? '',
+      sql`
+        select "tenant_id", "application_id", "organization_id", "user_id", "resource_scopes", "organization_scopes"
+        from "application_user_consent_organizations"
+        where "application_id" = $1
+        and "user_id" = $2
+        and "organization_id" = $3
+      `.sql
+    );
+    expect(captured[0]?.values).toEqual(['app-1', 'user-1', 'org-1']);
+  });
+
+  it('findConsent() returns null when no consent row exists', async () => {
+    const { pool, captured } = createCapturingPool([null]);
+    const query = new ApplicationUserConsentOrganizationsQuery(pool);
+
+    await expect(
+      query.findConsent({
+        applicationId: 'app-1',
+        userId: 'user-1',
+        organizationId: 'org-missing',
+      })
+    ).resolves.toBeNull();
+
+    expect(captured).toHaveLength(1);
+    expect(captured[0]?.values).toEqual(['app-1', 'user-1', 'org-missing']);
+  });
+
   it('insert() is a no-op when called with no entries', async () => {
     const { pool, captured } = createCapturingPool([]);
     const query = new ApplicationUserConsentOrganizationsQuery(pool);

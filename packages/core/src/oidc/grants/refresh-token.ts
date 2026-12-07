@@ -34,7 +34,7 @@ import { UserScope } from '@logto/core-kit';
 import { noop } from '@silverhand/essentials';
 import { errors, type Provider } from 'oidc-provider';
 
-import { type EnvSet } from '#src/env-set/index.js';
+import { EnvSet } from '#src/env-set/index.js';
 import { assertUserHasApplicationAccessForOidc } from '#src/oidc/application-access-control.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
 import { getOidcScopesNoLongerAllowed } from '#src/oidc/client-scope.js';
@@ -60,7 +60,10 @@ import {
   validateGrant,
   validatePresence,
 } from '#src/oidc/oidc-provider-internals.js';
-import { resolveIssuableOrganizationScopes } from '#src/oidc/resolve-issuable-scopes.js';
+import {
+  resolveIssuableOrganizationScopes,
+  resolveOrganizationConsentedScopes,
+} from '#src/oidc/resolve-issuable-scopes.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -343,6 +346,18 @@ export const buildHandler: Handler = (envSet, queries, libraries) => async (ctx)
   // the logic is handled in `getResourceServerInfo` and `extraTokenClaims`, see the init file of oidc-provider.
   if (organizationId && !params.resource) {
     /* === RFC 0001 === */
+    // DEV: Incremental organization consent
+    const orgConsentedScopes =
+      isThirdParty && !treatAsCimdClient && EnvSet.values.isDevFeaturesEnabled
+        ? await resolveOrganizationConsentedScopes({
+            queries,
+            libraries,
+            applicationId: client.clientId,
+            userId: account.accountId,
+            organizationId,
+          })
+        : undefined;
+
     const availableScopes = isThirdParty
       ? await resolveIssuableOrganizationScopes({
           envSet,
@@ -352,6 +367,7 @@ export const buildHandler: Handler = (envSet, queries, libraries) => async (ctx)
           userId: account.accountId,
           organizationId,
           grant,
+          orgConsentedScopes,
         })
       : await queries.organizations.relations.usersRoles
           .getUserScopes(organizationId, account.accountId)
