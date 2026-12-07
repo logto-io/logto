@@ -242,6 +242,44 @@ describe('SMTP2GO Email connector', () => {
     }
   );
 
+  it('should accept loose replyTo lists and ignore extra fields on default templates', async () => {
+    getI18nEmailTemplate.mockResolvedValueOnce({
+      subject: 'Custom Passcode {{code}}',
+      content: 'Your passcode is {{code}}',
+      contentType: 'text/plain',
+      replyTo: 'a@x.com, support@例え.jp',
+    });
+
+    nockMessages({
+      custom_headers: [{ header: 'Reply-To', value: 'a@x.com, support@例え.jp' }],
+    });
+
+    getConfig.mockResolvedValueOnce(mockedConfig);
+
+    await connector.sendMessage({
+      to: toEmail,
+      type: TemplateType.Generic,
+      payload: { code: '123456' },
+    });
+
+    // eslint-disable-next-line unicorn/no-useless-undefined
+    getI18nEmailTemplate.mockResolvedValueOnce(undefined);
+    nockMessages({});
+    getConfig.mockResolvedValueOnce({
+      ...mockedConfig,
+      templates: mockedConfig.templates.map((template) => ({
+        ...template,
+        contentType: 'invalid/type',
+      })),
+    });
+
+    await connector.sendMessage({
+      to: toEmail,
+      type: TemplateType.Generic,
+      payload: { code: '123456' },
+    });
+  });
+
   it('should preserve statusCode and body on HTTP errors', async () => {
     nock('https://api.smtp2go.com')
       .post('/v3/email/send')

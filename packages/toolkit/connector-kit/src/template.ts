@@ -1,6 +1,12 @@
 import { z, type ZodType, type ZodTypeDef } from 'zod';
 
-import { type EmailMailbox, parseMailbox, stripHeaderControlChars } from './smtp-mailbox.js';
+import {
+  type EmailMailbox,
+  hasUnresolvedHandlebar,
+  parseMailbox,
+  parseMailboxList,
+  stripHeaderControlChars,
+} from './smtp-mailbox.js';
 import { type EmailTemplateDetails, type SendMessagePayload } from './types/index.js';
 
 export const getValue = (object: Record<string, unknown>, path: string): unknown | undefined => {
@@ -93,13 +99,36 @@ export const optionalHeaderStringGuard = z
   .optional();
 
 /**
- * Parses an optional rendered RFC 5322 mailbox (`email` or `Name <email>`). Returns
- * `undefined` when the rendered value is empty, retains unresolved address placeholders,
- * or is not a valid email address.
+ * Parses an optional rendered sender (`sendFrom`) value, stripping ASCII control characters,
+ * trimming whitespace, and returning `undefined` when empty or retaining unresolved placeholders.
+ */
+export const optionalSendFromGuard = z
+  .string()
+  .transform((value) => {
+    const sanitized = stripHeaderControlChars(value).trim();
+    return sanitized.length > 0 && !hasUnresolvedHandlebar(sanitized) ? sanitized : undefined;
+  })
+  .optional();
+
+/**
+ * Parses an optional rendered RFC 5322 mailbox (`email`, `Name <email>`, or `email (Name)`).
+ * Returns `undefined` when the rendered value is empty, retains unresolved placeholders, or is
+ * not a valid email address.
  */
 export const optionalMailboxGuard = z
   .string()
   .transform((value) => parseMailbox(value))
+  .optional();
+
+/**
+ * Parses an optional rendered RFC 5322 mailbox or comma-separated mailbox list header (such as
+ * `Reply-To`) using loose address syntax for providers that validate addresses themselves
+ * (supporting IDN/EAI, `localhost`, IP literals, comments, and comma lists). Returns `undefined`
+ * when empty, retaining unresolved placeholders, or containing an invalid mailbox entry.
+ */
+export const optionalMailboxListGuard = z
+  .string()
+  .transform((value) => parseMailboxList(value, { loose: true }))
   .optional();
 
 export type RenderedEmailTemplate = {
@@ -115,7 +144,7 @@ export const renderedEmailTemplateGuard = z.object({
   content: z.string(),
   contentType: z.union([z.literal('text/html'), z.literal('text/plain')]).optional(),
   replyTo: optionalMailboxGuard,
-  sendFrom: optionalHeaderStringGuard,
+  sendFrom: optionalSendFromGuard,
 }) satisfies z.ZodType<RenderedEmailTemplate, z.ZodTypeDef, unknown>;
 
 /**

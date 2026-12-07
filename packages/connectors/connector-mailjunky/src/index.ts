@@ -126,7 +126,10 @@ const sendMessage =
       ? buildParametersFromCustomTemplate(customTemplate, config.fromEmail, config.fromName)
       : (() => {
           assert(template, new ConnectorError(ConnectorErrorCodes.TemplateNotFound));
-          const { subject, content } = renderEmailTemplate(template, payload);
+          const { subject, content } = renderEmailTemplate(
+            { subject: template.subject, content: template.content },
+            payload
+          );
 
           return buildParameters({
             to,

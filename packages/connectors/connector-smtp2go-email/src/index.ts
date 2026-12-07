@@ -17,13 +17,20 @@ import {
   ConnectorType,
   getConfigTemplateByType,
   formatMailbox,
+  optionalMailboxListGuard,
   parseSendFrom,
   renderEmailTemplate,
+  renderedEmailTemplateGuard,
+  renderTemplate,
 } from '@logto/connector-kit';
 
 import { defaultMetadata, endpoint } from './constant.js';
 import { ContentType, smtp2goEmailConfigGuard } from './types.js';
 import type { Smtp2goEmailConfig, Smtp2goEmailRequest } from './types.js';
+
+const renderedCustomTemplateGuard = renderedEmailTemplateGuard.extend({
+  replyTo: optionalMailboxListGuard,
+});
 
 const buildRequestFromDefaultTemplate = (
   to: string,
@@ -31,7 +38,10 @@ const buildRequestFromDefaultTemplate = (
   template: Smtp2goEmailConfig['templates'][0],
   payload: SendMessagePayload
 ): Smtp2goEmailRequest => {
-  const { subject, content } = renderEmailTemplate(template, payload);
+  const { subject, content } = renderEmailTemplate(
+    { subject: template.subject, content: template.content },
+    payload
+  );
 
   return {
     api_key: config.apiKey,
@@ -54,9 +64,9 @@ const buildRequestFromCustomTemplate = (
     sendFrom,
     replyTo,
     contentType = 'text/html',
-  } = renderEmailTemplate(template, payload);
+  } = renderTemplate(template, payload, renderedCustomTemplateGuard);
   const { email: senderEmail, name: senderName } = sendFrom
-    ? parseSendFrom(sendFrom, config.sender, config.senderName)
+    ? parseSendFrom(sendFrom, config.sender, config.senderName, { loose: true })
     : { email: config.sender, name: config.senderName };
 
   return {
@@ -67,7 +77,7 @@ const buildRequestFromCustomTemplate = (
     ...(contentType === 'text/html' ? { html_body: content } : { text_body: content }),
     ...conditional(
       replyTo && {
-        custom_headers: [{ header: 'Reply-To', value: formatMailbox(replyTo.email, replyTo.name) }],
+        custom_headers: [{ header: 'Reply-To', value: replyTo }],
       }
     ),
   };

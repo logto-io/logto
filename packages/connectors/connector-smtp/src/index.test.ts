@@ -261,4 +261,55 @@ describe('Test SMTP connector with custom i18n templates', () => {
       replyTo: undefined,
     });
   });
+
+  it('should preserve RFC 5322 comment-style sendFrom and loose addresses/lists', async () => {
+    getI18nEmailTemplate.mockResolvedValue({
+      subject: 'Custom subject {{code}}',
+      content: 'Your verification code is {{code}}',
+      contentType: 'text/plain',
+      sendFrom: 'custom@example.com (Operations)',
+      replyTo: 'a@localhost, support@例え.jp',
+    } satisfies EmailTemplateDetails);
+
+    const connector = await createConnector({ getConfig, getI18nEmailTemplate });
+
+    await connector.sendMessage({
+      to: 'bar',
+      type: TemplateType.SignIn,
+      payload: { code: '234567' },
+    });
+
+    expect(sendMail).toHaveBeenCalledWith({
+      from: 'Operations <custom@example.com>',
+      subject: 'Custom subject 234567',
+      text: 'Your verification code is 234567',
+      to: 'bar',
+      replyTo: 'a@localhost, support@例え.jp',
+    });
+  });
+
+  it('should fall back to configured fromEmail when sendFrom retains unresolved handlebars', async () => {
+    getI18nEmailTemplate.mockResolvedValue({
+      subject: 'Custom subject {{code}}',
+      content: 'Your verification code is {{code}}',
+      contentType: 'text/plain',
+      sendFrom: '{{organization.name}}',
+    } satisfies EmailTemplateDetails);
+
+    const connector = await createConnector({ getConfig, getI18nEmailTemplate });
+
+    await connector.sendMessage({
+      to: 'bar',
+      type: TemplateType.SignIn,
+      payload: { code: '234567' },
+    });
+
+    expect(sendMail).toHaveBeenCalledWith({
+      from: '<notice@test.smtp>',
+      subject: 'Custom subject 234567',
+      text: 'Your verification code is 234567',
+      to: 'bar',
+      replyTo: undefined,
+    });
+  });
 });

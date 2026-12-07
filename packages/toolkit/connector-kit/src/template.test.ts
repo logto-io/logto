@@ -4,6 +4,7 @@ import { z } from 'zod';
 import {
   optionalHeaderStringGuard,
   optionalMailboxGuard,
+  optionalMailboxListGuard,
   optionalNonEmptyStringGuard,
   renderEmailTemplate,
   renderTemplate,
@@ -98,7 +99,7 @@ describe('renderEmailTemplate', () => {
     });
   });
 
-  it('drops invalid or unresolved replyTo while preserving unresolved sendFrom display names', () => {
+  it('drops invalid or unresolved replyTo and unresolved sendFrom', () => {
     const rendered = renderEmailTemplate(
       {
         subject: 'Passcode {{code}}',
@@ -113,7 +114,23 @@ describe('renderEmailTemplate', () => {
       subject: 'Passcode 123456',
       content: 'Your passcode is 123456',
       contentType: undefined,
-      sendFrom: '{{application.name}}',
+      sendFrom: undefined,
+      replyTo: undefined,
+    });
+  });
+
+  it('supports loose mailbox lists via optionalMailboxListGuard', () => {
+    const guard = z.object({
+      replyTo: optionalMailboxListGuard,
+    });
+
+    expect(
+      renderTemplate({ replyTo: 'support@{{domain}}, a@localhost' }, { domain: '例え.jp' }, guard)
+    ).toEqual({
+      replyTo: 'support@例え.jp, a@localhost',
+    });
+
+    expect(renderTemplate({ replyTo: '{{user.primaryEmail}}' }, {}, guard)).toEqual({
       replyTo: undefined,
     });
   });

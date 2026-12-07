@@ -41,7 +41,10 @@ const sendMessage =
       )
     );
 
-    const { subject, content } = renderEmailTemplate(template, payload);
+    const { subject, content } = renderEmailTemplate(
+      { subject: template.subject, content: template.content },
+      payload
+    );
     const filePath = mockConnectorFilePaths.Email;
     await fs.mkdir(path.dirname(filePath), { recursive: true });
     await fs.writeFile(

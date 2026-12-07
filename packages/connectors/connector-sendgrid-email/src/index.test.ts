@@ -260,4 +260,29 @@ describe('SendGrid connector', () => {
       payload: { code: '123456' },
     });
   });
+
+  it('should ignore extra unused contentType fields on default templates', async () => {
+    // eslint-disable-next-line unicorn/no-useless-undefined
+    getI18nEmailTemplate.mockResolvedValueOnce(undefined);
+    getConfig.mockResolvedValueOnce({
+      ...mockedConfig,
+      templates: mockedConfig.templates.map((template) => ({
+        ...template,
+        contentType: 'invalid/type',
+      })),
+    });
+
+    const scope = nock('https://api.sendgrid.com')
+      .post('/v3/mail/send')
+      .matchHeader('authorization', `Bearer ${mockedConfig.apiKey}`)
+      .reply(200, 'OK');
+
+    await connector.sendMessage({
+      to: toEmail,
+      type: TemplateType.Generic,
+      payload: { code: '123456' },
+    });
+
+    expect(scope.isDone()).toBe(true);
+  });
 });

@@ -31,6 +31,9 @@ import {
 // (e.g. `+`) as `InvalidReplyAddress.Malformed`, so validate it before sending.
 const replyAddressGuard = z.string().regex(/^[\w.-]+@[\w-]+(\.[\w-]+)+$/);
 
+const resolveAliyunReplyAddress = (email?: string): string | undefined =>
+  email && replyAddressGuard.safeParse(email).success ? email : undefined;
+
 const sendMessage =
   (
     getConfig: GetConnectorConfig,
@@ -60,11 +63,13 @@ const sendMessage =
       )
     );
 
-    const { subject, content, sendFrom, replyTo } = renderEmailTemplate(template, payload);
+    const { subject, content, sendFrom, replyTo } = renderEmailTemplate(
+      customTemplate ?? { subject: template.subject, content: template.content },
+      payload
+    );
     // The i18n email template may customize the reply-to address. Skip it unless it also satisfies
     // Aliyun's stricter address character set (e.g. a `+` alias is rejected).
-    const replyAddress =
-      replyTo && replyAddressGuard.safeParse(replyTo.email).success ? replyTo.email : undefined;
+    const replyAddress = resolveAliyunReplyAddress(replyTo?.email);
 
     try {
       const httpResponse = await singleSendMail(

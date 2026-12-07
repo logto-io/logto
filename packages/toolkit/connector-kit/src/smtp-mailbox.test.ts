@@ -4,6 +4,7 @@ import {
   emailAddressGuard,
   formatMailbox,
   parseMailbox,
+  parseMailboxList,
   parseSendFrom,
   sanitizeMailboxAddress,
   sanitizeMailboxDisplayName,
@@ -99,10 +100,54 @@ describe('parseSendFrom', () => {
     });
   });
 
-  it('keeps unresolved display-name handlebars as display name', () => {
+  it('parses RFC 5322 comment-style mailbox as sender address with display name', () => {
+    expect(parseSendFrom('custom@example.com (Operations)', fallbackEmail, fallbackName)).toEqual({
+      email: 'custom@example.com',
+      name: 'Operations',
+    });
+    expect(parseSendFrom('Acme Corp (US)', fallbackEmail, fallbackName)).toEqual({
+      email: fallbackEmail,
+      name: 'Acme Corp (US)',
+    });
+  });
+
+  it('supports loose addresses when loose option is enabled', () => {
+    expect(parseSendFrom('a@localhost', fallbackEmail, fallbackName, { loose: true })).toEqual({
+      email: 'a@localhost',
+    });
+    expect(
+      parseSendFrom('Support <support@例え.jp>', fallbackEmail, fallbackName, { loose: true })
+    ).toEqual({
+      email: 'support@例え.jp',
+      name: 'Support',
+    });
+    expect(parseSendFrom('user@[127.0.0.1]', fallbackEmail, fallbackName, { loose: true })).toEqual(
+      {
+        email: 'user@[127.0.0.1]',
+      }
+    );
+    expect(parseSendFrom('x!y@x.com', fallbackEmail, fallbackName, { loose: true })).toEqual({
+      email: 'x!y@x.com',
+    });
+  });
+
+  it('falls back to configured sender when sendFrom retains unresolved handlebars', () => {
     expect(parseSendFrom('{{application.name}}', fallbackEmail, fallbackName)).toEqual({
       email: fallbackEmail,
-      name: '{{application.name}}',
+      name: fallbackName,
+    });
+    expect(
+      parseSendFrom('{{application.name}} <support@example.com>', fallbackEmail, fallbackName)
+    ).toEqual({
+      email: fallbackEmail,
+      name: fallbackName,
+    });
+  });
+
+  it('falls back to configured sender on malformed leading bracket', () => {
+    expect(parseSendFrom('<user@example.com', fallbackEmail, fallbackName)).toEqual({
+      email: fallbackEmail,
+      name: fallbackName,
     });
   });
 });
@@ -140,17 +185,62 @@ describe('parseMailbox', () => {
     expect(parseMailbox('<support@example.com>')).toEqual({ email: 'support@example.com' });
   });
 
+  it('parses comment-style mailboxes and loose addresses', () => {
+    expect(parseMailbox('custom@example.com (Operations)')).toEqual({
+      email: 'custom@example.com',
+      name: 'Operations',
+    });
+    expect(parseMailbox('support@例え.jp', { loose: true })).toEqual({ email: 'support@例え.jp' });
+    expect(parseMailbox('用户@example.com', { loose: true })).toEqual({
+      email: '用户@example.com',
+    });
+    expect(parseMailbox('a@localhost', { loose: true })).toEqual({ email: 'a@localhost' });
+    expect(parseMailbox('user@[127.0.0.1]', { loose: true })).toEqual({
+      email: 'user@[127.0.0.1]',
+    });
+    expect(parseMailbox('x!y@x.com', { loose: true })).toEqual({ email: 'x!y@x.com' });
+  });
+
   it.each([
     '',
     '   ',
     '{{user.primaryEmail}}',
     'support@{{domain}}',
+    '{{organization.name}} <support@example.com>',
     'invalid-address',
     'Support <not-an-email>',
     'Reply to foo@example.com',
     'support@example.com\r\nBcc: evil@example.com',
   ])('returns undefined for invalid mailbox %j', (input) => {
     expect(parseMailbox(input)).toBeUndefined();
+  });
+});
+
+describe('parseMailboxList', () => {
+  it('parses single and comma-separated mailbox lists in loose mode', () => {
+    expect(parseMailboxList('a@x.com, b@x.com', { loose: true })).toBe('a@x.com, b@x.com');
+    expect(parseMailboxList('"Ops, Team" <a@x.com>, b@x.com', { loose: true })).toBe(
+      '"Ops, Team" <a@x.com>, b@x.com'
+    );
+    expect(parseMailboxList('support@例え.jp, a@localhost', { loose: true })).toBe(
+      'support@例え.jp, a@localhost'
+    );
+    expect(parseMailboxList('custom@example.com (Operations)', { loose: true })).toBe(
+      'Operations <custom@example.com>'
+    );
+  });
+
+  it.each([
+    '',
+    '   ',
+    '{{user.primaryEmail}}',
+    'a@x.com, {{user.primaryEmail}}',
+    'a@x.com, invalid',
+    'a@x.com, ',
+    'support@example.com\r\nBcc: evil@example.com',
+    'support@example.com\r\nX-Evil:1',
+  ])('returns undefined for invalid mailbox list %j', (input) => {
+    expect(parseMailboxList(input, { loose: true })).toBeUndefined();
   });
 });
 

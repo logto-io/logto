@@ -29,7 +29,10 @@ const buildParametersFromDefaultTemplate = (
   template: SendGridMailConfig['templates'][0],
   payload: SendMessagePayload
 ): PublicParameters => {
-  const { subject, content } = renderEmailTemplate(template, payload);
+  const { subject, content } = renderEmailTemplate(
+    { subject: template.subject, content: template.content },
+    payload
+  );
 
   return {
     personalizations: [{ to: [{ email: to }] }],

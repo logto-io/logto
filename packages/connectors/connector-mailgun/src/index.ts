@@ -17,10 +17,10 @@ import {
   ConnectorType,
   formatMailbox,
   optionalHeaderStringGuard,
-  optionalMailboxGuard,
+  optionalMailboxListGuard,
   optionalNonEmptyStringGuard,
   parseSendFrom,
-  renderEmailTemplate,
+  renderedEmailTemplateGuard,
   renderTemplate,
   validateConfig,
   TemplateType,
@@ -34,18 +34,22 @@ const removeUndefinedKeys = (object: Record<string, unknown>) =>
 
 const renderedDeliveryConfigGuard = z.union([
   z.object({
-    html: z.string(),
-    text: optionalNonEmptyStringGuard,
-    subject: optionalHeaderStringGuard,
-    replyTo: optionalMailboxGuard,
-  }),
-  z.object({
     template: z.string(),
     variables: z.record(z.unknown()).optional(),
     subject: optionalHeaderStringGuard,
-    replyTo: optionalMailboxGuard,
+    replyTo: optionalMailboxListGuard,
+  }),
+  z.object({
+    html: z.string(),
+    text: optionalNonEmptyStringGuard,
+    subject: optionalHeaderStringGuard,
+    replyTo: optionalMailboxListGuard,
   }),
 ]);
+
+const renderedCustomTemplateGuard = renderedEmailTemplateGuard.extend({
+  replyTo: optionalMailboxListGuard,
+});
 
 const getDataFromDeliveryConfig = (
   deliveryConfig: DeliveryConfig,
@@ -58,7 +62,7 @@ const getDataFromDeliveryConfig = (
   );
   const commonData = {
     subject,
-    'h:Reply-To': replyTo && formatMailbox(replyTo.email, replyTo.name),
+    'h:Reply-To': replyTo,
   };
 
   if ('template' in rest) {
@@ -87,12 +91,14 @@ const getDataFromCustomTemplate = (
     content,
     contentType = 'text/html',
     sendFrom,
-  } = renderEmailTemplate(template, payload);
-  const from = sendFrom ? parseSendFrom(sendFrom, fallbackFrom) : undefined;
+  } = renderTemplate(template, payload, renderedCustomTemplateGuard);
+  const from = sendFrom
+    ? parseSendFrom(sendFrom, fallbackFrom, undefined, { loose: true })
+    : undefined;
 
   return {
     subject,
-    'h:Reply-To': replyTo && formatMailbox(replyTo.email, replyTo.name),
+    'h:Reply-To': replyTo,
     // Since html can render plain text, we always send the content as html
     html: conditional(content),
     // If contentType is text/plain, we will use text instead of html
