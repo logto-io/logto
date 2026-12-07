@@ -44,6 +44,14 @@ jobs:
         run: |
           : "${LOGTO_OSS_SURVEY_ENDPOINT:?LOGTO_OSS_SURVEY_ENDPOINT is required for release builds}"
 
+      # Pass the key as a file so multi-line PEM and JSON JWK values survive the `secrets` list parsing
+      - name: Prepare build manifest signing key
+        env:
+          BUILD_MANIFEST_SIGNING_KEY: ${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
+        run: |
+          : "${BUILD_MANIFEST_SIGNING_KEY:?BUILD_MANIFEST_SIGNING_KEY is required for release builds}"
+          (umask 077 && printf '%s' "$BUILD_MANIFEST_SIGNING_KEY" > "$RUNNER_TEMP/build-manifest-signing-key")
+
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
@@ -55,6 +63,8 @@ jobs:
           tags: ${{ env.OSS_VALIDATION_IMAGE }}
           build-args: |
             logto_oss_survey_endpoint=${{ env.LOGTO_OSS_SURVEY_ENDPOINT }}
+          secret-files: |
+            build_manifest_signing_key=${{ runner.temp }}/build-manifest-signing-key
 
       - name: Verify injected OSS survey endpoint
         run: |
@@ -71,6 +81,17 @@ jobs:
               test "$LOGTO_OSS_SURVEY_ENDPOINT" = "$EXPECTED_LOGTO_OSS_SURVEY_ENDPOINT"
               grep -R -F -- "$LOGTO_OSS_SURVEY_ENDPOINT" /etc/logto/packages/console/dist >/dev/null
             '
+
+      # Verify against the public key Core trusts, not one derived from the signing key
+      - name: Verify build manifest in OSS validation image
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$PWD/.scripts/build-manifest.js:/tmp/build-manifest.js:ro" \
+            -v "$PWD/packages/core/src/build-integrity/public-key.json:/tmp/build-manifest-public-key.json:ro" \
+            --entrypoint node \
+            "$OSS_VALIDATION_IMAGE" \
+            /tmp/build-manifest.js verify --root /etc/logto --public-key-file /tmp/build-manifest-public-key.json
 
       - name: Login to DockerHub
         uses: docker/login-action@v3
@@ -97,6 +118,8 @@ jobs:
           push: true
           build-args: |
             logto_oss_survey_endpoint=${{ env.LOGTO_OSS_SURVEY_ENDPOINT }}
+          secret-files: |
+            build_manifest_signing_key=${{ runner.temp }}/build-manifest-signing-key
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
@@ -207,8 +230,28 @@ jobs:
       - name: Build
         run: pnpm -r build
 
+      - name: Sign build manifest
+        env:
+          BUILD_MANIFEST_SIGNING_KEY: ${{ secrets.BUILD_MANIFEST_SIGNING_KEY }}
+        run: |
+          : "${BUILD_MANIFEST_SIGNING_KEY:?BUILD_MANIFEST_SIGNING_KEY is required for release builds}"
+          node .scripts/build-manifest.js sign --key-env BUILD_MANIFEST_SIGNING_KEY
+
+      # `package.sh` removes `.scripts` and `src`, so keep the verifier and Core's public key for the next step
       - name: Package
-        run: ./.scripts/package.sh
+        run: |
+          cp .scripts/build-manifest.js "$RUNNER_TEMP/build-manifest.mjs"
+          cp packages/core/src/build-integrity/public-key.json "$RUNNER_TEMP/build-manifest-public-key.json"
+          ./.scripts/package.sh
+
+      - name: Verify build manifest in release tarball
+        run: |
+          set -euo pipefail
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          tar -xzf /tmp/logto.tar.gz -C "$tmp_dir"
+          node "$RUNNER_TEMP/build-manifest.mjs" verify --root "$tmp_dir/logto" \
+            --public-key-file "$RUNNER_TEMP/build-manifest-public-key.json"
 
       - name: Release
         uses: softprops/action-gh-release@v2
