@@ -40,6 +40,8 @@ describe('url utilities', () => {
     expect(validateRedirectUrl('https://*/callback', 'web')).toBeFalsy();
     expect(validateRedirectUrl('https://example.com/callback/../../admin', 'web')).toBeFalsy();
     expect(validateRedirectUrl('https://example.com/callback/%2e%2e/admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/%2e./admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/.%2e/admin', 'web')).toBeFalsy();
   });
 
   it('should allow valid URIs', () => {

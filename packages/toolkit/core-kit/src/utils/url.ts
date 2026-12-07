@@ -80,9 +80,10 @@ const hasDotSegmentsInAbsoluteUrlPath = (url: string) => {
 
   const segments = path.split('/');
   return segments.some((segment) => {
-    const normalized = segment.toLowerCase();
+    // URL parsers treat `%2e` as a dot, so `%2e.` and `.%2e` also resolve to a dot segment.
+    const decodedDots = segment.replaceAll(/%2e/giu, '.');
 
-    return segment === '.' || segment === '..' || normalized === '%2e' || normalized === '%2e%2e';
+    return decodedDots === '.' || decodedDots === '..';
   });
 };
 
