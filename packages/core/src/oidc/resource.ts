@@ -3,12 +3,14 @@ import {
   buildBuiltInApplicationDataForTenant,
   isBuiltInApplicationId,
   isCimdClientId,
+  isManagementApi,
+  PredefinedScope,
   type Resource,
 } from '@logto/schemas';
 import { trySafe, type Nullable } from '@silverhand/essentials';
 import { type ResourceServer } from 'oidc-provider';
 
-import { type EnvSet } from '#src/env-set/index.js';
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
@@ -83,28 +85,40 @@ export const findResourceScopes = async ({
     applications: { findApplicationScopesForResourceIndicator },
   } = libraries;
 
-  if (userId) {
-    return findUserScopesForResourceIndicator(
-      userId,
-      indicator,
-      findFromOrganizations,
-      organizationId
-    );
+  const resolveScopes = async (): Promise<ReadonlyArray<{ name: string; id: string }>> => {
+    if (userId) {
+      return findUserScopesForResourceIndicator(
+        userId,
+        indicator,
+        findFromOrganizations,
+        organizationId
+      );
+    }
+
+    if (applicationId && organizationId) {
+      return queries.organizations.relations.appsRoles.getApplicationResourceScopes(
+        organizationId,
+        applicationId,
+        indicator
+      );
+    }
+
+    if (applicationId) {
+      return findApplicationScopesForResourceIndicator(applicationId, indicator);
+    }
+
+    return [];
+  };
+
+  const scopes = await resolveScopes();
+
+  // Fine-grained Management API access: do not issue non-`all` built-in Management API scopes
+  // when dev features are off (e.g. after backfill or during a flag rollback).
+  if (!EnvSet.values.isDevFeaturesEnabled && isManagementApi(indicator)) {
+    return scopes.filter(({ name }) => name === PredefinedScope.All);
   }
 
-  if (applicationId && organizationId) {
-    return queries.organizations.relations.appsRoles.getApplicationResourceScopes(
-      organizationId,
-      applicationId,
-      indicator
-    );
-  }
-
-  if (applicationId) {
-    return findApplicationScopesForResourceIndicator(applicationId, indicator);
-  }
-
-  return [];
+  return scopes;
 };
 
 /**

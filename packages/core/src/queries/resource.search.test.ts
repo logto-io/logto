@@ -1,5 +1,6 @@
 import {
   managementApiIndicatorPattern,
+  PredefinedScope,
   Resources,
   RolesScopes,
   Scopes,
@@ -9,6 +10,7 @@ import {
 import { createMockPool, createMockQueryResult, sql } from '@silverhand/slonik';
 
 import { mockResource } from '#src/__mocks__/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockWellKnownCache } from '#src/test-utils/tenant.js';
 import { convertToIdentifiers } from '#src/utils/sql.js';
 import type { QueryType } from '#src/utils/test-utils.js';
@@ -39,6 +41,7 @@ describe('resource query search and scope filters', () => {
 
   afterEach(() => {
     mockQuery.mockClear();
+    resetDevFeaturesEnabled();
   });
 
   it('findTotalNumberOfResources excluding Management API', async () => {
@@ -173,6 +176,91 @@ describe('resource query search and scope filters', () => {
       findAllResources({
         search: {
           matches: [{ mode: SearchMatchMode.Like, field: 'indicator', values: [keyword] }],
+          joint: SearchJointMode.Or,
+          isCaseSensitive: false,
+        },
+      })
+    ).resolves.toEqual([mockResource]);
+  });
+
+  it('hides non-`all` Management API scopes in hasScopes and scope search when dev features are off', async () => {
+    setDevFeaturesEnabled(false);
+    const roleId = 'role-1';
+    const keyword = '%read%';
+
+    const expectCountSql = sql`
+      select count(*)
+      from ${table}
+      where exists (
+        select 1
+        from ${scopes.table}
+        where ${scopes.fields.resourceId} = ${resources.fields.id}
+        and not (
+          ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
+          and ${scopes.fields.name} <> ${PredefinedScope.All}
+        )
+        and not exists (
+          select 1
+          from ${rolesScopes.table}
+          where ${rolesScopes.fields.roleId} = ${roleId}
+          and ${rolesScopes.fields.scopeId} = ${scopes.fields.id}
+        )
+      )
+    `;
+
+    mockQuery.mockImplementationOnce(async (querySql, values) => {
+      expectSqlAssert(querySql, expectCountSql.sql);
+      expect(values).toEqual(expectCountSql.values);
+
+      return createMockQueryResult([{ count: 2 }]);
+    });
+
+    await expect(
+      findTotalNumberOfResources({ hasScopes: true, excludeRoleId: roleId })
+    ).resolves.toEqual({ count: 2 });
+
+    const expectSearchSql = sql`
+      select ${sql.join(Object.values(fields), sql`, `)}
+      from ${table}
+      where (((${fields.id} ~~* $1 or ${fields.name} ~~* $2 or ${fields.indicator} ~~* $3) or exists (
+        select 1
+        from ${scopes.table}
+        where ${scopes.fields.resourceId} = ${resources.fields.id}
+        and (${fields.name} ~~* $4)
+        and not (
+          ${resources.fields.indicator} ~ $5
+          and ${scopes.fields.name} <> $6
+        )
+        and not exists (
+          select 1
+          from ${rolesScopes.table}
+          where ${rolesScopes.fields.roleId} = $7
+          and ${rolesScopes.fields.scopeId} = ${scopes.fields.id}
+        )
+      )))
+      order by ${fields.id}
+    `;
+
+    mockQuery.mockImplementationOnce(async (querySql, values) => {
+      expectSqlAssert(querySql, expectSearchSql.sql);
+      expect(values).toEqual([
+        keyword,
+        keyword,
+        keyword,
+        keyword,
+        managementApiIndicatorPattern,
+        PredefinedScope.All,
+        roleId,
+      ]);
+
+      return createMockQueryResult([mockResource]);
+    });
+
+    await expect(
+      findAllResources({
+        excludeRoleId: roleId,
+        search: {
+          matches: [{ mode: SearchMatchMode.Like, values: [keyword] }],
           joint: SearchJointMode.Or,
           isCaseSensitive: false,
         },

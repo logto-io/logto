@@ -168,14 +168,17 @@ export default class TenantUsageQuery {
   };
 
   private readonly countScopesForRole: UsageQueryWithEntityId = async (
-    _: string,
+    tenantId: string,
     entityId: string
   ): Promise<number> => {
     const result = await this.pool.one<{ count: string }>(sql`
-    select count(*) as count
-    from ${rolesScopesTable}
-    where ${rolesScopesFields.roleId} = ${entityId}
-  `);
+      select count(*) as count
+      from ${rolesScopesTable}
+      join ${scopesTable} on ${rolesScopesFields.scopeId} = ${scopesFields.id}
+      join ${resourcesTable} on ${scopesFields.resourceId} = ${resourcesFields.id}
+      where ${rolesScopesFields.roleId} = ${entityId}
+      and ${resourcesFields.indicator} != ${getManagementApiResourceIndicator(tenantId)}
+    `);
 
     return Number(result.count);
   };

@@ -1,4 +1,9 @@
-import { ManagementApiScope, scopeResponseGuard, Scopes } from '@logto/schemas';
+import {
+  getManagementApiResourceIndicator,
+  ManagementApiScope,
+  scopeResponseGuard,
+  Scopes,
+} from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { tryThat } from '@silverhand/essentials';
 import { object, string } from 'zod';
@@ -12,12 +17,17 @@ import { parseSearchParamsForSearch } from '#src/utils/search.js';
 import type { ManagementApiRouter, RouterInitArgs } from './types.js';
 
 export default function roleScopeRoutes<T extends ManagementApiRouter>(
-  ...[router, { queries, libraries }]: RouterInitArgs<T>
+  ...[router, { id: tenantId, queries, libraries }]: RouterInitArgs<T>
 ) {
   const {
     rolesScopes: { deleteRolesScope, findRolesScopesByRoleId, insertRolesScopes },
     roles: { findRoleById },
-    scopes: { findScopesByIds, countScopesByScopeIds, searchScopesByScopeIds },
+    scopes: {
+      findScopesByIds,
+      findScopesByIdsAndResourceIndicator,
+      countScopesByScopeIds,
+      searchScopesByScopeIds,
+    },
   } = queries;
   const {
     quota,
@@ -95,10 +105,21 @@ export default function roleScopeRoutes<T extends ManagementApiRouter>(
         body: { scopeIds },
       } = ctx.guard;
 
-      await quota.guardTenantUsageByKey('scopesPerRoleLimit', {
-        entityId: id,
-        consumeUsageCount: scopeIds.length,
-      });
+      const managementApiScopes = await findScopesByIdsAndResourceIndicator(
+        scopeIds,
+        getManagementApiResourceIndicator(tenantId)
+      );
+      const managementApiScopeIds = new Set(managementApiScopes.map(({ id }) => id));
+      const nonManagementApiScopeCount = scopeIds.filter(
+        (scopeId) => !managementApiScopeIds.has(scopeId)
+      ).length;
+
+      if (nonManagementApiScopeCount > 0) {
+        await quota.guardTenantUsageByKey('scopesPerRoleLimit', {
+          entityId: id,
+          consumeUsageCount: nonManagementApiScopeCount,
+        });
+      }
 
       await validateRoleScopeAssignment(scopeIds, id);
       await insertRolesScopes(

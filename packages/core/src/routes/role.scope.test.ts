@@ -1,4 +1,4 @@
-import type { Role } from '@logto/schemas';
+import { getManagementApiResourceIndicator, type Role, type Scope } from '@logto/schemas';
 import { pickDefault } from '@logto/shared/esm';
 
 import {
@@ -35,10 +35,11 @@ const { findRoleById } = roles;
 const scopes = {
   findScopeById: jest.fn(),
   findScopesByIds: jest.fn(),
+  findScopesByIdsAndResourceIndicator: jest.fn(async (): Promise<readonly Scope[]> => []),
   countScopesByScopeIds: jest.fn(async () => ({ count: 1 })),
   searchScopesByScopeIds: jest.fn(async () => [mockScope]),
 };
-const { findScopesByIds } = scopes;
+const { findScopesByIds, findScopesByIdsAndResourceIndicator } = scopes;
 
 const resources = {
   findResourcesByIds: jest.fn(async () => [mockResource]),
@@ -60,6 +61,8 @@ const rolesScopesLibrary = {
 };
 const { validateRoleScopeAssignment } = rolesScopesLibrary;
 
+const quotaLibrary = createMockQuotaLibrary();
+
 const roleRoutes = await pickDefault(import('./role.scope.js'));
 
 const tenantContext = new MockTenant(
@@ -73,13 +76,18 @@ const tenantContext = new MockTenant(
   },
   undefined,
   {
-    quota: createMockQuotaLibrary(),
+    quota: quotaLibrary,
     roleScopes: rolesScopesLibrary,
   }
 );
 
 describe('role scope routes', () => {
   const roleRequester = createRequester({ authedRoutes: roleRoutes, tenantContext });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    findScopesByIdsAndResourceIndicator.mockResolvedValue([]);
+  });
 
   it('GET /roles/:id/scopes', async () => {
     findRoleById.mockResolvedValueOnce(mockAdminUserRole);
@@ -106,10 +114,51 @@ describe('role scope routes', () => {
       scopeIds: [mockScope.id],
     });
     expect(response.status).toEqual(201);
+    expect(quotaLibrary.guardTenantUsageByKey).toHaveBeenCalledWith('scopesPerRoleLimit', {
+      entityId: mockAdminUserRole.id,
+      consumeUsageCount: 1,
+    });
     expect(validateRoleScopeAssignment).toHaveBeenCalledWith([mockScope.id], mockAdminUserRole.id);
     expect(insertRolesScopes).toHaveBeenCalledWith([
       { id: mockId, roleId: mockAdminUserRole.id, scopeId: mockScope.id },
     ]);
+  });
+
+  it('POST /roles/:id/scopes skips scopesPerRoleLimit when all scopes belong to Management API', async () => {
+    const mapiScopeA = { ...mockScope, id: 'mapi-scope-a' };
+    const mapiScopeB = { ...mockScope, id: 'mapi-scope-b' };
+    findScopesByIdsAndResourceIndicator.mockResolvedValueOnce([mapiScopeA, mapiScopeB]);
+    findRolesScopesByRoleId.mockResolvedValueOnce([]);
+    findScopesByIds.mockResolvedValueOnce([]);
+
+    const response = await roleRequester.post(`/roles/${mockAdminUserRole.id}/scopes`).send({
+      scopeIds: [mapiScopeA.id, mapiScopeB.id],
+    });
+
+    expect(response.status).toEqual(201);
+    expect(findScopesByIdsAndResourceIndicator).toHaveBeenCalledWith(
+      [mapiScopeA.id, mapiScopeB.id],
+      getManagementApiResourceIndicator(tenantContext.id)
+    );
+    expect(quotaLibrary.guardTenantUsageByKey).not.toHaveBeenCalled();
+  });
+
+  it('POST /roles/:id/scopes counts only non-Management API scopes toward scopesPerRoleLimit', async () => {
+    const mapiScope = { ...mockScope, id: 'mapi-scope' };
+    const customScopeId = 'custom-scope';
+    findScopesByIdsAndResourceIndicator.mockResolvedValueOnce([mapiScope]);
+    findRolesScopesByRoleId.mockResolvedValueOnce([]);
+    findScopesByIds.mockResolvedValueOnce([]);
+
+    const response = await roleRequester.post(`/roles/${mockAdminUserRole.id}/scopes`).send({
+      scopeIds: [mapiScope.id, customScopeId],
+    });
+
+    expect(response.status).toEqual(201);
+    expect(quotaLibrary.guardTenantUsageByKey).toHaveBeenCalledWith('scopesPerRoleLimit', {
+      entityId: mockAdminUserRole.id,
+      consumeUsageCount: 1,
+    });
   });
 
   it('DELETE /roles/:id/scopes/:scopeId', async () => {

@@ -4,17 +4,25 @@ import {
   demoAppApplicationId,
   deviceDemoAppApplicationId,
   getManagementApiResourceIndicator,
+  ManagementApiScope,
+  PredefinedScope,
   type Application,
 } from '@logto/schemas';
 import { createMockPool, createMockQueryResult } from '@silverhand/slonik';
 
-import { mockApplication } from '#src/__mocks__/index.js';
+import { mockApplication, mockScope } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import { createApplicationLibrary } from '#src/libraries/application.js';
 import { ApplicationRoleRelationQueries } from '#src/queries/organization/application-role-relations.js';
 import { UserRoleRelationQueries } from '#src/queries/organization/user-role-relations.js';
-import { MockQueries } from '#src/test-utils/tenant.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
+import { MockQueries, MockTenant } from '#src/test-utils/tenant.js';
 
-import { isThirdPartyApplication, resolveIsThirdPartyApplication } from './resource.js';
+import {
+  findResourceScopes,
+  isThirdPartyApplication,
+  resolveIsThirdPartyApplication,
+} from './resource.js';
 
 const { jest } = import.meta;
 
@@ -138,5 +146,98 @@ describe('Management API organization-role scope isolation', () => {
       appRoleRelations.getApplicationResourceScopes('org-1', 'm2m-app', managementApiIndicator)
     ).resolves.toEqual([]);
     expect(querySpy).not.toHaveBeenCalled();
+  });
+});
+
+describe('findResourceScopes Management API flag-off filtering and M2M union', () => {
+  const managementApiIndicator = getManagementApiResourceIndicator('default');
+  const customerApiIndicator = 'https://api.example.com';
+
+  const allScope = { ...mockScope, id: 'scope-all', name: PredefinedScope.All };
+  const readUsersScope = {
+    ...mockScope,
+    id: 'scope-read-users',
+    name: ManagementApiScope.ReadUsers,
+  };
+  const readRolesScope = {
+    ...mockScope,
+    id: 'scope-read-roles',
+    name: ManagementApiScope.ReadRoles,
+  };
+
+  afterEach(() => {
+    resetDevFeaturesEnabled();
+  });
+
+  it('filters out non-`all` Management API scopes when dev features are off while preserving `all` and customer API scopes', async () => {
+    setDevFeaturesEnabled(false);
+
+    const findApplicationScopesForResourceIndicator = jest
+      .fn()
+      .mockResolvedValue([allScope, readUsersScope, readRolesScope]);
+    const tenant = new MockTenant(undefined, undefined, undefined, {
+      applications: { findApplicationScopesForResourceIndicator },
+    });
+
+    await expect(
+      findResourceScopes({
+        queries: tenant.queries,
+        libraries: tenant.libraries,
+        applicationId: 'm2m-app',
+        indicator: managementApiIndicator,
+        findFromOrganizations: false,
+      })
+    ).resolves.toEqual([allScope]);
+
+    await expect(
+      findResourceScopes({
+        queries: tenant.queries,
+        libraries: tenant.libraries,
+        applicationId: 'm2m-app',
+        indicator: customerApiIndicator,
+        findFromOrganizations: false,
+      })
+    ).resolves.toEqual([allScope, readUsersScope, readRolesScope]);
+  });
+
+  it('returns the union of Management API scopes across multiple M2M roles when dev features are enabled', async () => {
+    setDevFeaturesEnabled(true);
+
+    const findApplicationsRolesByApplicationId = jest.fn().mockResolvedValue([
+      { tenantId: 'default', id: 'ar-1', applicationId: 'm2m-app', roleId: 'role-1' },
+      { tenantId: 'default', id: 'ar-2', applicationId: 'm2m-app', roleId: 'role-2' },
+    ]);
+    const findRolesScopesByRoleIds = jest.fn().mockResolvedValue([
+      { tenantId: 'default', id: 'rs-1', roleId: 'role-1', scopeId: readUsersScope.id },
+      { tenantId: 'default', id: 'rs-2', roleId: 'role-2', scopeId: readRolesScope.id },
+    ]);
+    const findScopesByIdsAndResourceIndicator = jest
+      .fn()
+      .mockResolvedValue([readUsersScope, readRolesScope]);
+
+    const queries = new MockQueries({
+      applicationsRoles: { findApplicationsRolesByApplicationId },
+      rolesScopes: { findRolesScopesByRoleIds },
+      scopes: { findScopesByIdsAndResourceIndicator },
+    });
+    const applicationsLibrary = createApplicationLibrary(queries);
+    const tenant = new MockTenant(undefined, undefined, undefined, {
+      applications: applicationsLibrary,
+    });
+
+    await expect(
+      findResourceScopes({
+        queries,
+        libraries: tenant.libraries,
+        applicationId: 'm2m-app',
+        indicator: managementApiIndicator,
+        findFromOrganizations: false,
+      })
+    ).resolves.toEqual([readUsersScope, readRolesScope]);
+    expect(findRolesScopesByRoleIds).toHaveBeenCalledWith(['role-1', 'role-2']);
+    expect(findScopesByIdsAndResourceIndicator).toHaveBeenCalledWith(
+      [readUsersScope.id, readRolesScope.id],
+      managementApiIndicator
+    );
   });
 });
