@@ -288,6 +288,32 @@ describe('Test SMTP connector with custom i18n templates', () => {
     });
   });
 
+  it('should quote commas in formatted sendFrom display name and keep unquoted comma names in replyTo', async () => {
+    getI18nEmailTemplate.mockResolvedValue({
+      subject: 'Custom subject {{code}}',
+      content: 'Your verification code is {{code}}',
+      contentType: 'text/plain',
+      sendFrom: 'support@example.com (Billing, EU)',
+      replyTo: 'Acme, Inc. <a@x.com>',
+    } satisfies EmailTemplateDetails);
+
+    const connector = await createConnector({ getConfig, getI18nEmailTemplate });
+
+    await connector.sendMessage({
+      to: 'bar',
+      type: TemplateType.SignIn,
+      payload: { code: '234567' },
+    });
+
+    expect(sendMail).toHaveBeenCalledWith({
+      from: '"Billing, EU" <support@example.com>',
+      subject: 'Custom subject 234567',
+      text: 'Your verification code is 234567',
+      to: 'bar',
+      replyTo: 'Acme, Inc. <a@x.com>',
+    });
+  });
+
   it('should fall back to configured fromEmail when sendFrom retains unresolved handlebars', async () => {
     getI18nEmailTemplate.mockResolvedValue({
       subject: 'Custom subject {{code}}',

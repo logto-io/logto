@@ -80,6 +80,16 @@ export const sanitizeMailboxDisplayName = (name: string): string =>
 export const sanitizeMailboxAddress = (address: string): string =>
   stripHeaderControlChars(address).replaceAll('<', '').replaceAll('>', '').trim();
 
+const isSingleQuotedString = (value: string): boolean => /^"(?:[^"\\]|\\.)*"$/.test(value);
+
+const quoteDisplayNameIfNeeded = (name: string): string => {
+  if (isSingleQuotedString(name) || !/[,;]/.test(name)) {
+    return name;
+  }
+
+  return `"${name.replaceAll('\\', '\\\\').replaceAll('"', '\\"')}"`;
+};
+
 export const formatMailbox = (email: string, name?: string): string => {
   const sanitizedEmail = sanitizeMailboxAddress(email);
   if (!name) {
@@ -87,7 +97,9 @@ export const formatMailbox = (email: string, name?: string): string => {
   }
 
   const safeName = sanitizeMailboxDisplayName(name);
-  return safeName.length > 0 ? `${safeName} <${sanitizedEmail}>` : sanitizedEmail;
+  return safeName.length > 0
+    ? `${quoteDisplayNameIfNeeded(safeName)} <${sanitizedEmail}>`
+    : sanitizedEmail;
 };
 
 const hasBalancedTrailingComment = (segment: string): boolean => {
@@ -191,114 +203,6 @@ export const parseMailbox = (
   const email = parseEmailAddress(cleaned, options);
 
   return email ? { email } : undefined;
-};
-
-type AddressListScanState = {
-  items: string[];
-  current: string;
-  inQuotes: boolean;
-  escaped: boolean;
-  parenDepth: number;
-  invalid: boolean;
-};
-
-const stepUnquotedAddressChar = (
-  state: AddressListScanState,
-  character: string
-): AddressListScanState => {
-  if (character === '(') {
-    return { ...state, current: state.current + character, parenDepth: state.parenDepth + 1 };
-  }
-
-  if (character === ')') {
-    return state.parenDepth === 0
-      ? { ...state, invalid: true }
-      : { ...state, current: state.current + character, parenDepth: state.parenDepth - 1 };
-  }
-
-  if (character === ',' && state.parenDepth === 0) {
-    return { ...state, items: [...state.items, state.current.trim()], current: '' };
-  }
-
-  return { ...state, current: state.current + character };
-};
-
-const stepAddressListScan = (
-  state: AddressListScanState,
-  character: string
-): AddressListScanState => {
-  if (state.invalid) {
-    return state;
-  }
-
-  if (state.escaped) {
-    return { ...state, current: state.current + character, escaped: false };
-  }
-
-  if (character === '\\' && state.inQuotes) {
-    return { ...state, current: state.current + character, escaped: true };
-  }
-
-  if (character === '"' && state.parenDepth === 0) {
-    return { ...state, current: state.current + character, inQuotes: !state.inQuotes };
-  }
-
-  return state.inQuotes
-    ? { ...state, current: state.current + character }
-    : stepUnquotedAddressChar(state, character);
-};
-
-const splitAddressList = (value: string): string[] | undefined => {
-  const result = [...value].reduce<AddressListScanState>(
-    (state, character) => stepAddressListScan(state, character),
-    {
-      items: [],
-      current: '',
-      inQuotes: false,
-      escaped: false,
-      parenDepth: 0,
-      invalid: false,
-    }
-  );
-
-  if (result.invalid || result.inQuotes || result.parenDepth !== 0) {
-    return undefined;
-  }
-
-  return [...result.items, result.current.trim()];
-};
-
-/**
- * Parse and format a single RFC 5322 mailbox or comma-separated mailbox list for header fields
- * such as `Reply-To`. Returns `undefined` when empty, containing unresolved placeholders, or
- * containing any invalid mailbox entry.
- */
-export const parseMailboxList = (
-  value: string,
-  options?: ParseMailboxOptions
-): string | undefined => {
-  const cleaned = stripHeaderControlChars(value).trim();
-
-  if (!cleaned || hasUnresolvedHandlebar(cleaned)) {
-    return undefined;
-  }
-
-  const parts = splitAddressList(cleaned);
-
-  if (!parts || parts.length === 0) {
-    return undefined;
-  }
-
-  const parsed = parts.map((part) => parseMailbox(part, options));
-
-  if (parsed.some((mailbox) => !mailbox)) {
-    return undefined;
-  }
-
-  return parsed
-    .filter((mailbox): mailbox is EmailMailbox => mailbox !== undefined)
-    .map(({ email, name }) => formatMailbox(email, name))
-    .join(', ');
 };
 
 const resolveFallbackMailbox = (fallbackEmail: string, fallbackName?: string): EmailMailbox => {

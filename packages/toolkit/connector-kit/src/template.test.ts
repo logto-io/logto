@@ -119,7 +119,7 @@ describe('renderEmailTemplate', () => {
     });
   });
 
-  it('supports loose mailbox lists via optionalMailboxListGuard', () => {
+  it('supports loose mailbox headers via optionalMailboxListGuard', () => {
     const guard = z.object({
       replyTo: optionalMailboxListGuard,
     });
@@ -130,7 +130,21 @@ describe('renderEmailTemplate', () => {
       replyTo: 'support@例え.jp, a@localhost',
     });
 
+    expect(renderTemplate({ replyTo: 'Acme, Inc. <a@x.com>' }, {}, guard)).toEqual({
+      replyTo: 'Acme, Inc. <a@x.com>',
+    });
+
+    expect(renderTemplate({ replyTo: 'support@example.com (Billing, EU)' }, {}, guard)).toEqual({
+      replyTo: 'support@example.com (Billing, EU)',
+    });
+
     expect(renderTemplate({ replyTo: '{{user.primaryEmail}}' }, {}, guard)).toEqual({
+      replyTo: undefined,
+    });
+
+    expect(
+      renderTemplate({ replyTo: 'Reply to <{{user.primaryEmail}}>' }, { user: {} }, guard)
+    ).toEqual({
       replyTo: undefined,
     });
   });

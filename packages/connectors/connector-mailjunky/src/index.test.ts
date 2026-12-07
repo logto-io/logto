@@ -404,6 +404,27 @@ describe('MailJunky connector', () => {
     });
   });
 
+  it.each([
+    ['support@例え.jp', 'support@例え.jp'],
+    ['a@localhost', 'a@localhost'],
+    ['x!y@x.com', 'x!y@x.com'],
+    ['support@example.com (Billing, EU)', '"Billing, EU" <support@example.com>'],
+  ])('should accept loose sendFrom override %j as %j', async (sendFrom, expectedFrom) => {
+    getI18nEmailTemplate.mockResolvedValue({
+      subject: 'Mailbox {{code}}',
+      content: '<p>{{code}}</p>',
+      contentType: 'text/html',
+      sendFrom,
+    });
+    nockSend({ from: expectedFrom, to: toEmail });
+    getConfig.mockResolvedValue(mockedConfig);
+    await connector.sendMessage({
+      to: toEmail,
+      type: TemplateType.Generic,
+      payload: { code: '123456' },
+    });
+  });
+
   it('should throw when MailJunky returns HTTP error', async () => {
     nock(apiOrigin).post('/api/v1/emails/send').reply(400, { message: 'bad request' });
 

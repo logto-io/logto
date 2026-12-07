@@ -4,7 +4,6 @@ import {
   type EmailMailbox,
   hasUnresolvedHandlebar,
   parseMailbox,
-  parseMailboxList,
   stripHeaderControlChars,
 } from './smtp-mailbox.js';
 import { type EmailTemplateDetails, type SendMessagePayload } from './types/index.js';
@@ -121,14 +120,17 @@ export const optionalMailboxGuard = z
   .optional();
 
 /**
- * Parses an optional rendered RFC 5322 mailbox or comma-separated mailbox list header (such as
- * `Reply-To`) using loose address syntax for providers that validate addresses themselves
- * (supporting IDN/EAI, `localhost`, IP literals, comments, and comma lists). Returns `undefined`
- * when empty, retaining unresolved placeholders, or containing an invalid mailbox entry.
+ * Parses an optional rendered RFC 5322 mailbox or mailbox list header (such as `Reply-To`) for
+ * providers that validate addresses themselves (preserving unquoted comma names, comments,
+ * comma-separated lists, `localhost`, and non-ASCII addresses). Returns `undefined` when empty,
+ * missing `@`, or retaining unresolved placeholders.
  */
 export const optionalMailboxListGuard = z
   .string()
-  .transform((value) => parseMailboxList(value, { loose: true }))
+  .transform((value) => {
+    const sanitized = stripHeaderControlChars(value).trim();
+    return sanitized.includes('@') && !hasUnresolvedHandlebar(sanitized) ? sanitized : undefined;
+  })
   .optional();
 
 export type RenderedEmailTemplate = {

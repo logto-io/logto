@@ -107,7 +107,7 @@ const sendMessage =
         replyTo,
       } = renderEmailTemplate(details, payload);
       const { email: parsedFromEmail, name: parsedFromName } = sendFrom
-        ? parseSendFrom(sendFrom, fromEmail, fromName)
+        ? parseSendFrom(sendFrom, fromEmail, fromName, { loose: true })
         : { email: fromEmail, name: fromName };
 
       return buildParameters({

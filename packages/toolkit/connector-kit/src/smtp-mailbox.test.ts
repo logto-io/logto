@@ -4,7 +4,6 @@ import {
   emailAddressGuard,
   formatMailbox,
   parseMailbox,
-  parseMailboxList,
   parseSendFrom,
   sanitizeMailboxAddress,
   sanitizeMailboxDisplayName,
@@ -216,34 +215,6 @@ describe('parseMailbox', () => {
   });
 });
 
-describe('parseMailboxList', () => {
-  it('parses single and comma-separated mailbox lists in loose mode', () => {
-    expect(parseMailboxList('a@x.com, b@x.com', { loose: true })).toBe('a@x.com, b@x.com');
-    expect(parseMailboxList('"Ops, Team" <a@x.com>, b@x.com', { loose: true })).toBe(
-      '"Ops, Team" <a@x.com>, b@x.com'
-    );
-    expect(parseMailboxList('support@例え.jp, a@localhost', { loose: true })).toBe(
-      'support@例え.jp, a@localhost'
-    );
-    expect(parseMailboxList('custom@example.com (Operations)', { loose: true })).toBe(
-      'Operations <custom@example.com>'
-    );
-  });
-
-  it.each([
-    '',
-    '   ',
-    '{{user.primaryEmail}}',
-    'a@x.com, {{user.primaryEmail}}',
-    'a@x.com, invalid',
-    'a@x.com, ',
-    'support@example.com\r\nBcc: evil@example.com',
-    'support@example.com\r\nX-Evil:1',
-  ])('returns undefined for invalid mailbox list %j', (input) => {
-    expect(parseMailboxList(input, { loose: true })).toBeUndefined();
-  });
-});
-
 describe('formatMailbox', () => {
   it('formats name and email', () => {
     expect(formatMailbox('support@example.com', 'Support')).toBe('Support <support@example.com>');
@@ -251,6 +222,21 @@ describe('formatMailbox', () => {
 
   it('sanitizes display names with angle brackets', () => {
     expect(formatMailbox('support@example.com', 'My <App>')).toBe('My App <support@example.com>');
+  });
+
+  it('quotes display names containing commas or semicolons', () => {
+    expect(formatMailbox('support@example.com', 'Billing, EU')).toBe(
+      '"Billing, EU" <support@example.com>'
+    );
+    expect(formatMailbox('support@example.com', 'Ops; Alerts')).toBe(
+      '"Ops; Alerts" <support@example.com>'
+    );
+    expect(formatMailbox('support@example.com', '"Ops, Team"')).toBe(
+      '"Ops, Team" <support@example.com>'
+    );
+    expect(formatMailbox('support@example.com', '"A", "B"')).toBe(
+      '"\\"A\\", \\"B\\"" <support@example.com>'
+    );
   });
 });
 
