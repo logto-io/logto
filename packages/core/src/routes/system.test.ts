@@ -66,10 +66,14 @@ mockEsm('#src/license/usage.js', () => ({
   getLicenseUsageStatement,
 }));
 
+const startBuildIntegrityCheck = jest.fn(async (): Promise<void> => {
+  await Promise.resolve();
+});
 const getBuildIntegrityStatus = jest.fn((): BuildIntegrityStatus | undefined => undefined);
 mockEsm('#src/build-integrity/index.js', () => ({
   default: {
     shared: {
+      start: startBuildIntegrityCheck,
       getStatus: getBuildIntegrityStatus,
     },
   },
@@ -199,6 +203,7 @@ describe('system license route', () => {
 
     expect(response.status).toEqual(404);
     expect(response.body).toMatchObject({ code: 'license.not_installed' });
+    expect(startBuildIntegrityCheck).not.toHaveBeenCalled();
   });
 
   it('PUT /systems/license should reject a key it did not issue', async () => {
@@ -393,7 +398,6 @@ describe('system license build integrity', () => {
   const systemRequest = createRequester(requesterOptions);
 
   afterEach(() => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
     getBuildIntegrityStatus.mockReset();
     jest.clearAllMocks();
     findSystemByKey.mockReset();
@@ -401,42 +405,27 @@ describe('system license build integrity', () => {
     LicenseReader.shared.invalidate();
   });
 
-  afterAll(() => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', initialDevFeaturesEnabled);
-  });
-
-  it('omits buildIntegrity when dev features are disabled', async () => {
+  it('starts background verification and includes buildIntegrity once finished', async () => {
     await installLicense();
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
-    getBuildIntegrityStatus.mockReturnValue(BuildIntegrityStatus.Unofficial);
-
-    const response = await systemRequest.get('/systems/license');
-
-    expect(response.status).toEqual(200);
-    expect(response.body).not.toHaveProperty('buildIntegrity');
-  });
-
-  it('includes buildIntegrity when dev features are enabled and the check has finished', async () => {
-    await installLicense();
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
     getBuildIntegrityStatus.mockReturnValue(BuildIntegrityStatus.Modified);
 
     const response = await systemRequest.get('/systems/license');
 
     expect(response.status).toEqual(200);
+    expect(startBuildIntegrityCheck).toHaveBeenCalledTimes(1);
     expect(response.body).toMatchObject({
       buildIntegrity: BuildIntegrityStatus.Modified,
     });
   });
 
-  it('omits buildIntegrity when the background check is still pending or skipped', async () => {
+  it('starts background verification and omits buildIntegrity while pending or skipped', async () => {
     await installLicense();
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
     getBuildIntegrityStatus.mockReset();
 
     const response = await systemRequest.get('/systems/license');
 
     expect(response.status).toEqual(200);
+    expect(startBuildIntegrityCheck).toHaveBeenCalledTimes(1);
     expect(response.body).not.toHaveProperty('buildIntegrity');
   });
 });

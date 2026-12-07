@@ -6,7 +6,9 @@ import { EnvSet } from '#src/env-set/index.js';
 const { jest } = import.meta;
 const { mockEsm } = createMockUtils(jest);
 
-const verifyBuildIntegrity = jest.fn(async () => BuildIntegrityStatus.Official);
+const verifyBuildIntegrity = jest.fn(
+  async (): Promise<BuildIntegrityStatus | undefined> => BuildIntegrityStatus.Official
+);
 mockEsm('./verify.js', () => ({ verifyBuildIntegrity }));
 
 const BuildIntegrityChecker = await pickDefault(import('./index.js'));
@@ -27,61 +29,41 @@ const createDeferred = <T>() => {
 };
 
 describe('BuildIntegrityChecker', () => {
-  const {
-    isDevFeaturesEnabled,
-    isCloud,
-    isProduction,
-    isIntegrationTest,
-    buildManifestPublicKey,
-    buildManifestRoot,
-  } = EnvSet.values;
+  const { isCloud, isProduction, isIntegrationTest, buildManifestRoot } = EnvSet.values;
 
   afterEach(() => {
     jest.clearAllMocks();
-    BuildIntegrityChecker.shared.reset();
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', isDevFeaturesEnabled);
     Reflect.set(EnvSet.values, 'isCloud', isCloud);
     Reflect.set(EnvSet.values, 'isProduction', isProduction);
     Reflect.set(EnvSet.values, 'isIntegrationTest', isIntegrationTest);
-    Reflect.set(EnvSet.values, 'buildManifestPublicKey', buildManifestPublicKey);
     Reflect.set(EnvSet.values, 'buildManifestRoot', buildManifestRoot);
   });
 
-  it('skips verification when dev features are disabled', async () => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
-    Reflect.set(EnvSet.values, 'isCloud', false);
-    Reflect.set(EnvSet.values, 'isProduction', true);
-
-    BuildIntegrityChecker.shared.start();
-    await expect(BuildIntegrityChecker.shared.waitForCheck()).resolves.toBeUndefined();
-    expect(verifyBuildIntegrity).not.toHaveBeenCalled();
-  });
-
   it('skips verification on Cloud', async () => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
     Reflect.set(EnvSet.values, 'isCloud', true);
     Reflect.set(EnvSet.values, 'isProduction', true);
 
-    BuildIntegrityChecker.shared.start();
-    await expect(BuildIntegrityChecker.shared.waitForCheck()).resolves.toBeUndefined();
+    const checker = new BuildIntegrityChecker();
+    await checker.start();
+
+    expect(checker.getStatus()).toBeUndefined();
     expect(verifyBuildIntegrity).not.toHaveBeenCalled();
   });
 
   it('skips verification in local development without test overrides', async () => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
     Reflect.set(EnvSet.values, 'isCloud', false);
     Reflect.set(EnvSet.values, 'isProduction', false);
     Reflect.set(EnvSet.values, 'isIntegrationTest', false);
-    Reflect.set(EnvSet.values, 'buildManifestPublicKey', undefined);
     Reflect.set(EnvSet.values, 'buildManifestRoot', undefined);
 
-    BuildIntegrityChecker.shared.start();
-    await expect(BuildIntegrityChecker.shared.waitForCheck()).resolves.toBeUndefined();
+    const checker = new BuildIntegrityChecker();
+    await checker.start();
+
+    expect(checker.getStatus()).toBeUndefined();
     expect(verifyBuildIntegrity).not.toHaveBeenCalled();
   });
 
   it('returns undefined while checking and caches the resolved status afterward', async () => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
     Reflect.set(EnvSet.values, 'isCloud', false);
     Reflect.set(EnvSet.values, 'isProduction', true);
     Reflect.set(EnvSet.values, 'isIntegrationTest', false);
@@ -89,29 +71,46 @@ describe('BuildIntegrityChecker', () => {
     const { promise, resolve } = createDeferred<BuildIntegrityStatus>();
     verifyBuildIntegrity.mockImplementationOnce(async () => promise);
 
-    BuildIntegrityChecker.shared.start();
-    BuildIntegrityChecker.shared.start();
+    const checker = new BuildIntegrityChecker();
+    const first = checker.start();
+    const second = checker.start();
+
     expect(verifyBuildIntegrity).toHaveBeenCalledTimes(1);
-    expect(BuildIntegrityChecker.shared.getStatus()).toBeUndefined();
+    expect(checker.getStatus()).toBeUndefined();
 
     resolve(BuildIntegrityStatus.Unofficial);
-    await expect(BuildIntegrityChecker.shared.waitForCheck()).resolves.toBe(
-      BuildIntegrityStatus.Unofficial
-    );
-    expect(BuildIntegrityChecker.shared.getStatus()).toBe(BuildIntegrityStatus.Unofficial);
+    await Promise.all([first, second]);
+
+    expect(checker.getStatus()).toBe(BuildIntegrityStatus.Unofficial);
+    await checker.start();
+    expect(verifyBuildIntegrity).toHaveBeenCalledTimes(1);
   });
 
   it('runs verification outside production when a manifest override is set', async () => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
     Reflect.set(EnvSet.values, 'isCloud', false);
     Reflect.set(EnvSet.values, 'isProduction', false);
     Reflect.set(EnvSet.values, 'isIntegrationTest', false);
     Reflect.set(EnvSet.values, 'buildManifestRoot', '/tmp/fake-logto');
 
-    BuildIntegrityChecker.shared.start();
-    await expect(BuildIntegrityChecker.shared.waitForCheck()).resolves.toBe(
-      BuildIntegrityStatus.Official
-    );
+    const checker = new BuildIntegrityChecker();
+    await checker.start();
+
+    expect(checker.getStatus()).toBe(BuildIntegrityStatus.Official);
+    expect(verifyBuildIntegrity).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves status undefined and does not retry when verification fails unexpectedly', async () => {
+    Reflect.set(EnvSet.values, 'isCloud', false);
+    Reflect.set(EnvSet.values, 'isProduction', true);
+    Reflect.set(EnvSet.values, 'isIntegrationTest', false);
+    // eslint-disable-next-line unicorn/no-useless-undefined -- mock unexpected verification failure
+    verifyBuildIntegrity.mockResolvedValueOnce(undefined);
+
+    const checker = new BuildIntegrityChecker();
+    await checker.start();
+    await checker.start();
+
+    expect(checker.getStatus()).toBeUndefined();
     expect(verifyBuildIntegrity).toHaveBeenCalledTimes(1);
   });
 });

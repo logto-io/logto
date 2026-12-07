@@ -163,6 +163,7 @@ export default function systemRoutes<T extends ManagementApiRouter>(
 
       assertThat(license, new RequestError({ code: 'license.not_installed', status: 404 }));
 
+      void BuildIntegrityChecker.shared.start();
       const buildIntegrity = BuildIntegrityChecker.shared.getStatus();
 
       ctx.body = {
@@ -175,8 +176,7 @@ export default function systemRoutes<T extends ManagementApiRouter>(
         graceEndsAt: license.graceEndsAt,
         ...(license.refusalReason && { refusalReason: license.refusalReason }),
         ...(await readLicenseUsage(license, pool)),
-        // Self-hosted build integrity notice
-        ...(EnvSet.values.isDevFeaturesEnabled && buildIntegrity && { buildIntegrity }),
+        ...(buildIntegrity && { buildIntegrity }),
       };
 
       return next();

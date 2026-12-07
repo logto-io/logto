@@ -1,8 +1,9 @@
 import { BuildIntegrityStatus, LicenseEnv, ReservedPlanId, ossDefaultQuota } from '@logto/schemas';
 
-import { getSystemLicense, putSystemLicense } from '#src/api/system.js';
+import { type SystemLicenseResponse, getSystemLicense, putSystemLicense } from '#src/api/system.js';
 import { expectRejects } from '#src/helpers/index.js';
 import { buildTestLicensePayload, signTestLicenseKey } from '#src/helpers/license.js';
+import { waitFor } from '#src/utils.js';
 
 const oneYearInSeconds = 365 * 24 * 60 * 60;
 
@@ -25,11 +26,21 @@ const tamper = (license: string) => {
 };
 
 /**
- * The integration test build carries no signed manifest. The field is absent with dev features
- * off, and until the background check finishes.
+ * The integration test build carries no signed manifest, and `GET /systems/license` starts the
+ * check in the background on the first read. Poll briefly until the status is cached.
  */
-const expectUnsignedBuildIntegrity = (buildIntegrity?: BuildIntegrityStatus) => {
-  expect([undefined, BuildIntegrityStatus.Unofficial]).toContain(buildIntegrity);
+const getSystemLicenseWithBuildIntegrity = async (
+  remainingAttempts = 20
+): Promise<SystemLicenseResponse> => {
+  const response = await getSystemLicense();
+
+  if (response.buildIntegrity !== undefined || remainingAttempts <= 1) {
+    return response;
+  }
+
+  await waitFor(50);
+
+  return getSystemLicenseWithBuildIntegrity(remainingAttempts - 1);
 };
 
 const payload = buildTestLicensePayload({
@@ -55,7 +66,7 @@ describe('self-hosted license', () => {
       usageReportingEnabled,
       buildIntegrity,
       ...entitlements
-    } = await getSystemLicense();
+    } = await getSystemLicenseWithBuildIntegrity();
 
     expect(entitlements).toEqual({
       plan: ReservedPlanId.SelfHostedPro,
@@ -70,19 +81,15 @@ describe('self-hosted license', () => {
     expect(new Date(installedAt).toISOString()).toEqual(installedAt);
     expect(new Date(lastRefreshedAt).toISOString()).toEqual(lastRefreshedAt);
     expect(new Date(graceEndsAt).toISOString()).toEqual(graceEndsAt);
-    expectUnsignedBuildIntegrity(buildIntegrity);
+    expect(buildIntegrity).toEqual(BuildIntegrityStatus.Unofficial);
   });
 
   it('should never return the raw license key', async () => {
-    const response = await getSystemLicense();
+    const response = await getSystemLicenseWithBuildIntegrity();
 
-    expect(
-      Object.keys(response)
-        .filter((key) => key !== 'buildIntegrity')
-        .slice()
-        .sort()
-    ).toEqual(
+    expect(Object.keys(response).slice().sort()).toEqual(
       [
+        'buildIntegrity',
         'env',
         'expiresAt',
         'graceEndsAt',
@@ -151,7 +158,7 @@ describe('self-hosted license', () => {
       usageReportingEnabled,
       buildIntegrity,
       ...entitlements
-    } = await getSystemLicense();
+    } = await getSystemLicenseWithBuildIntegrity();
 
     expect(entitlements).toEqual({
       plan: ReservedPlanId.SelfHostedEnterprise,
@@ -162,6 +169,6 @@ describe('self-hosted license', () => {
     expect(new Date(installedAt).toISOString()).toEqual(installedAt);
     expect(new Date(lastRefreshedAt).toISOString()).toEqual(lastRefreshedAt);
     expect(new Date(graceEndsAt).toISOString()).toEqual(graceEndsAt);
-    expectUnsignedBuildIntegrity(buildIntegrity);
+    expect(buildIntegrity).toEqual(BuildIntegrityStatus.Unofficial);
   });
 });

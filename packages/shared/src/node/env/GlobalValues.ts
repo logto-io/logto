@@ -289,13 +289,6 @@ export default class GlobalValues {
   public readonly selfHostedLicensePublicKey = getEnv('SELF_HOSTED_LICENSE_PUBLIC_KEY');
 
   /**
-   * The public key official release build manifests are verified against, as a serialized ES256
-   * public JWK. Ignored in production outside integration tests on the same terms as
-   * `SELF_HOSTED_LICENSE_PUBLIC_KEY`.
-   */
-  public readonly buildManifestPublicKey = getEnv('BUILD_MANIFEST_PUBLIC_KEY');
-
-  /**
    * Override for the root directory containing `build-manifest.json` and `build-manifest.sig`.
    * Ignored in production outside integration tests.
    */
