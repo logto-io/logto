@@ -11,12 +11,23 @@ import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import assertThat from '#src/utils/assert-that.js';
 import { devConsole } from '#src/utils/console.js';
+import { isFineGrainedManagementApiScope } from '#src/utils/resource.js';
 
 import { type WithAuthContext, type TokenInfo } from './types.js';
 import { extractBearerTokenFromHeaders, getAdminTenantTokenValidationSet } from './utils.js';
 
 export * from './types.js';
 export * from './constants.js';
+
+const isAdmittedScopedManagementApiToken = (
+  envSet: EnvSet,
+  { iss, sub, clientId, scopes }: Pick<TokenInfo, 'iss' | 'sub' | 'clientId' | 'scopes'>
+): boolean =>
+  envSet.tenantId !== adminTenantId &&
+  iss === envSet.oidc.issuer &&
+  typeof clientId === 'string' &&
+  clientId === sub &&
+  scopes.some((scope) => isFineGrainedManagementApiScope(scope));
 
 export const verifyBearerTokenFromRequest = async (
   envSet: EnvSet,
@@ -57,7 +68,7 @@ export const verifyBearerTokenFromRequest = async (
   try {
     const [keys, issuer] = await getKeysAndIssuer();
     const {
-      payload: { sub, client_id: clientId, organization_id: organizationId, scope = '' },
+      payload: { iss, sub, client_id: clientId, organization_id: organizationId, scope = '' },
     } = await jwtVerify(
       extractBearerTokenFromHeaders(request.headers),
       createLocalJWKSet({ keys }),
@@ -70,10 +81,11 @@ export const verifyBearerTokenFromRequest = async (
     assertThat(sub, new RequestError({ code: 'auth.jwt_sub_missing', status: 401 }));
 
     return {
+      iss,
       sub,
       clientId,
       organizationId,
-      scopes: z.string().parse(scope).split(' '),
+      scopes: z.string().parse(scope).split(' ').filter(Boolean),
     };
   } catch (error: unknown) {
     if (error instanceof RequestError) {
@@ -106,7 +118,7 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
     ctx,
     next
   ) => {
-    const { sub, clientId, organizationId, scopes } = await verifyBearerTokenFromRequest(
+    const { iss, sub, clientId, organizationId, scopes } = await verifyBearerTokenFromRequest(
       envSet,
       ctx.request,
       audience
@@ -119,8 +131,14 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
       new RequestError({ code: 'auth.forbidden', status: 403 })
     );
 
+    // Fine-grained Management API access: admit tenant-local M2M tokens carrying recognized
+    // built-in Management API scopes when dev features are enabled on a non-admin tenant.
+    const isFineGrainedManagementApiEnabled = isManagementApi && EnvSet.values.isDevFeaturesEnabled;
+
     assertThat(
-      scopes.includes(PredefinedScope.All),
+      scopes.includes(PredefinedScope.All) ||
+        (isFineGrainedManagementApiEnabled &&
+          isAdmittedScopedManagementApiToken(envSet, { iss, sub, clientId, scopes })),
       new RequestError({ code: 'auth.forbidden', status: 403 })
     );
 
@@ -129,7 +147,7 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
       id: sub,
       scopes: new Set(scopes),
       // Fine-grained Management API access is enabled only on the Management API router.
-      ...(isManagementApi && EnvSet.values.isDevFeaturesEnabled && { isManagementApi }),
+      ...(isFineGrainedManagementApiEnabled && { isManagementApi: true }),
     };
 
     return next();
