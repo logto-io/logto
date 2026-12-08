@@ -278,6 +278,12 @@ const account_center = {
     revoke_grant_description:
       '這將撤銷授予該應用程式的存取權限。先前已簽發的存取權杖可能在過期前仍然有效。確定要繼續嗎？',
     revoke_grant_failed: '部分授權撤銷失敗，請重試。',
+    connected_organizations: '已連結的組織',
+    revoke_organization: '移除',
+    revoke_organization_title: '移除組織存取權限',
+    revoke_organization_description:
+      '這將撤銷「{{application}}」對「{{organization}}」的存取權限。先前已簽發的存取權杖可能在過期前仍然有效。確定要繼續嗎？',
+    revoke_organization_success: '組織存取權限已成功移除。',
   },
 };
 

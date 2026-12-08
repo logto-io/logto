@@ -275,6 +275,12 @@ const account_center = {
     revoke_grant_description:
       '这将撤销授予该应用的访问权限。此前已签发的访问令牌可能在过期前仍然有效。确定要继续吗？',
     revoke_grant_failed: '部分授权撤销失败，请重试。',
+    connected_organizations: '已关联的组织',
+    revoke_organization: '移除',
+    revoke_organization_title: '移除组织访问权限',
+    revoke_organization_description:
+      '这将撤销“{{application}}”对“{{organization}}”的访问权限。此前已签发的访问令牌可能在过期前仍然有效。确定要继续吗？',
+    revoke_organization_success: '组织访问权限已成功移除。',
   },
 };
 

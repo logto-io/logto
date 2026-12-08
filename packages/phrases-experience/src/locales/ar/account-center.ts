@@ -286,6 +286,12 @@ const account_center = {
     revoke_grant_description:
       'سيؤدي هذا إلى إلغاء الوصول الممنوح لهذا التطبيق. قد تظل رموز الوصول التي أُصدرت سابقًا صالحة حتى انتهاء صلاحيتها. هل أنت متأكد أنك تريد المتابعة؟',
     revoke_grant_failed: 'فشل إلغاء بعض التفويضات. يرجى المحاولة مرة أخرى.',
+    connected_organizations: 'المنظمات المتصلة',
+    revoke_organization: 'إزالة',
+    revoke_organization_title: 'إزالة وصول المنظمة',
+    revoke_organization_description:
+      'سيؤدي هذا إلى إلغاء الوصول إلى "{{organization}}" لصالح "{{application}}". قد تظل رموز الوصول التي أُصدرت سابقًا صالحة حتى انتهاء صلاحيتها. هل أنت متأكد أنك تريد المتابعة؟',
+    revoke_organization_success: 'تمت إزالة وصول المنظمة بنجاح.',
   },
 };
 

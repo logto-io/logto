@@ -8,11 +8,19 @@ import PageContext from '@ac/Providers/PageContextProvider/PageContext';
 import AccountPageHeader from '@ac/components/AccountPageHeader';
 import ConfirmModal from '@ac/components/ConfirmModal';
 import PageFooter from '@ac/components/PageFooter';
+import { isDevFeaturesEnabled } from '@ac/constants/env';
 import { layoutClassNames } from '@ac/constants/layout';
 import { isEditableField } from '@ac/utils/security-page';
 import { consumePendingStepUpAction } from '@ac/utils/step-up';
 
-import { getSessions, revokeSession, getGrants, revokeGrant } from '../../apis/sessions';
+import {
+  getSessions,
+  revokeSession,
+  getGrants,
+  revokeGrant,
+  revokeApplication,
+  revokeApplicationConsentOrganization,
+} from '../../apis/sessions';
 import useApi from '../../hooks/use-api';
 import useErrorHandler from '../../hooks/use-error-handler';
 import useStepUp, { useIdentityProof } from '../../hooks/use-step-up';
@@ -21,7 +29,17 @@ import homeStyles from '../Home/index.module.scss';
 import GrantRow from './GrantRow';
 import SessionRow from './SessionRow';
 import styles from './index.module.scss';
-import { normalizeGrantRows, type AccountSession, type GrantedAppRow } from './utils';
+import {
+  normalizeGrantRows,
+  type AccountSession,
+  type GrantedAppOrganization,
+  type GrantedAppRow,
+} from './utils';
+
+type RevokeOrganizationTarget = {
+  app: GrantedAppRow;
+  organization: GrantedAppOrganization;
+};
 
 const Sessions = () => {
   const { t } = useTranslation();
@@ -40,6 +58,12 @@ const Sessions = () => {
   const [revokeTarget, setRevokeTarget] = useState<AccountSession>();
   const [revokeGrantTarget, setRevokeGrantTarget] = useState<GrantedAppRow>();
   const [removingAppId, setRemovingAppId] = useState<string>();
+  const [revokeOrganizationTarget, setRevokeOrganizationTarget] =
+    useState<RevokeOrganizationTarget>();
+  const [removingOrganization, setRemovingOrganization] = useState<{
+    applicationId: string;
+    organizationId: string;
+  }>();
   const handleError = useErrorHandler();
   const isFetchingRef = useRef(false);
   const hasAutoLoadedRef = useRef(false);
@@ -48,6 +72,8 @@ const Sessions = () => {
   const revokeSessionApi = useApi(revokeSession);
   const getGrantsApi = useApi(getGrants, { silent: true });
   const revokeGrantApi = useApi(revokeGrant);
+  const revokeApplicationApi = useApi(revokeApplication);
+  const revokeApplicationConsentOrganizationApi = useApi(revokeApplicationConsentOrganization);
 
   const sessionControl = accountCenterSettings?.fields.session;
   const isEditable = isEditableField(sessionControl);
@@ -167,6 +193,47 @@ const Sessions = () => {
     async (applicationId: string, grantIds: string[], isResumed = false) => {
       setRemovingAppId(applicationId);
 
+      // DEV: Incremental organization consent
+      if (isDevFeaturesEnabled) {
+        const [error] = await revokeApplicationApi(applicationId);
+
+        if (error) {
+          if (
+            await requestStepUp(
+              error,
+              { type: 'revoke-grant', applicationId, grantIds },
+              { isResumed }
+            )
+          ) {
+            return;
+          }
+
+          await handleError(error);
+          setRemovingAppId(undefined);
+
+          if (isResumed) {
+            // The resumed action owns this page load; reload the list so a failed replay does not
+            // leave the page in its Manage state.
+            await fetchData(true);
+          }
+          return;
+        }
+
+        if (isResumed) {
+          // The confirmed revocation runs once after the step-up, then the list reloads with the
+          // elevated token.
+          setRemovingAppId(undefined);
+          await fetchData(true);
+          return;
+        }
+
+        setGrantRows((previous) =>
+          previous?.filter((item) => item.applicationId !== applicationId)
+        );
+        setRemovingAppId(undefined);
+        return;
+      }
+
       const results = await Promise.allSettled(
         grantIds.map(async (grantId) => {
           const [error] = await revokeGrantApi(grantId);
@@ -214,7 +281,62 @@ const Sessions = () => {
       setGrantRows((previous) => previous?.filter((item) => item.applicationId !== applicationId));
       setRemovingAppId(undefined);
     },
-    [fetchData, handleError, requestStepUp, revokeGrantApi, setToast, t]
+    [fetchData, handleError, requestStepUp, revokeApplicationApi, revokeGrantApi, setToast, t]
+  );
+
+  const handleRevokeGrantOrganization = useCallback(
+    async (applicationId: string, organizationId: string, isResumed = false) => {
+      setRemovingOrganization({ applicationId, organizationId });
+
+      const [error] = await revokeApplicationConsentOrganizationApi(applicationId, organizationId);
+
+      if (error) {
+        if (
+          await requestStepUp(
+            error,
+            { type: 'revoke-grant-organization', applicationId, organizationId },
+            { isResumed }
+          )
+        ) {
+          return;
+        }
+
+        await handleError(error);
+        setRemovingOrganization(undefined);
+
+        if (isResumed) {
+          // The resumed action owns this page load; reload the list so a failed replay does not
+          // leave the page in its Manage state.
+          await fetchData(true);
+        }
+        return;
+      }
+
+      setToast(t('account_center.sessions.revoke_organization_success'));
+
+      if (isResumed) {
+        // The confirmed revocation runs once after the step-up, then the list reloads with the
+        // elevated token.
+        setRemovingOrganization(undefined);
+        await fetchData(true);
+        return;
+      }
+
+      setGrantRows((previous) =>
+        previous?.map((item) =>
+          item.applicationId === applicationId
+            ? {
+                ...item,
+                organizations: item.organizations?.filter(
+                  (organization) => organization.id !== organizationId
+                ),
+              }
+            : item
+        )
+      );
+      setRemovingOrganization(undefined);
+    },
+    [fetchData, handleError, requestStepUp, revokeApplicationConsentOrganizationApi, setToast, t]
   );
 
   const handleRevoke = useCallback(
@@ -255,8 +377,32 @@ const Sessions = () => {
     [checkIdentityProof, handleRevokeGrants, startStepUp]
   );
 
+  const handleRevokeOrganization = useCallback(
+    async (applicationId: string, organizationId: string) => {
+      if (await checkIdentityProof()) {
+        await handleRevokeGrantOrganization(applicationId, organizationId);
+        return;
+      }
+
+      await startStepUp({
+        type: 'revoke-grant-organization',
+        applicationId,
+        organizationId,
+      });
+    },
+    [checkIdentityProof, handleRevokeGrantOrganization, startStepUp]
+  );
+
   useEffect(() => {
-    const action = consumePendingStepUpAction(['load-sessions', 'revoke-session', 'revoke-grant']);
+    // DEV: Incremental organization consent
+    const action = isDevFeaturesEnabled
+      ? consumePendingStepUpAction([
+          'load-sessions',
+          'revoke-session',
+          'revoke-grant',
+          'revoke-grant-organization',
+        ])
+      : consumePendingStepUpAction(['load-sessions', 'revoke-session', 'revoke-grant']);
 
     if (!action) {
       return;
@@ -279,8 +425,12 @@ const Sessions = () => {
         void handleRevokeGrants(action.applicationId, action.grantIds, true);
         break;
       }
+      case 'revoke-grant-organization': {
+        void handleRevokeGrantOrganization(action.applicationId, action.organizationId, true);
+        break;
+      }
     }
-  }, [fetchData, handleRevokeGrants, handleRevokeSession]);
+  }, [fetchData, handleRevokeGrantOrganization, handleRevokeGrants, handleRevokeSession]);
 
   const handleConfirmRevokeGrant = useCallback(async () => {
     if (!revokeGrantTarget) {
@@ -289,6 +439,15 @@ const Sessions = () => {
     setRevokeGrantTarget(undefined);
     await handleRevokeGrant(revokeGrantTarget);
   }, [revokeGrantTarget, handleRevokeGrant]);
+
+  const handleConfirmRevokeOrganization = useCallback(async () => {
+    if (!revokeOrganizationTarget) {
+      return;
+    }
+    const target = revokeOrganizationTarget;
+    setRevokeOrganizationTarget(undefined);
+    await handleRevokeOrganization(target.app.applicationId, target.organization.id);
+  }, [revokeOrganizationTarget, handleRevokeOrganization]);
 
   const currentSession = sessions?.find((item) => item.isCurrent);
   const otherSessions = sessions?.filter((item) => !item.isCurrent) ?? [];
@@ -366,9 +525,24 @@ const Sessions = () => {
                       app={app}
                       isEditable={isEditable}
                       isRemoving={removingAppId === app.applicationId}
+                      removingOrganizationId={
+                        // DEV: Incremental organization consent
+                        isDevFeaturesEnabled &&
+                        removingOrganization?.applicationId === app.applicationId
+                          ? removingOrganization.organizationId
+                          : undefined
+                      }
                       onRevoke={() => {
                         setRevokeGrantTarget(app);
                       }}
+                      onRevokeOrganization={
+                        // DEV: Incremental organization consent
+                        isDevFeaturesEnabled
+                          ? (organization) => {
+                              setRevokeOrganizationTarget({ app, organization });
+                            }
+                          : undefined
+                      }
                     />
                   ))
                 ) : (
@@ -414,6 +588,30 @@ const Sessions = () => {
       >
         {t('account_center.sessions.revoke_grant_description')}
       </ConfirmModal>
+
+      {
+        // DEV: Incremental organization consent
+        isDevFeaturesEnabled && (
+          <ConfirmModal
+            isOpen={Boolean(revokeOrganizationTarget)}
+            title="account_center.sessions.revoke_organization_title"
+            confirmText="account_center.sessions.revoke_organization"
+            confirmButtonType="danger"
+            cancelText="action.cancel"
+            onConfirm={() => {
+              void handleConfirmRevokeOrganization();
+            }}
+            onCancel={() => {
+              setRevokeOrganizationTarget(undefined);
+            }}
+          >
+            {t('account_center.sessions.revoke_organization_description', {
+              organization: revokeOrganizationTarget?.organization.name ?? '',
+              application: revokeOrganizationTarget?.app.applicationName ?? '',
+            })}
+          </ConfirmModal>
+        )
+      }
     </>
   );
 };

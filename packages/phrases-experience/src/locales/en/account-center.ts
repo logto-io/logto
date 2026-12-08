@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'Page not found',
@@ -296,7 +297,14 @@ const account_center = {
     revoke_grant_description:
       'This will revoke the access granted to this application. Previously issued access tokens may remain valid until they expire. Are you sure you want to continue?',
     revoke_grant_failed: 'Failed to revoke some grants. Please try again.',
+    connected_organizations: 'Connected organizations',
+    revoke_organization: 'Remove',
+    revoke_organization_title: 'Remove organization access',
+    revoke_organization_description:
+      'This will revoke access to "{{organization}}" for "{{application}}". Previously issued access tokens may remain valid until they expire. Are you sure you want to continue?',
+    revoke_organization_success: 'Organization access removed successfully.',
   },
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

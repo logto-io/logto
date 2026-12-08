@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'Страница не найдена',
@@ -293,7 +294,14 @@ const account_center = {
     revoke_grant_description:
       'Это отзовёт доступ, предоставленный этому приложению. Ранее выданные токены доступа могут оставаться действительными до истечения срока их действия. Вы уверены, что хотите продолжить?',
     revoke_grant_failed: 'Не удалось отозвать некоторые разрешения. Пожалуйста, попробуйте снова.',
+    connected_organizations: 'Подключённые организации',
+    revoke_organization: 'Удалить',
+    revoke_organization_title: 'Удалить доступ к организации',
+    revoke_organization_description:
+      'Это отзовёт доступ приложения «{{application}}» к организации «{{organization}}». Ранее выданные токены доступа могут оставаться действительными до истечения срока их действия. Вы уверены, что хотите продолжить?',
+    revoke_organization_success: 'Доступ к организации успешно удалён.',
   },
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

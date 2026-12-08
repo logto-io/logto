@@ -5,6 +5,7 @@ import {
 import {
   normalizeUserApplicationGrantGroups,
   type UserApplicationGrantGroup,
+  type UserApplicationGrantOrganization,
 } from '@logto/shared/universal';
 import { trySafe } from '@silverhand/essentials';
 import { format } from 'date-fns';
@@ -29,6 +30,7 @@ export const formatTimestamp = (value?: number, language?: string) => {
   return format(new Date(timestamp), 'PPp', { locale: getDateFnsLocale(language ?? 'en') });
 };
 
+export type GrantedAppOrganization = UserApplicationGrantOrganization;
 export type GrantedAppRow = UserApplicationGrantGroup;
 
 export const normalizeGrantRows = (grants: AccountGrant[]): GrantedAppRow[] =>

@@ -28,3 +28,22 @@ export const getGrants = async (accessToken: string): Promise<GetUserApplication
 export const revokeGrant = async (accessToken: string, grantId: string): Promise<void> => {
   await createAuthenticatedKy(accessToken).delete(`/api/my-account/grants/${grantId}`);
 };
+
+export const revokeApplicationConsentOrganization = async (
+  accessToken: string,
+  applicationId: string,
+  organizationId: string
+): Promise<void> => {
+  await createAuthenticatedKy(accessToken).delete(
+    `/api/my-account/applications/${encodeURIComponent(applicationId)}/consent-organizations/${encodeURIComponent(organizationId)}`
+  );
+};
+
+export const revokeApplication = async (
+  accessToken: string,
+  applicationId: string
+): Promise<void> => {
+  await createAuthenticatedKy(accessToken).delete(
+    `/api/my-account/applications/${encodeURIComponent(applicationId)}`
+  );
+};

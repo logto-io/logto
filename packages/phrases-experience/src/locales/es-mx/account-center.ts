@@ -301,6 +301,12 @@ const account_center = {
     revoke_grant_description:
       'Esto revocará el acceso otorgado a esta aplicación. Los tokens de acceso emitidos previamente pueden seguir siendo válidos hasta que expiren. ¿Estás seguro de que deseas continuar?',
     revoke_grant_failed: 'Error al revocar algunos permisos. Por favor, inténtalo de nuevo.',
+    connected_organizations: 'Organizaciones conectadas',
+    revoke_organization: 'Eliminar',
+    revoke_organization_title: 'Eliminar acceso a la organización',
+    revoke_organization_description:
+      'Esto revocará el acceso a "{{organization}}" para "{{application}}". Los tokens de acceso emitidos previamente pueden seguir siendo válidos hasta que expiren. ¿Estás seguro de que deseas continuar?',
+    revoke_organization_success: 'Acceso a la organización eliminado correctamente.',
   },
 };
 

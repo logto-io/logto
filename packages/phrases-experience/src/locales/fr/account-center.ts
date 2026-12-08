@@ -304,6 +304,12 @@ const account_center = {
     revoke_grant_description:
       "Cela révoquera l'accès accordé à cette application. Les jetons d'accès déjà émis peuvent rester valides jusqu'à leur expiration. Êtes-vous sûr de vouloir continuer ?",
     revoke_grant_failed: 'Échec de la révocation de certaines autorisations. Veuillez réessayer.',
+    connected_organizations: 'Organisations connectées',
+    revoke_organization: 'Supprimer',
+    revoke_organization_title: "Supprimer l'accès à l'organisation",
+    revoke_organization_description:
+      "Cela révoquera l'accès à « {{organization}} » pour « {{application}} ». Les jetons d'accès déjà émis peuvent rester valides jusqu'à leur expiration. Êtes-vous sûr de vouloir continuer ?",
+    revoke_organization_success: "Accès à l'organisation supprimé avec succès.",
   },
 };
 
