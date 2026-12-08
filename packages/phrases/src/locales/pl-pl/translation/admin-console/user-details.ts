@@ -195,6 +195,12 @@ const user_details = {
     revoke_access_title: 'Cofnąć dostęp?',
     revoke_access_description:
       'Ta operacja cofnie dostęp aplikacji do konta tego użytkownika na wszystkich urządzeniach. Użytkownik musi ponownie udzielić autoryzacji, aby przywrócić dostęp. Wcześniej wydane tokeny dostępu mogą pozostać ważne do czasu ich wygaśnięcia.',
+    organizations_column: 'Organizacje',
+    revoke_organization_access: 'Cofnij dostęp do {{organizationName}}',
+    revoke_organization_access_title: 'Cofnąć dostęp do organizacji?',
+    revoke_organization_access_description:
+      'Ta operacja cofnie dostęp aplikacji do {{organizationName}} dla tego użytkownika. Użytkownik musi ponownie udzielić autoryzacji, aby przywrócić dostęp. Wcześniej wydane tokeny dostępu mogą pozostać ważne do czasu ich wygaśnięcia.',
+    organization_access_revoked: 'Dostęp do {{organizationName}} został cofnięty.',
   },
   connections: {
     title: 'Połączenie',

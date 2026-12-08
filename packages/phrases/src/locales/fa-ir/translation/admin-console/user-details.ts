@@ -191,6 +191,12 @@ const user_details = {
     revoke_access_title: 'لغو دسترسی؟',
     revoke_access_description:
       'این کار دسترسی برنامه به حساب این کاربر در همه دستگاه‌ها را لغو می‌کند. کاربر باید دوباره مجاز کند تا دسترسی بازیابی شود. توکن‌های دسترسی صادرشده قبلی ممکن است تا زمان انقضا معتبر بمانند.',
+    organizations_column: 'سازمان‌ها',
+    revoke_organization_access: 'لغو دسترسی به {{organizationName}}',
+    revoke_organization_access_title: 'لغو دسترسی سازمان؟',
+    revoke_organization_access_description:
+      'این کار دسترسی برنامه به {{organizationName}} را برای این کاربر لغو می‌کند. کاربر باید دوباره مجاز کند تا دسترسی بازیابی شود. توکن‌های دسترسی صادرشده قبلی ممکن است تا زمان انقضا معتبر بمانند.',
+    organization_access_revoked: 'دسترسی به {{organizationName}} لغو شد.',
   },
   connections: {
     title: 'اتصال',

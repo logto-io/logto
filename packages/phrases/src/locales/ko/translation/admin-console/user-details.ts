@@ -189,6 +189,12 @@ const user_details = {
     revoke_access_title: '접근 권한을 취소하시겠습니까?',
     revoke_access_description:
       '이 작업은 모든 기기에서 이 사용자의 계정에 대한 앱 접근 권한을 취소합니다. 접근 권한을 복구하려면 사용자가 다시 승인해야 합니다. 이미 발급된 액세스 토큰은 만료될 때까지 유효할 수 있습니다.',
+    organizations_column: '조직',
+    revoke_organization_access: '{{organizationName}} 접근 권한 취소',
+    revoke_organization_access_title: '조직 접근 권한을 취소하시겠습니까?',
+    revoke_organization_access_description:
+      '이 작업은 이 사용자의 {{organizationName}}에 대한 앱 접근 권한을 취소합니다. 접근 권한을 복구하려면 사용자가 다시 승인해야 합니다. 이미 발급된 액세스 토큰은 만료될 때까지 유효할 수 있습니다.',
+    organization_access_revoked: '{{organizationName}}에 대한 접근 권한이 취소되었습니다.',
   },
   connections: {
     title: '연결',

@@ -191,6 +191,12 @@ const user_details = {
     revoke_access_title: 'เพิกถอนการเข้าถึง?',
     revoke_access_description:
       'การดำเนินการนี้จะเพิกถอนสิทธิ์เข้าถึงบัญชีของผู้ใช้นี้จากแอปในทุกอุปกรณ์ ผู้ใช้ต้องอนุญาตใหม่อีกครั้งเพื่อกู้คืนการเข้าถึง โทเค็นการเข้าถึงที่ออกไปก่อนหน้านี้อาจยังใช้งานได้จนกว่าจะหมดอายุ',
+    organizations_column: 'องค์กร',
+    revoke_organization_access: 'เพิกถอนการเข้าถึง {{organizationName}}',
+    revoke_organization_access_title: 'เพิกถอนการเข้าถึงองค์กร?',
+    revoke_organization_access_description:
+      'การดำเนินการนี้จะเพิกถอนสิทธิ์เข้าถึง {{organizationName}} ของแอปสำหรับผู้ใช้นี้ ผู้ใช้ต้องอนุญาตใหม่อีกครั้งเพื่อกู้คืนการเข้าถึง โทเค็นการเข้าถึงที่ออกไปก่อนหน้านี้อาจยังใช้งานได้จนกว่าจะหมดอายุ',
+    organization_access_revoked: 'เพิกถอนสิทธิ์เข้าถึง {{organizationName}} แล้ว',
   },
   connections: {
     title: 'การเชื่อมต่อ',
