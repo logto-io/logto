@@ -621,7 +621,10 @@ describe('oidc provider init', () => {
     expect(assertUserHasApplicationAccess).not.toHaveBeenCalled();
   });
 
-  it('should defer grant loading and application access check while select_account is pending', async () => {
+  it.each([
+    ['select_account is pending', {}],
+    ['one_time_token consent guard is pending for select_account', { one_time_token: 'token' }],
+  ])('should defer grant loading and application access check while %s', async (_, params) => {
     const assertUserHasApplicationAccess = jest
       .fn()
       .mockRejectedValueOnce(new RequestError('oidc.access_denied'));
@@ -641,6 +644,7 @@ describe('oidc provider init', () => {
       account: { accountId, claims: async () => ({ sub: accountId }) },
       client: createTestClient(),
       session,
+      params,
       promptPending: (name: string) => name === selectAccountPrompt,
     });
 

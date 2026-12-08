@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- interaction policy tests share one context harness; splitting fragments the shared mock setup. */
 import { AuthenticationContextMode, LogtoAcr } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { errors, type KoaContextWithOIDC } from 'oidc-provider';
@@ -120,14 +121,49 @@ describe('buildInteractionPolicy', () => {
     ).toBe(false);
   });
 
+  const selectPending = [selectAccountPrompt];
+  const oneTimeToken = { one_time_token: 'token' };
+
   it.each([
     [{ result: { select_account: 'another' } }, true],
-    [{ params: { one_time_token: 'token' }, pendingPrompts: [selectAccountPrompt] }, true],
+    // One-time token links must not bypass consent guard / `/switch-account` by forcing `login`.
+    [{ session: {}, params: oneTimeToken, pendingPrompts: selectPending }, false],
     [{ result: { select_account: 'another', login: { accountId } } }, false],
   ] satisfies Array<[Parameters<typeof buildContext>[0], boolean]>)(
     'checks whether fresh sign-in is needed for %j',
     (context, expected) => {
       const check = getLoginPrompt().checks.get('sign_in_with_another_account');
+      expect(check?.check(buildContext(context))).toBe(expected);
+    }
+  );
+
+  it.each([
+    [{ session: {}, params: oneTimeToken, pendingPrompts: selectPending }, true],
+    [{ params: oneTimeToken, pendingPrompts: selectPending }, false],
+    [
+      {
+        session: {},
+        params: oneTimeToken,
+        pendingPrompts: selectPending,
+        result: { login: { accountId } },
+      },
+      false,
+    ],
+    [
+      {
+        session: {},
+        params: oneTimeToken,
+        pendingPrompts: selectPending,
+        result: { consent: { grantId: 'grant-id' } },
+      },
+      false,
+    ],
+    [{ session: {}, pendingPrompts: selectPending }, false],
+    [{ session: {}, params: oneTimeToken }, false],
+  ] satisfies Array<[Parameters<typeof buildContext>[0], boolean]>)(
+    'routes active-session one_time_token select_account requests to consent for %j',
+    (context, expected) => {
+      const check = buildInteractionPolicy().get('consent')?.checks.get('one_time_token_consent');
       expect(check?.check(buildContext(context))).toBe(expected);
     }
   );
@@ -470,3 +506,4 @@ describe('buildInteractionPolicy', () => {
     });
   });
 });
+/* eslint-enable max-lines */

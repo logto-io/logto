@@ -41,6 +41,7 @@ import {
   buildInteractionPolicy,
   isAccountSelectionPending,
   isFreshAccountSignInPending,
+  isOneTimeTokenConsentPending,
   selectAccountPrompt,
 } from '#src/oidc/interaction-policy.js';
 import {
@@ -120,11 +121,13 @@ export const consentAuthorizationRoutes: ReadonlySet<string> = new Set([
   'device_resume',
 ]);
 
-// While `prompt=select_account` (or its follow-up fresh sign-in) is pending, skip loading the
-// current account's existing grant so its access and scope checks do not throw (e.g.
-// `access_denied`) before the user can choose another account.
+// While `prompt=select_account` (or its follow-up fresh sign-in / one-time token consent guard)
+// is pending, skip loading the current account's existing grant so its access and scope checks do
+// not throw (e.g. `access_denied`) before the user can choose or switch to another account.
 const shouldDeferGrantLoad = (ctx: KoaContextWithOIDC) =>
-  isAccountSelectionPending(ctx) || isFreshAccountSignInPending(ctx);
+  isAccountSelectionPending(ctx) ||
+  isFreshAccountSignInPending(ctx) ||
+  isOneTimeTokenConsentPending(ctx);
 
 export default function initOidc(
   tenantId: string,

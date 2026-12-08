@@ -4,6 +4,7 @@ import {
   ApplicationType,
   InteractionEvent,
   LogtoAcr,
+  OneTimeTokenStatus,
   type PublicUserInfo,
   defaultTenantId,
 } from '@logto/schemas';
@@ -15,6 +16,11 @@ import api from '#src/api/api.js';
 import { assignUserConsentScopes } from '#src/api/application-user-consent-scope.js';
 import { createApplicationWithSecret, deleteApplication } from '#src/api/application.js';
 import { consent } from '#src/api/interaction.js';
+import {
+  createOneTimeToken,
+  deleteOneTimeTokenById,
+  getOneTimeTokenById,
+} from '#src/api/one-time-token.js';
 import { getSubmittingCallbackUri } from '#src/client/callback-uri.js';
 import { ExperienceClient } from '#src/client/experience/index.js';
 import { logtoUrl } from '#src/constants.js';
@@ -71,6 +77,10 @@ class FirstPartySelectionClient extends ExperienceClient {
     assert(callbackUri, new Error('Authorization did not issue a callback code'));
     this.mergeRawCookies(authCodeResponse.headers.getSetCookie());
 
+    return this.logto.handleSignInCallback(callbackUri);
+  }
+
+  public async handleSignInCallback(callbackUri: string) {
     return this.logto.handleSignInCallback(callbackUri);
   }
 }
@@ -357,6 +367,83 @@ describe('prompt=select_account', () => {
     } finally {
       await userApi.cleanUp();
       await Promise.all([deleteApplication(app.id), deleteApplication(newApp.id), pool.end()]);
+    }
+  });
+
+  it('routes active-session one_time_token requests with prompt=select_account through /switch-account', async () => {
+    await enableAllPasswordSignInMethods();
+
+    const userApi = new UserApiTest();
+    const app = await createTraditionalApp('Account selection one-time token test', false);
+    const current = generateNewUserProfile({
+      username: true,
+      primaryEmail: true,
+      password: true,
+    });
+    const other = generateNewUserProfile({
+      username: true,
+      primaryEmail: true,
+      password: true,
+    });
+    const [currentUser] = await Promise.all([userApi.create(current), userApi.create(other)]);
+    const oneTimeToken = await createOneTimeToken({ email: other.primaryEmail });
+
+    try {
+      const client = new FirstPartySelectionClient({ appId: app.id, appSecret: app.secret });
+      const initial = await authorizeWithSession(client, options, redirectUri);
+      expect(initial).toMatchObject({ status: 303, location: `/sign-in?app_id=${app.id}` });
+
+      await client.initInteraction({ interactionEvent: InteractionEvent.SignIn });
+      const firstSignIn = await submitPassword(client, current);
+      await client.processSession(firstSignIn.redirectTo);
+
+      const assertSwitchAccountRedirect = async (prompt: Prompt | Prompt[]) => {
+        const authResult = await authorizeWithSession(
+          client,
+          {
+            prompt,
+            extraParams: {
+              one_time_token: oneTimeToken.token,
+              login_hint: other.primaryEmail,
+            },
+          },
+          redirectUri
+        );
+        expect(authResult).toMatchObject({
+          status: 303,
+          location: `/consent?app_id=${app.id}`,
+        });
+
+        const consentResponse = await ky.get(`${logtoUrl}/consent`, {
+          headers: { cookie: client.getCookieHeader('/consent') },
+          redirect: 'manual',
+          throwHttpErrors: false,
+        });
+        expect(consentResponse.status).toBe(302);
+        expect(consentResponse.headers.get('location')).toBe(
+          `switch-account?login_hint=${encodeURIComponent(other.primaryEmail)}&one_time_token=${oneTimeToken.token}`
+        );
+
+        await expect(getOneTimeTokenById(oneTimeToken.id)).resolves.toMatchObject({
+          status: OneTimeTokenStatus.Active,
+        });
+      };
+
+      await assertSwitchAccountRedirect('select_account' as Prompt);
+      await assertSwitchAccountRedirect(['select_account' as Prompt, Prompt.Consent]);
+
+      // The active session must remain intact until the user confirms switching on `/switch-account`.
+      const silent = await authorizeWithSession(client, { prompt: Prompt.None }, redirectUri);
+      expect(silent.status).toBe(303);
+      expect(silent.location.startsWith(redirectUri)).toBe(true);
+      await client.handleSignInCallback(silent.location);
+      await expect(client.getIdTokenClaims()).resolves.toMatchObject({ sub: currentUser.id });
+    } finally {
+      await Promise.allSettled([
+        deleteOneTimeTokenById(oneTimeToken.id),
+        userApi.cleanUp(),
+        deleteApplication(app.id),
+      ]);
     }
   });
 });

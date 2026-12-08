@@ -45,10 +45,19 @@ export const isAccountSelectionPending = ({ oidc }: KoaContextWithOIDC) =>
   oidc.promptPending(selectAccountPrompt);
 
 export const isFreshAccountSignInPending = ({ oidc }: KoaContextWithOIDC) =>
+  !oidc.result?.login && oidc.result?.[selectAccountPrompt] === 'another';
+
+/**
+ * Route an active-session `one_time_token` request carrying `prompt=select_account` through the
+ * `consent` prompt so `koaConsentGuard` can enforce `/switch-account` confirmation when
+ * `login_hint` differs from the signed-in user (instead of jumping straight to `login`).
+ */
+export const isOneTimeTokenConsentPending = ({ oidc }: KoaContextWithOIDC) =>
+  Boolean(oidc.session?.accountId) &&
   !oidc.result?.login &&
-  (oidc.result?.[selectAccountPrompt] === 'another' ||
-    // An app can request account selection by default. Honor the one-time link in that case.
-    (Boolean(oidc.params?.one_time_token) && oidc.promptPending(selectAccountPrompt)));
+  !oidc.result?.consent &&
+  Boolean(oidc.params?.one_time_token) &&
+  oidc.promptPending(selectAccountPrompt);
 
 const hasSessionForStepUp = (ctx: KoaContextWithOIDC) =>
   Boolean(ctx.oidc.session?.accountId) && !isFreshAccountSignInPending(ctx);
@@ -241,8 +250,9 @@ const buildAcrUnmetCheck = () =>
 /**
  * Build the interaction policy: the provider's default policy with:
  * - the `select_account` prompt registered before `login` for single-session account selection
- *   (paired with `sign_in_with_another_account` on `login` when the user chooses another account
- *   or presents a one-time token);
+ *   (paired with `sign_in_with_another_account` on `login` when the user chooses another account,
+ *   and `one_time_token_consent` on `consent` so active-session one-time token links go through
+ *   `koaConsentGuard` / `/switch-account` confirmation);
  * - the `acr_values` / `max_age` check registered first in the login prompt.
  *
  * The login prompt details always carry the requested values when the request has supported
@@ -253,8 +263,10 @@ const buildAcrUnmetCheck = () =>
 export const buildInteractionPolicy = (): interactionPolicy.DefaultPolicy => {
   const policy = base();
   const loginPrompt = policy.get('login');
+  const consentPrompt = policy.get('consent');
 
   assert(loginPrompt, new TypeError('The default interaction policy has no login prompt'));
+  assert(consentPrompt, new TypeError('The default interaction policy has no consent prompt'));
 
   loginPrompt.checks.add(buildAcrUnmetCheck(), 0);
 
@@ -276,6 +288,14 @@ export const buildInteractionPolicy = (): interactionPolicy.DefaultPolicy => {
       'The end-user chose to sign in with another account',
       'login_required',
       isFreshAccountSignInPending
+    )
+  );
+  consentPrompt.checks.add(
+    new Check(
+      'one_time_token_consent',
+      'One-time token requires consent guard evaluation',
+      'consent_required',
+      isOneTimeTokenConsentPending
     )
   );
 
