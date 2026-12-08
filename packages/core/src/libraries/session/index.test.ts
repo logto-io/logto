@@ -7,7 +7,6 @@ import {
   type ActiveRegisteredApplicationGrantInstance,
 } from '#src/queries/oidc-model-instance.js';
 import type Queries from '#src/tenants/Queries.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 
 import { createSessionLibrary } from './index.js';
 
@@ -22,7 +21,14 @@ describe('findUserActiveApplicationGrants', () => {
     async () => []
   );
 
+  const findOrganizationsByApplicationIdsAndUserId = jest.fn(async () => []);
+
   const sessionLibrary = createSessionLibrary({
+    applications: {
+      userConsentOrganizations: {
+        findOrganizationsByApplicationIdsAndUserId,
+      },
+    },
     oidcModelInstances: {
       findUserActiveApplicationGrants: findActiveApplicationGrants,
       findUserActiveCimdGrants: findActiveCimdGrants,
@@ -54,15 +60,11 @@ describe('findUserActiveApplicationGrants', () => {
     payload: { ...basePayload, clientId: 'app-1' },
     expiresAt: 1_700_000_600_000,
     application: { id: 'app-1', name: 'App One' },
+    organizations: [],
   };
-
-  beforeEach(() => {
-    setDevFeaturesEnabled(false);
-  });
 
   afterEach(() => {
     jest.clearAllMocks();
-    resetDevFeaturesEnabled();
   });
 
   it('should pass registered application grants through', async () => {

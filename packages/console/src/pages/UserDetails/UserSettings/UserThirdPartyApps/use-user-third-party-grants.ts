@@ -7,7 +7,6 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 
-import { isDevFeaturesEnabled } from '@/consts/env';
 import useApi, { type RequestError } from '@/hooks/use-api';
 
 export type GrantedThirdPartyAppRow = {
@@ -46,8 +45,7 @@ function useUserThirdPartyGrants(userId: string) {
         applicationName,
         createdAt: new Date(iat * 1000).toLocaleString(i18n.language),
         grantIds,
-        // DEV: Incremental organization consent
-        ...(isDevFeaturesEnabled && !isCimdClientId(applicationId) && organizations?.length
+        ...(!isCimdClientId(applicationId) && organizations?.length
           ? { organizations }
           : undefined),
       })
@@ -63,15 +61,14 @@ function useUserThirdPartyGrants(userId: string) {
           ...app.grantIds.map(async (grantId) =>
             api.delete(`api/users/${userId}/grants/${grantId}`)
           ),
-          // DEV: Incremental organization consent
-          ...(isDevFeaturesEnabled && !isCimdClientId(app.applicationId)
-            ? [
+          ...(isCimdClientId(app.applicationId)
+            ? []
+            : [
                 api.put(
                   `api/applications/${encodeURIComponent(app.applicationId)}/users/${encodeURIComponent(userId)}/consent-organizations`,
                   { json: { organizationIds: [] } }
                 ),
-              ]
-            : []),
+              ]),
         ];
 
         await Promise.allSettled(requests);
@@ -85,8 +82,7 @@ function useUserThirdPartyGrants(userId: string) {
 
   const removeOrganizationConsent = useCallback(
     async (applicationId: string, organizationId: string) => {
-      // DEV: Incremental organization consent
-      if (!isDevFeaturesEnabled || isCimdClientId(applicationId)) {
+      if (isCimdClientId(applicationId)) {
         return false;
       }
 

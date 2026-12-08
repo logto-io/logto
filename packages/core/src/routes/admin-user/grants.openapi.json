@@ -20,8 +20,7 @@
                       "items": {
                         "properties": {
                           "organizations": {
-                            "description": "Organizations consented by the user for this registered third-party application. Omitted for first-party applications and CIMD clients.",
-                            "x-logto-dev-feature": true
+                            "description": "Organizations consented by the user for this registered third-party application. Omitted for first-party applications and CIMD clients."
                           }
                         }
                       }

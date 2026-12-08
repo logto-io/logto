@@ -16,7 +16,6 @@ import { consent, getConsentInfo } from '#src/api/interaction.js';
 import { OrganizationScopeApi } from '#src/api/organization-scope.js';
 import { createResource, deleteResource } from '#src/api/resource.js';
 import { createScope } from '#src/api/scope.js';
-import { isDevFeaturesEnabled } from '#src/constants.js';
 import { initExperienceClient } from '#src/helpers/client.js';
 import { OrganizationApiTest, OrganizationRoleApiTest } from '#src/helpers/organization.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
@@ -145,8 +144,7 @@ describe('consent api organization scope columns persistence', () => {
       const { redirectTo } = await client.submitInteraction();
       await client.processSession(redirectTo, false);
 
-      // With dev features off, consent read stays live-role filtered (`scope1` only);
-      // with dev features on, incremental org consent shows all requested app-enabled org scopes.
+      // Incremental org consent shows all requested app-enabled org scopes regardless of live roles.
       const consentInfo = await client.send(getConsentInfo);
       const orgMissingScopes = consentInfo.organizations?.[0]?.missingResourceScopes ?? [];
       expect(
@@ -157,12 +155,8 @@ describe('consent api organization scope columns persistence', () => {
       const apiMissingScopes = orgMissingScopes
         .find(({ resource: { indicator } }) => indicator === resource.indicator)
         ?.scopes.map(({ name }) => name);
-      if (isDevFeaturesEnabled) {
-        expect(apiMissingScopes).toHaveLength(2);
-        expect(apiMissingScopes).toEqual(expect.arrayContaining([scope1.name, scope2.name]));
-      } else {
-        expect(apiMissingScopes).toEqual([scope1.name]);
-      }
+      expect(apiMissingScopes).toHaveLength(2);
+      expect(apiMissingScopes).toEqual(expect.arrayContaining([scope1.name, scope2.name]));
 
       const { redirectTo: consentRedirectTo } = await client.send(consent, {
         organizationIds: [organization.id],
@@ -174,8 +168,8 @@ describe('consent api organization scope columns persistence', () => {
       const persistedRow = await findConsentRow(app.id, user.id, organization.id);
       expect(persistedRow?.organizationScopes).toEqual([orgScope.name]);
       expect(Object.keys(persistedRow?.resourceScopes ?? {})).toEqual([resource.indicator]);
-      expect(persistedRow?.resourceScopes?.[resource.indicator]).toHaveLength(2);
-      expect(persistedRow?.resourceScopes?.[resource.indicator]).toEqual(
+      expect(persistedRow?.resourceScopes[resource.indicator]).toHaveLength(2);
+      expect(persistedRow?.resourceScopes[resource.indicator]).toEqual(
         expect.arrayContaining([scope1.name, scope2.name])
       );
 

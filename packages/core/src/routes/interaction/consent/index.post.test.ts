@@ -2,13 +2,10 @@ import { ReservedResource, ReservedScope, UserScope } from '@logto/core-kit';
 import { createMockUtils } from '@logto/shared/esm';
 
 import { mockUser } from '#src/__mocks__/index.js';
-import { EnvSet } from '#src/env-set/index.js';
 
 import {
   apiResource,
   createConsentRouteTestSetup,
-  extraApiResource,
-  extraBillingScope,
   orgA,
   orgApiReadScope,
   orgApiWriteScope,
@@ -32,14 +29,8 @@ const { default: consentRoutes } = await import('./index.js');
 const setupConsentRouteTest = createConsentRouteTestSetup(consentRoutes);
 
 describe('POST /interaction/consent (incremental organization consent)', () => {
-  const originalIsDevFeaturesEnabled = EnvSet.values.isDevFeaturesEnabled;
-
   beforeEach(() => {
     consentMock.mockClear();
-  });
-
-  afterAll(() => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', originalIsDevFeaturesEnabled);
   });
 
   it('merges valid requested org scopes into the chosen org and writes zero Grant.rejected in Picker Mode', async () => {
@@ -59,24 +50,15 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ redirectTo: 'https://client.example.com/resume' });
-    expect(spies.upsertConsentedScopes).toHaveBeenCalledWith(
-      {
-        applicationId: thirdPartyApp.id,
-        userId: mockUser.id,
-        organizationId: orgA.id,
-        organizationScopes: [orgReadScope.name, orgWriteScope.name],
-        resourceScopes: {
-          [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
-        },
+    expect(spies.upsertConsentedScopes).toHaveBeenCalledWith({
+      applicationId: thirdPartyApp.id,
+      userId: mockUser.id,
+      organizationId: orgA.id,
+      organizationScopes: [orgReadScope.name, orgWriteScope.name],
+      resourceScopes: {
+        [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
       },
-      {
-        organizationScopes: [orgReadScope.name, orgWriteScope.name],
-        resourceScopes: {
-          [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
-          [extraApiResource.indicator]: [extraBillingScope.name],
-        },
-      }
-    );
+    });
     expect(spies.insertConsentOrganizations).not.toHaveBeenCalled();
     expect(consentMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -213,9 +195,8 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     );
   });
 
-  it('preserves legacy POST /consent behavior when organizationConsent is omitted or dev features are disabled', async () => {
-    const omitted = setupConsentRouteTest({
-      isDevFeaturesEnabled: true,
+  it('uses incremental consent for registered third-party apps even when organizationConsent is omitted, while preserving CIMD grant-scoped consent', async () => {
+    const registered = setupConsentRouteTest({
       promptDetails: {
         missingOIDCScope: [UserScope.Organizations],
         missingResourceScopes: {
@@ -224,39 +205,57 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
       },
     });
 
-    const legacyResponse = await omitted.requester.post('/interaction/consent').send({
+    const multiOrgResponse = await registered.requester.post('/interaction/consent').send({
       organizationIds: [orgA.id, orgB.id],
     });
+    expect(multiOrgResponse.status).toBe(400);
+    expect(registered.spies.upsertConsentedScopes).not.toHaveBeenCalled();
+    expect(registered.spies.insertConsentOrganizations).not.toHaveBeenCalled();
 
-    expect(legacyResponse.status).toBe(200);
-    expect(omitted.spies.upsertConsentedScopes).not.toHaveBeenCalled();
-    expect(omitted.spies.insertConsentOrganizations).toHaveBeenCalled();
+    const singleOrgResponse = await registered.requester.post('/interaction/consent').send({
+      organizationIds: [orgA.id],
+    });
+    expect(singleOrgResponse.status).toBe(200);
+    expect(registered.spies.upsertConsentedScopes).toHaveBeenCalledWith({
+      applicationId: thirdPartyApp.id,
+      userId: mockUser.id,
+      organizationId: orgA.id,
+      organizationScopes: [orgReadScope.name, orgWriteScope.name],
+      resourceScopes: {
+        [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
+      },
+    });
+    expect(registered.spies.insertConsentOrganizations).not.toHaveBeenCalled();
     expect(consentMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        resourceScopesToReject: {
-          [apiResource.indicator]: [orgApiWriteScope.name],
-        },
+        resourceScopesToReject: {},
+        clearLegacyRejectedScopes: true,
       })
     );
 
     consentMock.mockClear();
 
-    const flagOff = setupConsentRouteTest({
-      isDevFeaturesEnabled: false,
+    const cimd = setupConsentRouteTest({
+      cimdClientId: 'https://client.example.com/metadata.json',
       promptDetails: {
         missingOIDCScope: [UserScope.Organizations],
-        missingResourceScopes: { [apiResource.indicator]: [orgApiReadScope.name] },
+        missingResourceScopes: {
+          [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
+        },
       },
     });
-
-    const flagOffResponse = await flagOff.requester.post('/interaction/consent').send({
-      organizationConsent: true,
-      organizationIds: [orgA.id, orgB.id],
+    const cimdResponse = await cimd.requester.post('/interaction/consent').send({
+      organizationIds: [orgA.id],
     });
 
-    expect(flagOffResponse.status).toBe(200);
-    expect(flagOff.spies.upsertConsentedScopes).not.toHaveBeenCalled();
-    expect(flagOff.spies.insertConsentOrganizations).toHaveBeenCalled();
+    expect(cimdResponse.status).toBe(200);
+    expect(cimd.spies.upsertConsentedScopes).not.toHaveBeenCalled();
+    expect(cimd.spies.insertConsentOrganizations).not.toHaveBeenCalled();
+    expect(consentMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        cimdOrganizationId: orgA.id,
+      })
+    );
   });
 
   it('includes healable personal legacy Grant.rejected scopes in resourceScopesToGrant and enables clearLegacyRejectedScopes', async () => {

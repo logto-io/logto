@@ -49,17 +49,14 @@ type ResolveIssuableOrganizationScopesOptions = {
   orgConsentedScopes?: ReadonlySet<string>;
 };
 
-// DEV: Incremental organization consent
 export const resolveOrganizationConsentedScopes = async ({
   queries,
-  libraries,
   applicationId,
   userId,
   organizationId,
   indicator,
 }: {
   queries: Queries;
-  libraries: Pick<Libraries, 'applications'>;
   applicationId: string;
   userId: string;
   organizationId: string;
@@ -75,20 +72,8 @@ export const resolveOrganizationConsentedScopes = async ({
     return new Set();
   }
 
-  // Temporary fallback for pre-backfill legacy NULL rows while dev features are enabled.
-  if (row.resourceScopes === null && row.organizationScopes === null) {
-    const { resourceScopes, organizationScopes } =
-      await libraries.applications.getApplicationEnabledOrganizationConsentScopes(applicationId);
-
-    return new Set(
-      typeof indicator === 'string' ? (resourceScopes[indicator] ?? []) : organizationScopes
-    );
-  }
-
   return new Set(
-    typeof indicator === 'string'
-      ? (row.resourceScopes?.[indicator] ?? [])
-      : (row.organizationScopes ?? [])
+    typeof indicator === 'string' ? (row.resourceScopes[indicator] ?? []) : row.organizationScopes
   );
 };
 

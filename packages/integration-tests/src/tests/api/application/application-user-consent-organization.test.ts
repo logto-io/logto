@@ -365,8 +365,8 @@ describe('assign user consent organizations to application', () => {
           expect.arrayContaining([orgScope1.name, orgScope2.name])
         );
         expect(Object.keys(thirdOrgRow?.resourceScopes ?? {})).toEqual([resource.indicator]);
-        expect(thirdOrgRow?.resourceScopes?.[resource.indicator]).toHaveLength(2);
-        expect(thirdOrgRow?.resourceScopes?.[resource.indicator]).toEqual(
+        expect(thirdOrgRow?.resourceScopes[resource.indicator]).toHaveLength(2);
+        expect(thirdOrgRow?.resourceScopes[resource.indicator]).toEqual(
           expect.arrayContaining([orgResourceScope1.name, orgResourceScope2.name])
         );
       } finally {
@@ -377,48 +377,6 @@ describe('assign user consent organizations to application', () => {
           organizationScopeApi.delete(orgScope2.id),
           deleteResource(resource.id),
         ]);
-      }
-    });
-
-    it('PUT preserves NULL scopes on a retained legacy row while populating new organizations', async () => {
-      const app = await createApplication(
-        `${testPrefix}:legacy-null-row-app`,
-        ApplicationType.Traditional,
-        { isThirdParty: true }
-      );
-      const adminUser = userIds.get('adminUser')!;
-      const adminOrg = organizations.get('adminOrganization')!;
-      const guestOrg = organizations.get('guestOrganization')!;
-
-      try {
-        await postApplicationUserConsentOrganization(app.id, adminUser, {
-          organizationIds: [adminOrg.id],
-        });
-
-        // Simulate a legacy row created before the scope columns were populated.
-        await pool.query(sql`
-          update application_user_consent_organizations
-          set resource_scopes = null, organization_scopes = null
-          where tenant_id = ${defaultTenantId}
-            and application_id = ${app.id}
-            and user_id = ${adminUser}
-            and organization_id = ${adminOrg.id}
-        `);
-
-        await putApplicationUserConsentOrganization(app.id, adminUser, {
-          organizationIds: [adminOrg.id, guestOrg.id],
-        });
-
-        await expect(findConsentRow(app.id, adminUser, adminOrg.id)).resolves.toEqual({
-          resourceScopes: null,
-          organizationScopes: null,
-        });
-        await expect(findConsentRow(app.id, adminUser, guestOrg.id)).resolves.toEqual({
-          resourceScopes: {},
-          organizationScopes: [],
-        });
-      } finally {
-        await deleteApplication(app.id);
       }
     });
   });

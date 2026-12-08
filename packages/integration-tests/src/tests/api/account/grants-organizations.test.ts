@@ -27,7 +27,7 @@ import {
   findSessionByAppId,
 } from '#src/helpers/session.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
-import { devFeatureTest, generateTestName } from '#src/utils.js';
+import { generateTestName } from '#src/utils.js';
 
 const tokenEndpoint = `${defaultConfig.endpoint}/oidc/token`;
 const verificationRecordIdHeader = 'logto-verification-id';
@@ -76,7 +76,7 @@ const exchangeRefreshTokenForOrganization = async ({
     }),
   });
 
-devFeatureTest.describe('account center grant organizations and revocation', () => {
+describe('account center grant organizations and revocation', () => {
   beforeAll(async () => {
     await enableAllPasswordSignInMethods();
     await enableAllAccountCenterFields(authedAdminApi);

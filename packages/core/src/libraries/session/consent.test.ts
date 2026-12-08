@@ -6,7 +6,6 @@ import { mockUser } from '#src/__mocks__/user.js';
 import { EnvSet } from '#src/env-set/index.js';
 import { markAppLevelAccessControlChecked } from '#src/oidc/application-access-control.js';
 import type Queries from '#src/tenants/Queries.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { GrantMock, createMockProvider } from '#src/test-utils/oidc-provider.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
@@ -79,7 +78,6 @@ type Interaction = Awaited<ReturnType<Provider['interactionDetails']>>;
 describe('consent', () => {
   afterEach(() => {
     jest.clearAllMocks();
-    resetDevFeaturesEnabled();
     Reflect.deleteProperty(existGrant, 'rejected');
   });
 
@@ -235,7 +233,6 @@ describe('consent', () => {
   });
 
   it('clears confirmed scopes from legacy grant.rejected before save for registered apps when clearLegacyRejectedScopes is enabled', async () => {
-    setDevFeaturesEnabled(true);
     setExistGrantRejected({
       openid: { scope: 'profile' },
       resources: {
@@ -267,7 +264,7 @@ describe('consent', () => {
     expect(grantSave).toHaveBeenCalled();
   });
 
-  it('does not mutate grant.rejected when clearLegacyRejectedScopes is false, dev features are disabled, or client is CIMD', async () => {
+  it('does not mutate grant.rejected when clearLegacyRejectedScopes is false or client is CIMD', async () => {
     const initialRejected = {
       resources: { resource1: 'scope1' },
     };
@@ -277,8 +274,7 @@ describe('consent', () => {
     } as unknown as Interaction;
     const provider = createMockProvider(jest.fn().mockResolvedValue(interactionDetails), Grant);
 
-    // Flag on, clearLegacyRejectedScopes omitted.
-    setDevFeaturesEnabled(true);
+    // Omitted clearLegacyRejectedScopes.
     setExistGrantRejected({ resources: { ...initialRejected.resources } });
     await consent({
       ctx: context,
@@ -290,27 +286,12 @@ describe('consent', () => {
     });
     expect(existGrant.rejected).toEqual(initialRejected);
 
-    // Flag off, clearLegacyRejectedScopes true.
-    setDevFeaturesEnabled(false);
-    setExistGrantRejected({ resources: { ...initialRejected.resources } });
-    await consent({
-      ctx: context,
-      provider,
-      envSet: mockEnvSet,
-      queries,
-      interactionDetails,
-      resourceScopesToGrant: { resource1: ['scope1'] },
-      clearLegacyRejectedScopes: true,
-    });
-    expect(existGrant.rejected).toEqual(initialRejected);
-
-    // CIMD client, flag on, clearLegacyRejectedScopes true.
+    // CIMD client with clearLegacyRejectedScopes true.
     class MockCimdEnvSet extends EnvSet {
       override get oidc(): EnvSet['oidc'] {
         return { ...mockEnvSet.oidc, cimdEnabled: true };
       }
     }
-    setDevFeaturesEnabled(true);
     setExistGrantRejected({ resources: { ...initialRejected.resources } });
     const cimdDetails = {
       ...baseInteractionDetails,

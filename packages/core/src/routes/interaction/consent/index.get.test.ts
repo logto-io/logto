@@ -7,7 +7,6 @@ import {
 } from '@logto/schemas';
 
 import { mockUser } from '#src/__mocks__/index.js';
-import { EnvSet } from '#src/env-set/index.js';
 
 import consentRoutes from './index.js';
 import {
@@ -36,12 +35,6 @@ const summarizeMissingResourceScopes = (list: readonly MissingResourceScopes[] =
 const setupConsentRouteTest = createConsentRouteTestSetup(consentRoutes);
 
 describe('consent GET routes (incremental organization consent)', () => {
-  const originalIsDevFeaturesEnabled = EnvSet.values.isDevFeaturesEnabled;
-
-  afterAll(() => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', originalIsDevFeaturesEnabled);
-  });
-
   describe('GET /interaction/consent', () => {
     it('returns Picker Mode with unconnected-first sorting, lightweight non-initial orgs, and zero live-role queries even when organizations is not in missingOIDCScope', async () => {
       const { requester, spies } = setupConsentRouteTest({
@@ -224,30 +217,8 @@ describe('consent GET routes (incremental organization consent)', () => {
       expect(spies.organizationMembershipExists).not.toHaveBeenCalled();
     });
 
-    it('preserves legacy behavior when isDevFeaturesEnabled is false or client is CIMD', async () => {
-      const flagOff = setupConsentRouteTest({
-        isDevFeaturesEnabled: false,
-        promptDetails: {
-          missingOIDCScope: [UserScope.Organizations],
-          missingResourceScopes: {
-            [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
-          },
-        },
-      });
-
-      const flagOffResponse = await flagOff.requester.get('/interaction/consent');
-      const flagOffBody = consentInfoResponseGuard.parse(flagOffResponse.body);
-
-      expect(flagOffResponse.status).toBe(200);
-      expect(flagOffBody.organizationId).toBeUndefined();
-      expect(flagOffBody.organizations).toHaveLength(2);
-      expect(flagOffBody.organizations?.[0]).not.toHaveProperty('isConnected');
-      expect(flagOffBody.organizations?.[0]).not.toHaveProperty('consentedResourceScopes');
-      expect(flagOff.spies.getOrganizationsByUserId).toHaveBeenCalledWith(mockUser.id);
-      expect(flagOff.spies.getOrganizationIdsAndNamesByUserId).not.toHaveBeenCalled();
-
+    it('preserves legacy behavior for CIMD clients', async () => {
       const cimd = setupConsentRouteTest({
-        isDevFeaturesEnabled: true,
         cimdClientId: 'https://client.example.com/metadata.json',
         promptDetails: {
           missingOIDCScope: [UserScope.Organizations],
@@ -322,13 +293,6 @@ describe('consent GET routes (incremental organization consent)', () => {
   });
 
   describe('GET /interaction/consent/organizations/:organizationId', () => {
-    it('returns 404 when isDevFeaturesEnabled is false', async () => {
-      const { requester } = setupConsentRouteTest({ isDevFeaturesEnabled: false });
-      const response = await requester.get(`/interaction/consent/organizations/${orgA.id}`);
-
-      expect(response.status).toBe(404);
-    });
-
     it('returns per-org consented and missing scopes via single findConsent lookup without live-role queries', async () => {
       const { requester, spies } = setupConsentRouteTest({
         consentRows: {

@@ -211,31 +211,6 @@ describe('organization consent scope helpers', () => {
       expect(result.missingResourceScopes).toHaveLength(2);
     });
 
-    it('falls back to all enabled app org scopes for pre-backfill legacy (NULL, NULL) rows', () => {
-      const legacyNullRow: ApplicationUserConsentOrganization = {
-        tenantId: 'default',
-        applicationId: 'app-1',
-        userId: 'user-1',
-        organizationId: 'org-1',
-        organizationScopes: null,
-        resourceScopes: null,
-      };
-
-      const result = computeOrganizationConsentScopes({
-        enabledConfig,
-        requestedOrgConfig,
-        consentRow: legacyNullRow,
-      });
-
-      expect(result.isConnected).toBe(true);
-      expect(result.missingResourceScopes).toEqual([]);
-      expect(summarizeScopes(result.consentedResourceScopes)).toEqual([
-        { indicator: ReservedResource.Organization, scopes: ['read:member', 'manage:member'] },
-        { indicator: apiOne.indicator, scopes: ['read:project', 'write:project'] },
-        { indicator: apiTwo.indicator, scopes: ['read:billing'] },
-      ]);
-    });
-
     it('surfaces requested legacy Grant.rejected scopes in missingResourceScopes without duplicating or listing disabled scopes', () => {
       const consentRow: ApplicationUserConsentOrganization = {
         tenantId: 'default',
@@ -280,10 +255,9 @@ describe('organization consent scope helpers', () => {
       ],
     };
 
-    it('returns true when unconnected or missing org/API scopes, and false when covered or legacy NULL', () => {
+    it('returns true when unconnected or missing org/API scopes, and false when covered', () => {
       expect(
         hasMissingOrganizationConsentScopes({
-          enabledConfig,
           requestedOrgConfig,
           consentRow: null,
         })
@@ -291,7 +265,6 @@ describe('organization consent scope helpers', () => {
 
       expect(
         hasMissingOrganizationConsentScopes({
-          enabledConfig,
           requestedOrgConfig,
           consentRow: {
             tenantId: 'default',
@@ -306,7 +279,6 @@ describe('organization consent scope helpers', () => {
 
       expect(
         hasMissingOrganizationConsentScopes({
-          enabledConfig,
           requestedOrgConfig,
           consentRow: {
             tenantId: 'default',
@@ -321,7 +293,6 @@ describe('organization consent scope helpers', () => {
 
       expect(
         hasMissingOrganizationConsentScopes({
-          enabledConfig,
           requestedOrgConfig,
           consentRow: {
             tenantId: 'default',
@@ -330,21 +301,6 @@ describe('organization consent scope helpers', () => {
             organizationId: 'org-1',
             organizationScopes: ['read:member', 'manage:member'],
             resourceScopes: { [apiOne.indicator]: ['read:project', 'write:project'] },
-          },
-        })
-      ).toBe(false);
-
-      expect(
-        hasMissingOrganizationConsentScopes({
-          enabledConfig,
-          requestedOrgConfig,
-          consentRow: {
-            tenantId: 'default',
-            applicationId: 'app-1',
-            userId: 'user-1',
-            organizationId: 'org-1',
-            organizationScopes: null,
-            resourceScopes: null,
           },
         })
       ).toBe(false);

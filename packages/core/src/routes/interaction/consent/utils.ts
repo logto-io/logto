@@ -303,29 +303,21 @@ export const filterAndParseMissingResourceScopes = async ({
 };
 
 /**
- * Validate and persist user-consented organizations for an interaction consent submission.
+ * Validate user-consented organizations for non-third-party / CIMD consent submissions.
  *
- * Validates organization membership, enforces the single-organization rule for CIMD clients,
- * and populates newly inserted registered-app consent rows from the app's currently enabled
- * org-level scopes rather than this round's role-trimmed scopes, since `insert` uses
- * `on conflict do nothing` and never updates an existing row.
+ * Enforces the single-organization rule for CIMD clients and validates organization membership.
+ * Registered third-party apps persist per-organization scopes via `submitIncrementalOrganizationConsent`,
+ * and CIMD writes grant-keyed organization bindings inside `consent()` after `grant.save()`.
  */
-export const saveUserConsentOrganizations = async ({
-  queries,
+export const validateUserConsentOrganizations = async ({
   libraries: {
-    applications: {
-      validateUserConsentOrganizationMembership,
-      getApplicationEnabledOrganizationConsentScopes,
-    },
+    applications: { validateUserConsentOrganizationMembership },
   },
-  applicationId,
   userId,
   organizationIds,
   treatAsCimdClient,
 }: {
-  queries: Queries;
   libraries: Libraries;
-  applicationId: string;
   userId: string;
   organizationIds: string[] | undefined;
   treatAsCimdClient: boolean;
@@ -344,20 +336,4 @@ export const saveUserConsentOrganizations = async ({
 
   // Assert that user is a member of all organizations
   await validateUserConsentOrganizationMembership(userId, organizationIds);
-
-  /** The CIMD counterpart is grant-keyed — `consent()` writes it after `grant.save()`. */
-  if (!treatAsCimdClient) {
-    const { resourceScopes, organizationScopes } =
-      await getApplicationEnabledOrganizationConsentScopes(applicationId);
-
-    await queries.applications.userConsentOrganizations.insert(
-      ...organizationIds.map((organizationId) => ({
-        applicationId,
-        userId,
-        organizationId,
-        resourceScopes,
-        organizationScopes,
-      }))
-    );
-  }
 };

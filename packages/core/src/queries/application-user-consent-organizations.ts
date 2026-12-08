@@ -158,21 +158,10 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
   /**
    * Insert or atomically merge consented organization scopes and API resource scopes for one
    * `(applicationId, userId, organizationId)` relation.
-   *
-   * Always writes paired non-NULL JSONB values to satisfy the null-parity check constraint.
-   * When an existing legacy `(NULL, NULL)` row is updated during transition, optional
-   * `legacyNullFallback` scopes are coalesced before merging; otherwise `[]` / `{}` are used.
    */
-  async upsertConsentedScopes(
-    data: InsertApplicationUserConsentOrganization,
-    // DEV: Incremental organization consent
-    legacyNullFallback?: ApplicationUserConsentOrganizationScopes
-  ) {
+  async upsertConsentedScopes(data: InsertApplicationUserConsentOrganization) {
     const { applicationId, userId, organizationId } = data;
     const { organizationScopes, resourceScopes } = normalizeConsentedScopes(data);
-    const fallback = normalizeConsentedScopes(
-      legacyNullFallback ?? { organizationScopes: [], resourceScopes: {} }
-    );
     const relations = convertToIdentifiers(ApplicationUserConsentOrganizations);
 
     return this.pool.query(sql`
@@ -201,10 +190,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
             from (
               select existing_scope.scope
               from jsonb_array_elements_text(
-                coalesce(
-                  ${relations.table}.${relations.fields.organizationScopes},
-                  ${sql.jsonb(fallback.organizationScopes)}
-                )
+                ${relations.table}.${relations.fields.organizationScopes}
               ) as existing_scope(scope)
               union
               select excluded_scope.scope
@@ -225,10 +211,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
               from (
                 select existing_entry.key as indicator, existing_scope.scope
                 from jsonb_each(
-                  coalesce(
-                    ${relations.table}.${relations.fields.resourceScopes},
-                    ${sql.jsonb(fallback.resourceScopes)}
-                  )
+                  ${relations.table}.${relations.fields.resourceScopes}
                 ) as existing_entry
                 cross join lateral jsonb_array_elements_text(
                   existing_entry.value

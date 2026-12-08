@@ -16,7 +16,7 @@ import { assignUserConsentScopes } from '#src/api/application-user-consent-scope
 import { createApplication, deleteApplication } from '#src/api/application.js';
 import { consent, getConsentInfo } from '#src/api/interaction.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
-import { devFeatureTest, randomString } from '#src/utils.js';
+import { randomString } from '#src/utils.js';
 
 import {
   createPolicyFixture,
@@ -143,7 +143,7 @@ beforeAll(async () => {
   await enableAllPasswordSignInMethods();
 });
 
-devFeatureTest.describe('incremental organization consent policy (Device Flow)', () => {
+describe('incremental organization consent policy (Device Flow)', () => {
   // eslint-disable-next-line @silverhand/fp/no-let -- pool handle assigned in beforeAll
   let pool: DatabasePool;
 

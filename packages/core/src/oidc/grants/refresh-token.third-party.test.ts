@@ -4,7 +4,6 @@ import { type Nullable } from '@silverhand/essentials';
 import Sinon from 'sinon';
 
 import { mockApplication } from '#src/__mocks__/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
@@ -48,7 +47,7 @@ const createThirdPartyTenant = ({
 }: {
   roleScopes: string[];
   enabledOrganizationScopes: string[];
-  consentedOrganizationScopes?: Nullable<string[]>;
+  consentedOrganizationScopes?: string[];
   consentByOrganization?: Record<string, ConsentRowOverride>;
 }) => {
   const tenant = new MockTenant();
@@ -69,12 +68,10 @@ const createThirdPartyTenant = ({
     const entry: ConsentRowOverride =
       consentByOrganization && organizationId in consentByOrganization
         ? (consentByOrganization[organizationId] ?? null)
-        : consentedOrganizationScopes === null
-          ? { resourceScopes: null, organizationScopes: null }
-          : {
-              resourceScopes: {},
-              organizationScopes: consentedOrganizationScopes ?? enabledOrganizationScopes,
-            };
+        : {
+            resourceScopes: {},
+            organizationScopes: consentedOrganizationScopes ?? enabledOrganizationScopes,
+          };
 
     return entry ? { tenantId: 'default', applicationId, organizationId, userId, ...entry } : null;
   });
@@ -92,20 +89,12 @@ const createThirdPartyTenant = ({
       description: null,
     }))
   );
-  const getApplicationEnabledOrganizationConsentScopes = Sinon.stub(
-    tenant.libraries.applications,
-    'getApplicationEnabledOrganizationConsentScopes'
-  ).resolves({
-    resourceScopes: {},
-    organizationScopes: enabledOrganizationScopes,
-  });
   stubOrganizationMfa(tenant);
   return {
     tenant,
     findApplicationById,
     findConsent,
     getApplicationUserConsentOrganizationScopes,
-    getApplicationEnabledOrganizationConsentScopes,
   };
 };
 
@@ -163,7 +152,6 @@ afterAll(() => {
 describe('refresh token grant for registered third-party applications', () => {
   afterEach(() => {
     assertUserHasApplicationAccess.mockClear();
-    resetDevFeaturesEnabled();
   });
 
   it('should issue enabled and consented organization scopes normally', async () => {
@@ -305,7 +293,6 @@ describe('refresh token grant for registered third-party applications', () => {
 
   describe('per-organization consented organization scopes', () => {
     it('isolates organization scopes across organizations sharing the same Grant', async () => {
-      setDevFeaturesEnabled(true);
       const { tenant, findConsent } = createThirdPartyTenant({
         roleScopes: ['invite:member', 'manage:billing'],
         enabledOrganizationScopes: ['invite:member', 'manage:billing'],
@@ -348,8 +335,7 @@ describe('refresh token grant for registered third-party applications', () => {
     });
 
     it('issues empty scope when persisted organizationScopes is [] without falling back to Grant', async () => {
-      setDevFeaturesEnabled(true);
-      const { tenant, getApplicationEnabledOrganizationConsentScopes } = createThirdPartyTenant({
+      const { tenant } = createThirdPartyTenant({
         roleScopes: ['invite:member', 'manage:billing'],
         enabledOrganizationScopes: ['invite:member', 'manage:billing'],
         consentedOrganizationScopes: [],
@@ -362,43 +348,14 @@ describe('refresh token grant for registered third-party applications', () => {
       const entityStub = Sinon.stub(ctx.oidc, 'entity');
       await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
 
-      expect(getApplicationEnabledOrganizationConsentScopes.called).toBe(false);
       expectIssuedAccessToken(entityStub, {
         scope: '',
         aud: 'urn:logto:organization:some_org_id',
       });
     });
 
-    it('falls back to enabled org consent scopes for legacy (null, null) rows bounded by roles, app config, and Grant', async () => {
-      setDevFeaturesEnabled(true);
-      const { tenant, getApplicationEnabledOrganizationConsentScopes } = createThirdPartyTenant({
-        roleScopes: ['invite:member', 'manage:billing', 'audit:log'],
-        enabledOrganizationScopes: ['invite:member', 'manage:billing'],
-        consentedOrganizationScopes: null,
-      });
-      const { ctx } = createThirdPartyContext({
-        refreshTokenScopes: [
-          UserScope.Organizations,
-          'invite:member',
-          'manage:billing',
-          'audit:log',
-        ],
-        grantedOrganizationScopes: 'invite:member audit:log',
-      });
-
-      const entityStub = Sinon.stub(ctx.oidc, 'entity');
-      await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
-
-      expect(getApplicationEnabledOrganizationConsentScopes.calledOnceWith(clientId)).toBe(true);
-      expectIssuedAccessToken(entityStub, {
-        scope: 'invite:member',
-        aud: 'urn:logto:organization:some_org_id',
-      });
-    });
-
     it('fails closed to empty scope when the consent row is missing', async () => {
-      setDevFeaturesEnabled(true);
-      const { tenant, getApplicationEnabledOrganizationConsentScopes } = createThirdPartyTenant({
+      const { tenant } = createThirdPartyTenant({
         roleScopes: ['invite:member'],
         enabledOrganizationScopes: ['invite:member'],
         consentByOrganization: { some_org_id: null },
@@ -411,31 +368,8 @@ describe('refresh token grant for registered third-party applications', () => {
       const entityStub = Sinon.stub(ctx.oidc, 'entity');
       await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
 
-      expect(getApplicationEnabledOrganizationConsentScopes.called).toBe(false);
       expectIssuedAccessToken(entityStub, {
         scope: '',
-        aud: 'urn:logto:organization:some_org_id',
-      });
-    });
-
-    it('skips per-org consent enforcement when dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-      const { tenant, findConsent } = createThirdPartyTenant({
-        roleScopes: ['invite:member', 'manage:billing'],
-        enabledOrganizationScopes: ['invite:member', 'manage:billing'],
-        consentedOrganizationScopes: [],
-      });
-      const { ctx } = createThirdPartyContext({
-        refreshTokenScopes: [UserScope.Organizations, 'invite:member', 'manage:billing'],
-        grantedOrganizationScopes: 'invite:member manage:billing',
-      });
-
-      const entityStub = Sinon.stub(ctx.oidc, 'entity');
-      await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
-
-      expect(findConsent.called).toBe(false);
-      expectIssuedAccessToken(entityStub, {
-        scope: 'invite:member manage:billing',
         aud: 'urn:logto:organization:some_org_id',
       });
     });

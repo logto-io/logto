@@ -96,91 +96,62 @@ const getGrantItemProperties = (document: OpenAPIV3.Document, path: string) => {
   return isSchemaObject(grantsSchema.items) ? grantsSchema.items.properties : undefined;
 };
 
-describe('grants OpenAPI dev feature gating', () => {
+describe('grants OpenAPI documents', () => {
   afterEach(resetDevFeaturesEnabled);
 
-  it('hides new endpoints, parameters, and organizations field when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
+  it.each([false, true])(
+    'exposes revocation endpoints, parameters, and organizations field without internal markers when isDevFeaturesEnabled=%s',
+    async (devFeaturesEnabled) => {
+      setDevFeaturesEnabled(devFeaturesEnabled);
 
-    const [accountDocument, adminDocument] = await Promise.all([
-      buildAccountOpenApiDocument(),
-      buildAdminUserGrantsOpenApiDocument(),
-    ]);
+      const [accountDocument, adminDocument] = await Promise.all([
+        buildAccountOpenApiDocument(),
+        buildAdminUserGrantsOpenApiDocument(),
+      ]);
 
-    expect(accountDocument.paths['/api/my-account/applications/{applicationId}']).toBeUndefined();
-    expect(
-      accountDocument.paths[
-        '/api/my-account/applications/{applicationId}/consent-organizations/{organizationId}'
-      ]
-    ).toBeUndefined();
-    expect(accountDocument.components?.parameters).not.toHaveProperty('applicationId');
-    expect(accountDocument.components?.parameters).not.toHaveProperty('organizationId');
+      expect(accountDocument.components?.parameters).toHaveProperty('applicationId');
+      expect(accountDocument.components?.parameters).toHaveProperty('organizationId');
 
-    const accountGrantProperties = getGrantItemProperties(
-      accountDocument,
-      '/api/my-account/grants'
-    );
-    const adminGrantProperties = getGrantItemProperties(
-      adminDocument,
-      '/api/users/{userId}/grants'
-    );
+      expect(
+        accountDocument.paths['/api/my-account/applications/{applicationId}']?.delete
+      ).toMatchObject({
+        operationId: 'DeleteMyAccountApplication',
+        parameters: [{ $ref: '#/components/parameters/applicationId' }],
+      });
+      expect(
+        accountDocument.paths[
+          '/api/my-account/applications/{applicationId}/consent-organizations/{organizationId}'
+        ]?.delete
+      ).toMatchObject({
+        operationId: 'DeleteMyAccountApplicationConsentOrganization',
+        parameters: [
+          { $ref: '#/components/parameters/applicationId' },
+          { $ref: '#/components/parameters/organizationId' },
+        ],
+      });
 
-    expect(accountGrantProperties).not.toHaveProperty('organizations');
-    expect(adminGrantProperties).not.toHaveProperty('organizations');
-    expect(JSON.stringify(accountDocument)).not.toContain(devFeatureSchemaExtension);
-    expect(JSON.stringify(adminDocument)).not.toContain(devFeatureSchemaExtension);
-  });
-
-  it('exposes new endpoints, parameters, and organizations field without internal markers when dev features are enabled', async () => {
-    setDevFeaturesEnabled(true);
-
-    const [accountDocument, adminDocument] = await Promise.all([
-      buildAccountOpenApiDocument(),
-      buildAdminUserGrantsOpenApiDocument(),
-    ]);
-
-    expect(accountDocument.components?.parameters).toHaveProperty('applicationId');
-    expect(accountDocument.components?.parameters).toHaveProperty('organizationId');
-
-    expect(
-      accountDocument.paths['/api/my-account/applications/{applicationId}']?.delete
-    ).toMatchObject({
-      operationId: 'DeleteMyAccountApplication',
-      parameters: [{ $ref: '#/components/parameters/applicationId' }],
-    });
-    expect(
-      accountDocument.paths[
-        '/api/my-account/applications/{applicationId}/consent-organizations/{organizationId}'
-      ]?.delete
-    ).toMatchObject({
-      operationId: 'DeleteMyAccountApplicationConsentOrganization',
-      parameters: [
-        { $ref: '#/components/parameters/applicationId' },
-        { $ref: '#/components/parameters/organizationId' },
-      ],
-    });
-
-    const expectedOrganizationsSchema = {
-      type: 'array',
-      description:
-        'Organizations consented by the user for this registered third-party application. Omitted for first-party applications and CIMD clients.',
-      items: {
-        type: 'object',
-        required: ['id', 'name'],
-        properties: {
-          id: { type: 'string' },
-          name: { type: 'string' },
+      const expectedOrganizationsSchema = {
+        type: 'array',
+        description:
+          'Organizations consented by the user for this registered third-party application. Omitted for first-party applications and CIMD clients.',
+        items: {
+          type: 'object',
+          required: ['id', 'name'],
+          properties: {
+            id: { type: 'string' },
+            name: { type: 'string' },
+          },
         },
-      },
-    };
+      };
 
-    expect(getGrantItemProperties(accountDocument, '/api/my-account/grants')).toMatchObject({
-      organizations: expectedOrganizationsSchema,
-    });
-    expect(getGrantItemProperties(adminDocument, '/api/users/{userId}/grants')).toMatchObject({
-      organizations: expectedOrganizationsSchema,
-    });
-    expect(JSON.stringify(accountDocument)).not.toContain(devFeatureSchemaExtension);
-    expect(JSON.stringify(adminDocument)).not.toContain(devFeatureSchemaExtension);
-  });
+      expect(getGrantItemProperties(accountDocument, '/api/my-account/grants')).toMatchObject({
+        organizations: expectedOrganizationsSchema,
+      });
+      expect(getGrantItemProperties(adminDocument, '/api/users/{userId}/grants')).toMatchObject({
+        organizations: expectedOrganizationsSchema,
+      });
+      expect(JSON.stringify(accountDocument)).not.toContain(devFeatureSchemaExtension);
+      expect(JSON.stringify(adminDocument)).not.toContain(devFeatureSchemaExtension);
+    }
+  );
 });

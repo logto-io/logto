@@ -844,8 +844,7 @@
                       "items": {
                         "properties": {
                           "organizations": {
-                            "description": "Organizations consented by the user for this registered third-party application. Omitted for first-party applications and CIMD clients.",
-                            "x-logto-dev-feature": true
+                            "description": "Organizations consented by the user for this registered third-party application. Omitted for first-party applications and CIMD clients."
                           }
                         }
                       }
@@ -866,7 +865,6 @@
     },
     "/api/my-account/applications/{applicationId}": {
       "delete": {
-        "tags": ["Dev feature"],
         "operationId": "DeleteMyAccountApplication",
         "summary": "Revoke an application authorization",
         "description": "Revoke all active grants and matching session authorizations for the specified application, and remove all user-consented organization records for that application. A logto-verification-id in header is required for revoking application authorizations.",
@@ -888,7 +886,6 @@
     },
     "/api/my-account/applications/{applicationId}/consent-organizations/{organizationId}": {
       "delete": {
-        "tags": ["Dev feature"],
         "operationId": "DeleteMyAccountApplicationConsentOrganization",
         "summary": "Revoke organization consent for an application",
         "description": "Revoke the signed-in user's consent for a single organization on the specified application. A logto-verification-id in header is required for revoking organization consent.",

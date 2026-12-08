@@ -7,7 +7,6 @@ import LandingPageLayout from '@/Layout/LandingPageLayout';
 import { consent, getConsentInfo } from '@/apis/consent';
 import { abortInteraction } from '@/apis/experience';
 import TextLink from '@/components/TextLink';
-import { isDevFeaturesEnabled } from '@/constants/env';
 import useApi from '@/hooks/use-api';
 import useErrorHandler, { type ErrorHandlers } from '@/hooks/use-error-handler';
 import useGlobalRedirectTo from '@/hooks/use-global-redirect-to';
@@ -24,9 +23,8 @@ import styles from './index.module.scss';
 import useOrganizationConsent from './use-organization-consent';
 import { getClientIdentifierHost, getRedirectUriOrigin } from './util';
 
-// DEV: Incremental organization consent
 const isIncrementalOrgConsentApplication = (applicationId: string) =>
-  isDevFeaturesEnabled && !isCimdClientId(applicationId);
+  !isCimdClientId(applicationId);
 
 /**
  * Resolve how the client identifies itself on the page.
@@ -69,12 +67,9 @@ const Consent = () => {
       'oidc.access_denied': () => {
         setIsAccessDenied(true);
       },
-      // DEV: Incremental organization consent
-      ...(isDevFeaturesEnabled && {
-        'organization.require_membership': () => {
-          setIsOrganizationMembershipRequired(true);
-        },
-      }),
+      'organization.require_membership': () => {
+        setIsOrganizationMembershipRequired(true);
+      },
     }),
     []
   );
@@ -217,8 +212,7 @@ const Consent = () => {
     );
   }
 
-  // DEV: Incremental organization consent
-  if (isDevFeaturesEnabled && isOrganizationMembershipRequired) {
+  if (isOrganizationMembershipRequired) {
     return (
       <ErrorPage
         isNavbarHidden

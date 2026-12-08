@@ -8,7 +8,7 @@ import { getUserApplicationGrants } from '#src/api/admin-user.js';
 import { consent, getConsentInfo, getOrganizationConsentScopes } from '#src/api/interaction.js';
 import { logtoUrl } from '#src/constants.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
-import { devFeatureDisabledTest, devFeatureTest, randomString } from '#src/utils.js';
+import { randomString } from '#src/utils.js';
 
 import {
   createIncrementalOrgConsentFixture,
@@ -21,7 +21,7 @@ beforeAll(async () => {
   await enableAllPasswordSignInMethods();
 });
 
-devFeatureTest.describe('incremental organization consent APIs', () => {
+describe('incremental organization consent APIs', () => {
   // eslint-disable-next-line @silverhand/fp/no-let -- pool handle assigned in beforeAll
   let pool: DatabasePool;
 
@@ -46,7 +46,7 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
     await pool.end();
   });
 
-  it('supports Picker Mode, on-demand lookup, additive/multi-resource merge, sequential Org A -> Org B, and legacy NULL merge', async () => {
+  it('supports Picker Mode, on-demand lookup, additive/multi-resource merge, and sequential Org A -> Org B', async () => {
     const fixture = await createIncrementalOrgConsentFixture('incremental-org-picker');
     const {
       user,
@@ -189,11 +189,11 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
         orgScopeRead.name,
         orgScopeWrite.name,
       ]);
-      expectSameScopeSet(mergedOrgARow?.resourceScopes?.[resource1.indicator], [
+      expectSameScopeSet(mergedOrgARow?.resourceScopes[resource1.indicator], [
         scope1Read.name,
         scope1Write.name,
       ]);
-      expect(mergedOrgARow?.resourceScopes?.[resource2.indicator]).toEqual([scope2Read.name]);
+      expect(mergedOrgARow?.resourceScopes[resource2.indicator]).toEqual([scope2Read.name]);
 
       // Connect Org B on the same session without modifying Org A.
       const thirdClient = await startPromptConsent(secondClient, {
@@ -212,38 +212,6 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
         resourceScopes: { [resource1.indicator]: [scope1Read.name] },
       });
       await expect(findConsentRow(app.id, user.id, orgA.id)).resolves.toEqual(mergedOrgARow);
-
-      // Legacy (NULL, NULL) row merges cleanly into paired non-NULL JSONB.
-      await pool.query(sql`
-        update application_user_consent_organizations
-        set resource_scopes = null, organization_scopes = null
-        where tenant_id = ${defaultTenantId}
-          and application_id = ${app.id}
-          and user_id = ${user.id}
-          and organization_id = ${orgB.id}
-      `);
-      const fourthClient = await startPromptConsent(thirdClient, {
-        appId: app.id,
-        appSecret: app.secret,
-        resources: [resource1.indicator],
-        scopes: [UserScope.Organizations, orgScopeRead.name, scope1Read.name],
-      });
-      const { redirectTo: nullMergeRedirectTo } = await fourthClient.send(consent, {
-        organizationConsent: true,
-        organizationIds: [orgB.id],
-      });
-      await fourthClient.resumeAuthorization(nullMergeRedirectTo);
-
-      const postNullMergeRow = await findConsentRow(app.id, user.id, orgB.id);
-      expectSameScopeSet(postNullMergeRow?.organizationScopes ?? undefined, [
-        orgScopeRead.name,
-        orgScopeWrite.name,
-      ]);
-      expectSameScopeSet(postNullMergeRow?.resourceScopes?.[resource1.indicator], [
-        scope1Read.name,
-        scope1Write.name,
-      ]);
-      expect(postNullMergeRow?.resourceScopes?.[resource2.indicator]).toEqual([scope2Read.name]);
     } finally {
       await fixture.cleanUp();
     }
@@ -317,8 +285,8 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
     }
   });
 
-  it('allows 0-org user submission in Picker Mode and keeps legacy callers omitting organizationConsent compatible', async () => {
-    const fixture = await createIncrementalOrgConsentFixture('incremental-org-zero-and-legacy');
+  it('allows 0-org user submission in Picker Mode and uses incremental consent when organizationConsent is omitted', async () => {
+    const fixture = await createIncrementalOrgConsentFixture('incremental-org-zero-and-default');
     const { user, resource1, scope1Read, orgScopeRead, app, organizationApi } = fixture;
 
     try {
@@ -336,37 +304,38 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
       await zeroOrgClient.resumeAuthorization(zeroOrgRedirectTo);
 
       const [orgA, orgB] = await Promise.all([
-        organizationApi.create({ name: `legacy-a:${randomString()}` }),
-        organizationApi.create({ name: `legacy-b:${randomString()}` }),
+        organizationApi.create({ name: `default-a:${randomString()}` }),
+        organizationApi.create({ name: `default-b:${randomString()}` }),
       ]);
       await Promise.all([
         organizationApi.addUsers(orgA.id, [user.id]),
         organizationApi.addUsers(orgB.id, [user.id]),
       ]);
 
-      const legacyClient = await startPromptConsent(zeroOrgClient, {
+      const nextClient = await startPromptConsent(zeroOrgClient, {
         appId: app.id,
         appSecret: app.secret,
         resources: [resource1.indicator],
         scopes: [UserScope.Organizations, orgScopeRead.name, scope1Read.name],
       });
-      const { redirectTo: legacyRedirectTo } = await legacyClient.send(consent, {
-        organizationIds: [orgA.id, orgB.id],
+      const multiOrgResponse = await ky.post(`${logtoUrl}/api/interaction/consent`, {
+        headers: { cookie: nextClient.interactionCookie },
+        json: { organizationIds: [orgA.id, orgB.id] },
+        throwHttpErrors: false,
       });
-      await legacyClient.resumeAuthorization(legacyRedirectTo);
-      await expect(findConsentRow(app.id, user.id, orgA.id)).resolves.not.toBeNull();
-      await expect(findConsentRow(app.id, user.id, orgB.id)).resolves.not.toBeNull();
+      expect(multiOrgResponse.status).toBe(400);
+
+      const { redirectTo: singleOrgRedirectTo } = await nextClient.send(consent, {
+        organizationIds: [orgA.id],
+      });
+      await nextClient.resumeAuthorization(singleOrgRedirectTo);
+      await expect(findConsentRow(app.id, user.id, orgA.id)).resolves.toEqual({
+        organizationScopes: [orgScopeRead.name],
+        resourceScopes: { [resource1.indicator]: [scope1Read.name] },
+      });
+      await expect(findConsentRow(app.id, user.id, orgB.id)).resolves.toBeNull();
     } finally {
       await fixture.cleanUp();
     }
-  });
-});
-
-devFeatureDisabledTest.describe('incremental organization consent APIs disabled', () => {
-  it('returns 404 for GET /interaction/consent/organizations/:organizationId when dev features are disabled', async () => {
-    const response = await ky.get(`${logtoUrl}/api/interaction/consent/organizations/org-1`, {
-      throwHttpErrors: false,
-    });
-    expect(response.status).toBe(404);
   });
 });

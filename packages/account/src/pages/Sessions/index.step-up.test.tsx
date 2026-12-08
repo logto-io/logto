@@ -4,7 +4,7 @@ import { HTTPError, type NormalizedOptions } from 'ky';
 import { Route, Routes } from 'react-router-dom';
 
 import renderWithPageContext from '@ac/__mocks__/RenderWithPageContext';
-import { getGrants, getSessions, revokeGrant, revokeSession } from '@ac/apis/sessions';
+import { getGrants, getSessions, revokeApplication, revokeSession } from '@ac/apis/sessions';
 import { sessionsRoute } from '@ac/constants/routes';
 import { setupI18nForTesting } from '@ac/jest.setup';
 import { accountStorage } from '@ac/utils/session-storage';
@@ -42,7 +42,7 @@ jest.mock('@ac/apis/sessions', () => ({
 const mockGetSessions = getSessions as jest.MockedFunction<typeof getSessions>;
 const mockGetGrants = getGrants as jest.MockedFunction<typeof getGrants>;
 const mockRevokeSession = revokeSession as jest.MockedFunction<typeof revokeSession>;
-const mockRevokeGrant = revokeGrant as jest.MockedFunction<typeof revokeGrant>;
+const mockRevokeApplication = revokeApplication as jest.MockedFunction<typeof revokeApplication>;
 
 const challenge =
   'Bearer error="insufficient_user_authentication", ' +
@@ -253,7 +253,7 @@ describe('<Sessions /> OIDC step-up', () => {
 
   it('starts a step-up with the confirmed grant when its revocation is challenged', async () => {
     mockGetGrants.mockResolvedValue({ grants });
-    mockRevokeGrant.mockRejectedValueOnce(createChallengeError());
+    mockRevokeApplication.mockRejectedValueOnce(createChallengeError());
 
     const { getAllByText, getByText } = renderSessions();
 
@@ -266,8 +266,7 @@ describe('<Sessions /> OIDC step-up', () => {
     await waitFor(() => {
       expect(mockSignIn).toHaveBeenCalledTimes(1);
     });
-    expect(mockRevokeGrant).toHaveBeenCalledWith('access-token', 'grant-1');
-    expect(mockRevokeGrant).toHaveBeenCalledWith('access-token', 'grant-2');
+    expect(mockRevokeApplication).toHaveBeenCalledWith('access-token', 'app-id');
     expect(accountStorage.pendingStepUp.get()).toMatchObject({
       action: { type: 'revoke-grant', applicationId: 'app-id', grantIds: ['grant-1', 'grant-2'] },
       phase: 'authorizing',
@@ -284,7 +283,7 @@ describe('<Sessions /> OIDC step-up', () => {
     const { unmount } = renderSessions();
 
     await waitFor(() => {
-      expect(mockRevokeGrant).toHaveBeenCalledTimes(2);
+      expect(mockRevokeApplication).toHaveBeenCalledWith('access-token', 'app-id');
       expect(mockGetGrants).toHaveBeenCalledWith('access-token');
     });
 
@@ -294,7 +293,7 @@ describe('<Sessions /> OIDC step-up', () => {
       expect(mockGetGrants).toHaveBeenCalledTimes(2);
     });
 
-    expect(mockRevokeGrant).toHaveBeenCalledTimes(2);
+    expect(mockRevokeApplication).toHaveBeenCalledTimes(1);
     expect(mockSignIn).not.toHaveBeenCalled();
   });
 
@@ -318,7 +317,7 @@ describe('<Sessions /> OIDC step-up', () => {
 
   it('reloads the lists when the resumed grant revocation fails', async () => {
     mockGetGrants.mockResolvedValue({ grants });
-    mockRevokeGrant.mockRejectedValueOnce(createNotFoundError());
+    mockRevokeApplication.mockRejectedValueOnce(createNotFoundError());
     prepareResumableStepUp({
       type: 'revoke-grant',
       applicationId: 'app-id',
@@ -331,7 +330,7 @@ describe('<Sessions /> OIDC step-up', () => {
       expect(getByText('account_center.sessions.revoke_grant')).not.toBeNull();
     });
 
-    expect(mockRevokeGrant).toHaveBeenCalledTimes(2);
+    expect(mockRevokeApplication).toHaveBeenCalledTimes(1);
     expect(mockGetGrants).toHaveBeenCalledWith('access-token');
     expect(mockGetGrants).toHaveBeenCalledTimes(1);
     expect(mockSignIn).not.toHaveBeenCalled();

@@ -11,7 +11,6 @@ import { createResource, deleteResource } from '#src/api/resource.js';
 import { assignUsersToRole, createRole, deleteRole } from '#src/api/role.js';
 import { createScope } from '#src/api/scope.js';
 import { ExperienceClient } from '#src/client/experience/index.js';
-import { isDevFeaturesEnabled } from '#src/constants.js';
 import { initExperienceClient } from '#src/helpers/client.js';
 import { identifyUserWithUsernamePassword } from '#src/helpers/experience/index.js';
 import { createUserByAdmin } from '#src/helpers/index.js';
@@ -30,7 +29,7 @@ import {
 const redirectUri = 'http://example.com';
 const consentPayloadFor = (organizationId: string) => ({
   organizationIds: [organizationId],
-  ...(isDevFeaturesEnabled ? { organizationConsent: true } : {}),
+  organizationConsent: true,
 });
 const expectSilentCodeRedirect = (response: Response) => {
   expect(response.status).toBe(303);
@@ -206,7 +205,7 @@ describe('third-party per-org consent scope isolation', () => {
           orgMissing
             ?.find(({ resource: item }) => item.indicator === fixture.resource.indicator)
             ?.scopes.map(({ name }) => name) ?? []
-        ).toEqual(isDevFeaturesEnabled ? [fixture.scopes.get('global:only')?.name] : []);
+        ).toEqual([fixture.scopes.get('global:only')?.name]);
 
         const { redirectTo } = await client.send(consent, consentPayloadFor(organization.id));
         await client.resumeAuthorization(redirectTo);
@@ -216,7 +215,7 @@ describe('third-party per-org consent scope isolation', () => {
         const grant = grants.find((item) => item.payload.clientId === fixture.app.id);
         assert(grant, new Error('Expected persisted third-party Grant'));
         expect(getGrantScopes(grant.payload, fixture.resource.indicator).granted).toBe(
-          isDevFeaturesEnabled ? fixture.scopes.get('global:only')?.name : undefined
+          fixture.scopes.get('global:only')?.name
         );
 
         const token = await client.getAccessToken(fixture.resource.indicator, organization.id);
@@ -255,17 +254,12 @@ describe('third-party per-org consent scope isolation', () => {
             ({ resource: item }) => item.indicator === fixture.resource.indicator
           )
           ?.scopes.map(({ name }) => name);
-      if (isDevFeaturesEnabled) {
-        const initialOrg = consentInfo.organizations?.[0];
-        assert(initialOrg, new Error('Expected initial organization'));
-        expect(orgScopes(initialOrg.id)).toEqual(
-          expect.arrayContaining([orgAScope.name, sharedScope.name])
-        );
-        expect(consentInfo.organizations?.[1]?.missingResourceScopes).toBeUndefined();
-      } else {
-        expect(orgScopes(orgA.id)).toEqual([orgAScope.name]);
-        expect(orgScopes(orgB.id)).toEqual([sharedScope.name]);
-      }
+      const initialOrg = consentInfo.organizations?.[0];
+      assert(initialOrg, new Error('Expected initial organization'));
+      expect(orgScopes(initialOrg.id)).toEqual(
+        expect.arrayContaining([orgAScope.name, sharedScope.name])
+      );
+      expect(consentInfo.organizations?.[1]?.missingResourceScopes).toBeUndefined();
 
       const { redirectTo } = await client.send(consent, consentPayloadFor(orgA.id));
       await client.resumeAuthorization(redirectTo);
@@ -274,14 +268,10 @@ describe('third-party per-org consent scope isolation', () => {
       const grant = grants.find((item) => item.payload.clientId === fixture.app.id);
       assert(grant, new Error('Expected persisted third-party Grant'));
       const { granted, rejected } = getGrantScopes(grant.payload, fixture.resource.indicator);
-      expect(isDevFeaturesEnabled ? granted?.split(' ') : granted).toEqual(
-        isDevFeaturesEnabled
-          ? expect.arrayContaining([orgAScope.name, sharedScope.name])
-          : orgAScope.name
+      expect(granted?.split(' ')).toEqual(
+        expect.arrayContaining([orgAScope.name, sharedScope.name])
       );
-      if (isDevFeaturesEnabled) {
-        expect(rejected).toBeUndefined();
-      }
+      expect(rejected).toBeUndefined();
 
       const token = await client.getAccessToken(fixture.resource.indicator, orgA.id);
       expect(getAccessTokenPayload(token)).toMatchObject({
@@ -320,15 +310,8 @@ describe('third-party per-org consent scope isolation', () => {
             ({ resource: item }) => item.indicator === fixture.resource.indicator
           )
           ?.scopes.map(({ name }) => name);
-      if (isDevFeaturesEnabled) {
-        expect(orgScopes(consentInfo.organizations?.[0]?.id)).toEqual([sharedScope.name]);
-        expect(consentInfo.organizations?.[1]?.missingResourceScopes).toBeUndefined();
-      } else {
-        expect(
-          consentInfo.organizations?.find(({ id }) => id === orgA.id)?.missingResourceScopes
-        ).toEqual([]);
-        expect(orgScopes(orgB.id)).toEqual([sharedScope.name]);
-      }
+      expect(orgScopes(consentInfo.organizations?.[0]?.id)).toEqual([sharedScope.name]);
+      expect(consentInfo.organizations?.[1]?.missingResourceScopes).toBeUndefined();
 
       const { redirectTo } = await client.send(consent, consentPayloadFor(orgA.id));
       await client.resumeAuthorization(redirectTo);
@@ -338,7 +321,7 @@ describe('third-party per-org consent scope isolation', () => {
       const grant = grants.find((item) => item.payload.clientId === fixture.app.id);
       assert(grant, new Error('Expected persisted third-party Grant'));
       expect(getGrantScopes(grant.payload, fixture.resource.indicator)).toEqual({
-        granted: isDevFeaturesEnabled ? sharedScope.name : undefined,
+        granted: sharedScope.name,
         rejected: undefined,
       });
 

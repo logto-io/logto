@@ -2,7 +2,6 @@ import { UserScope } from '@logto/core-kit';
 import {
   type ConsentInfoResponse,
   consentInfoResponseGuard,
-  Organizations,
   publicUserInfoGuard,
 } from '@logto/schemas';
 import { conditional, deduplicate } from '@silverhand/essentials';
@@ -11,7 +10,6 @@ import { type IRouterParamContext } from 'koa-router';
 import { errors } from 'oidc-provider';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import { consent, getMissingScopes } from '#src/libraries/session/index.js';
 import koaAppAccessControl from '#src/middleware/koa-app-access-control.js';
 import koaGuard from '#src/middleware/koa-guard.js';
@@ -31,7 +29,7 @@ import {
   buildResourceScopesToReject,
   filterAndParseMissingResourceScopes,
   revalidateConsentClient,
-  saveUserConsentOrganizations,
+  validateUserConsentOrganizations,
 } from './utils.js';
 
 const { InvalidClient, InvalidRedirectUri } = errors;
@@ -57,7 +55,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
       const {
         interactionDetails,
         guard: {
-          body: { organizationIds, organizationConsent },
+          body: { organizationIds },
         },
       } = ctx;
 
@@ -91,13 +89,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
         missingOIDCScope,
       });
 
-      // DEV: Incremental organization consent
-      if (
-        EnvSet.values.isDevFeaturesEnabled &&
-        organizationConsent === true &&
-        !treatAsCimdClient &&
-        (await isThirdPartyApplication(queries, applicationId))
-      ) {
+      if (!treatAsCimdClient && (await isThirdPartyApplication(queries, applicationId))) {
         const redirectTo = await submitIncrementalOrganizationConsent({
           ctx,
           tenant,
@@ -113,11 +105,9 @@ export default function consentRoutes<T extends IRouterParamContext>(
         return next();
       }
 
-      // Grant the organizations to the application if the user has selected the organizations
-      await saveUserConsentOrganizations({
-        queries,
+      // Validate selected organizations for CIMD clients (grant-keyed) and first-party apps.
+      await validateUserConsentOrganizations({
         libraries,
-        applicationId,
         userId,
         organizationIds,
         treatAsCimdClient,
@@ -130,7 +120,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
 
       /**
        * A CIMD authorization is served by its own grant alone, so the just-validated selection
-       * is its whole organization set; registered applications re-query the cross-grant relation.
+       * is its whole organization set; first-party apps do not maintain consent-organization rows.
        */
       const organizations = treatAsCimdClient
         ? await Promise.all(
@@ -138,12 +128,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
               queries.organizations.findById(organizationId)
             )
           )
-        : await queries.applications.userConsentOrganizations
-            .getEntities(Organizations, {
-              applicationId,
-              userId,
-            })
-            .then(([, entities]) => entities);
+        : [];
 
       // The missingResourceScopes from the prompt details are from `getResourceServerInfo`,
       // which contains resource scopes and organization resource scopes.
@@ -307,8 +292,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
       const { missingOIDCScope, missingResourceScopes: allMissingResourceScopes = {} } =
         getMissingScopes(prompt);
 
-      // DEV: Incremental organization consent
-      if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient && isThirdParty) {
+      if (!treatAsCimdClient && isThirdParty) {
         ctx.body = await buildIncrementalConsentInfoResponse({
           provider,
           envSet,

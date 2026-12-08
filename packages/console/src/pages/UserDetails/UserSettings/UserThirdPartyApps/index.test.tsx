@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { toast } from 'react-hot-toast';
 import useSWR from 'swr';
 
-import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
+import { type EnvTestUtils } from '@/test-utils/env';
 
 import UserThirdPartyApps from '.';
 
@@ -144,7 +144,6 @@ const mockGrantsResponse: GetUserApplicationGrantsResponse = {
 
 describe('<UserThirdPartyApps />', () => {
   beforeEach(() => {
-    resetMockEnv();
     mockDelete.mockReset().mockResolvedValue(true);
     mockPut.mockReset().mockResolvedValue(true);
     mockMutate.mockReset().mockResolvedValue(true);
@@ -161,9 +160,7 @@ describe('<UserThirdPartyApps />', () => {
     });
   });
 
-  it('renders consented organizations for registered apps and skips empty/CIMD rows when dev features are enabled', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
+  it('renders consented organizations for registered apps and skips empty/CIMD rows', () => {
     render(<UserThirdPartyApps userId="user-1" />);
 
     expect(
@@ -188,8 +185,6 @@ describe('<UserThirdPartyApps />', () => {
   });
 
   it('revokes a single organization consent after confirmation and shows a success toast', async () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
     render(<UserThirdPartyApps userId="user-1" />);
 
     const registeredRow = getRow(1);
@@ -219,7 +214,6 @@ describe('<UserThirdPartyApps />', () => {
   });
 
   it('does not revoke organization consent when confirmation is canceled', async () => {
-    mockEnv({ isDevFeaturesEnabled: true });
     mockShowConfirm.mockResolvedValueOnce([false]);
 
     render(<UserThirdPartyApps userId="user-1" />);
@@ -240,7 +234,6 @@ describe('<UserThirdPartyApps />', () => {
   });
 
   it('does not show a success toast when single-organization revocation fails', async () => {
-    mockEnv({ isDevFeaturesEnabled: true });
     mockDelete.mockRejectedValueOnce(new Error('request failed'));
 
     render(<UserThirdPartyApps userId="user-1" />);
@@ -262,8 +255,6 @@ describe('<UserThirdPartyApps />', () => {
   });
 
   it('clears grants and consented organizations on full-app removal for registered apps, and skips org clearing for CIMD', async () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
     render(<UserThirdPartyApps userId="user-1" />);
 
     const registeredRow = getRow(1);
@@ -296,7 +287,6 @@ describe('<UserThirdPartyApps />', () => {
   });
 
   it('hides both single-organization and full-app removal actions for read-only members', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
     mockIsReadOnly.mockReturnValue(true);
 
     render(<UserThirdPartyApps userId="user-1" />);
@@ -304,29 +294,5 @@ describe('<UserThirdPartyApps />', () => {
     expect(screen.getByText('Acme Corp')).toBeTruthy();
     expect(screen.getByText('Beta Inc')).toBeTruthy();
     expect(screen.queryAllByRole('button')).toHaveLength(0);
-  });
-
-  it('preserves legacy UI and removal behavior when dev features are disabled', async () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-
-    render(<UserThirdPartyApps userId="user-1" />);
-
-    expect(
-      screen.queryByRole('columnheader', {
-        name: 'admin_console.user_details.third_party_apps.organizations_column',
-      })
-    ).toBeNull();
-    expect(screen.queryByText('Acme Corp')).toBeNull();
-
-    const registeredRow = getRow(1);
-    fireEvent.click(
-      within(registeredRow).getByRole('button', { name: 'admin_console.general.remove' })
-    );
-
-    await waitFor(() => {
-      expect(mockDelete).toHaveBeenCalledWith('api/users/user-1/grants/grant-1');
-      expect(mockPut).not.toHaveBeenCalled();
-      expect(mockMutate).toHaveBeenCalledTimes(1);
-    });
   });
 });

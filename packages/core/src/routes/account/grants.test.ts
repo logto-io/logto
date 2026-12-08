@@ -9,7 +9,6 @@ import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
 import koaSlonikErrorHandler from '#src/middleware/koa-slonik-error-handler.js';
 import type Libraries from '#src/tenants/Libraries.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant, type Partial2 } from '#src/test-utils/tenant.js';
 import { createRequester } from '#src/utils/test-utils.js';
 
@@ -111,11 +110,9 @@ const buildRequester = ({
 describe('account grant routes', () => {
   afterEach(() => {
     jest.clearAllMocks();
-    resetDevFeaturesEnabled();
   });
 
   it('returns active grants including consented organizations on GET /my-account/grants', async () => {
-    setDevFeaturesEnabled(true);
     const { requester } = buildRequester({ field: AccountCenterControlValue.ReadOnly });
 
     const response = await requester.get('/my-account/grants?appType=thirdParty');
@@ -132,28 +129,7 @@ describe('account grant routes', () => {
     });
   });
 
-  describe('when dev features are disabled', () => {
-    it('does not register the application or consent-organization revocation endpoints', async () => {
-      setDevFeaturesEnabled(false);
-      const { requester, deleteConsentOrganization } = buildRequester();
-
-      const orgResponse = await requester.delete(
-        '/my-account/applications/app-1/consent-organizations/org-1'
-      );
-      const appResponse = await requester.delete('/my-account/applications/app-1');
-
-      expect(orgResponse.status).toBe(404);
-      expect(appResponse.status).toBe(404);
-      expect(deleteConsentOrganization).not.toHaveBeenCalled();
-      expect(revokeUserApplicationGrants).not.toHaveBeenCalled();
-    });
-  });
-
   describe('DELETE /my-account/applications/:applicationId/consent-organizations/:organizationId', () => {
-    beforeEach(() => {
-      setDevFeaturesEnabled(true);
-    });
-
     it('deletes the consented organization row and returns 204', async () => {
       const { requester, deleteConsentOrganization } = buildRequester();
 
@@ -233,10 +209,6 @@ describe('account grant routes', () => {
   });
 
   describe('DELETE /my-account/applications/:applicationId', () => {
-    beforeEach(() => {
-      setDevFeaturesEnabled(true);
-    });
-
     it('revokes all grants, session authorizations, and org consents for the application', async () => {
       const { requester, tenantContext } = buildRequester();
 

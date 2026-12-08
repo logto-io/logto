@@ -2,15 +2,12 @@ import type { GetUserApplicationGrantsResponse } from '@logto/schemas';
 import { act, renderHook } from '@testing-library/react';
 import useSWR from 'swr';
 
-import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
-
 import useUserThirdPartyGrants from './use-user-third-party-grants';
 
 const mockDelete = jest.fn();
 const mockPut = jest.fn();
 const mockMutate = jest.fn();
 
-jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('swr', () => jest.fn());
 jest.mock('@/hooks/use-api', () => ({
   __esModule: true,
@@ -84,7 +81,6 @@ const mockGrantsResponse: GetUserApplicationGrantsResponse = {
 
 describe('useUserThirdPartyGrants', () => {
   beforeEach(() => {
-    resetMockEnv();
     mockDelete.mockReset().mockResolvedValue(true);
     mockPut.mockReset().mockResolvedValue(true);
     mockMutate.mockReset().mockResolvedValue(true);
@@ -98,9 +94,7 @@ describe('useUserThirdPartyGrants', () => {
     });
   });
 
-  it('merges organizations for registered apps and skips empty/CIMD when dev features are enabled', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
+  it('merges organizations for registered apps and skips empty/CIMD', () => {
     const { result } = renderHook(() => useUserThirdPartyGrants('user-1'));
 
     expect(result.current.rowData).toHaveLength(3);
@@ -117,17 +111,7 @@ describe('useUserThirdPartyGrants', () => {
     expect(result.current.rowData[2]?.organizations).toBeUndefined();
   });
 
-  it('omits organizations from rowData when dev features are disabled', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-
-    const { result } = renderHook(() => useUserThirdPartyGrants('user-1'));
-
-    expect(result.current.rowData[0]?.organizations).toBeUndefined();
-  });
-
-  it('revokes a single consented organization and refreshes SWR when dev features are enabled', async () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
+  it('revokes a single consented organization and refreshes SWR', async () => {
     const { result } = renderHook(() => useUserThirdPartyGrants('user/1'));
 
     const removed = await act(async () =>
@@ -143,7 +127,6 @@ describe('useUserThirdPartyGrants', () => {
   });
 
   it('returns false without refreshing SWR when single-organization revocation fails', async () => {
-    mockEnv({ isDevFeaturesEnabled: true });
     mockDelete.mockRejectedValueOnce(new Error('network error'));
 
     const { result } = renderHook(() => useUserThirdPartyGrants('user-1'));
@@ -157,16 +140,7 @@ describe('useUserThirdPartyGrants', () => {
     expect(result.current.removingOrganization).toBeUndefined();
   });
 
-  it('skips single-organization revocation when dev features are disabled or app is CIMD', async () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-    const { result: disabledResult } = renderHook(() => useUserThirdPartyGrants('user-1'));
-
-    const disabledRemoved = await act(async () =>
-      disabledResult.current.removeOrganizationConsent('app-1', 'org-1')
-    );
-    expect(disabledRemoved).toBe(false);
-
-    mockEnv({ isDevFeaturesEnabled: true });
+  it('skips single-organization revocation when app is CIMD', async () => {
     const { result: cimdResult } = renderHook(() => useUserThirdPartyGrants('user-1'));
 
     const cimdRemoved = await act(async () =>
@@ -177,9 +151,7 @@ describe('useUserThirdPartyGrants', () => {
     expect(mockMutate).not.toHaveBeenCalled();
   });
 
-  it('revokes grants and clears consented organizations for registered apps when dev features are enabled', async () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
+  it('revokes grants and clears consented organizations for registered apps', async () => {
     const { result } = renderHook(() => useUserThirdPartyGrants('user-1'));
     const registeredApp = result.current.rowData[0];
     expect(registeredApp).toBeDefined();
@@ -200,8 +172,6 @@ describe('useUserThirdPartyGrants', () => {
   });
 
   it('skips clearing consented organizations on full-app removal for CIMD apps', async () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
     const { result } = renderHook(() => useUserThirdPartyGrants('user-1'));
     const cimdApp = result.current.rowData[2];
     expect(cimdApp).toBeDefined();
@@ -213,25 +183,6 @@ describe('useUserThirdPartyGrants', () => {
     });
 
     expect(mockDelete).toHaveBeenCalledWith('api/users/user-1/grants/grant-cimd');
-    expect(mockPut).not.toHaveBeenCalled();
-    expect(mockMutate).toHaveBeenCalledTimes(1);
-  });
-
-  it('preserves legacy full-app removal without clearing consented organizations when dev features are disabled', async () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-
-    const { result } = renderHook(() => useUserThirdPartyGrants('user-1'));
-    const registeredApp = result.current.rowData[0];
-    expect(registeredApp).toBeDefined();
-
-    await act(async () => {
-      if (registeredApp) {
-        await result.current.removeByApplication(registeredApp);
-      }
-    });
-
-    expect(mockDelete).toHaveBeenCalledWith('api/users/user-1/grants/grant-1');
-    expect(mockDelete).toHaveBeenCalledWith('api/users/user-1/grants/grant-2');
     expect(mockPut).not.toHaveBeenCalled();
     expect(mockMutate).toHaveBeenCalledTimes(1);
   });

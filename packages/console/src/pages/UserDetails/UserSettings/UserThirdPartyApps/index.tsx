@@ -1,6 +1,5 @@
 import { isCimdClientId } from '@logto/schemas';
 import { type UserApplicationGrantOrganization } from '@logto/shared/universal';
-import { conditionalArray } from '@silverhand/essentials';
 import { useCallback } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +9,6 @@ import ApplicationName from '@/components/ApplicationName';
 import ClientIdentifier from '@/components/ClientIdentifier';
 import DynamicAppName from '@/components/DynamicAppName';
 import FormCard from '@/components/FormCard';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import Button from '@/ds-components/Button';
 import FormField from '@/ds-components/FormField';
 import IconButton from '@/ds-components/IconButton';
@@ -94,8 +92,7 @@ function UserThirdPartyApps({ userId }: Props) {
     {
       title: t('name_column'),
       dataIndex: 'applicationName',
-      // DEV: Incremental organization consent
-      colSpan: isDevFeaturesEnabled ? 4 : 5,
+      colSpan: 4,
       render: ({ applicationId, applicationName }) =>
         /**
          * A CIMD client identifier is a URL with no applications row behind it:
@@ -111,8 +108,7 @@ function UserThirdPartyApps({ userId }: Props) {
     {
       title: t('app_id_column'),
       dataIndex: 'applicationId',
-      // DEV: Incremental organization consent
-      colSpan: isDevFeaturesEnabled ? 4 : 5,
+      colSpan: 4,
       render: ({ applicationId }) =>
         /** A CIMD identifier runs up to 2048 characters — truncate with a tooltip. */
         isCimdClientId(applicationId) ? (
@@ -121,62 +117,58 @@ function UserThirdPartyApps({ userId }: Props) {
           <span className={styles.appId}>{applicationId}</span>
         ),
     },
-    // DEV: Incremental organization consent
-    ...conditionalArray<Column<GrantedThirdPartyAppRow>>(
-      isDevFeaturesEnabled && {
-        title: t('organizations_column'),
-        dataIndex: 'organizations',
-        colSpan: 6,
-        render: (app) => {
-          if (isCimdClientId(app.applicationId) || !app.organizations?.length) {
-            return '-';
-          }
+    {
+      title: t('organizations_column'),
+      dataIndex: 'organizations',
+      colSpan: 6,
+      render: (app) => {
+        if (isCimdClientId(app.applicationId) || !app.organizations?.length) {
+          return '-';
+        }
 
-          return (
-            <div className={styles.organizations}>
-              {app.organizations.map((organization) => {
-                const isRemovingThisOrganization =
-                  removingOrganization?.applicationId === app.applicationId &&
-                  removingOrganization.organizationId === organization.id;
+        return (
+          <div className={styles.organizations}>
+            {app.organizations.map((organization) => {
+              const isRemovingThisOrganization =
+                removingOrganization?.applicationId === app.applicationId &&
+                removingOrganization.organizationId === organization.id;
 
-                return (
-                  <Tag key={organization.id} variant="cell" className={styles.organizationTag}>
-                    <span className={styles.organizationName} title={organization.name}>
-                      {organization.name}
-                    </span>
-                    {!isReadOnly && (
-                      <Tooltip
-                        anchorClassName={styles.removeOrganizationAnchor}
-                        content={t('revoke_organization_access', {
+              return (
+                <Tag key={organization.id} variant="cell" className={styles.organizationTag}>
+                  <span className={styles.organizationName} title={organization.name}>
+                    {organization.name}
+                  </span>
+                  {!isReadOnly && (
+                    <Tooltip
+                      anchorClassName={styles.removeOrganizationAnchor}
+                      content={t('revoke_organization_access', {
+                        organizationName: organization.name,
+                      })}
+                    >
+                      <IconButton
+                        size="small"
+                        className={styles.removeOrganizationButton}
+                        aria-label={t('revoke_organization_access', {
                           organizationName: organization.name,
                         })}
+                        disabled={
+                          removingApplicationId === app.applicationId || isRemovingThisOrganization
+                        }
+                        onClick={() => {
+                          void onRemoveOrganization(app, organization);
+                        }}
                       >
-                        <IconButton
-                          size="small"
-                          className={styles.removeOrganizationButton}
-                          aria-label={t('revoke_organization_access', {
-                            organizationName: organization.name,
-                          })}
-                          disabled={
-                            removingApplicationId === app.applicationId ||
-                            isRemovingThisOrganization
-                          }
-                          onClick={() => {
-                            void onRemoveOrganization(app, organization);
-                          }}
-                        >
-                          <Close />
-                        </IconButton>
-                      </Tooltip>
-                    )}
-                  </Tag>
-                );
-              })}
-            </div>
-          );
-        },
-      }
-    ),
+                        <Close />
+                      </IconButton>
+                    </Tooltip>
+                  )}
+                </Tag>
+              );
+            })}
+          </div>
+        );
+      },
+    },
     {
       title: t('access_created_at_column'),
       dataIndex: 'createdAt',
@@ -186,8 +178,7 @@ function UserThirdPartyApps({ userId }: Props) {
     {
       title: null,
       dataIndex: 'action',
-      // DEV: Incremental organization consent
-      colSpan: isDevFeaturesEnabled ? 3 : 2,
+      colSpan: 3,
       render: (app) =>
         isReadOnly ? null : (
           <Button

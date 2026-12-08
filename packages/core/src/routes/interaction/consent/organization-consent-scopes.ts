@@ -134,8 +134,7 @@ const toMissingResourceScopesList = (
 };
 
 const getEffectivePersistedScopes = (
-  consentRow: Nullable<ApplicationUserConsentOrganization>,
-  enabledConfig: EnabledOrganizationConsentConfig
+  consentRow: Nullable<ApplicationUserConsentOrganization>
 ): {
   organizationScopes: ReadonlySet<string>;
   resourceScopes: Record<string, ReadonlySet<string>>;
@@ -147,23 +146,10 @@ const getEffectivePersistedScopes = (
     };
   }
 
-  // DEV: Incremental organization consent — temporary fallback for pre-backfill legacy NULL rows.
-  if (consentRow.organizationScopes === null && consentRow.resourceScopes === null) {
-    return {
-      organizationScopes: new Set(enabledConfig.organizationScopes.map(({ name }) => name)),
-      resourceScopes: Object.fromEntries(
-        enabledConfig.organizationResourceScopes.map(({ resource, scopes }) => [
-          resource.indicator,
-          new Set(scopes.map(({ name }) => name)),
-        ])
-      ),
-    };
-  }
-
   return {
-    organizationScopes: new Set(consentRow.organizationScopes ?? []),
+    organizationScopes: new Set(consentRow.organizationScopes),
     resourceScopes: Object.fromEntries(
-      Object.entries(consentRow.resourceScopes ?? {}).map(([indicator, scopes]) => [
+      Object.entries(consentRow.resourceScopes).map(([indicator, scopes]) => [
         indicator,
         new Set(scopes),
       ])
@@ -172,15 +158,13 @@ const getEffectivePersistedScopes = (
 };
 
 export const hasMissingOrganizationConsentScopes = ({
-  enabledConfig,
   requestedOrgConfig,
   consentRow,
 }: {
-  enabledConfig: EnabledOrganizationConsentConfig;
   requestedOrgConfig: EnabledOrganizationConsentConfig;
   consentRow: Nullable<ApplicationUserConsentOrganization>;
 }): boolean => {
-  const persisted = getEffectivePersistedScopes(consentRow, enabledConfig);
+  const persisted = getEffectivePersistedScopes(consentRow);
 
   if (
     requestedOrgConfig.organizationScopes.some(
@@ -209,7 +193,7 @@ export const computeOrganizationConsentScopes = ({
   legacyRejectedResourceScopes?: Readonly<Record<string, readonly string[]>>;
 }): OrganizationConsentScopesResponse => {
   const isConnected = Boolean(consentRow);
-  const persisted = getEffectivePersistedScopes(consentRow, enabledConfig);
+  const persisted = getEffectivePersistedScopes(consentRow);
   const rejectedOrgScopes = new Set(
     legacyRejectedResourceScopes?.[ReservedResource.Organization] ?? []
   );

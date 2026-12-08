@@ -5,15 +5,6 @@ import { setupI18nForTesting } from '@ac/jest.setup';
 import GrantRow from './GrantRow';
 import { type GrantedAppRow } from './utils';
 
-const mockEnv = { isDevFeaturesEnabled: false };
-
-jest.mock('@ac/constants/env', () => ({
-  __esModule: true,
-  get isDevFeaturesEnabled() {
-    return mockEnv.isDevFeaturesEnabled;
-  },
-}));
-
 const baseApp: GrantedAppRow = {
   id: 'app-1',
   applicationId: 'app-1',
@@ -39,11 +30,6 @@ describe('<GrantRow />', () => {
         },
       },
     });
-  });
-
-  beforeEach(() => {
-    // eslint-disable-next-line @silverhand/fp/no-mutation -- toggle feature flag per test case
-    mockEnv.isDevFeaturesEnabled = true;
   });
 
   it('renders connected organizations and triggers single-org revocation callback', () => {
@@ -104,24 +90,6 @@ describe('<GrantRow />', () => {
       <GrantRow
         isEditable
         app={app}
-        isRemoving={false}
-        onRevoke={jest.fn()}
-        onRevokeOrganization={jest.fn()}
-      />
-    );
-
-    expect(queryByText('Connected organizations')).toBeNull();
-    expect(queryByRole('list')).toBeNull();
-  });
-
-  it('does not render connected organizations when dev features are disabled', () => {
-    // eslint-disable-next-line @silverhand/fp/no-mutation -- test legacy flag-off behavior
-    mockEnv.isDevFeaturesEnabled = false;
-
-    const { queryByText, queryByRole } = render(
-      <GrantRow
-        isEditable
-        app={baseApp}
         isRemoving={false}
         onRevoke={jest.fn()}
         onRevokeOrganization={jest.fn()}

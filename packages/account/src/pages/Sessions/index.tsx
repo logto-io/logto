@@ -1,6 +1,5 @@
 /* eslint-disable max-lines -- Sessions and third-party grants share their loading and step-up state on this page. */
 import classNames from 'classnames';
-import { HTTPError } from 'ky';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -8,7 +7,6 @@ import PageContext from '@ac/Providers/PageContextProvider/PageContext';
 import AccountPageHeader from '@ac/components/AccountPageHeader';
 import ConfirmModal from '@ac/components/ConfirmModal';
 import PageFooter from '@ac/components/PageFooter';
-import { isDevFeaturesEnabled } from '@ac/constants/env';
 import { layoutClassNames } from '@ac/constants/layout';
 import { isEditableField } from '@ac/utils/security-page';
 import { consumePendingStepUpAction } from '@ac/utils/step-up';
@@ -17,7 +15,6 @@ import {
   getSessions,
   revokeSession,
   getGrants,
-  revokeGrant,
   revokeApplication,
   revokeApplicationConsentOrganization,
 } from '../../apis/sessions';
@@ -71,7 +68,6 @@ const Sessions = () => {
   const getSessionsApi = useApi(getSessions, { silent: true });
   const revokeSessionApi = useApi(revokeSession);
   const getGrantsApi = useApi(getGrants, { silent: true });
-  const revokeGrantApi = useApi(revokeGrant);
   const revokeApplicationApi = useApi(revokeApplication);
   const revokeApplicationConsentOrganizationApi = useApi(revokeApplicationConsentOrganization);
 
@@ -193,61 +189,12 @@ const Sessions = () => {
     async (applicationId: string, grantIds: string[], isResumed = false) => {
       setRemovingAppId(applicationId);
 
-      // DEV: Incremental organization consent
-      if (isDevFeaturesEnabled) {
-        const [error] = await revokeApplicationApi(applicationId);
+      const [error] = await revokeApplicationApi(applicationId);
 
-        if (error) {
-          if (
-            await requestStepUp(
-              error,
-              { type: 'revoke-grant', applicationId, grantIds },
-              { isResumed }
-            )
-          ) {
-            return;
-          }
-
-          await handleError(error);
-          setRemovingAppId(undefined);
-
-          if (isResumed) {
-            // The resumed action owns this page load; reload the list so a failed replay does not
-            // leave the page in its Manage state.
-            await fetchData(true);
-          }
-          return;
-        }
-
-        if (isResumed) {
-          // The confirmed revocation runs once after the step-up, then the list reloads with the
-          // elevated token.
-          setRemovingAppId(undefined);
-          await fetchData(true);
-          return;
-        }
-
-        setGrantRows((previous) =>
-          previous?.filter((item) => item.applicationId !== applicationId)
-        );
-        setRemovingAppId(undefined);
-        return;
-      }
-
-      const results = await Promise.allSettled(
-        grantIds.map(async (grantId) => {
-          const [error] = await revokeGrantApi(grantId);
-          if (error) {
-            throw error instanceof Error ? error : new Error('revoke_failed');
-          }
-        })
-      );
-
-      const failure = results.find((result) => result.status === 'rejected');
-      if (failure) {
+      if (error) {
         if (
           await requestStepUp(
-            failure.reason,
+            error,
             { type: 'revoke-grant', applicationId, grantIds },
             { isResumed }
           )
@@ -255,11 +202,7 @@ const Sessions = () => {
           return;
         }
 
-        if (failure.reason instanceof HTTPError) {
-          await handleError(failure.reason);
-        } else {
-          setToast(t('account_center.sessions.revoke_grant_failed'));
-        }
+        await handleError(error);
         setRemovingAppId(undefined);
 
         if (isResumed) {
@@ -281,7 +224,7 @@ const Sessions = () => {
       setGrantRows((previous) => previous?.filter((item) => item.applicationId !== applicationId));
       setRemovingAppId(undefined);
     },
-    [fetchData, handleError, requestStepUp, revokeApplicationApi, revokeGrantApi, setToast, t]
+    [fetchData, handleError, requestStepUp, revokeApplicationApi]
   );
 
   const handleRevokeGrantOrganization = useCallback(
@@ -394,15 +337,12 @@ const Sessions = () => {
   );
 
   useEffect(() => {
-    // DEV: Incremental organization consent
-    const action = isDevFeaturesEnabled
-      ? consumePendingStepUpAction([
-          'load-sessions',
-          'revoke-session',
-          'revoke-grant',
-          'revoke-grant-organization',
-        ])
-      : consumePendingStepUpAction(['load-sessions', 'revoke-session', 'revoke-grant']);
+    const action = consumePendingStepUpAction([
+      'load-sessions',
+      'revoke-session',
+      'revoke-grant',
+      'revoke-grant-organization',
+    ]);
 
     if (!action) {
       return;
@@ -526,8 +466,6 @@ const Sessions = () => {
                       isEditable={isEditable}
                       isRemoving={removingAppId === app.applicationId}
                       removingOrganizationId={
-                        // DEV: Incremental organization consent
-                        isDevFeaturesEnabled &&
                         removingOrganization?.applicationId === app.applicationId
                           ? removingOrganization.organizationId
                           : undefined
@@ -535,14 +473,9 @@ const Sessions = () => {
                       onRevoke={() => {
                         setRevokeGrantTarget(app);
                       }}
-                      onRevokeOrganization={
-                        // DEV: Incremental organization consent
-                        isDevFeaturesEnabled
-                          ? (organization) => {
-                              setRevokeOrganizationTarget({ app, organization });
-                            }
-                          : undefined
-                      }
+                      onRevokeOrganization={(organization) => {
+                        setRevokeOrganizationTarget({ app, organization });
+                      }}
                     />
                   ))
                 ) : (
@@ -589,29 +522,24 @@ const Sessions = () => {
         {t('account_center.sessions.revoke_grant_description')}
       </ConfirmModal>
 
-      {
-        // DEV: Incremental organization consent
-        isDevFeaturesEnabled && (
-          <ConfirmModal
-            isOpen={Boolean(revokeOrganizationTarget)}
-            title="account_center.sessions.revoke_organization_title"
-            confirmText="account_center.sessions.revoke_organization"
-            confirmButtonType="danger"
-            cancelText="action.cancel"
-            onConfirm={() => {
-              void handleConfirmRevokeOrganization();
-            }}
-            onCancel={() => {
-              setRevokeOrganizationTarget(undefined);
-            }}
-          >
-            {t('account_center.sessions.revoke_organization_description', {
-              organization: revokeOrganizationTarget?.organization.name ?? '',
-              application: revokeOrganizationTarget?.app.applicationName ?? '',
-            })}
-          </ConfirmModal>
-        )
-      }
+      <ConfirmModal
+        isOpen={Boolean(revokeOrganizationTarget)}
+        title="account_center.sessions.revoke_organization_title"
+        confirmText="account_center.sessions.revoke_organization"
+        confirmButtonType="danger"
+        cancelText="action.cancel"
+        onConfirm={() => {
+          void handleConfirmRevokeOrganization();
+        }}
+        onCancel={() => {
+          setRevokeOrganizationTarget(undefined);
+        }}
+      >
+        {t('account_center.sessions.revoke_organization_description', {
+          organization: revokeOrganizationTarget?.organization.name ?? '',
+          application: revokeOrganizationTarget?.app.applicationName ?? '',
+        })}
+      </ConfirmModal>
     </>
   );
 };

@@ -2,7 +2,6 @@ import { userApplicationGrantPayloadGuard } from '@logto/schemas';
 import { deduplicate } from '@silverhand/essentials';
 import type { Provider } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { type ActiveApplicationGrantInstance } from '#src/queries/oidc-model-instance.js';
 import type Queries from '#src/tenants/Queries.js';
@@ -139,8 +138,7 @@ export const findUserActiveApplicationGrants = async (
       : queries.oidcModelInstances.findUserActiveCimdGrants(userId),
   ]);
 
-  // DEV: Incremental organization consent
-  if (EnvSet.values.isDevFeaturesEnabled && applicationType !== 'firstParty') {
+  if (applicationType !== 'firstParty') {
     const thirdPartyApplicationIds = deduplicate(
       applicationGrants.filter((grant) => grant.isThirdParty).map((grant) => grant.application.id)
     );

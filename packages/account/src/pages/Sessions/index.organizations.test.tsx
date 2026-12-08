@@ -27,15 +27,6 @@ import {
 import Sessions from '.';
 import type { AccountGrant } from './utils';
 
-const mockEnv = { isDevFeaturesEnabled: true };
-
-jest.mock('@ac/constants/env', () => ({
-  __esModule: true,
-  get isDevFeaturesEnabled() {
-    return mockEnv.isDevFeaturesEnabled;
-  },
-}));
-
 const mockGetAccessToken = jest.fn().mockResolvedValue('access-token');
 const mockGetIdTokenClaims = jest.fn();
 const mockSignIn = jest.fn();
@@ -187,8 +178,6 @@ describe('<Sessions /> organization consent and composite app revocation', () =>
   beforeEach(() => {
     jest.resetAllMocks();
     window.sessionStorage.clear();
-    // eslint-disable-next-line @silverhand/fp/no-mutation -- enable feature flag for each test case
-    mockEnv.isDevFeaturesEnabled = true;
     mockGetAccessToken.mockResolvedValue('access-token');
     mockGetIdTokenClaims.mockResolvedValue(createIdTokenClaims());
     mockGetSessions.mockResolvedValue({ sessions: [] });
@@ -505,42 +494,6 @@ describe('<Sessions /> organization consent and composite app revocation', () =>
     });
 
     expect(mockRevokeGrant).not.toHaveBeenCalled();
-  });
-
-  it('preserves legacy UI and per-grant revocation when dev features are disabled', async () => {
-    // eslint-disable-next-line @silverhand/fp/no-mutation -- test legacy flag-off behavior
-    mockEnv.isDevFeaturesEnabled = false;
-    mockGetGrants.mockResolvedValue({
-      grants: [
-        createGrant('grant-1', { organizations: [{ id: 'org-1', name: 'Org One' }] }),
-        createGrant('grant-2', { organizations: [{ id: 'org-1', name: 'Org One' }] }),
-      ],
-    });
-    prepareResumableStepUp({
-      type: 'revoke-grant-organization',
-      applicationId: 'app-id',
-      organizationId: 'org-1',
-    });
-
-    const { getAllByText, getByText, queryByText } = renderSessions();
-
-    await waitFor(() => {
-      expect(getByText('Third-party app')).not.toBeNull();
-    });
-
-    expect(mockRevokeApplicationConsentOrganization).not.toHaveBeenCalled();
-    expect(queryByText('Connected organizations')).toBeNull();
-    expect(queryByText('Org One')).toBeNull();
-
-    fireEvent.click(getByText('Remove app'));
-    fireEvent.click(getAllByText('Remove app').at(-1)!);
-
-    await waitFor(() => {
-      expect(mockRevokeGrant).toHaveBeenCalledWith('access-token', 'grant-1');
-      expect(mockRevokeGrant).toHaveBeenCalledWith('access-token', 'grant-2');
-    });
-
-    expect(mockRevokeApplication).not.toHaveBeenCalled();
   });
 });
 /* eslint-enable max-lines */

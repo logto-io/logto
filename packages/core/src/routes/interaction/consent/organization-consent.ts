@@ -188,7 +188,7 @@ export const buildIncrementalConsentInfoResponse = async ({
     requestedResource,
     allMissingResourceScopes
   );
-  // DEV: Incremental organization consent — surface healable legacy Grant.rejected scopes.
+  // Surface healable legacy Grant.rejected scopes.
   const existingGrant = conditional(grantId && (await provider.Grant.find(grantId)));
   const legacyRejectedResourceScopes = getLegacyRejectedResourceScopesForRequest({
     grant: existingGrant,

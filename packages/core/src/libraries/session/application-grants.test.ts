@@ -7,7 +7,6 @@ import {
   type ActiveRegisteredApplicationGrantInstance,
 } from '#src/queries/oidc-model-instance.js';
 import type Queries from '#src/tenants/Queries.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 
 import { createSessionLibrary } from './index.js';
 
@@ -60,29 +59,9 @@ describe('findUserActiveApplicationGrants organization consent enrichment', () =
 
   afterEach(() => {
     jest.clearAllMocks();
-    resetDevFeaturesEnabled();
-  });
-
-  it('skips organization lookup and omits organizations when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
-    findActiveApplicationGrants.mockResolvedValueOnce([thirdPartyGrantRow]);
-
-    const result = await sessionLibrary.findUserActiveApplicationGrants('user-id', 'thirdParty');
-
-    expect(findOrganizationsByApplicationIdsAndUserId).not.toHaveBeenCalled();
-    expect(result).toEqual([
-      {
-        id: 'grant-1',
-        payload: { ...basePayload, clientId: 'app-1' },
-        expiresAt: 1_700_000_600_000,
-        application: { id: 'app-1', name: 'App One' },
-      },
-    ]);
-    expect(Object.keys(result[0] ?? {})).not.toContain('organizations');
   });
 
   it('enriches registered third-party grants and omits organizations on first-party and CIMD grants', async () => {
-    setDevFeaturesEnabled(true);
     const firstPartyGrantRow: ActiveRegisteredApplicationGrantInstance = {
       id: 'grant-1p',
       payload: { ...basePayload, clientId: 'app-1p' },
@@ -172,7 +151,6 @@ describe('findUserActiveApplicationGrants organization consent enrichment', () =
   });
 
   it('skips organization lookup when only CIMD or first-party grants are present', async () => {
-    setDevFeaturesEnabled(true);
     const cimdClientId = 'https://client.example.com/oauth/metadata.json';
     const cimdGrantRow: ActiveApplicationGrantInstance = {
       id: 'cimd-grant-id',

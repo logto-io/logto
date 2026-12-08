@@ -183,19 +183,16 @@ export const buildExperienceApiBaseDocument = (
 });
 
 // ID parameters for account API entities.
-const getUserApiIdentifiableEntityNames = () =>
-  condArray<string>(
-    'profile',
-    'verification',
-    'connector',
-    'session',
-    'trusted-device',
-    'grant',
-    // DEV: Incremental organization consent
-    EnvSet.values.isDevFeaturesEnabled && 'application',
-    // DEV: Incremental organization consent
-    EnvSet.values.isDevFeaturesEnabled && 'organization'
-  );
+const userApiIdentifiableEntityNames = [
+  'profile',
+  'verification',
+  'connector',
+  'session',
+  'trusted-device',
+  'grant',
+  'application',
+  'organization',
+] as const;
 
 export const buildUserApiBaseDocument = (
   pathMap: Map<string, OpenAPIV3.PathItemObject>,
@@ -238,7 +235,7 @@ export const buildUserApiBaseDocument = (
         },
       },
     },
-    parameters: getUserApiIdentifiableEntityNames().reduce(
+    parameters: userApiIdentifiableEntityNames.reduce(
       (previous, entityName) => ({
         ...previous,
         ...buildPathIdParameters(entityName),

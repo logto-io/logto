@@ -9,7 +9,6 @@ import { type IRouterParamContext } from 'koa-router';
 import { errors } from 'oidc-provider';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import { getMissingScopes } from '#src/libraries/session/index.js';
 import koaAppAccessControl from '#src/middleware/koa-app-access-control.js';
 import koaGuard from '#src/middleware/koa-guard.js';
@@ -37,11 +36,6 @@ export const registerOrganizationConsentRoutes = <T extends IRouterParamContext>
   consentPath: string,
   { provider, envSet, queries, libraries }: TenantContext
 ) => {
-  // DEV: Incremental organization consent
-  if (!EnvSet.values.isDevFeaturesEnabled) {
-    return;
-  }
-
   router.get(
     `${consentPath}/organizations/:organizationId`,
     koaGuard({
@@ -109,7 +103,7 @@ export const registerOrganizationConsentRoutes = <T extends IRouterParamContext>
           userId: session.accountId,
           organizationId,
         }),
-        // DEV: Incremental organization consent — surface healable legacy Grant.rejected scopes.
+        // Surface healable legacy Grant.rejected scopes.
         (async () => conditional(grantId && (await provider.Grant.find(grantId))))(),
       ]);
 

@@ -130,18 +130,12 @@ const validateAndPersistOrganizationConsent = async ({
   const requestedOrgPayload = toConsentedOrganizationScopePayload(requestedOrgConfig);
 
   if (selectedOrganizationId) {
-    // DEV: Incremental organization consent — preserve legacy NULL rows' app-enabled scopes when merging.
-    const legacyNullFallback = toConsentedOrganizationScopePayload(enabledConfig);
-
-    await queries.applications.userConsentOrganizations.upsertConsentedScopes(
-      {
-        applicationId,
-        userId,
-        organizationId: selectedOrganizationId,
-        ...requestedOrgPayload,
-      },
-      legacyNullFallback
-    );
+    await queries.applications.userConsentOrganizations.upsertConsentedScopes({
+      applicationId,
+      userId,
+      organizationId: selectedOrganizationId,
+      ...requestedOrgPayload,
+    });
   }
 
   return requestedOrgPayload;
@@ -190,7 +184,7 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
     allMissingResourceScopes,
   });
 
-  // DEV: Incremental organization consent — include healable personal legacy Grant.rejected scopes.
+  // Include healable personal legacy Grant.rejected scopes.
   const existingGrant = conditional(grantId && (await provider.Grant.find(grantId)));
 
   const legacyRejectedResourceScopes = getLegacyRejectedResourceScopesForRequest({

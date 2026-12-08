@@ -27,7 +27,7 @@ import {
 import { assert, conditional } from '@silverhand/essentials';
 import { errors, interactionPolicy, type KoaContextWithOIDC } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
+import { type EnvSet } from '#src/env-set/index.js';
 import {
   getEnabledOrganizationConsentConfig,
   getValidRequestedOrganizationScopes,
@@ -292,11 +292,6 @@ const buildOrganizationConsentCheck = ({
     'requested organization or organization scopes not consented',
     'consent_required',
     async (ctx) => {
-      // DEV: Incremental organization consent
-      if (!EnvSet.values.isDevFeaturesEnabled) {
-        return Check.NO_NEED_TO_PROMPT;
-      }
-
       const request = parseOrganizationConsentRequest(ctx, envSet);
 
       if (!request || !(await isThirdPartyApplication(queries, request.clientId))) {
@@ -311,13 +306,6 @@ const buildOrganizationConsentCheck = ({
 
       if (!consentRow) {
         return Check.REQUEST_PROMPT;
-      }
-
-      // DEV: Incremental organization consent — temporary fallback for pre-backfill legacy NULL rows:
-      // a (NULL, NULL) row falls back to all app-enabled org scopes, which covers every valid
-      // requested org-level scope by definition.
-      if (consentRow.organizationScopes === null && consentRow.resourceScopes === null) {
-        return Check.NO_NEED_TO_PROMPT;
       }
 
       const requestedResourceIndicators = new Set([
@@ -337,7 +325,6 @@ const buildOrganizationConsentCheck = ({
       });
 
       return hasMissingOrganizationConsentScopes({
-        enabledConfig,
         requestedOrgConfig,
         consentRow,
       })
@@ -358,11 +345,6 @@ const buildLegacyRejectedScopesCheck = ({ envSet, queries }: InteractionPolicyDe
     'requested scopes were previously rejected on the session grant',
     'consent_required',
     async (ctx) => {
-      // DEV: Incremental organization consent
-      if (!EnvSet.values.isDevFeaturesEnabled) {
-        return Check.NO_NEED_TO_PROMPT;
-      }
-
       const { client, params, session, entities, resourceServers, requestParamScopes, result } =
         ctx.oidc;
       const accountId = session?.accountId;
@@ -442,7 +424,6 @@ export const buildInteractionPolicy = (
 
     assert(consentPrompt, new TypeError('The default interaction policy has no consent prompt'));
 
-    // DEV: Incremental organization consent
     consentPrompt.checks.add(buildOrganizationConsentCheck(dependencies));
     consentPrompt.checks.add(buildLegacyRejectedScopesCheck(dependencies));
   }

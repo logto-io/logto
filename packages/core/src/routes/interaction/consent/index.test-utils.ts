@@ -112,7 +112,6 @@ export const orgB = makeOrganization('org-b', 'Org B');
 export const orgC = makeOrganization('org-c', 'Org C');
 
 type SetupConsentRouteOptions = {
-  isDevFeaturesEnabled?: boolean;
   app?: Application;
   cimdClientId?: string;
   grantId?: string;
@@ -149,7 +148,6 @@ const createMockGrantClass = (
 export const createConsentRouteTestSetup =
   (routes: typeof consentRoutes) =>
   ({
-    isDevFeaturesEnabled = true,
     app = thirdPartyApp,
     cimdClientId,
     grantId,
@@ -165,8 +163,6 @@ export const createConsentRouteTestSetup =
     memberOrgIds = userOrganizations.map(({ id }) => id),
     globalPersonalScopes = [personalScope],
   }: SetupConsentRouteOptions = {}) => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', isDevFeaturesEnabled);
-
     const clientId = cimdClientId ?? app.id;
     const defaultScope = `${ReservedScope.OpenId} ${ReservedScope.OfflineAccess} ${UserScope.Organizations} ${orgReadScope.name} ${orgWriteScope.name} ${orgApiReadScope.name} ${orgApiWriteScope.name}`;
     const interactionDetails = {

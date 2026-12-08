@@ -156,11 +156,10 @@ export default function initOidc(
         );
   };
 
-  const findOrganizationApiScopes = async (
-    clientId: string,
+  const findCimdOrganizationApiScopes = async (
     userId: string,
     indicator: string,
-    organizationId?: string | readonly string[]
+    organizationId?: string
   ) => {
     const scopes = await queries.organizations.relations.usersRoles.getUserResourceScopes(
       userId,
@@ -169,48 +168,14 @@ export default function initOidc(
     );
     const organizationOnly = { includeResourceScopes: false };
 
-    return shouldTreatAsCimdClient(envSet, clientId)
-      ? filterResourceScopesForTheCimdClient(queries, indicator, scopes, organizationOnly)
-      : filterResourceScopesForTheThirdPartyApplication(
-          libraries,
-          clientId,
-          indicator,
-          scopes,
-          organizationOnly
-        );
-  };
-
-  const shouldRestrictToConsentedOrganizations = async ({
-    treatAsCimdClient,
-    hasConsentResult,
-    existingGrantId,
-  }: {
-    treatAsCimdClient: boolean;
-    hasConsentResult: boolean;
-    existingGrantId: string | undefined;
-  }) => {
-    if (treatAsCimdClient) {
-      return false;
-    }
-
-    if (hasConsentResult) {
-      return true;
-    }
-
-    if (!existingGrantId) {
-      return false;
-    }
-
-    const grant = await oidc.Grant.find(existingGrantId);
-    return Boolean(grant?.getOIDCScope().split(' ').includes(UserScope.Organizations));
+    return filterResourceScopesForTheCimdClient(queries, indicator, scopes, organizationOnly);
   };
 
   /**
    * Resolve consent/authorization-stage API scopes for third-party and CIMD clients.
    * Returns only personal scopes when `requestsOrganizationsScope` is false; otherwise unions
-   * `(globalRoles ∩ personalConfig)` with `(orgRoles(targetOrganizations) ∩ orgConfig)`,
-   * narrowing registered apps to consented organizations on post-consent resume or repeat auth
-   * whose Grant already holds `UserScope.Organizations`.
+   * `(globalRoles ∩ personalConfig)` with app-enabled org resource scopes for registered
+   * third-party apps (or live org-role scopes for CIMD clients).
    */
   const findConsentStageApiScopes = async ({
     clientId,
@@ -218,8 +183,6 @@ export default function initOidc(
     indicator,
     organizationId,
     treatAsCimdClient,
-    hasConsentResult,
-    existingGrantId,
     requestsOrganizationsScope,
   }: {
     clientId: string;
@@ -227,8 +190,6 @@ export default function initOidc(
     indicator: string;
     organizationId: string | undefined;
     treatAsCimdClient: boolean;
-    hasConsentResult: boolean;
-    existingGrantId: string | undefined;
     requestsOrganizationsScope: boolean;
   }) => {
     if (!userId) {
@@ -239,8 +200,7 @@ export default function initOidc(
       return findPersonalApiScopes(clientId, userId, indicator);
     }
 
-    // DEV: Incremental organization consent
-    if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient) {
+    if (!treatAsCimdClient) {
       const [personalScopes, organizationResources] = await Promise.all([
         findPersonalApiScopes(clientId, userId, indicator),
         libraries.applications.getApplicationUserConsentOrganizationResourceScopes(clientId),
@@ -252,22 +212,9 @@ export default function initOidc(
       return deduplicateByKey([...personalScopes, ...organizationScopes], 'id');
     }
 
-    const restrictToConsentedOrganizations = await shouldRestrictToConsentedOrganizations({
-      treatAsCimdClient,
-      hasConsentResult,
-      existingGrantId,
-    });
-    const targetOrganizations = restrictToConsentedOrganizations
-      ? await queries.applications.userConsentOrganizations.findOrganizationIds(
-          clientId,
-          userId,
-          organizationId
-        )
-      : organizationId;
-
     const [personalScopes, organizationScopes] = await Promise.all([
       findPersonalApiScopes(clientId, userId, indicator),
-      findOrganizationApiScopes(clientId, userId, indicator, targetOrganizations),
+      findCimdOrganizationApiScopes(userId, indicator, organizationId),
     ]);
 
     return deduplicateByKey([...personalScopes, ...organizationScopes], 'id');
@@ -286,8 +233,7 @@ export default function initOidc(
     organizationId: string | undefined;
     treatAsCimdClient: boolean;
   }) => {
-    // DEV: Incremental organization consent
-    if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient) {
+    if (!treatAsCimdClient) {
       return libraries.applications.getApplicationUserConsentOrganizationScopes(clientId);
     }
 
@@ -301,12 +247,9 @@ export default function initOidc(
       userId,
     });
 
-    return treatAsCimdClient
-      ? filterResourceScopesForTheCimdClient(queries, indicator, scopes)
-      : filterResourceScopesForTheThirdPartyApplication(libraries, clientId, indicator, scopes);
+    return filterResourceScopesForTheCimdClient(queries, indicator, scopes);
   };
 
-  // DEV: Incremental organization consent
   const getOrgConsentedScopesForTokenRoute = async ({
     clientId,
     userId,
@@ -321,7 +264,6 @@ export default function initOidc(
     treatAsCimdClient: boolean;
   }) => {
     if (
-      !EnvSet.values.isDevFeaturesEnabled ||
       treatAsCimdClient ||
       !organizationId ||
       !userId ||
@@ -332,7 +274,6 @@ export default function initOidc(
 
     return resolveOrganizationConsentedScopes({
       queries,
-      libraries,
       applicationId: clientId,
       userId,
       organizationId,
@@ -346,8 +287,6 @@ export default function initOidc(
     userId,
     organizationId,
     route = '',
-    hasConsentResult,
-    existingGrantId,
     requestsOrganizationsScope,
   }: {
     indicator: string;
@@ -355,8 +294,6 @@ export default function initOidc(
     userId: string | undefined;
     organizationId: string | undefined;
     route: string | undefined;
-    hasConsentResult: boolean;
-    existingGrantId: string | undefined;
     requestsOrganizationsScope: boolean;
   }): Promise<Pick<ResourceServer, 'accessTokenFormat' | 'jwt' | 'accessTokenTTL' | 'scope'>> => {
     /**
@@ -414,8 +351,6 @@ export default function initOidc(
           indicator,
           organizationId,
           treatAsCimdClient,
-          hasConsentResult,
-          existingGrantId,
           requestsOrganizationsScope,
         });
 
@@ -553,7 +488,7 @@ export default function initOidc(
         // Disable the auto use of authorization_code granted resource feature
         useGrantedResource: () => false,
         getResourceServerInfo: async (ctx, indicator) => {
-          const { client, params, session, entities, route, result } = ctx.oidc;
+          const { client, params, session, entities, route } = ctx.oidc;
           const userId = session?.accountId ?? entities.Account?.accountId;
           const organizationId =
             typeof params?.organization_id === 'string' ? params.organization_id : undefined;
@@ -567,8 +502,6 @@ export default function initOidc(
             userId,
             organizationId,
             route,
-            hasConsentResult: Boolean(result?.consent),
-            existingGrantId: conditional(client && session?.grantIdFor(client.clientId)),
             requestsOrganizationsScope,
           });
         },

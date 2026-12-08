@@ -17,14 +17,6 @@ import { searchKeys } from '@/shared/utils/search-parameters';
 
 import Consent from '.';
 
-const envState = { isDevFeaturesEnabled: true };
-
-jest.mock('@/constants/env', () => ({
-  get isDevFeaturesEnabled() {
-    return envState.isDevFeaturesEnabled;
-  },
-}));
-
 jest.mock('@/apis/consent', () => ({
   consent: jest.fn(),
   getConsentInfo: jest.fn(),
@@ -141,11 +133,6 @@ describe('Consent incremental organization consent', () => {
         search: `?${searchKeys.appId}=app_registered`,
       },
     });
-  });
-
-  beforeEach(() => {
-    // eslint-disable-next-line @silverhand/fp/no-mutation -- reset dev feature toggle per test
-    envState.isDevFeaturesEnabled = true;
   });
 
   afterEach(() => {
@@ -376,7 +363,7 @@ describe('Consent incremental organization consent', () => {
       });
     });
 
-    it('preserves legacy behavior for CIMD clients and when isDevFeaturesEnabled is false', async () => {
+    it('preserves legacy behavior for CIMD clients', async () => {
       const legacyOrgs = [
         {
           id: 'org_1',
@@ -387,7 +374,6 @@ describe('Consent incremental organization consent', () => {
         },
       ];
 
-      // 1. CIMD client with dev features ON
       mockedGetConsentInfo.mockResolvedValueOnce({
         ...baseConsentInfo,
         application: {
@@ -406,29 +392,6 @@ describe('Consent incremental organization consent', () => {
       expect(cimdRender.queryByText('description.organization_connected')).toBeNull();
       expect(cimdRender.queryByText('description.already_approved_permissions')).toBeNull();
       fireEvent.click(cimdRender.getByText('action.authorize'));
-      await waitFor(() => {
-        expect(mockedConsent).toHaveBeenCalledWith('org_1');
-      });
-      cimdRender.unmount();
-
-      // 2. Registered app with dev features OFF
-      jest.clearAllMocks();
-      // eslint-disable-next-line @silverhand/fp/no-mutation -- simulate production flag off
-      envState.isDevFeaturesEnabled = false;
-      mockedGetConsentInfo.mockResolvedValueOnce({
-        ...baseConsentInfo,
-        organizationId: 'org_1',
-        organizations: legacyOrgs,
-      });
-      mockedConsent.mockResolvedValueOnce({ redirectTo: 'https://example.com/callback?code=leg' });
-
-      const flagOffRender = renderConsent();
-      await waitFor(() => {
-        expect(flagOffRender.queryByText('Legacy Org')).not.toBeNull();
-      });
-      expect(flagOffRender.queryByText('description.organization_connected')).toBeNull();
-      expect(flagOffRender.queryByText('description.new_permissions_requested')).toBeNull();
-      fireEvent.click(flagOffRender.getByText('action.authorize'));
       await waitFor(() => {
         expect(mockedConsent).toHaveBeenCalledWith('org_1');
       });

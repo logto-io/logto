@@ -8,15 +8,13 @@ create table application_user_consent_organizations (
     references applications (id) on update cascade on delete cascade,
   organization_id varchar(64) not null,
   user_id varchar(128) not null,
-  /** Consented API resource scope names grouped by resource indicator, or null if not recorded yet. */
-  resource_scopes jsonb /* @use ConsentedResourceScopes */,
-  /** Consented organization scope names, or null if not recorded yet. */
-  organization_scopes jsonb /* @use ConsentedOrganizationScopes */,
+  /** Consented API resource scope names grouped by resource indicator. */
+  resource_scopes jsonb /* @use ConsentedResourceScopes */ not null default '{}'::jsonb,
+  /** Consented organization scope names. */
+  organization_scopes jsonb /* @use ConsentedOrganizationScopes */ not null default '[]'::jsonb,
   primary key (tenant_id, application_id, organization_id, user_id),
   /** User's consent to an application should be synchronized with the user's membership in the organization. */
   foreign key (tenant_id, organization_id, user_id)
     references organization_user_relations (tenant_id, organization_id, user_id)
-    on update cascade on delete cascade,
-  constraint application_user_consent_organizations__scopes_null_parity
-    check ((resource_scopes is null) = (organization_scopes is null))
+    on update cascade on delete cascade
 );

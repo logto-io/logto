@@ -11,7 +11,6 @@ import { type KoaContextWithOIDC } from 'oidc-provider';
 
 import { mockResource } from '#src/__mocks__/index.js';
 import { EnvSet } from '#src/env-set/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -67,8 +66,8 @@ const apiReadScope = makeApiScope('api-scope-read', 'api:read');
 const apiWriteScope = makeApiScope('api-scope-write', 'api:write');
 
 const makeConsentRow = (
-  organizationScopes: Nullable<string[]>,
-  resourceScopes: Nullable<Record<string, string[]>>
+  organizationScopes: string[],
+  resourceScopes: Record<string, string[]>
 ): ApplicationUserConsentOrganization => ({
   tenantId: defaultTenantId,
   applicationId: registeredClientId,
@@ -173,10 +172,6 @@ const createConsentPolicyFixture = ({
 };
 
 describe('buildInteractionPolicy consent checks (incremental organization consent)', () => {
-  afterEach(() => {
-    resetDevFeaturesEnabled();
-  });
-
   it('registers both consent checks with consent_required error so prompt=none returns consent_required', () => {
     const { orgCheck, legacyRejectedCheck } = createConsentPolicyFixture();
 
@@ -186,7 +181,6 @@ describe('buildInteractionPolicy consent checks (incremental organization consen
 
   describe('organization_consent_required check', () => {
     it('prompts for an unconnected target org without querying membership or live roles', async () => {
-      setDevFeaturesEnabled(true);
       const { orgCheck, spies } = createConsentPolicyFixture({ consentRow: null });
       const ctx = buildConsentContext({
         params: {
@@ -208,7 +202,6 @@ describe('buildInteractionPolicy consent checks (incremental organization consen
     });
 
     it('prompts when a connected org is missing requested org or org API scopes', async () => {
-      setDevFeaturesEnabled(true);
       const { orgCheck, spies } = createConsentPolicyFixture({
         consentRow: makeConsentRow(['org:read'], { [apiIndicator]: ['api:read'] }),
       });
@@ -240,7 +233,6 @@ describe('buildInteractionPolicy consent checks (incremental organization consen
     });
 
     it('passes on resume when the connected org covers all valid requested scopes and ignores disabled scopes', async () => {
-      setDevFeaturesEnabled(true);
       const { orgCheck } = createConsentPolicyFixture({
         consentRow: makeConsentRow(['org:read', 'org:write'], {
           [apiIndicator]: ['api:read', 'api:write'],
@@ -261,21 +253,7 @@ describe('buildInteractionPolicy consent checks (incremental organization consen
       ).resolves.toBe(false);
     });
 
-    it('handles legacy (NULL, NULL) fallback and explicit empty ([], {}) rows', async () => {
-      setDevFeaturesEnabled(true);
-      const legacyNull = createConsentPolicyFixture({ consentRow: makeConsentRow(null, null) });
-      await expect(
-        legacyNull.orgCheck.check(
-          buildConsentContext({
-            params: {
-              organization_id: organizationId,
-              scope: `openid ${UserScope.Organizations} org:read org:write api:read api:write`,
-              resource: allResources,
-            },
-          })
-        )
-      ).resolves.toBe(false);
-
+    it('handles explicit empty ([], {}) rows without fallback', async () => {
       const emptyRow = createConsentPolicyFixture({ consentRow: makeConsentRow([], {}) });
       await expect(
         emptyRow.orgCheck.check(
@@ -297,8 +275,7 @@ describe('buildInteractionPolicy consent checks (incremental organization consen
       ).resolves.toBe(false);
     });
 
-    it('is a no-op without UserScope.Organizations, organization_id, session, or for first-party / CIMD / flag-off', async () => {
-      setDevFeaturesEnabled(true);
+    it('is a no-op without UserScope.Organizations, organization_id, session, or for first-party / CIMD', async () => {
       const registered = createConsentPolicyFixture({ consentRow: null });
       const boundParams = {
         organization_id: organizationId,
@@ -333,18 +310,11 @@ describe('buildInteractionPolicy consent checks (incremental organization consen
         cimd.orgCheck.check(buildConsentContext({ clientId: cimdClientId, params: boundParams }))
       ).resolves.toBe(false);
       expect(cimd.spies.findApplicationById).not.toHaveBeenCalled();
-
-      setDevFeaturesEnabled(false);
-      await expect(
-        registered.orgCheck.check(buildConsentContext({ params: boundParams }))
-      ).resolves.toBe(false);
-      expect(registered.spies.findConsent).not.toHaveBeenCalled();
     });
   });
 
   describe('legacy_rejected_scopes check', () => {
     it('prompts when requested candidate scopes are in Grant.rejected, ignores disabled scopes, and passes once cleared', async () => {
-      setDevFeaturesEnabled(true);
       const { legacyRejectedCheck, spies } = createConsentPolicyFixture();
       const grant = makeGrantWithRejected({ [apiIndicator]: 'api:write disabled:scope' });
 
@@ -372,8 +342,7 @@ describe('buildInteractionPolicy consent checks (incremental organization consen
       await expect(legacyRejectedCheck.check(activeContext)).resolves.toBe(false);
     });
 
-    it('skips when consent result is already present on resume, or for first-party / CIMD / flag-off', async () => {
-      setDevFeaturesEnabled(true);
+    it('skips when consent result is already present on resume, or for first-party / CIMD', async () => {
       const grant = makeGrantWithRejected({ [apiIndicator]: 'api:write' });
       const resourceServers = { [apiIndicator]: { scope: 'api:read api:write' } };
       const params = { scope: `openid ${UserScope.Organizations} api:write` };
@@ -405,13 +374,6 @@ describe('buildInteractionPolicy consent checks (incremental organization consen
         )
       ).resolves.toBe(false);
       expect(cimd.spies.findApplicationById).not.toHaveBeenCalled();
-
-      setDevFeaturesEnabled(false);
-      await expect(
-        registered.legacyRejectedCheck.check(
-          buildConsentContext({ params, resourceServers, grant })
-        )
-      ).resolves.toBe(false);
     });
   });
 });

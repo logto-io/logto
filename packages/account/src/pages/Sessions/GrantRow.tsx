@@ -2,7 +2,6 @@ import { isCimdClientId } from '@logto/schemas';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 
-import { isDevFeaturesEnabled } from '@ac/constants/env';
 import { layoutClassNames } from '@ac/constants/layout';
 
 import styles from './index.module.scss';
@@ -33,9 +32,7 @@ const GrantRow = ({
   const { t, i18n } = useTranslation();
 
   const isDynamicApp = isCimdClientId(app.applicationId);
-  // DEV: Incremental organization consent
-  const connectedOrganizations =
-    isDevFeaturesEnabled && !isDynamicApp ? (app.organizations ?? []) : [];
+  const connectedOrganizations = isDynamicApp ? [] : (app.organizations ?? []);
 
   return (
     <div className={classNames(styles.row, layoutClassNames.row)}>
