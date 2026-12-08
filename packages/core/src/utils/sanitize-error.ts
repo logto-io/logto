@@ -11,6 +11,9 @@
  * `errorDescription` carry it, and `RequestError.toBody()` returns `data` to the client.
  */
 
+import { SlonikError } from '@silverhand/slonik';
+import { DatabaseError } from 'pg-protocol';
+
 /** The slice of a `got` `RequestError` this module reads. */
 type GotRequestErrorLike = Error & {
   code: string;
@@ -114,6 +117,14 @@ const toSafeGotRequestError = (error: GotRequestErrorLike): SafeError =>
     url: toSafeUrl(error.options.url),
   });
 
+const toSafeDatabaseError = (error: SlonikError | DatabaseError): SafeError =>
+  new SafeError(error.message, {
+    name: error.name,
+    stack: error.stack,
+    code:
+      'code' in error && typeof error.code === 'string' ? error.code : undefined,
+  });
+
 /**
  * Reduce an error to what is safe to print or export.
  *
@@ -129,6 +140,10 @@ const toSafeGotRequestError = (error: GotRequestErrorLike): SafeError =>
  * `message`, and Application Insights serializes every property of what it receives.
  */
 export const sanitizeError = (error: unknown): unknown => {
+  if (error instanceof SlonikError || error instanceof DatabaseError) {
+    return toSafeDatabaseError(error);
+  }
+
   if (isGotRequestError(error)) {
     return toSafeGotRequestError(error);
   }

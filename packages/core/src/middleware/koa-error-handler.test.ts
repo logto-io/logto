@@ -1,8 +1,10 @@
 import { ConnectorError, ConnectorErrorCodes } from '@logto/connector-kit';
 import { ConsoleLog } from '@logto/shared';
 import { createMockUtils } from '@logto/shared/esm';
+import { SlonikError } from '@silverhand/slonik';
 import { Options, RequestError as GotRequestError } from 'got';
 import createError from 'http-errors';
+import { DatabaseError } from 'pg-protocol';
 
 import RequestError from '#src/errors/RequestError/index.js';
 
@@ -235,6 +237,49 @@ describe('koaErrorHandler middleware', () => {
       expect(tracked).toContain('connector.general');
       expect(tracked).toContain('ETIMEDOUT');
       expect(tracked).toContain('https://api.mailgun.net/v3/example.com/messages');
+    });
+
+    it('expect to log and track unhandled SlonikError without bound query values or originalError', async () => {
+      const { ctx, errorLog } = createContext();
+      const error = Object.assign(new SlonikError('Query failed'), {
+        sql: 'select * from users where primary_email = $1',
+        values: ['secret-user@example.com'],
+        originalError: Object.assign(new Error('pg error'), {
+          detail: 'Key (primary_email)=(secret-user@example.com) already exists.',
+        }),
+      });
+      next.mockRejectedValueOnce(error);
+
+      await koaErrorHandler()(ctx, next);
+
+      expect(ctx.status).toEqual(500);
+      expect(errorLog).toHaveBeenCalledTimes(1);
+      const logged = serialize(errorLog.mock.calls[0]);
+      expect(logged).toContain('Query failed');
+      expect(logged).not.toContain('secret-user@example.com');
+      expect(logged).not.toContain('select * from users');
+
+      const tracked = serialize(trackException.mock.calls[0]);
+      expect(tracked).toContain('Query failed');
+      expect(tracked).not.toContain('secret-user@example.com');
+    });
+
+    it('expect to log and track unhandled DatabaseError without detail or internalQuery', async () => {
+      const { ctx, errorLog } = createContext();
+      const error = new DatabaseError('invalid input syntax', 0, 'error');
+      error.code = '22P02';
+      error.detail = 'Sensitive row value: super-secret-token';
+      error.internalQuery = 'INSERT INTO secrets VALUES ($1)';
+      next.mockRejectedValueOnce(error);
+
+      await koaErrorHandler()(ctx, next);
+
+      expect(ctx.status).toEqual(500);
+      const logged = serialize(errorLog.mock.calls[0]);
+      expect(logged).toContain('invalid input syntax');
+      expect(logged).toContain('22P02');
+      expect(logged).not.toContain('super-secret-token');
+      expect(logged).not.toContain('INSERT INTO secrets');
     });
   });
 });
