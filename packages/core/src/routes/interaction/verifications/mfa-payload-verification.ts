@@ -1,5 +1,9 @@
 import {
   MfaFactor,
+  SentinelActionResult,
+  SentinelActivityAction,
+  SentinelActivityTargetType,
+  SentinelDecision,
   type BackupCodeVerificationPayload,
   type BindBackupCode,
   type BindBackupCodePayload,
@@ -9,9 +13,11 @@ import {
   type BindTotpPayload,
   type BindWebAuthn,
   type BindWebAuthnPayload,
+  type InteractionEvent,
   type MfaVerificationBackupCode,
   type MfaVerifications,
   type MfaVerificationTotp,
+  type Sentinel,
   type TotpVerificationPayload,
   type User,
   type VerifyMfaPayload,
@@ -20,7 +26,9 @@ import {
 } from '@logto/schemas';
 import { pick } from '@silverhand/essentials';
 import { isoBase64URL } from '@simplewebauthn/server/helpers';
+import { sha256 } from 'hash-wasm';
 
+import RequestError from '#src/errors/RequestError/index.js';
 import {
   getTotpTokenTimeStep,
   validateTotpToken,
@@ -32,6 +40,7 @@ import {
 import type { WithLogContext } from '#src/middleware/koa-audit-log.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
+import { i18next } from '#src/utils/i18n.js';
 
 import type { AnonymousInteractionResult } from '../types/index.js';
 
@@ -83,6 +92,43 @@ const verifyTotp = async (
   );
 
   return { type, id, usedTimeStep };
+};
+
+const verifyTotpWithSentinel = async (
+  sentinel: Sentinel,
+  { userId, event }: { userId: string; event: InteractionEvent },
+  verificationPromise: Promise<VerifyMfaPayloadVerificationResult>
+): Promise<VerifyMfaPayloadVerificationResult> => {
+  const [result, error] = await (async () => {
+    try {
+      return [await verificationPromise, undefined];
+    } catch (error) {
+      return [undefined, error instanceof Error ? error : new Error(String(error))];
+    }
+  })();
+
+  // Same action and key as the Experience API TOTP route, so both APIs share one attempt count.
+  const [decision, decisionExpiresAt] = await sentinel.reportActivity({
+    targetType: SentinelActivityTargetType.User,
+    targetHash: await sha256(userId),
+    action: SentinelActivityAction.MfaTotp,
+    actionResult: error ? SentinelActionResult.Failed : SentinelActionResult.Success,
+    payload: { event },
+  });
+
+  if (decision === SentinelDecision.Blocked) {
+    const rtf = new Intl.RelativeTimeFormat([...i18next.languages]);
+    throw new RequestError({
+      code: 'session.verification_blocked_too_many_attempts',
+      relativeTime: rtf.format(Math.round((decisionExpiresAt - Date.now()) / 1000 / 60), 'minute'),
+    });
+  }
+
+  if (error) {
+    throw error;
+  }
+
+  return result;
 };
 
 const verifyBindWebAuthn = async (
@@ -231,7 +277,11 @@ export async function verifyMfaPayloadVerification(
   const user = await tenant.queries.users.findUserById(accountId);
 
   if (verifyMfaPayload.type === MfaFactor.TOTP) {
-    return verifyTotp(user.mfaVerifications, verifyMfaPayload);
+    return verifyTotpWithSentinel(
+      tenant.sentinel,
+      { userId: accountId, event: interactionStorage.event },
+      verifyTotp(user.mfaVerifications, verifyMfaPayload)
+    );
   }
 
   if (verifyMfaPayload.type === MfaFactor.WebAuthn) {
