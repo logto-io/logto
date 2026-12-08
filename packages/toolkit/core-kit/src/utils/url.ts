@@ -64,23 +64,23 @@ const getAuthorityFromUrl = (url: string, schemeSeparatorIndex: number) =>
   url.slice(schemeSeparatorIndex + 3).split(/[#/?]/)[0] ?? '';
 
 const hasDotSegmentsInAbsoluteUrlPath = (url: string) => {
-  const schemeSeparatorIndex = url.indexOf('://');
-  if (schemeSeparatorIndex <= 0) {
+  // The URL parser accepts shapes the raw string does not spell out: ASCII tabs and
+  // newlines are removed anywhere, a backslash separates the same parts as a slash for
+  // http(s), and the slashes after the scheme can be omitted. Scan that normalized shape,
+  // otherwise a path such as `callback\..\admin` never looks like a dot segment.
+  const normalized = url.replaceAll(/[\t\n\r]/gu, '').replaceAll('\\', '/');
+
+  if (!/^https?:/iu.test(normalized)) {
     return false;
   }
 
-  const authority = getAuthorityFromUrl(url, schemeSeparatorIndex);
-  const afterAuthorityIndex = schemeSeparatorIndex + 3 + authority.length;
-  const rest = url.slice(afterAuthorityIndex);
-  const path = rest.split(/[#?]/)[0] ?? '';
-
-  if (!path) {
-    return false;
-  }
+  const withoutScheme = normalized.replace(/^https?:/iu, '').replace(/^\/+/, '');
+  const authority = withoutScheme.split(/[#?]/u)[0]?.split('/')[0] ?? '';
+  const path = withoutScheme.slice(authority.length).split(/[#?]/u)[0] ?? '';
 
   const segments = path.split('/');
   return segments.some((segment) => {
-    // URL parsers treat `%2e` as a dot, so `%2e.` and `.%2e` also resolve to a dot segment.
+    // A URL parser reads `%2e` as a dot, so `%2e.` and `.%2e` also resolve to a dot segment.
     const decodedDots = segment.replaceAll(/%2e/giu, '.');
 
     return decodedDots === '.' || decodedDots === '..';

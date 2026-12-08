@@ -17,6 +17,8 @@ describe('url utilities', () => {
     expect(validateRedirectUrl('https://*.example.com/callback', 'web')).toBeTruthy();
     expect(validateRedirectUrl('https://pr-*-myapp.vercel.app/callback', 'web')).toBeTruthy();
     expect(validateRedirectUrl('https://example.com/callback/*', 'web')).toBeTruthy();
+    expect(validateRedirectUrl('https://example.com/v1.2/callback', 'web')).toBeTruthy();
+    expect(validateRedirectUrl('https://example.com/callback/..a/admin', 'web')).toBeTruthy();
     expect(validateRedirectUrl('io.logto://my-app/callback', 'mobile')).toBeTruthy();
     expect(validateRedirectUrl('com.company://myDemoApp/callback', 'mobile')).toBeTruthy();
     expect(validateRedirectUrl('com.company://demo:1234', 'mobile')).toBeTruthy();
@@ -42,6 +44,15 @@ describe('url utilities', () => {
     expect(validateRedirectUrl('https://example.com/callback/%2e%2e/admin', 'web')).toBeFalsy();
     expect(validateRedirectUrl('https://example.com/callback/%2e./admin', 'web')).toBeFalsy();
     expect(validateRedirectUrl('https://example.com/callback/.%2e/admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/%2E./admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/.%2E/admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/%2E%2E/admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback\\..\\admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com\\..\\admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/%2e.\\admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https:/example.com/callback/../admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https:example.com/callback/../admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/.\t./admin', 'web')).toBeFalsy();
   });
 
   it('should allow valid URIs', () => {
