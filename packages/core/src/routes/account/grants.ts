@@ -3,6 +3,7 @@ import { AccountCenterControlValue, getUserApplicationGrantsResponseGuard } from
 import { trySafe } from '@silverhand/essentials';
 import { z } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import { assertFirstPartyClient } from '#src/utils/assert-first-party-client.js';
@@ -103,4 +104,86 @@ export default function accountGrantRoutes<T extends UserRouter>(
       return next();
     }
   );
+
+  // DEV: Incremental organization consent
+  if (EnvSet.values.isDevFeaturesEnabled) {
+    router.delete(
+      `${accountApiPrefix}/applications/:applicationId/consent-organizations/:organizationId`,
+      koaGuard({
+        params: z.object({
+          applicationId: z.string().min(1),
+          organizationId: z.string().min(1),
+        }),
+        status: [204, 400, 401, 403, 404, 500],
+      }),
+      async (ctx, next) => {
+        const {
+          params: { applicationId, organizationId },
+        } = ctx.guard;
+        const { id: userId, scopes, clientId } = ctx.auth;
+        const { fields } = ctx.accountCenter;
+
+        assertIdentityVerified(ctx);
+
+        assertThat(
+          fields.session === AccountCenterControlValue.Edit,
+          'account_center.field_not_editable'
+        );
+
+        assertThat(
+          scopes.has(UserScope.Sessions),
+          new RequestError({ code: 'auth.unauthorized', status: 401 })
+        );
+
+        await assertFirstPartyClient(queries, clientId);
+
+        await queries.applications.userConsentOrganizations.delete({
+          applicationId,
+          userId,
+          organizationId,
+        });
+
+        ctx.status = 204;
+
+        return next();
+      }
+    );
+
+    router.delete(
+      `${accountApiPrefix}/applications/:applicationId`,
+      koaGuard({
+        params: z.object({
+          applicationId: z.string().min(1),
+        }),
+        status: [204, 400, 401, 403, 500],
+      }),
+      async (ctx, next) => {
+        const {
+          params: { applicationId },
+        } = ctx.guard;
+        const { id: userId, scopes, clientId } = ctx.auth;
+        const { fields } = ctx.accountCenter;
+
+        assertIdentityVerified(ctx);
+
+        assertThat(
+          fields.session === AccountCenterControlValue.Edit,
+          'account_center.field_not_editable'
+        );
+
+        assertThat(
+          scopes.has(UserScope.Sessions),
+          new RequestError({ code: 'auth.unauthorized', status: 401 })
+        );
+
+        await assertFirstPartyClient(queries, clientId);
+
+        await sessionLibrary.revokeUserApplicationGrants(provider, userId, applicationId);
+
+        ctx.status = 204;
+
+        return next();
+      }
+    );
+  }
 }

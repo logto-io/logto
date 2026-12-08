@@ -296,6 +296,7 @@ describe('oidc-model-instance query', () => {
     const userId = 'user-id';
     const expectSql = sql`
       select "oidc_model_instance"."id", "oidc_model_instance"."payload", "oidc_model_instance"."expires_at",
+        "application"."is_third_party",
         json_build_object(
           'id', "application"."id",
           'name', "application"."name"
@@ -314,6 +315,7 @@ describe('oidc-model-instance query', () => {
     });
     const grantWithApplication = {
       ...grant,
+      isThirdParty: true,
       application: {
         id: 'demo-app',
         name: 'Demo App',
@@ -336,6 +338,7 @@ describe('oidc-model-instance query', () => {
     const userId = 'user-id';
     const expectSql = sql`
       select "oidc_model_instance"."id", "oidc_model_instance"."payload", "oidc_model_instance"."expires_at",
+        "application"."is_third_party",
         json_build_object(
           'id', "application"."id",
           'name', "application"."name"
@@ -363,6 +366,7 @@ describe('oidc-model-instance query', () => {
     const userId = 'user-id';
     const expectSql = sql`
       select "oidc_model_instance"."id", "oidc_model_instance"."payload", "oidc_model_instance"."expires_at",
+        "application"."is_third_party",
         json_build_object(
           'id', "application"."id",
           'name', "application"."name"

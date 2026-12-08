@@ -835,13 +835,78 @@
         ],
         "responses": {
           "200": {
-            "description": "Return a list of active application grants of the user."
+            "description": "Return a list of active application grants of the user.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "grants": {
+                      "items": {
+                        "properties": {
+                          "organizations": {
+                            "description": "Organizations consented by the user for this registered third-party application. Omitted for first-party applications and CIMD clients.",
+                            "x-logto-dev-feature": true
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "401": {
             "description": "Permission denied, recent user authentication is required or the access token does not include the `sessions` scope to access grant details."
           },
           "403": {
             "description": "Permission denied, the application is a third-party application. Account API operations that require recent authentication only accept first-party applications."
+          }
+        }
+      }
+    },
+    "/api/my-account/applications/{applicationId}": {
+      "delete": {
+        "tags": ["Dev feature"],
+        "operationId": "DeleteMyAccountApplication",
+        "summary": "Revoke an application authorization",
+        "description": "Revoke all active grants and matching session authorizations for the specified application, and remove all user-consented organization records for that application. A logto-verification-id in header is required for revoking application authorizations.",
+        "responses": {
+          "204": {
+            "description": "The application authorization was revoked successfully."
+          },
+          "400": {
+            "description": "The field is not editable."
+          },
+          "401": {
+            "description": "Permission denied, recent user authentication is required or the access token does not include the `sessions` scope to revoke grants."
+          },
+          "403": {
+            "description": "Permission denied, the application is a third-party application. Account API operations that require recent authentication only accept first-party applications."
+          }
+        }
+      }
+    },
+    "/api/my-account/applications/{applicationId}/consent-organizations/{organizationId}": {
+      "delete": {
+        "tags": ["Dev feature"],
+        "operationId": "DeleteMyAccountApplicationConsentOrganization",
+        "summary": "Revoke organization consent for an application",
+        "description": "Revoke the signed-in user's consent for a single organization on the specified application. A logto-verification-id in header is required for revoking organization consent.",
+        "responses": {
+          "204": {
+            "description": "The organization consent for the application was revoked successfully."
+          },
+          "400": {
+            "description": "The field is not editable."
+          },
+          "401": {
+            "description": "Permission denied, recent user authentication is required or the access token does not include the `sessions` scope to revoke grants."
+          },
+          "403": {
+            "description": "Permission denied, the application is a third-party application. Account API operations that require recent authentication only accept first-party applications."
+          },
+          "404": {
+            "description": "The organization consent record does not exist."
           }
         }
       }

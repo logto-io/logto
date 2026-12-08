@@ -16,6 +16,12 @@ export type ApplicationUserConsentOrganizationScopes = {
   organizationScopes: ConsentedOrganizationScopes;
 };
 
+export type ApplicationUserConsentOrganizationSummary = {
+  applicationId: string;
+  id: string;
+  name: string;
+};
+
 type InsertApplicationUserConsentOrganization = {
   applicationId: string;
   userId: string;
@@ -45,6 +51,46 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     `);
 
     return rows.map(({ organizationId }) => organizationId);
+  }
+
+  /**
+   * Batch-fetch consented organizations (`id`, `name`) for a user across multiple applications.
+   * Uses plain-column predicates only so tenant RLS queries can use table indexes.
+   */
+  async findOrganizationsByApplicationIdsAndUserId(
+    applicationIds: readonly string[],
+    userId: string
+  ): Promise<readonly ApplicationUserConsentOrganizationSummary[]> {
+    if (applicationIds.length === 0) {
+      return [];
+    }
+
+    const relations = convertToIdentifiers(ApplicationUserConsentOrganizations, true);
+    const organizations = convertToIdentifiers(Organizations, true);
+
+    return this.pool.any<ApplicationUserConsentOrganizationSummary>(sql`
+      select
+        ${relations.fields.applicationId},
+        ${organizations.fields.id},
+        ${organizations.fields.name}
+      from ${relations.table}
+      inner join ${organizations.table}
+        on ${relations.fields.organizationId} = ${organizations.fields.id}
+      where ${relations.fields.userId} = ${userId}
+        and ${relations.fields.applicationId} = any(${sql.array(applicationIds, 'varchar')})
+      order by ${organizations.fields.createdAt} asc, ${organizations.fields.id} asc
+    `);
+  }
+
+  /** Delete all consented organization records for a user on an application. */
+  async deleteByApplicationAndUser(applicationId: string, userId: string) {
+    const relations = convertToIdentifiers(ApplicationUserConsentOrganizations);
+
+    await this.pool.query(sql`
+      delete from ${relations.table}
+      where ${relations.fields.applicationId} = ${applicationId}
+      and ${relations.fields.userId} = ${userId}
+    `);
   }
 
   /** Insert consented organizations with paired non-NULL scope JSONB values (`on conflict do nothing`). */
