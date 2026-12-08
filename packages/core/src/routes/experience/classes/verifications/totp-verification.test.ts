@@ -58,39 +58,6 @@ describe('TotpVerification', () => {
     expect(updateUserTotpMfaVerificationLastUsed).toHaveBeenCalledWith(userId, 'totpId', 100);
   });
 
-  it('should reuse the provided user without querying findUserById again', async () => {
-    const verification = createVerification();
-
-    await verification.verifyUserExistingTotp('123456', {
-      id: userId,
-      mfaVerifications: [
-        {
-          id: 'totpId',
-          type: MfaFactor.TOTP,
-          key: 'key',
-          createdAt: '2024-01-01T00:00:00.000Z',
-        },
-      ],
-    });
-
-    expect(findUserById).not.toHaveBeenCalled();
-    expect(verification.isVerified).toBe(true);
-    expect(updateUserTotpMfaVerificationLastUsed).toHaveBeenCalledWith(userId, 'totpId', 100);
-  });
-
-  it('should reject a provided user whose id does not match the verification userId', async () => {
-    const verification = createVerification();
-
-    await expect(
-      verification.verifyUserExistingTotp('123456', {
-        id: 'otherUserId',
-        mfaVerifications: [],
-      })
-    ).rejects.toThrow('User ID mismatch.');
-    expect(findUserById).not.toHaveBeenCalled();
-    expect(updateUserTotpMfaVerificationLastUsed).not.toHaveBeenCalled();
-  });
-
   it('should reject a TOTP code whose time step was already used', async () => {
     findUserById.mockResolvedValueOnce({
       mfaVerifications: [

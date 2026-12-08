@@ -21,6 +21,7 @@ import {
   generateTotpSecret,
   validateTotpSecret,
 } from '#src/libraries/verification-helpers/totp-validation.js';
+import { verifyUserTotpCode } from '#src/libraries/verification-helpers/totp-verification.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -31,16 +32,21 @@ import {
 } from '#src/utils/user.js';
 
 import { withSentinel } from '../experience/classes/libraries/sentinel-guard.js';
-import { TotpVerification } from '../experience/classes/verifications/totp-verification.js';
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 
 export default function adminUserMfaVerificationsRoutes<T extends ManagementApiRouter>(
   ...args: RouterInitArgs<T>
 ) {
-  const [router, { queries, libraries, sentinel }] = args;
-  const {
-    users: { addUserMfaVerification },
-  } = libraries;
+  const [
+    router,
+    {
+      queries,
+      libraries: {
+        users: { addUserMfaVerification },
+      },
+      sentinel,
+    },
+  ] = args;
   const {
     users: { findUserById, updateUserById },
   } = queries;
@@ -203,8 +209,7 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
         body: { code },
       } = ctx.guard;
 
-      const user = await findUserById(userId);
-      const totpVerification = TotpVerification.create(libraries, queries, user.id);
+      const { id, mfaVerifications } = await findUserById(userId);
 
       await withSentinel(
         {
@@ -214,13 +219,18 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
           action: SentinelActivityAction.MfaTotp,
           identifier: {
             type: AdditionalIdentifier.UserId,
-            value: user.id,
+            value: id,
           },
           payload: {
             applicationId: ctx.auth.id,
           },
         },
-        totpVerification.verifyUserExistingTotp(code, user)
+        verifyUserTotpCode({
+          queries,
+          userId: id,
+          mfaVerifications,
+          code,
+        })
       );
 
       ctx.status = 204;
