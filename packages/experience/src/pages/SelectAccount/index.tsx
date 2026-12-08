@@ -13,6 +13,7 @@ import ErrorPage from '@/pages/ErrorPage';
 import Button from '@/shared/components/Button';
 import DynamicT from '@/shared/components/DynamicT';
 import LoadingLayer from '@/shared/components/LoadingLayer';
+import { onKeyDownHandler } from '@/shared/utils/a11y';
 
 import styles from './index.module.scss';
 
@@ -77,6 +78,12 @@ const SelectAccount = () => {
   }
 
   const name = getUserDisplayName(user) ?? user.id;
+  const isSubmitting = submittingChoice !== undefined;
+  const handleChooseAnother = () => {
+    if (!isSubmitting) {
+      void choose('another');
+    }
+  };
 
   return (
     <LandingPageLayout title="description.select_account">
@@ -88,7 +95,7 @@ const SelectAccount = () => {
         title="action.continue_as"
         i18nProps={{ name }}
         isLoading={submittingChoice === 'current'}
-        isDisabled={submittingChoice !== undefined}
+        isDisabled={isSubmitting}
         onClick={() => {
           void choose('current');
         }}
@@ -97,12 +104,11 @@ const SelectAccount = () => {
         <TextLink
           className={styles.secondaryLink}
           text="action.sign_in_with_another_account"
-          aria-disabled={submittingChoice !== undefined}
-          onClick={() => {
-            if (submittingChoice === undefined) {
-              void choose('another');
-            }
-          }}
+          role="button"
+          tabIndex={isSubmitting ? -1 : 0}
+          aria-disabled={isSubmitting}
+          onClick={handleChooseAnother}
+          onKeyDown={onKeyDownHandler(handleChooseAnother)}
         />
         <div className={styles.helperText}>
           <DynamicT forKey="description.select_account_description" />

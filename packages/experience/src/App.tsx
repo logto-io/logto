@@ -129,8 +129,6 @@ const App = () => {
                        */}
                       <Route element={<StepUpEntryGuard />}>
                         <Route path={experience.routes.switchAccount} element={<SwitchAccount />} />
-                        {/* Single-session account selection for interactive OIDC sign-in (`prompt=select_account`). */}
-                        <Route path={experience.routes.selectAccount} element={<SelectAccount />} />
 
                         {/* Sign-in */}
                         <Route path={experience.routes.signIn}>
@@ -271,6 +269,9 @@ const App = () => {
                         <Route path="link/:connectorId" element={<SocialLinkAccount />} />
                         <Route path="landing/:connectorId" element={<SocialLanding />} />
                       </Route>
+
+                      {/* Single-session account selection (`prompt=select_account`) */}
+                      <Route path={experience.routes.selectAccount} element={<SelectAccount />} />
 
                       {/* Consent */}
                       <Route path="consent" element={<Consent />} />

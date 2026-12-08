@@ -69,7 +69,10 @@ describe('SelectAccount', () => {
     expect(screen.getByText('Alice Chen')).toBeTruthy();
     expect(screen.getByText('alice@example.com')).toBeTruthy();
     expect(screen.getByText('action.continue_as').closest('button')).not.toBeNull();
-    expect(screen.getByText('action.sign_in_with_another_account').tagName).toBe('A');
+    const switchLink = screen.getByText('action.sign_in_with_another_account');
+    expect(switchLink.tagName).toBe('A');
+    expect(switchLink.getAttribute('role')).toBe('button');
+    expect(switchLink.tabIndex).toBe(0);
     expect(screen.getByText('description.select_account_description')).toBeTruthy();
 
     await waitFor(() => {
@@ -94,6 +97,24 @@ describe('SelectAccount', () => {
       expect(redirectTo).toHaveBeenCalledWith('/oidc/auth/123');
     });
   });
+
+  it.each(['Enter', ' '] as const)(
+    'submits another choice when pressing %s on the secondary link',
+    async (key) => {
+      mockedGetSelectableAccount.mockResolvedValueOnce(mockUser);
+      mockedSelectAccount.mockResolvedValueOnce({ redirectTo: '/oidc/auth/123' });
+
+      renderSelectAccount();
+
+      const switchLink = await screen.findByText('action.sign_in_with_another_account');
+      fireEvent.keyDown(switchLink, { key });
+
+      await waitFor(() => {
+        expect(mockedSelectAccount).toHaveBeenCalledWith('another');
+        expect(redirectTo).toHaveBeenCalledWith('/oidc/auth/123');
+      });
+    }
+  );
 
   it('re-enables actions when submitting the account selection fails', async () => {
     mockedGetSelectableAccount.mockResolvedValueOnce(mockUser);

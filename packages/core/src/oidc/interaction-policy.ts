@@ -239,8 +239,11 @@ const buildAcrUnmetCheck = () =>
   );
 
 /**
- * Build the interaction policy: the provider's default policy with the `acr_values` / `max_age`
- * check registered first in the login prompt.
+ * Build the interaction policy: the provider's default policy with:
+ * - the `select_account` prompt registered before `login` for single-session account selection
+ *   (paired with `sign_in_with_another_account` on `login` when the user chooses another account
+ *   or presents a one-time token);
+ * - the `acr_values` / `max_age` check registered first in the login prompt.
  *
  * The login prompt details always carry the requested values when the request has supported
  * `acr_values`, so a sign-in without a session (where the `no_session` check applies and the

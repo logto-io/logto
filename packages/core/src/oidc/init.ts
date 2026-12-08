@@ -120,28 +120,11 @@ export const consentAuthorizationRoutes: ReadonlySet<string> = new Set([
   'device_resume',
 ]);
 
-// Single-session account selection (`prompt=select_account`): an existing grant for the current
-// account must not bypass the prompt or prevent signing in with (and replacing the session as)
-// another account.
+// While `prompt=select_account` (or its follow-up fresh sign-in) is pending, skip loading the
+// current account's existing grant so its access and scope checks do not throw (e.g.
+// `access_denied`) before the user can choose another account.
 const shouldDeferGrantLoad = (ctx: KoaContextWithOIDC) =>
   isAccountSelectionPending(ctx) || isFreshAccountSignInPending(ctx);
-
-/**
- * Return the `isStepUp` cookie hint for prompts whose SPA entry routes sit behind
- * `StepUpEntryGuard`, or `undefined` for prompts (such as `consent`) that do not write it.
- */
-const getInteractionStepUpHint = (prompt: {
-  name: string;
-  details?: unknown;
-}): boolean | undefined => {
-  if (prompt.name === 'login') {
-    return isStepUpPrompt(prompt.details);
-  }
-
-  if (prompt.name === selectAccountPrompt) {
-    return false;
-  }
-};
 
 export default function initOidc(
   tenantId: string,
@@ -573,18 +556,16 @@ export default function initOidc(
           ? { ...sharedParams, appId: undefined }
           : sharedParams;
 
-        const isStepUp = getInteractionStepUpHint(prompt);
+        const isLoginPrompt = prompt.name === 'login';
 
-        // Cookies are required to apply the correct server-side rendering. Login and account
-        // selection prompts also write the entry guard's step-up hint here, before the SPA loads,
-        // so normal entry pages do not need a second interaction read (avoiding a 404 fallback on
-        // `/select-account` before any Experience interaction exists). Core still enforces the
-        // route allow-list.
+        // Cookies are required to apply the correct server-side rendering. The login prompt also
+        // writes the entry guard's step-up hint here, before the SPA loads, so a normal entry page
+        // does not need a second interaction read. Core still enforces the route allow-list.
         ctx.cookies.set(
           logtoCookieKey,
           JSON.stringify({
             ...buildSharedExperienceCookie(cookieParams),
-            ...(isStepUp !== undefined && { isStepUp }),
+            ...(isLoginPrompt && { isStepUp: isStepUpPrompt(prompt.details) }),
           }),
           {
             sameSite: 'lax',

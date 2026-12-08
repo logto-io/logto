@@ -315,6 +315,28 @@ describe('prompt=select_account', () => {
       });
       await expect(getStoredLogin(pool, currentUser.id)).resolves.toEqual(originalLogin);
 
+      // Combined `prompt=select_account consent` (e.g. apps requesting `offline_access`) with an
+      // existing grant: picks `current`, goes through auto-consent, and does not show the picker
+      // again.
+      const combinedPrompt = await authorizeWithSession(
+        newClient,
+        { prompt: ['select_account' as Prompt, Prompt.Consent] },
+        redirectUri
+      );
+      expect(combinedPrompt).toMatchObject({
+        status: 303,
+        location: `/select-account?app_id=${newApp.id}`,
+      });
+
+      const combinedSelection = await select(newClient, 'current');
+      await newClient.expectAutoConsentAndResume(combinedSelection.redirectTo);
+      await expect(newClient.getRefreshToken()).resolves.toEqual(expect.any(String));
+      await expect(newClient.getIdTokenClaims()).resolves.toMatchObject({
+        sub: currentUser.id,
+        auth_time: originalClaims.auth_time,
+      });
+      await expect(getStoredLogin(pool, currentUser.id)).resolves.toEqual(originalLogin);
+
       // Switching accounts signs out and replaces the single active session, then auto-consents.
       client.mergeRawCookies(newClient.rawCookies);
       const switchPrompt = await authorizeWithSession(
