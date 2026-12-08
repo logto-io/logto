@@ -198,6 +198,12 @@ const user_details = {
     revoke_access_title: 'Erişim iptal edilsin mi?',
     revoke_access_description:
       'Bu işlem uygulamanın bu kullanıcının hesabına tüm cihazlardaki erişimini iptal eder. Erişimi geri yüklemek için kullanıcı yeniden yetkilendirme yapmalıdır. Daha önce verilmiş erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
+    organizations_column: 'Organizasyonlar',
+    revoke_organization_access: '{{organizationName}} erişimini iptal et',
+    revoke_organization_access_title: 'Organizasyon erişimi iptal edilsin mi?',
+    revoke_organization_access_description:
+      'Bu işlem uygulamanın bu kullanıcı için {{organizationName}} erişimini iptal eder. Erişimi geri yüklemek için kullanıcı yeniden yetkilendirme yapmalıdır. Daha önce verilmiş erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
+    organization_access_revoked: '{{organizationName}} erişimi iptal edildi.',
   },
   connections: {
     title: 'Bağlantı',

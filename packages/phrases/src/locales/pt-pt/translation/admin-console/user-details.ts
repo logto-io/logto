@@ -199,6 +199,12 @@ const user_details = {
     revoke_access_title: 'Revogar acesso?',
     revoke_access_description:
       'Isto irá revogar o acesso da aplicação à conta deste utilizador em todos os dispositivos. O utilizador terá de autorizar novamente para restaurar o acesso. Os tokens de acesso emitidos anteriormente podem permanecer válidos até expirarem.',
+    organizations_column: 'Organizações',
+    revoke_organization_access: 'Revogar acesso a {{organizationName}}',
+    revoke_organization_access_title: 'Revogar acesso à organização?',
+    revoke_organization_access_description:
+      'Isto irá revogar o acesso da aplicação a {{organizationName}} para este utilizador. O utilizador terá de autorizar novamente para restaurar o acesso. Os tokens de acesso emitidos anteriormente podem permanecer válidos até expirarem.',
+    organization_access_revoked: 'O acesso a {{organizationName}} foi revogado.',
   },
   connections: {
     title: 'Ligação',

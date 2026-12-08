@@ -199,6 +199,12 @@ const user_details = {
     revoke_access_title: 'Zugriff widerrufen?',
     revoke_access_description:
       'Dadurch wird der Zugriff der App auf das Konto dieses Benutzers auf allen Geräten widerrufen. Der Benutzer muss die App erneut autorisieren, um den Zugriff wiederherzustellen. Bereits ausgestellte Zugriffstokens können bis zu ihrem Ablauf gültig bleiben.',
+    organizations_column: 'Organisationen',
+    revoke_organization_access: 'Zugriff auf {{organizationName}} widerrufen',
+    revoke_organization_access_title: 'Organisationszugriff widerrufen?',
+    revoke_organization_access_description:
+      'Dadurch wird der Zugriff der App auf {{organizationName}} für diesen Benutzer widerrufen. Der Benutzer muss die App erneut autorisieren, um den Zugriff wiederherzustellen. Bereits ausgestellte Zugriffstokens können bis zu ihrem Ablauf gültig bleiben.',
+    organization_access_revoked: 'Der Zugriff auf {{organizationName}} wurde widerrufen.',
   },
   connections: {
     title: 'Verbindung',

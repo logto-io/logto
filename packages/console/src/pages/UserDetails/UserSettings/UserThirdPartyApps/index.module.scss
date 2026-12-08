@@ -5,3 +5,36 @@
   font: var(--font-body-2);
   margin-bottom: _.unit(1);
 }
+
+.appId {
+  word-break: break-all;
+}
+
+.organizations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: _.unit(1.5);
+  padding: _.unit(1) 0;
+
+  .organizationTag {
+    max-width: 100%;
+    gap: _.unit(1);
+  }
+
+  .organizationName {
+    @include _.text-ellipsis;
+    font: var(--font-body-2);
+    min-width: 0;
+  }
+
+  .removeOrganizationAnchor {
+    display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .removeOrganizationButton {
+    width: 20px;
+    height: 20px;
+    margin-inline-end: _.unit(-0.5);
+  }
+}

@@ -198,6 +198,12 @@ const user_details = {
     revoke_access_title: 'Revocare accesso?',
     revoke_access_description:
       "Questa azione revoca l'accesso dell'app all'account di questo utente su tutti i dispositivi. L'utente dovrà autorizzarla di nuovo per ripristinare l'accesso. I token di accesso già emessi potrebbero restare validi fino alla loro scadenza.",
+    organizations_column: 'Organizzazioni',
+    revoke_organization_access: "Revoca l'accesso a {{organizationName}}",
+    revoke_organization_access_title: "Revocare l'accesso all'organizzazione?",
+    revoke_organization_access_description:
+      "Questa azione revoca l'accesso dell'app a {{organizationName}} per questo utente. L'utente dovrà autorizzarla di nuovo per ripristinare l'accesso. I token di accesso già emessi potrebbero restare validi fino alla loro scadenza.",
+    organization_access_revoked: "L'accesso a {{organizationName}} è stato revocato.",
   },
   connections: {
     title: 'Connessione',

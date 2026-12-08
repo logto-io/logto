@@ -200,6 +200,12 @@ const user_details = {
     revoke_access_title: "Révoquer l'accès ?",
     revoke_access_description:
       "Cette action révoquera l'accès de l'application au compte de cet utilisateur sur tous les appareils. L'utilisateur devra la réautoriser pour rétablir l'accès. Les jetons d'accès déjà émis peuvent rester valides jusqu'à leur expiration.",
+    organizations_column: 'Organisations',
+    revoke_organization_access: "Révoquer l'accès à {{organizationName}}",
+    revoke_organization_access_title: "Révoquer l'accès à l'organisation ?",
+    revoke_organization_access_description:
+      "Cette action révoquera l'accès de l'application à {{organizationName}} pour cet utilisateur. L'utilisateur devra la réautoriser pour rétablir l'accès. Les jetons d'accès déjà émis peuvent rester valides jusqu'à leur expiration.",
+    organization_access_revoked: "L'accès à {{organizationName}} a été révoqué.",
   },
   connections: {
     title: 'Connexion',

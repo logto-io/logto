@@ -191,6 +191,12 @@ const user_details = {
     revoke_access_title: 'إلغاء الوصول؟',
     revoke_access_description:
       'سيؤدي هذا إلى إلغاء وصول التطبيق إلى حساب هذا المستخدم عبر جميع الأجهزة. يجب على المستخدم إعادة التفويض لاستعادة الوصول. قد تظل رموز الوصول التي أُصدرت سابقًا صالحة حتى انتهاء صلاحيتها.',
+    organizations_column: 'المؤسسات',
+    revoke_organization_access: 'إلغاء الوصول إلى {{organizationName}}',
+    revoke_organization_access_title: 'إلغاء وصول المؤسسة؟',
+    revoke_organization_access_description:
+      'سيؤدي هذا إلى إلغاء وصول التطبيق إلى {{organizationName}} لهذا المستخدم. يجب على المستخدم إعادة التفويض لاستعادة الوصول. قد تظل رموز الوصول التي أُصدرت سابقًا صالحة حتى انتهاء صلاحيتها.',
+    organization_access_revoked: 'تم إلغاء الوصول إلى {{organizationName}}.',
   },
   connections: {
     title: 'الاتصال',

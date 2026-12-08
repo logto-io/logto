@@ -194,6 +194,12 @@ const user_details = {
     revoke_access_title: 'Revoke access?',
     revoke_access_description:
       "This will revoke the app's access to this user's account across devices. The user must reauthorize to restore access. Previously issued access tokens may remain valid until they expire.",
+    organizations_column: 'Organizations',
+    revoke_organization_access: 'Revoke access to {{organizationName}}',
+    revoke_organization_access_title: 'Revoke organization access?',
+    revoke_organization_access_description:
+      "This will revoke the app's access to {{organizationName}} for this user. The user must reauthorize to restore access. Previously issued access tokens may remain valid until they expire.",
+    organization_access_revoked: 'Access to {{organizationName}} has been revoked.',
   },
   connections: {
     title: 'Connection',

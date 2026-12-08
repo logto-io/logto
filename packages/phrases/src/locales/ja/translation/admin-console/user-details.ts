@@ -191,6 +191,12 @@ const user_details = {
     revoke_access_title: 'アクセスを取り消しますか？',
     revoke_access_description:
       'この操作により、すべてのデバイスでこのユーザーのアカウントに対するアプリのアクセスが取り消されます。アクセスを復元するには、ユーザーによる再認可が必要です。すでに発行されたアクセストークンは、有効期限が切れるまで有効なままの場合があります。',
+    organizations_column: '組織',
+    revoke_organization_access: '{{organizationName}} へのアクセスを取り消す',
+    revoke_organization_access_title: '組織へのアクセスを取り消しますか？',
+    revoke_organization_access_description:
+      'この操作により、このユーザーに対する {{organizationName}} へのアプリのアクセスが取り消されます。アクセスを復元するには、ユーザーによる再認可が必要です。すでに発行されたアクセストークンは、有効期限が切れるまで有効なままの場合があります。',
+    organization_access_revoked: '{{organizationName}} へのアクセスを取り消しました。',
   },
   connections: {
     title: '接続',
