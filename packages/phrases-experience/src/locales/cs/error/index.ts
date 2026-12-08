@@ -54,6 +54,9 @@ const error = {
   wallet_unsupported_chain:
     'Vaše peněženka je připojena k nepodporované síti. Přepněte síť a zkuste to znovu.',
   wallet_signature_invalid: 'Podpis peněženky je neplatný nebo vypršel. Zkuste to znovu.',
+  organization_access_denied: 'Přístup k organizaci byl odepřen',
+  organization_membership_required:
+    'Nejste členem této organizace.\nKontaktujte prosím správce nebo přepněte na jiný účet.',
 };
 
 export default Object.freeze(error);

@@ -151,6 +151,13 @@ const description = {
     verification_code_description: 'Senden an {{target}}',
   },
   select_wallet: 'Wallet auswählen',
+  organization_connected: 'Verbunden',
+  new_permissions_requested: 'Neue Berechtigungen angefordert',
+  already_approved_permissions: 'Bereits genehmigte Berechtigungen',
+  search_organizations: 'Organisationen durchsuchen',
+  no_organizations_found: 'Keine Organisationen gefunden',
+  loading_organization_permissions: 'Berechtigungen werden geladen...',
+  load_organization_permissions_failed: 'Berechtigungen konnten nicht geladen werden.',
 };
 
 export default Object.freeze(description);

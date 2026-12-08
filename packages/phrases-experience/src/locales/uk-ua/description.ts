@@ -149,6 +149,13 @@ const description = {
     verification_code_description: 'Надіслати на {{target}}',
   },
   select_wallet: 'Виберіть гаманець',
+  organization_connected: 'Підключено',
+  new_permissions_requested: 'Нові запитані дозволи',
+  already_approved_permissions: 'Вже схвалені дозволи',
+  search_organizations: 'Пошук організацій',
+  no_organizations_found: 'Організацій не знайдено',
+  loading_organization_permissions: 'Завантаження дозволів...',
+  load_organization_permissions_failed: 'Не вдалося завантажити дозволи.',
 };
 
 export default Object.freeze(description);

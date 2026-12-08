@@ -40,6 +40,7 @@ const action = {
   done: 'Done',
   close: 'Close',
   clear: 'Clear',
+  retry: 'Try again',
 };
 
 export default Object.freeze(action);

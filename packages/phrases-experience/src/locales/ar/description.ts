@@ -144,6 +144,13 @@ const description = {
     verification_code_description: 'إرسال إلى {{target}}',
   },
   select_wallet: 'اختر محفظة',
+  organization_connected: 'متصل',
+  new_permissions_requested: 'أذونات جديدة مطلوبة',
+  already_approved_permissions: 'أذونات تمت الموافقة عليها مسبقاً',
+  search_organizations: 'ابحث في المؤسسات',
+  no_organizations_found: 'لم يتم العثور على مؤسسات',
+  loading_organization_permissions: 'جاري تحميل الأذونات...',
+  load_organization_permissions_failed: 'فشل تحميل الأذونات.',
 };
 
 export default Object.freeze(description);

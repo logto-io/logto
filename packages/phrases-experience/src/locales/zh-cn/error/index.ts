@@ -48,6 +48,8 @@ const error = {
   wallet_request_rejected: '钱包请求已被拒绝，请重试。',
   wallet_unsupported_chain: '钱包连接到了不支持的网络，请切换网络后重试。',
   wallet_signature_invalid: '钱包签名无效或已过期，请重试。',
+  organization_access_denied: '拒绝访问组织',
+  organization_membership_required: '你不是此组织的成员。\n请联系管理员或切换到其他账户。',
 };
 
 export default Object.freeze(error);

@@ -51,4 +51,11 @@
     padding-inline: _.unit(1) 0;
     margin-bottom: _.unit(1.5);
   }
+
+  &.muted {
+    .check,
+    .scopeGroupName {
+      color: var(--color-type-secondary);
+    }
+  }
 }

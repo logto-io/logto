@@ -40,6 +40,7 @@ const action = {
   done: 'Bitti',
   close: 'Kapat',
   clear: 'Temizle',
+  retry: 'Tekrar dene',
 };
 
 export default Object.freeze(action);

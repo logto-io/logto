@@ -3,23 +3,41 @@
 .organizationItem {
   border-radius: _.unit(2);
   padding: _.unit(2.5) _.unit(2);
-  cursor: pointer;
+  gap: _.unit(2);
   @include _.flex-row;
 
   .icon {
     width: 20px;
     height: 20px;
+    flex-shrink: 0;
     color: var(--color-type-secondary);
-    margin-inline-end: _.unit(2);
   }
 
   .organizationName {
     font: var(--font-body-2);
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  &:hover {
-    background-color: var(--color-overlay-neutral-hover);
+  .connectedBadge {
+    font: var(--font-label-3);
+    color: var(--color-success-60);
+    background-color: var(--color-bg-layer-2);
+    border-radius: _.unit(3);
+    padding: _.unit(0.5) _.unit(2);
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  &.interactive {
+    cursor: pointer;
+
+    &:hover {
+      background-color: var(--color-overlay-neutral-hover);
+    }
   }
 
   &[data-selected='true'] {

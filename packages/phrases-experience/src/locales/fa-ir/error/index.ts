@@ -52,6 +52,9 @@ const error = {
   wallet_unsupported_chain:
     'کیف پول شما به شبکه‌ای غیرپشتیبانی‌شده متصل است. شبکه را تغییر دهید و دوباره تلاش کنید.',
   wallet_signature_invalid: 'امضای کیف پول نامعتبر یا منقضی شده است. لطفاً دوباره تلاش کنید.',
+  organization_access_denied: 'دسترسی به سازمان رد شد',
+  organization_membership_required:
+    'شما عضو این سازمان نیستید.\nلطفاً با مدیر خود تماس بگیرید یا به حساب دیگری جابه‌جا شوید.',
 };
 
 export default Object.freeze(error);

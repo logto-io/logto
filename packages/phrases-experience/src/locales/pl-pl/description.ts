@@ -149,6 +149,13 @@ const description = {
     verification_code_description: 'Wyślij do {{target}}',
   },
   select_wallet: 'Wybierz portfel',
+  organization_connected: 'Połączono',
+  new_permissions_requested: 'Nowe żądane uprawnienia',
+  already_approved_permissions: 'Już zatwierdzone uprawnienia',
+  search_organizations: 'Szukaj organizacji',
+  no_organizations_found: 'Nie znaleziono organizacji',
+  loading_organization_permissions: 'Ładowanie uprawnień...',
+  load_organization_permissions_failed: 'Nie udało się załadować uprawnień.',
 };
 
 export default Object.freeze(description);

@@ -57,6 +57,9 @@ const error = {
   wallet_unsupported_chain:
     'Sua carteira está conectada a uma rede não compatível. Troque de rede e tente novamente.',
   wallet_signature_invalid: 'A assinatura da carteira é inválida ou expirou. Tente novamente.',
+  organization_access_denied: 'Acesso à organização negado',
+  organization_membership_required:
+    'Você não é membro desta organização.\nEntre em contato com o administrador ou troque para outra conta.',
 };
 
 export default Object.freeze(error);

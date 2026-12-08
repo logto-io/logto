@@ -143,6 +143,13 @@ const description = {
     verification_code_description: '{{target}}に送信',
   },
   select_wallet: 'ウォレットを選択',
+  organization_connected: '接続済み',
+  new_permissions_requested: '新しく要求された権限',
+  already_approved_permissions: '承認済みの権限',
+  search_organizations: '組織を検索',
+  no_organizations_found: '組織が見つかりません',
+  loading_organization_permissions: '権限を読み込んでいます...',
+  load_organization_permissions_failed: '権限の読み込みに失敗しました。',
 };
 
 export default Object.freeze(description);

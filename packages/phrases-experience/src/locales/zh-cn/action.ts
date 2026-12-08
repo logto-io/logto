@@ -40,6 +40,7 @@ const action = {
   done: '完成',
   close: '关闭',
   clear: '清除',
+  retry: '重试',
 };
 
 export default Object.freeze(action);

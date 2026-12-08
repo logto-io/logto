@@ -148,6 +148,13 @@ const description = {
     verification_code_description: 'Enviar para {{target}}',
   },
   select_wallet: 'Selecione uma carteira',
+  organization_connected: 'Ligado',
+  new_permissions_requested: 'Novas permissões solicitadas',
+  already_approved_permissions: 'Permissões já aprovadas',
+  search_organizations: 'Pesquisar organizações',
+  no_organizations_found: 'Nenhuma organização encontrada',
+  loading_organization_permissions: 'A carregar permissões...',
+  load_organization_permissions_failed: 'Falha ao carregar as permissões.',
 };
 
 export default Object.freeze(description);

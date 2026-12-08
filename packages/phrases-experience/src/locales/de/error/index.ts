@@ -59,6 +59,9 @@ const error = {
     'Ihre Wallet ist mit einem nicht unterstützten Netzwerk verbunden. Wechseln Sie das Netzwerk und versuchen Sie es erneut.',
   wallet_signature_invalid:
     'Die Wallet-Signatur ist ungültig oder abgelaufen. Bitte versuchen Sie es erneut.',
+  organization_access_denied: 'Zugriff auf Organisation verweigert',
+  organization_membership_required:
+    'Sie sind kein Mitglied dieser Organisation.\nBitte wenden Sie sich an Ihren Administrator oder wechseln Sie zu einem anderen Konto.',
 };
 
 export default Object.freeze(error);

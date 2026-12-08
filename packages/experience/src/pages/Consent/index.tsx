@@ -1,13 +1,13 @@
 import { ReservedResource } from '@logto/core-kit';
 import { type ConsentInfoResponse, isCimdClientId } from '@logto/schemas';
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 
 import LandingPageLayout from '@/Layout/LandingPageLayout';
 import { consent, getConsentInfo } from '@/apis/consent';
 import { abortInteraction } from '@/apis/experience';
-import TermsLinks from '@/components/TermsLinks';
 import TextLink from '@/components/TextLink';
+import { isDevFeaturesEnabled } from '@/constants/env';
 import useApi from '@/hooks/use-api';
 import useErrorHandler, { type ErrorHandlers } from '@/hooks/use-error-handler';
 import useGlobalRedirectTo from '@/hooks/use-global-redirect-to';
@@ -15,12 +15,18 @@ import ErrorPage from '@/pages/ErrorPage';
 import Button from '@/shared/components/Button';
 import { searchKeys } from '@/shared/utils/search-parameters';
 
-import OrganizationSelector, { type Organization } from './OrganizationSelector';
+import ConsentAgreementFooter from './ConsentAgreementFooter';
+import OrganizationSelector from './OrganizationSelector';
 import ScopesListCard from './ScopesListCard';
 import UnregisteredClientNotice from './UnregisteredClientNotice';
 import UserProfile from './UserProfile';
 import styles from './index.module.scss';
+import useOrganizationConsent from './use-organization-consent';
 import { getClientIdentifierHost, getRedirectUriOrigin } from './util';
+
+// DEV: Incremental organization consent
+const isIncrementalOrgConsentApplication = (applicationId: string) =>
+  isDevFeaturesEnabled && !isCimdClientId(applicationId);
 
 /**
  * Resolve how the client identifies itself on the page.
@@ -43,22 +49,32 @@ const Consent = () => {
   const handleError = useErrorHandler();
   const asyncConsent = useApi(consent);
   const asyncAbort = useApi(abortInteraction);
+  const asyncGetConsentInfo = useApi(getConsentInfo);
   const { t } = useTranslation();
   const redirectTo = useGlobalRedirectTo();
 
   const [consentData, setConsentData] = useState<ConsentInfoResponse>();
-  const [selectedOrganization, setSelectedOrganization] = useState<Organization>();
   const [isAccessDenied, setIsAccessDenied] = useState(false);
+  const [isOrganizationMembershipRequired, setIsOrganizationMembershipRequired] = useState(false);
 
   const [isConsentLoading, setIsConsentLoading] = useState(false);
+  const [isCancelLoading, setIsCancelLoading] = useState(false);
 
-  const asyncGetConsentInfo = useApi(getConsentInfo);
+  const isIncrementalOrgConsentEnabled = Boolean(
+    consentData && isIncrementalOrgConsentApplication(consentData.application.id)
+  );
 
   const consentErrorHandlers: ErrorHandlers = useMemo(
     () => ({
       'oidc.access_denied': () => {
         setIsAccessDenied(true);
       },
+      // DEV: Incremental organization consent
+      ...(isDevFeaturesEnabled && {
+        'organization.require_membership': () => {
+          setIsOrganizationMembershipRequired(true);
+        },
+      }),
     }),
     []
   );
@@ -69,6 +85,22 @@ const Consent = () => {
     },
     [consentErrorHandlers, handleError]
   );
+
+  const {
+    selectedOrganization,
+    displayedOrganizations,
+    resolvedSelectedOrganization,
+    isBoundOrganization,
+    isOrganizationScopesLoading,
+    hasOrganizationScopesError,
+    initializeOrganizations,
+    handleOrganizationSelect,
+    retryLoadOrganizationScopes,
+  } = useOrganizationConsent({
+    consentData,
+    isIncrementalOrgConsentEnabled,
+    onError: handleConsentError,
+  });
 
   const signOut = useCallback(() => {
     const applicationId =
@@ -84,8 +116,18 @@ const Consent = () => {
   }, [consentData?.application.id]);
 
   const consentHandler = useCallback(async () => {
+    if (isOrganizationScopesLoading || hasOrganizationScopesError) {
+      return;
+    }
+
+    const organizationId = isBoundOrganization
+      ? consentData?.organizationId
+      : selectedOrganization?.id;
+
     setIsConsentLoading(true);
-    const [error, result] = await asyncConsent(selectedOrganization?.id);
+    const [error, result] = isIncrementalOrgConsentEnabled
+      ? await asyncConsent(organizationId, { organizationConsent: true })
+      : await asyncConsent(organizationId);
     setIsConsentLoading(false);
 
     if (error) {
@@ -97,7 +139,17 @@ const Consent = () => {
     if (result?.redirectTo) {
       await redirectTo(result.redirectTo);
     }
-  }, [asyncConsent, handleConsentError, redirectTo, selectedOrganization?.id]);
+  }, [
+    asyncConsent,
+    consentData?.organizationId,
+    handleConsentError,
+    hasOrganizationScopesError,
+    isBoundOrganization,
+    isIncrementalOrgConsentEnabled,
+    isOrganizationScopesLoading,
+    redirectTo,
+    selectedOrganization?.id,
+  ]);
 
   /**
    * Cancel finishes the interaction with an `access_denied` OAuth error, so the client receives
@@ -105,19 +157,29 @@ const Consent = () => {
    * would drop both.
    */
   const cancelHandler = useCallback(
-    async (redirectUri: string) => {
+    async (redirectUri?: string) => {
+      setIsCancelLoading(true);
       const [error, result] = await asyncAbort();
+      setIsCancelLoading(false);
 
       // Fall back to the previous behavior when aborting fails, e.g. the interaction has already
       // expired, so the user is not stranded on the consent page.
       if (error || !result?.redirectTo) {
-        window.location.replace(redirectUri);
+        if (redirectUri) {
+          window.location.replace(redirectUri);
+          return;
+        }
+
+        if (error) {
+          await handleError(error);
+        }
+
         return;
       }
 
       await redirectTo(result.redirectTo);
     },
-    [asyncAbort, redirectTo]
+    [asyncAbort, handleError, redirectTo]
   );
 
   useEffect(() => {
@@ -130,18 +192,16 @@ const Consent = () => {
         return;
       }
 
-      setConsentData(result);
-
-      // Init the default organization selection
-      if (!result?.organizations?.length) {
+      if (!result) {
         return;
       }
 
-      setSelectedOrganization(result.organizations[0]);
+      setConsentData(result);
+      initializeOrganizations(result, isIncrementalOrgConsentApplication(result.application.id));
     };
 
     void getConsentInfoHandler();
-  }, [asyncGetConsentInfo, handleConsentError]);
+  }, [asyncGetConsentInfo, handleConsentError, initializeOrganizations]);
 
   if (isAccessDenied) {
     return (
@@ -157,6 +217,29 @@ const Consent = () => {
     );
   }
 
+  // DEV: Incremental organization consent
+  if (isDevFeaturesEnabled && isOrganizationMembershipRequired) {
+    return (
+      <ErrorPage
+        isNavbarHidden
+        title="error.organization_access_denied"
+        message="error.organization_membership_required"
+        primaryAction={{
+          title: 'action.back',
+          isLoading: isCancelLoading,
+          onClick: () => {
+            void cancelHandler(consentData?.redirectUri);
+          },
+        }}
+        secondaryAction={{
+          title: 'action.use_another_account',
+          to: '/sign-in',
+          replace: true,
+        }}
+      />
+    );
+  }
+
   if (!consentData) {
     return null;
   }
@@ -166,11 +249,8 @@ const Consent = () => {
   } = consentData;
 
   const { unregisteredClientHost, applicationName } = getClientDisplayData(consentData);
-  const showTerms = Boolean(termsOfUseUrl ?? privacyPolicyUrl);
   const { redirectUri } = consentData;
-  const redirectUriOrigin = consentData.redirectUri
-    ? getRedirectUriOrigin(consentData.redirectUri)
-    : undefined;
+  const redirectUriOrigin = redirectUri ? getRedirectUriOrigin(redirectUri) : undefined;
 
   return (
     <LandingPageLayout
@@ -198,12 +278,17 @@ const Consent = () => {
         appName={applicationName}
         className={styles.scopesCard}
       />
-      {consentData.organizations && (
+      {displayedOrganizations && displayedOrganizations.length > 0 && (
         <OrganizationSelector
           className={styles.organizationSelector}
-          organizations={consentData.organizations}
-          selectedOrganization={selectedOrganization}
-          onSelect={setSelectedOrganization}
+          organizations={displayedOrganizations}
+          selectedOrganization={resolvedSelectedOrganization}
+          isIncrementalConsentEnabled={isIncrementalOrgConsentEnabled}
+          isReadOnly={isBoundOrganization}
+          isScopesLoading={isOrganizationScopesLoading}
+          hasScopesError={hasOrganizationScopesError}
+          onRetryLoadScopes={retryLoadOrganizationScopes}
+          onSelect={handleOrganizationSelect}
         />
       )}
       <div className={styles.footerButton}>
@@ -211,57 +296,25 @@ const Consent = () => {
           <Button
             title="action.cancel"
             type="secondary"
+            isLoading={isCancelLoading}
             onClick={() => {
               void cancelHandler(redirectUri);
             }}
           />
         )}
-        <Button title="action.authorize" isLoading={isConsentLoading} onClick={consentHandler} />
+        <Button
+          title="action.authorize"
+          isLoading={isConsentLoading || isOrganizationScopesLoading}
+          isDisabled={isOrganizationScopesLoading || hasOrganizationScopesError}
+          onClick={consentHandler}
+        />
       </div>
-      {!showTerms && redirectUriOrigin && (
-        <div className={styles.redirectUri}>
-          {t('description.redirect_to', { name: redirectUriOrigin })}
-        </div>
-      )}
-      {showTerms && redirectUriOrigin && (
-        <div className={styles.terms}>
-          <Trans
-            components={{
-              link: (
-                <TermsLinks
-                  inline
-                  termsOfUseUrl={termsOfUseUrl ?? ''}
-                  privacyPolicyUrl={privacyPolicyUrl ?? ''}
-                />
-              ),
-            }}
-          >
-            {t('description.authorize_agreement_with_redirect', {
-              name: applicationName,
-              uri: redirectUriOrigin,
-            })}
-          </Trans>
-        </div>
-      )}
-      {showTerms && !redirectUriOrigin && (
-        <div className={styles.terms}>
-          <Trans
-            components={{
-              link: (
-                <TermsLinks
-                  inline
-                  termsOfUseUrl={termsOfUseUrl ?? ''}
-                  privacyPolicyUrl={privacyPolicyUrl ?? ''}
-                />
-              ),
-            }}
-          >
-            {t('description.authorize_agreement', {
-              name: applicationName,
-            })}
-          </Trans>
-        </div>
-      )}
+      <ConsentAgreementFooter
+        applicationName={applicationName}
+        redirectUriOrigin={redirectUriOrigin}
+        termsOfUseUrl={termsOfUseUrl}
+        privacyPolicyUrl={privacyPolicyUrl}
+      />
       <div className={styles.footerLink}>
         {t('description.not_you')}{' '}
         <TextLink replace to="/sign-in" text="action.use_another_account" />
