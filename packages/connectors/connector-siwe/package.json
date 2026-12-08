@@ -6,7 +6,7 @@
   "dependencies": {
     "@logto/connector-kit": "workspace:^",
     "@spruceid/siwe-parser": "^3.0.0",
-    "viem": "^2.57.7",
+    "viem": "^2.58.10",
     "zod": "3.24.3"
   },
   "main": "./lib/index.js",
