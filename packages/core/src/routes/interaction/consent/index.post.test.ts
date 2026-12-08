@@ -258,4 +258,42 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     expect(flagOff.spies.upsertConsentedScopes).not.toHaveBeenCalled();
     expect(flagOff.spies.insertConsentOrganizations).toHaveBeenCalled();
   });
+
+  it('includes healable personal legacy Grant.rejected scopes in resourceScopesToGrant and enables clearLegacyRejectedScopes', async () => {
+    const { requester, spies } = setupConsentRouteTest({
+      grantId: 'legacy-grant-id',
+      grantRejectedResources: {
+        [apiResource.indicator]: `${personalScope.name} ${orgApiWriteScope.name} disabled:scope`,
+      },
+      interactionParams: {
+        scope: `${ReservedScope.OpenId} ${UserScope.Organizations} ${personalScope.name} ${orgReadScope.name} ${orgApiReadScope.name} ${orgApiWriteScope.name} disabled:scope`,
+      },
+      promptDetails: {
+        missingOIDCScope: [],
+        missingResourceScopes: {},
+      },
+    });
+
+    const response = await requester.post('/interaction/consent').send({
+      organizationConsent: true,
+      organizationIds: [orgA.id],
+    });
+
+    expect(response.status).toBe(200);
+    expect(spies.grantFind).toHaveBeenCalledWith('legacy-grant-id');
+    expect(consentMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        resourceScopesToGrant: {
+          [apiResource.indicator]: [
+            personalScope.name,
+            orgApiReadScope.name,
+            orgApiWriteScope.name,
+          ],
+          [ReservedResource.Organization]: [orgReadScope.name],
+        },
+        resourceScopesToReject: {},
+        clearLegacyRejectedScopes: true,
+      })
+    );
+  });
 });

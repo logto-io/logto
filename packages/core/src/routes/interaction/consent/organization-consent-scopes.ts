@@ -171,7 +171,7 @@ const getEffectivePersistedScopes = (
   };
 };
 
-export const computeOrganizationConsentScopes = ({
+export const hasMissingOrganizationConsentScopes = ({
   enabledConfig,
   requestedOrgConfig,
   consentRow,
@@ -179,13 +179,46 @@ export const computeOrganizationConsentScopes = ({
   enabledConfig: EnabledOrganizationConsentConfig;
   requestedOrgConfig: EnabledOrganizationConsentConfig;
   consentRow: Nullable<ApplicationUserConsentOrganization>;
+}): boolean => {
+  const persisted = getEffectivePersistedScopes(consentRow, enabledConfig);
+
+  if (
+    requestedOrgConfig.organizationScopes.some(
+      ({ name }) => !persisted.organizationScopes.has(name)
+    )
+  ) {
+    return true;
+  }
+
+  return requestedOrgConfig.organizationResourceScopes.some(({ resource, scopes }) => {
+    const persistedScopes = persisted.resourceScopes[resource.indicator];
+
+    return scopes.some(({ name }) => !persistedScopes?.has(name));
+  });
+};
+
+export const computeOrganizationConsentScopes = ({
+  enabledConfig,
+  requestedOrgConfig,
+  consentRow,
+  legacyRejectedResourceScopes,
+}: {
+  enabledConfig: EnabledOrganizationConsentConfig;
+  requestedOrgConfig: EnabledOrganizationConsentConfig;
+  consentRow: Nullable<ApplicationUserConsentOrganization>;
+  legacyRejectedResourceScopes?: Readonly<Record<string, readonly string[]>>;
 }): OrganizationConsentScopesResponse => {
   const isConnected = Boolean(consentRow);
   const persisted = getEffectivePersistedScopes(consentRow, enabledConfig);
+  const rejectedOrgScopes = new Set(
+    legacyRejectedResourceScopes?.[ReservedResource.Organization] ?? []
+  );
+  const getRejectedResourceScopes = (indicator: string) =>
+    new Set(legacyRejectedResourceScopes?.[indicator] ?? []);
 
   const consentedConfig: EnabledOrganizationConsentConfig = {
-    organizationScopes: enabledConfig.organizationScopes.filter(({ name }) =>
-      persisted.organizationScopes.has(name)
+    organizationScopes: enabledConfig.organizationScopes.filter(
+      ({ name }) => persisted.organizationScopes.has(name) && !rejectedOrgScopes.has(name)
     ),
     organizationResourceScopes: enabledConfig.organizationResourceScopes.flatMap(
       ({ resource, scopes }) => {
@@ -195,7 +228,10 @@ export const computeOrganizationConsentScopes = ({
           return [];
         }
 
-        const matched = scopes.filter(({ name }) => persistedScopes.has(name));
+        const rejectedScopes = getRejectedResourceScopes(resource.indicator);
+        const matched = scopes.filter(
+          ({ name }) => persistedScopes.has(name) && !rejectedScopes.has(name)
+        );
 
         return matched.length > 0 ? [{ resource, scopes: matched }] : [];
       }
@@ -204,12 +240,15 @@ export const computeOrganizationConsentScopes = ({
 
   const missingConfig: EnabledOrganizationConsentConfig = {
     organizationScopes: requestedOrgConfig.organizationScopes.filter(
-      ({ name }) => !persisted.organizationScopes.has(name)
+      ({ name }) => !persisted.organizationScopes.has(name) || rejectedOrgScopes.has(name)
     ),
     organizationResourceScopes: requestedOrgConfig.organizationResourceScopes.flatMap(
       ({ resource, scopes }) => {
         const persistedScopes = persisted.resourceScopes[resource.indicator];
-        const missing = scopes.filter(({ name }) => !persistedScopes?.has(name));
+        const rejectedScopes = getRejectedResourceScopes(resource.indicator);
+        const missing = scopes.filter(
+          ({ name }) => !persistedScopes?.has(name) || rejectedScopes.has(name)
+        );
 
         return missing.length > 0 ? [{ resource, scopes: missing }] : [];
       }

@@ -23,6 +23,7 @@ import {
   orgC,
   orgReadScope,
   orgWriteScope,
+  personalScope,
   thirdPartyApp,
 } from './index.test-utils.js';
 
@@ -263,6 +264,61 @@ describe('consent GET routes (incremental organization consent)', () => {
       expect(cimd.spies.getOrganizationsByUserId).toHaveBeenCalledWith(mockUser.id);
       expect(cimd.spies.getOrganizationIdsAndNamesByUserId).not.toHaveBeenCalled();
     });
+
+    it('surfaces healable legacy Grant.rejected scopes in both personal and org missingResourceScopes without duplicates or disabled scopes', async () => {
+      const { requester, spies } = setupConsentRouteTest({
+        grantId: 'legacy-grant-id',
+        grantRejectedResources: {
+          [apiResource.indicator]: `${personalScope.name} ${orgApiWriteScope.name} disabled:scope`,
+          [ReservedResource.Organization]: `${orgWriteScope.name} disabled:org_scope`,
+        },
+        interactionParams: {
+          organization_id: orgA.id,
+          scope: `${ReservedScope.OpenId} ${UserScope.Organizations} ${personalScope.name} ${orgReadScope.name} ${orgWriteScope.name} ${orgApiReadScope.name} ${orgApiWriteScope.name} disabled:scope disabled:org_scope`,
+        },
+        promptDetails: {
+          missingOIDCScope: [],
+          // `personalScope` is already missing in prompt details and must not be duplicated.
+          missingResourceScopes: {
+            [apiResource.indicator]: [personalScope.name],
+          },
+        },
+        consentRows: {
+          [orgA.id]: {
+            tenantId: defaultTenantId,
+            applicationId: thirdPartyApp.id,
+            userId: mockUser.id,
+            organizationId: orgA.id,
+            organizationScopes: [orgReadScope.name, orgWriteScope.name],
+            resourceScopes: {
+              [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
+            },
+          },
+        },
+      });
+
+      const response = await requester.get('/interaction/consent');
+      const body = consentInfoResponseGuard.parse(response.body);
+
+      expect(response.status).toBe(200);
+      expect(spies.grantFind).toHaveBeenCalledWith('legacy-grant-id');
+      expect(summarizeMissingResourceScopes(body.missingResourceScopes)).toEqual([
+        { indicator: apiResource.indicator, scopes: [personalScope.name] },
+        { indicator: ReservedResource.Organization, scopes: [orgWriteScope.name] },
+      ]);
+      expect(
+        summarizeMissingResourceScopes(body.organizations?.[0]?.missingResourceScopes)
+      ).toEqual([
+        { indicator: ReservedResource.Organization, scopes: [orgWriteScope.name] },
+        { indicator: apiResource.indicator, scopes: [orgApiWriteScope.name] },
+      ]);
+      expect(
+        summarizeMissingResourceScopes(body.organizations?.[0]?.consentedResourceScopes)
+      ).toEqual([
+        { indicator: ReservedResource.Organization, scopes: [orgReadScope.name] },
+        { indicator: apiResource.indicator, scopes: [orgApiReadScope.name] },
+      ]);
+    });
   });
 
   describe('GET /interaction/consent/organizations/:organizationId', () => {
@@ -338,6 +394,43 @@ describe('consent GET routes (incremental organization consent)', () => {
         `/interaction/consent/organizations/${orgA.id}`
       );
       expect(noOrgScopeResponse.status).toBe(400);
+    });
+
+    it('surfaces healable legacy Grant.rejected org scopes on on-demand organization lookup without disabled scopes', async () => {
+      const { requester, spies } = setupConsentRouteTest({
+        grantId: 'legacy-grant-id',
+        grantRejectedResources: {
+          [apiResource.indicator]: `${orgApiWriteScope.name} disabled:scope`,
+        },
+        consentRows: {
+          [orgA.id]: {
+            tenantId: defaultTenantId,
+            applicationId: thirdPartyApp.id,
+            userId: mockUser.id,
+            organizationId: orgA.id,
+            organizationScopes: [orgReadScope.name, orgWriteScope.name],
+            resourceScopes: {
+              [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
+            },
+          },
+        },
+      });
+
+      const response = await requester.get(`/interaction/consent/organizations/${orgA.id}`);
+      const body = organizationConsentScopesResponseGuard.parse(response.body);
+
+      expect(response.status).toBe(200);
+      expect(spies.grantFind).toHaveBeenCalledWith('legacy-grant-id');
+      expect(summarizeMissingResourceScopes(body.missingResourceScopes)).toEqual([
+        { indicator: apiResource.indicator, scopes: [orgApiWriteScope.name] },
+      ]);
+      expect(summarizeMissingResourceScopes(body.consentedResourceScopes)).toEqual([
+        {
+          indicator: ReservedResource.Organization,
+          scopes: [orgReadScope.name, orgWriteScope.name],
+        },
+        { indicator: apiResource.indicator, scopes: [orgApiReadScope.name] },
+      ]);
     });
   });
 });

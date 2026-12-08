@@ -14,6 +14,7 @@ import {
   computeOrganizationConsentScopes,
   getRequestedResourceIndicators,
   getValidRequestedOrganizationScopes,
+  hasMissingOrganizationConsentScopes,
   parseBoundOrganizationId,
   parseRequestedResources,
   parseRequestedScopes,
@@ -233,6 +234,120 @@ describe('organization consent scope helpers', () => {
         { indicator: apiOne.indicator, scopes: ['read:project', 'write:project'] },
         { indicator: apiTwo.indicator, scopes: ['read:billing'] },
       ]);
+    });
+
+    it('surfaces requested legacy Grant.rejected scopes in missingResourceScopes without duplicating or listing disabled scopes', () => {
+      const consentRow: ApplicationUserConsentOrganization = {
+        tenantId: 'default',
+        applicationId: 'app-1',
+        userId: 'user-1',
+        organizationId: 'org-1',
+        organizationScopes: ['read:member', 'manage:member'],
+        resourceScopes: {
+          [apiOne.indicator]: ['read:project', 'write:project'],
+          [apiTwo.indicator]: ['read:billing'],
+        },
+      };
+
+      const result = computeOrganizationConsentScopes({
+        enabledConfig,
+        requestedOrgConfig,
+        consentRow,
+        legacyRejectedResourceScopes: {
+          [ReservedResource.Organization]: ['manage:member', 'disabled:org_scope'],
+          [apiOne.indicator]: ['write:project', 'disabled:api_scope'],
+        },
+      });
+
+      expect(result.isConnected).toBe(true);
+      expect(summarizeScopes(result.missingResourceScopes)).toEqual([
+        { indicator: ReservedResource.Organization, scopes: ['manage:member'] },
+        { indicator: apiOne.indicator, scopes: ['write:project'] },
+      ]);
+      expect(summarizeScopes(result.consentedResourceScopes)).toEqual([
+        { indicator: ReservedResource.Organization, scopes: ['read:member'] },
+        { indicator: apiOne.indicator, scopes: ['read:project'] },
+        { indicator: apiTwo.indicator, scopes: ['read:billing'] },
+      ]);
+    });
+  });
+
+  describe('hasMissingOrganizationConsentScopes', () => {
+    const requestedOrgConfig: EnabledOrganizationConsentConfig = {
+      organizationScopes: [orgReadScope, orgWriteScope],
+      organizationResourceScopes: [
+        { resource: apiOne, scopes: [readProjectScope, writeProjectScope] },
+      ],
+    };
+
+    it('returns true when unconnected or missing org/API scopes, and false when covered or legacy NULL', () => {
+      expect(
+        hasMissingOrganizationConsentScopes({
+          enabledConfig,
+          requestedOrgConfig,
+          consentRow: null,
+        })
+      ).toBe(true);
+
+      expect(
+        hasMissingOrganizationConsentScopes({
+          enabledConfig,
+          requestedOrgConfig,
+          consentRow: {
+            tenantId: 'default',
+            applicationId: 'app-1',
+            userId: 'user-1',
+            organizationId: 'org-1',
+            organizationScopes: ['read:member'],
+            resourceScopes: { [apiOne.indicator]: ['read:project', 'write:project'] },
+          },
+        })
+      ).toBe(true);
+
+      expect(
+        hasMissingOrganizationConsentScopes({
+          enabledConfig,
+          requestedOrgConfig,
+          consentRow: {
+            tenantId: 'default',
+            applicationId: 'app-1',
+            userId: 'user-1',
+            organizationId: 'org-1',
+            organizationScopes: ['read:member', 'manage:member'],
+            resourceScopes: { [apiOne.indicator]: ['read:project'] },
+          },
+        })
+      ).toBe(true);
+
+      expect(
+        hasMissingOrganizationConsentScopes({
+          enabledConfig,
+          requestedOrgConfig,
+          consentRow: {
+            tenantId: 'default',
+            applicationId: 'app-1',
+            userId: 'user-1',
+            organizationId: 'org-1',
+            organizationScopes: ['read:member', 'manage:member'],
+            resourceScopes: { [apiOne.indicator]: ['read:project', 'write:project'] },
+          },
+        })
+      ).toBe(false);
+
+      expect(
+        hasMissingOrganizationConsentScopes({
+          enabledConfig,
+          requestedOrgConfig,
+          consentRow: {
+            tenantId: 'default',
+            applicationId: 'app-1',
+            userId: 'user-1',
+            organizationId: 'org-1',
+            organizationScopes: null,
+            resourceScopes: null,
+          },
+        })
+      ).toBe(false);
     });
   });
 

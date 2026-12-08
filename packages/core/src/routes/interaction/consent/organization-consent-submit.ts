@@ -1,10 +1,15 @@
 import { UserScope } from '@logto/core-kit';
+import { conditional } from '@silverhand/essentials';
 import { type ParameterizedContext } from 'koa';
 import { type IRouterParamContext } from 'koa-router';
 import { errors } from 'oidc-provider';
 
 import { consent } from '#src/libraries/session/index.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
+import {
+  getLegacyRejectedResourceScopesForRequest,
+  mergeResourceScopeRecords,
+} from '#src/oidc/legacy-grant-rejection.js';
 import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
@@ -162,9 +167,16 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
   const {
     interactionDetails,
     interactionDetails: {
+      grantId,
       params: { scope, resource, organization_id: boundOrganizationId },
     },
   } = ctx;
+
+  const requestedScopes = parseRequestedScopes(scope);
+  const requestedResourceIndicators = getRequestedResourceIndicators(
+    resource,
+    allMissingResourceScopes
+  );
 
   const requestedOrgScopes = await validateAndPersistOrganizationConsent({
     queries,
@@ -178,8 +190,21 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
     allMissingResourceScopes,
   });
 
+  // DEV: Incremental organization consent — include healable personal legacy Grant.rejected scopes.
+  const existingGrant = conditional(grantId && (await provider.Grant.find(grantId)));
+
+  const legacyRejectedResourceScopes = getLegacyRejectedResourceScopesForRequest({
+    grant: existingGrant,
+    requestedScopes: new Set(requestedScopes),
+    requestedResourceIndicators,
+  });
+  const mergedMissingResourceScopes = mergeResourceScopeRecords(
+    allMissingResourceScopes,
+    legacyRejectedResourceScopes
+  );
+
   const personalMissingResourceScopes = await filterAndParseMissingResourceScopes({
-    resourceScopes: allMissingResourceScopes,
+    resourceScopes: mergedMissingResourceScopes,
     envSet,
     queries,
     libraries,
@@ -201,6 +226,7 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
     missingOIDCScopes: missingOIDCScope,
     resourceScopesToGrant,
     resourceScopesToReject: {},
+    clearLegacyRejectedScopes: true,
     markAppLevelAccessControlChecked: true,
   });
 };

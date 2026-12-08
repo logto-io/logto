@@ -239,6 +239,19 @@ export default function initOidc(
       return findPersonalApiScopes(clientId, userId, indicator);
     }
 
+    // DEV: Incremental organization consent
+    if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient) {
+      const [personalScopes, organizationResources] = await Promise.all([
+        findPersonalApiScopes(clientId, userId, indicator),
+        libraries.applications.getApplicationUserConsentOrganizationResourceScopes(clientId),
+      ]);
+      const organizationScopes =
+        organizationResources.find(({ resource }) => resource.indicator === indicator)?.scopes ??
+        [];
+
+      return deduplicateByKey([...personalScopes, ...organizationScopes], 'id');
+    }
+
     const restrictToConsentedOrganizations = await shouldRestrictToConsentedOrganizations({
       treatAsCimdClient,
       hasConsentResult,
@@ -258,6 +271,39 @@ export default function initOidc(
     ]);
 
     return deduplicateByKey([...personalScopes, ...organizationScopes], 'id');
+  };
+
+  const findConsentStageReservedScopes = async ({
+    clientId,
+    userId,
+    indicator,
+    organizationId,
+    treatAsCimdClient,
+  }: {
+    clientId: string;
+    userId: string | undefined;
+    indicator: ReservedResource;
+    organizationId: string | undefined;
+    treatAsCimdClient: boolean;
+  }) => {
+    // DEV: Incremental organization consent
+    if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient) {
+      return libraries.applications.getApplicationUserConsentOrganizationScopes(clientId);
+    }
+
+    const scopes = await findResourceScopes({
+      queries,
+      libraries,
+      indicator,
+      findFromOrganizations: true,
+      organizationId,
+      applicationId: clientId,
+      userId,
+    });
+
+    return treatAsCimdClient
+      ? filterResourceScopesForTheCimdClient(queries, indicator, scopes)
+      : filterResourceScopesForTheThirdPartyApplication(libraries, clientId, indicator, scopes);
   };
 
   // DEV: Incremental organization consent
@@ -381,23 +427,13 @@ export default function initOidc(
       }
 
       // Preserve `ReservedResource.Organization` resolution on consent/authorization routes.
-      const scopes = await findResourceScopes({
-        queries,
-        libraries,
-        indicator,
-        findFromOrganizations: true,
-        organizationId,
-        applicationId: clientId,
+      const filteredScopes = await findConsentStageReservedScopes({
+        clientId,
         userId,
+        indicator,
+        organizationId,
+        treatAsCimdClient,
       });
-      const filteredScopes = treatAsCimdClient
-        ? await filterResourceScopesForTheCimdClient(queries, indicator, scopes)
-        : await filterResourceScopesForTheThirdPartyApplication(
-            libraries,
-            clientId,
-            indicator,
-            scopes
-          );
 
       return {
         ...getSharedResourceServerData(envSet),
@@ -523,7 +559,7 @@ export default function initOidc(
             typeof params?.organization_id === 'string' ? params.organization_id : undefined;
           const requestsOrganizationsScope =
             typeof params?.scope === 'string' &&
-            params.scope.split(' ').includes(UserScope.Organizations);
+            params.scope.split(/\s+/).includes(UserScope.Organizations);
 
           return getResourceServerInfoCore({
             indicator,
@@ -551,7 +587,7 @@ export default function initOidc(
     interactions: {
       // Evaluate `acr_values` and `max_age` strictly and route step-up prompts; without the policy
       // the provider ignores `acr_values`, which OIDC treats as voluntary.
-      policy: buildInteractionPolicy(),
+      policy: buildInteractionPolicy({ envSet, queries, libraries }),
       url: async (ctx, { params: { client_id: appId }, prompt }) => {
         const params = trySafe(() => extraParamsObjectGuard.parse(ctx.oidc.params ?? {})) ?? {};
         const resolvedAppId = readOptionalQueryString(appId);

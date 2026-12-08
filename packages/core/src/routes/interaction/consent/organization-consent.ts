@@ -5,8 +5,13 @@ import {
   publicUserInfoGuard,
 } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
+import { type Provider } from 'oidc-provider';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import {
+  getLegacyRejectedResourceScopesForRequest,
+  mergeResourceScopeRecords,
+} from '#src/oidc/legacy-grant-rejection.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
@@ -40,33 +45,27 @@ const resolveOrganizationConsentInfo = async ({
   libraries,
   applicationId,
   userId,
-  requestedScope,
-  requestedResource,
+  requestedScopes,
+  requestedResourceIndicators,
   boundOrganizationIdParam,
-  allMissingResourceScopes,
+  legacyRejectedResourceScopes,
 }: {
   queries: Queries;
   libraries: Libraries;
   applicationId: string;
   userId: string;
-  requestedScope: unknown;
-  requestedResource: unknown;
+  requestedScopes: readonly string[];
+  requestedResourceIndicators: ReadonlySet<string>;
   boundOrganizationIdParam: unknown;
-  allMissingResourceScopes: Record<string, string[]>;
+  legacyRejectedResourceScopes: Readonly<Record<string, readonly string[]>>;
 }): Promise<{
   organizationId?: string;
   organizations: PublicOrganization[];
 }> => {
-  const requestedScopes = parseRequestedScopes(requestedScope);
-
   if (!requestedScopes.includes(UserScope.Organizations)) {
     return { organizations: [] };
   }
 
-  const requestedResourceIndicators = getRequestedResourceIndicators(
-    requestedResource,
-    allMissingResourceScopes
-  );
   const boundOrganizationId = parseBoundOrganizationId(boundOrganizationIdParam);
 
   if (boundOrganizationId) {
@@ -91,6 +90,7 @@ const resolveOrganizationConsentInfo = async ({
       enabledConfig,
       requestedOrgConfig,
       consentRow,
+      legacyRejectedResourceScopes,
     });
 
     return {
@@ -141,6 +141,7 @@ const resolveOrganizationConsentInfo = async ({
     enabledConfig,
     requestedOrgConfig,
     consentRow,
+    legacyRejectedResourceScopes,
   });
 
   return {
@@ -152,12 +153,14 @@ const resolveOrganizationConsentInfo = async ({
 };
 
 export const buildIncrementalConsentInfoResponse = async ({
+  provider,
   envSet,
   queries,
   libraries,
   application,
   applicationId,
   userId,
+  grantId,
   redirectUri,
   requestedScope,
   requestedResource,
@@ -165,12 +168,14 @@ export const buildIncrementalConsentInfoResponse = async ({
   missingOIDCScope,
   allMissingResourceScopes,
 }: {
+  provider: Provider;
   envSet: TenantContext['envSet'];
   queries: Queries;
   libraries: Libraries;
   application: ConsentInfoResponse['application'];
   applicationId: string;
   userId: string;
+  grantId: string | undefined;
   redirectUri: unknown;
   requestedScope: unknown;
   requestedResource: unknown;
@@ -178,21 +183,38 @@ export const buildIncrementalConsentInfoResponse = async ({
   missingOIDCScope: string[] | undefined;
   allMissingResourceScopes: Record<string, string[]>;
 }): Promise<ConsentInfoResponse> => {
+  const requestedScopes = parseRequestedScopes(requestedScope);
+  const requestedResourceIndicators = getRequestedResourceIndicators(
+    requestedResource,
+    allMissingResourceScopes
+  );
+  // DEV: Incremental organization consent — surface healable legacy Grant.rejected scopes.
+  const existingGrant = conditional(grantId && (await provider.Grant.find(grantId)));
+  const legacyRejectedResourceScopes = getLegacyRejectedResourceScopesForRequest({
+    grant: existingGrant,
+    requestedScopes: new Set(requestedScopes),
+    requestedResourceIndicators,
+  });
+  const mergedMissingResourceScopes = mergeResourceScopeRecords(
+    allMissingResourceScopes,
+    legacyRejectedResourceScopes
+  );
+
   const { organizationId, organizations } = await resolveOrganizationConsentInfo({
     queries,
     libraries,
     applicationId,
     userId,
-    requestedScope,
-    requestedResource,
+    requestedScopes,
+    requestedResourceIndicators,
     boundOrganizationIdParam,
-    allMissingResourceScopes,
+    legacyRejectedResourceScopes,
   });
 
   const [userInfo, missingResourceScopes] = await Promise.all([
     queries.users.findUserById(userId),
     filterAndParseMissingResourceScopes({
-      resourceScopes: allMissingResourceScopes,
+      resourceScopes: mergedMissingResourceScopes,
       envSet,
       queries,
       libraries,

@@ -28,6 +28,17 @@ import {
 } from '#src/utils.js';
 
 const redirectUri = 'http://example.com';
+const consentPayloadFor = (organizationId: string) => ({
+  organizationIds: [organizationId],
+  ...(isDevFeaturesEnabled ? { organizationConsent: true } : {}),
+});
+const expectSilentCodeRedirect = (response: Response) => {
+  expect(response.status).toBe(303);
+  const location = response.headers.get('location') ?? '';
+  expect(location.startsWith(redirectUri)).toBe(true);
+  expect(new URL(location).searchParams.get('code')).toEqual(expect.any(String));
+  expect(new URL(location).searchParams.has('error')).toBe(false);
+};
 
 const getResourceScopeField = (container: unknown, indicator: string): string | undefined => {
   if (typeof container !== 'object' || container === null) {
@@ -197,14 +208,16 @@ describe('third-party per-org consent scope isolation', () => {
             ?.scopes.map(({ name }) => name) ?? []
         ).toEqual(isDevFeaturesEnabled ? [fixture.scopes.get('global:only')?.name] : []);
 
-        const { redirectTo } = await client.send(consent, { organizationIds: [organization.id] });
+        const { redirectTo } = await client.send(consent, consentPayloadFor(organization.id));
         await client.resumeAuthorization(redirectTo);
         await expect(client.isAuthenticated()).resolves.toBe(true);
 
         const { grants } = await getUserApplicationGrants(fixture.user.id, 'thirdParty');
         const grant = grants.find((item) => item.payload.clientId === fixture.app.id);
         assert(grant, new Error('Expected persisted third-party Grant'));
-        expect(getGrantScopes(grant.payload, fixture.resource.indicator).granted).toBeUndefined();
+        expect(getGrantScopes(grant.payload, fixture.resource.indicator).granted).toBe(
+          isDevFeaturesEnabled ? fixture.scopes.get('global:only')?.name : undefined
+        );
 
         const token = await client.getAccessToken(fixture.resource.indicator, organization.id);
         expect(getAccessTokenPayload(token).scope ?? '').toBe('');
@@ -254,15 +267,21 @@ describe('third-party per-org consent scope isolation', () => {
         expect(orgScopes(orgB.id)).toEqual([sharedScope.name]);
       }
 
-      const { redirectTo } = await client.send(consent, { organizationIds: [orgA.id] });
+      const { redirectTo } = await client.send(consent, consentPayloadFor(orgA.id));
       await client.resumeAuthorization(redirectTo);
 
       const { grants } = await getUserApplicationGrants(fixture.user.id, 'thirdParty');
       const grant = grants.find((item) => item.payload.clientId === fixture.app.id);
       assert(grant, new Error('Expected persisted third-party Grant'));
-      expect(getGrantScopes(grant.payload, fixture.resource.indicator).granted).toBe(
-        orgAScope.name
+      const { granted, rejected } = getGrantScopes(grant.payload, fixture.resource.indicator);
+      expect(isDevFeaturesEnabled ? granted?.split(' ') : granted).toEqual(
+        isDevFeaturesEnabled
+          ? expect.arrayContaining([orgAScope.name, sharedScope.name])
+          : orgAScope.name
       );
+      if (isDevFeaturesEnabled) {
+        expect(rejected).toBeUndefined();
+      }
 
       const token = await client.getAccessToken(fixture.resource.indicator, orgA.id);
       expect(getAccessTokenPayload(token)).toMatchObject({
@@ -311,7 +330,7 @@ describe('third-party per-org consent scope isolation', () => {
         expect(orgScopes(orgB.id)).toEqual([sharedScope.name]);
       }
 
-      const { redirectTo } = await client.send(consent, { organizationIds: [orgA.id] });
+      const { redirectTo } = await client.send(consent, consentPayloadFor(orgA.id));
       await client.resumeAuthorization(redirectTo);
       await expect(client.isAuthenticated()).resolves.toBe(true);
 
@@ -319,7 +338,7 @@ describe('third-party per-org consent scope isolation', () => {
       const grant = grants.find((item) => item.payload.clientId === fixture.app.id);
       assert(grant, new Error('Expected persisted third-party Grant'));
       expect(getGrantScopes(grant.payload, fixture.resource.indicator)).toEqual({
-        granted: undefined,
+        granted: isDevFeaturesEnabled ? sharedScope.name : undefined,
         rejected: undefined,
       });
 
@@ -340,11 +359,7 @@ describe('third-party per-org consent scope isolation', () => {
         {},
         client.getCookieHeader('/oidc/auth')
       );
-      expect(silentAuth.status).toBe(303);
-      const silentLocation = silentAuth.headers.get('location') ?? '';
-      expect(silentLocation.startsWith(redirectUri)).toBe(true);
-      expect(new URL(silentLocation).searchParams.get('code')).toEqual(expect.any(String));
-      expect(new URL(silentLocation).searchParams.has('error')).toBe(false);
+      expectSilentCodeRedirect(silentAuth);
     } finally {
       await fixture.cleanup();
     }
@@ -390,11 +405,7 @@ describe('third-party per-org consent scope isolation', () => {
         {},
         client.getCookieHeader('/oidc/auth')
       );
-      expect(silentAuth.status).toBe(303);
-      const silentLocation = silentAuth.headers.get('location') ?? '';
-      expect(silentLocation.startsWith(redirectUri)).toBe(true);
-      expect(new URL(silentLocation).searchParams.get('code')).toEqual(expect.any(String));
-      expect(new URL(silentLocation).searchParams.has('error')).toBe(false);
+      expectSilentCodeRedirect(silentAuth);
       client.mergeRawCookies(silentAuth.headers.getSetCookie());
 
       // Upgrading to request `UserScope.Organizations` must still prompt and show `org-only`
@@ -412,7 +423,6 @@ describe('third-party per-org consent scope isolation', () => {
       );
       expect(upgradeAuth.status).toBe(303);
       expect(upgradeAuth.headers.get('location')).toBe(`/consent?app_id=${fixture.app.id}`);
-
       upgradeClient.assignRawCookies([...client.rawCookies]);
       upgradeClient.mergeRawCookies(upgradeAuth.headers.getSetCookie());
 
@@ -427,10 +437,9 @@ describe('third-party per-org consent scope isolation', () => {
           ?.scopes.map(({ name }) => name)
       ).toEqual([orgOnlyScope.name]);
 
-      const { redirectTo: upgradeRedirectTo } = await upgradeClient.send(consent, {
-        organizationIds: [orgA.id],
-      });
-      await upgradeClient.resumeAuthorization(upgradeRedirectTo);
+      const upgradePayload = consentPayloadFor(orgA.id);
+      const { redirectTo: upgradeTo } = await upgradeClient.send(consent, upgradePayload);
+      await upgradeClient.resumeAuthorization(upgradeTo);
       await expect(upgradeClient.isAuthenticated()).resolves.toBe(true);
     } finally {
       await fixture.cleanup();

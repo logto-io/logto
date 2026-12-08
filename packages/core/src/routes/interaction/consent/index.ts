@@ -310,12 +310,14 @@ export default function consentRoutes<T extends IRouterParamContext>(
       // DEV: Incremental organization consent
       if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient && isThirdParty) {
         ctx.body = await buildIncrementalConsentInfoResponse({
+          provider,
           envSet,
           queries,
           libraries,
           application,
           applicationId: clientId,
           userId: accountId,
+          grantId: interactionDetails.grantId,
           redirectUri,
           requestedScope: scope,
           requestedResource: resource,

@@ -384,7 +384,11 @@ describe('getResourceServerInfo token-route context isolation', () => {
       }
     );
 
-    it('computes consent-stage per-context union without cross-multiplying (with and without organization_id)', async () => {
+    it('computes consent-stage per-context union without cross-multiplying (with and without organization_id) when dev features are disabled or client is CIMD', async () => {
+      if (!isCimd) {
+        setDevFeaturesEnabled(false);
+      }
+
       const { resolve, findUserScopesForResourceIndicator, getUserResourceScopes } = setup();
 
       // `global:only` and `org:only` are excluded (no cross-multiplication).
@@ -405,7 +409,11 @@ describe('getResourceServerInfo token-route context isolation', () => {
       expect(getUserResourceScopes).toHaveBeenCalledWith(accountId, indicator, organizationId);
     });
 
-    it('narrows org roles to consented orgs on post-consent resume and repeat org-scoped auth (registered only)', async () => {
+    it('narrows org roles to consented orgs on post-consent resume and repeat org-scoped auth when dev features are disabled (registered only)', async () => {
+      if (!isCimd) {
+        setDevFeaturesEnabled(false);
+      }
+
       const { provider, resolve, findOrganizationIds, getUserResourceScopes } = setup();
       findOrganizationIds.mockResolvedValue([organizationId]);
       const mockGrantScope = (scope: string) =>
@@ -674,8 +682,106 @@ describe('getResourceServerInfo token-route context isolation', () => {
           organizationId,
           scope: orgAuthScope,
         })
-      ).toBe('global:billing org:doc');
+      ).toBe('global:billing org:doc org:doc_b global:only');
       expect(findConsent).not.toHaveBeenCalled();
+    });
+
+    it.each([...consentAuthorizationRoutes])(
+      'returns untrimmed app-enabled org candidates on consent-stage route %s for registered third-party apps without querying live org roles',
+      async (route) => {
+        setDevFeaturesEnabled(true);
+        const {
+          tenant,
+          findAllOrgScopes,
+          getUserResourceScopes,
+          findOrganizationIds,
+          findConsent,
+        } = createIsolatedTenant({
+          isThirdParty: true,
+          orgARoles: [],
+          orgBRoles: [],
+        });
+        const provider = createProvider(tenant);
+        const grantFindSpy = jest.spyOn(provider.Grant, 'find');
+
+        expect(
+          await resolveScope(provider, {
+            clientId: registeredClientId,
+            route,
+            organizationId,
+            hasConsentResult: route.endsWith('resume'),
+            sessionGrantId: 'grant_1',
+            scope: orgAuthScope,
+          })
+        ).toBe('global:billing org:doc org:doc_b global:only');
+
+        expect(
+          await resolveScope(
+            provider,
+            {
+              clientId: registeredClientId,
+              route,
+              scope: orgAuthScope,
+            },
+            ReservedResource.Organization
+          )
+        ).toBe('invite:member');
+
+        // Personal-only request without `UserScope.Organizations` stays personal-only.
+        expect(
+          await resolveScope(provider, {
+            clientId: registeredClientId,
+            route,
+            scope: 'openid profile',
+          })
+        ).toBe('global:billing');
+
+        expect(getUserResourceScopes).not.toHaveBeenCalled();
+        expect(findOrganizationIds).not.toHaveBeenCalled();
+        expect(findConsent).not.toHaveBeenCalled();
+        expect(findAllOrgScopes).not.toHaveBeenCalled();
+        expect(grantFindSpy).not.toHaveBeenCalled();
+      }
+    );
+
+    it('preserves role-trimmed consent-stage split for CIMD clients and first-party behavior when dev features are enabled', async () => {
+      setDevFeaturesEnabled(true);
+      const cimdMocks = createIsolatedTenant({ isThirdParty: true });
+      const cimdProvider = createProvider(cimdMocks.tenant, true);
+
+      // CIMD keeps LOG-14770 role-trimmed split (`global:only` is excluded from org half).
+      expect(
+        await resolveScope(cimdProvider, {
+          clientId: cimdClientId,
+          route: 'authorization',
+          organizationId,
+          scope: orgAuthScope,
+        })
+      ).toBe('global:billing org:doc');
+      expect(cimdMocks.getUserResourceScopes).toHaveBeenCalledWith(
+        accountId,
+        indicator,
+        organizationId
+      );
+
+      // Token route for registered third-party app remains live-role-trimmed.
+      const registeredMocks = createIsolatedTenant({
+        isThirdParty: true,
+        orgARoles: [],
+      });
+      const registeredProvider = createProvider(registeredMocks.tenant);
+      expect(
+        await resolveScope(registeredProvider, {
+          clientId: registeredClientId,
+          route: 'token',
+          organizationId,
+        })
+      ).toBe('');
+      expect(registeredMocks.getUserResourceScopes).toHaveBeenCalledWith(
+        accountId,
+        indicator,
+        organizationId
+      );
     });
 
     it('skips per-org consent enforcement when dev features are disabled', async () => {

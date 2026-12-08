@@ -5,9 +5,10 @@ import type { PromptDetail, Provider } from 'oidc-provider';
 import { errors } from 'oidc-provider';
 import { z } from 'zod';
 
-import { type EnvSet } from '#src/env-set/index.js';
+import { EnvSet } from '#src/env-set/index.js';
 import { markAppLevelAccessControlChecked } from '#src/oidc/application-access-control.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
+import { clearLegacyRejectedScopesFromGrant } from '#src/oidc/legacy-grant-rejection.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -120,6 +121,40 @@ const saveInteractionLastSubmissionToSession = async (
   }
 };
 
+const applyConsentGrantScopes = ({
+  grant,
+  missingOIDCScopes,
+  resourceScopesToGrant,
+  resourceScopesToReject,
+  shouldClearLegacyRejectedScopes,
+}: {
+  grant: InstanceType<Provider['Grant']>;
+  missingOIDCScopes: string[];
+  resourceScopesToGrant: Record<string, string[]>;
+  resourceScopesToReject: Record<string, string[]>;
+  shouldClearLegacyRejectedScopes: boolean;
+}) => {
+  if (missingOIDCScopes.length > 0) {
+    grant.addOIDCScope(missingOIDCScopes.join(' '));
+  }
+
+  for (const [indicator, scope] of Object.entries(resourceScopesToGrant)) {
+    grant.addResourceScope(indicator, scope.join(' '));
+  }
+
+  for (const [indicator, scope] of Object.entries(resourceScopesToReject)) {
+    grant.rejectResourceScope(indicator, scope.join(' '));
+  }
+
+  // DEV: Incremental organization consent
+  if (EnvSet.values.isDevFeaturesEnabled && shouldClearLegacyRejectedScopes) {
+    clearLegacyRejectedScopesFromGrant(grant, {
+      oidcScopes: missingOIDCScopes,
+      resourceScopes: resourceScopesToGrant,
+    });
+  }
+};
+
 export const consent = async ({
   ctx,
   provider,
@@ -129,6 +164,7 @@ export const consent = async ({
   missingOIDCScopes = [],
   resourceScopesToGrant = {},
   resourceScopesToReject = {},
+  clearLegacyRejectedScopes = false,
   markAppLevelAccessControlChecked: shouldMarkAppLevelAccessControlChecked = false,
   cimdOrganizationId,
 }: {
@@ -140,6 +176,8 @@ export const consent = async ({
   missingOIDCScopes?: string[];
   resourceScopesToGrant?: Record<string, string[]>;
   resourceScopesToReject?: Record<string, string[]>;
+  /** Registered third-party incremental consent only: clear confirmed scopes from legacy `Grant.rejected`. */
+  clearLegacyRejectedScopes?: boolean;
   markAppLevelAccessControlChecked?: boolean;
   /** CIMD clients only — organization access is grant-scoped, at most one per grant. */
   cimdOrganizationId?: string;
@@ -186,17 +224,13 @@ export const consent = async ({
   ]);
 
   // Fulfill missing scopes
-  if (missingOIDCScopes.length > 0) {
-    grant.addOIDCScope(missingOIDCScopes.join(' '));
-  }
-
-  for (const [indicator, scope] of Object.entries(resourceScopesToGrant)) {
-    grant.addResourceScope(indicator, scope.join(' '));
-  }
-
-  for (const [indicator, scope] of Object.entries(resourceScopesToReject)) {
-    grant.rejectResourceScope(indicator, scope.join(' '));
-  }
+  applyConsentGrantScopes({
+    grant,
+    missingOIDCScopes,
+    resourceScopesToGrant,
+    resourceScopesToReject,
+    shouldClearLegacyRejectedScopes: Boolean(clearLegacyRejectedScopes && registeredClientId),
+  });
 
   const finalGrantId = await grant.save();
 
