@@ -25,6 +25,13 @@ export const selfHostedPlanIds = Object.freeze([
 /** The plan a license key grants. See {@link selfHostedPlanIds}. */
 export type SelfHostedPlanId = (typeof selfHostedPlanIds)[number];
 
+/** Whether a self-hosted deployment matches an official Logto release build. */
+export enum BuildIntegrityStatus {
+  Official = 'official',
+  Modified = 'modified',
+  Unofficial = 'unofficial',
+}
+
 /**
  * The entitlements of a self-hosted instance: the features a license unlocks, plus the numeric
  * quotas it raises.

@@ -1,4 +1,5 @@
 import {
+  type BuildIntegrityStatus,
   type LicenseEnv,
   type LicenseQuota,
   type LicenseUsage,
@@ -29,6 +30,7 @@ export type SystemLicenseResponse = {
   usage?: LicenseUsage;
   usageWarnings?: LicenseUsageWarning[];
   usageReportingEnabled?: boolean;
+  buildIntegrity?: BuildIntegrityStatus;
 };
 
 export const getSystemLicense = async () =>
