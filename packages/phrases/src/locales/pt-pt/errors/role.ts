@@ -3,6 +3,8 @@ const role = {
   scope_exists: 'O id do escopo {{scopeId}} já foi adicionado a esta função',
   management_api_scopes_not_assignable_to_user_role:
     'Não é possível atribuir escopos da API de gestão a uma função de usuário.',
+  management_api_scopes_not_assignable_to_organization_role:
+    'Não é possível atribuir escopos da API de gestão a uma função de organização.',
   user_exists: 'O id do usuário {{userId}} já foi adicionado a esta função',
   application_exists: 'O id de aplicação {{applicationId}} já foi adicionado a esta função',
   default_role_missing:

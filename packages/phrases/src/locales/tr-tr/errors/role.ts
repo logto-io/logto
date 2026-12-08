@@ -3,6 +3,8 @@ const role = {
   scope_exists: 'Bu kapsam kimliği {{scopeId}} zaten bu role eklendi',
   management_api_scopes_not_assignable_to_user_role:
     'Kullanıcı rolüne yönetim API kapsamları atanamaz.',
+  management_api_scopes_not_assignable_to_organization_role:
+    'Kuruluş rolüne yönetim API kapsamları atanamaz.',
   user_exists: 'Bu kullanıcı kimliği {{userId}} zaten bu role eklendi',
   application_exists: 'Bu uygulama kimliği {{applicationId}} zaten bu role eklendi',
   default_role_missing:

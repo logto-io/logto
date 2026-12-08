@@ -57,7 +57,7 @@ export const verifyBearerTokenFromRequest = async (
   try {
     const [keys, issuer] = await getKeysAndIssuer();
     const {
-      payload: { sub, client_id: clientId, scope = '' },
+      payload: { sub, client_id: clientId, organization_id: organizationId, scope = '' },
     } = await jwtVerify(
       extractBearerTokenFromHeaders(request.headers),
       createLocalJWKSet({ keys }),
@@ -69,7 +69,12 @@ export const verifyBearerTokenFromRequest = async (
 
     assertThat(sub, new RequestError({ code: 'auth.jwt_sub_missing', status: 401 }));
 
-    return { sub, clientId, scopes: z.string().parse(scope).split(' ') };
+    return {
+      sub,
+      clientId,
+      organizationId,
+      scopes: z.string().parse(scope).split(' '),
+    };
   } catch (error: unknown) {
     if (error instanceof RequestError) {
       throw error;
@@ -101,10 +106,17 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
     ctx,
     next
   ) => {
-    const { sub, clientId, scopes } = await verifyBearerTokenFromRequest(
+    const { sub, clientId, organizationId, scopes } = await verifyBearerTokenFromRequest(
       envSet,
       ctx.request,
       audience
+    );
+
+    const hasOrganizationId = typeof organizationId === 'string' && organizationId.length > 0;
+
+    assertThat(
+      !isManagementApi || !hasOrganizationId,
+      new RequestError({ code: 'auth.forbidden', status: 403 })
     );
 
     assertThat(

@@ -3,6 +3,8 @@ const role = {
   scope_exists: "L'identifiant de portée {{scopeId}} a déjà été ajouté à ce rôle",
   management_api_scopes_not_assignable_to_user_role:
     "Impossible d'attribuer des portées d'API de gestion à un rôle utilisateur.",
+  management_api_scopes_not_assignable_to_organization_role:
+    "Impossible d'attribuer des portées d'API de gestion à un rôle d'organisation.",
   user_exists: "L'identifiant d'utilisateur {{userId}} a déjà été ajouté à ce rôle",
   application_exists: "L'identifiant d'application {{applicationId}} a déjà été ajouté à ce rôle",
   default_role_missing:

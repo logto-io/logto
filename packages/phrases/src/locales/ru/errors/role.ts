@@ -3,6 +3,8 @@ const role = {
   scope_exists: 'Идентификатор области действия {{scopeId}} уже был добавлен в эту роль',
   management_api_scopes_not_assignable_to_user_role:
     'Не удается назначить области управления API пользовательской роли.',
+  management_api_scopes_not_assignable_to_organization_role:
+    'Не удается назначить области API управления роли организации.',
   user_exists: 'Идентификатор пользователя {{userId}} уже был добавлен в эту роль',
   application_exists: 'Идентификатор приложения {{applicationId}} уже был добавлен в эту роль',
   default_role_missing:
