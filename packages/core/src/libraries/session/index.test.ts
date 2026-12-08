@@ -2,8 +2,12 @@ import { SessionGrantRevokeTarget } from '@logto/schemas';
 import type { Provider } from 'oidc-provider';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { type ActiveApplicationGrantInstance } from '#src/queries/oidc-model-instance.js';
+import {
+  type ActiveApplicationGrantInstance,
+  type ActiveRegisteredApplicationGrantInstance,
+} from '#src/queries/oidc-model-instance.js';
 import type Queries from '#src/tenants/Queries.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 
 import { createSessionLibrary } from './index.js';
 
@@ -11,7 +15,7 @@ const { jest } = import.meta;
 
 describe('findUserActiveApplicationGrants', () => {
   const findActiveApplicationGrants = jest.fn<
-    Promise<ActiveApplicationGrantInstance[]>,
+    Promise<ActiveRegisteredApplicationGrantInstance[]>,
     [string, ('firstParty' | 'thirdParty')?]
   >(async () => []);
   const findActiveCimdGrants = jest.fn<Promise<ActiveApplicationGrantInstance[]>, [string]>(
@@ -41,11 +45,24 @@ describe('findUserActiveApplicationGrants', () => {
     id: 'grant-1',
     payload: { ...basePayload, clientId: 'app-1' },
     expiresAt: 1_700_000_600_000,
+    isThirdParty: true,
     application: { id: 'app-1', name: 'App One' },
   };
 
+  const formattedRegisteredGrant = {
+    id: 'grant-1',
+    payload: { ...basePayload, clientId: 'app-1' },
+    expiresAt: 1_700_000_600_000,
+    application: { id: 'app-1', name: 'App One' },
+  };
+
+  beforeEach(() => {
+    setDevFeaturesEnabled(false);
+  });
+
   afterEach(() => {
     jest.clearAllMocks();
+    resetDevFeaturesEnabled();
   });
 
   it('should pass registered application grants through', async () => {
@@ -53,7 +70,7 @@ describe('findUserActiveApplicationGrants', () => {
 
     await expect(
       sessionLibrary.findUserActiveApplicationGrants('user-id', 'thirdParty')
-    ).resolves.toEqual([registeredGrantRow]);
+    ).resolves.toEqual([formattedRegisteredGrant]);
     expect(findActiveApplicationGrants).toHaveBeenCalledWith('user-id', 'thirdParty');
     expect(findActiveCimdGrants).toHaveBeenCalledWith('user-id');
   });
@@ -71,7 +88,7 @@ describe('findUserActiveApplicationGrants', () => {
     findActiveCimdGrants.mockResolvedValueOnce([cimdGrantRow]);
 
     await expect(sessionLibrary.findUserActiveApplicationGrants('user-id')).resolves.toEqual([
-      registeredGrantRow,
+      formattedRegisteredGrant,
       cimdGrantRow,
     ]);
   });
@@ -90,6 +107,7 @@ describe('findUserActiveApplicationGrants', () => {
         // Missing the required `clientId` field.
         payload: { ...basePayload },
         expiresAt: 1_700_000_600_000,
+        isThirdParty: true,
         application: { id: 'app-1', name: 'App One' },
       },
     ]);

@@ -1,9 +1,9 @@
 import {
   SessionGrantRevokeTarget,
   isBuiltInApplicationId,
+  isCimdClientId,
   jwtCustomizerUserInteractionContextGuard,
   oidcSessionInstancePayloadGuard,
-  userApplicationGrantPayloadGuard,
 } from '@logto/schemas';
 import { deduplicate } from '@silverhand/essentials';
 import type { Provider, Session } from 'oidc-provider';
@@ -12,7 +12,12 @@ import RequestError from '#src/errors/RequestError/index.js';
 import { type SessionInstanceWithExtension } from '#src/queries/oidc-session-extensions.js';
 import type Queries from '#src/tenants/Queries.js';
 
-import { revokeGrantChain, revokeUserGrantById, revokeUserGrantsByIds } from './grant.js';
+import {
+  findUserActiveApplicationGrants as findActiveApplicationGrants,
+  revokeGrantChain,
+  revokeUserGrantById,
+  revokeUserGrantsByIds,
+} from './grant.js';
 import { runNamedTasksWithSummary, serializeErrorCause } from './utils.js';
 
 export { consent, getMissingScopes } from './consent.js';
@@ -41,31 +46,6 @@ const formatSessionWithExtension = (session: SessionInstanceWithExtension) => {
     lastSubmission: interactionContextResult.success ? interactionContextResult.data : null,
     clientId,
     accountId,
-  };
-};
-
-const formatApplicationGrant = (
-  grant: Awaited<
-    ReturnType<Queries['oidcModelInstances']['findUserActiveApplicationGrants']>
-  >[number]
-) => {
-  const payloadResult = userApplicationGrantPayloadGuard.safeParse(grant.payload);
-
-  if (!payloadResult.success) {
-    // Should not happen
-    throw new RequestError(
-      { code: 'oidc.invalid_grant', status: 500 },
-      {
-        cause: payloadResult.error,
-      }
-    );
-  }
-
-  return {
-    id: grant.id,
-    payload: payloadResult.data,
-    expiresAt: grant.expiresAt,
-    application: grant.application,
   };
 };
 
@@ -139,18 +119,7 @@ export const createSessionLibrary = (queries: Queries) => {
   const findUserActiveApplicationGrants = async (
     userId: string,
     applicationType?: 'thirdParty' | 'firstParty'
-  ) => {
-    const [applicationGrants, cimdGrants] = await Promise.all([
-      queries.oidcModelInstances.findUserActiveApplicationGrants(userId, applicationType),
-      // CIMD clients are third-party by definition, so the `firstParty` filter skips their
-      // query entirely.
-      applicationType === 'firstParty'
-        ? []
-        : queries.oidcModelInstances.findUserActiveCimdGrants(userId),
-    ]);
-
-    return [...applicationGrants, ...cimdGrants].map((grant) => formatApplicationGrant(grant));
-  };
+  ) => findActiveApplicationGrants(queries, userId, applicationType);
 
   const revokeSessionAssociatedGrants = async ({
     provider,
@@ -306,6 +275,78 @@ export const createSessionLibrary = (queries: Queries) => {
     };
   };
 
+  const revokeUserApplicationGrants = async (
+    provider: Provider,
+    userId: string,
+    applicationId: string
+  ) => {
+    const activeGrants = await queries.oidcModelInstances.findUserActiveGrantsByClientId(
+      userId,
+      applicationId
+    );
+    const grantIds = activeGrants.map(({ id }) => id);
+
+    const revokeResult =
+      grantIds.length > 0
+        ? await revokeUserGrantsByIds(provider, grantIds)
+        : { succeededNames: [], failedTasks: [] };
+
+    // Always delete consented organization rows for registered applications even if a grant
+    // revocation or session cleanup fails partway through, so org-scoped token exchange is
+    // blocked immediately and retries remain idempotent.
+    if (!isCimdClientId(applicationId)) {
+      await queries.applications.userConsentOrganizations.deleteByApplicationAndUser(
+        applicationId,
+        userId
+      );
+    }
+
+    const cleanupSessionAuthorizations = async (succeededGrantIds: string[]) => {
+      if (succeededGrantIds.length === 0) {
+        return { succeededGrantIds: [], failedGrants: [] };
+      }
+
+      try {
+        return await removeUserSessionAuthorizationsByGrantIds(provider, userId, succeededGrantIds);
+      } catch (error: unknown) {
+        throw new RequestError(
+          { code: 'oidc.failed_to_cleanup_session_authorization', status: 500 },
+          { cause: error }
+        );
+      }
+    };
+
+    const cleanupResult = await cleanupSessionAuthorizations(revokeResult.succeededNames);
+
+    if (revokeResult.failedTasks.length > 0) {
+      throw new RequestError(
+        { code: 'oidc.failed_to_revoke_grant', status: 500 },
+        {
+          details: {
+            revokedGrantIds: revokeResult.succeededNames,
+            failedRevokeGrants: revokeResult.failedTasks.map(({ name, cause }) => ({
+              grantId: name,
+              cause,
+            })),
+            failedSessionAuthorizationRemovalGrants: cleanupResult.failedGrants,
+          },
+        }
+      );
+    }
+
+    if (cleanupResult.failedGrants.length > 0) {
+      throw new RequestError(
+        { code: 'oidc.failed_to_cleanup_session_authorization', status: 500 },
+        {
+          details: {
+            succeededGrantIds: cleanupResult.succeededGrantIds,
+            failedGrants: cleanupResult.failedGrants,
+          },
+        }
+      );
+    }
+  };
+
   return {
     findUserActiveSessionsWithExtensions,
     findUserActiveSessionWithExtension,
@@ -313,6 +354,7 @@ export const createSessionLibrary = (queries: Queries) => {
     revokeSessionAssociatedGrants,
     revokeUserGrantById,
     revokeUserGrantsByIds,
+    revokeUserApplicationGrants,
     removeUserSessionAuthorizationByGrantId,
     removeUserSessionAuthorizationsByGrantIds,
   };

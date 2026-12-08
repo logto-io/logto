@@ -51,6 +51,10 @@
 
 ### Patch Changes
 
+- 19e6c8f: add durable webhook delivery with up to 24 hours of retries and manual redelivery
+
+  Once queued, deliveries survive Logto restarts. The Console shows the last 48 hours of delivery history, and you can redeliver permanently failed deliveries from the Console or the Management API. Retries and redeliveries keep the same delivery ID for deduplication.
+
 - 59f7e27: record why Logto rejected an action result in the action audit log
 
   When a post first-factor verification or post sign-in action returns a result that Logto does not accept, such as an invalid user patch, a malformed migrated MFA factor, a changed sign-in identifier, or an identity conflict, the action audit log entry is now marked as an error and carries a `validation` field with the rejection reason. It names the failing field paths, or the index, type, and reason of the rejected MFA factor, and never includes values from the result such as secrets or backup codes. Accepted results are recorded with `validation: { outcome: 'accepted' }`.

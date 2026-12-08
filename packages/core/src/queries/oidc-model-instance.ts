@@ -22,6 +22,9 @@ export type ActiveGrantInstance = Pick<OidcModelInstance, 'id' | 'payload' | 'ex
 export type ActiveApplicationGrantInstance = ActiveGrantInstance & {
   application: Pick<Application, 'id' | 'name'>;
 };
+export type ActiveRegisteredApplicationGrantInstance = ActiveApplicationGrantInstance & {
+  isThirdParty: boolean;
+};
 export type GrantApplicationType = 'thirdParty' | 'firstParty';
 const sessionModelName = 'Session';
 
@@ -250,8 +253,9 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
       Applications.fields.isThirdParty,
     ]);
 
-    return pool.any<ActiveApplicationGrantInstance>(sql`
+    return pool.any<ActiveRegisteredApplicationGrantInstance>(sql`
       select ${oidcModelInstanceId}, ${oidcModelInstancePayload}, ${oidcModelInstanceExpiresAt},
+        ${applicationIsThirdParty},
         json_build_object(
           'id', ${applicationId},
           'name', ${applicationName}

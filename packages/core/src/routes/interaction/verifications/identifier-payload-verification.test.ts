@@ -279,4 +279,34 @@ describe('identifier verification', () => {
       identifierPayloadVerification(baseCtx, tenant, identifierPayload, interactionRecord)
     ).rejects.toMatchError(new RequestError('session.connector_session_not_found'));
   });
+
+  const reportFailedPassword = async (identity: { email: string } | { username: string }) => {
+    const reportActivity = jest.spyOn(tenant.sentinel, 'reportActivity');
+    findUserByIdentifier.mockResolvedValueOnce(null);
+    verifyUserPassword.mockRejectedValueOnce(new RequestError('session.invalid_credentials'));
+
+    await expect(
+      identifierPayloadVerification(
+        baseCtx,
+        tenant,
+        { ...identity, password: 'password' },
+        interactionStorage
+      )
+    ).rejects.toMatchError(new RequestError('session.invalid_credentials'));
+
+    return reportActivity.mock.calls.at(-1)?.[0].targetHash;
+  };
+
+  it('shares one sentinel target across email casing', async () => {
+    const target = await reportFailedPassword({ email: 'A@b.com' });
+
+    expect(target).toEqual(expect.any(String));
+    await expect(reportFailedPassword({ email: 'a@b.com' })).resolves.toBe(target);
+  });
+
+  it('keeps username casing apart under the case-sensitive policy', async () => {
+    const target = await reportFailedPassword({ username: 'Alice' });
+
+    await expect(reportFailedPassword({ username: 'alice' })).resolves.not.toBe(target);
+  });
 });

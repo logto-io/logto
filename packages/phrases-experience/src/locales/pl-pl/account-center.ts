@@ -297,6 +297,12 @@ const account_center = {
     revoke_grant_description:
       'Spowoduje to cofnięcie uprawnień przyznanych tej aplikacji. Wcześniej wydane tokeny dostępu mogą pozostać ważne do czasu ich wygaśnięcia. Czy na pewno chcesz kontynuować?',
     revoke_grant_failed: 'Nie udało się cofnąć niektórych uprawnień. Spróbuj ponownie.',
+    connected_organizations: 'Połączone organizacje',
+    revoke_organization: 'Usuń',
+    revoke_organization_title: 'Usuń dostęp do organizacji',
+    revoke_organization_description:
+      'Spowoduje to cofnięcie dostępu aplikacji „{{application}}” do organizacji „{{organization}}”. Wcześniej wydane tokeny dostępu mogą pozostać ważne do czasu ich wygaśnięcia. Czy na pewno chcesz kontynuować?',
+    revoke_organization_success: 'Dostęp do organizacji został pomyślnie usunięty.',
   },
 };
 

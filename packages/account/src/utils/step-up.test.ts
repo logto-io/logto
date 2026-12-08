@@ -306,6 +306,21 @@ describe('pending step-up', () => {
     expect(consumePendingStepUpAction(['remove-social'])).toBeUndefined();
   });
 
+  it('persists and consumes a revoke-grant-organization step-up action', () => {
+    startPendingStepUp(
+      { type: 'revoke-grant-organization', applicationId: 'app-1', organizationId: 'org-1' },
+      '/account/sessions'
+    );
+    completeStepUp();
+
+    expect(consumePendingStepUpAction(['revoke-grant-organization'])).toEqual({
+      type: 'revoke-grant-organization',
+      applicationId: 'app-1',
+      organizationId: 'org-1',
+    });
+    expect(consumePendingStepUpAction(['revoke-grant-organization'])).toBeUndefined();
+  });
+
   it('does not resume before the restored route loads', () => {
     startPendingStepUp({ type: 'enable-mfa' }, securityPath);
     expect(consumePendingStepUpAction(['enable-mfa'])).toBeUndefined();

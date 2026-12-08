@@ -105,6 +105,14 @@ export const userApplicationGrantGuard = z.object({
     id: z.string(),
     name: z.string(),
   }),
+  organizations: z
+    .array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+      })
+    )
+    .optional(),
 });
 
 export type UserApplicationGrant = z.infer<typeof userApplicationGrantGuard>;

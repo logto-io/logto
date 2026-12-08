@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'صفحه یافت نشد',
@@ -293,7 +294,14 @@ const account_center = {
     revoke_grant_description:
       'این کار دسترسی اعطاشده به این برنامه را لغو می‌کند. توکن‌های دسترسی صادرشده قبلی ممکن است تا زمان انقضا معتبر بمانند. آیا مطمئن هستید که می‌خواهید ادامه دهید؟',
     revoke_grant_failed: 'لغو برخی از دسترسی‌ها ناموفق بود. لطفاً دوباره تلاش کنید.',
+    connected_organizations: 'سازمان‌های متصل',
+    revoke_organization: 'حذف',
+    revoke_organization_title: 'حذف دسترسی سازمان',
+    revoke_organization_description:
+      'این کار دسترسی «{{application}}» به «{{organization}}» را لغو می‌کند. توکن‌های دسترسی صادرشده قبلی ممکن است تا زمان انقضا معتبر بمانند. آیا مطمئن هستید که می‌خواهید ادامه دهید؟',
+    revoke_organization_success: 'دسترسی سازمان با موفقیت حذف شد.',
   },
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

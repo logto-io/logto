@@ -309,6 +309,12 @@ const account_center = {
       'Dadurch wird der dieser Anwendung gewährte Zugriff widerrufen. Bereits ausgestellte Zugriffstokens können bis zu ihrem Ablauf gültig bleiben. Möchten Sie wirklich fortfahren?',
     revoke_grant_failed:
       'Einige Berechtigungen konnten nicht widerrufen werden. Bitte versuchen Sie es erneut.',
+    connected_organizations: 'Verbundene Organisationen',
+    revoke_organization: 'Entfernen',
+    revoke_organization_title: 'Organisationszugriff entfernen',
+    revoke_organization_description:
+      'Dadurch wird der Zugriff auf „{{organization}}“ für „{{application}}“ widerrufen. Bereits ausgestellte Zugriffstokens können bis zu ihrem Ablauf gültig bleiben. Möchten Sie wirklich fortfahren?',
+    revoke_organization_success: 'Organisationszugriff erfolgreich entfernt.',
   },
 };
 

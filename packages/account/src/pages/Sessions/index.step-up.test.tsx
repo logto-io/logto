@@ -35,6 +35,8 @@ jest.mock('@ac/apis/sessions', () => ({
   revokeSession: jest.fn(),
   getGrants: jest.fn(),
   revokeGrant: jest.fn(),
+  revokeApplication: jest.fn(),
+  revokeApplicationConsentOrganization: jest.fn(),
 }));
 
 const mockGetSessions = getSessions as jest.MockedFunction<typeof getSessions>;

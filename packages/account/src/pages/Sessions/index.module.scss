@@ -130,6 +130,77 @@
   &:hover {
     text-decoration: underline;
   }
+
+  &:disabled {
+    opacity: 50%;
+    cursor: not-allowed;
+    text-decoration: none;
+  }
+}
+
+.organizationsSection {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: _.unit(2);
+  margin-top: _.unit(3);
+  padding-top: _.unit(3);
+  border-top: 1px solid var(--color-line-divider);
+}
+
+.organizationsLabel {
+  font: var(--font-label-3);
+  color: var(--color-type-secondary);
+}
+
+.organizationList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: _.unit(1.5);
+}
+
+.organizationItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: _.unit(3);
+  padding: _.unit(2) _.unit(3);
+  border-radius: _.unit(2);
+  background: var(--color-bg-layer-2);
+  min-width: 0;
+}
+
+.organizationName {
+  font: var(--font-body-2);
+  color: var(--color-type-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.revokeOrganizationButton {
+  font: var(--font-label-3);
+  color: var(--color-danger-default);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: _.unit(0.5) 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+
+  &:hover {
+    text-decoration: underline;
+  }
+
+  &:disabled {
+    opacity: 50%;
+    cursor: not-allowed;
+    text-decoration: none;
+  }
 }
 
 .emptyState {
@@ -166,6 +237,16 @@
   }
 
   .meta {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .organizationsSection {
+    margin-top: _.unit(1);
+  }
+
+  .organizationName {
     white-space: normal;
     overflow-wrap: anywhere;
     word-break: break-word;

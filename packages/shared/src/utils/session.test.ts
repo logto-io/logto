@@ -185,4 +185,132 @@ describe('normalizeUserApplicationGrantGroups()', () => {
       },
     ]);
   });
+
+  it('should merge and deduplicate organizations across grants for the same application', () => {
+    expect(
+      normalizeUserApplicationGrantGroups([
+        {
+          id: 'grant-1',
+          payload: {
+            clientId: 'app-1',
+            iat: 200,
+          },
+          application: {
+            id: 'app-1',
+            name: 'App One',
+          },
+          organizations: [
+            { id: 'org-1', name: 'Org One' },
+            { id: 'org-2', name: 'Org Two' },
+          ],
+        },
+        {
+          id: 'grant-2',
+          payload: {
+            clientId: 'app-1',
+            iat: 100,
+          },
+          application: {
+            id: 'app-1',
+            name: 'App One',
+          },
+          organizations: [
+            { id: 'org-2', name: 'Org Two' },
+            { id: 'org-3', name: 'Org Three' },
+          ],
+        },
+      ])
+    ).toEqual([
+      {
+        id: 'app-1',
+        applicationId: 'app-1',
+        applicationName: 'App One',
+        iat: 100,
+        grantIds: ['grant-1', 'grant-2'],
+        organizations: [
+          { id: 'org-1', name: 'Org One' },
+          { id: 'org-2', name: 'Org Two' },
+          { id: 'org-3', name: 'Org Three' },
+        ],
+      },
+    ]);
+  });
+
+  it('should preserve empty organizations array and omit organizations when absent on all grants', () => {
+    const groups = normalizeUserApplicationGrantGroups([
+      {
+        id: 'grant-3p-empty',
+        payload: {
+          clientId: 'app-3p',
+          iat: 300,
+        },
+        application: {
+          id: 'app-3p',
+          name: 'Third-Party App',
+        },
+        organizations: [],
+      },
+      {
+        id: 'grant-cimd',
+        payload: {
+          clientId: 'https://client.example.com/oauth/metadata.json',
+          iat: 200,
+        },
+        application: {
+          id: 'https://client.example.com/oauth/metadata.json',
+          name: 'CIMD App',
+        },
+      },
+      {
+        id: 'grant-mixed-1',
+        payload: {
+          clientId: 'app-mixed',
+          iat: 150,
+        },
+        application: {
+          id: 'app-mixed',
+          name: 'Mixed App',
+        },
+      },
+      {
+        id: 'grant-mixed-2',
+        payload: {
+          clientId: 'app-mixed',
+          iat: 100,
+        },
+        application: {
+          id: 'app-mixed',
+          name: 'Mixed App',
+        },
+        organizations: [{ id: 'org-1', name: 'Org One' }],
+      },
+    ]);
+
+    expect(groups).toEqual([
+      {
+        id: 'app-3p',
+        applicationId: 'app-3p',
+        applicationName: 'Third-Party App',
+        iat: 300,
+        grantIds: ['grant-3p-empty'],
+        organizations: [],
+      },
+      {
+        id: 'https://client.example.com/oauth/metadata.json',
+        applicationId: 'https://client.example.com/oauth/metadata.json',
+        applicationName: 'CIMD App',
+        iat: 200,
+        grantIds: ['grant-cimd'],
+      },
+      {
+        id: 'app-mixed',
+        applicationId: 'app-mixed',
+        applicationName: 'Mixed App',
+        iat: 100,
+        grantIds: ['grant-mixed-1', 'grant-mixed-2'],
+        organizations: [{ id: 'org-1', name: 'Org One' }],
+      },
+    ]);
+    expect(Object.keys(groups[1] ?? {})).not.toContain('organizations');
+  });
 });

@@ -37,7 +37,7 @@ import { getConsoleLogFromContext } from '#src/utils/console.js';
  * keeps its own bucket. The two conditions are mutually exclusive, so canonicalizing costs nothing
  * here, while keying on the raw value would reopen the bypass for every phone identifier.
  */
-const resolveLockoutTarget = async (
+export const resolveLockoutTarget = async (
   queries: Queries,
   { type, value }: VerificationIdentifier
 ): Promise<string> => {

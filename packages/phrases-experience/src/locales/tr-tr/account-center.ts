@@ -297,6 +297,12 @@ const account_center = {
     revoke_grant_description:
       'Bu, bu uygulamaya verilen erişimi iptal edecektir. Daha önce verilmiş erişim belirteçleri süreleri dolana kadar geçerli kalabilir. Devam etmek istediğinizden emin misiniz?',
     revoke_grant_failed: 'Bazı izinler iptal edilemedi. Lütfen tekrar deneyin.',
+    connected_organizations: 'Bağlı organizasyonlar',
+    revoke_organization: 'Kaldır',
+    revoke_organization_title: 'Organizasyon erişimini kaldır',
+    revoke_organization_description:
+      'Bu, "{{application}}" için "{{organization}}" erişimini iptal edecektir. Daha önce verilmiş erişim belirteçleri süreleri dolana kadar geçerli kalabilir. Devam etmek istediğinizden emin misiniz?',
+    revoke_organization_success: 'Organizasyon erişimi başarıyla kaldırıldı.',
   },
 };
 

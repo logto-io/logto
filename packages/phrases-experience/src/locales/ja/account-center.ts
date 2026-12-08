@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'ページが見つかりません',
@@ -291,7 +292,14 @@ const account_center = {
     revoke_grant_description:
       'このアプリケーションに付与されたアクセスを取り消します。すでに発行されたアクセストークンは、有効期限が切れるまで有効なままの場合があります。続行しますか？',
     revoke_grant_failed: '一部の認可の取り消しに失敗しました。もう一度お試しください。',
+    connected_organizations: '接続済みの組織',
+    revoke_organization: '削除',
+    revoke_organization_title: '組織へのアクセスを削除',
+    revoke_organization_description:
+      '「{{application}}」による「{{organization}}」へのアクセスを取り消します。すでに発行されたアクセストークンは、有効期限が切れるまで有効なままの場合があります。続行しますか？',
+    revoke_organization_success: '組織へのアクセスを削除しました。',
   },
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

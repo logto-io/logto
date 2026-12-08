@@ -35,6 +35,11 @@ export type SessionDisplayInfo = DeviceDisplayInfo & {
   readonly ip?: string;
 };
 
+export type UserApplicationGrantOrganization = {
+  readonly id: string;
+  readonly name: string;
+};
+
 type UserApplicationGrant = {
   readonly id: string;
   readonly payload: {
@@ -45,6 +50,7 @@ type UserApplicationGrant = {
     readonly id: string;
     readonly name: string;
   };
+  readonly organizations?: readonly UserApplicationGrantOrganization[];
 };
 
 export type UserApplicationGrantGroup = {
@@ -53,6 +59,7 @@ export type UserApplicationGrantGroup = {
   readonly applicationName: string;
   readonly iat: number;
   readonly grantIds: string[];
+  readonly organizations?: UserApplicationGrantOrganization[];
 };
 
 const signInContextKeys = ['ip', 'userAgent', 'country', 'city'] as const;
@@ -142,12 +149,39 @@ export const getSessionDisplayInfo = (session: SessionWithLastSubmission): Sessi
   };
 };
 
+const mergeGrantOrganizations = (
+  existing: Map<string, UserApplicationGrantOrganization> | undefined,
+  organizations: readonly UserApplicationGrantOrganization[] | undefined
+): Map<string, UserApplicationGrantOrganization> | undefined => {
+  if (!organizations) {
+    return existing;
+  }
+
+  const merged = existing ? new Map(existing) : new Map<string, UserApplicationGrantOrganization>();
+
+  for (const organization of organizations) {
+    if (!merged.has(organization.id)) {
+      merged.set(organization.id, {
+        id: organization.id,
+        name: organization.name,
+      });
+    }
+  }
+
+  return merged;
+};
+
 export const normalizeUserApplicationGrantGroups = (
   grants: readonly UserApplicationGrant[]
 ): UserApplicationGrantGroup[] => {
   const groupedByApplicationId = new Map<
     string,
-    { applicationName: string; iat: number; grantIds: string[] }
+    {
+      applicationName: string;
+      iat: number;
+      grantIds: string[];
+      organizations?: Map<string, UserApplicationGrantOrganization>;
+    }
   >();
 
   for (const grant of grants) {
@@ -158,6 +192,7 @@ export const normalizeUserApplicationGrantGroups = (
         applicationName: grant.application.name,
         iat: grant.payload.iat,
         grantIds: [grant.id],
+        organizations: mergeGrantOrganizations(undefined, grant.organizations),
       });
       continue;
     }
@@ -166,6 +201,7 @@ export const normalizeUserApplicationGrantGroups = (
       applicationName: group.applicationName,
       iat: Math.min(group.iat, grant.payload.iat),
       grantIds: [...group.grantIds, grant.id],
+      organizations: mergeGrantOrganizations(group.organizations, grant.organizations),
     });
   }
 
@@ -176,6 +212,9 @@ export const normalizeUserApplicationGrantGroups = (
       applicationName: group.applicationName,
       iat: group.iat,
       grantIds: group.grantIds,
+      ...(group.organizations
+        ? { organizations: Array.from(group.organizations.values()) }
+        : undefined),
     }))
     .toSorted((previous, next) => next.iat - previous.iat);
 };
