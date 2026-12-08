@@ -154,6 +154,7 @@ describe('findResourceScopes Management API flag-off filtering and M2M union', (
   const customerApiIndicator = 'https://api.example.com';
 
   const allScope = { ...mockScope, id: 'scope-all', name: PredefinedScope.All };
+  const legacyCustomScope = { ...mockScope, id: 'scope-legacy-custom', name: 'custom:legacy' };
   const readUsersScope = {
     ...mockScope,
     id: 'scope-read-users',
@@ -169,12 +170,12 @@ describe('findResourceScopes Management API flag-off filtering and M2M union', (
     resetDevFeaturesEnabled();
   });
 
-  it('filters out non-`all` Management API scopes when dev features are off while preserving `all` and customer API scopes', async () => {
+  it('filters out unreleased built-in Management API scopes when dev features are off while preserving `all`, legacy custom scopes, and customer API scopes', async () => {
     setDevFeaturesEnabled(false);
 
     const findApplicationScopesForResourceIndicator = jest
       .fn()
-      .mockResolvedValue([allScope, readUsersScope, readRolesScope]);
+      .mockResolvedValue([allScope, legacyCustomScope, readUsersScope, readRolesScope]);
     const tenant = new MockTenant(undefined, undefined, undefined, {
       applications: { findApplicationScopesForResourceIndicator },
     });
@@ -187,7 +188,7 @@ describe('findResourceScopes Management API flag-off filtering and M2M union', (
         indicator: managementApiIndicator,
         findFromOrganizations: false,
       })
-    ).resolves.toEqual([allScope]);
+    ).resolves.toEqual([allScope, legacyCustomScope]);
 
     await expect(
       findResourceScopes({
@@ -197,7 +198,7 @@ describe('findResourceScopes Management API flag-off filtering and M2M union', (
         indicator: customerApiIndicator,
         findFromOrganizations: false,
       })
-    ).resolves.toEqual([allScope, readUsersScope, readRolesScope]);
+    ).resolves.toEqual([allScope, legacyCustomScope, readUsersScope, readRolesScope]);
   });
 
   it('returns the union of Management API scopes across multiple M2M roles when dev features are enabled', async () => {

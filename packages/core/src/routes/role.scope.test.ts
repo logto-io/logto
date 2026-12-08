@@ -7,6 +7,7 @@ import {
   mockScope,
   mockScopeWithResource,
 } from '#src/__mocks__/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockId, mockIdGenerators } from '#src/test-utils/nanoid.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -89,6 +90,10 @@ describe('role scope routes', () => {
     findScopesByIdsAndResourceIndicator.mockResolvedValue([]);
   });
 
+  afterEach(() => {
+    resetDevFeaturesEnabled();
+  });
+
   it('GET /roles/:id/scopes', async () => {
     findRoleById.mockResolvedValueOnce(mockAdminUserRole);
     findRolesScopesByRoleId.mockResolvedValueOnce([]);
@@ -124,7 +129,8 @@ describe('role scope routes', () => {
     ]);
   });
 
-  it('POST /roles/:id/scopes skips scopesPerRoleLimit when all scopes belong to Management API', async () => {
+  it('POST /roles/:id/scopes skips scopesPerRoleLimit when all scopes belong to Management API and dev features are enabled', async () => {
+    setDevFeaturesEnabled(true);
     const mapiScopeA = { ...mockScope, id: 'mapi-scope-a' };
     const mapiScopeB = { ...mockScope, id: 'mapi-scope-b' };
     findScopesByIdsAndResourceIndicator.mockResolvedValueOnce([mapiScopeA, mapiScopeB]);
@@ -143,7 +149,8 @@ describe('role scope routes', () => {
     expect(quotaLibrary.guardTenantUsageByKey).not.toHaveBeenCalled();
   });
 
-  it('POST /roles/:id/scopes counts only non-Management API scopes toward scopesPerRoleLimit', async () => {
+  it('POST /roles/:id/scopes counts only non-Management API scopes toward scopesPerRoleLimit when dev features are enabled', async () => {
+    setDevFeaturesEnabled(true);
     const mapiScope = { ...mockScope, id: 'mapi-scope' };
     const customScopeId = 'custom-scope';
     findScopesByIdsAndResourceIndicator.mockResolvedValueOnce([mapiScope]);
@@ -158,6 +165,25 @@ describe('role scope routes', () => {
     expect(quotaLibrary.guardTenantUsageByKey).toHaveBeenCalledWith('scopesPerRoleLimit', {
       entityId: mockAdminUserRole.id,
       consumeUsageCount: 1,
+    });
+  });
+
+  it('POST /roles/:id/scopes counts all scopes toward scopesPerRoleLimit when dev features are disabled', async () => {
+    setDevFeaturesEnabled(false);
+    const mapiScopeId = 'mapi-scope';
+    const customScopeId = 'custom-scope';
+    findRolesScopesByRoleId.mockResolvedValueOnce([]);
+    findScopesByIds.mockResolvedValueOnce([]);
+
+    const response = await roleRequester.post(`/roles/${mockAdminUserRole.id}/scopes`).send({
+      scopeIds: [mapiScopeId, customScopeId],
+    });
+
+    expect(response.status).toEqual(201);
+    expect(findScopesByIdsAndResourceIndicator).not.toHaveBeenCalled();
+    expect(quotaLibrary.guardTenantUsageByKey).toHaveBeenCalledWith('scopesPerRoleLimit', {
+      entityId: mockAdminUserRole.id,
+      consumeUsageCount: 2,
     });
   });
 

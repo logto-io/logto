@@ -1,11 +1,5 @@
 import type { CreateScope, Scope } from '@logto/schemas';
-import {
-  managementApiIndicatorPattern,
-  PredefinedScope,
-  Resources,
-  RolesScopes,
-  Scopes,
-} from '@logto/schemas';
+import { managementApiIndicatorPattern, Resources, RolesScopes, Scopes } from '@logto/schemas';
 import type { CommonQueryMethods } from '@silverhand/slonik';
 import { sql } from '@silverhand/slonik';
 
@@ -14,6 +8,7 @@ import { buildInsertIntoWithPool } from '#src/database/insert-into.js';
 import { buildUpdateWhereWithPool } from '#src/database/update-where.js';
 import { EnvSet } from '#src/env-set/index.js';
 import { DeletionError } from '#src/errors/SlonikError/index.js';
+import { fineGrainedManagementApiScopeNames } from '#src/utils/resource.js';
 import type { Search } from '#src/utils/search.js';
 import { buildConditionsFromSearch } from '#src/utils/search.js';
 import type { OmitAutoSetFields } from '#src/utils/sql.js';
@@ -25,11 +20,11 @@ const rolesScopes = convertToIdentifiers(RolesScopes, true);
 
 const buildHiddenManagementApiScopeExclusion = () =>
   conditionalSql(
-    // Fine-grained Management API access: hide non-`all` built-in Management API scopes when dev features are off.
+    // Fine-grained Management API access: hide unreleased built-in Management API scopes when dev features are off.
     !EnvSet.values.isDevFeaturesEnabled,
     () => sql`
       and not (
-        ${fields.name} <> ${PredefinedScope.All}
+        ${fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
         and exists (
           select 1
           from ${resources.table}
@@ -50,7 +45,7 @@ const buildResourceConditions = (search?: Search) => {
 
   return conditionalSql(
     hasSearch,
-    () => sql`and ${buildConditionsFromSearch(search, searchFields)}`
+    () => sql`and (${buildConditionsFromSearch(search, searchFields)})`
   );
 };
 

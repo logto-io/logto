@@ -1,6 +1,7 @@
 import { getManagementApiResourceIndicator, Resources, RolesScopes, Scopes } from '@logto/schemas';
 import { createMockPool, createMockQueryResult, sql } from '@silverhand/slonik';
 
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { convertToIdentifiers } from '#src/utils/sql.js';
 import type { QueryType } from '#src/utils/test-utils.js';
 import { expectSqlAssert } from '#src/utils/test-utils.js';
@@ -26,9 +27,11 @@ describe('TenantUsageQuery', () => {
 
   afterEach(() => {
     mockQuery.mockClear();
+    resetDevFeaturesEnabled();
   });
 
-  it('excludes built-in Management API scopes in scopesPerRoleLimit count', async () => {
+  it('excludes built-in Management API scopes in scopesPerRoleLimit count when dev features are enabled', async () => {
+    setDevFeaturesEnabled(true);
     const tenantId = 'tenant-1';
     const roleId = 'role-1';
     const expectSql = sql`
@@ -50,5 +53,28 @@ describe('TenantUsageQuery', () => {
     await expect(
       tenantUsageQuery.getSelfComputedUsageByKey(tenantId, 'scopesPerRoleLimit', roleId)
     ).resolves.toBe(2);
+  });
+
+  it('counts all role scopes in scopesPerRoleLimit when dev features are disabled', async () => {
+    setDevFeaturesEnabled(false);
+    const tenantId = 'tenant-1';
+    const roleId = 'role-1';
+    const expectSql = sql`
+      select
+        count(*)
+      from ${rolesScopesTable}
+      where ${rolesScopesFields.roleId} = ${roleId}
+    `;
+
+    mockQuery.mockImplementationOnce(async (querySql, values) => {
+      expectSqlAssert(querySql, expectSql.sql);
+      expect(values).toEqual(expectSql.values);
+
+      return createMockQueryResult([{ count: '3' }]);
+    });
+
+    await expect(
+      tenantUsageQuery.getSelfComputedUsageByKey(tenantId, 'scopesPerRoleLimit', roleId)
+    ).resolves.toBe(3);
   });
 });

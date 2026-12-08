@@ -1,9 +1,4 @@
-import {
-  adminTenantId,
-  defaultManagementApi,
-  ManagementApiScope,
-  PredefinedScope,
-} from '@logto/schemas';
+import { adminTenantId, defaultManagementApi, PredefinedScope } from '@logto/schemas';
 import type { Optional } from '@silverhand/essentials';
 import type { JWK } from 'jose';
 import { createLocalJWKSet, jwtVerify } from 'jose';
@@ -16,16 +11,13 @@ import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import assertThat from '#src/utils/assert-that.js';
 import { devConsole } from '#src/utils/console.js';
+import { isFineGrainedManagementApiScope } from '#src/utils/resource.js';
 
 import { type WithAuthContext, type TokenInfo } from './types.js';
 import { extractBearerTokenFromHeaders, getAdminTenantTokenValidationSet } from './utils.js';
 
 export * from './types.js';
 export * from './constants.js';
-
-const fineGrainedManagementApiScopes: ReadonlySet<string> = new Set<string>(
-  Object.values<string>(ManagementApiScope)
-);
 
 const isAdmittedScopedManagementApiToken = (
   envSet: EnvSet,
@@ -35,7 +27,7 @@ const isAdmittedScopedManagementApiToken = (
   iss === envSet.oidc.issuer &&
   typeof clientId === 'string' &&
   clientId === sub &&
-  scopes.some((scope) => fineGrainedManagementApiScopes.has(scope));
+  scopes.some((scope) => isFineGrainedManagementApiScope(scope));
 
 export const verifyBearerTokenFromRequest = async (
   envSet: EnvSet,

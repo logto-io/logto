@@ -26,8 +26,9 @@ await mockEsmWithActual('./utils.js', () => ({
   }),
 }));
 
+const mockJwkSet = Symbol('mock-jwk-set');
 const { jwtVerify } = mockEsm('jose', () => ({
-  createLocalJWKSet: jest.fn(),
+  createLocalJWKSet: jest.fn(() => mockJwkSet),
   jwtVerify: jest.fn(),
 }));
 
@@ -97,6 +98,10 @@ describe('koaAuth fine-grained Management API admission', () => {
     const ctx = createBearerCtx();
     await koaAuth(mockEnvSet, audience, { isManagementApi: true })(ctx, next);
 
+    expect(jwtVerify).toHaveBeenCalledWith('access_token', mockJwkSet, {
+      issuer: [mockEnvSet.oidc.issuer, 'https://admin.logto.app/oidc'],
+      audience,
+    });
     expect(next).toHaveBeenCalledTimes(1);
     expect(ctx.auth).toEqual({
       type: 'app',
@@ -119,6 +124,10 @@ describe('koaAuth fine-grained Management API admission', () => {
     const ctx = createBearerCtx();
     await koaAuth(mockEnvSet, audience, { isManagementApi: true })(ctx, next);
 
+    expect(jwtVerify).toHaveBeenCalledWith('access_token', mockJwkSet, {
+      issuer: [mockEnvSet.oidc.issuer, 'https://admin.logto.app/oidc'],
+      audience,
+    });
     expect(next).toHaveBeenCalledTimes(1);
     expect(ctx.auth).toEqual({
       type: 'app',
@@ -190,6 +199,10 @@ describe('koaAuth fine-grained Management API admission', () => {
 
     const adminAllCtx = createBearerCtx();
     await koaAuth(adminEnvSet, audience, { isManagementApi: true })(adminAllCtx, next);
+    expect(jwtVerify).toHaveBeenLastCalledWith('access_token', mockJwkSet, {
+      issuer: [adminEnvSet.oidc.issuer],
+      audience,
+    });
     expect(adminAllCtx.auth).toEqual({
       type: 'app',
       id: 'm2m-app',

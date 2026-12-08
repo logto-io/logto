@@ -1,6 +1,5 @@
 import {
   managementApiIndicatorPattern,
-  PredefinedScope,
   Resources,
   RolesScopes,
   Scopes,
@@ -12,6 +11,7 @@ import { createMockPool, createMockQueryResult, sql } from '@silverhand/slonik';
 import { mockResource } from '#src/__mocks__/index.js';
 import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockWellKnownCache } from '#src/test-utils/tenant.js';
+import { fineGrainedManagementApiScopeNames } from '#src/utils/resource.js';
 import { convertToIdentifiers } from '#src/utils/sql.js';
 import type { QueryType } from '#src/utils/test-utils.js';
 import { expectSqlAssert } from '#src/utils/test-utils.js';
@@ -183,7 +183,7 @@ describe('resource query search and scope filters', () => {
     ).resolves.toEqual([mockResource]);
   });
 
-  it('hides non-`all` Management API scopes in hasScopes and scope search when dev features are off', async () => {
+  it('hides built-in Management API scopes in hasScopes and scope search when dev features are off', async () => {
     setDevFeaturesEnabled(false);
     const roleId = 'role-1';
     const keyword = '%read%';
@@ -197,7 +197,7 @@ describe('resource query search and scope filters', () => {
         where ${scopes.fields.resourceId} = ${resources.fields.id}
         and not (
           ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
-          and ${scopes.fields.name} <> ${PredefinedScope.All}
+          and ${scopes.fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
         )
         and not exists (
           select 1
@@ -222,19 +222,19 @@ describe('resource query search and scope filters', () => {
     const expectSearchSql = sql`
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
-      where (((${fields.id} ~~* $1 or ${fields.name} ~~* $2 or ${fields.indicator} ~~* $3) or exists (
+      where (((${fields.id} ~~* ${keyword} or ${fields.name} ~~* ${keyword} or ${fields.indicator} ~~* ${keyword}) or exists (
         select 1
         from ${scopes.table}
         where ${scopes.fields.resourceId} = ${resources.fields.id}
-        and (${fields.name} ~~* $4)
+        and (${fields.name} ~~* ${keyword})
         and not (
-          ${resources.fields.indicator} ~ $5
-          and ${scopes.fields.name} <> $6
+          ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
+          and ${scopes.fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
         )
         and not exists (
           select 1
           from ${rolesScopes.table}
-          where ${rolesScopes.fields.roleId} = $7
+          where ${rolesScopes.fields.roleId} = ${roleId}
           and ${rolesScopes.fields.scopeId} = ${scopes.fields.id}
         )
       )))
@@ -243,15 +243,7 @@ describe('resource query search and scope filters', () => {
 
     mockQuery.mockImplementationOnce(async (querySql, values) => {
       expectSqlAssert(querySql, expectSearchSql.sql);
-      expect(values).toEqual([
-        keyword,
-        keyword,
-        keyword,
-        keyword,
-        managementApiIndicatorPattern,
-        PredefinedScope.All,
-        roleId,
-      ]);
+      expect(values).toEqual(expectSearchSql.values);
 
       return createMockQueryResult([mockResource]);
     });

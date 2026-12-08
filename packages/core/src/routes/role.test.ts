@@ -1,7 +1,8 @@
-import type { Role } from '@logto/schemas';
+import { RoleType, Scopes, type Role } from '@logto/schemas';
 import { pickDefault } from '@logto/shared/esm';
 
 import { mockAdminUserRole, mockScope, mockUser } from '#src/__mocks__/index.js';
+import RequestError from '#src/errors/RequestError/index.js';
 import { mockIdGenerators } from '#src/test-utils/nanoid.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -31,7 +32,7 @@ const roles = {
     tenantId: 'fake_tenant',
   })),
 };
-const { findRoleByRoleName, findRoleById, deleteRoleById } = roles;
+const { findRoleByRoleName, findRoleById, insertRole, deleteRoleById } = roles;
 
 const scopes = {
   findScopeById: jest.fn(),
@@ -66,9 +67,10 @@ const applicationsRoles = {
 const { countApplicationsRolesByRoleIds, findApplicationsRolesByRoleIds } = applicationsRoles;
 
 const rolesScopesLibrary = {
+  validateRoleScopes: jest.fn(),
   validateRoleScopeAssignment: jest.fn(),
 };
-const { validateRoleScopeAssignment } = rolesScopesLibrary;
+const { validateRoleScopes } = rolesScopesLibrary;
 
 const roleRoutes = await pickDefault(import('./role.js'));
 
@@ -89,6 +91,10 @@ const tenantContext = new MockTenant(
 
 describe('role routes', () => {
   const roleRequester = createRequester({ authedRoutes: roleRoutes, tenantContext });
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
 
   it('GET /roles', async () => {
     countUsersRolesByRoleIds.mockResolvedValueOnce([{ roleId: mockAdminUserRole.id, count: 1 }]);
@@ -136,10 +142,31 @@ describe('role routes', () => {
     expect(response.status).toEqual(200);
     expect(response.body).toEqual(mockAdminUserRole);
     expect(findRoleByRoleName).toHaveBeenCalled();
-    expect(validateRoleScopeAssignment).toHaveBeenCalledWith([mockScope.id], response.body.id, {
-      skipScopeExistenceCheck: true,
-    });
+    expect(validateRoleScopes).toHaveBeenCalledWith([mockScope.id], RoleType.User);
     expect(insertRolesScopes).toHaveBeenCalled();
+  });
+
+  it('POST /roles does not insert role when scopeIds validation fails', async () => {
+    const { name, description } = mockAdminUserRole;
+    validateRoleScopes.mockRejectedValueOnce(
+      new RequestError({
+        code: 'entity.not_exists_with_id',
+        name: Scopes.table,
+        id: mockScope.id,
+        status: 404,
+      })
+    );
+
+    const response = await roleRequester.post('/roles').send({
+      name,
+      description,
+      type: RoleType.MachineToMachine,
+      scopeIds: [mockScope.id],
+    });
+    expect(response.status).toEqual(404);
+    expect(validateRoleScopes).toHaveBeenCalledWith([mockScope.id], RoleType.MachineToMachine);
+    expect(insertRole).not.toHaveBeenCalled();
+    expect(insertRolesScopes).not.toHaveBeenCalled();
   });
 
   it('GET /roles/:id', async () => {

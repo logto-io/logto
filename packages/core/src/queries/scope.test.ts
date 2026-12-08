@@ -1,6 +1,5 @@
 import {
   managementApiIndicatorPattern,
-  PredefinedScope,
   Resources,
   RolesScopes,
   Scopes,
@@ -11,6 +10,7 @@ import { createMockPool, createMockQueryResult, sql } from '@silverhand/slonik';
 
 import { mockScope } from '#src/__mocks__/index.js';
 import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
+import { fineGrainedManagementApiScopeNames } from '#src/utils/resource.js';
 import { convertToIdentifiers } from '#src/utils/sql.js';
 import type { QueryType } from '#src/utils/test-utils.js';
 import { expectSqlAssert } from '#src/utils/test-utils.js';
@@ -49,27 +49,27 @@ describe('scope queries flag-off Management API scope hiding', () => {
     resetDevFeaturesEnabled();
   });
 
-  it('hides non-`all` Management API scopes in countScopesByResourceId when dev features are off', async () => {
+  it('hides built-in Management API scopes in countScopesByResourceId when dev features are off', async () => {
     setDevFeaturesEnabled(false);
 
     const expectSql = sql`
       select count(*)
       from ${table}
-      where ${fields.resourceId}=$1
+      where ${fields.resourceId}=${'res-1'}
       and not (
-        ${fields.name} <> $2
+        ${fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
         and exists (
           select 1
           from ${resources.table}
           where ${resources.fields.id} = ${fields.resourceId}
-          and ${resources.fields.indicator} ~ $3
+          and ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
         )
       )
     `;
 
     mockQuery.mockImplementationOnce(async (querySql, values) => {
       expectSqlAssert(querySql, expectSql.sql);
-      expect(values).toEqual(['res-1', PredefinedScope.All, managementApiIndicatorPattern]);
+      expect(values).toEqual(expectSql.values);
 
       return createMockQueryResult([{ count: '1' }]);
     });
@@ -77,40 +77,32 @@ describe('scope queries flag-off Management API scope hiding', () => {
     await expect(countScopesByResourceId('res-1', emptySearch)).resolves.toEqual({ count: 1 });
   });
 
-  it('hides non-`all` Management API scopes in searchScopesByResourceId when dev features are off', async () => {
+  it('hides built-in Management API scopes and parenthesizes multi-term OR search conditions in searchScopesByResourceId when dev features are off', async () => {
     setDevFeaturesEnabled(false);
-    const keyword = '%read%';
+    const nameKeyword = '%read%';
+    const idKeyword = '%';
 
     const expectSql = sql`
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
-      where ${fields.resourceId}=$1
+      where ${fields.resourceId}=${'res-1'}
       and not (
-        ${fields.name} <> $2
+        ${fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
         and exists (
           select 1
           from ${resources.table}
           where ${resources.fields.id} = ${fields.resourceId}
-          and ${resources.fields.indicator} ~ $3
+          and ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
         )
       )
-      and (${sql.identifier(['id'])} ~~* $4 or ${sql.identifier(['name'])} ~~* $5 or ${sql.identifier(['description'])} ~~* $6)
-      limit $7
-      offset $8
+      and ((${sql.identifier(['name'])} ~~* ${nameKeyword}) or (${sql.identifier(['id'])} ~~* ${idKeyword}))
+      limit ${20}
+      offset ${10}
     `;
 
     mockQuery.mockImplementationOnce(async (querySql, values) => {
       expectSqlAssert(querySql, expectSql.sql);
-      expect(values).toEqual([
-        'res-1',
-        PredefinedScope.All,
-        managementApiIndicatorPattern,
-        keyword,
-        keyword,
-        keyword,
-        20,
-        10,
-      ]);
+      expect(values).toEqual(expectSql.values);
 
       return createMockQueryResult([mockScope]);
     });
@@ -119,7 +111,10 @@ describe('scope queries flag-off Management API scope hiding', () => {
       searchScopesByResourceId(
         'res-1',
         {
-          matches: [{ mode: SearchMatchMode.Like, values: [keyword] }],
+          matches: [
+            { mode: SearchMatchMode.Like, field: 'name', values: [nameKeyword] },
+            { mode: SearchMatchMode.Like, field: 'id', values: [idKeyword] },
+          ],
           joint: SearchJointMode.Or,
           isCaseSensitive: false,
         },
@@ -129,27 +124,27 @@ describe('scope queries flag-off Management API scope hiding', () => {
     ).resolves.toEqual([mockScope]);
   });
 
-  it('hides non-`all` Management API scopes in findScopesByResourceId and findScopesByResourceIds when dev features are off', async () => {
+  it('hides built-in Management API scopes in findScopesByResourceId and findScopesByResourceIds when dev features are off', async () => {
     setDevFeaturesEnabled(false);
 
     const expectByIdSql = sql`
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
-      where ${fields.resourceId}=$1
+      where ${fields.resourceId}=${'res-1'}
       and not (
-        ${fields.name} <> $2
+        ${fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
         and exists (
           select 1
           from ${resources.table}
           where ${resources.fields.id} = ${fields.resourceId}
-          and ${resources.fields.indicator} ~ $3
+          and ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
         )
       )
     `;
 
     mockQuery.mockImplementationOnce(async (querySql, values) => {
       expectSqlAssert(querySql, expectByIdSql.sql);
-      expect(values).toEqual(['res-1', PredefinedScope.All, managementApiIndicatorPattern]);
+      expect(values).toEqual(expectByIdSql.values);
 
       return createMockQueryResult([mockScope]);
     });
@@ -161,7 +156,7 @@ describe('scope queries flag-off Management API scope hiding', () => {
       from ${table}
       where ${fields.resourceId} = any(${sql.array(['res-1', 'res-2'], 'varchar')})
       and not (
-        ${fields.name} <> ${PredefinedScope.All}
+        ${fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
         and exists (
           select 1
           from ${resources.table}

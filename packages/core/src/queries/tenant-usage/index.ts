@@ -19,6 +19,7 @@ import {
 import { sql } from '@silverhand/slonik';
 import type { CommonQueryMethods } from '@silverhand/slonik';
 
+import { EnvSet } from '#src/env-set/index.js';
 import { convertToIdentifiers } from '#src/utils/sql.js';
 
 import {
@@ -171,14 +172,25 @@ export default class TenantUsageQuery {
     tenantId: string,
     entityId: string
   ): Promise<number> => {
-    const result = await this.pool.one<{ count: string }>(sql`
-      select count(*) as count
-      from ${rolesScopesTable}
-      join ${scopesTable} on ${rolesScopesFields.scopeId} = ${scopesFields.id}
-      join ${resourcesTable} on ${scopesFields.resourceId} = ${resourcesFields.id}
-      where ${rolesScopesFields.roleId} = ${entityId}
-      and ${resourcesFields.indicator} != ${getManagementApiResourceIndicator(tenantId)}
-    `);
+    // Fine-grained Management API access: exclude built-in Management API scopes from
+    // `scopesPerRoleLimit` when dev features are enabled.
+    const result = await this.pool.one<{ count: string }>(
+      EnvSet.values.isDevFeaturesEnabled
+        ? sql`
+            select count(*) as count
+            from ${rolesScopesTable}
+            join ${scopesTable} on ${rolesScopesFields.scopeId} = ${scopesFields.id}
+            join ${resourcesTable} on ${scopesFields.resourceId} = ${resourcesFields.id}
+            where ${rolesScopesFields.roleId} = ${entityId}
+            and ${resourcesFields.indicator} != ${getManagementApiResourceIndicator(tenantId)}
+          `
+        : sql`
+            select
+              count(*)
+            from ${rolesScopesTable}
+            where ${rolesScopesFields.roleId} = ${entityId}
+          `
+    );
 
     return Number(result.count);
   };

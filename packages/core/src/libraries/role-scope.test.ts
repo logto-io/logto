@@ -42,11 +42,25 @@ const mapiReadUsersScope = {
   name: ManagementApiScope.ReadUsers,
 };
 
+const mapiLegacyCustomScope = {
+  ...mockScope,
+  id: 'mapi-legacy-custom',
+  resourceId: managementApiResource.id,
+  name: 'custom:legacy',
+};
+
 const customReadUsersScope = {
   ...mockScope,
   id: 'custom-read-users',
   resourceId: customApiResource.id,
   name: ManagementApiScope.ReadUsers,
+};
+
+const customNonBuiltinScope = {
+  ...mockScope,
+  id: 'custom-non-builtin',
+  resourceId: customApiResource.id,
+  name: 'custom:read',
 };
 
 const m2mRole = {
@@ -70,7 +84,9 @@ const userRole = {
 const scopeById = new Map<string, Scope>([
   [mapiAllScope.id, mapiAllScope],
   [mapiReadUsersScope.id, mapiReadUsersScope],
+  [mapiLegacyCustomScope.id, mapiLegacyCustomScope],
   [customReadUsersScope.id, customReadUsersScope],
+  [customNonBuiltinScope.id, customNonBuiltinScope],
 ]);
 
 const resourceById = new Map([
@@ -84,6 +100,14 @@ const roleById = new Map([
 ]);
 
 const createLibrary = () => {
+  const findResourceById = jest.fn(async (id: string) => {
+    const resource = resourceById.get(id);
+    if (!resource) {
+      throw new Error(`Unexpected resource ${id}`);
+    }
+    return resource;
+  });
+
   const queries = new MockQueries({
     roles: {
       findRoleById: jest.fn(async (id: string) => {
@@ -109,20 +133,17 @@ const createLibrary = () => {
       }),
     },
     resources: {
-      findResourceById: jest.fn(async (id: string) => {
-        const resource = resourceById.get(id);
-        if (!resource) {
-          throw new Error(`Unexpected resource ${id}`);
-        }
-        return resource;
-      }),
+      findResourceById,
     },
     rolesScopes: {
       findRolesScopesByRoleId: jest.fn(async () => []),
     },
   });
 
-  return createRoleScopeLibrary(queries);
+  return {
+    ...createRoleScopeLibrary(queries),
+    findResourceById,
+  };
 };
 
 describe('validateRoleScopeAssignment', () => {
@@ -149,17 +170,32 @@ describe('validateRoleScopeAssignment', () => {
     ).rejects.toMatchError(expectedError);
   });
 
-  it('allows `all` on M2M roles and same-named customer API scopes when dev features are off', async () => {
+  it('allows `all`, legacy custom Management API scopes, and customer API scopes when dev features are off, without extra resource lookups for non-built-in names', async () => {
     setDevFeaturesEnabled(false);
-    const { validateRoleScopeAssignment } = createLibrary();
+    const { validateRoleScopeAssignment, validateRoleScopes, findResourceById } = createLibrary();
 
     await expect(
-      validateRoleScopeAssignment([mapiAllScope.id, customReadUsersScope.id], m2mRole.id)
+      validateRoleScopeAssignment(
+        [mapiAllScope.id, mapiLegacyCustomScope.id, customNonBuiltinScope.id],
+        m2mRole.id
+      )
     ).resolves.toBeUndefined();
+    expect(findResourceById).not.toHaveBeenCalled();
+
     await expect(
-      validateRoleScopeAssignment([customReadUsersScope.id], userRole.id)
+      validateRoleScopeAssignment([customReadUsersScope.id], m2mRole.id)
     ).resolves.toBeUndefined();
-    await expect(validateRoleScopeAssignment([mapiAllScope.id], userRole.id)).rejects.toMatchError(
+    expect(findResourceById).toHaveBeenCalledTimes(1);
+
+    await expect(
+      validateRoleScopes([customReadUsersScope.id], RoleType.User)
+    ).resolves.toBeUndefined();
+    await expect(validateRoleScopes([mapiAllScope.id], RoleType.User)).rejects.toMatchError(
+      new RequestError('role.management_api_scopes_not_assignable_to_user_role')
+    );
+    await expect(
+      validateRoleScopes([mapiLegacyCustomScope.id], RoleType.User)
+    ).rejects.toMatchError(
       new RequestError('role.management_api_scopes_not_assignable_to_user_role')
     );
   });
