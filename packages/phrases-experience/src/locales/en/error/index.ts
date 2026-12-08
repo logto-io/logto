@@ -56,6 +56,9 @@ const error = {
   wallet_unsupported_chain:
     'Your wallet is connected to an unsupported network. Switch networks and try again.',
   wallet_signature_invalid: 'The wallet signature is invalid or has expired. Please try again.',
+  organization_access_denied: 'Organization access denied',
+  organization_membership_required:
+    'You are not a member of this organization.\nPlease contact your administrator or switch to another account.',
 };
 
 export default Object.freeze(error);

@@ -57,6 +57,9 @@ const error = {
   wallet_unsupported_chain:
     'Twój portfel jest połączony z nieobsługiwaną siecią. Przełącz sieć i spróbuj ponownie.',
   wallet_signature_invalid: 'Podpis portfela jest nieprawidłowy lub wygasł. Spróbuj ponownie.',
+  organization_access_denied: 'Odmowa dostępu do organizacji',
+  organization_membership_required:
+    'Nie jesteś członkiem tej organizacji.\nSkontaktuj się z administratorem lub przełącz się na inne konto.',
 };
 
 export default Object.freeze(error);

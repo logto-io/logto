@@ -21,9 +21,15 @@
   margin-top: _.unit(4);
 }
 
+.actions {
+  @include _.flex-column;
+  @include _.full-width;
+  gap: _.unit(3);
+  margin-top: _.unit(4);
+}
+
 .actionButton {
   @include _.full-width;
-  margin-top: _.unit(4);
 }
 
 :global(body.mobile) {
@@ -32,7 +38,7 @@
     margin-bottom: _.unit(4);
   }
 
-  .actionButton {
+  .actions {
     margin-bottom: _.unit(4);
   }
 }
@@ -43,7 +49,7 @@
     margin-bottom: _.unit(2);
   }
 
-  .actionButton {
+  .actions {
     margin-bottom: _.unit(12);
   }
 }

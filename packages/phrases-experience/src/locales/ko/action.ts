@@ -40,6 +40,7 @@ const action = {
   done: '완료',
   close: '닫기',
   clear: '지우기',
+  retry: '다시 시도',
 };
 
 export default Object.freeze(action);

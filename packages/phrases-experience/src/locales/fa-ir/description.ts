@@ -145,6 +145,13 @@ const description = {
     verification_code_description: 'ارسال به {{target}}',
   },
   select_wallet: 'یک کیف پول انتخاب کنید',
+  organization_connected: 'متصل',
+  new_permissions_requested: 'مجوزهای جدید درخواست‌شده',
+  already_approved_permissions: 'مجوزهای قبلاً تأییدشده',
+  search_organizations: 'جستجوی سازمان‌ها',
+  no_organizations_found: 'هیچ سازمانی یافت نشد',
+  loading_organization_permissions: 'در حال بارگذاری مجوزها...',
+  load_organization_permissions_failed: 'بارگذاری مجوزها ناموفق بود.',
 };
 
 export default Object.freeze(description);

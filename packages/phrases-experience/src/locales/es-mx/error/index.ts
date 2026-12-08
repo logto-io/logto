@@ -61,6 +61,9 @@ const error = {
     'Tu cartera está conectada a una red no compatible. Cambia de red e inténtalo de nuevo.',
   wallet_signature_invalid:
     'La firma de la cartera no es válida o ha caducado. Inténtalo de nuevo.',
+  organization_access_denied: 'Acceso a la organización denegado',
+  organization_membership_required:
+    'No eres miembro de esta organización.\nComunícate con tu administrador o cambia a otra cuenta.',
 };
 
 export default Object.freeze(error);

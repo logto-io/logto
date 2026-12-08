@@ -149,6 +149,13 @@ const description = {
     verification_code_description: 'Отправить на {{target}}',
   },
   select_wallet: 'Выберите кошелек',
+  organization_connected: 'Подключено',
+  new_permissions_requested: 'Запрошены новые разрешения',
+  already_approved_permissions: 'Уже одобренные разрешения',
+  search_organizations: 'Поиск организаций',
+  no_organizations_found: 'Организации не найдены',
+  loading_organization_permissions: 'Загрузка разрешений...',
+  load_organization_permissions_failed: 'Не удалось загрузить разрешения.',
 };
 
 export default Object.freeze(description);

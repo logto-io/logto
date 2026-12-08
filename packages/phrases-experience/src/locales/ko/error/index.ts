@@ -52,6 +52,9 @@ const error = {
   wallet_unsupported_chain:
     '지갑이 지원되지 않는 네트워크에 연결되어 있습니다. 네트워크를 전환한 후 다시 시도하세요.',
   wallet_signature_invalid: '지갑 서명이 유효하지 않거나 만료되었습니다. 다시 시도하세요.',
+  organization_access_denied: '조직 액세스가 거부되었습니다',
+  organization_membership_required:
+    '이 조직의 구성원이 아닙니다.\n관리자에게 문의하거나 다른 계정으로 전환하세요.',
 };
 
 export default Object.freeze(error);

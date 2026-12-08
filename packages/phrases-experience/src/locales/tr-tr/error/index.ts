@@ -57,6 +57,9 @@ const error = {
   wallet_unsupported_chain:
     'Cüzdanınız desteklenmeyen bir ağa bağlı. Ağı değiştirip tekrar deneyin.',
   wallet_signature_invalid: 'Cüzdan imzası geçersiz veya süresi dolmuş. Lütfen tekrar deneyin.',
+  organization_access_denied: 'Organizasyon erişimi reddedildi',
+  organization_membership_required:
+    'Bu organizasyonun üyesi değilsiniz.\nLütfen yöneticinizle iletişime geçin veya başka bir hesaba geçin.',
 };
 
 export default Object.freeze(error);

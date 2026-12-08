@@ -56,6 +56,9 @@ const error = {
   wallet_unsupported_chain:
     'Il tuo portafoglio è connesso a una rete non supportata. Cambia rete e riprova.',
   wallet_signature_invalid: 'La firma del portafoglio non è valida o è scaduta. Riprova.',
+  organization_access_denied: "Accesso all'organizzazione negato",
+  organization_membership_required:
+    'Non sei un membro di questa organizzazione.\nContatta il tuo amministratore o passa a un altro account.',
 };
 
 export default Object.freeze(error);

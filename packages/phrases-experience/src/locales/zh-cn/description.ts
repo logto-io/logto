@@ -130,6 +130,13 @@ const description = {
     verification_code_description: '发送至 {{target}}',
   },
   select_wallet: '选择钱包',
+  organization_connected: '已连接',
+  new_permissions_requested: '请求的新权限',
+  already_approved_permissions: '已批准的权限',
+  search_organizations: '搜索组织',
+  no_organizations_found: '未找到组织',
+  loading_organization_permissions: '正在加载权限...',
+  load_organization_permissions_failed: '加载权限失败。',
 };
 
 export default Object.freeze(description);

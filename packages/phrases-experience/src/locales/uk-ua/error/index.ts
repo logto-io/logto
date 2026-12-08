@@ -57,6 +57,9 @@ const error = {
   wallet_unsupported_chain:
     'Ваш гаманець підключено до непідтримуваної мережі. Перемкніть мережу та спробуйте знову.',
   wallet_signature_invalid: 'Підпис гаманця недійсний або термін його дії минув. Спробуйте знову.',
+  organization_access_denied: 'Доступ до організації заборонено',
+  organization_membership_required:
+    'Ви не є учасником цієї організації.\nЗверніться до адміністратора або перемкніться на інший обліковий запис.',
 };
 
 export default Object.freeze(error);

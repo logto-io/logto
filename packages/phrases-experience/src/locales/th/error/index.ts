@@ -53,6 +53,9 @@ const error = {
   wallet_unsupported_chain:
     'กระเป๋าเงินของคุณเชื่อมต่อกับเครือข่ายที่ไม่รองรับ โปรดเปลี่ยนเครือข่ายแล้วลองอีกครั้ง',
   wallet_signature_invalid: 'ลายเซ็นกระเป๋าเงินไม่ถูกต้องหรือหมดอายุแล้ว โปรดลองอีกครั้ง',
+  organization_access_denied: 'ปฏิเสธการเข้าถึงองค์กร',
+  organization_membership_required:
+    'คุณไม่ได้เป็นสมาชิกขององค์กรนี้\nโปรดติดต่อผู้ดูแลระบบหรือสลับไปใช้บัญชีอื่น',
 };
 
 export default Object.freeze(error);

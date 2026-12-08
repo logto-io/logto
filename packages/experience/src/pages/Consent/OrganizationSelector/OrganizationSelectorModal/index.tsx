@@ -1,10 +1,12 @@
-import { useState, useCallback, useLayoutEffect } from 'react';
+import { useState, useCallback, useLayoutEffect, useMemo, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import ReactModal from 'react-modal';
 
+import SearchIcon from '@/assets/icons/search-icon.svg?react';
 import usePlatform from '@/hooks/use-platform';
+import InputField from '@/shared/components/InputFields/InputField';
 
-import OrganizationItem from '../OrganizationItem';
-import { type Organization } from '../OrganizationItem';
+import OrganizationItem, { type Organization } from '../OrganizationItem';
 
 import styles from './index.module.scss';
 
@@ -13,20 +15,51 @@ type Props = {
   readonly parentElementRef: React.RefObject<HTMLDivElement>;
   readonly organizations: Organization[];
   readonly selectedOrganization: Organization;
+  readonly isSearchEnabled?: boolean;
+  readonly isConnectedBadgeVisible?: boolean;
   readonly onSelect: (organization: Organization) => void;
   readonly onClose: () => void;
 };
+
+const MAX_MODAL_HEIGHT = 360;
 
 const OrganizationSelectorModal = ({
   isOpen,
   parentElementRef,
   organizations,
   selectedOrganization,
+  isSearchEnabled = false,
+  isConnectedBadgeVisible = false,
   onSelect,
   onClose,
 }: Props) => {
+  const { t } = useTranslation();
   const { isMobile } = usePlatform();
   const [position, setPosition] = useState({});
+  const [searchValue, setSearchValue] = useState('');
+
+  useEffect(() => {
+    if (!isOpen) {
+      setSearchValue('');
+    }
+  }, [isOpen]);
+
+  const handleClose = useCallback(() => {
+    setSearchValue('');
+    onClose();
+  }, [onClose]);
+
+  const filteredOrganizations = useMemo(() => {
+    const query = searchValue.trim().toLowerCase();
+
+    if (!isSearchEnabled || !query) {
+      return organizations;
+    }
+
+    return organizations.filter(
+      ({ id, name }) => name.toLowerCase().includes(query) || id.toLowerCase().includes(query)
+    );
+  }, [isSearchEnabled, organizations, searchValue]);
 
   const updatePosition = useCallback(() => {
     const parent = parentElementRef.current;
@@ -43,17 +76,24 @@ const OrganizationSelectorModal = ({
 
     // The height of each organization item
     const organizationItemHeight = 40;
+    // The height of the search input field when enabled
+    const searchInputHeight = isSearchEnabled ? 52 : 0;
     // The padding around the modal content
     const organizationModalPadding = 8;
 
     // Calculate the max top position so that the modal doesn't go off the screen
-    const modalContentHeight =
-      organizations.length * organizationItemHeight + organizationModalPadding * 2;
+    const rawModalHeight =
+      Math.max(filteredOrganizations.length, 1) * organizationItemHeight +
+      searchInputHeight +
+      organizationModalPadding * 2;
+    const modalContentHeight = isSearchEnabled
+      ? Math.min(rawModalHeight, MAX_MODAL_HEIGHT)
+      : rawModalHeight;
     const windowHeight = window.innerHeight;
-    const maxTop = windowHeight - modalContentHeight;
+    const maxTop = Math.max(windowHeight - modalContentHeight, offset);
 
     setPosition({ top: Math.min(top + height + offset, maxTop), left, width });
-  }, [isMobile, isOpen, organizations.length, parentElementRef]);
+  }, [filteredOrganizations.length, isMobile, isOpen, isSearchEnabled, parentElementRef]);
 
   useLayoutEffect(() => {
     updatePosition();
@@ -75,21 +115,42 @@ const OrganizationSelectorModal = ({
         },
       }}
       closeTimeoutMS={isMobile ? 300 : 0}
-      onRequestClose={onClose}
+      onRequestClose={handleClose}
     >
       <div className={styles.container}>
-        {organizations.map((organization) => (
-          <OrganizationItem
-            key={organization.id}
-            className={styles.organizationItem}
-            organization={organization}
-            isSelected={organization.id === selectedOrganization.id}
-            onSelect={() => {
-              onClose();
-              onSelect(organization);
+        {isSearchEnabled && (
+          <InputField
+            name="organization-search"
+            type="text"
+            required={false}
+            prefix={<SearchIcon className={styles.searchIcon} />}
+            value={searchValue}
+            className={styles.searchInputField}
+            inputFieldClassName={styles.innerInputField}
+            placeholder={t('description.search_organizations')}
+            onChange={({ currentTarget }) => {
+              setSearchValue(currentTarget.value);
             }}
           />
-        ))}
+        )}
+        <div className={styles.organizationList}>
+          {filteredOrganizations.map((organization) => (
+            <OrganizationItem
+              key={organization.id}
+              className={styles.organizationItem}
+              organization={organization}
+              isSelected={organization.id === selectedOrganization.id}
+              isConnectedBadgeVisible={isConnectedBadgeVisible}
+              onSelect={() => {
+                handleClose();
+                onSelect(organization);
+              }}
+            />
+          ))}
+          {isSearchEnabled && filteredOrganizations.length === 0 && (
+            <div className={styles.emptyState}>{t('description.no_organizations_found')}</div>
+          )}
+        </div>
       </div>
     </ReactModal>
   );

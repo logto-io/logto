@@ -16,6 +16,7 @@ import Consent from '.';
 jest.mock('@/apis/consent', () => ({
   consent: jest.fn(),
   getConsentInfo: jest.fn(),
+  getOrganizationConsentScopes: jest.fn(),
 }));
 
 jest.mock('@/apis/experience', () => ({
