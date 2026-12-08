@@ -4377,7 +4377,7 @@ importers:
         version: 5.1.16
       node-forge:
         specifier: ^1.4.3
-        version: 1.4.3
+        version: 1.4.4
       oidc-provider:
         specifier: github:logto-io/node-oidc-provider#4b5e973a2d682bfce089d669f6bd9dc22bf922b7
         version: https://codeload.github.com/logto-io/node-oidc-provider/tar.gz/4b5e973a2d682bfce089d669f6bd9dc22bf922b7(supports-color@5.5.0)
@@ -13193,8 +13193,8 @@ packages:
       encoding:
         optional: true
 
-  node-forge@1.4.3:
-    resolution: {integrity: sha512-P6wzfh6t70avmV8FrVEAd/36sOPJQ+hkaJVX1Laap9J/77m7M0eyozDvc8SwnDf4P7MP94gwbAAo0rg3YVXT+g==}
+  node-forge@1.4.4:
+    resolution: {integrity: sha512-T6VRRpF3+czIGcXW/LOeoD7Ej28d8CF1UMEAbJyJRUtYMvyXAgxUPW2kbUibumvV9LiUQAznJOFyeYclzSJMMg==}
     engines: {node: '>= 6.13.0'}
 
   node-int64@0.4.0:
@@ -26547,7 +26547,7 @@ snapshots:
     dependencies:
       whatwg-url: 5.0.0
 
-  node-forge@1.4.3: {}
+  node-forge@1.4.4: {}
 
   node-int64@0.4.0: {}
 
