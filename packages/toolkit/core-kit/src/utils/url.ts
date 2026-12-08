@@ -63,12 +63,28 @@ const hasWildcardInQueryOrHash = (url: string) => {
 const getAuthorityFromUrl = (url: string, schemeSeparatorIndex: number) =>
   url.slice(schemeSeparatorIndex + 3).split(/[#/?]/)[0] ?? '';
 
+const isSurroundingControlOrSpace = (character: string) => (character.codePointAt(0) ?? 0) <= 0x20;
+
+const stripSurroundingControlsAndSpaces = (url: string) => {
+  // The URL parser drops C0 controls and spaces at both ends before it reads the scheme or the
+  // path, so ` https://host/callback/../admin` and `https://host/callback/.. ` both still
+  // resolve one directory up.
+  const characters = [...url];
+  const start = characters.findIndex((character) => !isSurroundingControlOrSpace(character));
+  const end = characters.findLastIndex((character) => !isSurroundingControlOrSpace(character));
+
+  return start < 0 ? '' : characters.slice(start, end + 1).join('');
+};
+
 const hasDotSegmentsInAbsoluteUrlPath = (url: string) => {
-  // The URL parser accepts shapes the raw string does not spell out: ASCII tabs and
-  // newlines are removed anywhere, a backslash separates the same parts as a slash for
-  // http(s), and the slashes after the scheme can be omitted. Scan that normalized shape,
-  // otherwise a path such as `callback\..\admin` never looks like a dot segment.
-  const normalized = url.replaceAll(/[\t\n\r]/gu, '').replaceAll('\\', '/');
+  // The URL parser accepts shapes the raw string does not spell out: leading and trailing C0
+  // controls or spaces are dropped, ASCII tabs and newlines are removed anywhere, a backslash
+  // separates the same parts as a slash for http(s), and the slashes after the scheme can be
+  // omitted. Scan that normalized shape, otherwise a path such as `callback\..\admin`, a URI
+  // padded with spaces, or one that ends in `.. ` never looks like a dot segment.
+  const normalized = stripSurroundingControlsAndSpaces(url)
+    .replaceAll(/[\t\n\r]/gu, '')
+    .replaceAll('\\', '/');
 
   if (!/^https?:/iu.test(normalized)) {
     return false;
