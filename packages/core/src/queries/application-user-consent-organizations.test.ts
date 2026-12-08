@@ -201,4 +201,143 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
     );
     expect(captured[1]?.values).toEqual(['app-1', 'user-1', []]);
   });
+
+  it('upsertConsentedScopes() normalizes inputs and atomically merges JSONB scopes on conflict', async () => {
+    const { pool, captured } = createCapturingPool([{}]);
+    const query = new ApplicationUserConsentOrganizationsQuery(pool);
+
+    await query.upsertConsentedScopes({
+      applicationId: 'app-1',
+      userId: 'user-1',
+      organizationId: 'org-1',
+      resourceScopes: {
+        'https://api.example.com': ['read:project', 'write:project', 'read:project'],
+        'https://api.empty.com': [],
+      },
+      organizationScopes: ['manage:member', 'manage:member', 'invite:member'],
+    });
+
+    expect(captured).toHaveLength(1);
+    const statement = captured[0]?.sql ?? '';
+    expectSqlAssert(
+      statement,
+      sql`
+        insert into "application_user_consent_organizations" (
+          "application_id",
+          "user_id",
+          "organization_id",
+          "resource_scopes",
+          "organization_scopes"
+        ) values (
+          $1,
+          $2,
+          $3,
+          $4::jsonb,
+          $5::jsonb
+        )
+        on conflict (
+          "tenant_id",
+          "application_id",
+          "organization_id",
+          "user_id"
+        ) do update set
+          "organization_scopes" = coalesce(
+            (
+              select jsonb_agg(scope order by scope)
+              from (
+                select existing_scope.scope
+                from jsonb_array_elements_text(
+                  coalesce(
+                    "application_user_consent_organizations"."organization_scopes",
+                    $6::jsonb
+                  )
+                ) as existing_scope(scope)
+                union
+                select excluded_scope.scope
+                from jsonb_array_elements_text(
+                  excluded."organization_scopes"
+                ) as excluded_scope(scope)
+              ) as merged_organization_scopes
+            ),
+            '[]'::jsonb
+          ),
+          "resource_scopes" = coalesce(
+            (
+              select jsonb_object_agg(indicator, scopes)
+              from (
+                select
+                  indicator,
+                  jsonb_agg(scope order by scope) as scopes
+                from (
+                  select existing_entry.key as indicator, existing_scope.scope
+                  from jsonb_each(
+                    coalesce(
+                      "application_user_consent_organizations"."resource_scopes",
+                      $7::jsonb
+                    )
+                  ) as existing_entry
+                  cross join lateral jsonb_array_elements_text(
+                    existing_entry.value
+                  ) as existing_scope(scope)
+                  union
+                  select excluded_entry.key as indicator, excluded_scope.scope
+                  from jsonb_each(excluded."resource_scopes") as excluded_entry
+                  cross join lateral jsonb_array_elements_text(
+                    excluded_entry.value
+                  ) as excluded_scope(scope)
+                ) as merged_resource_scopes
+                group by indicator
+              ) as grouped_resource_scopes
+            ),
+            '{}'::jsonb
+          )
+      `.sql
+    );
+    expect(captured[0]?.values).toEqual([
+      'app-1',
+      'user-1',
+      'org-1',
+      JSON.stringify({ 'https://api.example.com': ['read:project', 'write:project'] }),
+      JSON.stringify(['manage:member', 'invite:member']),
+      JSON.stringify([]),
+      JSON.stringify({}),
+    ]);
+  });
+
+  it('upsertConsentedScopes() binds normalized legacyNullFallback scopes for transition NULL rows', async () => {
+    const { pool, captured } = createCapturingPool([{}]);
+    const query = new ApplicationUserConsentOrganizationsQuery(pool);
+
+    await query.upsertConsentedScopes(
+      {
+        applicationId: 'app-1',
+        userId: 'user-1',
+        organizationId: 'org-1',
+        resourceScopes: {},
+        organizationScopes: [],
+      },
+      {
+        resourceScopes: {
+          'https://api.one.com': ['read', 'read'],
+          'https://api.two.com': ['write'],
+          'https://api.none.com': [],
+        },
+        organizationScopes: ['org:read', 'org:read'],
+      }
+    );
+
+    expect(captured).toHaveLength(1);
+    expect(captured[0]?.values).toEqual([
+      'app-1',
+      'user-1',
+      'org-1',
+      JSON.stringify({}),
+      JSON.stringify([]),
+      JSON.stringify(['org:read']),
+      JSON.stringify({
+        'https://api.one.com': ['read'],
+        'https://api.two.com': ['write'],
+      }),
+    ]);
+  });
 });

@@ -16,6 +16,7 @@ import { consent, getConsentInfo } from '#src/api/interaction.js';
 import { OrganizationScopeApi } from '#src/api/organization-scope.js';
 import { createResource, deleteResource } from '#src/api/resource.js';
 import { createScope } from '#src/api/scope.js';
+import { isDevFeaturesEnabled } from '#src/constants.js';
 import { initExperienceClient } from '#src/helpers/client.js';
 import { OrganizationApiTest, OrganizationRoleApiTest } from '#src/helpers/organization.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
@@ -144,7 +145,8 @@ describe('consent api organization scope columns persistence', () => {
       const { redirectTo } = await client.submitInteraction();
       await client.processSession(redirectTo, false);
 
-      // Existing consent read behavior stays unchanged (live role only grants scope1).
+      // With dev features off, consent read stays live-role filtered (`scope1` only);
+      // with dev features on, incremental org consent shows all requested app-enabled org scopes.
       const consentInfo = await client.send(getConsentInfo);
       const orgMissingScopes = consentInfo.organizations?.[0]?.missingResourceScopes ?? [];
       expect(
@@ -152,11 +154,15 @@ describe('consent api organization scope columns persistence', () => {
           .find(({ resource: { indicator } }) => indicator === ReservedResource.Organization)
           ?.scopes.map(({ name }) => name)
       ).toEqual([orgScope.name]);
-      expect(
-        orgMissingScopes
-          .find(({ resource: { indicator } }) => indicator === resource.indicator)
-          ?.scopes.map(({ name }) => name)
-      ).toEqual([scope1.name]);
+      const apiMissingScopes = orgMissingScopes
+        .find(({ resource: { indicator } }) => indicator === resource.indicator)
+        ?.scopes.map(({ name }) => name);
+      if (isDevFeaturesEnabled) {
+        expect(apiMissingScopes).toHaveLength(2);
+        expect(apiMissingScopes).toEqual(expect.arrayContaining([scope1.name, scope2.name]));
+      } else {
+        expect(apiMissingScopes).toEqual([scope1.name]);
+      }
 
       const { redirectTo: consentRedirectTo } = await client.send(consent, {
         organizationIds: [organization.id],

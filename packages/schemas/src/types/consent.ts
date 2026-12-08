@@ -67,14 +67,27 @@ export const publicOrganizationGuard = Organizations.guard
     name: true,
   })
   .extend({
+    isConnected: z.boolean().optional(),
     missingResourceScopes: missingResourceScopesGuard.array().optional(),
+    consentedResourceScopes: missingResourceScopesGuard.array().optional(),
   });
 
 export type PublicOrganization = z.infer<typeof publicOrganizationGuard>;
 
+export const organizationConsentScopesResponseGuard = z.object({
+  isConnected: z.boolean(),
+  missingResourceScopes: missingResourceScopesGuard.array(),
+  consentedResourceScopes: missingResourceScopesGuard.array(),
+});
+
+export type OrganizationConsentScopesResponse = z.infer<
+  typeof organizationConsentScopesResponseGuard
+>;
+
 export const consentInfoResponseGuard = z.object({
   application: publicApplicationGuard.merge(applicationSignInExperienceGuard.partial()),
   user: publicUserInfoGuard,
+  organizationId: z.string().optional(),
   organizations: publicOrganizationGuard.array().optional(),
   missingOIDCScope: z.string().array().optional(),
   missingResourceScopes: missingResourceScopesGuard.array().optional(),

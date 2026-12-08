@@ -5,6 +5,7 @@ import {
   UsersRoles,
   OrganizationUserRelations,
   OrganizationRoleUserRelations,
+  type Organization,
   type OrganizationWithRoles,
   type UserWithOrganizationRoles,
   type FeaturedUser,
@@ -153,6 +154,40 @@ export class UserRelationQueries extends TwoRelationsQueries<typeof Organization
     ]);
 
     return [Number(count), data];
+  }
+
+  /**
+   * Lightweight lookup returning only `(id, name)` for every organization the user belongs to,
+   * ordered deterministically by creation time and id without aggregating roles.
+   */
+  async getOrganizationIdsAndNamesByUserId(
+    userId: string
+  ): Promise<ReadonlyArray<Pick<Organization, 'id' | 'name'>>> {
+    const organizations = convertToIdentifiers(Organizations, true);
+    const relations = convertToIdentifiers(OrganizationUserRelations, true);
+
+    return this.pool.any<Pick<Organization, 'id' | 'name'>>(sql`
+      select
+        ${organizations.fields.id},
+        ${organizations.fields.name}
+      from ${relations.table}
+      join ${organizations.table}
+        on ${relations.fields.organizationId} = ${organizations.fields.id}
+      where ${relations.fields.userId} = ${userId}
+      order by ${organizations.fields.createdAt}, ${organizations.fields.id}
+    `);
+  }
+
+  /** Check whether the user belongs to at least one organization. */
+  async hasOrganizationsByUserId(userId: string): Promise<boolean> {
+    const { fields } = convertToIdentifiers(OrganizationUserRelations, true);
+
+    return this.pool.exists(sql`
+      select 1
+      from ${this.table}
+      where ${fields.userId} = ${userId}
+      limit 1
+    `);
   }
 
   /**

@@ -7,7 +7,7 @@ import {
   type ConsentedOrganizationScopes,
   type ConsentedResourceScopes,
 } from '@logto/schemas';
-import { type Nullable } from '@silverhand/essentials';
+import { deduplicate, type Nullable } from '@silverhand/essentials';
 import { sql, type CommonQueryMethods } from '@silverhand/slonik';
 
 import RelationQueries from '#src/utils/RelationQueries.js';
@@ -23,6 +23,18 @@ type InsertApplicationUserConsentOrganization = {
   userId: string;
   organizationId: string;
 } & ApplicationUserConsentOrganizationScopes;
+
+const normalizeConsentedScopes = ({
+  resourceScopes,
+  organizationScopes,
+}: ApplicationUserConsentOrganizationScopes): ApplicationUserConsentOrganizationScopes => ({
+  organizationScopes: deduplicate(organizationScopes),
+  resourceScopes: Object.fromEntries(
+    Object.entries(resourceScopes)
+      .map(([indicator, scopes]) => [indicator, deduplicate(scopes)] as const)
+      .filter(([, scopes]) => scopes.length > 0)
+  ),
+});
 
 class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
   [typeof Applications, typeof Users, typeof Organizations]
@@ -94,6 +106,99 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
         sql`, `
       )}
       on conflict do nothing
+    `);
+  }
+
+  /**
+   * Insert or atomically merge consented organization scopes and API resource scopes for one
+   * `(applicationId, userId, organizationId)` relation.
+   *
+   * Always writes paired non-NULL JSONB values to satisfy the null-parity check constraint.
+   * When an existing legacy `(NULL, NULL)` row is updated during transition, optional
+   * `legacyNullFallback` scopes are coalesced before merging; otherwise `[]` / `{}` are used.
+   */
+  async upsertConsentedScopes(
+    data: InsertApplicationUserConsentOrganization,
+    // DEV: Incremental organization consent
+    legacyNullFallback?: ApplicationUserConsentOrganizationScopes
+  ) {
+    const { applicationId, userId, organizationId } = data;
+    const { organizationScopes, resourceScopes } = normalizeConsentedScopes(data);
+    const fallback = normalizeConsentedScopes(
+      legacyNullFallback ?? { organizationScopes: [], resourceScopes: {} }
+    );
+    const relations = convertToIdentifiers(ApplicationUserConsentOrganizations);
+
+    return this.pool.query(sql`
+      insert into ${relations.table} (
+        ${relations.fields.applicationId},
+        ${relations.fields.userId},
+        ${relations.fields.organizationId},
+        ${relations.fields.resourceScopes},
+        ${relations.fields.organizationScopes}
+      ) values (
+        ${applicationId},
+        ${userId},
+        ${organizationId},
+        ${sql.jsonb(resourceScopes)},
+        ${sql.jsonb(organizationScopes)}
+      )
+      on conflict (
+        ${relations.fields.tenantId},
+        ${relations.fields.applicationId},
+        ${relations.fields.organizationId},
+        ${relations.fields.userId}
+      ) do update set
+        ${relations.fields.organizationScopes} = coalesce(
+          (
+            select jsonb_agg(scope order by scope)
+            from (
+              select existing_scope.scope
+              from jsonb_array_elements_text(
+                coalesce(
+                  ${relations.table}.${relations.fields.organizationScopes},
+                  ${sql.jsonb(fallback.organizationScopes)}
+                )
+              ) as existing_scope(scope)
+              union
+              select excluded_scope.scope
+              from jsonb_array_elements_text(
+                excluded.${relations.fields.organizationScopes}
+              ) as excluded_scope(scope)
+            ) as merged_organization_scopes
+          ),
+          '[]'::jsonb
+        ),
+        ${relations.fields.resourceScopes} = coalesce(
+          (
+            select jsonb_object_agg(indicator, scopes)
+            from (
+              select
+                indicator,
+                jsonb_agg(scope order by scope) as scopes
+              from (
+                select existing_entry.key as indicator, existing_scope.scope
+                from jsonb_each(
+                  coalesce(
+                    ${relations.table}.${relations.fields.resourceScopes},
+                    ${sql.jsonb(fallback.resourceScopes)}
+                  )
+                ) as existing_entry
+                cross join lateral jsonb_array_elements_text(
+                  existing_entry.value
+                ) as existing_scope(scope)
+                union
+                select excluded_entry.key as indicator, excluded_scope.scope
+                from jsonb_each(excluded.${relations.fields.resourceScopes}) as excluded_entry
+                cross join lateral jsonb_array_elements_text(
+                  excluded_entry.value
+                ) as excluded_scope(scope)
+              ) as merged_resource_scopes
+              group by indicator
+            ) as grouped_resource_scopes
+          ),
+          '{}'::jsonb
+        )
     `);
   }
 
