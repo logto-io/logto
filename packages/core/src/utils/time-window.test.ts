@@ -14,18 +14,30 @@ describe('parseTimestampParam', () => {
     expect(parseTimestampParam(undefined, 'start_time')).toBeUndefined();
   });
 
-  it('parses unix milliseconds', () => {
-    expect(parseTimestampParam('0', 'start_time')).toBe(0);
-    expect(parseTimestampParam('1700000000000', 'start_time')).toBe(1_700_000_000_000);
-  });
-
   it.each([
     ['empty', ''],
     ['whitespace', '   '],
+  ])('treats a %s value as not supplied', (_name, value) => {
+    expect(parseTimestampParam(value, 'start_time')).toBeUndefined();
+  });
+
+  it('parses unix milliseconds', () => {
+    expect(parseTimestampParam('0', 'start_time')).toBe(0);
+    expect(parseTimestampParam('1700000000000', 'start_time')).toBe(1_700_000_000_000);
+    expect(parseTimestampParam(String(Number.MAX_SAFE_INTEGER), 'start_time')).toBe(
+      Number.MAX_SAFE_INTEGER
+    );
+  });
+
+  it('keeps fractional milliseconds, which to_timestamp() accepts', () => {
+    expect(parseTimestampParam('1700000000000.5', 'start_time')).toBe(1_700_000_000_000.5);
+  });
+
+  it.each([
     ['not a number', 'oops'],
-    ['fractional', '1.5'],
-    ['unsafe integer', '9007199254740992'],
     ['infinite', 'Infinity'],
+    ['negative', '-300000000000000'],
+    ['above the safe integer range', '9007199254740992'],
   ])('rejects a %s value', (_name, value) => {
     const error = getThrownError(() => parseTimestampParam(value, 'start_time'));
 

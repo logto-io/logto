@@ -1,24 +1,28 @@
 import RequestError from '#src/errors/RequestError/index.js';
 
 /**
- * Parse a unix-ms string query param into a safe integer, or throw 400 with
- * `guard.invalid_input`. Returns `undefined` when the input is absent.
+ * Parse a unix-ms string query param, or throw 400 with `guard.invalid_input`.
+ * Returns `undefined` when the input is absent or blank.
  *
- * Rejecting blank input matters because `Number('')` and `Number('   ')` are both `0`, which
- * would turn a bounded window into an unbounded one (an empty `start_time` drops the lower bound
- * entirely). Rejecting values outside the safe integer range also keeps `to_timestamp()` from
- * raising on an out-of-range value, which would surface as a `500` instead of a `400`.
+ * A blank value is treated as not supplied: `Number('')` and `Number('   ')` are both `0`, which
+ * would turn a blank `start_time` into an explicit bound of epoch zero and drop the default window
+ * of the hook recent-logs endpoint.
+ *
+ * Fractions are accepted because they are valid millisecond timestamps and `to_timestamp()` handles
+ * them. Values below zero or above `Number.MAX_SAFE_INTEGER` are rejected: the lower bound is below
+ * the minimum `timestamptz`, and the upper bound can no longer be represented exactly, so both would
+ * otherwise reach `to_timestamp()` and surface as a database error instead of a 400.
  */
 export const parseTimestampParam = (
   raw: string | undefined,
   paramName: string
 ): number | undefined => {
-  if (raw === undefined) {
+  if (raw === undefined || raw.trim() === '') {
     return undefined;
   }
 
-  const value = raw.trim() === '' ? Number.NaN : Number(raw);
-  if (!Number.isSafeInteger(value)) {
+  const value = Number(raw);
+  if (!Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) {
     throw new RequestError({ code: 'guard.invalid_input', type: paramName });
   }
   return value;
