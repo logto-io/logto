@@ -4199,9 +4199,9 @@ importers:
 
   packages/core:
     dependencies:
-      '@authenio/samlify-node-xmllint':
-        specifier: ^2.0.0
-        version: 2.0.0(samlify@2.13.1)
+      '@authenio/samlify-xmllint-wasm':
+        specifier: ^1.0.1
+        version: 1.0.1
       '@aws-sdk/client-s3':
         specifier: ^3.556.0
         version: 3.556.0
@@ -4385,6 +4385,9 @@ importers:
       otplib:
         specifier: ^12.0.1
         version: 12.0.1
+      p-limit:
+        specifier: ^6.0.0
+        version: 6.0.0
       p-map:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5716,10 +5719,8 @@ packages:
     peerDependencies:
       openapi-types: '>=7'
 
-  '@authenio/samlify-node-xmllint@2.0.0':
-    resolution: {integrity: sha512-V9cQ0CHqu3JwOmbSecGPUnzIES5kHxD00FEZKnWh90ksQUJG5/TscV2r9XLbKp7MlRMOSUfWxecM35xPSLFdSg==}
-    peerDependencies:
-      samlify: '>= 2.6.0'
+  '@authenio/samlify-xmllint-wasm@1.0.1':
+    resolution: {integrity: sha512-JteF//iv+VTpDTW3IjI+4lCr2COTWIlgioBOMRt17jsOe/B/ixCG2Uq0Rs+CGm0+9U4hWbxXgwi4SLgXMnOfRA==}
 
   '@authenio/xml-encryption@2.0.2':
     resolution: {integrity: sha512-cTlrKttbrRHEw3W+0/I609A2Matj5JQaRvfLtEIGZvlN0RaPi+3ANsMeqAyCAVlH/lUIW2tmtBlSMni74lcXeg==}
@@ -13194,9 +13195,6 @@ packages:
   node-rsa@1.1.1:
     resolution: {integrity: sha512-Jd4cvbJMryN21r5HgxQOpMEqv+ooke/korixNNK3mGqfGJmy0M77WDDzo/05969+OkMy3XW1UuZsSmW9KQm7Fw==}
 
-  node-xmllint@1.0.0:
-    resolution: {integrity: sha512-71UV2HRUP+djvHpdyatiuv+Y1o8hI4ZI7bMfuuoACMLR1JJCErM4WXAclNeHd6BgHXkqeqnnAk3wpDkSQWmFXw==}
-
   nodemailer@10.2.1:
     resolution: {integrity: sha512-ZrDNsPFoDMwefNs7sJwrYiEJ/CG4ClJWDZv05iNJsEBWa8GRDry1QJHTJxsuTAY9eDDKjX4k+q3SxslXJOao7w==}
     engines: {node: '>=20.0.0'}
@@ -15779,6 +15777,10 @@ packages:
   xmlchars@2.2.0:
     resolution: {integrity: sha512-JZnDKK8B0RCDw84FNdDAIpZK+JuJw+s7Lz8nksI7SIuU3UXJJslUthsi+uWBUYOwPFwW7W7PRLRfUKpxjtjFCw==}
 
+  xmllint-wasm@4.0.2:
+    resolution: {integrity: sha512-tJxQzA9krv9gaQxYFJ/NVrpLf/wpWYPKjweCLMNbjooBTsW7/O26pyc3Pd0Lp0oTLUMFir/MEX3ybY/hhRjIpw==}
+    engines: {node: '>=12.4.0'}
+
   xpath@0.0.32:
     resolution: {integrity: sha512-rxMJhSIoiO8vXcWvSifKqhvV96GjiD5wYb8/QHdoRyQvraTpp4IEv944nhGausZZ3u7dhQXteZuZbaqfpB7uYw==}
     engines: {node: '>=0.6.0'}
@@ -15901,10 +15903,9 @@ snapshots:
       call-me-maybe: 1.0.2
       openapi-types: 12.1.3
 
-  '@authenio/samlify-node-xmllint@2.0.0(samlify@2.13.1)':
+  '@authenio/samlify-xmllint-wasm@1.0.1':
     dependencies:
-      node-xmllint: 1.0.0
-      samlify: 2.13.1
+      xmllint-wasm: 4.0.2
 
   '@authenio/xml-encryption@2.0.2':
     dependencies:
@@ -26531,8 +26532,6 @@ snapshots:
     dependencies:
       asn1: 0.2.6
 
-  node-xmllint@1.0.0: {}
-
   nodemailer@10.2.1: {}
 
   nodemon@3.1.7:
@@ -29412,6 +29411,8 @@ snapshots:
   xmlbuilder@11.0.1: {}
 
   xmlchars@2.2.0: {}
+
+  xmllint-wasm@4.0.2: {}
 
   xpath@0.0.32: {}
 
