@@ -1,5 +1,3 @@
-import { type Nullable } from '@silverhand/essentials';
-
 import { ConnectorError, ConnectorErrorCodes } from './error.js';
 import {
   type EmailServiceBranding,
@@ -27,40 +25,10 @@ export type HostedMessagingGetUsageOptions = {
 export type HostedMessagingEmailUsage = {
   /** Number of emails sent in the requested window or current period. */
   count: number;
-  /** Monthly included email allowance (`null` when unmetered). */
-  allowance?: Nullable<number>;
-  /** Number of emails sent beyond the monthly allowance in the current period. */
-  overageCount?: number;
-  /** Total overage cost accrued in the current period in micro-USD. */
-  overageCostMicroUsd?: number;
-  /** Per-email overage unit rate in micro-USD. */
-  overageRateMicroUsd?: number;
-};
-
-export type HostedMessagingSmsUsage = {
-  /** Whether built-in SMS sending is eligible for this owner. */
-  isEligible?: boolean;
-  /** ISO 3166-1 alpha-2 country codes allowed for SMS delivery. */
-  allowedCountries?: string[];
-};
-
-export type HostedMessagingWalletSummary = {
-  /** Current prepaid credit balance in integer micro-USD (`1 USD = 1_000_000`). */
-  paidBalanceMicroUsd: number;
-  /** SMS spend in the current UTC day in micro-USD. */
-  smsDailySpendMicroUsd?: number;
-  /** SMS daily spend cap in micro-USD (`null` when disabled). */
-  smsDailySpendLimitMicroUsd?: Nullable<number>;
-  /** Email overage spend in the current UTC day in micro-USD. */
-  emailDailySpendMicroUsd?: number;
-  /** Email overage daily spend cap in micro-USD (`null` when disabled). */
-  emailDailySpendLimitMicroUsd?: Nullable<number>;
 };
 
 export type HostedMessagingUsage = {
   email?: HostedMessagingEmailUsage;
-  sms?: HostedMessagingSmsUsage;
-  wallet?: HostedMessagingWalletSummary;
 };
 
 /**
@@ -92,31 +60,12 @@ export type HostedMessagingErrorData = {
   countryCode?: string;
 };
 
-const getConnectorErrorCode = (reason: HostedMessagingErrorReason): ConnectorErrorCodes => {
-  switch (reason) {
-    case HostedMessagingErrorReason.InsufficientBalance:
-    case HostedMessagingErrorReason.DailySpendLimitExceeded:
-    case HostedMessagingErrorReason.MonthlyAllowanceExceeded:
-    case HostedMessagingErrorReason.DailyCapExceeded: {
-      return ConnectorErrorCodes.UsageLimitExceeded;
-    }
-
-    case HostedMessagingErrorReason.CountryNotAllowed:
-    case HostedMessagingErrorReason.CountryUnsupported: {
-      return ConnectorErrorCodes.InvalidRequestParameters;
-    }
-
-    case HostedMessagingErrorReason.LicenseInactive:
-    case HostedMessagingErrorReason.EntitlementRequired: {
-      return ConnectorErrorCodes.AuthorizationFailed;
-    }
-  }
-};
-
 /**
- * Structured connector error for hosted messaging failures. Preserves existing
- * {@link ConnectorErrorCodes} mappings (429 for usage/billing limits, 400 for region rejections,
- * 401 for license/entitlement rejections) while carrying a machine-readable reason in `data`.
+ * Structured connector error for hosted messaging failures. Maps every reason to
+ * {@link ConnectorErrorCodes.UsageLimitExceeded} (429) without populating `data`, keeping end-user
+ * flows on the existing usage-limit fallback without exposing billing, region, or license internals.
+ * Sets `message` to `reason` for audit logs and preserves `reason`, `countryCode`, and
+ * `errorDescription` on the instance for connector testing routes.
  */
 export class HostedMessagingError extends ConnectorError {
   public readonly reason: HostedMessagingErrorReason;
@@ -124,12 +73,9 @@ export class HostedMessagingError extends ConnectorError {
   public readonly errorDescription?: string;
 
   constructor({ reason, errorDescription, countryCode }: HostedMessagingErrorData) {
-    super(getConnectorErrorCode(reason), {
-      reason,
-      ...(errorDescription !== undefined && { errorDescription }),
-      ...(countryCode !== undefined && { countryCode }),
-    });
+    super(ConnectorErrorCodes.UsageLimitExceeded);
     this.name = 'HostedMessagingError';
+    this.message = reason;
     this.reason = reason;
     this.errorDescription = errorDescription;
     this.countryCode = countryCode;
