@@ -1,12 +1,19 @@
 import type { ConnectorFactory } from '@logto/cli/lib/connector/index.js';
 import type router from '@logto/cloud/routes';
-import { ServiceConnector, TemplateType } from '@logto/connector-kit';
+import {
+  HostedMessagingError,
+  HostedMessagingErrorReason,
+  ServiceConnector,
+  TemplateType,
+} from '@logto/connector-kit';
 import type { EmailConnector, SmsConnector } from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import { pickDefault, createMockUtils } from '@logto/shared/esm';
 
 import { mockMetadata, mockConnectorFactory } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import koaErrorHandler from '#src/middleware/koa-error-handler.js';
+import koaI18next from '#src/middleware/koa-i18next.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import assertThat from '#src/utils/assert-that.js';
 import type { LogtoConnector } from '#src/utils/connectors/types.js';
@@ -57,6 +64,7 @@ const connectorConfigTestingRoutes = await pickDefault(import('./config-testing.
 describe('connector services route', () => {
   const connectorRequest = createRequester({
     authedRoutes: connectorConfigTestingRoutes,
+    middlewares: [koaI18next(), koaErrorHandler()],
     tenantContext,
   });
 
@@ -91,7 +99,7 @@ describe('connector services route', () => {
         { test: 123 }
       );
       expect(response).toHaveProperty('statusCode', 204);
-      expect(buildRawConnector.mock.calls[0]?.[4]).toBeUndefined();
+      expect(buildRawConnector.mock.calls[0]?.[2]).toBeUndefined();
     });
 
     it('should get email connector and send test message', async () => {
@@ -120,10 +128,10 @@ describe('connector services route', () => {
         { test: 123 }
       );
       expect(response).toHaveProperty('statusCode', 204);
-      expect(buildRawConnector.mock.calls[0]?.[4]).toBeUndefined();
+      expect(buildRawConnector.mock.calls[0]?.[2]).toBeUndefined();
     });
 
-    it('injects getHostedMessagingClient for built-in service SMS connector', async () => {
+    it('injects messaging client for built-in service SMS connector', async () => {
       const sendMessage = jest.fn();
       const mockedServiceSmsFactory: ConnectorFactory<typeof router, SmsConnector> = {
         ...mockConnectorFactory,
@@ -139,10 +147,10 @@ describe('connector services route', () => {
         .send({ phone: '12345678901', config: {} });
 
       expect(response).toHaveProperty('statusCode', 204);
-      expect(typeof buildRawConnector.mock.calls[0]?.[4]).toBe('function');
+      expect(typeof buildRawConnector.mock.calls[0]?.[2]).toBe('function');
     });
 
-    it('injects getHostedMessagingClient for built-in service email connector', async () => {
+    it('injects messaging client for built-in service email connector', async () => {
       const sendMessage = jest.fn();
       const mockedServiceEmailFactory: ConnectorFactory<typeof router, EmailConnector> = {
         ...mockConnectorFactory,
@@ -158,7 +166,37 @@ describe('connector services route', () => {
         .send({ email: 'test@email.com', config: {} });
 
       expect(response).toHaveProperty('statusCode', 204);
-      expect(typeof buildRawConnector.mock.calls[0]?.[4]).toBe('function');
+      expect(typeof buildRawConnector.mock.calls[0]?.[2]).toBe('function');
+    });
+
+    it('surfaces HostedMessagingError reason and countryCode on test failure', async () => {
+      const sendMessage = jest.fn().mockRejectedValueOnce(
+        new HostedMessagingError({
+          reason: HostedMessagingErrorReason.CountryNotAllowed,
+          countryCode: 'GB',
+        })
+      );
+      const mockedServiceSmsFactory: ConnectorFactory<typeof router, SmsConnector> = {
+        ...mockConnectorFactory,
+        metadata: { ...mockMetadata, id: ServiceConnector.Sms },
+        type: ConnectorType.Sms,
+        createConnector: jest.fn(),
+      };
+      loadConnectorFactories.mockResolvedValueOnce([mockedServiceSmsFactory]);
+      buildRawConnector.mockResolvedValueOnce({ rawConnector: { sendMessage } });
+
+      const response = await connectorRequest
+        .post(`/connectors/${ServiceConnector.Sms}/test`)
+        .send({ phone: '447911123456', config: {} });
+
+      expect(response).toHaveProperty('statusCode', 429);
+      expect(response.body).toMatchObject({
+        code: 'connector.usage_limit_exceeded',
+        data: {
+          reason: HostedMessagingErrorReason.CountryNotAllowed,
+          countryCode: 'GB',
+        },
+      });
     });
 
     it('should throw when neither phone nor email is provided', async () => {
