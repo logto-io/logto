@@ -121,7 +121,7 @@ export type EmailServiceBranding = z.infer<typeof emailServiceBrandingGuard>;
 export const maxSmsBrandNameLength = 20;
 
 const smsBrandNameDisallowedCharsRegEx = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
-const smsBrandNamePhoneLikeDigitsRegEx = /(\d[\s\-.()]*){7,}/u;
+const smsBrandNamePhoneLikeDigitsRegEx = /(?:\p{Nd}[^\p{L}\p{Nd}]*){7,}/u;
 
 export const smsServiceBrandingGuard = z.object({
   brandName: z.preprocess(

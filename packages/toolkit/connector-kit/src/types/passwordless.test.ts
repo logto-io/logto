@@ -81,6 +81,9 @@ describe('smsServiceBrandingGuard', () => {
     expect(smsServiceBrandingGuard.parse({ brandName: 'Acme S.A.' })).toEqual({
       brandName: 'Acme S.A.',
     });
+    for (const brandName of ['１２３４５６', '123A4567', '١٢٣商٤٥٦٧']) {
+      expect(smsServiceBrandingGuard.parse({ brandName })).toEqual({ brandName });
+    }
   });
 
   it('enforces the 20 UTF-16 code unit limit', () => {
@@ -109,6 +112,12 @@ describe('smsServiceBrandingGuard', () => {
       '123-456-7',
       '(800) 555-0199',
       '123.456.7890',
+      'Call +１８００５５５０１９９',
+      'Call +١٨٠٠٥٥٥٠١٩٩',
+      '800–555–0199',
+      '800‑555‑0199',
+      '１２３４５６７',
+      '2026/12/09',
     ]) {
       expect(smsServiceBrandingGuard.safeParse({ brandName: invalidBrandName }).success).toBe(
         false
