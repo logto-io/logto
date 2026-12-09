@@ -1,18 +1,32 @@
 import assert from 'node:assert';
 
-import { defaultManagementApi } from '@logto/schemas';
+import { defaultManagementApi, managementApiScopeCatalog, PredefinedScope } from '@logto/schemas';
 import { HTTPError } from 'ky';
 
 import { createResource } from '#src/api/index.js';
 import { createScope, deleteScope, getScopes, updateScope } from '#src/api/scope.js';
+import { isDevFeaturesEnabled } from '#src/constants.js';
 import { expectRejects } from '#src/helpers/index.js';
 import { generateName, generateScopeName } from '#src/utils.js';
 
 describe('scopes', () => {
   it('should get management api resource scopes successfully', async () => {
-    const scopes = await getScopes(defaultManagementApi.resource.id);
+    const scopes = await getScopes(defaultManagementApi.resource.id, {
+      searchParams: { page_size: '100' },
+    });
 
-    expect(scopes[0]).toMatchObject(expect.objectContaining(defaultManagementApi.scopes[0]));
+    expect(scopes).toEqual(
+      expect.arrayContaining([expect.objectContaining(defaultManagementApi.scopes[0])])
+    );
+
+    if (isDevFeaturesEnabled) {
+      expect(scopes).toHaveLength(1 + managementApiScopeCatalog.length);
+      expect(new Set(scopes.map(({ name }) => name))).toEqual(
+        new Set([PredefinedScope.All, ...managementApiScopeCatalog.map(({ name }) => name)])
+      );
+    } else {
+      expect(scopes).toHaveLength(1);
+    }
   });
 
   it('should create scope successfully', async () => {
