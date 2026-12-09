@@ -1,4 +1,8 @@
+import { createMockPool, createMockQueryResult, sql } from '@silverhand/slonik';
+import { type PrimitiveValueExpression } from '@silverhand/slonik/dist/src/types.js';
+
 import { createMockCommonQueryMethods, expectSqlString } from '#src/test-utils/query.js';
+import { expectSqlAssert } from '#src/utils/test-utils.js';
 
 import { UserRelationQueries } from './user-relations.js';
 
@@ -39,5 +43,62 @@ describe('UserRelationQueries', () => {
     expect(pool.exists).toHaveBeenCalledWith(
       expectSqlString('"organizations"."is_trusted_device_allowed" = false')
     );
+  });
+
+  it('getOrganizationIdsAndNamesByUserId should select only id and name ordered deterministically', async () => {
+    const organizations = [
+      { id: 'org-1', name: 'Org One' },
+      { id: 'org-2', name: 'Org Two' },
+    ];
+    const queryMock = jest.fn(
+      async (_statement: string, _values: readonly PrimitiveValueExpression[]) =>
+        createMockQueryResult(organizations)
+    );
+    const pool = createMockPool({ query: queryMock });
+
+    const queries = new UserRelationQueries(pool);
+
+    await expect(queries.getOrganizationIdsAndNamesByUserId('user-id')).resolves.toEqual(
+      organizations
+    );
+    expect(queryMock).toHaveBeenCalledTimes(1);
+    expectSqlAssert(
+      queryMock.mock.calls[0]?.[0] ?? '',
+      sql`
+        select
+          "organizations"."id",
+          "organizations"."name"
+        from "organization_user_relations"
+        join "organizations"
+          on "organization_user_relations"."organization_id" = "organizations"."id"
+        where "organization_user_relations"."user_id" = $1
+        order by "organizations"."created_at", "organizations"."id"
+      `.sql
+    );
+    expect(queryMock.mock.calls[0]?.[1]).toEqual(['user-id']);
+  });
+
+  it('hasOrganizationsByUserId should check existence with plain user_id predicate', async () => {
+    const queryMock = jest.fn(
+      async (_statement: string, _values: readonly PrimitiveValueExpression[]) =>
+        createMockQueryResult([{ exists: true }])
+    );
+    const pool = createMockPool({ query: queryMock });
+
+    const queries = new UserRelationQueries(pool);
+
+    await expect(queries.hasOrganizationsByUserId('user-id')).resolves.toBe(true);
+    expect(queryMock).toHaveBeenCalledTimes(1);
+    expectSqlAssert(
+      queryMock.mock.calls[0]?.[0] ?? '',
+      sql`
+        SELECT EXISTS(
+          select 1
+          from "organization_user_relations"
+          where "organization_user_relations"."user_id" = $1
+        )
+      `.sql
+    );
+    expect(queryMock.mock.calls[0]?.[1]).toEqual(['user-id']);
   });
 });
