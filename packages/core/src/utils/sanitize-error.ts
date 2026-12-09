@@ -11,6 +11,10 @@
  * `errorDescription` carry it, and `RequestError.toBody()` returns `data` to the client.
  */
 
+import { pick } from '@silverhand/essentials';
+
+import RequestError from '#src/errors/RequestError/index.js';
+
 /** The slice of a `got` `RequestError` this module reads. */
 type GotRequestErrorLike = Error & {
   code: string;
@@ -146,6 +150,15 @@ export const sanitizeError = (error: unknown): unknown => {
       code,
       data,
     });
+  }
+
+  // The legacy interaction API sends new backup codes to the client in `data`
+  if (
+    error instanceof RequestError &&
+    error.code === 'session.mfa.backup_code_required' &&
+    error.data
+  ) {
+    return new SafeError(error.message, pick(error, 'name', 'stack', 'code'));
   }
 
   return error;
