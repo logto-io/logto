@@ -222,7 +222,8 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
             value: id,
           },
           payload: {
-            applicationId: ctx.auth.id,
+            callerType: ctx.auth.type,
+            callerId: ctx.auth.id,
           },
         },
         verifyUserTotpCode({

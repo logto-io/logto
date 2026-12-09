@@ -91,7 +91,7 @@ describe('POST /users/:userId/mfa-verifications/totp/verify', () => {
       targetHash: await sha256(mockUser.id),
       action: SentinelActivityAction.MfaTotp,
       actionResult: SentinelActionResult.Success,
-      payload: { applicationId: 'foo' },
+      payload: { callerType: 'user', callerId: 'foo' },
     });
   });
 
@@ -115,7 +115,7 @@ describe('POST /users/:userId/mfa-verifications/totp/verify', () => {
       targetHash: await sha256(mockUser.id),
       action: SentinelActivityAction.MfaTotp,
       actionResult: SentinelActionResult.Failed,
-      payload: { applicationId: 'foo' },
+      payload: { callerType: 'user', callerId: 'foo' },
     });
   });
 
