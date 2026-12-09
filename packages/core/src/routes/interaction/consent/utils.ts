@@ -181,6 +181,33 @@ export const revalidateConsentClient = async ({
   );
 };
 
+/** Join personal missing resource scopes and per-organization missing resource scopes into one Grant map. */
+export const buildResourceScopesToGrant = (
+  missingResourceScopes: readonly MissingResourceScopes[],
+  organizationsWithMissingResourceScopes: ReadonlyArray<{
+    missingResourceScopes: readonly MissingResourceScopes[];
+  }>
+): Record<string, string[]> => {
+  const merged = new Map<string, string[]>();
+
+  for (const group of [
+    missingResourceScopes,
+    ...organizationsWithMissingResourceScopes.map((item) => item.missingResourceScopes),
+  ]) {
+    for (const { resource, scopes } of group) {
+      const scopeNames = scopes.map(({ name }) => name);
+      if (scopeNames.length === 0) {
+        continue;
+      }
+
+      const existing = merged.get(resource.indicator) ?? [];
+      merged.set(resource.indicator, deduplicate([...existing, ...scopeNames]));
+    }
+  }
+
+  return Object.fromEntries(merged.entries());
+};
+
 /**
  * Build the resource scopes to reject on the grant — the requested-but-not-granted remainder of
  * each group.

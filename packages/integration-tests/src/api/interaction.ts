@@ -6,7 +6,10 @@ export type RedirectResponse = {
   redirectTo: string;
 };
 
-export const consent = async (cookie: string, payload: { organizationIds?: string[] } = {}) =>
+export const consent = async (
+  cookie: string,
+  payload: { organizationIds?: string[]; organizationConsent?: boolean } = {}
+) =>
   api
     .post('interaction/consent', {
       headers: {
