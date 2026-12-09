@@ -5,6 +5,7 @@ import {
 } from '@logto/connector-kit';
 import { GlobalValues } from '@logto/shared';
 import { createMockUtils } from '@logto/shared/esm';
+import { HTTPError } from 'ky';
 import nock from 'nock';
 
 import { mockLogtoConfigsLibrary } from '#src/test-utils/mock-libraries.js';
@@ -178,6 +179,26 @@ describe('getMessagingClient()', () => {
         },
       })
     ).rejects.toBeInstanceOf(HostedMessagingError);
+  });
+
+  it('preserves token endpoint 429 errors instead of mapping them to messaging usage limits', async () => {
+    nock.cleanAll();
+    nock(adminEndpoint).post('/oidc/token').reply(429, { message: 'Too many requests.' });
+
+    const { getMessagingClient } = createCloudConnectionLibrary(logtoConfigs);
+    const client = await getMessagingClient();
+
+    await expect(
+      client.post('/api/services/mails', {
+        body: {
+          data: {
+            to: 'user@example.com',
+            type: TemplateType.SignIn,
+            payload: { code: '123456' },
+          },
+        },
+      })
+    ).rejects.toBeInstanceOf(HTTPError);
   });
 });
 
