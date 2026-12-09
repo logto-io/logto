@@ -58,14 +58,13 @@ const unofficialCopy =
 const modifiedCopy =
   'Some files in this Logto release build have been modified. Logto Support may be unable to help with issues caused by modified code. Tampering with license verification is not permitted under the Self-hosted Subscription Terms.';
 
-describe('BuildIntegrityBanner', () => {
+describe('BuildIntegrityBanner with dev features disabled', () => {
   beforeAll(() => {
     i18next.addResourceBundle('en', 'translation', resources.en.translation, true);
   });
 
   beforeEach(() => {
     resetMockEnv();
-    mockEnv({ isDevFeaturesEnabled: true });
     localStorage.clear();
     jest.useFakeTimers().setSystemTime(new Date('2026-10-09T00:00:00.000Z'));
   });
@@ -103,14 +102,10 @@ describe('BuildIntegrityBanner', () => {
     expect(container.textContent).toBe('');
   });
 
-  it('renders nothing when dev features are disabled or on Cloud', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-    const { container: devOffContainer } = render(<Preview installedLicense={license} />);
-    expect(devOffContainer.textContent).toBe('');
-
-    mockEnv({ isDevFeaturesEnabled: true, isCloud: true });
-    const { container: cloudContainer } = render(<Preview installedLicense={license} />);
-    expect(cloudContainer.textContent).toBe('');
+  it('renders nothing on Cloud', () => {
+    mockEnv({ isCloud: true });
+    const { container } = render(<Preview installedLicense={license} />);
+    expect(container.textContent).toBe('');
   });
 
   it('hides on the License page to avoid duplicate notices', () => {

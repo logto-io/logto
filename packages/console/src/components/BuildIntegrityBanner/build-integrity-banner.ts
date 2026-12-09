@@ -4,7 +4,6 @@ import { conditional, type Nullable, type Optional } from '@silverhand/essential
 
 type ShouldShowBuildIntegrityBannerOptions = {
   readonly isCloud: boolean;
-  readonly isDevFeaturesEnabled: boolean;
   readonly hasLicense: boolean;
   readonly buildIntegrity?: BuildIntegrityStatus;
   readonly isOnLicensePage: boolean;
@@ -42,7 +41,6 @@ export const parseBuildIntegrityBannerDismissedUntil = (
 /** Whether the build integrity banner belongs at the top of Console. */
 export const shouldShowBuildIntegrityBanner = ({
   isCloud,
-  isDevFeaturesEnabled,
   hasLicense,
   buildIntegrity,
   isOnLicensePage,
@@ -50,7 +48,6 @@ export const shouldShowBuildIntegrityBanner = ({
   now,
 }: ShouldShowBuildIntegrityBannerOptions): boolean =>
   !isCloud &&
-  isDevFeaturesEnabled &&
   hasLicense &&
   !isOnLicensePage &&
   (buildIntegrity === BuildIntegrityStatus.Unofficial ||

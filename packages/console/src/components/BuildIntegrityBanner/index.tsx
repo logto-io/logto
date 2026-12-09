@@ -2,7 +2,7 @@ import { BuildIntegrityStatus } from '@logto/schemas';
 import { useContext, useState } from 'react';
 
 import { TenantSettingsTabs, storageKeys } from '@/consts';
-import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import { selfHostedTermsLink } from '@/consts/external-links';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import DynamicT from '@/ds-components/DynamicT';
@@ -32,11 +32,9 @@ function BuildIntegrityBanner() {
     )
   );
 
-  // Self-hosted build integrity notice
   if (
     !shouldShowBuildIntegrityBanner({
       isCloud,
-      isDevFeaturesEnabled,
       hasLicense: Boolean(license),
       buildIntegrity: license?.buildIntegrity,
       isOnLicensePage: match(licensePage),

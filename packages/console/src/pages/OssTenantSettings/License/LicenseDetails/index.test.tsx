@@ -5,7 +5,7 @@ import i18next from 'i18next';
 import type * as React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
+import { type EnvTestUtils } from '@/test-utils/env';
 import { type License } from '@/types/license';
 
 import LicenseDetails from '.';
@@ -42,14 +42,9 @@ const renderDetails = (license: License) =>
     </MemoryRouter>
   );
 
-describe('LicenseDetails build integrity', () => {
+describe('LicenseDetails build integrity with dev features disabled', () => {
   beforeAll(() => {
     i18next.addResourceBundle('en', 'translation', resources.en.translation, true);
-  });
-
-  beforeEach(() => {
-    resetMockEnv();
-    mockEnv({ isDevFeaturesEnabled: true });
   });
 
   it('shows Official status without an alert notification', () => {
@@ -73,12 +68,9 @@ describe('LicenseDetails build integrity', () => {
     expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
   });
 
-  it('hides build integrity UI when status is absent or dev features are disabled', () => {
+  it('hides build integrity UI when status is absent', () => {
     renderDetails(baseLicense);
-    expect(screen.queryByText('Build')).toBeNull();
 
-    mockEnv({ isDevFeaturesEnabled: false });
-    renderDetails({ ...baseLicense, buildIntegrity: BuildIntegrityStatus.Unofficial });
     expect(screen.queryByText('Build')).toBeNull();
     expect(screen.queryByRole('link', { name: 'View terms' })).toBeNull();
   });
