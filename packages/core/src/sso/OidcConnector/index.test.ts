@@ -81,9 +81,7 @@ describe('OidcConnector.getAuthorizationUrl', () => {
   });
 
   it('keeps the existing query of the discovered authorization endpoint', async () => {
-    // E.g. Azure AD B2C selects the user flow with the `p` query parameter
-    const authorizationEndpoint =
-      'https://contoso.b2clogin.com/contoso.onmicrosoft.com/oauth2/v2.0/authorize?p=B2C_1_signin';
+    const authorizationEndpoint = 'https://example.com/authorize?tenant=acme';
     mockDiscovery(authorizationEndpoint);
 
     const { url, nonce } = await getAuthorizationUrl();
@@ -91,11 +89,9 @@ describe('OidcConnector.getAuthorizationUrl', () => {
     expect(url.split('?')).toHaveLength(2);
 
     const { origin, pathname, searchParams } = new URL(url);
-    expect(`${origin}${pathname}`).toBe(
-      'https://contoso.b2clogin.com/contoso.onmicrosoft.com/oauth2/v2.0/authorize'
-    );
+    expect(`${origin}${pathname}`).toBe('https://example.com/authorize');
     expect(Object.fromEntries(searchParams)).toEqual({
-      p: 'B2C_1_signin',
+      tenant: 'acme',
       state,
       nonce,
       client_id: config.clientId,
@@ -103,6 +99,30 @@ describe('OidcConnector.getAuthorizationUrl', () => {
       redirect_uri: redirectUri,
       scope: 'openid profile email',
     });
+  });
+
+  it.each([
+    // Hash route
+    'https://idp.example.com/#/oauth/authorize',
+    // Hash route with a `?` in the fragment
+    'https://idp.example.com/#/oauth/authorize?p=1',
+    // Not an absolute URL but with a `?`
+    '//example.com/authorize?p=1',
+  ])('keeps appending the parameters to the endpoint %s', async (authorizationEndpoint) => {
+    mockDiscovery(authorizationEndpoint);
+
+    const { url, nonce } = await getAuthorizationUrl();
+
+    expect(url).toBe(
+      `${authorizationEndpoint}?${new URLSearchParams({
+        state,
+        nonce: nonce ?? '',
+        client_id: config.clientId,
+        response_type: 'code',
+        redirect_uri: redirectUri,
+        scope: 'openid profile email',
+      }).toString()}`
+    );
   });
 
   it('keeps appending the parameters to an authorization endpoint that is not an absolute URL', async () => {
