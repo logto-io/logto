@@ -10,10 +10,12 @@ import {
 import { mockResource } from '#src/__mocks__/index.js';
 
 import {
+  buildIncrementalConsentResourceScopesToGrant,
   computeOrganizationConsentScopes,
   getRequestedResourceIndicators,
   getValidRequestedOrganizationScopes,
   parseRequestedScopes,
+  toConsentedOrganizationScopePayload,
   type EnabledOrganizationConsentConfig,
 } from './organization-consent-scopes.js';
 
@@ -56,6 +58,7 @@ const summarizeScopes = (list: readonly MissingResourceScopes[]) =>
 const readProjectScope = buildScope('scope-1', apiOne.id, 'read:project');
 const writeProjectScope = buildScope('scope-2', apiOne.id, 'write:project');
 const readBillingScope = buildScope('scope-3', apiTwo.id, 'read:billing');
+const personalOnlyScope = buildScope('scope-4', apiOne.id, 'personal:read');
 
 const orgReadScope = buildOrgScope('org-scope-1', 'read:member');
 const orgWriteScope = buildOrgScope('org-scope-2', 'manage:member');
@@ -104,6 +107,12 @@ describe('organization consent scope helpers', () => {
     expect(valid.organizationResourceScopes).toEqual([
       { resource: apiOne, scopes: [readProjectScope] },
     ]);
+    expect(toConsentedOrganizationScopePayload(valid)).toEqual({
+      organizationScopes: ['read:member'],
+      resourceScopes: {
+        [apiOne.indicator]: ['read:project'],
+      },
+    });
   });
 
   it('does not include organizationScopes when ReservedResource.Organization was not requested', () => {
@@ -220,6 +229,42 @@ describe('organization consent scope helpers', () => {
         { indicator: apiOne.indicator, scopes: ['read:project', 'write:project'] },
         { indicator: apiTwo.indicator, scopes: ['read:billing'] },
       ]);
+    });
+  });
+
+  it('merges personal missing scopes and current valid requested org scopes into Grant without empty entries', () => {
+    const result = buildIncrementalConsentResourceScopesToGrant({
+      personalMissingResourceScopes: [
+        {
+          resource: { id: apiOne.id, name: apiOne.name, indicator: apiOne.indicator },
+          scopes: [
+            {
+              id: personalOnlyScope.id,
+              name: personalOnlyScope.name,
+              description: personalOnlyScope.description,
+            },
+            {
+              id: readProjectScope.id,
+              name: readProjectScope.name,
+              description: readProjectScope.description,
+            },
+          ],
+        },
+      ],
+      requestedOrgScopes: {
+        organizationScopes: ['read:member'],
+        resourceScopes: {
+          [apiOne.indicator]: ['read:project', 'write:project'],
+          [apiTwo.indicator]: ['read:billing'],
+          'https://api.empty.example.com': [],
+        },
+      },
+    });
+
+    expect(result).toEqual({
+      [apiOne.indicator]: ['personal:read', 'read:project', 'write:project'],
+      [ReservedResource.Organization]: ['read:member'],
+      [apiTwo.indicator]: ['read:billing'],
     });
   });
 });

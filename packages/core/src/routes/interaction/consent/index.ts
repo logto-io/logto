@@ -5,7 +5,7 @@ import {
   Organizations,
   publicUserInfoGuard,
 } from '@logto/schemas';
-import { conditional, deduplicate } from '@silverhand/essentials';
+import { conditional } from '@silverhand/essentials';
 import type Router from 'koa-router';
 import { type IRouterParamContext } from 'koa-router';
 import { errors } from 'oidc-provider';
@@ -17,6 +17,7 @@ import koaAppAccessControl from '#src/middleware/koa-app-access-control.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
+import { isThirdPartyApplication } from '#src/oidc/resource.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -24,8 +25,10 @@ import { interactionPrefix } from '../const.js';
 
 import { getConsentApplicationDisplayData } from './application-display.js';
 import { registerOrganizationConsentRoutes } from './organization-consent-routes.js';
+import { submitIncrementalOrganizationConsent } from './organization-consent-submit.js';
 import { resolveOrganizationConsentInfo } from './organization-consent.js';
 import {
+  buildResourceScopesToGrant,
   buildResourceScopesToReject,
   filterAndParseMissingResourceScopes,
   revalidateConsentClient,
@@ -46,15 +49,16 @@ export default function consentRoutes<T extends IRouterParamContext>(
     koaGuard({
       body: z.object({
         organizationIds: z.string().array().optional(),
+        organizationConsent: z.boolean().optional(),
       }),
-      status: [200, 400],
+      status: [200, 400, 403, 422],
     }),
     koaAppAccessControl(envSet, libraries),
     async (ctx, next) => {
       const {
         interactionDetails,
         guard: {
-          body: { organizationIds },
+          body: { organizationIds, organizationConsent },
         },
       } = ctx;
 
@@ -88,6 +92,28 @@ export default function consentRoutes<T extends IRouterParamContext>(
         missingOIDCScope,
       });
 
+      // DEV: Incremental organization consent
+      if (
+        EnvSet.values.isDevFeaturesEnabled &&
+        organizationConsent === true &&
+        !treatAsCimdClient &&
+        (await isThirdPartyApplication(queries, applicationId))
+      ) {
+        ctx.body = {
+          redirectTo: await submitIncrementalOrganizationConsent({
+            ctx,
+            tenant,
+            applicationId,
+            userId,
+            organizationIds,
+            missingOIDCScope,
+            allMissingResourceScopes,
+          }),
+        };
+
+        return next();
+      }
+
       // Grant the organizations to the application if the user has selected the organizations
       await saveUserConsentOrganizations({
         queries,
@@ -114,10 +140,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
             )
           )
         : await queries.applications.userConsentOrganizations
-            .getEntities(Organizations, {
-              applicationId,
-              userId,
-            })
+            .getEntities(Organizations, { applicationId, userId })
             .then(([, entities]) => entities);
 
       // The missingResourceScopes from the prompt details are from `getResourceServerInfo`,
@@ -134,8 +157,10 @@ export default function consentRoutes<T extends IRouterParamContext>(
       });
 
       const organizationsWithMissingResourceScopes = await Promise.all(
-        organizations.map(async ({ name, id }) => {
-          const missingResourceScopes = await filterAndParseMissingResourceScopes({
+        organizations.map(async ({ name, id }) => ({
+          name,
+          id,
+          missingResourceScopes: await filterAndParseMissingResourceScopes({
             resourceScopes: allMissingResourceScopes,
             envSet,
             queries,
@@ -143,48 +168,14 @@ export default function consentRoutes<T extends IRouterParamContext>(
             userId,
             organizationId: id,
             applicationId,
-          });
-
-          return { name, id, missingResourceScopes };
-        })
+          }),
+        }))
       );
       /* === End rebuild resource scopes === */
 
-      // Join the missing resource scopes from the prompt details and the missing resource scopes from the organizations
-      const resourceScopesEntries: Array<[string, string[]]> = missingResourceScopes.map(
-        ({ resource, scopes }) => [resource.indicator, scopes.map(({ name }) => name)]
-      );
-      const resourceScopesToGrant: Record<string, string[]> = Object.fromEntries(
-        organizationsWithMissingResourceScopes.reduce<Array<[string, string[]]>>(
-          (entries, { missingResourceScopes }) => {
-            const organizationEntries: Array<[string, string[]]> = missingResourceScopes.map(
-              ({ resource, scopes }) => [resource.indicator, scopes.map(({ name }) => name)]
-            );
-
-            // The entries whose resource indicator is not present in the previous entries
-            const newEntries: Array<[string, string[]]> = organizationEntries.filter(
-              ([resourceIndicator]) =>
-                !entries.some(([indicator]) => indicator === resourceIndicator)
-            );
-
-            const existingEntries: Array<[string, string[]]> = entries.map(
-              ([indicator, scopes]) => {
-                const organizationEntry = organizationEntries.find(
-                  ([resourceIndicator]) => resourceIndicator === indicator
-                );
-
-                if (!organizationEntry) {
-                  return [indicator, scopes];
-                }
-
-                return [indicator, deduplicate([...scopes, ...organizationEntry[1]])];
-              }
-            );
-
-            return [...newEntries, ...existingEntries];
-          },
-          resourceScopesEntries
-        )
+      const resourceScopesToGrant = buildResourceScopesToGrant(
+        missingResourceScopes,
+        organizationsWithMissingResourceScopes
       );
 
       const resourceScopesToReject = buildResourceScopesToReject(
