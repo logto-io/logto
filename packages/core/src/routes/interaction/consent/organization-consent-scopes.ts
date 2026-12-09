@@ -10,6 +10,7 @@ import {
 import { deduplicate, type Nullable } from '@silverhand/essentials';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -117,6 +118,21 @@ export const getValidRequestedOrganizationScopes = ({
   );
 };
 
+/** Convert an organization consent scope configuration into the persisted JSONB column payload. */
+export const toConsentedOrganizationScopePayload = (
+  config: EnabledOrganizationConsentConfig
+): ApplicationUserConsentOrganizationScopes => ({
+  organizationScopes: deduplicate(config.organizationScopes.map(({ name }) => name)),
+  resourceScopes: Object.fromEntries(
+    config.organizationResourceScopes
+      .map(
+        ({ resource, scopes }) =>
+          [resource.indicator, deduplicate(scopes.map(({ name }) => name))] as const
+      )
+      .filter(([, scopes]) => scopes.length > 0)
+  ),
+});
+
 const toMissingResourceScopesList = ({
   organizationScopes,
   organizationResourceScopes,
@@ -207,4 +223,36 @@ export const computeOrganizationConsentScopes = ({
       filterOrganizationConsentConfig(enabledConfig, isPersistedScope)
     ),
   };
+};
+
+/** Merge personal missing resource scopes with this request's valid organization scopes for the session `Grant`. */
+export const buildIncrementalConsentResourceScopesToGrant = ({
+  personalMissingResourceScopes,
+  requestedOrgScopes,
+}: {
+  personalMissingResourceScopes: readonly MissingResourceScopes[];
+  requestedOrgScopes: ApplicationUserConsentOrganizationScopes;
+}): Record<string, string[]> => {
+  const entries: Array<readonly [string, readonly string[]]> = [
+    ...personalMissingResourceScopes.map(
+      ({ resource, scopes }) => [resource.indicator, scopes.map(({ name }) => name)] as const
+    ),
+    ...(requestedOrgScopes.organizationScopes.length > 0
+      ? [[ReservedResource.Organization, requestedOrgScopes.organizationScopes] as const]
+      : []),
+    ...Object.entries(requestedOrgScopes.resourceScopes),
+  ];
+
+  const merged = new Map<string, string[]>();
+
+  for (const [indicator, scopes] of entries) {
+    if (scopes.length === 0) {
+      continue;
+    }
+
+    const existing = merged.get(indicator) ?? [];
+    merged.set(indicator, deduplicate([...existing, ...scopes]));
+  }
+
+  return Object.fromEntries(merged.entries());
 };
