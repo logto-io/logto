@@ -25,6 +25,8 @@ type PendingRow = {
 };
 
 type SyncFixture = {
+  conflictCount?: number;
+  conflictSamples?: string[];
   pendingCount: number;
   tenantBatches?: Array<Array<{ id: string }>>;
   pendingBatches?: PendingRow[][];
@@ -32,6 +34,8 @@ type SyncFixture = {
 };
 
 const createSyncPool = ({
+  conflictCount = 0,
+  conflictSamples = [],
   pendingCount,
   tenantBatches = [],
   pendingBatches = [],
@@ -42,6 +46,10 @@ const createSyncPool = ({
   const upsertResults = upsertRowCounts.values();
 
   const query = vi.fn(async (statement: string, _values: readonly unknown[]) => {
+    if (statement.includes('conflict_count')) {
+      return createMockQueryResult([{ conflictCount, conflictSamples }]);
+    }
+
     if (statement.includes('as pending')) {
       return createMockQueryResult([{ pending: pendingCount }]);
     }
@@ -85,6 +93,7 @@ const createSyncPool = ({
   return {
     pool: createMockPool({ query }),
     query,
+    collisionCalls: () => callsMatching('conflict_count'),
     countCalls: () => callsMatching('as pending'),
     tenantBatchCalls: () => callsMatching('order by id'),
     pendingLookupCalls: () => callsMatching('where resources.tenant_id = any'),
@@ -102,28 +111,35 @@ describe('syncManagementApiScopes()', () => {
     vi.restoreAllMocks();
   });
 
-  it('rejects empty, predefined "all", or duplicate catalogs', async () => {
-    const { pool } = createSyncPool({ pendingCount: 0 });
+  it('fails before any writes if an existing built-in scope name already has role grants', async () => {
+    const { pool, collisionCalls, countCalls, tenantBatchCalls, upsertCalls } = createSyncPool({
+      conflictCount: 2,
+      conflictSamples: ['default:create:subject_tokens', 'tenant-2:read:users'],
+      pendingCount: 5,
+    });
 
-    await expect(syncManagementApiScopes(pool, [])).rejects.toThrow(/cannot be empty/);
-    await expect(
-      syncManagementApiScopes(pool, [{ name: 'all', description: 'all' }])
-    ).rejects.toThrow(/predefined "all" scope/);
-    await expect(
-      syncManagementApiScopes(pool, [
-        { name: 'read:users', description: 'a' },
-        { name: 'read:users', description: 'b' },
-      ])
-    ).rejects.toThrow(/Duplicate Management API scope name/);
+    await expect(syncManagementApiScopes(pool, sampleCatalog)).rejects.toThrow(
+      /Found 2 existing Management API scope\(s\) with built-in catalog names that already have role grants \(sample tenant:scope: default:create:subject_tokens, tenant-2:read:users\)/
+    );
+
+    expect(collisionCalls()).toHaveLength(1);
+    expect(collisionCalls()[0]?.[0]).toContain('from roles_scopes');
+    expect(collisionCalls()[0]?.[0]).toContain(
+      "resources.indicator = 'https://' || tenants.id || '.logto.app/api'"
+    );
+    expect(countCalls()).toEqual([]);
+    expect(tenantBatchCalls()).toEqual([]);
+    expect(upsertCalls()).toEqual([]);
   });
 
   it('skips batch scans and writes nothing when all eligible tenants are already up to date', async () => {
-    const { pool, countCalls, tenantBatchCalls, upsertCalls } = createSyncPool({
+    const { pool, collisionCalls, countCalls, tenantBatchCalls, upsertCalls } = createSyncPool({
       pendingCount: 0,
     });
 
     await syncManagementApiScopes(pool, sampleCatalog);
 
+    expect(collisionCalls()).toHaveLength(1);
     expect(countCalls()).toHaveLength(1);
     expect(tenantBatchCalls()).toEqual([]);
     expect(upsertCalls()).toEqual([]);
@@ -185,11 +201,9 @@ describe('syncManagementApiScopes()', () => {
       expect(statement).toContain('scopes.description is distinct from catalog.description');
     }
 
-    // Upserts preserve existing scope IDs/grants and skip concurrently deleted tenants.
+    // Upserts preserve existing scope IDs/grants and refresh only drifted descriptions.
     expect(upsertCalls()).toHaveLength(2);
     for (const [statement] of upsertCalls()) {
-      expect(statement).toContain('join tenants');
-      expect(statement).toContain('join resources');
       expect(statement).toContain('on conflict (tenant_id, resource_id, name) do update');
       expect(statement).toContain('set description = excluded.description');
       expect(statement).toContain('where scopes.description is distinct from excluded.description');
@@ -261,24 +275,12 @@ const createVerifyPool = (summary: {
 };
 
 describe('verifyManagementApiScopes()', () => {
-  it('rejects empty or duplicate catalogs', async () => {
-    const { pool } = createVerifyPool({
-      missingResourceCount: 0,
-      missingResourceTenants: [],
-      missingScopeCount: 0,
-      missingScopeTenants: [],
-    });
-
-    await expect(verifyManagementApiScopes(pool, [])).rejects.toThrow(/cannot be empty/);
-    await expect(
-      verifyManagementApiScopes(pool, [
-        { name: 'read:users', description: 'a' },
-        { name: 'read:users', description: 'b' },
-      ])
-    ).rejects.toThrow(/Duplicate Management API scope name/);
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('passes when every non-admin tenant has its canonical local MAPI resource and all scopes', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(vi.fn());
     const { pool, query } = createVerifyPool({
       missingResourceCount: 0,
       missingResourceTenants: [],
@@ -288,6 +290,7 @@ describe('verifyManagementApiScopes()', () => {
 
     await expect(verifyManagementApiScopes(pool, sampleCatalog)).resolves.toBeUndefined();
 
+    expect(warn).not.toHaveBeenCalled();
     expect(query).toHaveBeenCalledTimes(2);
     expect(query.mock.calls[0]?.[0]).toContain('set local statement_timeout = 0');
     expect(query.mock.calls[1]?.[0]).toContain(
@@ -296,7 +299,8 @@ describe('verifyManagementApiScopes()', () => {
     expect(query.mock.calls[1]?.[0]).toContain('where tenants.id <> $2');
   });
 
-  it('throws when any eligible tenant is missing its canonical local MAPI resource', async () => {
+  it('warns without throwing when tenants are missing their canonical local MAPI resource', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(vi.fn());
     const { pool } = createVerifyPool({
       missingResourceCount: 2,
       missingResourceTenants: ['tenant-a', 'tenant-b'],
@@ -304,15 +308,18 @@ describe('verifyManagementApiScopes()', () => {
       missingScopeTenants: [],
     });
 
-    await expect(verifyManagementApiScopes(pool, sampleCatalog)).rejects.toThrow(
-      /2 eligible tenant\(s\) missing canonical local Management API resource \(sample tenants: tenant-a, tenant-b\)/
+    await expect(verifyManagementApiScopes(pool, sampleCatalog)).resolves.toBeUndefined();
+
+    expect(warn).toHaveBeenCalledWith(
+      '2 eligible tenant(s) have no canonical local Management API resource and were skipped (sample tenants: tenant-a, tenant-b).'
     );
   });
 
   it('throws when any eligible tenant is missing catalog scopes', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(vi.fn());
     const { pool } = createVerifyPool({
-      missingResourceCount: 0,
-      missingResourceTenants: [],
+      missingResourceCount: 1,
+      missingResourceTenants: ['tenant-a'],
       missingScopeCount: 5,
       missingScopeTenants: ['tenant-c'],
     });
@@ -320,28 +327,16 @@ describe('verifyManagementApiScopes()', () => {
     await expect(verifyManagementApiScopes(pool, sampleCatalog)).rejects.toThrow(
       /5 missing Management API scope row\(s\) \(sample tenants: tenant-c\)/
     );
-  });
-
-  it('reports both missing resources and missing scopes together', async () => {
-    const { pool } = createVerifyPool({
-      missingResourceCount: 1,
-      missingResourceTenants: ['tenant-a'],
-      missingScopeCount: 3,
-      missingScopeTenants: ['tenant-b'],
-    });
-
-    await expect(verifyManagementApiScopes(pool, sampleCatalog)).rejects.toThrow(
-      /1 eligible tenant\(s\) missing canonical local Management API resource \(sample tenants: tenant-a\); 3 missing Management API scope row\(s\) \(sample tenants: tenant-b\)/
+    expect(warn).toHaveBeenCalledWith(
+      '1 eligible tenant(s) have no canonical local Management API resource and were skipped (sample tenants: tenant-a).'
     );
   });
 });
 
 const createRemovePool = ({
-  existingCount,
   tenantBatches = [],
   deleteRowCounts = [],
 }: {
-  existingCount: number;
   tenantBatches?: Array<Array<{ id: string }>>;
   deleteRowCounts?: number[];
 }) => {
@@ -349,10 +344,6 @@ const createRemovePool = ({
   const deleteResults = deleteRowCounts.values();
 
   const query = vi.fn(async (statement: string, _values: readonly unknown[]) => {
-    if (statement.includes('as existing')) {
-      return createMockQueryResult([{ existing: existingCount }]);
-    }
-
     if (statement.includes('from tenants') && statement.includes('order by id')) {
       const { value: batch } = tenantBatchResults.next();
 
@@ -396,12 +387,12 @@ describe('removeManagementApiScopes()', () => {
     vi.restoreAllMocks();
   });
 
-  it('skips batch scans when no catalog scopes exist', async () => {
-    const { pool, tenantBatchCalls, deleteCalls } = createRemovePool({ existingCount: 0 });
+  it('handles empty tenant list without issuing delete queries', async () => {
+    const { pool, tenantBatchCalls, deleteCalls } = createRemovePool({ tenantBatches: [[]] });
 
     await removeManagementApiScopes(pool, sampleCatalog);
 
-    expect(tenantBatchCalls()).toEqual([]);
+    expect(tenantBatchCalls()).toHaveLength(1);
     expect(deleteCalls()).toEqual([]);
     expect(sleep).not.toHaveBeenCalled();
   });
@@ -412,7 +403,6 @@ describe('removeManagementApiScopes()', () => {
     }));
     const secondBatch = [{ id: 'tenant-101' }];
     const { pool, tenantBatchCalls, deleteCalls } = createRemovePool({
-      existingCount: 3,
       tenantBatches: [firstBatch, secondBatch],
       deleteRowCounts: [2, 1],
     });

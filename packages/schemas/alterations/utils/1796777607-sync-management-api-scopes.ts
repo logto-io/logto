@@ -27,23 +27,56 @@ const buildCatalogCte = (
   )
 `;
 
-const assertValidCatalog = (catalog: readonly ManagementApiScopeCatalogEntry[]) => {
-  if (catalog.length === 0) {
-    throw new Error('Management API scope catalog cannot be empty.');
-  }
+const formatSample = (label: string, items: readonly string[]) =>
+  items.length > 0 ? ` (sample ${label}: ${items.join(', ')})` : '';
 
-  const seen = new Set<string>();
+type GrantedCollisionSummary = {
+  conflictCount: number;
+  conflictSamples: readonly string[];
+};
 
-  for (const { name } of catalog) {
-    if (name === 'all') {
-      throw new Error('Management API scope catalog must not include the predefined "all" scope.');
-    }
+/**
+ * Fails fast before any sync writes if an existing scope on a non-admin tenant's canonical local
+ * Management API resource already uses a built-in catalog name and has role grants (`roles_scopes`),
+ * preventing legacy pre-v1.16 custom scopes from silently inheriting built-in capabilities.
+ */
+const assertNoGrantedBuiltInScopeCollisions = async (
+  connection: CommonQueryMethods,
+  catalogNames: readonly string[]
+) => {
+  const { conflictCount, conflictSamples } = await connection.one<GrantedCollisionSummary>(sql`
+    with conflicting_scopes as (
+      select
+        scopes.tenant_id,
+        scopes.name as scope_name
+      from tenants
+      join resources
+        on resources.tenant_id = tenants.id
+        and resources.indicator = 'https://' || tenants.id || '.logto.app/api'
+      join scopes
+        on scopes.tenant_id = resources.tenant_id
+        and scopes.resource_id = resources.id
+        and scopes.name = any(${sql.array(catalogNames, 'varchar')})
+      where tenants.id <> ${adminTenantId}
+        and exists (
+          select 1
+          from roles_scopes
+          where roles_scopes.tenant_id = scopes.tenant_id
+            and roles_scopes.scope_id = scopes.id
+        )
+    )
+    select
+      (select count(*) from conflicting_scopes) as conflict_count,
+      coalesce(
+        (select array_agg(tenant_id || ':' || scope_name) from (select tenant_id, scope_name from conflicting_scopes order by tenant_id, scope_name limit ${sampleLimit}) as sample),
+        '{}'::text[]
+      ) as conflict_samples
+  `);
 
-    if (seen.has(name)) {
-      throw new Error(`Duplicate Management API scope name in catalog: ${name}`);
-    }
-
-    seen.add(name);
+  if (conflictCount > 0) {
+    throw new Error(
+      `Found ${conflictCount} existing Management API scope(s) with built-in catalog names that already have role grants${formatSample('tenant:scope', conflictSamples)}. Remove or revoke those legacy role grants before re-running this alteration so existing roles do not inherit built-in Management API capabilities.`
+    );
   }
 };
 
@@ -112,29 +145,17 @@ const upsertPendingScopeRows = async (
   const names = pendingRows.map(({ name }) => name);
   const descriptions = pendingRows.map(({ description }) => description);
 
-  // Join `tenants` and `resources` so concurrently deleted tenants are skipped instead of
-  // failing with a foreign-key error, and preserve existing scope IDs and role grants on conflict.
+  // Preserve existing scope IDs and role grants on conflict while refreshing drifted descriptions.
   const { rowCount } = await connection.query(sql`
     insert into scopes (id, tenant_id, resource_id, name, description)
-    select
-      incoming.id,
-      resources.tenant_id,
-      resources.id,
-      incoming.name,
-      incoming.description
+    select *
     from unnest(
       ${sql.array(ids, 'varchar')},
       ${sql.array(tenantIds, 'varchar')},
       ${sql.array(resourceIds, 'varchar')},
       ${sql.array(names, 'varchar')},
       ${sql.array(descriptions, 'text')}
-    ) as incoming(id, tenant_id, resource_id, name, description)
-    join tenants
-      on tenants.id = incoming.tenant_id
-    join resources
-      on resources.tenant_id = incoming.tenant_id
-      and resources.id = incoming.resource_id
-      and resources.indicator = 'https://' || incoming.tenant_id || '.logto.app/api'
+    )
     on conflict (tenant_id, resource_id, name) do update
       set description = excluded.description
       where scopes.description is distinct from excluded.description
@@ -199,10 +220,11 @@ export const syncManagementApiScopes = async (
   connection: CommonQueryMethods,
   catalog: readonly ManagementApiScopeCatalogEntry[]
 ) => {
-  assertValidCatalog(catalog);
-
   const catalogNames = catalog.map(({ name }) => name);
   const catalogDescriptions = catalog.map(({ description }) => description);
+
+  await assertNoGrantedBuiltInScopeCollisions(connection, catalogNames);
+
   const initialPending = await countPendingScopes(connection, catalogNames, catalogDescriptions);
 
   if (initialPending === 0) {
@@ -235,19 +257,16 @@ type VerificationSummary = {
   missingScopeTenants: readonly string[];
 };
 
-const formatTenantSample = (tenants: readonly string[]) =>
-  tenants.length > 0 ? ` (sample tenants: ${tenants.join(', ')})` : '';
-
 /**
- * Verifies every non-admin tenant has its canonical local Management API resource and all
- * catalog scopes, failing before alteration state is recorded if any are missing.
+ * Verifies every non-admin tenant with a canonical local Management API resource has all catalog
+ * scopes, failing before alteration state is recorded if any scopes are missing. Logs a warning
+ * for tenants without a canonical local Management API resource (which can legitimately occur on
+ * deployments created before v1.13.1).
  */
 export const verifyManagementApiScopes = async (
   connection: CommonQueryMethods,
   catalog: readonly ManagementApiScopeCatalogEntry[]
 ) => {
-  assertValidCatalog(catalog);
-
   const catalogNames = catalog.map(({ name }) => name);
 
   await connection.query(sql`set local statement_timeout = 0`);
@@ -303,16 +322,15 @@ export const verifyManagementApiScopes = async (
       ) as missing_scope_tenants
   `);
 
-  if (missingResourceCount > 0 || missingScopeCount > 0) {
-    const details = [
-      missingResourceCount > 0 &&
-        `${missingResourceCount} eligible tenant(s) missing canonical local Management API resource${formatTenantSample(missingResourceTenants)}`,
-      missingScopeCount > 0 &&
-        `${missingScopeCount} missing Management API scope row(s)${formatTenantSample(missingScopeTenants)}`,
-    ].filter(Boolean);
+  if (missingResourceCount > 0) {
+    console.warn(
+      `${missingResourceCount} eligible tenant(s) have no canonical local Management API resource and were skipped${formatSample('tenants', missingResourceTenants)}.`
+    );
+  }
 
+  if (missingScopeCount > 0) {
     throw new Error(
-      `Management API scope backfill verification failed: ${details.join('; ')}. Deploy again after resolving missing tenant resources or scopes.`
+      `Management API scope backfill verification failed: ${missingScopeCount} missing Management API scope row(s)${formatSample('tenants', missingScopeTenants)}. Deploy again after resolving missing tenant scopes.`
     );
   }
 };
@@ -326,24 +344,7 @@ export const removeManagementApiScopes = async (
   connection: CommonQueryMethods,
   catalog: readonly ManagementApiScopeCatalogEntry[]
 ) => {
-  assertValidCatalog(catalog);
-
   const catalogNames = catalog.map(({ name }) => name);
-  const { existing } = await connection.one<{ existing: number }>(sql`
-    select count(*) as existing
-    from scopes
-    join resources
-      on resources.tenant_id = scopes.tenant_id
-      and resources.id = scopes.resource_id
-    where scopes.tenant_id <> ${adminTenantId}
-      and resources.indicator = 'https://' || scopes.tenant_id || '.logto.app/api'
-      and scopes.name = any(${sql.array(catalogNames, 'varchar')})
-  `);
-
-  if (existing === 0) {
-    console.log('No catalog Management API scopes found to remove.');
-    return;
-  }
 
   const removedCount = await forEachNonAdminTenantBatch(connection, async (batchTenantIds) => {
     const { rowCount } = await connection.query(sql`
