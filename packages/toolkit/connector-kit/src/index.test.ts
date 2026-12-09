@@ -16,6 +16,7 @@ import {
   serviceConnectorIds,
   HostedMessagingError,
   HostedMessagingErrorReason,
+  smsServiceBrandingGuard,
 } from './index.js';
 
 describe('validateConfig', () => {
@@ -253,5 +254,6 @@ describe('connector identifiers and hosted messaging exports', () => {
     expect(error).toBeInstanceOf(HostedMessagingError);
     expect(error.code).toBe(ConnectorErrorCodes.UsageLimitExceeded);
     expect(error.reason).toBe(HostedMessagingErrorReason.InsufficientBalance);
+    expect(smsServiceBrandingGuard.parse({ brandName: ' Acme ' })).toEqual({ brandName: 'Acme' });
   });
 });

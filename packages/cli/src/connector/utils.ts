@@ -8,7 +8,6 @@ import type {
   ConnectorMetadata,
   GetConnectorConfig,
   GetCloudServiceClient,
-  GetHostedMessagingClient,
   GetI18nEmailTemplate,
   EmailConnector,
 } from '@logto/connector-kit';
@@ -94,7 +93,6 @@ export const parseMetadata = async (
   };
 };
 
-/* eslint-disable max-params -- preserve positional arguments alongside optional hosted messaging client */
 export const buildRawConnector = async <
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   T extends Router<any, any, BaseRoutes, string>,
@@ -103,15 +101,12 @@ export const buildRawConnector = async <
   connectorFactory: ConnectorFactory<T, U>,
   getConnectorConfig?: GetConnectorConfig,
   getCloudServiceClient?: GetCloudServiceClient<T>,
-  getI18nEmailTemplate?: U extends EmailConnector ? GetI18nEmailTemplate : undefined,
-  getHostedMessagingClient?: GetHostedMessagingClient
+  getI18nEmailTemplate?: U extends EmailConnector ? GetI18nEmailTemplate : undefined
 ): Promise<{ rawConnector: U; rawMetadata: ConnectorMetadata }> => {
-  /* eslint-enable max-params */
   const { createConnector, path: packagePath } = connectorFactory;
   const rawConnector = await createConnector({
     getConfig: getConnectorConfig ?? notImplemented,
     getCloudServiceClient,
-    getHostedMessagingClient,
     getI18nEmailTemplate,
   });
   validateConnectorModule(rawConnector);

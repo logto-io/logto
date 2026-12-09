@@ -5,16 +5,18 @@ import {
   type SmsConnector,
   type EmailConnector,
   demoConnectorIds,
+  HostedMessagingError,
+  serviceConnectorIds,
   TemplateType,
 } from '@logto/connector-kit';
-import { ServiceConnector, serviceConnectorIds } from '@logto/connector-kit';
 import { phoneRegEx, emailRegEx } from '@logto/core-kit';
 import { jsonObjectGuard, ConnectorType } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
+import type Client from '@withtyped/client';
 import { string, object } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { createCloudHostedMessagingClient } from '#src/libraries/hosted-messaging.js';
+import { createCloudMessagingClient } from '#src/libraries/hosted-messaging.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import assertThat from '#src/utils/assert-that.js';
 import { loadConnectorFactories } from '#src/utils/connectors/index.js';
@@ -24,9 +26,14 @@ import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 export default function connectorConfigTestingRoutes<T extends ManagementApiRouter>(
   ...[router, { cloudConnection, connectors }]: RouterInitArgs<T>
 ) {
-  const { getClient } = cloudConnection;
   const { getI18nEmailTemplate } = connectors;
-  const getHostedMessagingClient = async () => createCloudHostedMessagingClient(cloudConnection);
+  // eslint-disable-next-line @silverhand/fp/no-let
+  let messagingClient: Client<typeof CloudRouter> | undefined;
+  const getMessagingClient = async () => {
+    // eslint-disable-next-line @silverhand/fp/no-mutation
+    messagingClient ??= await createCloudMessagingClient(cloudConnection);
+    return messagingClient;
+  };
 
   router.post(
     '/connectors/:factoryId/test',
@@ -38,7 +45,7 @@ export default function connectorConfigTestingRoutes<T extends ManagementApiRout
         config: jsonObjectGuard,
         locale: string().optional(),
       }),
-      status: [204, 400, 404],
+      status: [204, 400, 404, 429],
     }),
     async (ctx, next) => {
       const {
@@ -79,25 +86,38 @@ export default function connectorConfigTestingRoutes<T extends ManagementApiRout
       } = await buildRawConnector<typeof CloudRouter, SmsConnector | EmailConnector>(
         connectorFactory,
         notImplemented,
-        conditional(ServiceConnector.Email === connectorFactory.metadata.id && getClient),
-        conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate),
         conditional(
-          serviceConnectorIds.includes(connectorFactory.metadata.id) && getHostedMessagingClient
-        )
+          serviceConnectorIds.includes(connectorFactory.metadata.id) && getMessagingClient
+        ),
+        conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate)
       );
 
-      await sendMessage(
-        {
-          to: subject,
-          type: TemplateType.Generic,
-          payload: {
-            code: '000000',
-            ...conditional(locale && { locale }),
+      try {
+        await sendMessage(
+          {
+            to: subject,
+            type: TemplateType.Generic,
+            payload: {
+              code: '000000',
+              ...conditional(locale && { locale }),
+            },
+            ip: ctx.request.ip,
           },
-          ip: ctx.request.ip,
-        },
-        config
-      );
+          config
+        );
+      } catch (error: unknown) {
+        if (error instanceof HostedMessagingError) {
+          throw new RequestError(
+            { code: 'connector.usage_limit_exceeded', status: 429 },
+            {
+              reason: error.reason,
+              ...conditional(error.countryCode && { countryCode: error.countryCode }),
+            }
+          );
+        }
+
+        throw error;
+      }
 
       ctx.status = 204;
 

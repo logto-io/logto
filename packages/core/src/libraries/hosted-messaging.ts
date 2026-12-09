@@ -1,64 +1,86 @@
+import type router from '@logto/cloud/routes';
 import {
   ConnectorError,
   ConnectorErrorCodes,
-  type HostedMessagingClient,
   HostedMessagingError,
   HostedMessagingErrorReason,
-  type HostedMessagingUsage,
-  TemplateType,
 } from '@logto/connector-kit';
-import { appendPath, conditional, trySafe } from '@silverhand/essentials';
-import ky, { HTTPError } from 'ky';
+import { trySafe } from '@silverhand/essentials';
+import Client from '@withtyped/client';
 import { z } from 'zod';
 
 import { type CloudConnectionLibrary } from './cloud-connection.js';
 
-const hostedMessagingErrorBodyGuard = z.object({
+const hostedMessagingErrorDetailsGuard = z.object({
   reason: z.string().nullish(),
   message: z.string().nullish(),
   errorDescription: z.string().nullish(),
   countryCode: z.string().nullish(),
 });
 
+const hostedMessagingErrorBodyGuard = hostedMessagingErrorDetailsGuard.extend({
+  error: hostedMessagingErrorDetailsGuard.nullish(),
+});
+
 const hostedMessagingErrorReasonGuard = z.nativeEnum(HostedMessagingErrorReason);
 
-const hostedMessagingEmailUsageGuard = z.object({
-  count: z.number(),
-  allowance: z.number().nullable().optional(),
-  overageCount: z.number().optional(),
-  overageCostMicroUsd: z.number().optional(),
-  overageRateMicroUsd: z.number().optional(),
-});
+type ResponseErrorLike = Error & {
+  response: {
+    status: number;
+    json: () => Promise<unknown>;
+    clone?: () => { json: () => Promise<unknown> };
+  };
+};
 
-const hostedMessagingSmsUsageGuard = z.object({
-  isEligible: z.boolean().optional(),
-  allowedCountries: z.array(z.string()).optional(),
-});
+const isResponseErrorLike = (error: unknown): error is ResponseErrorLike =>
+  error instanceof Error &&
+  'response' in error &&
+  typeof error.response === 'object' &&
+  error.response !== null &&
+  'status' in error.response &&
+  typeof error.response.status === 'number' &&
+  'json' in error.response &&
+  typeof error.response.json === 'function';
 
-const hostedMessagingWalletSummaryGuard = z.object({
-  paidBalanceMicroUsd: z.number(),
-  smsDailySpendMicroUsd: z.number().optional(),
-  smsDailySpendLimitMicroUsd: z.number().nullable().optional(),
-  emailDailySpendMicroUsd: z.number().optional(),
-  emailDailySpendLimitMicroUsd: z.number().nullable().optional(),
-});
+const pickFirstString = (...values: unknown[]): string | undefined =>
+  values.find((value): value is string => typeof value === 'string');
 
-const hostedMessagingUsageGuard = z.object({
-  email: hostedMessagingEmailUsageGuard.optional(),
-  sms: hostedMessagingSmsUsageGuard.optional(),
-  wallet: hostedMessagingWalletSummaryGuard.optional(),
-}) satisfies z.ZodType<HostedMessagingUsage>;
+const parseHostedMessagingError = (body: unknown): HostedMessagingError | undefined => {
+  const parsed = hostedMessagingErrorBodyGuard.safeParse(body);
 
-const emailUsageResponseGuard = z.union([
-  hostedMessagingEmailUsageGuard,
-  hostedMessagingUsageGuard,
-]);
+  if (!parsed.success) {
+    return;
+  }
 
-const buildUrl = (endpoint: string, pathname: string): string =>
-  appendPath(new URL(endpoint), pathname).toString();
+  const details = parsed.data.error ?? undefined;
+  const reasonResult = hostedMessagingErrorReasonGuard.safeParse(
+    details?.reason ?? parsed.data.reason
+  );
 
-const mapHostedMessagingError = async (error: unknown): Promise<unknown> => {
-  if (!(error instanceof HTTPError)) {
+  if (!reasonResult.success) {
+    return;
+  }
+
+  return new HostedMessagingError({
+    reason: reasonResult.data,
+    countryCode: pickFirstString(details?.countryCode, parsed.data.countryCode),
+    errorDescription: pickFirstString(
+      details?.errorDescription,
+      parsed.data.errorDescription,
+      details?.message,
+      parsed.data.message
+    ),
+  });
+};
+
+/**
+ * Map a `@withtyped/client` `ResponseError` from Cloud's messaging gateways into a
+ * {@link HostedMessagingError} (when a known {@link HostedMessagingErrorReason} is present at
+ * top-level or under `@withtyped/server`'s `error` wrapper) or a generic
+ * {@link ConnectorErrorCodes.UsageLimitExceeded} on plain 429 responses.
+ */
+export const mapHostedMessagingError = async (error: unknown): Promise<unknown> => {
+  if (!isResponseErrorLike(error)) {
     return error;
   }
 
@@ -67,19 +89,10 @@ const mapHostedMessagingError = async (error: unknown): Promise<unknown> => {
       ? error.response.clone().json()
       : error.response.json()
   );
-  const parsed = hostedMessagingErrorBodyGuard.safeParse(body);
+  const mapped = parseHostedMessagingError(body);
 
-  if (parsed.success) {
-    const { reason, message, errorDescription, countryCode } = parsed.data;
-    const reasonResult = hostedMessagingErrorReasonGuard.safeParse(reason);
-
-    if (reasonResult.success) {
-      return new HostedMessagingError({
-        reason: reasonResult.data,
-        errorDescription: errorDescription ?? message ?? undefined,
-        countryCode: countryCode ?? undefined,
-      });
-    }
+  if (mapped) {
+    return mapped;
   }
 
   if (error.response.status === 429) {
@@ -89,84 +102,23 @@ const mapHostedMessagingError = async (error: unknown): Promise<unknown> => {
   return error;
 };
 
-const withHostedMessagingError = async <T>(run: () => Promise<T>): Promise<T> => {
-  try {
-    return await run();
-  } catch (error: unknown) {
-    throw await mapHostedMessagingError(error);
-  }
-};
-
-export const createCloudHostedMessagingClient = (
+/**
+ * Create a `@withtyped/client` configured for Cloud's hosted messaging routes with bearer token
+ * injection and gateway error mapping in `before.error`.
+ */
+export const createCloudMessagingClient = async (
   cloudConnection: Pick<CloudConnectionLibrary, 'getCloudConnectionData' | 'getAccessToken'>
-): HostedMessagingClient => {
-  const getRequestContext = async () =>
-    Promise.all([cloudConnection.getCloudConnectionData(), cloudConnection.getAccessToken()]);
+): Promise<Client<typeof router>> => {
+  const { endpoint } = await cloudConnection.getCloudConnectionData();
 
-  return {
-    sendEmail: async ({ to, type, payload, ip }) =>
-      withHostedMessagingError(async () => {
-        const [{ endpoint }, accessToken] = await getRequestContext();
-
-        await ky.post(buildUrl(endpoint, 'services/mails'), {
-          headers: { Authorization: `Bearer ${accessToken}` },
-          json: {
-            data: {
-              to,
-              type,
-              payload,
-              // Forward the IP for invitations only, where it is the Management API caller's. For
-              // other templates it is usually an end user's, which Logto Cloud does not need.
-              ...conditional(type === TemplateType.OrganizationInvitation && ip && { ip }),
-            },
-          },
-        });
-      }),
-
-    sendSms: async ({ to, type, payload }) =>
-      withHostedMessagingError(async () => {
-        const [{ endpoint }, accessToken] = await getRequestContext();
-
-        await ky.post(buildUrl(endpoint, 'services/sms'), {
-          headers: { Authorization: `Bearer ${accessToken}` },
-          json: {
-            data: {
-              to,
-              type,
-              payload,
-            },
-          },
-        });
-      }),
-
-    getUsage: async (options) =>
-      withHostedMessagingError(async () => {
-        const [{ endpoint }, accessToken] = await getRequestContext();
-
-        if (options?.channel === 'sms') {
-          const response = await ky
-            .get(buildUrl(endpoint, 'services/sms/usage'), {
-              headers: { Authorization: `Bearer ${accessToken}` },
-            })
-            .json();
-
-          return hostedMessagingUsageGuard.parse(response);
-        }
-
-        const response = await ky
-          .get(buildUrl(endpoint, 'services/mails/usage'), {
-            headers: { Authorization: `Bearer ${accessToken}` },
-            ...conditional(
-              options?.startFrom && {
-                searchParams: { from: options.startFrom.toISOString() },
-              }
-            ),
-          })
-          .json();
-
-        const parsed = emailUsageResponseGuard.parse(response);
-
-        return 'count' in parsed ? { email: parsed } : parsed;
-      }),
-  };
+  return new Client<typeof router>({
+    // TODO @sijie @darcy remove the 'api' appending in getCloudConnectionData()
+    baseUrl: endpoint.replace('/api', ''),
+    headers: async () => ({
+      Authorization: `Bearer ${await cloudConnection.getAccessToken()}`,
+    }),
+    before: {
+      error: mapHostedMessagingError,
+    },
+  });
 };

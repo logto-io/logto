@@ -5,9 +5,10 @@ import {
   HostedMessagingErrorReason,
   TemplateType,
 } from '@logto/connector-kit';
+import { ResponseError } from '@withtyped/client';
 import nock from 'nock';
 
-import { createCloudHostedMessagingClient } from './hosted-messaging.js';
+import { createCloudMessagingClient, mapHostedMessagingError } from './hosted-messaging.js';
 
 const { jest } = import.meta;
 
@@ -25,180 +26,124 @@ const cloudConnection = {
   getAccessToken: jest.fn(async () => accessToken),
 };
 
-describe('createCloudHostedMessagingClient', () => {
-  const client = createCloudHostedMessagingClient(cloudConnection);
+describe('mapHostedMessagingError()', () => {
+  it('maps withtyped RequestError { message, error: { reason, countryCode } } body', async () => {
+    const response = new Response(
+      JSON.stringify({
+        message: 'Region blocked.',
+        error: {
+          reason: HostedMessagingErrorReason.CountryNotAllowed,
+          countryCode: 'GB',
+        },
+      }),
+      { status: 400, headers: { 'content-type': 'application/json' } }
+    );
 
+    const mapped = await mapHostedMessagingError(new ResponseError(response));
+
+    expect(mapped).toBeInstanceOf(HostedMessagingError);
+    expect(mapped).toMatchObject({
+      name: 'HostedMessagingError',
+      code: ConnectorErrorCodes.UsageLimitExceeded,
+      reason: HostedMessagingErrorReason.CountryNotAllowed,
+      countryCode: 'GB',
+      errorDescription: 'Region blocked.',
+      data: undefined,
+    });
+  });
+
+  it('maps top-level structured reason responses', async () => {
+    const response = new Response(
+      JSON.stringify({
+        reason: HostedMessagingErrorReason.InsufficientBalance,
+        errorDescription: 'Insufficient wallet balance.',
+      }),
+      { status: 429, headers: { 'content-type': 'application/json' } }
+    );
+
+    const mapped = await mapHostedMessagingError(new ResponseError(response));
+
+    expect(mapped).toBeInstanceOf(HostedMessagingError);
+    expect(mapped).toMatchObject({
+      code: ConnectorErrorCodes.UsageLimitExceeded,
+      reason: HostedMessagingErrorReason.InsufficientBalance,
+      errorDescription: 'Insufficient wallet balance.',
+    });
+  });
+
+  it('falls back to UsageLimitExceeded ConnectorError on plain 429 responses', async () => {
+    const response = new Response(JSON.stringify({ message: 'Service usage limit reached.' }), {
+      status: 429,
+      headers: { 'content-type': 'application/json' },
+    });
+
+    const mapped = await mapHostedMessagingError(new ResponseError(response));
+
+    expect(mapped).toMatchObject(new ConnectorError(ConnectorErrorCodes.UsageLimitExceeded));
+  });
+
+  it('returns other HTTP errors unchanged', async () => {
+    const response = new Response(JSON.stringify({ message: 'Internal error' }), {
+      status: 500,
+      headers: { 'content-type': 'application/json' },
+    });
+    const original = new ResponseError(response);
+
+    await expect(mapHostedMessagingError(original)).resolves.toBe(original);
+  });
+});
+
+describe('createCloudMessagingClient()', () => {
   afterEach(() => {
     nock.cleanAll();
   });
 
-  describe('sendEmail()', () => {
-    it('posts to /services/mails and forwards ip only for organization invitations', async () => {
-      nock('https://cloud.logto.dev', {
-        reqheaders: { authorization: `Bearer ${accessToken}` },
+  it('attaches bearer token and forwards requests to /api/services/mails', async () => {
+    const client = await createCloudMessagingClient(cloudConnection);
+
+    nock('https://cloud.logto.dev', {
+      reqheaders: { authorization: `Bearer ${accessToken}` },
+    })
+      .post('/api/services/mails', {
+        data: {
+          to: 'user@example.com',
+          type: TemplateType.SignIn,
+          payload: { code: '123456', senderName: 'Logto' },
+        },
       })
-        .post('/api/services/mails', {
+      .reply(204);
+
+    await client.post('/api/services/mails', {
+      body: {
+        data: {
+          to: 'user@example.com',
+          type: TemplateType.SignIn,
+          payload: { code: '123456', senderName: 'Logto' },
+        },
+      },
+    });
+  });
+
+  it('maps 429 error responses via before.error hook', async () => {
+    const client = await createCloudMessagingClient(cloudConnection);
+
+    nock('https://cloud.logto.dev')
+      .post('/api/services/mails')
+      .reply(429, {
+        message: 'Wallet balance insufficient.',
+        error: { reason: HostedMessagingErrorReason.InsufficientBalance },
+      });
+
+    await expect(
+      client.post('/api/services/mails', {
+        body: {
           data: {
             to: 'user@example.com',
             type: TemplateType.SignIn,
-            payload: { code: '123456', senderName: 'Logto' },
+            payload: { code: '123456' },
           },
-        })
-        .reply(204);
-
-      await client.sendEmail({
-        to: 'user@example.com',
-        type: TemplateType.SignIn,
-        payload: { code: '123456', senderName: 'Logto' },
-        ip: '203.0.113.1',
-      });
-
-      nock('https://cloud.logto.dev', {
-        reqheaders: { authorization: `Bearer ${accessToken}` },
+        },
       })
-        .post('/api/services/mails', {
-          data: {
-            to: 'invitee@example.com',
-            type: TemplateType.OrganizationInvitation,
-            payload: { link: 'https://example.com/invite' },
-            ip: '203.0.113.1',
-          },
-        })
-        .reply(204);
-
-      await client.sendEmail({
-        to: 'invitee@example.com',
-        type: TemplateType.OrganizationInvitation,
-        payload: { link: 'https://example.com/invite' },
-        ip: '203.0.113.1',
-      });
-    });
-  });
-
-  describe('sendSms()', () => {
-    it('posts to /services/sms with data payload', async () => {
-      nock('https://cloud.logto.dev', {
-        reqheaders: { authorization: `Bearer ${accessToken}` },
-      })
-        .post('/api/services/sms', {
-          data: {
-            to: '+14155550100',
-            type: TemplateType.SignIn,
-            payload: { code: '123456', brandName: 'Acme' },
-          },
-        })
-        .reply(204);
-
-      await client.sendSms({
-        to: '+14155550100',
-        type: TemplateType.SignIn,
-        payload: { code: '123456', brandName: 'Acme' },
-        ip: '203.0.113.1',
-      });
-    });
-
-    it('maps structured HostedMessagingErrorReason responses', async () => {
-      nock('https://cloud.logto.dev').post('/api/services/sms').reply(400, {
-        reason: HostedMessagingErrorReason.CountryNotAllowed,
-        message: 'Country GB is not enabled.',
-        countryCode: 'GB',
-      });
-
-      await expect(
-        client.sendSms({
-          to: '+447911123456',
-          type: TemplateType.SignIn,
-          payload: { code: '123456' },
-        })
-      ).rejects.toMatchObject({
-        name: 'HostedMessagingError',
-        code: ConnectorErrorCodes.InvalidRequestParameters,
-        reason: HostedMessagingErrorReason.CountryNotAllowed,
-        countryCode: 'GB',
-        errorDescription: 'Country GB is not enabled.',
-      });
-    });
-
-    it('maps insufficient balance reason to UsageLimitExceeded HostedMessagingError', async () => {
-      nock('https://cloud.logto.dev').post('/api/services/sms').reply(429, {
-        reason: HostedMessagingErrorReason.InsufficientBalance,
-        errorDescription: 'Insufficient wallet balance.',
-      });
-
-      await expect(
-        client.sendSms({
-          to: '+14155550100',
-          type: TemplateType.SignIn,
-          payload: { code: '123456' },
-        })
-      ).rejects.toBeInstanceOf(HostedMessagingError);
-    });
-
-    it('falls back to UsageLimitExceeded ConnectorError on plain 429 responses', async () => {
-      nock('https://cloud.logto.dev').post('/api/services/mails').reply(429, {
-        message: 'Service usage limit reached.',
-      });
-
-      await expect(
-        client.sendEmail({
-          to: 'user@example.com',
-          type: TemplateType.SignIn,
-          payload: { code: '123456' },
-        })
-      ).rejects.toMatchObject(new ConnectorError(ConnectorErrorCodes.UsageLimitExceeded));
-    });
-
-    it('rethrows other HTTP errors', async () => {
-      nock('https://cloud.logto.dev').post('/api/services/sms').reply(500, {
-        message: 'Internal error',
-      });
-
-      await expect(
-        client.sendSms({
-          to: '+14155550100',
-          type: TemplateType.SignIn,
-          payload: { code: '123456' },
-        })
-      ).rejects.toMatchObject({ name: 'HTTPError' });
-    });
-  });
-
-  describe('getUsage()', () => {
-    it('fetches email usage with optional from query param', async () => {
-      const startFrom = new Date('2026-12-01T00:00:00.000Z');
-      nock('https://cloud.logto.dev', {
-        reqheaders: { authorization: `Bearer ${accessToken}` },
-      })
-        .get('/api/services/mails/usage')
-        .query({ from: startFrom.toISOString() })
-        .reply(200, { count: 15 });
-
-      await expect(client.getUsage({ channel: 'email', startFrom })).resolves.toEqual({
-        email: { count: 15 },
-      });
-    });
-
-    it('defaults to email channel when options are omitted', async () => {
-      nock('https://cloud.logto.dev').get('/api/services/mails/usage').reply(200, { count: 7 });
-
-      await expect(client.getUsage()).resolves.toEqual({
-        email: { count: 7 },
-      });
-    });
-
-    it('fetches sms usage from /services/sms/usage', async () => {
-      const payload = {
-        sms: { isEligible: true, allowedCountries: ['US', 'CA'] },
-        wallet: { paidBalanceMicroUsd: 2_500_000, smsDailySpendMicroUsd: 10_000 },
-      };
-
-      nock('https://cloud.logto.dev', {
-        reqheaders: { authorization: `Bearer ${accessToken}` },
-      })
-        .get('/api/services/sms/usage')
-        .reply(200, payload);
-
-      await expect(client.getUsage({ channel: 'sms' })).resolves.toEqual(payload);
-    });
+    ).rejects.toBeInstanceOf(HostedMessagingError);
   });
 });
