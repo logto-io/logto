@@ -124,30 +124,21 @@ const smsBrandNameDisallowedCharsRegEx = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
 const smsBrandNamePhoneLikeDigitsRegEx = /(?:\p{Nd}[^\p{L}\p{Nd}]*){7,}/u;
 
 export const smsServiceBrandingGuard = z.object({
-  brandName: z.preprocess(
-    (value) => {
-      if (typeof value !== 'string') {
-        return value;
-      }
-
-      const trimmed = value.trim();
-
-      return trimmed === '' ? undefined : trimmed;
-    },
-    z
-      .string()
-      .max(maxSmsBrandNameLength, `Brand name must be at most ${maxSmsBrandNameLength} characters.`)
-      .refine(
-        (value) => !smsBrandNameDisallowedCharsRegEx.test(value),
-        'Control or invisible formatting characters are not allowed in brand name.'
-      )
-      .refine((value) => !urlRegEx.test(value), 'URL is not allowed in brand name.')
-      .refine(
-        (value) => !smsBrandNamePhoneLikeDigitsRegEx.test(value),
-        'Phone numbers are not allowed in brand name.'
-      )
-      .optional()
-  ),
+  brandName: z
+    .string()
+    .trim()
+    .max(maxSmsBrandNameLength, `Brand name must be at most ${maxSmsBrandNameLength} characters.`)
+    .refine(
+      (value) => !smsBrandNameDisallowedCharsRegEx.test(value),
+      'Control or invisible formatting characters are not allowed in brand name.'
+    )
+    .refine((value) => !urlRegEx.test(value), 'URL is not allowed in brand name.')
+    .refine(
+      (value) => !smsBrandNamePhoneLikeDigitsRegEx.test(value),
+      'Phone numbers are not allowed in brand name.'
+    )
+    .transform((value) => (value === '' ? undefined : value))
+    .optional(),
 });
 
 export type SmsServiceBranding = z.infer<typeof smsServiceBrandingGuard>;

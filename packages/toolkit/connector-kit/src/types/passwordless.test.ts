@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, expectTypeOf, it } from 'vitest';
+import { type z } from 'zod';
 
 import {
   emailServiceBrandingGuard,
@@ -70,8 +71,13 @@ describe('emailServiceBrandingGuard senderName', () => {
 
 describe('smsServiceBrandingGuard', () => {
   it('accepts valid brand names, trims whitespace, and converts empty strings to undefined', () => {
-    expect(smsServiceBrandingGuard.parse({})).toEqual({ brandName: undefined });
-    expect(smsServiceBrandingGuard.parse({ brandName: '   ' })).toEqual({ brandName: undefined });
+    expectTypeOf<z.input<typeof smsServiceBrandingGuard>>().toEqualTypeOf<
+      z.output<typeof smsServiceBrandingGuard>
+    >();
+    expect(smsServiceBrandingGuard.parse({})).toStrictEqual({});
+    expect(smsServiceBrandingGuard.parse({ brandName: '   ' })).toStrictEqual({
+      brandName: undefined,
+    });
     expect(smsServiceBrandingGuard.parse({ brandName: '  Acme App  ' })).toEqual({
       brandName: 'Acme App',
     });
