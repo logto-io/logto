@@ -72,6 +72,10 @@ export const publicOrganizationGuard = Organizations.guard
 
 export type PublicOrganization = z.infer<typeof publicOrganizationGuard>;
 
+/**
+ * Define the per-organization connection status and split between newly requested and previously
+ * consented scopes for the experience consent page.
+ */
 export const organizationConsentScopesResponseGuard = z.object({
   isConnected: z.boolean(),
   missingResourceScopes: missingResourceScopesGuard.array(),

@@ -13,7 +13,6 @@ import {
   computeOrganizationConsentScopes,
   getRequestedResourceIndicators,
   getValidRequestedOrganizationScopes,
-  parseBoundOrganizationId,
   parseRequestedResources,
   parseRequestedScopes,
   type EnabledOrganizationConsentConfig,
@@ -71,7 +70,7 @@ const enabledConfig: EnabledOrganizationConsentConfig = {
 };
 
 describe('organization consent scope helpers', () => {
-  it('parses whitespace-separated scopes, resources, and bound organization_id', () => {
+  it('parses whitespace-separated scopes and resource indicators', () => {
     expect(parseRequestedScopes('  openid   profile\tread:project openid  ')).toEqual([
       'openid',
       'profile',
@@ -86,15 +85,14 @@ describe('organization consent scope helpers', () => {
     ).toEqual(['https://api.a.com', 'https://api.b.com']);
     expect(parseRequestedResources(123)).toEqual([]);
 
-    expect(parseBoundOrganizationId('org-1')).toBe('org-1');
-    expect(parseBoundOrganizationId('')).toBeUndefined();
-    expect(parseBoundOrganizationId()).toBeUndefined();
-
     expect(
       getRequestedResourceIndicators(['https://api.a.com'], {
         'https://api.b.com': ['read'],
       })
     ).toEqual(new Set(['https://api.a.com', 'https://api.b.com']));
+    expect(getRequestedResourceIndicators('https://api.default.com', {})).toEqual(
+      new Set(['https://api.default.com'])
+    );
   });
 
   it('computes valid requested org-level scopes gated by requested resource indicators and app config', () => {

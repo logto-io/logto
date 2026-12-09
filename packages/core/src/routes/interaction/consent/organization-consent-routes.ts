@@ -15,6 +15,7 @@ import koaGuard from '#src/middleware/koa-guard.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
 import { isThirdPartyApplication } from '#src/oidc/resource.js';
+import { readOptionalQueryString } from '#src/oidc/utils.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -24,12 +25,14 @@ import {
   getEnabledOrganizationConsentConfig,
   getRequestedResourceIndicators,
   getValidRequestedOrganizationScopes,
-  parseBoundOrganizationId,
   parseRequestedScopes,
 } from './organization-consent-scopes.js';
 
 const { InvalidClient, InvalidRequest } = errors;
 
+/**
+ * Register per-organization consent lookup routes under `${consentPath}/organizations`.
+ */
 export const registerOrganizationConsentRoutes = <T extends IRouterParamContext>(
   router: Router<unknown, WithInteractionDetailsContext<T>>,
   consentPath: string,
@@ -40,6 +43,10 @@ export const registerOrganizationConsentRoutes = <T extends IRouterParamContext>
     return;
   }
 
+  /**
+   * Get per-organization connection status, newly requested scopes, and previously consented
+   * scopes on demand for the active consent interaction.
+   */
   router.get(
     `${consentPath}/organizations/:organizationId`,
     koaGuard({
@@ -85,7 +92,7 @@ export const registerOrganizationConsentRoutes = <T extends IRouterParamContext>
         new InvalidRequest('organizations scope is required')
       );
 
-      const parsedBoundOrganizationId = parseBoundOrganizationId(boundOrganizationId);
+      const parsedBoundOrganizationId = readOptionalQueryString(boundOrganizationId);
 
       assertThat(
         !parsedBoundOrganizationId || parsedBoundOrganizationId === organizationId,

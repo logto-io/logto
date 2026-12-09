@@ -15,6 +15,9 @@ import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 
+/**
+ * Organization-level scopes and API resource scopes enabled for user consent on an application.
+ */
 export type EnabledOrganizationConsentConfig = {
   organizationScopes: readonly OrganizationScope[];
   organizationResourceScopes: ReadonlyArray<{
@@ -23,6 +26,10 @@ export type EnabledOrganizationConsentConfig = {
   }>;
 };
 
+/**
+ * Assert that `userId` is a member of `organizationId`, throwing `403 organization.require_membership`
+ * otherwise.
+ */
 export const assertOrganizationMembership = async (
   queries: Queries,
   organizationId: string,
@@ -36,9 +43,11 @@ export const assertOrganizationMembership = async (
   assertThat(isMember, new RequestError({ code: 'organization.require_membership', status: 403 }));
 };
 
+/** Split and deduplicate a whitespace-separated OAuth `scope` parameter string. */
 export const parseRequestedScopes = (scope?: unknown): string[] =>
   typeof scope === 'string' ? deduplicate(scope.split(/\s+/).filter(Boolean)) : [];
 
+/** Normalize a single or repeated OAuth `resource` parameter into deduplicated indicators. */
 export const parseRequestedResources = (resource?: unknown): string[] => {
   if (typeof resource === 'string') {
     return resource.length > 0 ? [resource] : [];
@@ -53,15 +62,21 @@ export const parseRequestedResources = (resource?: unknown): string[] => {
   return [];
 };
 
-export const parseBoundOrganizationId = (organizationId?: unknown): string | undefined =>
-  typeof organizationId === 'string' && organizationId.length > 0 ? organizationId : undefined;
-
+/**
+ * Collect all resource indicators requested by the current authorization interaction.
+ *
+ * `oidc-provider`'s `checkResource` middleware already materializes `defaultResource` into
+ * `interactionDetails.params.resource` before persisting the interaction, even when the client
+ * omitted `resource` and the current `Grant` already covers its scopes. Unioning
+ * `Object.keys(allMissingResourceScopes)` acts as a defensive fallback.
+ */
 export const getRequestedResourceIndicators = (
   resource: unknown,
   allMissingResourceScopes: Record<string, string[]>
 ): ReadonlySet<string> =>
   new Set([...parseRequestedResources(resource), ...Object.keys(allMissingResourceScopes)]);
 
+/** Fetch the organization scopes and organization API resource scopes enabled on an application. */
 export const getEnabledOrganizationConsentConfig = async (
   libraries: Pick<Libraries, 'applications'>,
   applicationId: string
@@ -77,6 +92,10 @@ export const getEnabledOrganizationConsentConfig = async (
   };
 };
 
+/**
+ * Filter an application's enabled organization consent configuration down to the scopes and
+ * resource indicators requested by the active interaction.
+ */
 export const getValidRequestedOrganizationScopes = ({
   enabledConfig,
   requestedScopes,
@@ -172,6 +191,11 @@ const getEffectivePersistedScopes = (
   };
 };
 
+/**
+ * Compute an organization's connection status and split between newly requested
+ * (`missingResourceScopes`) and already approved (`consentedResourceScopes`) permissions from the
+ * application's enabled configuration and persisted consent row, without live-role queries.
+ */
 export const computeOrganizationConsentScopes = ({
   enabledConfig,
   requestedOrgConfig,
