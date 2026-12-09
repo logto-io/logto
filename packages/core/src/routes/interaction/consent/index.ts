@@ -1,21 +1,17 @@
 import { UserScope } from '@logto/core-kit';
 import {
-  ApplicationType,
-  applicationSignInExperienceGuard,
-  buildBuiltInApplicationDataForTenant,
   type ConsentInfoResponse,
   consentInfoResponseGuard,
   Organizations,
-  publicApplicationGuard,
   publicUserInfoGuard,
-  isBuiltInApplicationId,
 } from '@logto/schemas';
-import { conditional, conditionalString, deduplicate } from '@silverhand/essentials';
+import { conditional, deduplicate } from '@silverhand/essentials';
 import type Router from 'koa-router';
 import { type IRouterParamContext } from 'koa-router';
 import { errors } from 'oidc-provider';
 import { z } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import { consent, getMissingScopes } from '#src/libraries/session/index.js';
 import koaAppAccessControl from '#src/middleware/koa-app-access-control.js';
 import koaGuard from '#src/middleware/koa-guard.js';
@@ -26,7 +22,9 @@ import assertThat from '#src/utils/assert-that.js';
 
 import { interactionPrefix } from '../const.js';
 
+import { getConsentApplicationDisplayData } from './application-display.js';
 import { registerOrganizationConsentRoutes } from './organization-consent-routes.js';
+import { buildIncrementalConsentInfoResponse } from './organization-consent.js';
 import {
   buildResourceScopesToReject,
   filterAndParseMissingResourceScopes,
@@ -220,7 +218,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
   router.get(
     consentPath,
     koaGuard({
-      status: [200, 400],
+      status: [200, 400, 403],
       response: consentInfoResponseGuard,
     }),
     koaAppAccessControl(envSet, libraries),
@@ -229,7 +227,13 @@ export default function consentRoutes<T extends IRouterParamContext>(
 
       const {
         session,
-        params: { client_id: clientId, redirect_uri: redirectUri },
+        params: {
+          client_id: clientId,
+          redirect_uri: redirectUri,
+          scope,
+          resource,
+          organization_id: boundOrganizationId,
+        },
         prompt,
       } = interactionDetails;
 
@@ -244,65 +248,13 @@ export default function consentRoutes<T extends IRouterParamContext>(
 
       const treatAsCimdClient = shouldTreatAsCimdClient(envSet, clientId);
 
-      /**
-       * CIMD clients are unregistered: display data comes from the provider-resolved metadata
-       * document (cache-backed) instead of the applications table, and no application-level
-       * sign-in experience or device-flow variant exists for them.
-       */
-      const getApplicationDisplayData = async (): Promise<{
-        application: ConsentInfoResponse['application'];
-        isDeviceFlowApplication: boolean;
-      }> => {
-        if (treatAsCimdClient) {
-          const client = await provider.Client.find(clientId);
-          assertThat(client, new InvalidClient('client must be available'));
-
-          /**
-           * The document's `client_name` is fully controlled by the remote, unregistered client,
-           * so it must never be the page's only identity signal (CIMD draft-02 §8.5) — the
-           * unforgeable identifier URL rides in `id` for the consent page to render beside it.
-           *
-           * `client_name` is optional in the document and the provider neither requires nor
-           * defaults it, so an absent name stays absent: it empties rather than borrowing another
-           * value, and the consent page owns what to show in its place.
-           */
-          return {
-            application: {
-              id: clientId,
-              name: conditionalString(client.clientName),
-              termsOfUseUrl: client.tosUri,
-              privacyPolicyUrl: client.policyUri,
-              ...conditional(client.logoUri && { branding: { logoUrl: client.logoUri } }),
-            },
-            isDeviceFlowApplication: false,
-          };
-        }
-
-        const application = isBuiltInApplicationId(clientId)
-          ? buildBuiltInApplicationDataForTenant('', clientId)
-          : await queries.applications.findApplicationById(clientId);
-
-        const applicationSignInExperience =
-          await queries.applicationSignInExperiences.safeFindSignInExperienceByApplicationId(
-            clientId
-          );
-
-        return {
-          // Merge the public application data and application sign-in-experience data
-          application: {
-            ...publicApplicationGuard.parse(application),
-            ...conditional(
-              applicationSignInExperience &&
-                applicationSignInExperienceGuard.parse(applicationSignInExperience)
-            ),
-          },
-          isDeviceFlowApplication:
-            application.type === ApplicationType.Native &&
-            Boolean(application.customClientMetadata.isDeviceFlow),
-        };
-      };
-
-      const { application, isDeviceFlowApplication } = await getApplicationDisplayData();
+      const { application, isDeviceFlowApplication, isThirdParty } =
+        await getConsentApplicationDisplayData({
+          provider,
+          queries,
+          clientId,
+          treatAsCimdClient,
+        });
 
       if (!isDeviceFlowApplication) {
         assertThat(
@@ -327,10 +279,30 @@ export default function consentRoutes<T extends IRouterParamContext>(
         );
       }
 
-      const userInfo = await queries.users.findUserById(accountId);
-
       const { missingOIDCScope, missingResourceScopes: allMissingResourceScopes = {} } =
         getMissingScopes(prompt);
+
+      // DEV: Incremental organization consent
+      if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient && isThirdParty) {
+        ctx.body = await buildIncrementalConsentInfoResponse({
+          envSet,
+          queries,
+          libraries,
+          application,
+          applicationId: clientId,
+          userId: accountId,
+          redirectUri,
+          requestedScope: scope,
+          requestedResource: resource,
+          boundOrganizationIdParam: boundOrganizationId,
+          missingOIDCScope,
+          allMissingResourceScopes,
+        });
+
+        return next();
+      }
+
+      const userInfo = await queries.users.findUserById(accountId);
 
       // The missingResourceScopes from the prompt details are from `getResourceServerInfo`,
       // which contains resource scopes and organization resource scopes.
