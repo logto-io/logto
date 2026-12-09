@@ -1,3 +1,8 @@
+import {
+  HostedMessagingError,
+  HostedMessagingErrorReason,
+  TemplateType,
+} from '@logto/connector-kit';
 import { GlobalValues } from '@logto/shared';
 import { createMockUtils } from '@logto/shared/esm';
 import nock from 'nock';
@@ -10,6 +15,7 @@ const { jest } = import.meta;
 const { mockEsmWithActual } = createMockUtils(jest);
 
 const adminEndpoint = 'http://mock.com';
+const cloudEndpoint = 'https://cloud.logto.dev';
 const mockAccessToken = 'mockAccessToken';
 const getIsDevFeaturesEnabled = jest.fn(() => false);
 await mockEsmWithActual('#src/env-set/index.js', () => ({
@@ -23,6 +29,10 @@ await mockEsmWithActual('#src/env-set/index.js', () => ({
         adminUrlSet: {
           ...values.adminUrlSet,
           endpoint: new URL(adminEndpoint),
+        },
+        cloudUrlSet: {
+          ...values.cloudUrlSet,
+          endpoint: new URL(cloudEndpoint),
         },
       };
     },
@@ -102,6 +112,72 @@ describe('getAccessToken()', () => {
 
     await expect(getFreshAccessToken()).resolves.toBe(mockAccessToken);
     getIsDevFeaturesEnabled.mockReturnValue(false);
+  });
+});
+
+describe('getMessagingClient()', () => {
+  beforeEach(() => {
+    nock.cleanAll();
+    nock(adminEndpoint).post('/oidc/token').reply(200, {
+      access_token: mockAccessToken,
+      expires_in: 3600,
+      token_type: 'Bearer',
+    });
+  });
+
+  afterEach(() => {
+    nock.cleanAll();
+  });
+
+  it('attaches bearer token and forwards requests to /api/services/mails', async () => {
+    const { getMessagingClient } = createCloudConnectionLibrary(logtoConfigs);
+    const client = await getMessagingClient();
+
+    nock(cloudEndpoint, {
+      reqheaders: { authorization: `Bearer ${mockAccessToken}` },
+    })
+      .post('/api/services/mails', {
+        data: {
+          to: 'user@example.com',
+          type: TemplateType.SignIn,
+          payload: { code: '123456', senderName: 'Logto' },
+        },
+      })
+      .reply(204);
+
+    await client.post('/api/services/mails', {
+      body: {
+        data: {
+          to: 'user@example.com',
+          type: TemplateType.SignIn,
+          payload: { code: '123456', senderName: 'Logto' },
+        },
+      },
+    });
+  });
+
+  it('maps 429 error responses via before.error hook', async () => {
+    const { getMessagingClient } = createCloudConnectionLibrary(logtoConfigs);
+    const client = await getMessagingClient();
+
+    nock(cloudEndpoint)
+      .post('/api/services/mails')
+      .reply(429, {
+        message: 'Wallet balance insufficient.',
+        error: { reason: HostedMessagingErrorReason.InsufficientBalance },
+      });
+
+    await expect(
+      client.post('/api/services/mails', {
+        body: {
+          data: {
+            to: 'user@example.com',
+            type: TemplateType.SignIn,
+            payload: { code: '123456' },
+          },
+        },
+      })
+    ).rejects.toBeInstanceOf(HostedMessagingError);
   });
 });
 

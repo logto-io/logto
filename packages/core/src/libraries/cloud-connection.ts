@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { EnvSet } from '#src/env-set/index.js';
 import { safeParseJson } from '#src/utils/json.js';
 
+import { mapHostedMessagingError } from './hosted-messaging.js';
 import { type LogtoConfigLibrary } from './logto-config.js';
 
 export const cloudConnectionGuard = cloudConnectionDataGuard.extend({
@@ -63,6 +64,7 @@ const cloudResourceCacheKey = '';
 /** The library for connecting to Logto Cloud service. */
 export class CloudConnectionLibrary {
   private client?: Client<typeof router>;
+  private messagingClient?: Client<typeof router>;
   /** The minted tokens by resource. Audiences differ, so they are never interchangeable. */
   private readonly accessTokenCache = new Map<string, MintedAccessToken>();
 
@@ -128,6 +130,18 @@ export class CloudConnectionLibrary {
     }
 
     return this.client;
+  };
+
+  public getMessagingClient = async (): Promise<Client<typeof router>> => {
+    if (!this.messagingClient) {
+      const client = await this.getClient();
+      this.messagingClient = new Client<typeof router>({
+        ...client.config,
+        before: { error: mapHostedMessagingError },
+      });
+    }
+
+    return this.messagingClient;
   };
 
   /**

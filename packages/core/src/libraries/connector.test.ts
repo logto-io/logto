@@ -40,8 +40,7 @@ const { createConnectorLibrary } = await import('./connector.js');
 const { getConnectorConfig, getLogtoConnectors } = createConnectorLibrary(
   new MockQueries({ connectors: { findAllConnectors } }),
   {
-    getCloudConnectionData: jest.fn(),
-    getAccessToken: jest.fn(),
+    getMessagingClient: jest.fn(),
   }
 );
 
