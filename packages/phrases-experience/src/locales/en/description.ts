@@ -11,6 +11,7 @@ const description = {
   privacy_policy: 'Privacy Policy',
   create_account: 'Create account',
   switch_account: 'Switch account',
+  select_account: 'Choose an account',
   or: 'or',
   and: 'and',
   enter_passcode: 'The verification code has been sent to your {{address}} {{target}}',
@@ -131,6 +132,8 @@ const description = {
   switch_account_title: 'You are currently signed in as {{account}}',
   switch_account_description:
     'To continue, you will be signed out of the current account, and switch to the new account automatically.',
+  select_account_description:
+    'Once you sign in with another account, you’ll be signed out of this one.',
   continue_to_app_title: 'Return to the app',
   continue_to_app_description: 'Continue to return to the app.',
   about_yourself: 'Tell us about yourself',

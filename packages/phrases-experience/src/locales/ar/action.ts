@@ -36,6 +36,7 @@ const action = {
   single_sign_on: 'تسجيل الدخول الموحد',
   authorize: 'التفويض',
   use_another_account: 'استخدام حساب آخر',
+  sign_in_with_another_account: 'تسجيل الدخول بحساب آخر',
   back_to_current_account: 'الرجوع إلى الحساب الحالي',
   done: 'تم',
   close: 'إغلاق',

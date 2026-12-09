@@ -1,0 +1,51 @@
+@use '@/shared/scss/underscore' as _;
+
+.userProfile {
+  width: 100%;
+
+  > :first-child {
+    flex-shrink: 0;
+  }
+
+  > div {
+    min-width: 0;
+
+    > div {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}
+
+.continueButton {
+  margin-top: _.unit(4);
+
+  > span {
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.secondaryAction {
+  @include _.flex-column(center);
+  gap: _.unit(2);
+  margin-top: _.unit(6);
+}
+
+.secondaryLink {
+  &[aria-disabled='true'] {
+    pointer-events: none;
+    color: var(--color-type-disable);
+  }
+}
+
+.helperText {
+  font: var(--font-body-3);
+  color: var(--color-type-secondary);
+  text-align: center;
+  text-wrap: balance;
+}

@@ -47,6 +47,9 @@ const whiteListedEndpoint = [
     method: 'GET',
     path: experienceRoutes.directSignIn,
   },
+  // Account selection reads and completes the OIDC prompt before sign-in initializes Experience.
+  { method: 'GET', path: experienceRoutes.selectAccount },
+  { method: 'POST', path: experienceRoutes.selectAccount },
 ];
 
 /**

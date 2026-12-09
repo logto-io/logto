@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- interaction policy tests share one context harness; splitting fragments the shared mock setup. */
 import { AuthenticationContextMode, LogtoAcr } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { errors, type KoaContextWithOIDC } from 'oidc-provider';
@@ -8,6 +9,7 @@ import {
   acrUnmetReason,
   buildInteractionPolicy,
   resolveRequestedAcrValues,
+  selectAccountPrompt,
 } from './interaction-policy.js';
 
 const { jest } = import.meta;
@@ -98,11 +100,89 @@ describe('resolveRequestedAcrValues', () => {
 });
 
 describe('buildInteractionPolicy', () => {
-  it('registers the acr_unmet check first in the login prompt and keeps the default prompts', () => {
+  it('shows the account picker for an existing session but skips it following fresh sign-in', () => {
+    const check = buildInteractionPolicy()
+      .get(selectAccountPrompt)
+      ?.checks.get('select_account_prompt');
+
+    expect(check).toBeDefined();
+    const pendingPrompts = [selectAccountPrompt];
+    expect(check?.check(buildContext({ session: {}, pendingPrompts }))).toBe(true);
+    expect(check?.check(buildContext({ pendingPrompts }))).toBe(false);
+    expect(
+      check?.check(
+        buildContext({
+          session: {},
+          pendingPrompts,
+          result: { login: { accountId } },
+          route: 'resume',
+        })
+      )
+    ).toBe(false);
+  });
+
+  const selectPending = [selectAccountPrompt];
+  const oneTimeToken = { one_time_token: 'token' };
+
+  it.each([
+    [{ result: { select_account: 'another' } }, true],
+    // One-time token links must not bypass consent guard / `/switch-account` by forcing `login`.
+    [{ session: {}, params: oneTimeToken, pendingPrompts: selectPending }, false],
+    [{ result: { select_account: 'another', login: { accountId } } }, false],
+  ] satisfies Array<[Parameters<typeof buildContext>[0], boolean]>)(
+    'checks whether fresh sign-in is needed for %j',
+    (context, expected) => {
+      const check = getLoginPrompt().checks.get('sign_in_with_another_account');
+      expect(check?.check(buildContext(context))).toBe(expected);
+    }
+  );
+
+  it.each([
+    [{ session: {}, params: oneTimeToken, pendingPrompts: selectPending }, true],
+    [{ params: oneTimeToken, pendingPrompts: selectPending }, false],
+    [
+      {
+        session: {},
+        params: oneTimeToken,
+        pendingPrompts: selectPending,
+        result: { login: { accountId } },
+      },
+      false,
+    ],
+    [
+      {
+        session: {},
+        params: oneTimeToken,
+        pendingPrompts: selectPending,
+        result: { consent: { grantId: 'grant-id' } },
+      },
+      false,
+    ],
+    [{ session: {}, pendingPrompts: selectPending }, false],
+    [{ session: {}, params: oneTimeToken }, false],
+  ] satisfies Array<[Parameters<typeof buildContext>[0], boolean]>)(
+    'routes active-session one_time_token select_account requests to consent for %j',
+    (context, expected) => {
+      const check = buildInteractionPolicy().get('consent')?.checks.get('one_time_token_consent');
+      expect(check?.check(buildContext(context))).toBe(expected);
+    }
+  );
+
+  it('does not pin account switching to a session that fails acr_values', async () => {
+    const context = buildContext({
+      session: { acr: LogtoAcr.FirstFactor },
+      params: { acr_values: LogtoAcr.Mfa },
+      result: { select_account: 'another' },
+      route: 'resume',
+    });
+    await expect(getAcrUnmetCheck().check(context)).resolves.toBe(false);
+  });
+
+  it('registers select_account and acr_unmet checks in the expected order', () => {
     const policy = buildInteractionPolicy();
     const loginPrompt = policy.get('login');
 
-    expect(policy.map(({ name }) => name)).toEqual(['login', 'consent']);
+    expect(policy.map(({ name }) => name)).toEqual([selectAccountPrompt, 'login', 'consent']);
     expect(loginPrompt?.checks.map(({ reason }) => reason)).toEqual([
       acrUnmetReason,
       'login_prompt',
@@ -112,6 +192,7 @@ describe('buildInteractionPolicy', () => {
       'claims_id_token_sub_value',
       'essential_acrs',
       'essential_acr',
+      'sign_in_with_another_account',
     ]);
     expect(loginPrompt?.checks.get(acrUnmetReason)?.error).toBe(
       'unmet_authentication_requirements'
@@ -425,3 +506,4 @@ describe('buildInteractionPolicy', () => {
     });
   });
 });
+/* eslint-enable max-lines */

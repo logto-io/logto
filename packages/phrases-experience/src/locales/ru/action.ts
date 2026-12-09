@@ -36,6 +36,7 @@ const action = {
   single_sign_on: 'Единый вход',
   authorize: 'Авторизовать',
   use_another_account: 'Использовать другой аккаунт',
+  sign_in_with_another_account: 'Войти в другой аккаунт',
   back_to_current_account: 'Назад к текущему аккаунту',
   done: 'Готово',
   close: 'Закрыть',

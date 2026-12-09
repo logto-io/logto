@@ -37,11 +37,18 @@ import koaOidcPostToGet from '#src/middleware/koa-oidc-post-to-get.js';
 import koaOidcUnrecognizedRoute from '#src/middleware/koa-oidc-unrecognized-route.js';
 import koaResourceParam from '#src/middleware/koa-resource-param.js';
 import postgresAdapter from '#src/oidc/adapter.js';
-import { buildInteractionPolicy } from '#src/oidc/interaction-policy.js';
+import {
+  buildInteractionPolicy,
+  isAccountSelectionPending,
+  isFreshAccountSignInPending,
+  isOneTimeTokenConsentPending,
+  selectAccountPrompt,
+} from '#src/oidc/interaction-policy.js';
 import {
   buildSharedExperienceCookie,
   buildConsentPromptUrl,
   buildLoginPromptUrl,
+  buildSelectAccountPromptUrl,
   isOriginAllowed,
   isStepUpPrompt,
   readOptionalQueryString,
@@ -114,6 +121,14 @@ export const consentAuthorizationRoutes: ReadonlySet<string> = new Set([
   'code_verification',
   'device_resume',
 ]);
+
+// While `prompt=select_account` (or its follow-up fresh sign-in / one-time token consent guard)
+// is pending, skip loading the current account's existing grant so its access and scope checks do
+// not throw (e.g. `access_denied`) before the user can choose or switch to another account.
+const shouldDeferGrantLoad = (ctx: KoaContextWithOIDC) =>
+  isAccountSelectionPending(ctx) ||
+  isFreshAccountSignInPending(ctx) ||
+  isOneTimeTokenConsentPending(ctx);
 
 export default function initOidc(
   tenantId: string,
@@ -557,6 +572,12 @@ export default function initOidc(
         }
 
         switch (prompt.name) {
+          // Single-session account selection: lets the user continue with the active session or
+          // sign in with another account (which signs out and replaces the active session).
+          case selectAccountPrompt: {
+            return '/' + buildSelectAccountPromptUrl(sharedParams);
+          }
+
           case 'login': {
             // Third-party and CIMD clients usually show the consent screen after sign-in, which
             // already holds the session open. Re-authentication with an existing grant can skip
@@ -601,6 +622,11 @@ export default function initOidc(
         (client &&
           canReuseSessionGrant(envSet, client.clientId) &&
           session?.grantIdFor(client.clientId));
+
+      if (!grantId || shouldDeferGrantLoad(ctx)) {
+        return;
+      }
+
       const shouldCheckApplicationAccess =
         account &&
         client &&
@@ -612,7 +638,7 @@ export default function initOidc(
         !treatAsCimdClient &&
         !hasAppLevelAccessControlChecked(result, client.clientId, account.accountId);
 
-      if (grantId && shouldCheckApplicationAccess) {
+      if (shouldCheckApplicationAccess) {
         await assertUserHasApplicationAccessForOidc(
           libraries.applicationAccessControl,
           client.clientId,
@@ -626,29 +652,27 @@ export default function initOidc(
         );
       }
 
-      if (grantId) {
-        const grant = await provider.Grant.find(String(grantId));
+      const grant = await provider.Grant.find(String(grantId));
 
-        /**
-         * The resume and device verification stacks reload the client but never re-run
-         * `check_scope`, and the consent prompt counts scopes already in the Grant as encountered.
-         * Reject the way a new authorization request for the same scopes would be.
-         */
-        const scopesNoLongerAllowed = getOidcScopesNoLongerAllowed(
-          grant,
-          client,
-          ctx.oidc.requestParamScopes
+      /**
+       * The resume and device verification stacks reload the client but never re-run
+       * `check_scope`, and the consent prompt counts scopes already in the Grant as encountered.
+       * Reject the way a new authorization request for the same scopes would be.
+       */
+      const scopesNoLongerAllowed = getOidcScopesNoLongerAllowed(
+        grant,
+        client,
+        ctx.oidc.requestParamScopes
+      );
+
+      if (scopesNoLongerAllowed.length > 0) {
+        throw new errors.InvalidScope(
+          'requested scope is no longer allowed for the client',
+          scopesNoLongerAllowed.join(' ')
         );
-
-        if (scopesNoLongerAllowed.length > 0) {
-          throw new errors.InvalidScope(
-            'requested scope is no longer allowed for the client',
-            scopesNoLongerAllowed.join(' ')
-          );
-        }
-
-        return grant;
       }
+
+      return grant;
     },
     extraParams: Object.values(ExtraParamsKey),
     extraTokenClaims: async (ctx, token) => {

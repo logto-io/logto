@@ -31,6 +31,7 @@ import {
   markAppLevelAccessControlChecked,
 } from './application-access-control.js';
 import initOidc from './init.js';
+import { selectAccountPrompt } from './interaction-policy.js';
 
 const { jest } = import.meta;
 
@@ -620,6 +621,37 @@ describe('oidc provider init', () => {
     expect(assertUserHasApplicationAccess).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['select_account is pending', {}],
+    ['one_time_token consent guard is pending for select_account', { one_time_token: 'token' }],
+  ])('should defer grant loading and application access check while %s', async (_, params) => {
+    const assertUserHasApplicationAccess = jest
+      .fn()
+      .mockRejectedValueOnce(new RequestError('oidc.access_denied'));
+    const tenant = new MockTenant();
+
+    tenant.setPartial('libraries', {
+      applicationAccessControl: { assertUserHasApplicationAccess },
+    });
+
+    const provider = createProvider(tenant);
+    const configuration = getProviderConfiguration(provider);
+    const session = new provider.Session();
+    session.loginAccount({ accountId });
+    session.grantIdFor(clientId, 'grant_id');
+    const ctx = createOidcContext({
+      provider,
+      account: { accountId, claims: async () => ({ sub: accountId }) },
+      client: createTestClient(),
+      session,
+      params,
+      promptPending: (name: string) => name === selectAccountPrompt,
+    });
+
+    await expect(configuration.loadExistingGrant(ctx)).resolves.toBeUndefined();
+    expect(assertUserHasApplicationAccess).not.toHaveBeenCalled();
+  });
+
   it('should reflect updated resource data outside token exchange read path', async () => {
     const findResourceByIndicator = jest
       .fn()
@@ -861,6 +893,22 @@ describe('experience cookie for login prompts', () => {
     expect(ctx.cookies.set).toHaveBeenCalledWith(
       logtoCookieKey,
       JSON.stringify({ appId: clientId, isStepUp: true }),
+      expect.anything()
+    );
+  });
+
+  it('should omit isStepUp from the experience cookie for a select_account prompt and route to /select-account', async () => {
+    const provider = createProvider(new MockTenant());
+
+    const { ctx, url } = runInteractionUrl(provider, clientId, {
+      name: selectAccountPrompt,
+      details: {},
+    });
+
+    await expect(url).resolves.toBe(`/select-account?app_id=${clientId}`);
+    expect(ctx.cookies.set).toHaveBeenCalledWith(
+      logtoCookieKey,
+      JSON.stringify({ appId: clientId }),
       expect.anything()
     );
   });

@@ -36,6 +36,7 @@ const action = {
   single_sign_on: 'Single Sign-On',
   authorize: 'Povolit',
   use_another_account: 'Použít jiný účet',
+  sign_in_with_another_account: 'Přihlásit se jiným účtem',
   back_to_current_account: 'Zpět k aktuálnímu účtu',
   done: 'Hotovo',
   close: 'Zavřít',
