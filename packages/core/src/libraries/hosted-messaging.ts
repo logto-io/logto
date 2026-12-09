@@ -5,6 +5,7 @@ import {
   HostedMessagingErrorReason,
 } from '@logto/connector-kit';
 import { trySafe } from '@silverhand/essentials';
+import { ResponseError } from '@withtyped/client';
 import { z } from 'zod';
 
 const hostedMessagingErrorDetailsGuard = z.object({
@@ -19,24 +20,6 @@ const hostedMessagingErrorBodyGuard = hostedMessagingErrorDetailsGuard.extend({
 });
 
 const hostedMessagingErrorReasonGuard = z.nativeEnum(HostedMessagingErrorReason);
-
-type ResponseErrorLike = Error & {
-  response: {
-    status: number;
-    json: () => Promise<unknown>;
-    clone?: () => { json: () => Promise<unknown> };
-  };
-};
-
-const isResponseErrorLike = (error: unknown): error is ResponseErrorLike =>
-  error instanceof Error &&
-  'response' in error &&
-  typeof error.response === 'object' &&
-  error.response !== null &&
-  'status' in error.response &&
-  typeof error.response.status === 'number' &&
-  'json' in error.response &&
-  typeof error.response.json === 'function';
 
 const pickFirstString = (...values: unknown[]): string | undefined =>
   values.find((value): value is string => typeof value === 'string');
@@ -76,15 +59,11 @@ const parseHostedMessagingError = (body: unknown): HostedMessagingError | undefi
  * {@link ConnectorErrorCodes.UsageLimitExceeded} on plain 429 responses.
  */
 export const mapHostedMessagingError = async (error: unknown): Promise<unknown> => {
-  if (!isResponseErrorLike(error)) {
+  if (!(error instanceof ResponseError)) {
     return error;
   }
 
-  const body: unknown = await trySafe(async () =>
-    typeof error.response.clone === 'function'
-      ? error.response.clone().json()
-      : error.response.json()
-  );
+  const body: unknown = await trySafe(async () => error.response.clone().json());
   const mapped = parseHostedMessagingError(body);
 
   if (mapped) {
