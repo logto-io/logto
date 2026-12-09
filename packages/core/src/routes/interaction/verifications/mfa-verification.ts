@@ -299,8 +299,8 @@ export const validateBindMfaBackupCode = async (
     {
       code: 'session.mfa.backup_code_required',
     },
-    // Send backup codes to client, so that user can download them
-    { codes }
+    // Send backup codes to client, so that user can download them; `type` lets audit logs mask them
+    { type: MfaFactor.BackupCode, codes }
   );
 };
 /* eslint-enable complexity */
