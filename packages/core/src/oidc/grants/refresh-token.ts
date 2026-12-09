@@ -60,10 +60,7 @@ import {
   validateGrant,
   validatePresence,
 } from '#src/oidc/oidc-provider-internals.js';
-import {
-  resolveIssuableOrganizationScopes,
-  resolveOrganizationConsentedScopes,
-} from '#src/oidc/resolve-issuable-scopes.js';
+import { resolveIssuableOrganizationScopes } from '#src/oidc/resolve-issuable-scopes.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -355,13 +352,6 @@ export const buildHandler: Handler = (envSet, queries, libraries) => async (ctx)
           userId: account.accountId,
           organizationId,
           grant,
-          orgConsentedScopes: await resolveOrganizationConsentedScopes({
-            envSet,
-            queries,
-            applicationId: client.clientId,
-            userId: account.accountId,
-            organizationId,
-          }),
         })
       : await queries.organizations.relations.usersRoles
           .getUserScopes(organizationId, account.accountId)

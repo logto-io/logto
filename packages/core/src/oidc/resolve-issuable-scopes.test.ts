@@ -18,8 +18,6 @@ import { MockTenant } from '#src/test-utils/tenant.js';
 import {
   resolveIssuableOrganizationScopes,
   resolveIssuableResourceScopes,
-  resolveOrganizationConsentedResourceScopes,
-  resolveOrganizationConsentedScopes,
 } from './resolve-issuable-scopes.js';
 
 const { jest } = import.meta;
@@ -86,6 +84,7 @@ const createMocks = ({
   enabledPersonalScopes = [personalReadScope, personalWriteScope],
   enabledOrgApiScopes = [orgApiReadScope, orgApiWriteScope],
   enabledOrgScopes = [inviteMemberOrgScope, manageBillingOrgScope],
+  consent,
 }: {
   personalRoleScopes?: readonly Scope[];
   orgApiRoleScopes?: readonly ResourceScopeEntity[];
@@ -93,7 +92,17 @@ const createMocks = ({
   enabledPersonalScopes?: readonly Scope[];
   enabledOrgApiScopes?: readonly Scope[];
   enabledOrgScopes?: readonly OrganizationScope[];
+  consent?: Nullable<
+    Pick<ApplicationUserConsentOrganization, 'resourceScopes' | 'organizationScopes'>
+  >;
 } = {}) => {
+  const resolvedConsent =
+    consent === undefined
+      ? {
+          resourceScopes: { [indicator]: enabledOrgApiScopes.map(({ name }) => name) },
+          organizationScopes: enabledOrgScopes.map(({ name }) => name),
+        }
+      : consent;
   const findUserScopesForResourceIndicator = jest.fn().mockResolvedValue(personalRoleScopes);
   const getUserResourceScopes = jest.fn().mockResolvedValue(orgApiRoleScopes);
   const getUserScopes = jest.fn().mockResolvedValue(orgRoleScopes);
@@ -146,9 +155,24 @@ const createMocks = ({
   jest
     .spyOn(tenant.queries.organizations.relations.usersRoles, 'getUserScopes')
     .mockImplementation(getUserScopes);
+  const findConsent = jest
+    .spyOn(tenant.queries.applications.userConsentOrganizations, 'findConsent')
+    .mockResolvedValue(
+      resolvedConsent
+        ? {
+            tenantId: defaultTenantId,
+            applicationId: registeredClientId,
+            organizationId,
+            userId,
+            resourceScopes: resolvedConsent.resourceScopes,
+            organizationScopes: resolvedConsent.organizationScopes,
+          }
+        : null
+    );
 
   return {
     tenant,
+    findConsent,
     findUserScopesForResourceIndicator,
     getUserResourceScopes,
     getUserScopes,
@@ -161,32 +185,11 @@ const createMocks = ({
   };
 };
 
-const createConsentMocks = (
-  row: Nullable<Pick<ApplicationUserConsentOrganization, 'resourceScopes' | 'organizationScopes'>>
-) => {
-  const tenant = new MockTenant();
-  const findConsent = jest
-    .spyOn(tenant.queries.applications.userConsentOrganizations, 'findConsent')
-    .mockResolvedValue(
-      row
-        ? {
-            tenantId: defaultTenantId,
-            applicationId: registeredClientId,
-            organizationId,
-            userId,
-            resourceScopes: row.resourceScopes,
-            organizationScopes: row.organizationScopes,
-          }
-        : null
-    );
-
-  return { tenant, findConsent };
-};
-
 describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', () => {
   afterEach(() => {
     resetDevFeaturesEnabled();
   });
+
   describe.each([
     { label: 'registered third-party app', clientId: registeredClientId, isCimd: false },
     { label: 'CIMD client', clientId: cimdClientId, isCimd: true },
@@ -214,6 +217,7 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
         expect(mocks.findUserScopesForResourceIndicator).toHaveBeenCalledWith(userId, indicator);
         expect(mocks.getUserResourceScopes).not.toHaveBeenCalled();
         expect(mocks.getUserScopes).not.toHaveBeenCalled();
+        expect(mocks.findConsent).not.toHaveBeenCalled();
         if (isCimd) {
           expect(mocks.findAllCimdResourceScopes).toHaveBeenCalledTimes(1);
           expect(mocks.findAllCimdOrganizationResourceScopes).not.toHaveBeenCalled();
@@ -253,59 +257,15 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
           expect(mocks.findAllCimdOrganizationResourceScopes).toHaveBeenCalledTimes(1);
           expect(mocks.findAllCimdResourceScopes).not.toHaveBeenCalled();
           expect(mocks.getApplicationUserConsentOrganizationResourceScopes).not.toHaveBeenCalled();
+          expect(mocks.findConsent).not.toHaveBeenCalled();
         } else {
           expect(mocks.getApplicationUserConsentOrganizationResourceScopes).toHaveBeenCalledWith(
             clientId
           );
           expect(mocks.getApplicationUserConsentResourceScopes).not.toHaveBeenCalled();
           expect(mocks.findAllCimdOrganizationResourceScopes).not.toHaveBeenCalled();
+          expect(mocks.findConsent).toHaveBeenCalledWith(clientId, userId, organizationId);
         }
-      });
-
-      it('narrows organization API scopes to orgConsentedScopes and returns [] for an empty set', async () => {
-        const mocks = createMocks();
-
-        await expect(
-          resolveIssuableResourceScopes({
-            envSet: getEnvSet(mocks.tenant),
-            queries: mocks.tenant.queries,
-            libraries: mocks.tenant.libraries,
-            clientId,
-            userId,
-            indicator,
-            organizationId,
-            orgConsentedScopes: new Set([orgApiReadScope.name]),
-          })
-        ).resolves.toEqual(['org:read']);
-
-        await expect(
-          resolveIssuableResourceScopes({
-            envSet: getEnvSet(mocks.tenant),
-            queries: mocks.tenant.queries,
-            libraries: mocks.tenant.libraries,
-            clientId,
-            userId,
-            indicator,
-            organizationId,
-            orgConsentedScopes: new Set(),
-          })
-        ).resolves.toEqual([]);
-      });
-
-      it('ignores orgConsentedScopes for personal API tokens without organizationId', async () => {
-        const mocks = createMocks();
-
-        await expect(
-          resolveIssuableResourceScopes({
-            envSet: getEnvSet(mocks.tenant),
-            queries: mocks.tenant.queries,
-            libraries: mocks.tenant.libraries,
-            clientId,
-            userId,
-            indicator,
-            orgConsentedScopes: new Set(),
-          })
-        ).resolves.toEqual(['global:read', 'global:write']);
       });
 
       it.each([undefined, organizationId])(
@@ -324,6 +284,7 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
           });
 
           expect(scopes).toEqual([]);
+          expect(mocks.findConsent).not.toHaveBeenCalled();
           expect(mocks.findUserScopesForResourceIndicator).not.toHaveBeenCalled();
           expect(mocks.getUserResourceScopes).not.toHaveBeenCalled();
           expect(mocks.getUserScopes).not.toHaveBeenCalled();
@@ -352,6 +313,7 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
           });
 
           expect(scopes).toEqual([]);
+          expect(mocks.findConsent).not.toHaveBeenCalled();
           expect(mocks.findUserScopesForResourceIndicator).not.toHaveBeenCalled();
           expect(mocks.getUserResourceScopes).not.toHaveBeenCalled();
           expect(mocks.getUserScopes).not.toHaveBeenCalled();
@@ -389,9 +351,11 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
         if (isCimd) {
           expect(mocks.findAllCimdOrganizationScopes).toHaveBeenCalledTimes(1);
           expect(mocks.getApplicationUserConsentOrganizationScopes).not.toHaveBeenCalled();
+          expect(mocks.findConsent).not.toHaveBeenCalled();
         } else {
           expect(mocks.getApplicationUserConsentOrganizationScopes).toHaveBeenCalledWith(clientId);
           expect(mocks.findAllCimdOrganizationScopes).not.toHaveBeenCalled();
+          expect(mocks.findConsent).toHaveBeenCalledWith(clientId, userId, organizationId);
         }
       });
 
@@ -439,42 +403,6 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
         ).resolves.toEqual(['invite:member']);
       });
 
-      it('narrows organization scopes to orgConsentedScopes and returns [] for an empty set', async () => {
-        const mocks = createMocks({
-          orgRoleScopes: [inviteMemberOrgScope, manageBillingOrgScope],
-          enabledOrgScopes: [inviteMemberOrgScope, manageBillingOrgScope],
-        });
-        const { grant } = createMockGrant({
-          [ReservedResource.Organization]: 'invite:member manage:billing',
-        });
-
-        await expect(
-          resolveIssuableOrganizationScopes({
-            envSet: getEnvSet(mocks.tenant),
-            queries: mocks.tenant.queries,
-            libraries: { applications: mocks.tenant.libraries.applications },
-            clientId,
-            userId,
-            organizationId,
-            grant,
-            orgConsentedScopes: new Set(['invite:member']),
-          })
-        ).resolves.toEqual(['invite:member']);
-
-        await expect(
-          resolveIssuableOrganizationScopes({
-            envSet: getEnvSet(mocks.tenant),
-            queries: mocks.tenant.queries,
-            libraries: { applications: mocks.tenant.libraries.applications },
-            clientId,
-            userId,
-            organizationId,
-            grant,
-            orgConsentedScopes: new Set(),
-          })
-        ).resolves.toEqual([]);
-      });
-
       it('returns [] when Grant[Org] is empty', async () => {
         const mocks = createMocks({
           orgRoleScopes: [inviteMemberOrgScope],
@@ -500,232 +428,225 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
     });
   });
 
-  describe('resolveOrganizationConsentedResourceScopes', () => {
-    it('returns resource scopes for matching indicator and empty set for missing indicator or empty {}', async () => {
-      const mocks = createConsentMocks({
-        resourceScopes: { [indicator]: ['org:read'] },
-        organizationScopes: ['invite:member'],
+  describe('per-organization consent filtering (registered third-party app)', () => {
+    describe('resolveIssuableResourceScopes', () => {
+      it('narrows organization API scopes to persisted resourceScopes and returns [] for missing indicator or {}', async () => {
+        const mocks = createMocks({
+          consent: {
+            resourceScopes: { [indicator]: [orgApiReadScope.name] },
+            organizationScopes: [inviteMemberOrgScope.name],
+          },
+        });
+
+        await expect(
+          resolveIssuableResourceScopes({
+            envSet: mocks.tenant.envSet,
+            queries: mocks.tenant.queries,
+            libraries: mocks.tenant.libraries,
+            clientId: registeredClientId,
+            userId,
+            indicator,
+            organizationId,
+          })
+        ).resolves.toEqual(['org:read']);
+
+        const otherIndicatorMocks = createMocks({
+          consent: {
+            resourceScopes: { 'https://api.other.com': [orgApiReadScope.name] },
+            organizationScopes: [],
+          },
+        });
+        await expect(
+          resolveIssuableResourceScopes({
+            envSet: otherIndicatorMocks.tenant.envSet,
+            queries: otherIndicatorMocks.tenant.queries,
+            libraries: otherIndicatorMocks.tenant.libraries,
+            clientId: registeredClientId,
+            userId,
+            indicator,
+            organizationId,
+          })
+        ).resolves.toEqual([]);
+
+        const emptyMocks = createMocks({
+          consent: { resourceScopes: {}, organizationScopes: [] },
+        });
+        await expect(
+          resolveIssuableResourceScopes({
+            envSet: emptyMocks.tenant.envSet,
+            queries: emptyMocks.tenant.queries,
+            libraries: emptyMocks.tenant.libraries,
+            clientId: registeredClientId,
+            userId,
+            indicator,
+            organizationId,
+          })
+        ).resolves.toEqual([]);
       });
 
-      await expect(
-        resolveOrganizationConsentedResourceScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-          indicator,
-        })
-      ).resolves.toEqual(new Set(['org:read']));
+      it('preserves role and app-config narrowing for legacy (null, null) records', async () => {
+        const mocks = createMocks({
+          enabledOrgApiScopes: [orgApiReadScope],
+          consent: { resourceScopes: null, organizationScopes: null },
+        });
 
-      await expect(
-        resolveOrganizationConsentedResourceScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-          indicator: 'https://api.other.com',
-        })
-      ).resolves.toEqual(new Set());
-
-      expect(mocks.findConsent).toHaveBeenCalledWith(registeredClientId, userId, organizationId);
-
-      const emptyMocks = createConsentMocks({ resourceScopes: {}, organizationScopes: [] });
-      await expect(
-        resolveOrganizationConsentedResourceScopes({
-          envSet: emptyMocks.tenant.envSet,
-          queries: emptyMocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-          indicator,
-        })
-      ).resolves.toEqual(new Set());
-    });
-
-    it('returns undefined for legacy (null, null) rows', async () => {
-      const mocks = createConsentMocks({ resourceScopes: null, organizationScopes: null });
-
-      await expect(
-        resolveOrganizationConsentedResourceScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-          indicator,
-        })
-      ).resolves.toBeUndefined();
-    });
-
-    it('fails closed to an empty set when the consent row is missing', async () => {
-      const mocks = createConsentMocks(null);
-
-      await expect(
-        resolveOrganizationConsentedResourceScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-          indicator,
-        })
-      ).resolves.toEqual(new Set());
-    });
-
-    it('returns undefined without querying when context is non-applicable, CIMD, or dev features are disabled', async () => {
-      const mocks = createConsentMocks({
-        resourceScopes: { [indicator]: ['org:read'] },
-        organizationScopes: ['invite:member'],
+        await expect(
+          resolveIssuableResourceScopes({
+            envSet: mocks.tenant.envSet,
+            queries: mocks.tenant.queries,
+            libraries: mocks.tenant.libraries,
+            clientId: registeredClientId,
+            userId,
+            indicator,
+            organizationId,
+          })
+        ).resolves.toEqual(['org:read']);
       });
 
-      await expect(
-        resolveOrganizationConsentedResourceScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId: undefined,
-          organizationId,
-          indicator,
-        })
-      ).resolves.toBeUndefined();
+      it('fails closed to [] when the consent record is missing', async () => {
+        const mocks = createMocks({ consent: null });
 
-      await expect(
-        resolveOrganizationConsentedResourceScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId: undefined,
-          indicator,
-        })
-      ).resolves.toBeUndefined();
-
-      await expect(
-        resolveOrganizationConsentedResourceScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-          indicator: ReservedResource.Organization,
-        })
-      ).resolves.toBeUndefined();
-
-      await expect(
-        resolveOrganizationConsentedResourceScopes({
-          envSet: cimdEnvSet,
-          queries: mocks.tenant.queries,
-          applicationId: cimdClientId,
-          userId,
-          organizationId,
-          indicator,
-        })
-      ).resolves.toBeUndefined();
-
-      setDevFeaturesEnabled(false);
-      await expect(
-        resolveOrganizationConsentedResourceScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-          indicator,
-        })
-      ).resolves.toBeUndefined();
-
-      expect(mocks.findConsent).not.toHaveBeenCalled();
-    });
-  });
-
-  describe('resolveOrganizationConsentedScopes', () => {
-    it('returns organization scopes and empty set for []', async () => {
-      const mocks = createConsentMocks({
-        resourceScopes: { [indicator]: ['org:read'] },
-        organizationScopes: ['invite:member'],
+        await expect(
+          resolveIssuableResourceScopes({
+            envSet: mocks.tenant.envSet,
+            queries: mocks.tenant.queries,
+            libraries: mocks.tenant.libraries,
+            clientId: registeredClientId,
+            userId,
+            indicator,
+            organizationId,
+          })
+        ).resolves.toEqual([]);
       });
 
-      await expect(
-        resolveOrganizationConsentedScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-        })
-      ).resolves.toEqual(new Set(['invite:member']));
-      expect(mocks.findConsent).toHaveBeenCalledWith(registeredClientId, userId, organizationId);
+      it('skips per-org consent filtering for personal API tokens or when dev features are disabled', async () => {
+        const mocks = createMocks({
+          consent: { resourceScopes: {}, organizationScopes: [] },
+        });
 
-      const emptyMocks = createConsentMocks({ resourceScopes: {}, organizationScopes: [] });
-      await expect(
-        resolveOrganizationConsentedScopes({
-          envSet: emptyMocks.tenant.envSet,
-          queries: emptyMocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-        })
-      ).resolves.toEqual(new Set());
+        await expect(
+          resolveIssuableResourceScopes({
+            envSet: mocks.tenant.envSet,
+            queries: mocks.tenant.queries,
+            libraries: mocks.tenant.libraries,
+            clientId: registeredClientId,
+            userId,
+            indicator,
+          })
+        ).resolves.toEqual(['global:read', 'global:write']);
+
+        setDevFeaturesEnabled(false);
+        await expect(
+          resolveIssuableResourceScopes({
+            envSet: mocks.tenant.envSet,
+            queries: mocks.tenant.queries,
+            libraries: mocks.tenant.libraries,
+            clientId: registeredClientId,
+            userId,
+            indicator,
+            organizationId,
+          })
+        ).resolves.toEqual(['org:read', 'org:write']);
+
+        expect(mocks.findConsent).not.toHaveBeenCalled();
+      });
     });
 
-    it('returns undefined for legacy (null, null) rows', async () => {
-      const mocks = createConsentMocks({ resourceScopes: null, organizationScopes: null });
-
-      await expect(
-        resolveOrganizationConsentedScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-        })
-      ).resolves.toBeUndefined();
-    });
-
-    it('fails closed to an empty set when the consent row is missing', async () => {
-      const mocks = createConsentMocks(null);
-
-      await expect(
-        resolveOrganizationConsentedScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-        })
-      ).resolves.toEqual(new Set());
-    });
-
-    it('returns undefined without querying for CIMD clients or when dev features are disabled', async () => {
-      const mocks = createConsentMocks({
-        resourceScopes: { [indicator]: ['org:read'] },
-        organizationScopes: ['invite:member'],
+    describe('resolveIssuableOrganizationScopes', () => {
+      const { grant } = createMockGrant({
+        [ReservedResource.Organization]: 'invite:member manage:billing',
       });
 
-      await expect(
-        resolveOrganizationConsentedScopes({
-          envSet: cimdEnvSet,
-          queries: mocks.tenant.queries,
-          applicationId: cimdClientId,
-          userId,
-          organizationId,
-        })
-      ).resolves.toBeUndefined();
+      it('narrows organization scopes to persisted organizationScopes and returns [] for []', async () => {
+        const mocks = createMocks({
+          consent: {
+            resourceScopes: {},
+            organizationScopes: [inviteMemberOrgScope.name],
+          },
+        });
 
-      setDevFeaturesEnabled(false);
-      await expect(
-        resolveOrganizationConsentedScopes({
-          envSet: mocks.tenant.envSet,
-          queries: mocks.tenant.queries,
-          applicationId: registeredClientId,
-          userId,
-          organizationId,
-        })
-      ).resolves.toBeUndefined();
+        await expect(
+          resolveIssuableOrganizationScopes({
+            envSet: mocks.tenant.envSet,
+            queries: mocks.tenant.queries,
+            libraries: { applications: mocks.tenant.libraries.applications },
+            clientId: registeredClientId,
+            userId,
+            organizationId,
+            grant,
+          })
+        ).resolves.toEqual(['invite:member']);
 
-      expect(mocks.findConsent).not.toHaveBeenCalled();
+        const emptyMocks = createMocks({
+          consent: { resourceScopes: {}, organizationScopes: [] },
+        });
+        await expect(
+          resolveIssuableOrganizationScopes({
+            envSet: emptyMocks.tenant.envSet,
+            queries: emptyMocks.tenant.queries,
+            libraries: { applications: emptyMocks.tenant.libraries.applications },
+            clientId: registeredClientId,
+            userId,
+            organizationId,
+            grant,
+          })
+        ).resolves.toEqual([]);
+      });
+
+      it('preserves role, app-config, and Grant[Org] narrowing for legacy (null, null) records', async () => {
+        const mocks = createMocks({
+          enabledOrgScopes: [inviteMemberOrgScope],
+          consent: { resourceScopes: null, organizationScopes: null },
+        });
+
+        await expect(
+          resolveIssuableOrganizationScopes({
+            envSet: mocks.tenant.envSet,
+            queries: mocks.tenant.queries,
+            libraries: { applications: mocks.tenant.libraries.applications },
+            clientId: registeredClientId,
+            userId,
+            organizationId,
+            grant,
+          })
+        ).resolves.toEqual(['invite:member']);
+      });
+
+      it('fails closed to [] when the consent record is missing', async () => {
+        const mocks = createMocks({ consent: null });
+
+        await expect(
+          resolveIssuableOrganizationScopes({
+            envSet: mocks.tenant.envSet,
+            queries: mocks.tenant.queries,
+            libraries: { applications: mocks.tenant.libraries.applications },
+            clientId: registeredClientId,
+            userId,
+            organizationId,
+            grant,
+          })
+        ).resolves.toEqual([]);
+      });
+
+      it('skips per-org consent filtering when dev features are disabled', async () => {
+        setDevFeaturesEnabled(false);
+        const mocks = createMocks({
+          consent: { resourceScopes: {}, organizationScopes: [] },
+        });
+
+        await expect(
+          resolveIssuableOrganizationScopes({
+            envSet: mocks.tenant.envSet,
+            queries: mocks.tenant.queries,
+            libraries: { applications: mocks.tenant.libraries.applications },
+            clientId: registeredClientId,
+            userId,
+            organizationId,
+            grant,
+          })
+        ).resolves.toEqual(['invite:member', 'manage:billing']);
+        expect(mocks.findConsent).not.toHaveBeenCalled();
+      });
     });
   });
 });

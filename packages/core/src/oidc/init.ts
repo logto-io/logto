@@ -76,10 +76,7 @@ import {
 import { getProviderFetchConfig } from './fetch.js';
 import { registerGrants } from './grants/index.js';
 import { installWildcardRedirectUriMatching } from './redirect-uri/index.js';
-import {
-  resolveIssuableResourceScopes,
-  resolveOrganizationConsentedResourceScopes,
-} from './resolve-issuable-scopes.js';
+import { resolveIssuableResourceScopes } from './resolve-issuable-scopes.js';
 import {
   findResource,
   findResourceScopes,
@@ -259,7 +256,6 @@ export default function initOidc(
 
     return deduplicateByKey([...personalScopes, ...organizationScopes], 'id');
   };
-
   const getResourceServerInfoCore = async ({
     indicator,
     clientId,
@@ -309,14 +305,6 @@ export default function initOidc(
           userId,
           indicator,
           organizationId,
-          orgConsentedScopes: await resolveOrganizationConsentedResourceScopes({
-            envSet,
-            queries,
-            applicationId: clientId,
-            userId,
-            organizationId,
-            indicator,
-          }),
         });
 
         return {
