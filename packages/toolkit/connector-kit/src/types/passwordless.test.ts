@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
-import { emailServiceBrandingGuard, urlRegEx } from './passwordless.js';
+import {
+  emailServiceBrandingGuard,
+  maxSmsBrandNameLength,
+  smsServiceBrandingGuard,
+  urlRegEx,
+} from './passwordless.js';
 
 describe('urlRegEx', () => {
   it('does not treat dotted abbreviations or legal suffixes as URLs', () => {
@@ -60,5 +65,54 @@ describe('emailServiceBrandingGuard senderName', () => {
       senderName: 'SomeCompany S.A.',
     });
     expect(parsed.success).toBe(true);
+  });
+});
+
+describe('smsServiceBrandingGuard', () => {
+  it('accepts valid brand names, trims whitespace, and converts empty strings to undefined', () => {
+    expect(smsServiceBrandingGuard.parse({})).toEqual({ brandName: undefined });
+    expect(smsServiceBrandingGuard.parse({ brandName: '   ' })).toEqual({ brandName: undefined });
+    expect(smsServiceBrandingGuard.parse({ brandName: '  Acme App  ' })).toEqual({
+      brandName: 'Acme App',
+    });
+    expect(smsServiceBrandingGuard.parse({ brandName: 'Acme 2026' })).toEqual({
+      brandName: 'Acme 2026',
+    });
+    expect(smsServiceBrandingGuard.parse({ brandName: 'Acme S.A.' })).toEqual({
+      brandName: 'Acme S.A.',
+    });
+  });
+
+  it('enforces the 20 UTF-16 code unit limit', () => {
+    expect(
+      smsServiceBrandingGuard.safeParse({ brandName: 'A'.repeat(maxSmsBrandNameLength) }).success
+    ).toBe(true);
+    expect(
+      smsServiceBrandingGuard.safeParse({ brandName: 'A'.repeat(maxSmsBrandNameLength + 1) })
+        .success
+    ).toBe(false);
+    // Surrogate pairs occupy 2 UTF-16 code units each.
+    expect(smsServiceBrandingGuard.safeParse({ brandName: '🚀'.repeat(10) }).success).toBe(true);
+    expect(smsServiceBrandingGuard.safeParse({ brandName: '🚀'.repeat(11) }).success).toBe(false);
+  });
+
+  it('rejects URLs, control/zero-width/bidi characters, and phone numbers', () => {
+    for (const invalidBrandName of [
+      'https://evil.com',
+      'evil.com',
+      'Acme\nCode',
+      'Acme\u0000App',
+      'Acme\u200BApp',
+      '\u200B',
+      'Acme\u202EApp',
+      'Call +18005550199',
+      '123-456-7',
+      '(800) 555-0199',
+      '123.456.7890',
+    ]) {
+      expect(smsServiceBrandingGuard.safeParse({ brandName: invalidBrandName }).success).toBe(
+        false
+      );
+    }
   });
 });

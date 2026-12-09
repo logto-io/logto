@@ -2,7 +2,6 @@ import type Client from '@withtyped/client';
 import type { BaseRoutes, Router } from '@withtyped/server';
 
 import { type EmailTemplateDetails } from './email-template.js';
-import { type GetHostedMessagingClient } from './hosted-messaging.js';
 import { type SmsConnector, type EmailConnector, type TemplateType } from './passwordless.js';
 import { type SocialConnector } from './social.js';
 
@@ -47,7 +46,6 @@ export type CreateConnector<
 > = (options: {
   getConfig: GetConnectorConfig;
   getCloudServiceClient?: GetCloudServiceClient<U>;
-  getHostedMessagingClient?: GetHostedMessagingClient;
   getI18nEmailTemplate?: T extends EmailConnector ? GetI18nEmailTemplate : undefined;
 }) => Promise<T>;
 
