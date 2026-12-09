@@ -28,6 +28,19 @@ jest.mock('./use-global-redirect-to', () => ({
 const mockedGetDirectSignIn = getDirectSignIn as jest.MockedFunction<typeof getDirectSignIn>;
 const mockedAbortInteraction = abortInteraction as jest.MockedFunction<typeof abortInteraction>;
 
+const originalLocation = window.location;
+const mockReplace = jest.fn();
+
+beforeAll(() => {
+  // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- jsdom does not allow spying on `window.location`
+  Object.defineProperty(window, 'location', { value: { replace: mockReplace }, writable: true });
+});
+
+afterAll(() => {
+  // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- restore the jsdom location
+  Object.defineProperty(window, 'location', { value: originalLocation });
+});
+
 const wrapper = ({ children }: { readonly children: ReactNode }) => (
   <MemoryRouter>
     <PageContextProvider>{children}</PageContextProvider>
@@ -68,6 +81,34 @@ describe('useNavigateToSignIn', () => {
     await waitFor(() => {
       expect(mockNavigate).toHaveBeenCalledWith('/sign-in', { replace: true });
     });
+  });
+
+  it('should load the sign-in route as a document when the session is not found', async () => {
+    const { result } = renderHook(() => useNavigateToSignIn(), { wrapper });
+
+    act(() => {
+      result.current('session.not_found', { toast: 'Session not found.' });
+    });
+
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith('/sign-in');
+    });
+    // The session is gone: there is no direct sign-in to abort and no hosted page to show.
+    expect(mockedGetDirectSignIn).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('should keep the hosted fallback for errors that leave the interaction alive', async () => {
+    const { result } = renderHook(() => useNavigateToSignIn(), { wrapper });
+
+    act(() => {
+      result.current('connector.error');
+    });
+
+    await waitFor(() => {
+      expect(mockNavigate).toHaveBeenCalledWith('/sign-in', { replace: true });
+    });
+    expect(mockReplace).not.toHaveBeenCalled();
   });
 
   it('should not abort a hosted sign-in that follows an abandoned direct sign-in', async () => {
