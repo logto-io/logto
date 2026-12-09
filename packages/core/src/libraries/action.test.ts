@@ -659,6 +659,23 @@ describe('ActionLibrary', () => {
     expect(trackMetric).not.toHaveBeenCalled();
   });
 
+  it.each([
+    { enabled: true, actionsEnabled: true, expected: true },
+    { enabled: false, actionsEnabled: true, expected: false },
+    { enabled: true, actionsEnabled: false, expected: false },
+  ])(
+    'isActionEnabled: enabled=$enabled, quota=$actionsEnabled',
+    async ({ enabled, actionsEnabled, expected }) => {
+      setIsCloud(true);
+      getAction.mockResolvedValueOnce({ enabled, script: '' });
+      getSubscriptionData.mockResolvedValue({
+        quota: { actionsEnabled },
+      } as Awaited<ReturnType<SubscriptionLibrary['getSubscriptionData']>>);
+
+      await expect(library.isActionEnabled(LogtoActionKey.PreRegister)).resolves.toBe(expected);
+    }
+  );
+
   it('allows PostSignIn execution errors to continue without action enrichment', async () => {
     getAction.mockResolvedValueOnce({
       enabled: true,
