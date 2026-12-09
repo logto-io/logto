@@ -57,6 +57,15 @@ const tenants = {
     usage_metric_mau: 'Utilisateurs actifs mensuels',
     usage_metric_access_tokens: 'Jetons d’accès mensuels',
     usage_metric_production_deployments: 'Déploiements de production',
+    build_integrity_field: 'Build',
+    build_integrity_official: 'Officiel',
+    build_integrity_unofficial: 'Non officiel',
+    build_integrity_modified: 'Modifié',
+    build_integrity_unofficial_description:
+      'Ce déploiement n’exécute pas une version officielle de Logto. Le support Logto peut ne pas être en mesure d’aider pour des problèmes causés par du code modifié. Toute altération de la vérification de licence est interdite par les conditions d’abonnement auto-hébergé.',
+    build_integrity_modified_description:
+      'Certains fichiers de cette version de Logto ont été modifiés. Le support Logto peut ne pas être en mesure d’aider pour des problèmes causés par du code modifié. Toute altération de la vérification de licence est interdite par les conditions d’abonnement auto-hébergé.',
+    build_integrity_terms_action: 'Voir les conditions',
   },
   members: {
     card_title: 'Gérez vos locataires plus sûrement avec Logto Cloud',
