@@ -103,3 +103,11 @@ export const defaultMetadata: ConnectorMetadata = {
    */
   fromEmail: 'no-reply@logtoemailservice.com',
 };
+
+export const scope = ['send:email'];
+
+export const defaultTimeout = 5000;
+
+export const emailEndpoint = '/services/mails';
+
+export const usageEndpoint = '/services/mails/usage';

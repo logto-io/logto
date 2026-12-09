@@ -1,6 +1,8 @@
 import type { ConnectorMetadata } from '@logto/connector-kit';
 import { ConnectorConfigFormItemType, ServiceConnector } from '@logto/connector-kit';
 
+export const smsEndpoint = '/services/sms';
+
 export const defaultMetadata: ConnectorMetadata = {
   id: ServiceConnector.Sms,
   target: ServiceConnector.Sms,
