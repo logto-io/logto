@@ -15,8 +15,8 @@ import {
   ConnectorErrorCodes,
   validateConfig,
   ConnectorType,
-  replaceSendMessageHandlebars,
   getConfigTemplateByType,
+  renderEmailTemplate,
 } from '@logto/connector-kit';
 
 import { defaultMetadata, endpoint } from './constant.js';
@@ -29,17 +29,22 @@ const buildParametersFromDefaultTemplate = (
   template: SendGridMailConfig['templates'][0],
   payload: SendMessagePayload
 ): PublicParameters => {
+  const { subject, content } = renderEmailTemplate(
+    { subject: template.subject, content: template.content },
+    payload
+  );
+
   return {
     personalizations: [{ to: [{ email: to }] }],
     from: {
       email: config.fromEmail,
       ...conditional(config.fromName && { name: config.fromName }),
     },
-    subject: replaceSendMessageHandlebars(template.subject, payload),
+    subject,
     content: [
       {
         type: template.type,
-        value: replaceSendMessageHandlebars(template.content, payload),
+        value: content,
       },
     ],
   };
@@ -48,26 +53,30 @@ const buildParametersFromDefaultTemplate = (
 const buildParametersFromCustomTemplate = (
   to: string,
   config: SendGridMailConfig,
-  { subject, content, sendFrom, replyTo, contentType = 'text/html' }: EmailTemplateDetails,
+  template: EmailTemplateDetails,
   payload: SendMessagePayload
 ): PublicParameters => {
-  const fromName = sendFrom ? replaceSendMessageHandlebars(sendFrom, payload) : config.fromName;
+  const {
+    subject,
+    content,
+    sendFrom,
+    replyTo,
+    contentType = 'text/html',
+  } = renderEmailTemplate(template, payload);
+  const fromName = sendFrom ?? config.fromName;
 
   return {
     personalizations: [{ to: [{ email: to }] }],
     from: {
       email: config.fromEmail,
-      // If sendFrom is provided, we will replace the handlebars with the payload
       ...conditional(fromName && { name: fromName }),
     },
-    ...conditional(
-      replyTo && { reply_to: { email: replaceSendMessageHandlebars(replyTo, payload) } }
-    ),
-    subject: replaceSendMessageHandlebars(subject, payload),
+    ...conditional(replyTo && { reply_to: replyTo }),
+    subject,
     content: [
       {
         type: contentType === 'text/html' ? ContextType.Html : ContextType.Text,
-        value: replaceSendMessageHandlebars(content, payload),
+        value: content,
       },
     ],
   };

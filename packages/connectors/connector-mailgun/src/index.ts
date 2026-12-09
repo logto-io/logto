@@ -1,5 +1,6 @@
 import { assert, conditional, trySafe } from '@silverhand/essentials';
 import { got, HTTPError } from 'got';
+import { z } from 'zod';
 
 import type {
   GetConnectorConfig,
@@ -14,9 +15,15 @@ import {
   ConnectorError,
   ConnectorErrorCodes,
   ConnectorType,
+  formatMailbox,
+  optionalHeaderStringGuard,
+  optionalMailboxListGuard,
+  optionalNonEmptyStringGuard,
+  parseSendFrom,
+  renderedEmailTemplateGuard,
+  renderTemplate,
   validateConfig,
   TemplateType,
-  replaceSendMessageHandlebars,
 } from '@logto/connector-kit';
 
 import { defaultMetadata } from './constant.js';
@@ -25,12 +32,36 @@ import { type DeliveryConfig, mailgunConfigGuard } from './types.js';
 const removeUndefinedKeys = (object: Record<string, unknown>) =>
   Object.fromEntries(Object.entries(object).filter(([, value]) => value !== undefined));
 
+const renderedDeliveryConfigGuard = z.union([
+  z.object({
+    template: z.string(),
+    variables: z.record(z.unknown()).optional(),
+    subject: optionalHeaderStringGuard,
+    replyTo: optionalMailboxListGuard,
+  }),
+  z.object({
+    html: z.string(),
+    text: optionalNonEmptyStringGuard,
+    subject: optionalHeaderStringGuard,
+    replyTo: optionalMailboxListGuard,
+  }),
+]);
+
+const renderedCustomTemplateGuard = renderedEmailTemplateGuard.extend({
+  replyTo: optionalMailboxListGuard,
+});
+
 const getDataFromDeliveryConfig = (
-  { subject, replyTo, ...rest }: DeliveryConfig,
+  deliveryConfig: DeliveryConfig,
   payload: SendMessagePayload
 ): Record<string, string | undefined> => {
+  const { subject, replyTo, ...rest } = renderTemplate(
+    deliveryConfig,
+    payload,
+    renderedDeliveryConfigGuard
+  );
   const commonData = {
-    subject: subject && replaceSendMessageHandlebars(subject, payload),
+    subject,
     'h:Reply-To': replyTo,
   };
 
@@ -44,26 +75,36 @@ const getDataFromDeliveryConfig = (
 
   return {
     ...commonData,
-    html: replaceSendMessageHandlebars(rest.html, payload),
-    text: rest.text && replaceSendMessageHandlebars(rest.text, payload),
+    html: rest.html,
+    text: rest.text,
   };
 };
 
 const getDataFromCustomTemplate = (
-  { replyTo, subject, content, contentType = 'text/html', sendFrom }: EmailTemplateDetails,
-  payload: SendMessagePayload
+  template: EmailTemplateDetails,
+  payload: SendMessagePayload,
+  fallbackFrom: string
 ): Record<string, string | undefined> => {
+  const {
+    replyTo,
+    subject,
+    content,
+    contentType = 'text/html',
+    sendFrom,
+  } = renderTemplate(template, payload, renderedCustomTemplateGuard);
+  const from = sendFrom
+    ? parseSendFrom(sendFrom, fallbackFrom, undefined, { loose: true })
+    : undefined;
+
   return {
-    subject: replaceSendMessageHandlebars(subject, payload),
-    'h:Reply-To': replyTo && replaceSendMessageHandlebars(replyTo, payload),
+    subject,
+    'h:Reply-To': replyTo,
     // Since html can render plain text, we always send the content as html
-    html: conditional(replaceSendMessageHandlebars(content, payload)),
+    html: conditional(content),
     // If contentType is text/plain, we will use text instead of html
-    text: conditional(
-      contentType === 'text/plain' && replaceSendMessageHandlebars(content, payload)
-    ),
+    text: conditional(contentType === 'text/plain' && content),
     // If provided this value will override the from value in the config
-    from: sendFrom && replaceSendMessageHandlebars(sendFrom, payload),
+    from: from && formatMailbox(from.email, from.name),
   };
 };
 
@@ -81,7 +122,7 @@ const sendMessage = (
     const template = deliveries[type] ?? deliveries[TemplateType.Generic];
 
     const data = customTemplate
-      ? getDataFromCustomTemplate(customTemplate, payload)
+      ? getDataFromCustomTemplate(customTemplate, payload, from)
       : // Fallback to the default template if the custom i18n template is not found.
         template && getDataFromDeliveryConfig(template, payload);
 

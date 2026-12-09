@@ -142,4 +142,28 @@ describe('sendMessage()', () => {
     expect(parameters).toEqual(expect.objectContaining({ ReplyToAddress: 'false' }));
     expect(parameters).not.toHaveProperty('ReplyAddress');
   });
+
+  it('should fall back to the configured fromAlias when sendFrom renders to empty or whitespace', async () => {
+    const connector = await createConnector({
+      getConfig: vi.fn().mockResolvedValue({
+        ...mockedConfigWithAllRequiredTemplates,
+        fromAlias: 'Default Alias',
+      }),
+      getI18nEmailTemplate: vi.fn().mockResolvedValue({
+        ...mockGenericI18nEmailTemplate,
+        sendFrom: '  {{application.name}}  ',
+      }),
+    });
+    await connector.sendMessage({
+      to: 'to@email.com',
+      type: TemplateType.Generic,
+      payload: { code: '1234', application: {} },
+    });
+    expect(singleSendMail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        FromAlias: 'Default Alias',
+      }),
+      expect.anything()
+    );
+  });
 });
