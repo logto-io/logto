@@ -149,7 +149,6 @@ const createIsolatedTenant = ({
   orgBRoles: customOrgBRoles,
   orgConfig: customOrgConfig,
   consentByOrganization,
-  enabledOrgConsentScopes,
 }: {
   isThirdParty: boolean;
   orgARoles?: readonly ResourceScopeEntity[];
@@ -159,10 +158,6 @@ const createIsolatedTenant = ({
     string,
     Nullable<Pick<ApplicationUserConsentOrganization, 'resourceScopes' | 'organizationScopes'>>
   >;
-  enabledOrgConsentScopes?: {
-    resourceScopes: Record<string, string[]>;
-    organizationScopes: string[];
-  };
 }) => {
   const findResourceByIndicator = jest.fn(async (target: string) =>
     target === indicator ? { ...mockResource, indicator, accessTokenTtl: 3600 } : null
@@ -196,40 +191,30 @@ const createIsolatedTenant = ({
     }
   );
   const findOrganizationIds = jest.fn(async (): Promise<readonly string[]> => [organizationId]);
-  const findConsent = jest.fn(
-    async ({
-      applicationId,
-      userId,
-      organizationId: orgId,
-    }: {
-      applicationId: string;
-      userId: string;
-      organizationId: string;
-    }) => {
-      if (consentByOrganization && orgId in consentByOrganization) {
-        const entry = consentByOrganization[orgId];
-        return entry
-          ? {
-              tenantId: defaultTenantId,
-              applicationId,
-              organizationId: orgId,
-              userId,
-              resourceScopes: entry.resourceScopes,
-              organizationScopes: entry.organizationScopes,
-            }
-          : null;
-      }
-
-      return {
-        tenantId: defaultTenantId,
-        applicationId,
-        organizationId: orgId,
-        userId,
-        resourceScopes: { [indicator]: orgConfig.map(({ name }) => name) },
-        organizationScopes: [orgScope.name],
-      };
+  const findConsent = jest.fn(async (applicationId: string, userId: string, orgId: string) => {
+    if (consentByOrganization && orgId in consentByOrganization) {
+      const entry = consentByOrganization[orgId];
+      return entry
+        ? {
+            tenantId: defaultTenantId,
+            applicationId,
+            organizationId: orgId,
+            userId,
+            resourceScopes: entry.resourceScopes,
+            organizationScopes: entry.organizationScopes,
+          }
+        : null;
     }
-  );
+
+    return {
+      tenantId: defaultTenantId,
+      applicationId,
+      organizationId: orgId,
+      userId,
+      resourceScopes: { [indicator]: orgConfig.map(({ name }) => name) },
+      organizationScopes: [orgScope.name],
+    };
+  });
   const getApplicationUserConsentResourceScopes = jest
     .fn()
     .mockResolvedValue([{ resource: { indicator }, scopes: personalConfig }]);
@@ -237,12 +222,6 @@ const createIsolatedTenant = ({
     .fn()
     .mockResolvedValue([{ resource: { indicator }, scopes: orgConfig }]);
   const getApplicationUserConsentOrganizationScopes = jest.fn().mockResolvedValue([orgScope]);
-  const getApplicationEnabledOrganizationConsentScopes = jest.fn().mockResolvedValue(
-    enabledOrgConsentScopes ?? {
-      resourceScopes: { [indicator]: orgConfig.map(({ name }) => name) },
-      organizationScopes: [orgScope.name],
-    }
-  );
 
   const tenant = new MockTenant(
     undefined,
@@ -262,7 +241,6 @@ const createIsolatedTenant = ({
         getApplicationUserConsentResourceScopes,
         getApplicationUserConsentOrganizationResourceScopes,
         getApplicationUserConsentOrganizationScopes,
-        getApplicationEnabledOrganizationConsentScopes,
       },
     }
   );
@@ -288,7 +266,6 @@ const createIsolatedTenant = ({
     findConsent,
     getApplicationUserConsentResourceScopes,
     getApplicationUserConsentOrganizationResourceScopes,
-    getApplicationEnabledOrganizationConsentScopes,
   };
 };
 
@@ -360,11 +337,7 @@ describe('getResourceServerInfo token-route context isolation', () => {
         expect(ctx.findConsent).not.toHaveBeenCalled();
       } else {
         expect(ctx.getApplicationUserConsentResourceScopes).not.toHaveBeenCalled();
-        expect(ctx.findConsent).toHaveBeenCalledWith({
-          applicationId: clientId,
-          userId: accountId,
-          organizationId,
-        });
+        expect(ctx.findConsent).toHaveBeenCalledWith(clientId, accountId, organizationId);
       }
     });
 
@@ -568,7 +541,7 @@ describe('getResourceServerInfo token-route context isolation', () => {
 
     it('returns empty scope for explicit empty {} or missing indicator without fallback', async () => {
       setDevFeaturesEnabled(true);
-      const { tenant, getApplicationEnabledOrganizationConsentScopes } = createIsolatedTenant({
+      const { tenant } = createIsolatedTenant({
         isThirdParty: true,
         orgARoles: sharedOrgRoles,
         orgBRoles: sharedOrgRoles,
@@ -599,12 +572,11 @@ describe('getResourceServerInfo token-route context isolation', () => {
           organizationId: otherOrganizationId,
         })
       ).toBe('');
-      expect(getApplicationEnabledOrganizationConsentScopes).not.toHaveBeenCalled();
     });
 
-    it('falls back to enabled org consent scopes for legacy (null, null) rows while staying bounded by roles and app config', async () => {
+    it('narrows legacy (null, null) rows through roles and app config without extra filtering', async () => {
       setDevFeaturesEnabled(true);
-      const { tenant, getApplicationEnabledOrganizationConsentScopes } = createIsolatedTenant({
+      const { tenant } = createIsolatedTenant({
         isThirdParty: true,
         orgARoles: [
           buildResourceScope(orgApiScope.id, orgApiScope.name),
@@ -617,10 +589,6 @@ describe('getResourceServerInfo token-route context isolation', () => {
             organizationScopes: null,
           },
         },
-        enabledOrgConsentScopes: {
-          resourceScopes: { [indicator]: [orgApiScope.name, orgBApiScope.name] },
-          organizationScopes: [orgScope.name],
-        },
       });
       const provider = createProvider(tenant);
 
@@ -631,14 +599,11 @@ describe('getResourceServerInfo token-route context isolation', () => {
           organizationId,
         })
       ).toBe('org:doc');
-      expect(getApplicationEnabledOrganizationConsentScopes).toHaveBeenCalledWith(
-        registeredClientId
-      );
     });
 
     it('fails closed to empty scope when the consent row is missing', async () => {
       setDevFeaturesEnabled(true);
-      const { tenant, getApplicationEnabledOrganizationConsentScopes } = createIsolatedTenant({
+      const { tenant } = createIsolatedTenant({
         isThirdParty: true,
         orgARoles: sharedOrgRoles,
         consentByOrganization: {
@@ -654,7 +619,6 @@ describe('getResourceServerInfo token-route context isolation', () => {
           organizationId,
         })
       ).toBe('');
-      expect(getApplicationEnabledOrganizationConsentScopes).not.toHaveBeenCalled();
     });
 
     it('does not query per-org consent rows on consent-stage routes', async () => {

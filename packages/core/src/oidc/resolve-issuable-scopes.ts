@@ -1,7 +1,8 @@
 import { ReservedResource } from '@logto/core-kit';
 import { type Provider } from 'oidc-provider';
 
-import { type EnvSet } from '#src/env-set/index.js';
+import { EnvSet } from '#src/env-set/index.js';
+import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 
@@ -49,48 +50,105 @@ type ResolveIssuableOrganizationScopesOptions = {
   orgConsentedScopes?: ReadonlySet<string>;
 };
 
-// DEV: Incremental organization consent
-export const resolveOrganizationConsentedScopes = async ({
+const findOrganizationConsentScopes = async ({
+  envSet,
   queries,
-  libraries,
+  applicationId,
+  userId,
+  organizationId,
+  selectScopes,
+}: {
+  envSet: EnvSet;
+  queries: Queries;
+  applicationId: string;
+  userId: string;
+  organizationId: string;
+  selectScopes: (scopes: ApplicationUserConsentOrganizationScopes) => readonly string[];
+}): Promise<ReadonlySet<string> | undefined> => {
+  // DEV: Incremental organization consent
+  if (!EnvSet.values.isDevFeaturesEnabled || shouldTreatAsCimdClient(envSet, applicationId)) {
+    return;
+  }
+
+  const row = await queries.applications.userConsentOrganizations.findConsent(
+    applicationId,
+    userId,
+    organizationId
+  );
+
+  // `checkOrganizationAccess` already rejects registered third-party requests without a consent
+  // row; fail closed as a safety net if the row is absent (e.g. concurrent revocation).
+  if (!row) {
+    return new Set();
+  }
+
+  // TODO @xiaoyijun: Remove once legacy NULL rows are backfilled and columns become NOT NULL.
+  // Pre-backfill rows already narrow to the app's enabled scopes via
+  // `filterResourceScopesForTheThirdPartyApplication`.
+  if (row.resourceScopes === null || row.organizationScopes === null) {
+    return;
+  }
+
+  return new Set(
+    selectScopes({
+      resourceScopes: row.resourceScopes,
+      organizationScopes: row.organizationScopes,
+    })
+  );
+};
+
+/** Registered third-party apps only; returns `undefined` when per-org filtering does not apply. */
+export const resolveOrganizationConsentedResourceScopes = async ({
+  envSet,
+  queries,
   applicationId,
   userId,
   organizationId,
   indicator,
 }: {
+  envSet: EnvSet;
   queries: Queries;
-  libraries: Pick<Libraries, 'applications'>;
   applicationId: string;
-  userId: string;
-  organizationId: string;
-  indicator?: string;
-}): Promise<ReadonlySet<string>> => {
-  const row = await queries.applications.userConsentOrganizations.findConsent({
+  userId: string | undefined;
+  organizationId: string | undefined;
+  indicator: string;
+}): Promise<ReadonlySet<string> | undefined> => {
+  if (!userId || !organizationId || indicator === ReservedResource.Organization) {
+    return;
+  }
+
+  return findOrganizationConsentScopes({
+    envSet,
+    queries,
     applicationId,
     userId,
     organizationId,
+    selectScopes: ({ resourceScopes }) => resourceScopes[indicator] ?? [],
   });
-
-  if (!row) {
-    return new Set();
-  }
-
-  // Temporary fallback for pre-backfill legacy NULL rows while dev features are enabled.
-  if (row.resourceScopes === null && row.organizationScopes === null) {
-    const { resourceScopes, organizationScopes } =
-      await libraries.applications.getApplicationEnabledOrganizationConsentScopes(applicationId);
-
-    return new Set(
-      typeof indicator === 'string' ? (resourceScopes[indicator] ?? []) : organizationScopes
-    );
-  }
-
-  return new Set(
-    typeof indicator === 'string'
-      ? (row.resourceScopes?.[indicator] ?? [])
-      : (row.organizationScopes ?? [])
-  );
 };
+
+/** Registered third-party apps only; returns `undefined` when per-org filtering does not apply. */
+export const resolveOrganizationConsentedScopes = async ({
+  envSet,
+  queries,
+  applicationId,
+  userId,
+  organizationId,
+}: {
+  envSet: EnvSet;
+  queries: Queries;
+  applicationId: string;
+  userId: string;
+  organizationId: string;
+}): Promise<ReadonlySet<string> | undefined> =>
+  findOrganizationConsentScopes({
+    envSet,
+    queries,
+    applicationId,
+    userId,
+    organizationId,
+    selectScopes: ({ organizationScopes }) => organizationScopes,
+  });
 
 const filterIssuableScopes = async ({
   envSet,

@@ -65,7 +65,7 @@ const createThirdPartyTenant = ({
   const findConsent = Sinon.stub(
     tenant.queries.applications.userConsentOrganizations,
     'findConsent'
-  ).callsFake(async ({ applicationId, userId, organizationId }) => {
+  ).callsFake(async (applicationId, userId, organizationId) => {
     const entry: ConsentRowOverride =
       consentByOrganization && organizationId in consentByOrganization
         ? (consentByOrganization[organizationId] ?? null)
@@ -92,20 +92,12 @@ const createThirdPartyTenant = ({
       description: null,
     }))
   );
-  const getApplicationEnabledOrganizationConsentScopes = Sinon.stub(
-    tenant.libraries.applications,
-    'getApplicationEnabledOrganizationConsentScopes'
-  ).resolves({
-    resourceScopes: {},
-    organizationScopes: enabledOrganizationScopes,
-  });
   stubOrganizationMfa(tenant);
   return {
     tenant,
     findApplicationById,
     findConsent,
     getApplicationUserConsentOrganizationScopes,
-    getApplicationEnabledOrganizationConsentScopes,
   };
 };
 
@@ -349,7 +341,7 @@ describe('refresh token grant for registered third-party applications', () => {
 
     it('issues empty scope when persisted organizationScopes is [] without falling back to Grant', async () => {
       setDevFeaturesEnabled(true);
-      const { tenant, getApplicationEnabledOrganizationConsentScopes } = createThirdPartyTenant({
+      const { tenant } = createThirdPartyTenant({
         roleScopes: ['invite:member', 'manage:billing'],
         enabledOrganizationScopes: ['invite:member', 'manage:billing'],
         consentedOrganizationScopes: [],
@@ -362,16 +354,15 @@ describe('refresh token grant for registered third-party applications', () => {
       const entityStub = Sinon.stub(ctx.oidc, 'entity');
       await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
 
-      expect(getApplicationEnabledOrganizationConsentScopes.called).toBe(false);
       expectIssuedAccessToken(entityStub, {
         scope: '',
         aud: 'urn:logto:organization:some_org_id',
       });
     });
 
-    it('falls back to enabled org consent scopes for legacy (null, null) rows bounded by roles, app config, and Grant', async () => {
+    it('narrows legacy (null, null) rows through roles, app config, and Grant without extra filtering', async () => {
       setDevFeaturesEnabled(true);
-      const { tenant, getApplicationEnabledOrganizationConsentScopes } = createThirdPartyTenant({
+      const { tenant } = createThirdPartyTenant({
         roleScopes: ['invite:member', 'manage:billing', 'audit:log'],
         enabledOrganizationScopes: ['invite:member', 'manage:billing'],
         consentedOrganizationScopes: null,
@@ -389,7 +380,6 @@ describe('refresh token grant for registered third-party applications', () => {
       const entityStub = Sinon.stub(ctx.oidc, 'entity');
       await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
 
-      expect(getApplicationEnabledOrganizationConsentScopes.calledOnceWith(clientId)).toBe(true);
       expectIssuedAccessToken(entityStub, {
         scope: 'invite:member',
         aud: 'urn:logto:organization:some_org_id',
@@ -398,7 +388,7 @@ describe('refresh token grant for registered third-party applications', () => {
 
     it('fails closed to empty scope when the consent row is missing', async () => {
       setDevFeaturesEnabled(true);
-      const { tenant, getApplicationEnabledOrganizationConsentScopes } = createThirdPartyTenant({
+      const { tenant } = createThirdPartyTenant({
         roleScopes: ['invite:member'],
         enabledOrganizationScopes: ['invite:member'],
         consentByOrganization: { some_org_id: null },
@@ -411,7 +401,6 @@ describe('refresh token grant for registered third-party applications', () => {
       const entityStub = Sinon.stub(ctx.oidc, 'entity');
       await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
 
-      expect(getApplicationEnabledOrganizationConsentScopes.called).toBe(false);
       expectIssuedAccessToken(entityStub, {
         scope: '',
         aud: 'urn:logto:organization:some_org_id',

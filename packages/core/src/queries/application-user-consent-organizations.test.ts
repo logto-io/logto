@@ -46,13 +46,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
     const { pool, captured } = createCapturingPool([consentRow]);
     const query = new ApplicationUserConsentOrganizationsQuery(pool);
 
-    await expect(
-      query.findConsent({
-        applicationId: 'app-1',
-        userId: 'user-1',
-        organizationId: 'org-1',
-      })
-    ).resolves.toEqual(consentRow);
+    await expect(query.findConsent('app-1', 'user-1', 'org-1')).resolves.toEqual(consentRow);
 
     expect(captured).toHaveLength(1);
     expectSqlAssert(
@@ -72,13 +66,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
     const { pool, captured } = createCapturingPool([null]);
     const query = new ApplicationUserConsentOrganizationsQuery(pool);
 
-    await expect(
-      query.findConsent({
-        applicationId: 'app-1',
-        userId: 'user-1',
-        organizationId: 'org-missing',
-      })
-    ).resolves.toBeNull();
+    await expect(query.findConsent('app-1', 'user-1', 'org-missing')).resolves.toBeNull();
 
     expect(captured).toHaveLength(1);
     expect(captured[0]?.values).toEqual(['app-1', 'user-1', 'org-missing']);
