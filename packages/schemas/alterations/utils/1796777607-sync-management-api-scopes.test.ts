@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   type ManagementApiScopeCatalogEntry,
+  removeManagementApiScopes,
   syncManagementApiScopes,
   verifyManagementApiScopes,
 } from './1796777607-sync-management-api-scopes.js';
@@ -101,10 +102,13 @@ describe('syncManagementApiScopes()', () => {
     vi.restoreAllMocks();
   });
 
-  it('rejects empty or duplicate catalogs', async () => {
+  it('rejects empty, predefined "all", or duplicate catalogs', async () => {
     const { pool } = createSyncPool({ pendingCount: 0 });
 
     await expect(syncManagementApiScopes(pool, [])).rejects.toThrow(/cannot be empty/);
+    await expect(
+      syncManagementApiScopes(pool, [{ name: 'all', description: 'all' }])
+    ).rejects.toThrow(/predefined "all" scope/);
     await expect(
       syncManagementApiScopes(pool, [
         { name: 'read:users', description: 'a' },
@@ -329,5 +333,101 @@ describe('verifyManagementApiScopes()', () => {
     await expect(verifyManagementApiScopes(pool, sampleCatalog)).rejects.toThrow(
       /1 eligible tenant\(s\) missing canonical local Management API resource \(sample tenants: tenant-a\); 3 missing Management API scope row\(s\) \(sample tenants: tenant-b\)/
     );
+  });
+});
+
+const createRemovePool = ({
+  existingCount,
+  tenantBatches = [],
+  deleteRowCounts = [],
+}: {
+  existingCount: number;
+  tenantBatches?: Array<Array<{ id: string }>>;
+  deleteRowCounts?: number[];
+}) => {
+  const tenantBatchResults = tenantBatches.values();
+  const deleteResults = deleteRowCounts.values();
+
+  const query = vi.fn(async (statement: string, _values: readonly unknown[]) => {
+    if (statement.includes('as existing')) {
+      return createMockQueryResult([{ existing: existingCount }]);
+    }
+
+    if (statement.includes('from tenants') && statement.includes('order by id')) {
+      const { value: batch } = tenantBatchResults.next();
+
+      if (!batch) {
+        throw new Error('Requested more tenant batches than fixture provides.');
+      }
+
+      return createMockQueryResult(batch);
+    }
+
+    if (statement.includes('delete from scopes')) {
+      const { value: rowCount } = deleteResults.next();
+
+      if (rowCount === undefined) {
+        throw new Error('Executed more deletes than fixture provides.');
+      }
+
+      return { ...createMockQueryResult([]), rowCount };
+    }
+
+    throw new Error(`Unexpected SQL statement: ${statement}`);
+  });
+
+  const callsMatching = (marker: string) =>
+    query.mock.calls.filter(([statement]) => statement.includes(marker));
+
+  return {
+    pool: createMockPool({ query }),
+    tenantBatchCalls: () => callsMatching('order by id'),
+    deleteCalls: () => callsMatching('delete from scopes'),
+  };
+};
+
+describe('removeManagementApiScopes()', () => {
+  beforeEach(() => {
+    vi.spyOn(console, 'log').mockImplementation(vi.fn());
+    vi.mocked(sleep).mockClear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('skips batch scans when no catalog scopes exist', async () => {
+    const { pool, tenantBatchCalls, deleteCalls } = createRemovePool({ existingCount: 0 });
+
+    await removeManagementApiScopes(pool, sampleCatalog);
+
+    expect(tenantBatchCalls()).toEqual([]);
+    expect(deleteCalls()).toEqual([]);
+    expect(sleep).not.toHaveBeenCalled();
+  });
+
+  it('deletes catalog scopes from non-admin canonical local MAPI resources in keyset batches', async () => {
+    const firstBatch = Array.from({ length: 100 }, (_, index) => ({
+      id: `tenant-${String(index + 1).padStart(3, '0')}`,
+    }));
+    const secondBatch = [{ id: 'tenant-101' }];
+    const { pool, tenantBatchCalls, deleteCalls } = createRemovePool({
+      existingCount: 3,
+      tenantBatches: [firstBatch, secondBatch],
+      deleteRowCounts: [2, 1],
+    });
+
+    await removeManagementApiScopes(pool, sampleCatalog);
+
+    expect(tenantBatchCalls()).toHaveLength(2);
+    expect(tenantBatchCalls()[1]?.[1]).toEqual(['admin', 'tenant-100', 100]);
+    expect(deleteCalls()).toHaveLength(2);
+    for (const [statement] of deleteCalls()) {
+      expect(statement).toContain(
+        "resources.indicator = 'https://' || resources.tenant_id || '.logto.app/api'"
+      );
+      expect(statement).toContain('scopes.name = any(');
+    }
+    expect(sleep).toHaveBeenCalledTimes(1);
   });
 });

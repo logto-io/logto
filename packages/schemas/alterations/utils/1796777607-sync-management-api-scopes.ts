@@ -14,6 +14,19 @@ const batchSize = 100;
 const batchDelayMs = 50;
 const sampleLimit = 10;
 
+const buildCatalogCte = (
+  catalogNames: readonly string[],
+  catalogDescriptions: readonly string[]
+) => sql`
+  with catalog(name, description) as (
+    select *
+    from unnest(
+      ${sql.array(catalogNames, 'varchar')},
+      ${sql.array(catalogDescriptions, 'text')}
+    )
+  )
+`;
+
 const assertValidCatalog = (catalog: readonly ManagementApiScopeCatalogEntry[]) => {
   if (catalog.length === 0) {
     throw new Error('Management API scope catalog cannot be empty.');
@@ -22,6 +35,10 @@ const assertValidCatalog = (catalog: readonly ManagementApiScopeCatalogEntry[]) 
   const seen = new Set<string>();
 
   for (const { name } of catalog) {
+    if (name === 'all') {
+      throw new Error('Management API scope catalog must not include the predefined "all" scope.');
+    }
+
     if (seen.has(name)) {
       throw new Error(`Duplicate Management API scope name in catalog: ${name}`);
     }
@@ -36,13 +53,7 @@ const countPendingScopes = async (
   catalogDescriptions: readonly string[]
 ) => {
   const { pending } = await connection.one<{ pending: number }>(sql`
-    with catalog(name, description) as (
-      select *
-      from unnest(
-        ${sql.array(catalogNames, 'varchar')},
-        ${sql.array(catalogDescriptions, 'text')}
-      )
-    )
+    ${buildCatalogCte(catalogNames, catalogDescriptions)}
     select count(*) as pending
     from tenants
     join resources
@@ -54,10 +65,7 @@ const countPendingScopes = async (
       and scopes.resource_id = resources.id
       and scopes.name = catalog.name
     where tenants.id <> ${adminTenantId}
-      and (
-        scopes.id is null
-        or scopes.description is distinct from catalog.description
-      )
+      and (scopes.id is null or scopes.description is distinct from catalog.description)
   `);
 
   return pending;
@@ -77,13 +85,7 @@ const findPendingRowsForTenants = async (
   catalogDescriptions: readonly string[]
 ) =>
   connection.any<PendingScopeRow>(sql`
-    with catalog(name, description) as (
-      select *
-      from unnest(
-        ${sql.array(catalogNames, 'varchar')},
-        ${sql.array(catalogDescriptions, 'text')}
-      )
-    )
+    ${buildCatalogCte(catalogNames, catalogDescriptions)}
     select
       resources.tenant_id,
       resources.id as resource_id,
@@ -97,10 +99,7 @@ const findPendingRowsForTenants = async (
       and scopes.name = catalog.name
     where resources.tenant_id = any(${sql.array(tenantIds, 'varchar')})
       and resources.indicator = 'https://' || resources.tenant_id || '.logto.app/api'
-      and (
-        scopes.id is null
-        or scopes.description is distinct from catalog.description
-      )
+      and (scopes.id is null or scopes.description is distinct from catalog.description)
   `);
 
 const upsertPendingScopeRows = async (
@@ -144,6 +143,50 @@ const upsertPendingScopeRows = async (
   return rowCount;
 };
 
+const forEachNonAdminTenantBatch = async (
+  connection: CommonQueryMethods,
+  onBatch: (tenantIds: readonly string[]) => Promise<number>
+): Promise<number> => {
+  /* eslint-disable @silverhand/fp/no-let, @silverhand/fp/no-mutation -- keyset cursor and running total */
+  let lastTenantId: string | undefined;
+  let totalAffected = 0;
+
+  for (;;) {
+    // eslint-disable-next-line no-await-in-loop -- each batch starts after the previous one's last tenant id
+    const batchTenants = await connection.any<{ id: string }>(sql`
+      select id
+      from tenants
+      where id <> ${adminTenantId}
+      ${lastTenantId === undefined ? sql`` : sql`and id > ${lastTenantId}`}
+      order by id
+      limit ${batchSize}
+    `);
+
+    if (batchTenants.length === 0) {
+      break;
+    }
+
+    const batchTenantIds = batchTenants.map(({ id }) => id);
+    // eslint-disable-next-line no-await-in-loop -- bound write amplification one batch at a time
+    const affected = await onBatch(batchTenantIds);
+    totalAffected += affected;
+
+    if (affected > 0 && batchTenants.length === batchSize) {
+      // eslint-disable-next-line no-await-in-loop -- pause after writes to spare live traffic
+      await sleep(batchDelayMs);
+    }
+
+    if (batchTenants.length < batchSize) {
+      break;
+    }
+
+    lastTenantId = batchTenantIds.at(-1);
+  }
+  /* eslint-enable @silverhand/fp/no-let, @silverhand/fp/no-mutation */
+
+  return totalAffected;
+};
+
 /**
  * Syncs built-in Management API scopes for every non-admin tenant's canonical local Management API
  * resource (`resources.tenant_id = tenants.id` and `resources.indicator = https://<tenantId>.logto.app/api`)
@@ -167,27 +210,7 @@ export const syncManagementApiScopes = async (
     return;
   }
 
-  /* eslint-disable @silverhand/fp/no-let, @silverhand/fp/no-mutation -- keyset cursor and running total */
-  let lastTenantId: string | undefined;
-  let syncedCount = 0;
-
-  for (;;) {
-    // eslint-disable-next-line no-await-in-loop -- each batch starts after the previous one's last tenant id
-    const batchTenants = await connection.any<{ id: string }>(sql`
-      select id
-      from tenants
-      where id <> ${adminTenantId}
-      ${lastTenantId === undefined ? sql`` : sql`and id > ${lastTenantId}`}
-      order by id
-      limit ${batchSize}
-    `);
-
-    if (batchTenants.length === 0) {
-      break;
-    }
-
-    const batchTenantIds = batchTenants.map(({ id }) => id);
-    // eslint-disable-next-line no-await-in-loop -- inspect only the current tenant batch before writing
+  const syncedCount = await forEachNonAdminTenantBatch(connection, async (batchTenantIds) => {
     const pendingRows = await findPendingRowsForTenants(
       connection,
       batchTenantIds,
@@ -195,24 +218,12 @@ export const syncManagementApiScopes = async (
       catalogDescriptions
     );
 
-    if (pendingRows.length > 0) {
-      // eslint-disable-next-line no-await-in-loop -- bound write amplification one batch at a time
-      const upserted = await upsertPendingScopeRows(connection, pendingRows);
-      syncedCount += upserted;
-
-      if (upserted > 0 && batchTenants.length === batchSize) {
-        // eslint-disable-next-line no-await-in-loop -- pause after writes to spare live traffic
-        await sleep(batchDelayMs);
-      }
+    if (pendingRows.length === 0) {
+      return 0;
     }
 
-    if (batchTenants.length < batchSize) {
-      break;
-    }
-
-    lastTenantId = batchTenantIds.at(-1);
-  }
-  /* eslint-enable @silverhand/fp/no-let, @silverhand/fp/no-mutation */
+    return upsertPendingScopeRows(connection, pendingRows);
+  });
 
   console.log(`Synced ${syncedCount} Management API scope rows.`);
 };
@@ -282,28 +293,12 @@ export const verifyManagementApiScopes = async (
     select
       (select count(*) from missing_resources) as missing_resource_count,
       coalesce(
-        (
-          select array_agg(tenant_id)
-          from (
-            select tenant_id
-            from missing_resources
-            order by tenant_id
-            limit ${sampleLimit}
-          ) as sample
-        ),
+        (select array_agg(tenant_id) from (select tenant_id from missing_resources order by tenant_id limit ${sampleLimit}) as sample),
         '{}'::varchar[]
       ) as missing_resource_tenants,
       (select count(*) from missing_scopes) as missing_scope_count,
       coalesce(
-        (
-          select array_agg(tenant_id)
-          from (
-            select tenant_id
-            from missing_scope_tenants
-            order by tenant_id
-            limit ${sampleLimit}
-          ) as sample
-        ),
+        (select array_agg(tenant_id) from (select tenant_id from missing_scope_tenants order by tenant_id limit ${sampleLimit}) as sample),
         '{}'::varchar[]
       ) as missing_scope_tenants
   `);
@@ -320,4 +315,49 @@ export const verifyManagementApiScopes = async (
       `Management API scope backfill verification failed: ${details.join('; ')}. Deploy again after resolving missing tenant resources or scopes.`
     );
   }
+};
+
+/**
+ * Removes catalog Management API scopes from every non-admin tenant's canonical local Management
+ * API resource in bounded keyset batches ordered by indexed `tenants.id`, leaving `all` and all
+ * non-target resources untouched.
+ */
+export const removeManagementApiScopes = async (
+  connection: CommonQueryMethods,
+  catalog: readonly ManagementApiScopeCatalogEntry[]
+) => {
+  assertValidCatalog(catalog);
+
+  const catalogNames = catalog.map(({ name }) => name);
+  const { existing } = await connection.one<{ existing: number }>(sql`
+    select count(*) as existing
+    from scopes
+    join resources
+      on resources.tenant_id = scopes.tenant_id
+      and resources.id = scopes.resource_id
+    where scopes.tenant_id <> ${adminTenantId}
+      and resources.indicator = 'https://' || scopes.tenant_id || '.logto.app/api'
+      and scopes.name = any(${sql.array(catalogNames, 'varchar')})
+  `);
+
+  if (existing === 0) {
+    console.log('No catalog Management API scopes found to remove.');
+    return;
+  }
+
+  const removedCount = await forEachNonAdminTenantBatch(connection, async (batchTenantIds) => {
+    const { rowCount } = await connection.query(sql`
+      delete from scopes
+      using resources
+      where scopes.tenant_id = resources.tenant_id
+        and scopes.resource_id = resources.id
+        and resources.tenant_id = any(${sql.array(batchTenantIds, 'varchar')})
+        and resources.indicator = 'https://' || resources.tenant_id || '.logto.app/api'
+        and scopes.name = any(${sql.array(catalogNames, 'varchar')})
+    `);
+
+    return rowCount;
+  });
+
+  console.log(`Removed ${removedCount} Management API scope rows.`);
 };

@@ -3,6 +3,7 @@ import type { AlterationScript } from '../lib/types/alteration.js';
 import { withoutStatementTimeout } from './utils/1792569975-statement-timeout.js';
 import {
   type ManagementApiScopeCatalogEntry,
+  removeManagementApiScopes,
   syncManagementApiScopes,
   verifyManagementApiScopes,
 } from './utils/1796777607-sync-management-api-scopes.js';
@@ -161,11 +162,13 @@ const alteration: AlterationScript = {
   up: async (connection) => {
     await verifyManagementApiScopes(connection, phase1ManagementApiScopeCatalog);
   },
+  beforeDown: async (pool) => {
+    await withoutStatementTimeout(pool, async (connection) => {
+      await removeManagementApiScopes(connection, phase1ManagementApiScopeCatalog);
+    });
+  },
   down: async () => {
-    /**
-     * Newly provisioned tenants already seed these built-in scopes and roles may have been granted
-     * them; deleting rows here would cascade-delete role grants and break provisioning parity.
-     */
+    /** Batches commit one by one in `beforeDown`, so removal cannot run inside this transaction. */
   },
 };
 
