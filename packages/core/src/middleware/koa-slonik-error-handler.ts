@@ -48,7 +48,14 @@ export default function koaSlonikErrorHandler<StateT, ContextT>(): Middleware<St
         // (`22P05`), a number that overflows the numeric format (`22003`), or a text value that
         // contains a NUL character (`22021`, invalid byte sequence for UTF8). All of them mean the
         // request input is invalid rather than the server failed.
-        if (error.code === '22P05' || error.code === '22003' || error.code === '22021') {
+        // `2201B` (invalid regular expression) is raised when a `posix` or `similar_to` search
+        // value cannot be compiled by Postgres, which is also invalid input.
+        if (
+          error.code === '22P05' ||
+          error.code === '22003' ||
+          error.code === '22021' ||
+          error.code === '2201B'
+        ) {
           throw new RequestError({
             code: 'request.invalid_input',
             status: 400,
