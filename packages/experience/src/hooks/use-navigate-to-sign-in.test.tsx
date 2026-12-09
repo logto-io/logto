@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import PageContextProvider from '@/Providers/PageContextProvider';
 import { abortInteraction, getDirectSignIn } from '@/apis/experience';
+import { searchKeys } from '@/shared/utils/search-parameters';
 
 import useNavigateToSignIn from './use-navigate-to-sign-in';
 
@@ -16,6 +17,7 @@ jest.mock('@/apis/experience', () => ({
 }));
 
 jest.mock('./use-navigate-with-preserved-search-params', () => ({
+  ...jest.requireActual('./use-navigate-with-preserved-search-params'),
   __esModule: true,
   default: () => mockNavigate,
 }));
@@ -32,6 +34,18 @@ const originalLocation = window.location;
 const mockReplace = jest.fn();
 
 beforeAll(() => {
+  // The jsdom version in use has no `URLSearchParams.size`, which the preserved search params
+  // rely on: without it, `app_id` is dropped in tests while browsers keep it.
+  if (!('size' in URLSearchParams.prototype)) {
+    // eslint-disable-next-line @silverhand/fp/no-mutating-methods
+    Object.defineProperty(URLSearchParams.prototype, 'size', {
+      get(this: URLSearchParams) {
+        return [...this.keys()].length;
+      },
+      configurable: true,
+    });
+  }
+
   // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- jsdom does not allow spying on `window.location`
   Object.defineProperty(window, 'location', { value: { replace: mockReplace }, writable: true });
 });
@@ -50,6 +64,7 @@ const wrapper = ({ children }: { readonly children: ReactNode }) => (
 describe('useNavigateToSignIn', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    sessionStorage.clear();
     mockedGetDirectSignIn.mockResolvedValue({});
     mockedAbortInteraction.mockResolvedValue({ redirectTo: 'https://client.example.com/callback' });
   });
@@ -96,6 +111,21 @@ describe('useNavigateToSignIn', () => {
     // The session is gone: there is no direct sign-in to abort and no hosted page to show.
     expect(mockedGetDirectSignIn).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it('should keep the app ID when loading the sign-in route as a document', async () => {
+    sessionStorage.setItem(searchKeys.appId, 'app-a');
+    const { result } = renderHook(() => useNavigateToSignIn(), { wrapper });
+
+    act(() => {
+      result.current('session.not_found');
+    });
+
+    // Without the app ID, the session guard would fall back to the latest interaction of the
+    // browser, which may belong to another app.
+    await waitFor(() => {
+      expect(mockReplace).toHaveBeenCalledWith('/sign-in?app_id=app-a');
+    });
   });
 
   it('should keep the hosted fallback for errors that leave the interaction alive', async () => {

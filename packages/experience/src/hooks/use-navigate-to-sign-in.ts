@@ -1,18 +1,12 @@
-import { type LogtoErrorCode } from '@logto/phrases';
 import { experience } from '@logto/schemas';
 import { useCallback } from 'react';
-import { type NavigateOptions } from 'react-router-dom';
+import { type NavigateOptions, createPath } from 'react-router-dom';
 
 import useAbortDirectSignIn from './use-abort-direct-sign-in';
-import useNavigateWithPreservedSearchParams from './use-navigate-with-preserved-search-params';
+import useNavigateWithPreservedSearchParams, {
+  usePreserveSearchParams,
+} from './use-navigate-with-preserved-search-params';
 import useToast from './use-toast';
-
-/**
- * The error of a request that carries no interaction session, typically because it has expired.
- * The hosted sign-in page cannot work without a session either, so falling back to it leaves the
- * user on a form that can never submit.
- */
-const sessionNotFoundErrorCode = 'session.not_found' satisfies LogtoErrorCode;
 
 type NavigateToSignInOptions = NavigateOptions & {
   /** The error message to show on the hosted sign-in page. */
@@ -30,7 +24,9 @@ type NavigateToSignInOptions = NavigateOptions & {
  * When the error says the session is gone, the sign-in route is loaded as a document instead
  * of a client-side navigation. The server-side session guard then handles the request like any
  * other arrival without a session: it redirects to the unknown session redirect URL of the
- * sign-in experience when one is set, and to the unknown session page otherwise.
+ * sign-in experience when one is set, and to the unknown session page otherwise. The `app_id`
+ * search parameter is kept, so the guard looks up the interaction of this app and not the latest
+ * one of the browser.
  *
  * `options.toast` is shown only with the hosted fallback, so an aborted direct sign-in does not
  * flash the error before leaving for the client. The navigate options default to
@@ -39,14 +35,15 @@ type NavigateToSignInOptions = NavigateOptions & {
  */
 const useNavigateToSignIn = () => {
   const navigate = useNavigateWithPreservedSearchParams();
+  const { getTo } = usePreserveSearchParams();
   const abortDirectSignIn = useAbortDirectSignIn();
   const { setToast } = useToast();
 
   return useCallback(
     (errorCode?: string, { toast, ...options }: NavigateToSignInOptions = {}) => {
       void (async () => {
-        if (errorCode === sessionNotFoundErrorCode) {
-          window.location.replace('/' + experience.routes.signIn);
+        if (errorCode === 'session.not_found') {
+          window.location.replace(createPath(getTo('/' + experience.routes.signIn)));
           return;
         }
 
@@ -61,7 +58,7 @@ const useNavigateToSignIn = () => {
         navigate('/' + experience.routes.signIn, { replace: true, ...options });
       })();
     },
-    [abortDirectSignIn, navigate, setToast]
+    [abortDirectSignIn, getTo, navigate, setToast]
   );
 };
 
