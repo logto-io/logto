@@ -1,4 +1,5 @@
 import {
+  isManagementApi,
   Organizations,
   OrganizationRoles,
   Applications,
@@ -63,6 +64,10 @@ export class ApplicationRoleRelationQueries extends RelationQueries<
     applicationId: string,
     resourceIndicator: string
   ): Promise<readonly Scope[]> {
+    if (isManagementApi(resourceIndicator)) {
+      return [];
+    }
+
     const { fields } = convertToIdentifiers(OrganizationRoleApplicationRelations, true);
     const roleScopeRelations = convertToIdentifiers(OrganizationRoleResourceScopeRelations, true);
     const resources = convertToIdentifiers(Resources, true);

@@ -173,6 +173,11 @@ type RelationRoutesConfig = {
    * Omitted actions stay undeclared and default to requiring `all` via `managementRouter`.
    */
   permissions?: Partial<Record<'get' | 'post' | 'put' | 'delete', ManagementApiPermissionPolicy>>;
+  /**
+   * Optional async validator invoked on the target relation IDs before `POST` insert and `PUT`
+   * replace mutations (not on `GET` or `DELETE`).
+   */
+  validateRelationIds?: (relationIds: readonly string[]) => Promise<void>;
 };
 
 /**
@@ -272,7 +277,13 @@ export default class SchemaRouter<
       GeneratedSchema<string, RelationCreateSchema, RelationSchema>
     >,
     pathname = tableToPathname(relationQueries.schemas[1].table),
-    { disabled, hookEvent, isPaginationOptional, permissions }: Partial<RelationRoutesConfig> = {}
+    {
+      disabled,
+      hookEvent,
+      isPaginationOptional,
+      permissions,
+      validateRelationIds,
+    }: Partial<RelationRoutesConfig> = {}
   ) {
     const relationSchema = relationQueries.schemas[1];
     const relationSchemaId = camelCaseSchemaId(relationSchema);
@@ -337,6 +348,8 @@ export default class SchemaRouter<
           body: { [columns.relationSchemaIds]: relationIds },
         } = ctx.guard;
 
+        await validateRelationIds?.(relationIds ?? []);
+
         await relationQueries.insert(
           ...(relationIds?.map((relationId) => ({
             [columns.schemaId]: id,
@@ -363,6 +376,8 @@ export default class SchemaRouter<
           params: { id },
           body: { [columns.relationSchemaIds]: relationIds },
         } = ctx.guard;
+
+        await validateRelationIds?.(relationIds ?? []);
 
         await relationQueries.replace(id, relationIds ?? []);
         ctx.status = 204;

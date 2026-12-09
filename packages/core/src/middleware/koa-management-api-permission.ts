@@ -1,4 +1,4 @@
-import { ManagementApiScope, PredefinedScope } from '@logto/schemas';
+import { type ManagementApiScope, PredefinedScope } from '@logto/schemas';
 import { deduplicate, has, once } from '@silverhand/essentials';
 import type { MiddlewareType } from 'koa';
 import type Router from 'koa-router';
@@ -6,6 +6,7 @@ import type { IMiddleware } from 'koa-router';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import assertThat from '#src/utils/assert-that.js';
+import { fineGrainedManagementApiScopeNames } from '#src/utils/resource.js';
 
 import { type WithAuthContext } from './koa-auth/index.js';
 
@@ -39,7 +40,7 @@ type WithManagementApiPermissionPolicy<Type> = Type & {
 
 const knownManagementApiScopes: ReadonlySet<string> = new Set<string>([
   PredefinedScope.All,
-  ...Object.values<string>(ManagementApiScope),
+  ...fineGrainedManagementApiScopeNames,
 ]);
 
 /** Returns whether `scope` is a recognized built-in Management API scope (including `all`). */

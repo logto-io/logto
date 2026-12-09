@@ -203,7 +203,9 @@ export class CoreJobQueue {
     const { client } = appInsights;
 
     if (!client) {
-      consoleLog.info('Job queue metrics:', metrics);
+      if (Object.values(metrics).some((value) => value > 0)) {
+        consoleLog.info('Job queue metrics:', metrics);
+      }
       return;
     }
 

@@ -10,7 +10,6 @@ import { z } from 'zod';
 import EventSelector from '@/components/AuditLogTable/components/EventSelector';
 import EmptyDataPlaceholder from '@/components/EmptyDataPlaceholder';
 import { defaultPageSize } from '@/consts';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import { availableHookEvents } from '@/consts/webhooks';
 import Button from '@/ds-components/Button';
 import Table from '@/ds-components/Table';
@@ -98,8 +97,8 @@ function WebhookLogs() {
           dataIndex: 'status',
           colSpan: 5,
           render: ({ payload }) => {
-            // Durable job queue: show deliveries waiting for a retry as retrying instead of failed
-            if (isDevFeaturesEnabled && payload.nextAttemptAt !== undefined) {
+            // Show pending deliveries as queued (before first attempt) or retrying instead of failed
+            if (payload.nextAttemptAt !== undefined) {
               return (
                 <Tag type="state" status="alert">
                   {payload.attempts === 0
@@ -134,45 +133,40 @@ function WebhookLogs() {
           colSpan: 5,
           render: ({ createdAt }) => new Date(createdAt).toLocaleString(),
         },
-        // Durable job queue: delivery attempts and manual redelivery
-        ...(isDevFeaturesEnabled
-          ? [
-              {
-                title: t('webhook_details.logs.attempts'),
-                dataIndex: 'attempts',
-                colSpan: 2,
-                render: ({ payload }: LogResponse) => payload.attempts ?? '-',
-              },
-              {
-                title: null,
-                dataIndex: 'actions',
-                colSpan: 3,
-                render: ({ id: logId, payload }: LogResponse) =>
-                  enabled &&
-                  payload.result === 'Error' &&
-                  payload.nextAttemptAt === undefined && (
-                    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Stop clicks on loading/disabled buttons (pointer-events: none) from bubbling to the row handler.
-                    <div
-                      className={styles.redeliverAction}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                      }}
-                    >
-                      <Button
-                        type="text"
-                        size="small"
-                        title="webhook_details.logs.redeliver"
-                        isLoading={redeliveringLogId === logId}
-                        disabled={redeliveringLogId !== undefined}
-                        onClick={() => {
-                          void redeliver(logId);
-                        }}
-                      />
-                    </div>
-                  ),
-              },
-            ]
-          : []),
+        {
+          title: t('webhook_details.logs.attempts'),
+          dataIndex: 'attempts',
+          colSpan: 2,
+          render: ({ payload }: LogResponse) => payload.attempts ?? '-',
+        },
+        {
+          title: null,
+          dataIndex: 'actions',
+          colSpan: 3,
+          render: ({ id: logId, payload }: LogResponse) =>
+            enabled &&
+            payload.result === 'Error' &&
+            payload.nextAttemptAt === undefined && (
+              // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- Stop clicks on loading/disabled buttons (pointer-events: none) from bubbling to the row handler.
+              <div
+                className={styles.redeliverAction}
+                onClick={(event) => {
+                  event.stopPropagation();
+                }}
+              >
+                <Button
+                  type="text"
+                  size="small"
+                  title="webhook_details.logs.redeliver"
+                  isLoading={redeliveringLogId === logId}
+                  disabled={redeliveringLogId !== undefined}
+                  onClick={() => {
+                    void redeliver(logId);
+                  }}
+                />
+              </div>
+            ),
+        },
       ]}
       placeholder={<EmptyDataPlaceholder />}
       pagination={{

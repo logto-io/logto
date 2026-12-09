@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { BuildIntegrityStatus } from '@logto/schemas';
-import { trySafe } from '@silverhand/essentials';
+import { type Optional, trySafe } from '@silverhand/essentials';
 import pMap from 'p-map';
 import { packageDirectory } from 'pkg-dir';
 import { z } from 'zod';
@@ -14,7 +14,7 @@ import { EnvSet } from '#src/env-set/index.js';
 import packageJson from '../../package.json' with { type: 'json' };
 
 import { buildIntegrityConsoleLog } from './console.js';
-import { getBuildManifestPublicKey } from './public-key.js';
+import { buildManifestPublicKey } from './public-key.js';
 
 export const manifestFileName = 'build-manifest.json';
 export const manifestSignatureFileName = 'build-manifest.sig';
@@ -50,7 +50,7 @@ const buildManifestGuard = z.object({
 
 const warnedIgnoredRootOverrides = new Set<string>();
 
-const resolveBuildManifestRoot = async (): Promise<string> => {
+export const resolveBuildManifestRoot = async (): Promise<string> => {
   const override = EnvSet.values.buildManifestRoot;
 
   if (override) {
@@ -79,7 +79,8 @@ const resolveBuildManifestRoot = async (): Promise<string> => {
   return path.resolve(coreDirectory, '../..');
 };
 
-const toPosixPath = (value: string) => value.split(path.sep).join('/');
+const isNotFoundError = (error: unknown): boolean =>
+  typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT';
 
 const collectRelativeFiles = async (
   rootDirectory: string,
@@ -93,7 +94,7 @@ const collectRelativeFiles = async (
         return [];
       }
 
-      const relativeEntry = toPosixPath(path.posix.join(relativeDirectory, entry.name));
+      const relativeEntry = path.posix.join(relativeDirectory, entry.name);
 
       if (entry.isDirectory()) {
         return collectRelativeFiles(rootDirectory, relativeEntry);
@@ -119,32 +120,33 @@ const verifyManifestSignature = async (
   rootDirectory: string,
   publicKey: KeyObject
 ): Promise<Uint8Array | undefined> => {
-  const filesResult = await trySafe(async () =>
-    Promise.all([
+  try {
+    const [manifestBytes, signatureText] = await Promise.all([
       fs.readFile(path.join(rootDirectory, manifestFileName)),
       fs.readFile(path.join(rootDirectory, manifestSignatureFileName), 'utf8'),
-    ])
-  );
+    ]);
 
-  if (!filesResult) {
-    return;
+    const trimmedSignature = signatureText.trim();
+
+    if (!trimmedSignature) {
+      return;
+    }
+
+    const signatureValid = cryptoVerify(
+      'sha256',
+      manifestBytes,
+      { key: publicKey, dsaEncoding: 'ieee-p1363' },
+      Buffer.from(trimmedSignature, 'base64url')
+    );
+
+    return signatureValid ? manifestBytes : undefined;
+  } catch (error: unknown) {
+    if (isNotFoundError(error)) {
+      return;
+    }
+
+    throw error;
   }
-
-  const [manifestBytes, signatureText] = filesResult;
-  const trimmedSignature = signatureText.trim();
-
-  if (!trimmedSignature) {
-    return;
-  }
-
-  const signatureValid = cryptoVerify(
-    'sha256',
-    manifestBytes,
-    { key: publicKey, dsaEncoding: 'ieee-p1363' },
-    Buffer.from(trimmedSignature, 'base64url')
-  );
-
-  return signatureValid ? manifestBytes : undefined;
 };
 
 const verifyManifestFiles = async (
@@ -154,8 +156,16 @@ const verifyManifestFiles = async (
 ): Promise<BuildIntegrityStatus> => {
   const rootStats = await Promise.all(
     roots.map(async (relativeRoot) => {
-      const stat = await trySafe(async () => fs.stat(path.join(rootDirectory, relativeRoot)));
-      return stat?.isDirectory() ?? false;
+      try {
+        const stat = await fs.stat(path.join(rootDirectory, relativeRoot));
+        return stat.isDirectory();
+      } catch (error: unknown) {
+        if (isNotFoundError(error)) {
+          return false;
+        }
+
+        throw error;
+      }
     })
   );
 
@@ -198,20 +208,20 @@ type VerifyBuildIntegrityOptions = {
  * Verify the signed build manifest in `rootDirectory` against the trusted release public key.
  *
  * Returns:
- * - `unofficial` when the manifest or signature is missing, unreadable, invalid, or mismatched in
- *   structure or Logto version;
+ * - `unofficial` when the manifest or signature is missing, invalid, or mismatched in structure or
+ *   Logto version;
  * - `modified` when the signature is valid, but covered build files were changed, removed, or added;
- * - `official` when the signature and all covered files match.
+ * - `official` when the signature and all covered files match;
+ * - `undefined` when an unexpected error prevents completing verification.
  */
 export const verifyBuildIntegrity = async ({
   rootDirectory,
-  publicKey,
+  publicKey = buildManifestPublicKey,
   expectedVersion = packageJson.version,
-}: VerifyBuildIntegrityOptions = {}): Promise<BuildIntegrityStatus> => {
+}: VerifyBuildIntegrityOptions = {}): Promise<Optional<BuildIntegrityStatus>> => {
   try {
     const resolvedRoot = rootDirectory ?? (await resolveBuildManifestRoot());
-    const resolvedPublicKey = publicKey ?? getBuildManifestPublicKey();
-    const manifestBytes = await verifyManifestSignature(resolvedRoot, resolvedPublicKey);
+    const manifestBytes = await verifyManifestSignature(resolvedRoot, publicKey);
 
     if (!manifestBytes) {
       return BuildIntegrityStatus.Unofficial;
@@ -236,6 +246,5 @@ export const verifyBuildIntegrity = async ({
     return await verifyManifestFiles(resolvedRoot, roots, files);
   } catch (error: unknown) {
     buildIntegrityConsoleLog.warn('Failed to verify build integrity manifest.', error);
-    return BuildIntegrityStatus.Unofficial;
   }
 };

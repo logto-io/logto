@@ -22,7 +22,6 @@ import {
   mockTenantIdForHook,
 } from '#src/__mocks__/hook.js';
 import RequestError from '#src/errors/RequestError/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createRequester } from '#src/utils/test-utils.js';
@@ -106,7 +105,6 @@ describe('hook routes', () => {
   const hookRequest = createRequester({ authedRoutes: hookRoutes, tenantContext });
 
   afterEach(() => {
-    resetDevFeaturesEnabled();
     jest.clearAllMocks();
   });
 
@@ -159,7 +157,6 @@ describe('hook routes', () => {
   });
 
   it('GET /hooks/:id/recent-logs should call countLogs and findLogs with correct parameters', async () => {
-    setDevFeaturesEnabled(true);
     jest.useFakeTimers().setSystemTime(100_000);
 
     const hookId = 'foo';
@@ -218,7 +215,6 @@ describe('hook routes', () => {
 
   describe('GET /hooks/:id/recent-logs start_time / end_time params', () => {
     const now = 100_000_000;
-    const oneDayFloor = subDays(new Date(now), 1).getTime();
     const twoDayFloor = subDays(new Date(now), 2).getTime();
 
     beforeEach(() => {
@@ -229,20 +225,7 @@ describe('hook routes', () => {
       jest.useRealTimers();
     });
 
-    it('uses the 24h default when no time params are supplied and dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-      await hookRequest.get(`/hooks/foo/recent-logs`);
-      expect(countLogs).toHaveBeenCalledWith(
-        expect.objectContaining({
-          startTime: oneDayFloor,
-          endTime: undefined,
-        }),
-        expect.any(Object)
-      );
-    });
-
-    it('uses the 48h default when no time params are supplied and dev features are enabled', async () => {
-      setDevFeaturesEnabled(true);
+    it('uses the 48h default when no time params are supplied', async () => {
       await hookRequest.get(`/hooks/foo/recent-logs`);
       expect(countLogs).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -253,10 +236,10 @@ describe('hook routes', () => {
       );
     });
 
-    it('skips the 24h default and honors start_time as-is', async () => {
-      // 48 hours ago — older than the default 24h, but the user's value wins
+    it('skips the 48h default and honors start_time as-is', async () => {
+      // 72 hours ago — older than the default 48h, but the user's value wins
       // because they supplied an explicit window.
-      const userStart = now - 48 * 60 * 60 * 1000;
+      const userStart = now - 72 * 60 * 60 * 1000;
       await hookRequest.get(`/hooks/foo/recent-logs?start_time=${userStart}`);
       expect(countLogs).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -267,7 +250,7 @@ describe('hook routes', () => {
       );
     });
 
-    it('skips the 24h default when only end_time is supplied', async () => {
+    it('skips the 48h default when only end_time is supplied', async () => {
       const userEnd = now - 60_000;
       await hookRequest.get(`/hooks/foo/recent-logs?end_time=${userEnd}`);
       expect(countLogs).toHaveBeenCalledWith(
@@ -313,12 +296,10 @@ describe('hook routes', () => {
   });
 
   describe('POST /hooks/:id/recent-logs/:logId/redeliver', () => {
-    it('returns 202 with the new logId when dev features are enabled', async () => {
-      setDevFeaturesEnabled(true);
-      const devRequest = createRequester({ authedRoutes: hookRoutes, tenantContext });
+    it('returns 202 with the new logId', async () => {
       redeliverHookLog.mockResolvedValueOnce({ logId: 'new-log-id' });
 
-      const response = await devRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver');
+      const response = await hookRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver');
 
       expect(response.status).toEqual(202);
       expect(response.body).toEqual({ logId: 'new-log-id' });
@@ -326,39 +307,26 @@ describe('hook routes', () => {
     });
 
     it('propagates 409, 422, and 429 errors from redeliverHookLog', async () => {
-      setDevFeaturesEnabled(true);
-      const devRequest = createRequester({ authedRoutes: hookRoutes, tenantContext });
-
       redeliverHookLog.mockRejectedValueOnce(
         new RequestError({ code: 'hook.redelivery_in_progress', status: 409 })
       );
       await expect(
-        devRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver')
+        hookRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver')
       ).resolves.toHaveProperty('status', 409);
 
       redeliverHookLog.mockRejectedValueOnce(
         new RequestError({ code: 'hook.disabled', status: 422 })
       );
       await expect(
-        devRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver')
+        hookRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver')
       ).resolves.toHaveProperty('status', 422);
 
       redeliverHookLog.mockRejectedValueOnce(
         new RequestError({ code: 'request.rate_limited', status: 429 })
       );
       await expect(
-        devRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver')
+        hookRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver')
       ).resolves.toHaveProperty('status', 429);
-    });
-
-    it('returns 404 when dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-      const productionRequest = createRequester({ authedRoutes: hookRoutes, tenantContext });
-
-      const response = await productionRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver');
-
-      expect(response.status).toEqual(404);
-      expect(redeliverHookLog).not.toHaveBeenCalled();
     });
   });
 

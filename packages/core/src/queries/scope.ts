@@ -1,12 +1,14 @@
 import type { CreateScope, Scope } from '@logto/schemas';
-import { Resources, RolesScopes, Scopes } from '@logto/schemas';
+import { managementApiIndicatorPattern, Resources, RolesScopes, Scopes } from '@logto/schemas';
 import type { CommonQueryMethods } from '@silverhand/slonik';
 import { sql } from '@silverhand/slonik';
 
 import { buildFindEntityByIdWithPool } from '#src/database/find-entity-by-id.js';
 import { buildInsertIntoWithPool } from '#src/database/insert-into.js';
 import { buildUpdateWhereWithPool } from '#src/database/update-where.js';
+import { EnvSet } from '#src/env-set/index.js';
 import { DeletionError } from '#src/errors/SlonikError/index.js';
+import { fineGrainedManagementApiScopeNames } from '#src/utils/resource.js';
 import type { Search } from '#src/utils/search.js';
 import { buildConditionsFromSearch } from '#src/utils/search.js';
 import type { OmitAutoSetFields } from '#src/utils/sql.js';
@@ -15,6 +17,23 @@ import { conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
 const { table, fields } = convertToIdentifiers(Scopes, true);
 const resources = convertToIdentifiers(Resources, true);
 const rolesScopes = convertToIdentifiers(RolesScopes, true);
+
+const buildHiddenManagementApiScopeExclusion = () =>
+  conditionalSql(
+    // Fine-grained Management API access: hide unreleased built-in Management API scopes when dev features are off.
+    !EnvSet.values.isDevFeaturesEnabled,
+    () => sql`
+      and not (
+        ${fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
+        and exists (
+          select 1
+          from ${resources.table}
+          where ${resources.fields.id} = ${fields.resourceId}
+          and ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
+        )
+      )
+    `
+  );
 
 const buildResourceConditions = (search?: Search) => {
   if (!search) {
@@ -26,7 +45,7 @@ const buildResourceConditions = (search?: Search) => {
 
   return conditionalSql(
     hasSearch,
-    () => sql`and ${buildConditionsFromSearch(search, searchFields)}`
+    () => sql`and (${buildConditionsFromSearch(search, searchFields)})`
   );
 };
 
@@ -41,6 +60,7 @@ export const createScopeQueries = (pool: CommonQueryMethods) => {
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       where ${fields.resourceId}=${resourceId}
+      ${buildHiddenManagementApiScopeExclusion()}
       ${buildResourceConditions(search)}
       ${conditionalSql(limit, (value) => sql`limit ${value}`)}
       ${conditionalSql(offset, (value) => sql`offset ${value}`)}
@@ -66,6 +86,7 @@ export const createScopeQueries = (pool: CommonQueryMethods) => {
       select count(*)
       from ${table}
       where ${fields.resourceId}=${resourceId}
+      ${buildHiddenManagementApiScopeExclusion()}
       ${buildResourceConditions(search)}
     `);
 
@@ -97,6 +118,7 @@ export const createScopeQueries = (pool: CommonQueryMethods) => {
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       where ${fields.resourceId}=${resourceId}
+      ${buildHiddenManagementApiScopeExclusion()}
     `);
 
   const findScopesByResourceIds = async (resourceIds: string[], excludeRoleId?: string) =>
@@ -105,6 +127,7 @@ export const createScopeQueries = (pool: CommonQueryMethods) => {
         select ${sql.join(Object.values(fields), sql`, `)}
         from ${table}
         where ${fields.resourceId} = any(${sql.array(resourceIds, 'varchar')})
+        ${buildHiddenManagementApiScopeExclusion()}
         ${conditionalSql(
           excludeRoleId,
           (roleId) => sql`

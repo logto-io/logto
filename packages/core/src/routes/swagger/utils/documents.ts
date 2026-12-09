@@ -276,12 +276,17 @@ export const assembleSwaggerDocument = <ContextT extends IRouterParamContext>(
   baseDocument: OpenAPIV3.Document,
   ctx: ContextT
 ) => {
+  const options: deepmerge.Options = { arrayMerge: mergeParameters };
+  // `deepmerge` clones the whole target on every call by default, which makes merging the
+  // supplements into the growing document quadratic. Clone the base document once instead, with
+  // the same `arrayMerge` so that duplicate tags and parameters are still merged.
   const data = supplementDocuments.reduce<OpenAPIV3.Document>(
     (document, supplement) =>
       deepmerge<OpenAPIV3.Document, DeepPartial<OpenAPIV3.Document>>(document, supplement, {
-        arrayMerge: mergeParameters,
+        ...options,
+        clone: false,
       }),
-    baseDocument
+    deepmerge<OpenAPIV3.Document>({}, baseDocument, options)
   );
 
   /**
