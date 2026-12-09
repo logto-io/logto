@@ -12,7 +12,6 @@ describe('shouldShowBuildIntegrityBanner', () => {
   const now = 1_000_000;
   const base = {
     isCloud: false,
-    isDevFeaturesEnabled: true,
     hasLicense: true,
     buildIntegrity: BuildIntegrityStatus.Unofficial,
     isOnLicensePage: false,
@@ -28,7 +27,6 @@ describe('shouldShowBuildIntegrityBanner', () => {
 
   it.each([
     { name: 'Cloud', overrides: { isCloud: true } },
-    { name: 'dev features disabled', overrides: { isDevFeaturesEnabled: false } },
     { name: 'unlicensed deployment', overrides: { hasLicense: false } },
     { name: 'official build', overrides: { buildIntegrity: BuildIntegrityStatus.Official } },
     { name: 'absent status', overrides: { buildIntegrity: undefined } },

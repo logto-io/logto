@@ -8,7 +8,6 @@ import {
 } from '@/components/BuildIntegrityBanner/build-integrity-banner';
 import FormCard from '@/components/FormCard';
 import SkuName from '@/components/SkuName';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import { selfHostedLicenseGuideLink, selfHostedTermsLink } from '@/consts/external-links';
 import Button from '@/ds-components/Button';
 import DynamicT from '@/ds-components/DynamicT';
@@ -87,8 +86,7 @@ function LicenseDetails({ license }: Props) {
       label: t('tenants.license.grace_ends_at_field'),
       value: formattedGraceEndsAt,
     },
-    // Self-hosted build integrity notice
-    ...(isDevFeaturesEnabled && license.buildIntegrity
+    ...(license.buildIntegrity
       ? [
           {
             key: 'buildIntegrity',
@@ -109,11 +107,9 @@ function LicenseDetails({ license }: Props) {
       : []),
   ];
 
-  // Self-hosted build integrity notice
   const nonOfficialBuildIntegrity =
-    isDevFeaturesEnabled &&
-    (license.buildIntegrity === BuildIntegrityStatus.Unofficial ||
-      license.buildIntegrity === BuildIntegrityStatus.Modified)
+    license.buildIntegrity === BuildIntegrityStatus.Unofficial ||
+    license.buildIntegrity === BuildIntegrityStatus.Modified
       ? license.buildIntegrity
       : undefined;
 
