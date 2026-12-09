@@ -72,6 +72,16 @@ export const publicOrganizationGuard = Organizations.guard
 
 export type PublicOrganization = z.infer<typeof publicOrganizationGuard>;
 
+export const organizationConsentScopesResponseGuard = z.object({
+  isConnected: z.boolean(),
+  missingResourceScopes: missingResourceScopesGuard.array(),
+  consentedResourceScopes: missingResourceScopesGuard.array(),
+});
+
+export type OrganizationConsentScopesResponse = z.infer<
+  typeof organizationConsentScopesResponseGuard
+>;
+
 export const consentInfoResponseGuard = z.object({
   application: publicApplicationGuard.merge(applicationSignInExperienceGuard.partial()),
   user: publicUserInfoGuard,

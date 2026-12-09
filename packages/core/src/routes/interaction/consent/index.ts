@@ -26,6 +26,7 @@ import assertThat from '#src/utils/assert-that.js';
 
 import { interactionPrefix } from '../const.js';
 
+import { registerOrganizationConsentRoutes } from './organization-consent-routes.js';
 import {
   buildResourceScopesToReject,
   filterAndParseMissingResourceScopes,
@@ -37,8 +38,9 @@ const { InvalidClient, InvalidRedirectUri } = errors;
 
 export default function consentRoutes<T extends IRouterParamContext>(
   router: Router<unknown, WithInteractionDetailsContext<T>>,
-  { provider, envSet, queries, libraries }: TenantContext
+  tenant: TenantContext
 ) {
+  const { provider, envSet, queries, libraries } = tenant;
   const consentPath = `${interactionPrefix}/consent`;
 
   router.post(
@@ -380,4 +382,6 @@ export default function consentRoutes<T extends IRouterParamContext>(
       return next();
     }
   );
+
+  registerOrganizationConsentRoutes(router, consentPath, tenant);
 }
