@@ -256,6 +256,32 @@ describe('constructAuthorizationUri', () => {
     expect(result).toBe(`${authorizationEndpoint}?${expectedParams}`);
   });
 
+  it.each([
+    // Hash route
+    'https://idp.example.com/#/oauth/authorize',
+    // Hash route with a `?` in the fragment
+    'https://idp.example.com/#/oauth/authorize?p=1',
+    // Not an absolute URL but with a `?`
+    '//example.com/oauth/authorize?p=1',
+  ])('keeps appending the parameters to the endpoint %s', async (authorizationEndpoint) => {
+    const queryParameters = {
+      responseType: 'code',
+      clientId: 'client123',
+      redirectUri: 'https://example.com/callback',
+      state: 'state123',
+    };
+
+    const expectedParams = new URLSearchParams({
+      response_type: 'code',
+      client_id: 'client123',
+      redirect_uri: 'https://example.com/callback',
+      state: 'state123',
+    }).toString();
+
+    const result = constructAuthorizationUri(authorizationEndpoint, queryParameters);
+    expect(result).toBe(`${authorizationEndpoint}?${expectedParams}`);
+  });
+
   it('should surface the error response body from the token endpoint', async () => {
     const errorBody = { status: 403, message: 'invalid client secret' };
     const failingTokenEndpoint = 'https://failing.example.com/token';

@@ -155,12 +155,20 @@ export const constructAuthorizationUri = (
 ) => {
   const parameters = new URLSearchParams(removeUndefinedKeys(snakecaseKeys(queryParameters)));
 
-  // The endpoint is not validated as an absolute URL (e.g. a scheme-relative URL that the browser
-  // resolves), keep the previous concatenation for such values instead of throwing.
-  if (!URL.canParse(authorizationEndpoint)) {
+  // Leave an endpoint without a query as it is, including a hash route such as
+  // `https://idp.example.com/#/oauth/authorize` where a `?` after the `#` belongs to the fragment.
+  // The endpoint is not validated as an absolute URL either (e.g. a scheme-relative URL that the
+  // browser resolves), so keep the concatenation instead of throwing for a value that cannot be
+  // parsed.
+  const queryIndex = authorizationEndpoint.indexOf('?');
+  const hashIndex = authorizationEndpoint.indexOf('#');
+  const hasQuery = queryIndex !== -1 && (hashIndex === -1 || queryIndex < hashIndex);
+
+  if (!hasQuery || !URL.canParse(authorizationEndpoint)) {
     return `${authorizationEndpoint}?${parameters.toString()}`;
   }
 
+  // Add the parameters to the existing query instead of appending a second `?`
   const url = new URL(authorizationEndpoint);
 
   for (const [key, value] of parameters) {

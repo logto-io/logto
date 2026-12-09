@@ -92,13 +92,18 @@ class OidcConnector {
       scope: oidcConfig.scope,
     });
 
-    // The discovered endpoint is not validated as an absolute URL, keep the previous concatenation
-    // for such values instead of throwing.
-    if (!URL.canParse(oidcConfig.authorizationEndpoint)) {
+    // Leave an endpoint without a query as it is, including a hash route where a `?` after the `#`
+    // belongs to the fragment. The discovered endpoint is not validated as an absolute URL either,
+    // so keep the concatenation instead of throwing for a value that cannot be parsed.
+    const queryIndex = oidcConfig.authorizationEndpoint.indexOf('?');
+    const hashIndex = oidcConfig.authorizationEndpoint.indexOf('#');
+    const hasQuery = queryIndex !== -1 && (hashIndex === -1 || queryIndex < hashIndex);
+
+    if (!hasQuery || !URL.canParse(oidcConfig.authorizationEndpoint)) {
       return `${oidcConfig.authorizationEndpoint}?${queryParameters.toString()}`;
     }
 
-    // Retain the query of the authorization endpoint (e.g. `?p=B2C_1_signin` for Azure AD B2C)
+    // Retain the query of the authorization endpoint
     // @see https://datatracker.ietf.org/doc/html/rfc6749#section-3.1
     const authorizationUrl = new URL(oidcConfig.authorizationEndpoint);
 
