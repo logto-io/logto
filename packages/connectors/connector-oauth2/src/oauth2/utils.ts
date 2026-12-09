@@ -139,8 +139,8 @@ export const requestTokenEndpoint = async ({
  * Constructs a complete URL for initiating OAuth authorization by appending properly formatted
  * query parameters to the provided authorization endpoint URL.
  *
- * @param authorizationEndpoint The base URL to which the OAuth authorization request is sent.
- * @param queryParameters An object containing OAuth specific parameters such as responseType, clientId, scope, redirectUri, and state. Additional custom parameters can also be included as needed. Parameters are automatically converted to snake_case and undefined values are removed.
+ * @param authorizationEndpoint The base URL to which the OAuth authorization request is sent. An existing query component (e.g. `?p=B2C_1_signin` for Azure AD B2C) is retained, see https://datatracker.ietf.org/doc/html/rfc6749#section-3.1.
+ * @param queryParameters An object containing OAuth specific parameters such as responseType, clientId, scope, redirectUri, and state. Additional custom parameters can also be included as needed. Parameters are automatically converted to snake_case and undefined values are removed. They override the parameters of the same name in the authorization endpoint.
  * @returns A string representing the fully constructed URL to be used for OAuth authorization.
  */
 export const constructAuthorizationUri = (
@@ -152,7 +152,14 @@ export const constructAuthorizationUri = (
     redirectUri: string;
     state: string;
   } & Record<string, string | undefined>
-) =>
-  `${authorizationEndpoint}?${new URLSearchParams(
+) => {
+  const url = new URL(authorizationEndpoint);
+
+  for (const [key, value] of new URLSearchParams(
     removeUndefinedKeys(snakecaseKeys(queryParameters))
-  ).toString()}`;
+  )) {
+    url.searchParams.set(key, value);
+  }
+
+  return url.toString();
+};
