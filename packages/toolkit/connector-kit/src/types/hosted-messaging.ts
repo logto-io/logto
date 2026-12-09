@@ -1,47 +1,4 @@
 import { ConnectorError, ConnectorErrorCodes } from './error.js';
-import {
-  type EmailServiceBranding,
-  type SendMessageData,
-  type SendMessagePayload,
-} from './passwordless.js';
-
-export type HostedMessagingChannel = 'email' | 'sms';
-
-export type HostedMessagingSendEmailData = SendMessageData & {
-  payload: SendMessagePayload & EmailServiceBranding;
-};
-
-export type HostedMessagingSendSmsData = SendMessageData & {
-  payload: SendMessagePayload & {
-    brandName?: string;
-  };
-};
-
-export type HostedMessagingGetUsageOptions = {
-  channel?: HostedMessagingChannel;
-  startFrom?: Date;
-};
-
-export type HostedMessagingEmailUsage = {
-  /** Number of emails sent in the requested window or current period. */
-  count: number;
-};
-
-export type HostedMessagingUsage = {
-  email?: HostedMessagingEmailUsage;
-};
-
-/**
- * Transport-agnostic client for Logto's hosted Email and SMS services.
- * Implemented by Core for both Cloud tenant M2M gateways and Self-hosted license gateways.
- */
-export type HostedMessagingClient = {
-  sendEmail: (data: HostedMessagingSendEmailData) => Promise<void>;
-  sendSms: (data: HostedMessagingSendSmsData) => Promise<void>;
-  getUsage: (options?: HostedMessagingGetUsageOptions) => Promise<HostedMessagingUsage>;
-};
-
-export type GetHostedMessagingClient = () => Promise<HostedMessagingClient>;
 
 export enum HostedMessagingErrorReason {
   InsufficientBalance = 'insufficient_balance',
