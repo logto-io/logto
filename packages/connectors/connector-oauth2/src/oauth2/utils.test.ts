@@ -236,6 +236,26 @@ describe('constructAuthorizationUri', () => {
     expect(searchParams.get('response_type')).toBe('code');
   });
 
+  it('keeps appending the parameters to an authorization endpoint that is not an absolute URL', async () => {
+    const authorizationEndpoint = '//example.com/oauth/authorize';
+    const queryParameters = {
+      responseType: 'code',
+      clientId: 'client123',
+      redirectUri: 'https://example.com/callback',
+      state: 'state123',
+    };
+
+    const expectedParams = new URLSearchParams({
+      response_type: 'code',
+      client_id: 'client123',
+      redirect_uri: 'https://example.com/callback',
+      state: 'state123',
+    }).toString();
+
+    const result = constructAuthorizationUri(authorizationEndpoint, queryParameters);
+    expect(result).toBe(`${authorizationEndpoint}?${expectedParams}`);
+  });
+
   it('should surface the error response body from the token endpoint', async () => {
     const errorBody = { status: 403, message: 'invalid client secret' };
     const failingTokenEndpoint = 'https://failing.example.com/token';

@@ -104,4 +104,22 @@ describe('OidcConnector.getAuthorizationUrl', () => {
       scope: 'openid profile email',
     });
   });
+
+  it('keeps appending the parameters to an authorization endpoint that is not an absolute URL', async () => {
+    const authorizationEndpoint = '//example.com/authorize';
+    mockDiscovery(authorizationEndpoint);
+
+    const { url, nonce } = await getAuthorizationUrl();
+
+    expect(url).toBe(
+      `${authorizationEndpoint}?${new URLSearchParams({
+        state,
+        nonce: nonce ?? '',
+        client_id: config.clientId,
+        response_type: 'code',
+        redirect_uri: redirectUri,
+        scope: 'openid profile email',
+      }).toString()}`
+    );
+  });
 });

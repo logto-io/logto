@@ -153,11 +153,17 @@ export const constructAuthorizationUri = (
     state: string;
   } & Record<string, string | undefined>
 ) => {
+  const parameters = new URLSearchParams(removeUndefinedKeys(snakecaseKeys(queryParameters)));
+
+  // The endpoint is not validated as an absolute URL (e.g. a scheme-relative URL that the browser
+  // resolves), keep the previous concatenation for such values instead of throwing.
+  if (!URL.canParse(authorizationEndpoint)) {
+    return `${authorizationEndpoint}?${parameters.toString()}`;
+  }
+
   const url = new URL(authorizationEndpoint);
 
-  for (const [key, value] of new URLSearchParams(
-    removeUndefinedKeys(snakecaseKeys(queryParameters))
-  )) {
+  for (const [key, value] of parameters) {
     url.searchParams.set(key, value);
   }
 

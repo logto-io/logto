@@ -92,6 +92,12 @@ class OidcConnector {
       scope: oidcConfig.scope,
     });
 
+    // The discovered endpoint is not validated as an absolute URL, keep the previous concatenation
+    // for such values instead of throwing.
+    if (!URL.canParse(oidcConfig.authorizationEndpoint)) {
+      return `${oidcConfig.authorizationEndpoint}?${queryParameters.toString()}`;
+    }
+
     // Retain the query of the authorization endpoint (e.g. `?p=B2C_1_signin` for Azure AD B2C)
     // @see https://datatracker.ietf.org/doc/html/rfc6749#section-3.1
     const authorizationUrl = new URL(oidcConfig.authorizationEndpoint);
