@@ -33,8 +33,8 @@ kind create cluster --name "$cluster" --kubeconfig "$KUBECONFIG" --wait 120s
   --set-file "password=$work_dir/postgres-password" --wait --timeout 2m
 rm -f -- "$work_dir/postgres-password"
 
-"${h[@]}" install logto "$repo_root/helm/logto" \
-  -f "$repo_root/helm/logto/ci/smoke-values.yaml" --wait --timeout 4m
+"${h[@]}" install logto "$repo_root/charts/logto" \
+  -f "$repo_root/charts/logto/ci/smoke-values.yaml" --wait --timeout 4m
 
 "${k[@]}" exec -i deployment/logto -- node --input-type=module - <<'JS'
 import assert from 'node:assert/strict';

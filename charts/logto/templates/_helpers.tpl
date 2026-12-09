@@ -17,8 +17,13 @@ app.kubernetes.io/managed-by: {{ .Release.Service | quote }}
 {{- end -}}
 
 {{- define "logto.labels" -}}
+{{- $rawVersion := default .Chart.AppVersion .Values.image.tag -}}
+{{- $tag := splitList "@" $rawVersion | first -}}
+{{- $version := regexReplaceAll "[^A-Za-z0-9_.-]+" $tag "-" | trunc 63 | trimAll "-_." -}}
 {{ include "logto.chartLabels" . }}
-app.kubernetes.io/version: {{ default .Chart.AppVersion .Values.image.tag | trunc 63 | trimAll "-_." | quote }}
+{{- if $version }}
+app.kubernetes.io/version: {{ $version | quote }}
+{{- end }}
 {{ include "logto.selectorLabels" . }}
 {{- end -}}
 

@@ -48,3 +48,24 @@ tests:
               secretKeyRef:
                 name: logto-redis-url
                 key: REDIS_URL
+  - it: strips image digests from the version label while keeping the full image reference
+    set:
+      image.tag: 1.46.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+    asserts:
+      - equal:
+          path: metadata.labels["app.kubernetes.io/version"]
+          value: "1.46.0"
+      - equal:
+          path: spec.template.metadata.labels["app.kubernetes.io/version"]
+          value: "1.46.0"
+      - equal:
+          path: spec.template.spec.containers[0].image
+          value: ghcr.io/logto-io/logto:1.46.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef
+  - it: omits the version label when image.tag has no tag segment before the digest
+    set:
+      image.tag: "@sha256:0123456789abcdef"
+    asserts:
+      - notExists:
+          path: metadata.labels["app.kubernetes.io/version"]
+      - notExists:
+          path: spec.template.metadata.labels["app.kubernetes.io/version"]

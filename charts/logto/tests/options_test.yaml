@@ -52,6 +52,7 @@ tests:
       ingress.adminHost: admin.example.com
       endpoint: https://login.example.com
       adminEndpoint: https://admin.example.com
+      trustProxyHeader: true
     asserts:
       - equal:
           path: spec.rules[0].host
@@ -65,6 +66,37 @@ tests:
       - equal:
           path: spec.rules[1].http.paths[0].backend.service
           value: {name: logto, port: {name: admin}}
+  - it: fails when Ingress uses an https endpoint without trustProxyHeader
+    template: ingress.yaml
+    set:
+      ingress.enabled: true
+      ingress.host: login.example.com
+      endpoint: https://login.example.com
+    asserts:
+      - failedTemplate:
+          errorPattern: trustProxyHeader must be true
+  - it: fails when Ingress uses an https adminEndpoint without trustProxyHeader
+    template: ingress.yaml
+    set:
+      ingress.enabled: true
+      ingress.host: login.example.com
+      ingress.adminHost: admin.example.com
+      endpoint: http://login.example.com
+      adminEndpoint: https://admin.example.com
+    asserts:
+      - failedTemplate:
+          errorPattern: trustProxyHeader must be true
+  - it: allows http Ingress origins without trustProxyHeader
+    template: ingress.yaml
+    set:
+      ingress.enabled: true
+      ingress.host: login.example.com
+      ingress.adminHost: admin.example.com
+      endpoint: http://login.example.com
+      adminEndpoint: http://admin.example.com
+    asserts:
+      - isKind:
+          of: Ingress
   - it: creates a Redis Service and Deployment in bundled mode
     template: redis.yaml
     set:

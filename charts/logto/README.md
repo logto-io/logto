@@ -10,7 +10,7 @@ needs permission to create PostgreSQL roles; check this with your managed databa
 For a fresh, empty database:
 
 ```sh
-helm install logto ./helm/logto --namespace logto --wait --timeout 5m \
+helm install logto ./charts/logto --namespace logto --wait --timeout 5m \
   --set database.existingSecret=logto-db \
   --set database.seedOnInstall=true
 ```
@@ -56,11 +56,13 @@ ingress:
       hosts: [login.example.com, admin.example.com]
 ```
 
-Enable proxy header trust only if a trusted proxy sanitizes incoming forwarded headers and clients
-cannot reach Logto directly. Omit `ingress.adminHost` if Admin Console should not be exposed through
-this Ingress. That does not disable Admin Console on the internal Service. To disable it entirely,
-leave `adminEndpoint` unset and set `ADMIN_DISABLE_LOCALHOST` to `"1"` via `extraEnv`. Do not override
-`PORT` or `ADMIN_PORT` via `extraEnv`; the Service and probes use the default ports.
+Enable proxy header trust (`trustProxyHeader: true`) whenever Ingress terminates TLS for an
+`https://` `endpoint` or `adminEndpoint`, and only if a trusted proxy sanitizes incoming forwarded
+headers and clients cannot reach Logto directly. Omit `ingress.adminHost` if Admin Console should
+not be exposed through this Ingress. That does not disable Admin Console on the internal Service. To
+disable it entirely, leave `adminEndpoint` unset and set `ADMIN_DISABLE_LOCALHOST` to `"1"` via
+`extraEnv`. Do not override `PORT` or `ADMIN_PORT` via `extraEnv`; the Service and probes use the
+default ports.
 
 Use the same image and connector set on all replicas; bake custom connectors into a compatible
 image rather than modifying individual Pods. This chart does not install connectors at runtime.
@@ -155,6 +157,15 @@ inspect its logs and database state before retrying. The Job does not retry fail
 rerunning Helm can create another Job. GitOps tools that only render Helm templates
 should run seed and migrations separately unless they implement the required Helm hook lifecycle.
 
+The pre-upgrade migration Job counts toward `helm upgrade --timeout` (`5m` by default). On a large
+database, alterations such as concurrent index builds and batched backfills can take longer, so set
+`--timeout` long enough for the migration (or run alterations externally with
+`migrateOnUpgrade=false`). If `helm upgrade` times out, the migration Job keeps running in the
+cluster; check for a still-running `-migrate` Job and wait for it to finish before re-running
+`helm upgrade`. Re-running while the Job is still active deletes it mid-run via
+`before-hook-creation`, which can interrupt a concurrent index build and leave an invalid
+PostgreSQL index that blocks later migrations until dropped manually.
+
 The hook migrates the database **while the old Pods are still running**. The default `RollingUpdate`
 strategy also briefly runs both application versions together. Logto's upgrade guide describes
 alterations as compatible with the **previous** version; verify the exact upgrade path, especially
@@ -186,7 +197,7 @@ To run the template tests locally, install the same plugin version as CI and run
 
 ```sh
 helm plugin install https://github.com/helm-unittest/helm-unittest --version 1.0.3
-helm unittest --strict helm/logto
+helm unittest --strict charts/logto
 ```
 
 To run the same smoke test locally with Docker, kind, kubectl, and Helm installed, run

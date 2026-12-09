@@ -4,10 +4,16 @@
 {{- if not (or (eq $endpoint (printf "https://%s" $host)) (eq $endpoint (printf "http://%s" $host))) }}
 {{- fail "endpoint must be http:// or https:// followed by ingress.host, with no explicit port, path, or trailing slash" }}
 {{- end }}
+{{- if and (hasPrefix "https://" $endpoint) (not .Values.trustProxyHeader) }}
+{{- fail "trustProxyHeader must be true when using an https:// endpoint with Ingress" }}
+{{- end }}
 {{- with .Values.ingress.adminHost }}
 {{- $adminEndpoint := required "adminEndpoint is required when enabling the admin Ingress" $.Values.adminEndpoint }}
 {{- if or (eq . $host) (not (or (eq $adminEndpoint (printf "https://%s" .)) (eq $adminEndpoint (printf "http://%s" .)))) }}
 {{- fail "adminEndpoint must be http:// or https:// followed by ingress.adminHost, with no explicit port, path, or trailing slash; ingress.adminHost must differ from ingress.host" }}
+{{- end }}
+{{- if and (hasPrefix "https://" $adminEndpoint) (not $.Values.trustProxyHeader) }}
+{{- fail "trustProxyHeader must be true when using an https:// adminEndpoint with Ingress" }}
 {{- end }}
 {{- end }}
 apiVersion: networking.k8s.io/v1
