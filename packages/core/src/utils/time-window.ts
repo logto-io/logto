@@ -1,5 +1,9 @@
 import RequestError from '#src/errors/RequestError/index.js';
 
+// The range `timestamptz` can store, in unix milliseconds (4714 BC to 294276 AD).
+const TIMESTAMPTZ_MIN_MS = -210_866_803_200_000;
+const TIMESTAMPTZ_MAX_MS = 9_224_318_016_000_000;
+
 /**
  * Parse a unix-ms string query param, or throw 400 with `guard.invalid_input`.
  * Returns `undefined` when the input is absent or blank.
@@ -8,10 +12,9 @@ import RequestError from '#src/errors/RequestError/index.js';
  * would turn a blank `start_time` into an explicit bound of epoch zero and drop the default window
  * of the hook recent-logs endpoint.
  *
- * Fractions are accepted because they are valid millisecond timestamps and `to_timestamp()` handles
- * them. Values below zero or above `Number.MAX_SAFE_INTEGER` are rejected: the lower bound is below
- * the minimum `timestamptz`, and the upper bound can no longer be represented exactly, so both would
- * otherwise reach `to_timestamp()` and surface as a database error instead of a 400.
+ * Fractions and dates before the epoch are accepted because `to_timestamp()` handles them. Only
+ * values outside the `timestamptz` range are rejected, since those are the ones that would reach
+ * the database and surface as a server error instead of a 400.
  */
 export const parseTimestampParam = (
   raw: string | undefined,
@@ -22,7 +25,7 @@ export const parseTimestampParam = (
   }
 
   const value = Number(raw);
-  if (!Number.isFinite(value) || value < 0 || value > Number.MAX_SAFE_INTEGER) {
+  if (!Number.isFinite(value) || value < TIMESTAMPTZ_MIN_MS || value >= TIMESTAMPTZ_MAX_MS) {
     throw new RequestError({ code: 'guard.invalid_input', type: paramName });
   }
   return value;

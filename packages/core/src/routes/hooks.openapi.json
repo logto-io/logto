@@ -153,7 +153,7 @@
         ],
         "responses": {
           "400": {
-            "description": "Returned when `start_time` or `end_time` is not a finite number, is negative, or is above `Number.MAX_SAFE_INTEGER`, or when `start_time > end_time`. A blank value is treated as not supplied, so the 48 hour default window still applies."
+            "description": "Returned when `start_time` or `end_time` is not a finite number or falls outside the range of timestamps PostgreSQL can store, or when `start_time > end_time`. A blank value is treated as not supplied, so the 48 hour default window still applies."
           },
           "200": {
             "description": "A list of recent logs for the hook. Sensitive values in `payload` are masked the same way as in `GET /api/logs`.",

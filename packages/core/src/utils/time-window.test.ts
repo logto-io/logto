@@ -21,9 +21,11 @@ describe('parseTimestampParam', () => {
     expect(parseTimestampParam(value, 'start_time')).toBeUndefined();
   });
 
-  it('parses unix milliseconds', () => {
+  it('parses unix milliseconds, including dates before the epoch', () => {
     expect(parseTimestampParam('0', 'start_time')).toBe(0);
     expect(parseTimestampParam('1700000000000', 'start_time')).toBe(1_700_000_000_000);
+    expect(parseTimestampParam('-1', 'start_time')).toBe(-1);
+    expect(parseTimestampParam('-210866803200000', 'start_time')).toBe(-210_866_803_200_000);
     expect(parseTimestampParam(String(Number.MAX_SAFE_INTEGER), 'start_time')).toBe(
       Number.MAX_SAFE_INTEGER
     );
@@ -36,8 +38,9 @@ describe('parseTimestampParam', () => {
   it.each([
     ['not a number', 'oops'],
     ['infinite', 'Infinity'],
-    ['negative', '-300000000000000'],
-    ['above the safe integer range', '9007199254740992'],
+    ['below the timestamptz range', '-210866803200001'],
+    ['at the timestamptz upper bound', '9224318016000000'],
+    ['above the timestamptz range', '9224318016000001'],
   ])('rejects a %s value', (_name, value) => {
     const error = getThrownError(() => parseTimestampParam(value, 'start_time'));
 

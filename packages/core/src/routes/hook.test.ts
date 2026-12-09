@@ -214,7 +214,7 @@ describe('hook routes', () => {
   });
 
   describe('GET /hooks/:id/recent-logs start_time / end_time params', () => {
-    const now = 1_700_000_000_000;
+    const now = 100_000_000;
     const twoDayFloor = subDays(new Date(now), 2).getTime();
 
     beforeEach(() => {
@@ -258,10 +258,13 @@ describe('hook routes', () => {
       );
     });
 
-    it('returns 400 when start_time is negative', async () => {
-      const response = await hookRequest.get(`/hooks/foo/recent-logs?start_time=-1`);
-      expect(response.status).toEqual(400);
-    });
+    it.each(['-210866803200001', '9224318016000000'])(
+      'returns 400 when start_time is outside the PostgreSQL timestamp range (%s)',
+      async (value) => {
+        const response = await hookRequest.get(`/hooks/foo/recent-logs?start_time=${value}`);
+        expect(response.status).toEqual(400);
+      }
+    );
 
     it('skips the 48h default and honors start_time as-is', async () => {
       // 72 hours ago — older than the default 48h, but the user's value wins
