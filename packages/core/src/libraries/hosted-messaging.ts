@@ -1,4 +1,3 @@
-import type router from '@logto/cloud/routes';
 import {
   ConnectorError,
   ConnectorErrorCodes,
@@ -6,10 +5,7 @@ import {
   HostedMessagingErrorReason,
 } from '@logto/connector-kit';
 import { trySafe } from '@silverhand/essentials';
-import Client from '@withtyped/client';
 import { z } from 'zod';
-
-import { type CloudConnectionLibrary } from './cloud-connection.js';
 
 const hostedMessagingErrorDetailsGuard = z.object({
   reason: z.string().nullish(),
@@ -100,25 +96,4 @@ export const mapHostedMessagingError = async (error: unknown): Promise<unknown> 
   }
 
   return error;
-};
-
-/**
- * Create a `@withtyped/client` configured for Cloud's hosted messaging routes with bearer token
- * injection and gateway error mapping in `before.error`.
- */
-export const createCloudMessagingClient = async (
-  cloudConnection: Pick<CloudConnectionLibrary, 'getCloudConnectionData' | 'getAccessToken'>
-): Promise<Client<typeof router>> => {
-  const { endpoint } = await cloudConnection.getCloudConnectionData();
-
-  return new Client<typeof router>({
-    // TODO @sijie @darcy remove the 'api' appending in getCloudConnectionData()
-    baseUrl: endpoint.replace('/api', ''),
-    headers: async () => ({
-      Authorization: `Bearer ${await cloudConnection.getAccessToken()}`,
-    }),
-    before: {
-      error: mapHostedMessagingError,
-    },
-  });
 };

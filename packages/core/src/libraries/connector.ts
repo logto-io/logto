@@ -1,5 +1,4 @@
 import { buildRawConnector, defaultConnectorMethods } from '@logto/cli/lib/connector/index.js';
-import type router from '@logto/cloud/routes';
 import type {
   AllConnector,
   ConnectorPlatform,
@@ -14,7 +13,6 @@ import {
   TemplateType,
 } from '@logto/connector-kit';
 import { type Nullable, conditional, pick, trySafe } from '@silverhand/essentials';
-import type Client from '@withtyped/client';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import type Queries from '#src/tenants/Queries.js';
@@ -23,22 +21,15 @@ import { loadConnectorFactories } from '#src/utils/connectors/index.js';
 import type { LogtoConnector, LogtoConnectorWellKnown } from '#src/utils/connectors/types.js';
 
 import { type CloudConnectionLibrary } from './cloud-connection.js';
-import { createCloudMessagingClient } from './hosted-messaging.js';
 
 export type ConnectorLibrary = ReturnType<typeof createConnectorLibrary>;
 
 export const createConnectorLibrary = (
   queries: Queries,
-  cloudConnection: Pick<CloudConnectionLibrary, 'getCloudConnectionData' | 'getAccessToken'>
+  cloudConnection: Pick<CloudConnectionLibrary, 'getMessagingClient'>
 ) => {
   const { findAllConnectors, findAllConnectorsWellKnown } = queries.connectors;
-  // eslint-disable-next-line @silverhand/fp/no-let
-  let messagingClient: Client<typeof router> | undefined;
-  const getMessagingClient = async () => {
-    // eslint-disable-next-line @silverhand/fp/no-mutation
-    messagingClient ??= await createCloudMessagingClient(cloudConnection);
-    return messagingClient;
-  };
+  const { getMessagingClient } = cloudConnection;
 
   const getConnectorConfig = async (id: string): Promise<unknown> => {
     const connectors = await findAllConnectors();
