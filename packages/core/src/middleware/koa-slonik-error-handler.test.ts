@@ -62,10 +62,15 @@ describe('koaSlonikErrorHandler middleware', () => {
     });
 
     await expect(koaSlonikErrorHandler()(ctx, next)).rejects.toMatchError(
-      new RequestError({
-        code: 'request.invalid_input',
-        status: 400,
-      })
+      new RequestError(
+        {
+          code: 'request.invalid_input',
+          status: 400,
+        },
+        {
+          message,
+        }
+      )
     );
   });
 

@@ -56,10 +56,15 @@ export default function koaSlonikErrorHandler<StateT, ContextT>(): Middleware<St
           error.code === '22021' ||
           error.code === '2201B'
         ) {
-          throw new RequestError({
-            code: 'request.invalid_input',
-            status: 400,
-          });
+          throw new RequestError(
+            {
+              code: 'request.invalid_input',
+              status: 400,
+            },
+            {
+              message: error.message,
+            }
+          );
         }
       }
 
