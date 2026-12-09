@@ -84,12 +84,10 @@ export const orgA = { id: 'org-a', name: 'Org A' } as const;
 export const orgB = { id: 'org-b', name: 'Org B' } as const;
 
 export type SetupConsentRouteOptions = {
-  isDevFeaturesEnabled?: boolean;
   app?: Application;
   cimdClientId?: string;
   interactionParams?: Record<string, unknown>;
   consentRows?: Record<string, Nullable<ApplicationUserConsentOrganization>>;
-  memberOrgIds?: string[];
 };
 
 const noopAsync = async () => {
@@ -99,14 +97,12 @@ const noopAsync = async () => {
 export const createConsentRouteTestSetup =
   (routes: typeof consentRoutes) =>
   ({
-    isDevFeaturesEnabled = true,
     app = thirdPartyApp,
     cimdClientId,
     interactionParams = {},
     consentRows = {},
-    memberOrgIds = [orgA.id, orgB.id],
   }: SetupConsentRouteOptions = {}) => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', isDevFeaturesEnabled);
+    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
 
     const clientId = cimdClientId ?? app.id;
     const defaultScope = `${ReservedScope.OpenId} ${ReservedScope.OfflineAccess} ${UserScope.Organizations} ${orgReadScope.name} ${orgWriteScope.name} ${orgApiReadScope.name} ${orgApiWriteScope.name}`;
@@ -125,7 +121,6 @@ export const createConsentRouteTestSetup =
     };
 
     const provider = createMockProvider(jest.fn().mockResolvedValue(interactionDetails));
-    const memberSet = new Set(memberOrgIds);
 
     const tenant = new MockTenant(
       provider,
@@ -158,11 +153,9 @@ export const createConsentRouteTestSetup =
       },
       applications: { userConsentOrganizations },
     } = tenant.queries;
+    jest.spyOn(orgUsers, 'exists').mockResolvedValue(true);
 
     const spies = {
-      organizationMembershipExists: jest
-        .spyOn(orgUsers, 'exists')
-        .mockImplementation(async ({ organizationId }) => memberSet.has(organizationId)),
       getUserResourceScopes: jest.spyOn(orgUsersRoles, 'getUserResourceScopes'),
       findConsent: jest
         .spyOn(userConsentOrganizations, 'findConsent')

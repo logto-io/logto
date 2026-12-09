@@ -28,34 +28,24 @@ export const createIncrementalOrgConsentFixture = async (prefix: string) => {
   const username = generateUsername();
   const password = generatePassword();
   const organizationApi = new OrganizationApiTest();
-  const user = await createUserByAdmin({ username, password });
-  const [resource1, resource2] = await Promise.all([
+  const [user, resource1, orgScopeRead] = await Promise.all([
+    createUserByAdmin({ username, password }),
     createResource(generateResourceName(), generateResourceIndicator()),
-    createResource(generateResourceName(), generateResourceIndicator()),
-  ]);
-  const [scope1Read, scope1Write, scope2Read] = await Promise.all([
-    createScope(resource1.id, `api1:read:${randomString()}`),
-    createScope(resource1.id, `api1:write:${randomString()}`),
-    createScope(resource2.id, `api2:read:${randomString()}`),
-  ]);
-  const [orgScopeRead, orgScopeWrite] = await Promise.all([
     organizationApi.scopeApi.create({ name: `org:read:${randomString()}` }),
-    organizationApi.scopeApi.create({ name: `org:write:${randomString()}` }),
   ]);
-  const app = await createApplicationWithSecret(
-    `${prefix}-${randomString()}`,
-    ApplicationType.Traditional,
-    {
+  const [scope1Read, app] = await Promise.all([
+    createScope(resource1.id, `api1:read:${randomString()}`),
+    createApplicationWithSecret(`${prefix}-${randomString()}`, ApplicationType.Traditional, {
       isThirdParty: true,
       oidcClientMetadata: { redirectUris: [redirectUri], postLogoutRedirectUris: [] },
       customClientMetadata: { alwaysIssueRefreshToken: true },
-    }
-  );
+    }),
+  ]);
 
   await assignUserConsentScopes(app.id, {
     userScopes: [UserScope.Profile, UserScope.Organizations],
-    organizationScopes: [orgScopeRead.id, orgScopeWrite.id],
-    organizationResourceScopes: [scope1Read.id, scope1Write.id, scope2Read.id],
+    organizationScopes: [orgScopeRead.id],
+    organizationResourceScopes: [scope1Read.id],
   });
 
   const signInToConsent = async (options: {
@@ -80,7 +70,6 @@ export const createIncrementalOrgConsentFixture = async (prefix: string) => {
     Promise.all([
       deleteApplication(app.id),
       deleteResource(resource1.id),
-      deleteResource(resource2.id),
       organizationApi.cleanUp(),
       deleteUser(user.id),
     ]);
@@ -88,13 +77,8 @@ export const createIncrementalOrgConsentFixture = async (prefix: string) => {
   return {
     user,
     resource1,
-    resource2,
     scope1Read,
-    scope1Write,
-    scope2Read,
     orgScopeRead,
-    orgScopeWrite,
-    app,
     organizationApi,
     signInToConsent,
     cleanUp,

@@ -1,6 +1,5 @@
 import { ReservedResource } from '@logto/core-kit';
 import {
-  missingResourceScopesGuard,
   type ApplicationUserConsentOrganization,
   type MissingResourceScopes,
   type OrganizationConsentScopesResponse,
@@ -15,9 +14,7 @@ import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 
-/**
- * Organization-level scopes and API resource scopes enabled for user consent on an application.
- */
+/** Organization-level scopes and API resource scopes enabled for user consent on an application. */
 export type EnabledOrganizationConsentConfig = {
   organizationScopes: readonly OrganizationScope[];
   organizationResourceScopes: ReadonlyArray<{
@@ -26,10 +23,7 @@ export type EnabledOrganizationConsentConfig = {
   }>;
 };
 
-/**
- * Assert that `userId` is a member of `organizationId`, throwing `403 organization.require_membership`
- * otherwise.
- */
+/** Assert that `userId` belongs to `organizationId`, or throw `403 organization.require_membership`. */
 export const assertOrganizationMembership = async (
   queries: Queries,
   organizationId: string,
@@ -67,8 +61,7 @@ export const parseRequestedResources = (resource?: unknown): string[] => {
  *
  * `oidc-provider`'s `checkResource` middleware already materializes `defaultResource` into
  * `interactionDetails.params.resource` before persisting the interaction, even when the client
- * omitted `resource` and the current `Grant` already covers its scopes. Unioning
- * `Object.keys(allMissingResourceScopes)` acts as a defensive fallback.
+ * omitted `resource` and the current `Grant` already covers its scopes.
  */
 export const getRequestedResourceIndicators = (
   resource: unknown,
@@ -92,10 +85,20 @@ export const getEnabledOrganizationConsentConfig = async (
   };
 };
 
-/**
- * Filter an application's enabled organization consent configuration down to the scopes and
- * resource indicators requested by the active interaction.
- */
+const filterOrganizationConsentConfig = (
+  config: EnabledOrganizationConsentConfig,
+  includeScope: (resourceIndicator: string, scopeName: string) => boolean
+) => ({
+  organizationScopes: config.organizationScopes.filter(({ name }) =>
+    includeScope(ReservedResource.Organization, name)
+  ),
+  organizationResourceScopes: config.organizationResourceScopes.flatMap(({ resource, scopes }) => {
+    const matchedScopes = scopes.filter(({ name }) => includeScope(resource.indicator, name));
+    return matchedScopes.length > 0 ? [{ resource, scopes: matchedScopes }] : [];
+  }),
+});
+
+/** Filter enabled organization consent configuration down to scopes requested by the interaction. */
 export const getValidRequestedOrganizationScopes = ({
   enabledConfig,
   requestedScopes,
@@ -107,51 +110,31 @@ export const getValidRequestedOrganizationScopes = ({
 }): EnabledOrganizationConsentConfig => {
   const requestedScopeSet = new Set(requestedScopes);
 
-  const organizationScopes = requestedResourceIndicators.has(ReservedResource.Organization)
-    ? enabledConfig.organizationScopes.filter(({ name }) => requestedScopeSet.has(name))
-    : [];
-
-  const organizationResourceScopes = enabledConfig.organizationResourceScopes.flatMap(
-    ({ resource, scopes }) => {
-      if (!requestedResourceIndicators.has(resource.indicator)) {
-        return [];
-      }
-
-      const matchedScopes = scopes.filter(({ name }) => requestedScopeSet.has(name));
-
-      return matchedScopes.length > 0 ? [{ resource, scopes: matchedScopes }] : [];
-    }
+  return filterOrganizationConsentConfig(
+    enabledConfig,
+    (indicator, scopeName) =>
+      requestedResourceIndicators.has(indicator) && requestedScopeSet.has(scopeName)
   );
-
-  return {
-    organizationScopes,
-    organizationResourceScopes,
-  };
 };
 
-const toMissingResourceScopesList = (
-  config: EnabledOrganizationConsentConfig
-): MissingResourceScopes[] => {
-  const organizationEntry =
-    config.organizationScopes.length > 0
-      ? [
-          missingResourceScopesGuard.parse({
-            resource: {
-              id: ReservedResource.Organization,
-              name: ReservedResource.Organization,
-              indicator: ReservedResource.Organization,
-            },
-            scopes: config.organizationScopes,
-          }),
-        ]
-      : [];
-
-  const resourceEntries = config.organizationResourceScopes
-    .filter(({ scopes }) => scopes.length > 0)
-    .map(({ resource, scopes }) => missingResourceScopesGuard.parse({ resource, scopes }));
-
-  return [...organizationEntry, ...resourceEntries];
-};
+const toMissingResourceScopesList = ({
+  organizationScopes,
+  organizationResourceScopes,
+}: ReturnType<typeof filterOrganizationConsentConfig>): MissingResourceScopes[] => [
+  ...(organizationScopes.length > 0
+    ? [
+        {
+          resource: {
+            id: ReservedResource.Organization,
+            name: ReservedResource.Organization,
+            indicator: ReservedResource.Organization,
+          },
+          scopes: organizationScopes,
+        },
+      ]
+    : []),
+  ...organizationResourceScopes,
+];
 
 const getEffectivePersistedScopes = (
   consentRow: Nullable<ApplicationUserConsentOrganization>,
@@ -161,10 +144,7 @@ const getEffectivePersistedScopes = (
   resourceScopes: Record<string, ReadonlySet<string>>;
 } => {
   if (!consentRow) {
-    return {
-      organizationScopes: new Set(),
-      resourceScopes: {},
-    };
+    return { organizationScopes: new Set(), resourceScopes: {} };
   }
 
   // DEV: Incremental organization consent — temporary fallback for pre-backfill legacy NULL rows.
@@ -192,9 +172,8 @@ const getEffectivePersistedScopes = (
 };
 
 /**
- * Compute an organization's connection status and split between newly requested
- * (`missingResourceScopes`) and already approved (`consentedResourceScopes`) permissions from the
- * application's enabled configuration and persisted consent row, without live-role queries.
+ * Compute an organization's connection status and split between newly requested and previously
+ * consented permissions from app-enabled config and the stored consent row (no live-role queries).
  */
 export const computeOrganizationConsentScopes = ({
   enabledConfig,
@@ -205,45 +184,22 @@ export const computeOrganizationConsentScopes = ({
   requestedOrgConfig: EnabledOrganizationConsentConfig;
   consentRow: Nullable<ApplicationUserConsentOrganization>;
 }): OrganizationConsentScopesResponse => {
-  const isConnected = Boolean(consentRow);
   const persisted = getEffectivePersistedScopes(consentRow, enabledConfig);
-
-  const consentedConfig: EnabledOrganizationConsentConfig = {
-    organizationScopes: enabledConfig.organizationScopes.filter(({ name }) =>
-      persisted.organizationScopes.has(name)
-    ),
-    organizationResourceScopes: enabledConfig.organizationResourceScopes.flatMap(
-      ({ resource, scopes }) => {
-        const persistedScopes = persisted.resourceScopes[resource.indicator];
-
-        if (!persistedScopes) {
-          return [];
-        }
-
-        const matched = scopes.filter(({ name }) => persistedScopes.has(name));
-
-        return matched.length > 0 ? [{ resource, scopes: matched }] : [];
-      }
-    ),
-  };
-
-  const missingConfig: EnabledOrganizationConsentConfig = {
-    organizationScopes: requestedOrgConfig.organizationScopes.filter(
-      ({ name }) => !persisted.organizationScopes.has(name)
-    ),
-    organizationResourceScopes: requestedOrgConfig.organizationResourceScopes.flatMap(
-      ({ resource, scopes }) => {
-        const persistedScopes = persisted.resourceScopes[resource.indicator];
-        const missing = scopes.filter(({ name }) => !persistedScopes?.has(name));
-
-        return missing.length > 0 ? [{ resource, scopes: missing }] : [];
-      }
-    ),
-  };
+  const isPersistedScope = (indicator: string, scopeName: string) =>
+    indicator === ReservedResource.Organization
+      ? persisted.organizationScopes.has(scopeName)
+      : Boolean(persisted.resourceScopes[indicator]?.has(scopeName));
 
   return {
-    isConnected,
-    missingResourceScopes: toMissingResourceScopesList(missingConfig),
-    consentedResourceScopes: toMissingResourceScopesList(consentedConfig),
+    isConnected: Boolean(consentRow),
+    missingResourceScopes: toMissingResourceScopesList(
+      filterOrganizationConsentConfig(
+        requestedOrgConfig,
+        (indicator, scopeName) => !isPersistedScope(indicator, scopeName)
+      )
+    ),
+    consentedResourceScopes: toMissingResourceScopesList(
+      filterOrganizationConsentConfig(enabledConfig, isPersistedScope)
+    ),
   };
 };
