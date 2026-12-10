@@ -280,5 +280,109 @@ describe('ClientCredentials token lifecycle', () => {
       await expect(credentials.getAccessToken()).resolves.toHaveProperty('value', 'third-token');
       expect(mockFetch).toHaveBeenCalledTimes(3);
     });
+
+    it('should coalesce scoped fetches and avoid caching invalid refreshes', async () => {
+      // eslint-disable-next-line @typescript-eslint/no-empty-function -- Silence expected warnings in this test.
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      // 1. Concurrent callers share one fetch that fails scope validation without caching.
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ access_token: 'bad-token', expires_in: 3600, scope: 'all' }),
+      });
+      const credentials = new ClientCredentials({
+        ...defaultOptions,
+        expectedScopes: ['read:users', 'read:roles'],
+      });
+
+      const failedResults = await Promise.allSettled([
+        credentials.getAccessToken(),
+        credentials.getAccessToken(),
+      ]);
+      expect(mockFetch).toHaveBeenCalledTimes(1);
+      expect(failedResults).toMatchObject([
+        { status: 'rejected', reason: { name: 'ClientCredentialsError' } },
+        { status: 'rejected', reason: { name: 'ClientCredentialsError' } },
+      ]);
+      expect(warnSpy).not.toHaveBeenCalled();
+
+      // 2. Next concurrent callers share one fetch that returns a valid subset and warns once.
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ access_token: 'subset-token', expires_in: 3600, scope: 'read:users' }),
+      });
+      const subsetTokens = await Promise.all([
+        credentials.getAccessToken(),
+        credentials.getAccessToken(),
+      ]);
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+      expect(subsetTokens.map(({ value }) => value)).toEqual(['subset-token', 'subset-token']);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+
+      // 3. Invalidation triggers a refresh; a failed validation during refresh does not cache.
+      credentials.invalidateAccessToken('subset-token');
+      mockFetch
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({ access_token: 'empty-token', expires_in: 3600 }),
+        })
+        .mockResolvedValueOnce({
+          ok: true,
+          json: async () => ({
+            access_token: 'recovered-token',
+            expires_in: 3600,
+            scope: 'read:roles read:users',
+          }),
+        });
+
+      await expect(credentials.getAccessToken()).rejects.toMatchObject({
+        name: 'ClientCredentialsError',
+      });
+      await expect(credentials.getAccessToken()).resolves.toHaveProperty(
+        'value',
+        'recovered-token'
+      );
+      expect(mockFetch).toHaveBeenCalledTimes(4);
+      expect(warnSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not warn or cache when a timed-out scoped response resolves late', async () => {
+      // eslint-disable-next-line @typescript-eslint/no-empty-function -- Silence unexpected warnings if any.
+      const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      const resolveBody = vi.fn<(value: unknown) => void>();
+      const body = new Promise<unknown>((resolve) => {
+        resolveBody.mockImplementationOnce(resolve);
+      });
+      mockFetch.mockResolvedValueOnce({ ok: true, json: async () => body });
+
+      const credentials = new ClientCredentials({
+        ...defaultOptions,
+        expectedScopes: ['read:users', 'read:roles'],
+      });
+      const pending = expect(credentials.getAccessToken()).rejects.toMatchObject({
+        name: 'ClientCredentialsError',
+        cause: { name: 'TimeoutError' },
+      });
+
+      await vi.advanceTimersByTimeAsync(10_000);
+      await pending;
+
+      // Late resolution with a subset scope must not emit warnings or populate the cache.
+      resolveBody({ access_token: 'late-token', expires_in: 3600, scope: 'read:users' });
+      await vi.advanceTimersByTimeAsync(0);
+      expect(warnSpy).not.toHaveBeenCalled();
+
+      mockFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          access_token: 'fresh-token',
+          expires_in: 3600,
+          scope: 'read:users read:roles',
+        }),
+      });
+      await expect(credentials.getAccessToken()).resolves.toHaveProperty('value', 'fresh-token');
+      expect(mockFetch).toHaveBeenCalledTimes(2);
+      expect(warnSpy).not.toHaveBeenCalled();
+    });
   });
 });

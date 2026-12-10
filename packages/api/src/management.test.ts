@@ -7,6 +7,7 @@ import {
   getBaseUrl,
   getManagementApiIndicator,
   allScope,
+  readonlyManagementApiScopes,
   type CreateManagementApiOptions,
 } from './management.js';
 
@@ -86,9 +87,92 @@ describe('Management API', () => {
           scope: allScope,
         },
       });
+      expect(MockClientCredentials.mock.calls[0]?.[0]).not.toHaveProperty('expectedScopes');
 
       expect(result.apiClient).toBe(mockApiClient);
       expect(result.clientCredentials).toBe(mockClientCredentials);
+    });
+
+    it('should pass deduplicated explicit scopes without falling back to all', () => {
+      createManagementApi('test-tenant', {
+        clientId: 'test-client-id',
+        clientSecret: 'test-client-secret',
+        scopes: ['read:users', 'create:users', 'read:users'],
+      });
+
+      expect(MockClientCredentials.mock.calls[0]?.[0]).toMatchObject({
+        tokenEndpoint: 'https://test-tenant.logto.app/oidc/token',
+        tokenParams: {
+          resource: 'https://test-tenant.logto.app/api',
+          scope: 'read:users create:users',
+        },
+        expectedScopes: ['read:users', 'create:users'],
+      });
+    });
+
+    it('should support readonlyManagementApiScopes in object config', () => {
+      createManagementApi({
+        tenantId: 'test-tenant',
+        clientId: 'test-client-id',
+        clientSecret: 'test-client-secret',
+        scopes: readonlyManagementApiScopes,
+      });
+
+      expect(MockClientCredentials.mock.calls[0]?.[0]).toMatchObject({
+        tokenParams: {
+          resource: 'https://test-tenant.logto.app/api',
+          scope: readonlyManagementApiScopes.join(' '),
+        },
+        expectedScopes: [...readonlyManagementApiScopes],
+      });
+    });
+
+    it.each([
+      [[], 'Scopes must not be empty'],
+      [[''], 'Each scope must be a non-empty string without whitespace'],
+      [['read:users read:roles'], 'Each scope must be a non-empty string without whitespace'],
+      ['read:users', 'Scopes must be a non-empty array of strings'],
+    ])('should reject invalid explicit scopes %j at runtime', (scopes, message) => {
+      expect(() =>
+        createManagementApiFromJavaScript('test-tenant', {
+          clientId: 'test-client-id',
+          clientSecret: 'test-client-secret',
+          scopes,
+        })
+      ).toThrow(new TypeError(message));
+      expect(MockClientCredentials).not.toHaveBeenCalled();
+    });
+
+    it('should not emit the legacy all-scope warning when explicit scopes are configured', async () => {
+      // eslint-disable-next-line @typescript-eslint/no-empty-function -- Silence unexpected warnings if any.
+      const consoleSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+      mockClientCredentials.getAccessToken.mockResolvedValueOnce({
+        value: 'scoped-token',
+        scope: 'create:subject_tokens',
+      });
+
+      createManagementApi('test-tenant', {
+        clientId: 'test-client-id',
+        clientSecret: 'test-client-secret',
+        scopes: ['create:subject_tokens'],
+      });
+
+      const middleware = mockApiClient.use.mock.calls[0]?.[0];
+      const mockRequest = {
+        headers: {
+          set: vi.fn(),
+        },
+      };
+
+      await middleware?.onRequest?.({
+        schemaPath: '/api/subject-tokens',
+        // @ts-expect-error -- Only the request and schema path are used by this middleware.
+        request: mockRequest,
+      });
+
+      expect(mockRequest.headers.set).toHaveBeenCalledWith('Authorization', 'Bearer scoped-token');
+      expect(consoleSpy).not.toHaveBeenCalled();
+      consoleSpy.mockRestore();
     });
 
     it('should derive endpoints from a tenant ID in object options', () => {

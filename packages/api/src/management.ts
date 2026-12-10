@@ -3,9 +3,12 @@ import createClient, { type Client } from 'openapi-fetch';
 import { ClientCredentials } from './client-credentials.js';
 import { type paths } from './generated-types/management.js';
 import { createPaginate, type PaginateMethod } from './pagination.js';
+import { normalizeScopes } from './scopes.js';
 import { normalizeTimeout, toTimeoutMilliseconds } from './timeout.js';
 
+export { ClientCredentialsError } from './client-credentials.js';
 export { ManagementApiPaginationError } from './pagination.js';
+export { readonlyManagementApiScopes } from './scopes.js';
 
 /**
  * Options for creating a Management API client.
@@ -31,6 +34,17 @@ export type CreateManagementApiOptions = {
    * The resource indicator for the Management API. Required when the tenant ID is omitted.
    */
   apiIndicator?: string;
+  /**
+   * Explicit Management API scopes to request when fetching an access token.
+   *
+   * When omitted, requests the legacy `all` scope and preserves the warn-once behavior for
+   * non-`all` responses. When provided, exact duplicate values are removed, empty lists are
+   * rejected, and returned token scopes are validated as a non-empty subset of the requested
+   * scopes before caching.
+   *
+   * Use `readonlyManagementApiScopes` for one-line full read-only access.
+   */
+  scopes?: readonly string[];
   /**
    * The maximum time in seconds allowed for fetching an access token.
    * Non-positive and infinite values disable the timeout. `NaN` uses the default value.
@@ -236,6 +250,30 @@ const resolveManagementApiArguments = (
   return { tenantId: tenantIdOrConfig.tenantId, options: tenantIdOrConfig };
 };
 
+const resolveManagementApiEndpoints = (
+  tenantId: string | undefined,
+  options: CreateManagementApiOptions
+) => {
+  if (tenantId !== undefined && tenantId.trim().length === 0) {
+    throw new TypeError('Tenant ID must not be empty');
+  }
+
+  const configuredBaseUrl =
+    options.baseUrl ?? (tenantId === undefined ? undefined : getBaseUrl(tenantId));
+  const apiIndicator =
+    options.apiIndicator ??
+    (tenantId === undefined ? undefined : getManagementApiIndicator(tenantId));
+
+  if (configuredBaseUrl === undefined || apiIndicator === undefined) {
+    throw new TypeError('Provide a tenant ID or both baseUrl and apiIndicator');
+  }
+
+  return {
+    baseUrl: normalizeBaseUrl(configuredBaseUrl),
+    apiIndicator,
+  };
+};
+
 /**
  * Creates a Management API client from a tenant ID or an explicit base URL and API indicator.
  *
@@ -291,32 +329,25 @@ export function createManagementApi(
     tenantIdOrConfig,
     options
   );
-
-  if (tenantId !== undefined && tenantId.trim().length === 0) {
-    throw new TypeError('Tenant ID must not be empty');
-  }
-
-  const { clientId, clientSecret, tokenRequestTimeout, getTokenRequestSignal, requestTimeout } =
-    resolvedOptions;
-  const configuredBaseUrl =
-    resolvedOptions.baseUrl ?? (tenantId === undefined ? undefined : getBaseUrl(tenantId));
-  const apiIndicator =
-    resolvedOptions.apiIndicator ??
-    (tenantId === undefined ? undefined : getManagementApiIndicator(tenantId));
-
-  if (configuredBaseUrl === undefined || apiIndicator === undefined) {
-    throw new TypeError('Provide a tenant ID or both baseUrl and apiIndicator');
-  }
-
-  const baseUrl = normalizeBaseUrl(configuredBaseUrl);
+  const { baseUrl, apiIndicator } = resolveManagementApiEndpoints(tenantId, resolvedOptions);
+  const {
+    clientId,
+    clientSecret,
+    scopes,
+    tokenRequestTimeout,
+    getTokenRequestSignal,
+    requestTimeout,
+  } = resolvedOptions;
+  const explicitScopes = scopes === undefined ? undefined : normalizeScopes(scopes);
   const clientCredentials = new ClientCredentials({
     clientId,
     clientSecret,
     tokenEndpoint: `${baseUrl}/oidc/token`,
     tokenParams: {
       resource: apiIndicator,
-      scope: allScope,
+      scope: explicitScopes ? explicitScopes.join(' ') : allScope,
     },
+    ...(explicitScopes && { expectedScopes: explicitScopes }),
     tokenRequestTimeout,
     getTokenRequestSignal,
   });
@@ -328,7 +359,7 @@ export function createManagementApi(
     getToken: async () => {
       const { value, scope } = await clientCredentials.getAccessToken();
 
-      if (scope !== allScope && !warnedScopes.has(scope)) {
+      if (!explicitScopes && scope !== allScope && !warnedScopes.has(scope)) {
         warnedScopes.add(scope);
         console.warn(
           `The scope "${scope}" is not equal to the expected value "${allScope}". This may cause issues with API access. See https://a.logto.io/m2m-mapi to learn more about configuring machine-to-machine access to the Management API.`

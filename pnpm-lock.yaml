@@ -324,6 +324,9 @@ importers:
         specifier: ^0.14.0
         version: 0.14.0
     devDependencies:
+      '@logto/schemas':
+        specifier: workspace:^
+        version: link:../schemas
       '@silverhand/eslint-config':
         specifier: ^6.1.0
         version: 6.1.0(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint@8.57.0(supports-color@10.0.0))(prettier@3.5.3)(supports-color@10.0.0)(typescript@5.9.3)
