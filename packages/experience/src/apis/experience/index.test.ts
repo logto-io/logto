@@ -2,7 +2,11 @@ import { InteractionEvent, SignInIdentifier } from '@logto/schemas';
 
 import api from '../api';
 
-import { updateProfileWithVerificationCode, verifyAndUpdateProfileWithVerificationCode } from '.';
+import {
+  resetPassword,
+  updateProfileWithVerificationCode,
+  verifyAndUpdateProfileWithVerificationCode,
+} from '.';
 import { experienceApiRoutes } from './const';
 import { identifyUser, submitInteraction, updateProfile } from './interaction';
 
@@ -10,6 +14,7 @@ jest.mock('../api', () => ({
   __esModule: true,
   default: {
     post: jest.fn(),
+    put: jest.fn(),
   },
 }));
 
@@ -24,6 +29,15 @@ jest.mock('./interaction', () => ({
 
 const mockedApiPost = api.post as jest.MockedFunction<typeof api.post>;
 const mockedSubmitInteraction = submitInteraction as jest.MockedFunction<typeof submitInteraction>;
+
+it('disables retries when updating a forgotten password', async () => {
+  await resetPassword('new-password');
+
+  expect(api.put).toBeCalledWith(`${experienceApiRoutes.profile}/password`, {
+    retry: 0,
+    json: { password: 'new-password' },
+  });
+});
 
 const verificationCodePayload = {
   identifier: { type: SignInIdentifier.Email, value: 'foo@logto.io' },
