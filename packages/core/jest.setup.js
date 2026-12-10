@@ -29,9 +29,14 @@ if (!expect.getState().testPath.endsWith('/libraries/logto-config.test.js')) {
   }));
 }
 
-mockEsm('#src/env-set/preconditions.js', () => ({
-  checkPreconditions: () => true,
-}));
+// The env-set preconditions unit test exercises the real module; other suites keep startup
+// preconditions inert through this lightweight mock.
+if (!expect.getState().testPath.endsWith('/env-set/preconditions.test.js')) {
+  mockEsm('#src/env-set/preconditions.js', () => ({
+    checkPreconditions: () => true,
+    runAutoAlterationIfNeeded: jest.fn(),
+  }));
+}
 
 // The env-set oidc unit test exercises the real module; other suites keep OIDC values inert
 // through this lightweight mock.

@@ -23,6 +23,9 @@ export const doesSystemsTableExist = async (pool: CommonQueryMethods) =>
 
 const legacyLogtoConfigsTable = '_logto_configs';
 
+export const doesAlterationStateTableExist = async (pool: CommonQueryMethods) =>
+  (await doesSystemsTableExist(pool)) || doesTableExist(pool, legacyLogtoConfigsTable);
+
 const getAlterationStateTable = async (pool: CommonQueryMethods) =>
   (await doesSystemsTableExist(pool))
     ? sql.identifier([Systems.table])

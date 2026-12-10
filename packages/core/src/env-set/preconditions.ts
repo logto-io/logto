@@ -1,13 +1,47 @@
-import { getAvailableAlterations } from '@logto/cli/lib/commands/database/alteration/index.js';
+import {
+  deployAlterations,
+  getAvailableAlterations,
+} from '@logto/cli/lib/commands/database/alteration/index.js';
 import { ServiceLogs, Systems } from '@logto/schemas';
 import { ConsoleLog, isKeyInObject } from '@logto/shared';
 import { conditionalString } from '@silverhand/essentials';
 import { sql, type CommonQueryMethods, type DatabasePool } from '@silverhand/slonik';
 import chalk from 'chalk';
 
+import createPoolByEnv from './create-pool.js';
 import { EnvSet } from './index.js';
 
 const consoleLog = new ConsoleLog(chalk.magenta('pre'));
+
+export const runAutoAlterationIfNeeded = async () => {
+  const target = EnvSet.values.dbAutoAlteration;
+
+  if (!target) {
+    return;
+  }
+
+  consoleLog.info(
+    `\`DB_AUTO_ALTERATION\` is enabled (target: ${chalk.green(
+      target
+    )}), checking for pending database alterations...`
+  );
+
+  // Use a dedicated pool with at least 2 connections (one holds the session advisory lock,
+  // another executes alteration queries/transactions) and no default statement timeout.
+  const pool = await createPoolByEnv(
+    EnvSet.dbUrl,
+    EnvSet.values.isUnitTest,
+    Math.max(EnvSet.values.databasePoolSize, 2),
+    EnvSet.values.databaseConnectionTimeout,
+    EnvSet.values.databaseStatementTimeout ?? 'DISABLE_TIMEOUT'
+  );
+
+  try {
+    await deployAlterations(pool, target, { requireInitializedDatabase: true });
+  } finally {
+    await pool.end();
+  }
+};
 
 export const checkPreconditions = async (pool: DatabasePool) => {
   checkDeprecations();

@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import GlobalValues, { parseNonNegativeIntegerEnv, parseTimeoutEnv } from './GlobalValues.js';
+import GlobalValues, {
+  parseDatabaseAutoAlterationEnv,
+  parseNonNegativeIntegerEnv,
+  parseTimeoutEnv,
+} from './GlobalValues.js';
 
 const createGlobalValues = () => {
   vi.stubEnv('DB_URL', 'postgres://postgres:password@localhost:5432/logto');
@@ -151,5 +155,63 @@ describe('parseNonNegativeIntegerEnv', () => {
     expect(parseNonNegativeIntegerEnv('0')).toBe(0);
     expect(parseNonNegativeIntegerEnv('60')).toBe(60);
     expect(parseNonNegativeIntegerEnv(' 14400 ')).toBe(14_400);
+  });
+});
+
+describe('parseDatabaseAutoAlterationEnv', () => {
+  it('treats missing, blank, falsy, or unrecognized values as disabled', () => {
+    expect(parseDatabaseAutoAlterationEnv()).toBeUndefined();
+    expect(parseDatabaseAutoAlterationEnv('')).toBeUndefined();
+    expect(parseDatabaseAutoAlterationEnv('   ')).toBeUndefined();
+    expect(parseDatabaseAutoAlterationEnv('0')).toBeUndefined();
+    expect(parseDatabaseAutoAlterationEnv('false')).toBeUndefined();
+    expect(parseDatabaseAutoAlterationEnv('FALSE')).toBeUndefined();
+    expect(parseDatabaseAutoAlterationEnv('no')).toBeUndefined();
+    expect(parseDatabaseAutoAlterationEnv('off')).toBeUndefined();
+    expect(parseDatabaseAutoAlterationEnv('flase')).toBeUndefined();
+    expect(parseDatabaseAutoAlterationEnv('invalid-version')).toBeUndefined();
+  });
+
+  it('defaults truthy values to latest', () => {
+    expect(parseDatabaseAutoAlterationEnv('1')).toBe('latest');
+    expect(parseDatabaseAutoAlterationEnv('true')).toBe('latest');
+    expect(parseDatabaseAutoAlterationEnv(' TRUE ')).toBe('latest');
+    expect(parseDatabaseAutoAlterationEnv('yes')).toBe('latest');
+  });
+
+  it('normalizes latest/next and valid semver targets', () => {
+    expect(parseDatabaseAutoAlterationEnv('latest')).toBe('latest');
+    expect(parseDatabaseAutoAlterationEnv('LATEST')).toBe('latest');
+    expect(parseDatabaseAutoAlterationEnv('next')).toBe('next');
+    expect(parseDatabaseAutoAlterationEnv(' NEXT ')).toBe('next');
+    expect(parseDatabaseAutoAlterationEnv('v1.47.0')).toBe('1.47.0');
+    expect(parseDatabaseAutoAlterationEnv(' 1.47.0-beta.1 ')).toBe('1.47.0-beta.1');
+  });
+});
+
+describe('dbAutoAlteration', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('is disabled by default', () => {
+    unsetEnvironmentVariable('IS_CLOUD');
+    unsetEnvironmentVariable('DB_AUTO_ALTERATION');
+
+    expect(createGlobalValues().dbAutoAlteration).toBeUndefined();
+  });
+
+  it('parses target in self-hosted deployments', () => {
+    unsetEnvironmentVariable('IS_CLOUD');
+    vi.stubEnv('DB_AUTO_ALTERATION', 'next');
+
+    expect(createGlobalValues().dbAutoAlteration).toBe('next');
+  });
+
+  it('is always disabled in Cloud', () => {
+    vi.stubEnv('IS_CLOUD', 'true');
+    vi.stubEnv('DB_AUTO_ALTERATION', 'true');
+
+    expect(createGlobalValues().dbAutoAlteration).toBeUndefined();
   });
 });

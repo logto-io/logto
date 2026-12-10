@@ -8,6 +8,7 @@ import {
   yes,
   type Optional,
 } from '@silverhand/essentials';
+import { valid } from 'semver';
 
 import UrlSet from './UrlSet.js';
 import { throwErrorWithDsnMessage } from './throw-errors.js';
@@ -62,6 +63,34 @@ export const parseNonNegativeIntegerEnv = (value?: string, fallback = 0): number
   const parsed = Number(normalized);
 
   return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : fallback;
+};
+
+/**
+ * Parses `DB_AUTO_ALTERATION` into an alteration target version for startup auto-alteration.
+ *
+ * - Truthy values recognized by `yes()` (`1`, `true`, `y`, `yes`, ...) default to `'latest'`.
+ * - `'latest'`, `'next'` (case-insensitive), or a valid semver version (e.g. `'v1.47.0'`) is used
+ *   as the target version.
+ * - Any other value (unset, blank, `'false'`, `'0'`, etc.) is treated as falsy (`undefined`).
+ */
+export const parseDatabaseAutoAlterationEnv = (value?: string): Optional<string> => {
+  const normalized = value?.trim();
+
+  if (!normalized) {
+    return;
+  }
+
+  if (yes(normalized)) {
+    return 'latest';
+  }
+
+  const lower = normalized.toLowerCase();
+
+  if (lower === 'latest' || lower === 'next') {
+    return lower;
+  }
+
+  return valid(normalized) ?? undefined;
 };
 
 const addSsrfAllowedAddress = (list: BlockList, entry: string) => {
@@ -195,6 +224,14 @@ export default class GlobalValues {
 
   /** If the env explicitly indicates it's in the cloud environment. */
   public readonly isCloud = yes(getEnv('IS_CLOUD'));
+
+  /**
+   * Target version for automatic database alteration on startup (for example `'latest'`, `'next'`,
+   * or `'v1.47.0'`). Truthy values such as `true` or `1` default to `'latest'`. Ignored in Cloud.
+   */
+  public readonly dbAutoAlteration = this.isCloud
+    ? undefined
+    : parseDatabaseAutoAlterationEnv(getEnv('DB_AUTO_ALTERATION'));
 
   /**
    * Whether a self-hosted deployment stops sending its usage counts with the license refresh. The

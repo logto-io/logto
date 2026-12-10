@@ -1,11 +1,14 @@
-import { createMockPool } from '@silverhand/slonik';
+import { createMockPool, createMockQueryResult } from '@silverhand/slonik';
 import Sinon from 'sinon';
-import { vi, expect, afterAll, describe, it } from 'vitest';
+import { vi, expect, afterAll, beforeEach, describe, it } from 'vitest';
 
 import { chooseAlterationsByVersion } from './version.js';
 
+const mockQuery = vi.fn(async (_sql: string, _values: readonly unknown[]) =>
+  createMockQueryResult([])
+);
 const pool = createMockPool({
-  query: vi.fn(),
+  query: mockQuery,
 });
 
 const files = Object.freeze([
@@ -21,14 +24,16 @@ vi.mock('./utils.js', async (importOriginal) => ({
 }));
 
 const getCurrentDatabaseAlterationTimestamp = vi.fn();
+const doesAlterationStateTableExist = vi.fn();
 
 vi.doMock('../../../queries/system.js', async (importOriginal) => ({
   // eslint-disable-next-line @typescript-eslint/ban-types
   ...(await importOriginal<object>()),
   getCurrentDatabaseAlterationTimestamp,
+  doesAlterationStateTableExist,
 }));
 
-const { getAvailableAlterations } = await import('./index.js');
+const { deployAlterations, getAvailableAlterations } = await import('./index.js');
 
 describe('getAvailableAlterations()', () => {
   it('returns all files if database timestamp is 0', async () => {
@@ -88,5 +93,49 @@ describe('chooseAlterationsByVersion()', () => {
       expect(chooseAlterationsByVersion(files, 'v1.2.0')).resolves.toEqual(files.slice(0, 9)),
       expect(chooseAlterationsByVersion(files, 'next')).resolves.toEqual(files.slice(0, 12)),
     ]);
+  });
+});
+
+describe('deployAlterations()', () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    doesAlterationStateTableExist.mockResolvedValue(true);
+    getCurrentDatabaseAlterationTimestamp.mockResolvedValue(1_663_923_772);
+  });
+
+  it('rejects when database is uninitialized and requireInitializedDatabase is set', async () => {
+    doesAlterationStateTableExist.mockResolvedValueOnce(false);
+
+    await expect(
+      deployAlterations(pool, 'latest', { requireInitializedDatabase: true })
+    ).rejects.toThrow('Database is not initialized');
+    expect(mockQuery).not.toHaveBeenCalled();
+  });
+
+  it('fails fast on invalid target version without acquiring lock', async () => {
+    await expect(deployAlterations(pool, 'invalid-version')).rejects.toThrow(
+      new TypeError('Invalid Version: invalid-version')
+    );
+    expect(mockQuery).not.toHaveBeenCalled();
+  });
+
+  it('acquires and releases the PostgreSQL advisory lock when deploying', async () => {
+    await expect(deployAlterations(pool, 'latest')).resolves.toBe(0);
+
+    expect(mockQuery).toHaveBeenCalledTimes(2);
+    expect(mockQuery.mock.calls[0]?.[0]).toContain('pg_advisory_lock(hashtextextended(');
+    expect(mockQuery.mock.calls[0]?.[1]).toEqual(['logto:database-alteration']);
+    expect(mockQuery.mock.calls[1]?.[0]).toContain('pg_advisory_unlock(hashtextextended(');
+    expect(mockQuery.mock.calls[1]?.[1]).toEqual(['logto:database-alteration']);
+  });
+
+  it('still releases the advisory lock when an error occurs inside the lock', async () => {
+    getCurrentDatabaseAlterationTimestamp.mockRejectedValueOnce(new Error('db failure'));
+
+    await expect(deployAlterations(pool, 'latest')).rejects.toThrow('db failure');
+
+    expect(mockQuery).toHaveBeenCalledTimes(2);
+    expect(mockQuery.mock.calls[0]?.[0]).toContain('pg_advisory_lock(hashtextextended(');
+    expect(mockQuery.mock.calls[1]?.[0]).toContain('pg_advisory_unlock(hashtextextended(');
   });
 });

@@ -2,12 +2,13 @@ import { pathToFileURL } from 'node:url';
 
 import type { AlterationScript } from '@logto/schemas/lib/types/alteration.js';
 import { conditionalString } from '@silverhand/essentials';
-import type { CommonQueryMethods, DatabasePool } from '@silverhand/slonik';
+import { sql, type CommonQueryMethods, type DatabasePool } from '@silverhand/slonik';
 import chalk from 'chalk';
 import type { CommandModule } from 'yargs';
 
 import { createPoolFromConfig } from '../../../database.js';
 import {
+  doesAlterationStateTableExist,
   getCurrentDatabaseAlterationTimestamp,
   updateDatabaseTimestamp,
 } from '../../../queries/system.js';
@@ -55,6 +56,27 @@ export const getAvailableAlterations = async (
   );
 };
 
+const alterationLockKey = 'logto:database-alteration';
+
+const withAlterationLock = async <T>(pool: DatabasePool, callback: () => Promise<T>): Promise<T> =>
+  pool.connect(async (lockConnection) => {
+    await lockConnection.query(
+      sql`select pg_advisory_lock(hashtextextended(${alterationLockKey}, 0))`
+    );
+
+    try {
+      return await callback();
+    } finally {
+      try {
+        await lockConnection.query(
+          sql`select pg_advisory_unlock(hashtextextended(${alterationLockKey}, 0))`
+        );
+      } catch (unlockError: unknown) {
+        consoleLog.warn('Failed to release database alteration advisory lock:', unlockError);
+      }
+    }
+  });
+
 /**
  * IMPORTANT: Logto Cloud has a parallel implementation of this logic in `CoreAlterationClient`
  * (logto-cloud repo: `packages/azure-functions/src/utils/core-alteration-client.ts`).
@@ -99,27 +121,66 @@ const deployAlteration = async (
   } catch (error: unknown) {
     consoleLog.error(error);
 
-    await pool.end();
     const hasNonTransactionalSteps =
       // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing
       (action === 'up' && beforeUp) || (action === 'down' && beforeDown);
 
-    if (hasNonTransactionalSteps) {
-      consoleLog.fatal(
-        `Error occurred while running alteration ${chalk.blue(filename)}.\n\n` +
-          '  Non-transactional steps (`beforeUp`/`beforeDown`) may have been applied before the failure.\n' +
-          '  Inspect the database state, fix the issue, then rerun the alteration to reconcile state and timestamp.'
-      );
-    } else {
-      consoleLog.fatal(
-        `Error occurred while running alteration ${chalk.blue(filename)}.\n\n` +
-          "  This alteration didn't change anything since it was in a transaction.\n" +
-          '  Fix the error and deploy again.'
-      );
-    }
+    const message = hasNonTransactionalSteps
+      ? `Error occurred while running alteration ${chalk.blue(filename)}.\n\n` +
+        '  Non-transactional steps (`beforeUp`/`beforeDown`) may have been applied before the failure.\n' +
+        '  Inspect the database state, fix the issue, then rerun the alteration to reconcile state and timestamp.'
+      : `Error occurred while running alteration ${chalk.blue(filename)}.\n\n` +
+        "  This alteration didn't change anything since it was in a transaction.\n" +
+        '  Fix the error and deploy again.';
+
+    throw new Error(message, { cause: error });
   }
 
   consoleLog.info(`Run alteration ${filename} \`${action}()\` function succeeded`);
+};
+
+export type DeployAlterationsOptions = {
+  /**
+   * When true, fail with a clear error if the database has not been seeded yet instead of
+   * attempting to run alterations from timestamp 0 against an empty database.
+   */
+  requireInitializedDatabase?: boolean;
+};
+
+export const deployAlterations = async (
+  pool: DatabasePool,
+  target?: string,
+  { requireInitializedDatabase = false }: DeployAlterationsOptions = {}
+) => {
+  if (requireInitializedDatabase && !(await doesAlterationStateTableExist(pool))) {
+    throw new Error(
+      'Database is not initialized. Run `npm run cli db seed` before enabling `DB_AUTO_ALTERATION`.'
+    );
+  }
+
+  // Validate the target version early so invalid values fail fast even when no alterations are pending.
+  await chooseAlterationsByVersion([], target);
+
+  return withAlterationLock(pool, async () => {
+    const alterations = await chooseAlterationsByVersion(
+      await getAvailableAlterations(pool),
+      target
+    );
+
+    consoleLog.info(
+      `Found ${alterations.length} alteration${conditionalString(
+        alterations.length > 1 && 's'
+      )} to deploy`
+    );
+
+    // The await inside the loop is intended, alterations should run in order
+    for (const alteration of alterations) {
+      // eslint-disable-next-line no-await-in-loop
+      await deployAlteration(pool, alteration);
+    }
+
+    return alterations.length;
+  });
 };
 
 const revertAlterations = async (alterations: AlterationFile[], pool: DatabasePool) => {
@@ -135,6 +196,19 @@ const revertAlterations = async (alterations: AlterationFile[], pool: DatabasePo
     // eslint-disable-next-line no-await-in-loop
     await deployAlteration(pool, alteration, 'down');
   }
+};
+
+const runWithPool = async (callback: (pool: DatabasePool) => Promise<void>) => {
+  const pool = await createPoolFromConfig();
+
+  try {
+    await callback(pool);
+  } catch (error: unknown) {
+    await pool.end();
+    consoleLog.fatal(error instanceof Error ? error.message : error);
+  }
+
+  await pool.end();
 };
 
 const alteration: CommandModule<unknown, { action: string; target?: string }> = {
@@ -164,46 +238,29 @@ const alteration: CommandModule<unknown, { action: string; target?: string }> = 
         break;
       }
       case 'deploy': {
-        const pool = await createPoolFromConfig();
-        const alterations = await chooseAlterationsByVersion(
-          await getAvailableAlterations(pool),
-          target
-        );
-
-        consoleLog.info(
-          `Found ${alterations.length} alteration${conditionalString(
-            alterations.length > 1 && 's'
-          )} to deploy`
-        );
-
-        // The await inside the loop is intended, alterations should run in order
-        for (const alteration of alterations) {
-          // eslint-disable-next-line no-await-in-loop
-          await deployAlteration(pool, alteration);
-        }
-
-        await pool.end();
-
+        await runWithPool(async (pool) => {
+          await deployAlterations(pool, target);
+        });
         break;
       }
       case 'rollback':
       case 'r': {
-        const pool = await createPoolFromConfig();
-        const alterations = await chooseRevertAlterationsByVersion(
-          await getAvailableAlterations(pool, 'lte'),
-          target ?? ''
-        );
+        await runWithPool(async (pool) => {
+          const alterations = await chooseRevertAlterationsByVersion(
+            await getAvailableAlterations(pool, 'lte'),
+            target ?? ''
+          );
 
-        await revertAlterations(alterations, pool);
-        await pool.end();
+          await revertAlterations(alterations, pool);
+        });
         break;
       }
       case 'rollback-to-timestamp': {
-        const pool = await createPoolFromConfig();
-        const alterations = await chooseRevertAlterationsByTimestamp(target ?? '');
+        await runWithPool(async (pool) => {
+          const alterations = await chooseRevertAlterationsByTimestamp(target ?? '');
 
-        await revertAlterations(alterations, pool);
-        await pool.end();
+          await revertAlterations(alterations, pool);
+        });
         break;
       }
       default: {

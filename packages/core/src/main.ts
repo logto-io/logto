@@ -8,7 +8,7 @@ import Koa from 'koa';
 import initApp, { closeHttp2Sessions } from './app/init.js';
 import { redisCache } from './caches/index.js';
 import { EnvSet } from './env-set/index.js';
-import { checkPreconditions } from './env-set/preconditions.js';
+import { checkPreconditions, runAutoAlterationIfNeeded } from './env-set/preconditions.js';
 import initI18n from './i18n/init.js';
 import { jobQueue } from './job-queue/index.js';
 import SystemContext from './tenants/SystemContext.js';
@@ -38,6 +38,8 @@ const startCore = async () => {
       proxy: EnvSet.values.trustProxyHeader,
     });
     const sharedAdminPool = await EnvSet.sharedPool;
+
+    await runAutoAlterationIfNeeded();
 
     await Promise.all([
       initI18n(),
@@ -71,8 +73,15 @@ const startCore = async () => {
     consoleLog.error('Error while initializing app:');
     consoleLog.error(error);
 
-    void Promise.all([
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- signal non-zero exit code on startup failure
+    process.exitCode = 1;
+
+    await Promise.all([
       trySafe(tenantPool.endAll()),
+      trySafe(async () => {
+        const sharedPool = await EnvSet.sharedPool;
+        await sharedPool.end();
+      }),
       trySafe(redisCache.disconnect()),
       shutdownPostHog(),
     ]);
