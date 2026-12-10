@@ -25,6 +25,8 @@ const role_details = {
     assign_title: 'กำหนดสิทธิ์',
     assign_subtitle:
       'กำหนดสิทธิ์ให้กับบทบาทนี้ บทบาทนี้จะได้รับสิทธิ์ที่เพิ่ม และผู้ใช้ที่มีบทบาทนี้จะได้รับสิทธิ์เหล่านี้',
+    assign_m2m_subtitle:
+      'กำหนดสิทธิ์ให้กับบทบาทแบบเครื่องต่อเครื่องนี้ แอปพลิเคชันที่ได้รับมอบหมายหลายบทบาทจะได้รับสิทธิ์รวมจากทุกบทบาท',
     assign_form_field: 'กำหนดสิทธิ์',
     added_text: 'เพิ่มสิทธิ์ {{count, number}} รายการแล้ว',
     added_text_other: 'เพิ่มสิทธิ์ {{count, number}} รายการแล้ว',
@@ -35,6 +37,12 @@ const role_details = {
     deletion_description: 'ถ้าหากสิทธิ์นี้ถูกลบ ผู้ใช้ที่มีบทบาทนี้จะสูญเสียการเข้าถึงที่ได้รับ',
     permission_deleted: 'ลบสิทธิ์ "{{name}}" ออกจากบทบาทนี้เรียบร้อยแล้ว',
     empty: 'ไม่มีสิทธิ์ให้เลือก',
+    management_api_full_access_group: 'สิทธิ์เข้าถึงทั้งหมด',
+    management_api_read_only_group: 'อ่านอย่างเดียว',
+    management_api_write_group: 'เขียน',
+    management_api_other_group: 'อื่นๆ',
+    select_all_read_only_scopes: 'เลือกขอบเขตแบบอ่านอย่างเดียวทั้งหมด',
+    deselect_all_read_only_scopes: 'ยกเลิกการเลือกขอบเขตแบบอ่านอย่างเดียวทั้งหมด',
   },
   users: {
     assign_button: 'กำหนดผู้ใช้',

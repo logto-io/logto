@@ -25,6 +25,8 @@ const role_details = {
     assign_title: 'İzinleri Ata',
     assign_subtitle:
       'Bu role izinler atanır. Rol, eklenen izinleri alır ve bu role sahip kullanıcılar bu izinleri devralır.',
+    assign_m2m_subtitle:
+      'Bu makineden makineye role izinler atayın. Birden fazla role atanan uygulamalar tüm bu rollerin birleşik izinlerini alır.',
     assign_form_field: 'İzinleri Ata',
     added_text: '{{count, number}} izin eklendi',
     added_text_other: '{{count, number}} izinler eklendi',
@@ -36,6 +38,12 @@ const role_details = {
       'Bu izin kaldırılırsa, bu role sahip etkilenen kullanıcı sahip olduğu erişimi kaybeder.',
     permission_deleted: 'İzin "{{name}}" bu rol için başarıyla kaldırıldı',
     empty: 'Mevcut izin yok',
+    management_api_full_access_group: 'Tam erişim',
+    management_api_read_only_group: 'Salt okunur',
+    management_api_write_group: 'Yazma',
+    management_api_other_group: 'Diğer',
+    select_all_read_only_scopes: 'Tüm salt okunur kapsamları seç',
+    deselect_all_read_only_scopes: 'Tüm salt okunur kapsamların seçimini kaldır',
   },
   users: {
     assign_button: 'Kullanıcıları Ata',

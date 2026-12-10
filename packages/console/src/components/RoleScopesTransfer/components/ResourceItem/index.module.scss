@@ -40,6 +40,35 @@
     }
   }
 
+  .scopeGroup {
+    &:not(:first-child) {
+      margin-block-start: _.unit(1.5);
+      padding-block-start: _.unit(1.5);
+      border-top: 1px solid var(--color-border);
+    }
+  }
+
+  .scopeGroupHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: _.unit(1) _.unit(2);
+    padding-block: _.unit(1);
+    padding-inline: _.unit(11.5) _.unit(4);
+  }
+
+  .scopeGroupTitle {
+    font: var(--font-label-3);
+    color: var(--color-text-secondary);
+  }
+
+  .readOnlyActionButton {
+    height: auto;
+    padding: _.unit(0.5) _.unit(1);
+    font: var(--font-label-3);
+  }
+
   .invisible {
     display: none;
   }

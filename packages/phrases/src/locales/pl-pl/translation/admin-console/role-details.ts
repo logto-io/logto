@@ -25,6 +25,8 @@ const role_details = {
     assign_title: 'Przypisz uprawnienia',
     assign_subtitle:
       'Przypisz uprawnienia do tej roli. Rola zyska dodane uprawnienia, a użytkownicy z tą rolą odziedziczą te uprawnienia.',
+    assign_m2m_subtitle:
+      'Przypisz uprawnienia do tej roli maszyna-do-maszyny. Aplikacje przypisane do wielu ról otrzymują połączone uprawnienia ze wszystkich z nich.',
     assign_form_field: 'Przypisz uprawnienia',
     added_text: '{{count, number}} uprawnienie dodane',
     added_text_other: '{{count, number}} uprawnień dodanych',
@@ -36,6 +38,12 @@ const role_details = {
       'Jeśli to uprawnienie zostanie usunięte, dotknięty użytkownik z tą rolą straci dostęp przyznany przez to uprawnienie.',
     permission_deleted: 'Uprawnienie "{{name}}" zostało pomyślnie usunięte z tej roli',
     empty: 'Brak dostępnych uprawnień',
+    management_api_full_access_group: 'Pełny dostęp',
+    management_api_read_only_group: 'Tylko do odczytu',
+    management_api_write_group: 'Zapis',
+    management_api_other_group: 'Inne',
+    select_all_read_only_scopes: 'Zaznacz wszystkie zakresy tylko do odczytu',
+    deselect_all_read_only_scopes: 'Odznacz wszystkie zakresy tylko do odczytu',
   },
   users: {
     assign_button: 'Przydziel użytkowników',

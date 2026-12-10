@@ -24,6 +24,8 @@ const role_details = {
     assign_button: '分配權限',
     assign_title: '分配權限',
     assign_subtitle: '將權限分配給此角色。角色將獲得添加的權限，具有此角色的用戶將繼承這些權限。',
+    assign_m2m_subtitle:
+      '將權限指派給此機器對機器角色。被指派多個角色的應用程式會獲得所有這些角色的合併權限。',
     assign_form_field: '分配權限',
     added_text: '添加了 {{count, number}} 個權限',
     added_text_other: '添加了 {{count, number}} 個權限',
@@ -34,6 +36,12 @@ const role_details = {
     deletion_description: '如果刪除此權限，則具有此角色的受影響用戶將失去此權限授予的訪問權限。',
     permission_deleted: '權限 {{name}} 已成功從此角色中刪除',
     empty: '無可用權限',
+    management_api_full_access_group: '完全存取',
+    management_api_read_only_group: '唯讀',
+    management_api_write_group: '寫入',
+    management_api_other_group: '其他',
+    select_all_read_only_scopes: '選擇所有唯讀權限',
+    deselect_all_read_only_scopes: '取消選擇所有唯讀權限',
   },
   users: {
     assign_button: '分配用戶',

@@ -1,5 +1,5 @@
 import type { AdminConsoleKey } from '@logto/phrases';
-import type { ScopeResponse } from '@logto/schemas';
+import { isManagementApi, type ScopeResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -158,9 +158,12 @@ function PermissionsTable({
           onDelete={() => {
             deleteHandler(scope);
           }}
-          onEdit={() => {
-            setEditingScope(scope);
-          }}
+          onEdit={conditional(
+            !(isApiColumnVisible && isManagementApi(scope.resource.indicator)) &&
+              (() => {
+                setEditingScope(scope);
+              })
+          )}
         />
       ),
   };

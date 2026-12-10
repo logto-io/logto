@@ -212,6 +212,8 @@ const application_details = {
     deleted: '成功从此用户中移除 {{name}}。',
     assign_title: '将机器对机器角色分配给 {{name}}',
     assign_subtitle: '机器对机器应用必须拥有机器对机器类型的角色，才能访问相关的 API 资源。',
+    assign_subtitle_with_union:
+      '机器对机器应用必须拥有机器对机器角色，才能访问相关的 API 资源。当分配了多个角色时，应用将获得所有这些角色的权限并集。',
     assign_role_field: '分配机器对机器角色',
     role_search_placeholder: '按角色名称搜索',
     added_text: '{{value, number}}个已添加',

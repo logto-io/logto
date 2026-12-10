@@ -225,6 +225,8 @@ const application_details = {
     assign_title: 'กำหนดบทบาทให้กับ {{name}}',
     assign_subtitle:
       'แอป machine-to-machine ต้องมีบทบาทที่เหมาะสมเพื่อเข้าใช้งาน API ที่เกี่ยวข้อง',
+    assign_subtitle_with_union:
+      'แอปแบบเครื่องต่อเครื่องต้องมีบทบาทแบบเครื่องต่อเครื่องเพื่อเข้าถึงทรัพยากร API ที่เกี่ยวข้อง เมื่อกำหนดหลายบทบาท แอปจะได้รับสิทธิ์รวมจากทุกบทบาท',
     assign_role_field: 'กำหนดบทบาท',
     role_search_placeholder: 'ค้นหาด้วยชื่อบทบาท',
     added_text: 'เพิ่มแล้ว {{value, number}}',

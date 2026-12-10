@@ -5,6 +5,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import AddOnNoticeFooter from '@/components/AddOnNoticeFooter';
 import ContactUsPhraseLink from '@/components/ContactUsPhraseLink';
 import QuotaGuardFooter from '@/components/QuotaGuardFooter';
+import { countQuotaScopes } from '@/components/RoleScopesTransfer/utils';
 import SkuName from '@/components/SkuName';
 import { addOnPricingExplanationLink } from '@/consts';
 import { rbacEnabledAddOnUnitPrice } from '@/consts/subscriptions';
@@ -38,10 +39,13 @@ function Footer({ roleType, scopes, isCreating, onClickCreate }: Props) {
     roleType === RoleType.User ? 'userRolesLimit' : 'machineToMachineRolesLimit'
   );
 
-  const hasScopesPerRoleSurpassedLimit = hasSurpassedSubscriptionQuotaLimit(
-    'scopesPerRoleLimit',
-    scopes?.length ?? 0
-  );
+  // Fine-grained Management API access: exclude built-in Management API scopes from
+  // `scopesPerRoleLimit` when dev features are enabled.
+  const quotaScopeCount = countQuotaScopes(scopes);
+
+  const hasScopesPerRoleSurpassedLimit =
+    quotaScopeCount > 0 &&
+    hasSurpassedSubscriptionQuotaLimit('scopesPerRoleLimit', quotaScopeCount);
 
   const {
     data: { rbacUpsellNoticeAcknowledged },

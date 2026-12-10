@@ -234,6 +234,8 @@ const application_details = {
     assign_title: 'Atribuir funções de máquina para máquina a {{name}}',
     assign_subtitle:
       'Aplicativos máquina-a-máquina devem ter tipos de funções máquina-a-máquina para acessar recursos de API relacionados.',
+    assign_subtitle_with_union:
+      'Aplicativos máquina para máquina devem ter funções máquina para máquina para acessar recursos de API relacionados. Quando várias funções são atribuídas, o aplicativo recebe as permissões combinadas de todas elas.',
     assign_role_field: 'Atribuir funções de máquina para máquina',
     role_search_placeholder: 'Pesquisar pelo nome da função',
     added_text: '{{value, number}} adicionados',

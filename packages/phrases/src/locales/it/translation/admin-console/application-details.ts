@@ -235,6 +235,8 @@ const application_details = {
     assign_title: 'Assegna ruoli da macchina a macchina a {{name}}',
     assign_subtitle:
       'Le app da macchina a macchina devono avere ruoli di tipo macchina a macchina per accedere alle risorse API correlate.',
+    assign_subtitle_with_union:
+      "Le app da macchina a macchina devono avere ruoli da macchina a macchina per accedere alle risorse API correlate. Quando vengono assegnati più ruoli, l'app riceve le autorizzazioni combinate di tutti i ruoli.",
     assign_role_field: 'Assegna ruoli da macchina a macchina',
     role_search_placeholder: 'Cerca per nome ruolo',
     added_text: '{{value, number}} aggiunti',

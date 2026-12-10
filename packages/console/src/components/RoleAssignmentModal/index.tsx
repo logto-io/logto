@@ -6,6 +6,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import ReactModal from 'react-modal';
 
 import RolesTransfer from '@/components/RolesTransfer';
+import { isDevFeaturesEnabled } from '@/consts/env';
 import Button from '@/ds-components/Button';
 import DangerousRaw from '@/ds-components/DangerousRaw';
 import ModalLayout from '@/ds-components/ModalLayout';
@@ -83,7 +84,10 @@ function RoleAssignmentModal({ entity, onClose, type, isSkippable }: Props) {
             {t(
               isForUser
                 ? 'user_details.roles.assign_subtitle'
-                : 'application_details.roles.assign_subtitle',
+                : // Fine-grained Management API access: clarify multi-role scope union behavior for M2M apps.
+                  isDevFeaturesEnabled
+                  ? 'application_details.roles.assign_subtitle_with_union'
+                  : 'application_details.roles.assign_subtitle',
               { name: isForUser ? getUserTitle(entity) : entity.name }
             )}
           </DangerousRaw>
