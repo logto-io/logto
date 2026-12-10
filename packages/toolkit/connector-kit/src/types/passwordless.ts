@@ -114,44 +114,6 @@ export const emailServiceBrandingGuard = z
 
 export type EmailServiceBranding = z.infer<typeof emailServiceBrandingGuard>;
 
-/**
- * Maximum UTF-16 code units allowed for SMS `brandName` so every localized verification template
- * fits within the 70-code-unit UCS-2 single-segment SMS budget.
- */
-export const maxSmsBrandNameLength = 20;
-
-const smsBrandNameDisallowedCharsRegEx = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u;
-const smsBrandNamePhoneLikeDigitsRegEx = /(\d[\s\-.()]*){7,}/u;
-
-export const smsServiceBrandingGuard = z.object({
-  brandName: z.preprocess(
-    (value) => {
-      if (typeof value !== 'string') {
-        return value;
-      }
-
-      const trimmed = value.trim();
-
-      return trimmed === '' ? undefined : trimmed;
-    },
-    z
-      .string()
-      .max(maxSmsBrandNameLength, `Brand name must be at most ${maxSmsBrandNameLength} characters.`)
-      .refine(
-        (value) => !smsBrandNameDisallowedCharsRegEx.test(value),
-        'Control or invisible formatting characters are not allowed in brand name.'
-      )
-      .refine((value) => !urlRegEx.test(value), 'URL is not allowed in brand name.')
-      .refine(
-        (value) => !smsBrandNamePhoneLikeDigitsRegEx.test(value),
-        'Phone numbers are not allowed in brand name.'
-      )
-      .optional()
-  ),
-});
-
-export type SmsServiceBranding = z.infer<typeof smsServiceBrandingGuard>;
-
 export type SendMessageData = {
   to: string;
   type: TemplateType;
