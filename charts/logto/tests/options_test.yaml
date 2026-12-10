@@ -44,7 +44,7 @@ tests:
     asserts:
       - isKind:
           of: PodDisruptionBudget
-  - it: routes the public and admin hosts to their corresponding Service ports
+  - it: routes the public and admin hosts to the http Service port
     template: ingress.yaml
     set:
       ingress.enabled: true
@@ -65,7 +65,7 @@ tests:
           value: admin.example.com
       - equal:
           path: spec.rules[1].http.paths[0].backend.service
-          value: {name: logto, port: {name: admin}}
+          value: {name: logto, port: {name: http}}
   - it: fails when Ingress uses an https endpoint without trustProxyHeader
     template: ingress.yaml
     set:

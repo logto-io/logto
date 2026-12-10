@@ -35,9 +35,9 @@ spec:
     {{- toYaml . | nindent 4 }}
   {{- end }}
   rules:
-    {{- range $rule := list (dict "host" $host "port" "http") (dict "host" .Values.ingress.adminHost "port" "admin") }}
-    {{- if $rule.host }}
-    - host: {{ $rule.host | quote }}
+    {{- range $ruleHost := list $host .Values.ingress.adminHost }}
+    {{- if $ruleHost }}
+    - host: {{ $ruleHost | quote }}
       http:
         paths:
           - path: /
@@ -46,7 +46,7 @@ spec:
               service:
                 name: {{ include "logto.fullname" $ }}
                 port:
-                  name: {{ $rule.port }}
+                  name: http
     {{- end }}
     {{- end }}
 {{- end }}
