@@ -1,4 +1,3 @@
-import type router from '@logto/cloud/routes';
 import {
   ConnectorError,
   ConnectorErrorCodes,
@@ -6,10 +5,8 @@ import {
   HostedMessagingErrorReason,
 } from '@logto/connector-kit';
 import { trySafe } from '@silverhand/essentials';
-import Client from '@withtyped/client';
+import { ResponseError } from '@withtyped/client';
 import { z } from 'zod';
-
-import { type CloudConnectionLibrary } from './cloud-connection.js';
 
 const hostedMessagingErrorDetailsGuard = z.object({
   reason: z.string().nullish(),
@@ -23,24 +20,6 @@ const hostedMessagingErrorBodyGuard = hostedMessagingErrorDetailsGuard.extend({
 });
 
 const hostedMessagingErrorReasonGuard = z.nativeEnum(HostedMessagingErrorReason);
-
-type ResponseErrorLike = Error & {
-  response: {
-    status: number;
-    json: () => Promise<unknown>;
-    clone?: () => { json: () => Promise<unknown> };
-  };
-};
-
-const isResponseErrorLike = (error: unknown): error is ResponseErrorLike =>
-  error instanceof Error &&
-  'response' in error &&
-  typeof error.response === 'object' &&
-  error.response !== null &&
-  'status' in error.response &&
-  typeof error.response.status === 'number' &&
-  'json' in error.response &&
-  typeof error.response.json === 'function';
 
 const pickFirstString = (...values: unknown[]): string | undefined =>
   values.find((value): value is string => typeof value === 'string');
@@ -80,15 +59,11 @@ const parseHostedMessagingError = (body: unknown): HostedMessagingError | undefi
  * {@link ConnectorErrorCodes.UsageLimitExceeded} on plain 429 responses.
  */
 export const mapHostedMessagingError = async (error: unknown): Promise<unknown> => {
-  if (!isResponseErrorLike(error)) {
+  if (!(error instanceof ResponseError)) {
     return error;
   }
 
-  const body: unknown = await trySafe(async () =>
-    typeof error.response.clone === 'function'
-      ? error.response.clone().json()
-      : error.response.json()
-  );
+  const body: unknown = await trySafe(async () => error.response.clone().json());
   const mapped = parseHostedMessagingError(body);
 
   if (mapped) {
@@ -100,25 +75,4 @@ export const mapHostedMessagingError = async (error: unknown): Promise<unknown> 
   }
 
   return error;
-};
-
-/**
- * Create a `@withtyped/client` configured for Cloud's hosted messaging routes with bearer token
- * injection and gateway error mapping in `before.error`.
- */
-export const createCloudMessagingClient = async (
-  cloudConnection: Pick<CloudConnectionLibrary, 'getCloudConnectionData' | 'getAccessToken'>
-): Promise<Client<typeof router>> => {
-  const { endpoint } = await cloudConnection.getCloudConnectionData();
-
-  return new Client<typeof router>({
-    // TODO @sijie @darcy remove the 'api' appending in getCloudConnectionData()
-    baseUrl: endpoint.replace('/api', ''),
-    headers: async () => ({
-      Authorization: `Bearer ${await cloudConnection.getAccessToken()}`,
-    }),
-    before: {
-      error: mapHostedMessagingError,
-    },
-  });
 };

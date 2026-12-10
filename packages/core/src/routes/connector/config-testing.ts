@@ -12,11 +12,9 @@ import {
 import { phoneRegEx, emailRegEx } from '@logto/core-kit';
 import { jsonObjectGuard, ConnectorType } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
-import type Client from '@withtyped/client';
 import { string, object } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { createCloudMessagingClient } from '#src/libraries/hosted-messaging.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import assertThat from '#src/utils/assert-that.js';
 import { loadConnectorFactories } from '#src/utils/connectors/index.js';
@@ -27,13 +25,7 @@ export default function connectorConfigTestingRoutes<T extends ManagementApiRout
   ...[router, { cloudConnection, connectors }]: RouterInitArgs<T>
 ) {
   const { getI18nEmailTemplate } = connectors;
-  // eslint-disable-next-line @silverhand/fp/no-let
-  let messagingClient: Client<typeof CloudRouter> | undefined;
-  const getMessagingClient = async () => {
-    // eslint-disable-next-line @silverhand/fp/no-mutation
-    messagingClient ??= await createCloudMessagingClient(cloudConnection);
-    return messagingClient;
-  };
+  const { getMessagingClient } = cloudConnection;
 
   router.post(
     '/connectors/:factoryId/test',

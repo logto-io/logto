@@ -35,6 +35,9 @@
           },
           "404": {
             "description": "Connector not found."
+          },
+          "429": {
+            "description": "Messaging service usage limit reached or message rejected by a hosted messaging restriction."
           }
         }
       }
