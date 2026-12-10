@@ -56,15 +56,13 @@ export default function koaSlonikErrorHandler<StateT, ContextT>(): Middleware<St
           error.code === '22021' ||
           error.code === '2201B'
         ) {
-          throw new RequestError(
-            {
-              code: 'request.invalid_input',
-              status: 400,
-            },
-            {
-              message: error.message,
-            }
-          );
+          throw new RequestError({
+            code: 'request.invalid_input',
+            status: 400,
+            // `{{details}}` is interpolated from the metadata, not from the second constructor
+            // argument, so the database message has to be passed here to reach the response.
+            details: error.message,
+          });
         }
       }
 
