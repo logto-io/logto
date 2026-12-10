@@ -1,4 +1,4 @@
-import { assert, conditional } from '@silverhand/essentials';
+import { assert } from '@silverhand/essentials';
 
 import type {
   CreateConnector,
@@ -7,7 +7,6 @@ import type {
   SendMessageFunction,
   SendMessagePayload,
   SmsConnector,
-  SmsServiceBranding,
   TemplateType,
 } from '@logto/connector-kit';
 import { ConnectorError, ConnectorErrorCodes, ConnectorType } from '@logto/connector-kit';
@@ -29,7 +28,7 @@ type CloudSmsRouter = Router<
           data: {
             to: string;
             type: TemplateType;
-            payload: SendMessagePayload & SmsServiceBranding;
+            payload: SendMessagePayload;
           };
         },
         undefined
@@ -52,7 +51,6 @@ const sendMessage =
       throw new ConnectorError(ConnectorErrorCodes.InvalidConfig, parsedConfig.error);
     }
 
-    const { brandName } = parsedConfig.data;
     const { to, type, payload } = data;
 
     assert(getClient, new ConnectorError(ConnectorErrorCodes.NotImplemented));
@@ -64,10 +62,7 @@ const sendMessage =
           data: {
             to,
             type,
-            payload: {
-              ...payload,
-              ...conditional(brandName && { brandName }),
-            },
+            payload,
           },
         },
       });

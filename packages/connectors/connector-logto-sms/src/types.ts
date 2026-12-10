@@ -1,5 +1,5 @@
-import { type SmsServiceBranding } from '@logto/connector-kit';
+import { z } from 'zod';
 
-export type LogtoSmsConfig = SmsServiceBranding;
+export const logtoSmsConfigGuard = z.object({});
 
-export { smsServiceBrandingGuard as logtoSmsConfigGuard } from '@logto/connector-kit';
+export type LogtoSmsConfig = z.infer<typeof logtoSmsConfigGuard>;

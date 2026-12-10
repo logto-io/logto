@@ -1,5 +1,5 @@
 import type { ConnectorMetadata } from '@logto/connector-kit';
-import { ConnectorConfigFormItemType, ServiceConnector } from '@logto/connector-kit';
+import { ServiceConnector } from '@logto/connector-kit';
 
 export const smsEndpoint = '/services/sms';
 
@@ -48,13 +48,5 @@ export const defaultMetadata: ConnectorMetadata = {
     'zh-TW': '一個開箱即用的簡訊解決方案，保證可靠的驗證碼傳遞。',
   },
   readme: './README.md',
-  formItems: [
-    {
-      key: 'brandName',
-      label: 'Brand Name',
-      type: ConnectorConfigFormItemType.Text,
-      required: false,
-      placeholder: 'Your app or brand name',
-    },
-  ],
+  formItems: [],
 };
