@@ -72,6 +72,8 @@ const role_details = {
     assign_title: 'Przypisz aplikacje',
     assign_subtitle:
       'Przypisz aplikacje do tej roli. Znajdź odpowiednie aplikacje, wyszukując po nazwie, opisie lub identyfikatorze aplikacji.',
+    assign_subtitle_with_union:
+      'Znajdź odpowiednie aplikacje maszyna-do-maszyny, wyszukując nazwę, opis lub ID aplikacji. Aplikacje przypisane do wielu ról otrzymują połączone uprawnienia ze wszystkich z nich.',
     assign_field: 'Przypisz aplikacje',
     confirm_assign: 'Przypisz aplikacje',
     assigned_toast_text: 'Wybrane aplikacje zostały pomyślnie przypisane do tej roli',

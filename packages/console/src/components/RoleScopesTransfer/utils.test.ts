@@ -10,7 +10,12 @@ import {
 
 import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
 
-import { countQuotaScopes, groupManagementApiScopes, toggleScopesSelection } from './utils';
+import {
+  countQuotaScopes,
+  getManagementApiScopeDescription,
+  groupManagementApiScopes,
+  toggleScopesSelection,
+} from './utils';
 
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 
@@ -113,6 +118,25 @@ describe('RoleScopesTransfer utils', () => {
 
       expect(countQuotaScopes([mapiRead, mapiWrite])).toBe(2);
       expect(countQuotaScopes([mapiRead, mapiWrite, customScope])).toBe(3);
+    });
+  });
+
+  describe('getManagementApiScopeDescription', () => {
+    const mapiRead = makeScope('mapi-read', ManagementApiScope.ReadUsers);
+    const customScope = makeScope('custom-1', 'read:orders', customApiResource);
+
+    it('returns description only for Management API scopes when flag is on', () => {
+      mockEnv({ isDevFeaturesEnabled: true });
+
+      expect(getManagementApiScopeDescription(mapiRead)).toBe(mapiRead.description);
+      expect(getManagementApiScopeDescription({ ...mapiRead, description: '' })).toBeUndefined();
+      expect(getManagementApiScopeDescription(customScope)).toBeUndefined();
+    });
+
+    it('returns undefined when flag is off', () => {
+      mockEnv({ isDevFeaturesEnabled: false });
+
+      expect(getManagementApiScopeDescription(mapiRead)).toBeUndefined();
     });
   });
 });

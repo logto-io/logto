@@ -72,6 +72,8 @@ const role_details = {
     assign_title: 'Atribuir aplicativos de máquina para máquina a {{name}}',
     assign_subtitle:
       'Encontre aplicativos de máquina para máquina apropriados pesquisando por nome, descrição ou ID do aplicativo.',
+    assign_subtitle_with_union:
+      'Encontre aplicativos máquina para máquina apropriados pesquisando por nome, descrição ou ID do aplicativo. Aplicativos atribuídos a várias funções recebem as permissões combinadas de todas elas.',
     assign_field: 'Atribuir aplicativos de máquina para máquina',
     confirm_assign: 'Atribuir aplicativos de máquina para máquina',
     assigned_toast_text: 'Os aplicativos selecionados foram atribuídos com sucesso a este papel',

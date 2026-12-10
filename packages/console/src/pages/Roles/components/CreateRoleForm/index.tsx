@@ -157,7 +157,6 @@ function CreateRoleForm({ onClose }: Props) {
           <Controller
             control={control}
             name="scopes"
-            defaultValue={[]}
             render={({ field: { value, onChange } }) => (
               <RoleScopesTransfer roleType={watch('type')} value={value} onChange={onChange} />
             )}

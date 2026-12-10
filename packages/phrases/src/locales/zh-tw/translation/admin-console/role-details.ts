@@ -66,6 +66,8 @@ const role_details = {
     deleted: '{{name}} 已從此角色中成功刪除',
     assign_title: '將機器對機器應用程式分配給 {{name}}',
     assign_subtitle: '透過搜索名稱、描述或應用程式 ID 來查找合適的機器對機器應用程式。',
+    assign_subtitle_with_union:
+      '透過搜尋名稱、描述或應用程式 ID 來尋找合適的機器對機器應用程式。被指派多個角色的應用程式會獲得所有這些角色的合併權限。',
     assign_field: '分配機器對機器應用程式',
     confirm_assign: '分配機器對機器應用程式',
     assigned_toast_text: '所選應用程式已成功分配給此角色',

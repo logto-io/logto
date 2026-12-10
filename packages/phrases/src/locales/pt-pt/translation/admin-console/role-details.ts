@@ -72,6 +72,8 @@ const role_details = {
     assign_title: 'Atribuir aplicações de máquina para máquina a {{name}}',
     assign_subtitle:
       'Encontre aplicações de máquina para máquina apropriadas pesquisando por nome, descrição ou ID da aplicação.',
+    assign_subtitle_with_union:
+      'Encontre aplicações máquina a máquina adequadas pesquisando por nome, descrição ou ID da aplicação. As aplicações atribuídas a várias funções recebem as permissões combinadas de todas elas.',
     assign_field: 'Atribuir aplicações de máquina para máquina',
     confirm_assign: 'Atribuir aplicações de máquina para máquina',
     assigned_toast_text: 'As aplicações selecionadas foram atribuídas com sucesso a esta função',

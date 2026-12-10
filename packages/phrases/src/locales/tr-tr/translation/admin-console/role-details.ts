@@ -71,6 +71,8 @@ const role_details = {
     assign_title: '{{name}} için makineden makinaya uygulamaları ata',
     assign_subtitle:
       'İsim, açıklama veya uygulama kimliği arayarak uygun makineden makinaya uygulamaları bulun.',
+    assign_subtitle_with_union:
+      'Ad, açıklama veya uygulama kimliği arayarak uygun makineden makineye uygulamaları bulun. Birden fazla role atanan uygulamalar tüm bu rollerin birleşik izinlerini alır.',
     assign_field: 'Makineden makinaya uygulamaları ata',
     confirm_assign: 'Makineden makinaya uygulamaları ata',
     assigned_toast_text: 'Seçilen uygulamalar bu role başarıyla atandı',

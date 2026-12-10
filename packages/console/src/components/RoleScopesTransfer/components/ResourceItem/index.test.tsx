@@ -205,4 +205,28 @@ describe('ResourceItem', () => {
     expect(screen.queryByText(/management_api_read_only_group/)).toBeNull();
     expect(screen.queryByRole('button', { name: /select_all_read_only_scopes/ })).toBeNull();
   });
+
+  it('renders legacy custom Management API scopes under the Other group', () => {
+    mockEnv({ isDevFeaturesEnabled: true });
+    const legacyScope = makeScope('scope-legacy', 'custom:legacy', managementApiBaseResource);
+    const resourceWithLegacy: DetailedResourceResponse = {
+      ...managementApiDetailedResource,
+      scopes: [...allManagementApiScopes, legacyScope],
+    };
+
+    render(
+      <ResourceItem
+        resource={resourceWithLegacy}
+        selectedScopes={[]}
+        onSelectResource={jest.fn()}
+        onSelectScope={jest.fn()}
+        onSelectScopes={jest.fn()}
+      />
+    );
+
+    expect(
+      screen.getByText(/role_details\.permission\.management_api_other_group \(1\)/)
+    ).toBeTruthy();
+    expect(screen.getByRole('button', { name: legacyScope.name })).toBeTruthy();
+  });
 });

@@ -78,55 +78,47 @@ const allReadOnlyMapiScopes: ScopeResponse[] = readonlyManagementApiScopes.map((
 const customScope1 = makeScope('custom-1', 'read:orders', customApiResource);
 const customScope2 = makeScope('custom-2', 'write:orders', customApiResource);
 
-// eslint-disable-next-line @silverhand/fp/no-let
-let onTransferChange: ((value: ScopeResponse[]) => void) | undefined;
-
 jest.mock('@/components/RoleScopesTransfer', () => ({
   __esModule: true,
-  default: ({ onChange }: { readonly onChange: (value: ScopeResponse[]) => void }) => {
-    // eslint-disable-next-line @silverhand/fp/no-mutation
-    onTransferChange = onChange;
-
-    return (
-      <div>
-        <button
-          type="button"
-          onClick={() => {
-            onChange(allReadOnlyMapiScopes);
-          }}
-        >
-          select-14-mapi
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            onChange([...allReadOnlyMapiScopes, customScope1]);
-          }}
-        >
-          select-14-mapi-and-1-custom
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            onChange([...allReadOnlyMapiScopes, customScope1, customScope2]);
-          }}
-        >
-          select-14-mapi-and-2-custom
-        </button>
-        <button
-          type="button"
-          onClick={() => {
-            onChange([
-              makeScope('mapi-1', ManagementApiScope.ReadUsers, managementApiResource),
-              makeScope('mapi-2', ManagementApiScope.ReadRoles, managementApiResource),
-            ]);
-          }}
-        >
-          select-2-mapi
-        </button>
-      </div>
-    );
-  },
+  default: ({ onChange }: { readonly onChange: (value: ScopeResponse[]) => void }) => (
+    <div>
+      <button
+        type="button"
+        onClick={() => {
+          onChange(allReadOnlyMapiScopes);
+        }}
+      >
+        select-all-read-only-mapi
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          onChange([...allReadOnlyMapiScopes, customScope1]);
+        }}
+      >
+        select-all-read-only-mapi-and-1-custom
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          onChange([...allReadOnlyMapiScopes, customScope1, customScope2]);
+        }}
+      >
+        select-all-read-only-mapi-and-2-custom
+      </button>
+      <button
+        type="button"
+        onClick={() => {
+          onChange([
+            makeScope('mapi-1', ManagementApiScope.ReadUsers, managementApiResource),
+            makeScope('mapi-2', ManagementApiScope.ReadRoles, managementApiResource),
+          ]);
+        }}
+      >
+        select-two-mapi
+      </button>
+    </div>
+  ),
 }));
 
 const renderModal = ({
@@ -159,8 +151,6 @@ const renderModal = ({
 describe('AssignPermissionsModal', () => {
   beforeEach(() => {
     resetMockEnv();
-    // eslint-disable-next-line @silverhand/fp/no-mutation
-    onTransferChange = undefined;
   });
 
   it('excludes Management API scopes from quota on Free Plan when flag is on', () => {
@@ -171,16 +161,16 @@ describe('AssignPermissionsModal', () => {
       screen.getByText('admin_console.role_details.permission.assign_m2m_subtitle')
     ).toBeTruthy();
 
-    fireEvent.click(screen.getByText('select-14-mapi'));
+    fireEvent.click(screen.getByText('select-all-read-only-mapi'));
     expect(screen.queryByTestId('quota-guard-footer')).toBeNull();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: /confirm_assign/ }).disabled).toBe(
       false
     );
 
-    fireEvent.click(screen.getByText('select-14-mapi-and-1-custom'));
+    fireEvent.click(screen.getByText('select-all-read-only-mapi-and-1-custom'));
     expect(screen.queryByTestId('quota-guard-footer')).toBeNull();
 
-    fireEvent.click(screen.getByText('select-14-mapi-and-2-custom'));
+    fireEvent.click(screen.getByText('select-all-read-only-mapi-and-2-custom'));
     expect(screen.getByTestId('quota-guard-footer')).toBeTruthy();
   });
 
@@ -188,13 +178,13 @@ describe('AssignPermissionsModal', () => {
     mockEnv({ isDevFeaturesEnabled: true });
     renderModal({ scopesPerRoleLimit: 1, existingRoleScopes: 3 });
 
-    fireEvent.click(screen.getByText('select-14-mapi'));
+    fireEvent.click(screen.getByText('select-all-read-only-mapi'));
     expect(screen.queryByTestId('quota-guard-footer')).toBeNull();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: /confirm_assign/ }).disabled).toBe(
       false
     );
 
-    fireEvent.click(screen.getByText('select-14-mapi-and-1-custom'));
+    fireEvent.click(screen.getByText('select-all-read-only-mapi-and-1-custom'));
     expect(screen.getByTestId('quota-guard-footer')).toBeTruthy();
   });
 
@@ -211,9 +201,8 @@ describe('AssignPermissionsModal', () => {
     renderModal({ scopesPerRoleLimit: 1, existingRoleScopes: 0 });
 
     expect(screen.getByText('admin_console.role_details.permission.assign_subtitle')).toBeTruthy();
-    expect(onTransferChange).toBeDefined();
 
-    fireEvent.click(screen.getByText('select-2-mapi'));
+    fireEvent.click(screen.getByText('select-two-mapi'));
     expect(screen.getByTestId('quota-guard-footer')).toBeTruthy();
   });
 });

@@ -22,7 +22,7 @@ type Props = {
   readonly selectedScopes: ScopeResponse[];
   readonly onSelectResource: (resource: DetailedResourceResponse) => void;
   readonly onSelectScope: (scope: ScopeResponse) => void;
-  readonly onSelectScopes?: (scopes: ScopeResponse[]) => void;
+  readonly onSelectScopes: (scopes: ScopeResponse[]) => void;
 };
 
 function ResourceItem({
@@ -120,7 +120,7 @@ function ResourceItem({
                     {t('role_details.permission.management_api_read_only_group')} (
                     {groupedScopes.readOnly.length})
                   </span>
-                  {canToggleAllReadOnlyScopes && onSelectScopes && (
+                  {canToggleAllReadOnlyScopes && (
                     <Button
                       type="text"
                       size="small"

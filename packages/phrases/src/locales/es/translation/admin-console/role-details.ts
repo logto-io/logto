@@ -72,6 +72,8 @@ const role_details = {
     assign_title: 'Asignar aplicaciones de máquina a máquina a {{name}}',
     assign_subtitle:
       'Encuentra aplicaciones de máquina a máquina apropiadas buscando por nombre, descripción o ID de aplicación.',
+    assign_subtitle_with_union:
+      'Encuentra aplicaciones de máquina a máquina adecuadas buscando por nombre, descripción o ID de aplicación. Las aplicaciones asignadas a múltiples roles reciben los permisos combinados de todos ellos.',
     assign_field: 'Asignar aplicaciones de máquina a máquina',
     confirm_assign: 'Asignar aplicaciones de máquina a máquina',
     assigned_toast_text: 'Las aplicaciones seleccionadas se asignaron correctamente a este rol',

@@ -70,6 +70,8 @@ const role_details = {
     deleted: '{{name}} はこのロールから正常に削除されました。',
     assign_title: '{{name}} にマシン間アプリを割り当てる',
     assign_subtitle: '名前、説明、アプリIDで検索して適切なマシン間アプリを見つけます。',
+    assign_subtitle_with_union:
+      '名前、説明、アプリIDで検索して適切なマシン間アプリを見つけます。複数のロールが割り当てられたアプリケーションは、すべてのロールの権限を合わせたアクセス権を受け取ります。',
     assign_field: 'マシン間アプリを割り当てる',
     confirm_assign: 'マシン間アプリを割り当てる',
     assigned_toast_text: '選択したアプリケーションがこのロールに正常に割り当てられました。',

@@ -2,6 +2,7 @@ import {
   getManagementApiResourceIndicator,
   ManagementApiScope,
   type Resource,
+  type Scope,
   type ScopeResponse,
 } from '@logto/schemas';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -61,7 +62,7 @@ const renderTable = ({
   isReadOnly?: boolean;
   isReadOnlyMember?: boolean;
   isApiColumnVisible?: boolean;
-  scopes?: ScopeResponse[];
+  scopes?: Array<Scope | ScopeResponse>;
   deleteHandler?: jest.Mock;
 } = {}) => {
   mockIsReadOnly.mockReturnValue(isReadOnlyMember);
@@ -162,6 +163,54 @@ describe('PermissionsTable', () => {
     };
 
     const { container } = renderTable({ isApiColumnVisible: true, scopes: [customScope] });
+
+    const moreButton = container.querySelector<HTMLButtonElement>('td.actionColumn button');
+    expect(moreButton).toBeTruthy();
+    if (moreButton) {
+      fireEvent.click(moreButton);
+    }
+
+    expect(screen.getByText('admin_console.permissions.edit')).toBeTruthy();
+    expect(screen.getByText('admin_console.permissions.remove')).toBeTruthy();
+  });
+
+  it('keeps Management API scopes non-editable even when API column is hidden', () => {
+    const mapiScope: ScopeResponse = {
+      tenantId: 'default',
+      id: 'mapi-read-users',
+      resourceId: managementApiResource.id,
+      name: ManagementApiScope.ReadUsers,
+      description: 'Read users',
+      createdAt: 0,
+      resource: managementApiResource,
+    };
+
+    const { container } = renderTable({ isApiColumnVisible: false, scopes: [mapiScope] });
+
+    const moreButton = container.querySelector<HTMLButtonElement>('td.actionColumn button');
+    expect(moreButton).toBeTruthy();
+    if (moreButton) {
+      fireEvent.click(moreButton);
+    }
+
+    expect(screen.queryByText('admin_console.permissions.edit')).toBeNull();
+    expect(screen.getByText('admin_console.permissions.remove')).toBeTruthy();
+  });
+
+  it('handles resource-less scopes from API resource permissions safely', () => {
+    const scopeWithoutResource: Scope = {
+      tenantId: 'default',
+      id: 'custom-1',
+      resourceId: customApiResource.id,
+      name: 'read:orders',
+      description: 'Read orders',
+      createdAt: 0,
+    };
+
+    const { container } = renderTable({
+      isApiColumnVisible: false,
+      scopes: [scopeWithoutResource],
+    });
 
     const moreButton = container.querySelector<HTMLButtonElement>('td.actionColumn button');
     expect(moreButton).toBeTruthy();

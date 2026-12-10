@@ -73,6 +73,8 @@ const role_details = {
     assign_title: 'Maschinen-zu-Maschinen-Apps zu {{name}} zuweisen',
     assign_subtitle:
       'Finden Sie geeignete Maschinen-zu-Maschinen-Apps, indem Sie nach Name, Beschreibung oder App-ID suchen.',
+    assign_subtitle_with_union:
+      'Finde geeignete Maschine-zu-Maschine-Apps, indem du nach Name, Beschreibung oder App-ID suchst. Anwendungen, denen mehrere Rollen zugewiesen sind, erhalten die kombinierten Berechtigungen aller Rollen.',
     assign_field: 'Maschine-zu-Maschine-Anwendungen zuweisen',
     confirm_assign: 'Maschine-zu-Maschine-Anwendungen zuweisen',
     assigned_toast_text: 'Die ausgewählten Anwendungen wurden erfolgreich dieser Rolle zugewiesen',

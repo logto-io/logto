@@ -27,6 +27,19 @@
       color: var(--color-text-secondary);
       @include _.text-ellipsis;
     }
+
+    .descriptionAnchor {
+      display: flex;
+      flex: 1 1 0;
+      min-width: 0;
+      margin: 0 _.unit(2);
+    }
+
+    .description {
+      width: 100%;
+      color: var(--color-text-secondary);
+      @include _.text-ellipsis;
+    }
   }
 
   &:hover {

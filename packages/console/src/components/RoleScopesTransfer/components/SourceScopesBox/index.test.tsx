@@ -158,6 +158,26 @@ describe('SourceScopesBox', () => {
     expect(screen.queryByRole('button', { name: /select_all_read_only_scopes/ })).toBeNull();
   });
 
+  it('keeps read-only shortcut visible when search matches resource name or all read scopes', () => {
+    mockEnv({ isDevFeaturesEnabled: true });
+
+    render(
+      <SourceScopesBox
+        roleType={RoleType.MachineToMachine}
+        selectedScopes={[]}
+        onChange={jest.fn()}
+      />
+    );
+
+    const searchInput = screen.getByPlaceholderText('admin_console.general.search_placeholder');
+
+    fireEvent.change(searchInput, { target: { value: 'Logto' } });
+    expect(screen.getByRole('button', { name: /select_all_read_only_scopes/ })).toBeTruthy();
+
+    fireEvent.change(searchInput, { target: { value: 'read:' } });
+    expect(screen.getByRole('button', { name: /select_all_read_only_scopes/ })).toBeTruthy();
+  });
+
   it('shows only all without grouping or shortcut when dev features are off', () => {
     mockEnv({ isDevFeaturesEnabled: false });
     mockUseSWR.mockReturnValue({

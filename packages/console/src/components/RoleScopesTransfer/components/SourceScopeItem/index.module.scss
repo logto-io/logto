@@ -6,6 +6,18 @@
   padding-block: _.unit(1.5);
   padding-inline: _.unit(11.5) _.unit(4);
 
+  .tooltipAnchor {
+    display: inline-flex;
+    max-width: 100%;
+  }
+
+  .content {
+    display: inline-flex;
+    align-items: center;
+    max-width: 100%;
+    min-width: 0;
+  }
+
   .name {
     font: var(--font-body-2);
     padding: _.unit(1) _.unit(2);

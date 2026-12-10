@@ -71,6 +71,8 @@ const role_details = {
     assign_title: 'Assign machine-to-machine apps to {{name}}',
     assign_subtitle:
       'Find appropriate machine-to-machine apps by searching name, description or app ID.',
+    assign_subtitle_with_union:
+      'Find appropriate machine-to-machine apps by searching name, description or app ID. Applications assigned to multiple roles receive the combined permissions from all of them.',
     assign_field: 'Assign machine-to-machine apps',
     confirm_assign: 'Assign machine-to-machine apps',
     assigned_toast_text: 'The selected applications were successfully assigned to this role',

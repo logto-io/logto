@@ -90,3 +90,20 @@ export const countQuotaScopes = (
   excludeManagementApiScopes
     ? scopes.filter(({ resource: { indicator } }) => !isManagementApi(indicator)).length
     : scopes.length;
+
+/**
+ * Return the scope description to display in the role permission picker for built-in Management
+ * API scopes when dev features are enabled.
+ */
+export const getManagementApiScopeDescription = (
+  scope: Pick<ScopeResponse, 'description'> & {
+    resource?: Pick<ScopeResponse['resource'], 'indicator'>;
+  }
+): string | undefined =>
+  // Fine-grained Management API access: surface built-in scope descriptions in the role permission picker.
+  isDevFeaturesEnabled &&
+  scope.resource &&
+  isManagementApi(scope.resource.indicator) &&
+  scope.description
+    ? scope.description
+    : undefined;

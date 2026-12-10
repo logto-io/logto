@@ -1,4 +1,4 @@
-import { type ScopeResponse } from '@logto/schemas';
+import { type Scope } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -32,7 +32,7 @@ function ApiResourcePermissions() {
     keyword: '',
   });
 
-  const { data, error, mutate } = useSWR<[ScopeResponse[], number], RequestError>(
+  const { data, error, mutate } = useSWR<[Scope[], number], RequestError>(
     resourceId &&
       buildUrl(`api/resources/${resourceId}/scopes`, {
         page: String(page),
@@ -48,7 +48,7 @@ function ApiResourcePermissions() {
 
   const [isCreateFormOpen, setIsCreateFormOpen] = useState(false);
 
-  const handleDelete = async (scopeToBeDeleted: ScopeResponse) => {
+  const handleDelete = async (scopeToBeDeleted: Scope) => {
     await api.delete(`api/resources/${resourceId}/scopes/${scopeToBeDeleted.id}`);
     toast.success(t('api_resource_details.permission.deleted', { name: scopeToBeDeleted.name }));
     await mutate();

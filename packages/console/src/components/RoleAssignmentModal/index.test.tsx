@@ -1,4 +1,9 @@
-import { ApplicationType, RoleType, type ApplicationApiResponse } from '@logto/schemas';
+import {
+  ApplicationType,
+  RoleType,
+  type ApplicationApiResponse,
+  type UserProfileResponse,
+} from '@logto/schemas';
 import { render, screen } from '@testing-library/react';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
@@ -30,6 +35,11 @@ const m2mApplication = {
   name: 'M2M Service',
   type: ApplicationType.MachineToMachine,
 } as unknown as ApplicationApiResponse;
+
+const userProfile = {
+  id: 'user-1',
+  username: 'alice',
+} as unknown as UserProfileResponse;
 
 describe('RoleAssignmentModal', () => {
   beforeEach(() => {
@@ -70,5 +80,17 @@ describe('RoleAssignmentModal', () => {
     expect(
       screen.getByText('admin_console.application_details.roles.assign_subtitle')
     ).toBeTruthy();
+  });
+
+  it('keeps the user role subtitle when dev features are enabled', () => {
+    mockEnv({ isDevFeaturesEnabled: true });
+
+    render(
+      <MemoryRouter>
+        <RoleAssignmentModal entity={userProfile} type={RoleType.User} onClose={jest.fn()} />
+      </MemoryRouter>
+    );
+
+    expect(screen.getByText('admin_console.user_details.roles.assign_subtitle')).toBeTruthy();
   });
 });
