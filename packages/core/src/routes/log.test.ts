@@ -6,6 +6,7 @@ import {
   LogKeyUnknown,
   jwtCustomizer,
   saml,
+  providerToken,
   trustedDevice,
 } from '@logto/schemas';
 import type { Log, LogResponse } from '@logto/schemas';
@@ -78,6 +79,7 @@ describe('logRoutes', () => {
             jwtCustomizer.prefix,
             saml.prefix,
             action.prefix,
+            providerToken.prefix,
             trustedDevice.prefix,
             LogKeyUnknown,
           ],
@@ -97,6 +99,7 @@ describe('logRoutes', () => {
           jwtCustomizer.prefix,
           saml.prefix,
           action.prefix,
+          providerToken.prefix,
           trustedDevice.prefix,
           LogKeyUnknown,
         ],

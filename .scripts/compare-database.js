@@ -57,7 +57,8 @@ const queryDatabaseManifest = async (database) => {
     inner join pg_catalog.pg_namespace nsp
     on nsp.oid = connamespace
     where nsp.nspname = 'public'
-    order by conname asc, def asc, conrelid::regclass asc;
+    -- Table OIDs depend on creation order and can differ between fresh and migrated databases.
+    order by conname asc, def asc, rel.relname asc;
   `);
 
   const { rows: indexes } = await pool.query(/* sql */ `

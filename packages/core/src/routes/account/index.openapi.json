@@ -746,10 +746,22 @@
       "get": {
         "operationId": "GetSocialIdentityAccessToken",
         "summary": "Retrieve the access token issued by a third-party social provider",
-        "description": "This API retrieves the access token issued by a third-party social provider for a given social target. \nAccess is only available if token storage is enabled for the corresponding social connector.\nWhen a user authenticates through a social provider, Logto automatically stores the provider’s tokens in an encrypted form.\nYou can use this API to securely retrieve the stored access token and use it to access third-party APIs on behalf of the user.",
+        "description": "This API retrieves the access token issued by a third-party social provider for a given social target. \nAccess is only available if token storage is enabled for the corresponding social connector.\nWhen a user authenticates through a social provider, Logto automatically stores the provider’s tokens in an encrypted form.\nYou can use this API to securely retrieve the stored access token and use it to access third-party APIs on behalf of the user. If the access token has expired and no refresh token was stored, Logto removes the unusable vault record. The user's linked identity is preserved. When provider token auditing is enabled, this request records a ProviderToken.Retrieve event in the audit log.",
         "responses": {
           "200": {
-            "description": "The access token was retrieved successfully."
+            "description": "The access token was retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "identity_id": {
+                      "description": "User ID assigned by the provider for this connector.",
+                      "x-logto-dev-feature": true
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "The social identity does not exist or the access token is not available."
@@ -777,10 +789,22 @@
       "put": {
         "operationId": "UpdateSocialIdentityAccessTokenByVerificationId",
         "summary": "Update the access token for a social identity by verification ID",
-        "description": "This API updates the token storage for a social identity by a given social verification ID. \nIt is used to fetch a new access token from the social provider and store it securely in Logto.",
+        "description": "This API updates the token storage for a social identity by a given social verification ID. \nIt is used to fetch a new access token from the social provider and store it securely in Logto. When provider token auditing is enabled, this request records a ProviderToken.Retrieve event in the audit log.",
         "responses": {
           "200": {
-            "description": "The token storage was updated successfully. The new access token is returned in the response body."
+            "description": "The token storage was updated successfully. The new access token is returned in the response body.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "identity_id": {
+                      "description": "User ID assigned by the provider for this connector.",
+                      "x-logto-dev-feature": true
+                    }
+                  }
+                }
+              }
+            }
           },
           "422": {
             "description": "The verification record is invalid; the social identity does not exist; or the access token is not available."
@@ -795,10 +819,22 @@
       "get": {
         "operationId": "GetEnterpriseSsoIdentityAccessToken",
         "summary": "Retrieve the access token issued by a third-party enterprise SSO provider",
-        "description": "This API retrieves the access token issued by a third-party enterprise SSO provider for a given SSO connector ID. \nAccess is only available if token storage is enabled for the corresponding connector.\nWhen a user authenticates through a SSO provider, Logto automatically stores the provider’s tokens in an encrypted form.\nYou can use this API to securely retrieve the stored access token and use it to access third-party APIs on behalf of the user.",
+        "description": "This API retrieves the access token issued by a third-party enterprise SSO provider for a given SSO connector ID. \nAccess is only available if token storage is enabled for the corresponding connector.\nWhen a user authenticates through a SSO provider, Logto automatically stores the provider’s tokens in an encrypted form.\nYou can use this API to securely retrieve the stored access token and use it to access third-party APIs on behalf of the user. When provider token auditing is enabled, this request records a ProviderToken.Retrieve event in the audit log.",
         "responses": {
           "200": {
-            "description": "The access token was retrieved successfully."
+            "description": "The access token was retrieved successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "identity_id": {
+                      "description": "User ID assigned by the provider for this connector.",
+                      "x-logto-dev-feature": true
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "The SSO connector does not exist or the access token is not available."

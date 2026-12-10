@@ -169,6 +169,15 @@ export default function koaAuditLog<StateT, ContextT extends IRouterParamContext
           continue;
         }
 
+        // Provider errors can echo credentials in arbitrary fields or free-form messages.
+        if (entry.key === 'ProviderToken.Retrieve') {
+          entry.append({
+            result: LogResult.Error,
+            error: error instanceof RequestError ? { code: error.code } : undefined,
+          });
+          continue;
+        }
+
         entry.append({
           result: LogResult.Error,
           error:

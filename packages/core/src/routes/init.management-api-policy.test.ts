@@ -52,11 +52,10 @@ const getManagementRouter = (tenant: MockTenant) => {
  */
 const readScopeNonGetAllowlist = new Set<string>(['POST /sign-in-exp/default/check-password']);
 
-/**
- * Mounted Management API GET routes explicitly allowed to stay `all`-only (for example, a future
- * credential-only GET endpoint). Keep empty unless an exception is explicitly added here.
- */
-const allOnlyGetAllowlist = new Set<string>();
+// Credential retrieval requires full Management API access even though it uses GET.
+const allOnlyGetAllowlist = new Set<string>([
+  'GET /users/:userId/social-connectors/:connectorId/access-token',
+]);
 
 /**
  * Allowed scope resource suffixes per route path prefix (first path segment).

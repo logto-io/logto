@@ -6,6 +6,7 @@ import adminUserGrantRoutes from './grants.js';
 import adminUserMfaVerificationsRoutes from './mfa-verifications.js';
 import adminUserOrganizationRoutes from './organization.js';
 import adminUserPersonalAccessTokenRoutes from './personal-access-token.js';
+import providerTokenRoutes from './provider-token.js';
 import adminUserRoleRoutes from './role.js';
 import adminUserSearchRoutes from './search.js';
 import adminUserSessionRoutes from './session.js';
@@ -17,6 +18,7 @@ export default function adminUserRoutes<T extends ManagementApiRouter>(...args: 
   adminUserRoleRoutes(...args);
   adminUserSearchRoutes(...args);
   adminUserSocialRoutes(...args);
+  providerTokenRoutes(...args);
   adminUserOrganizationRoutes(...args);
   adminUserGrantRoutes(...args);
   adminUserMfaVerificationsRoutes(...args);

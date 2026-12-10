@@ -46,7 +46,7 @@ const { All } = PredefinedScope;
 const expectedRouteScopes: Readonly<
   Record<string, ManagementApiScope | PredefinedScope.All | undefined>
 > = {
-  // Applications, SAML applications & CIMD (13 GETs + 28 all-only writes)
+  // Applications, SAML applications & CIMD (14 GETs + 30 all-only writes)
   'GET /applications': ReadApplications,
   'POST /applications': All,
   'GET /applications/:id': ReadApplications,
@@ -60,6 +60,9 @@ const expectedRouteScopes: Readonly<
   'GET /applications/:id/organizations': ReadApplications,
   'GET /applications/:applicationId/access-control': ReadApplications,
   'PUT /applications/:applicationId/access-control': All,
+  'GET /applications/:applicationId/provider-token-grants': ReadApplications,
+  'PUT /applications/:applicationId/provider-token-grants/:connectorId': All,
+  'DELETE /applications/:applicationId/provider-token-grants/:connectorId': All,
   'GET /applications/:applicationId/sign-in-experience': ReadApplications,
   'PUT /applications/:applicationId/sign-in-experience': All,
   'GET /applications/:applicationId/user-consent-scopes': ReadApplications,

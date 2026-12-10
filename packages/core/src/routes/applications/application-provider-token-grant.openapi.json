@@ -1,0 +1,68 @@
+{
+  "paths": {
+    "/api/applications/{applicationId}/provider-token-grants": {
+      "get": {
+        "operationId": "ListApplicationProviderTokenGrants",
+        "tags": ["Dev feature"],
+        "summary": "List provider token grants",
+        "description": "Lists the connector IDs granted to this first-party M2M application, including grants that are inactive because token storage is disabled or the application lacks the all Management API permission.",
+        "responses": {
+          "200": {
+            "description": "The granted connector IDs, sorted by ID."
+          },
+          "403": {
+            "description": "The caller lacks the required Management API permission."
+          },
+          "404": {
+            "description": "The application was not found."
+          },
+          "422": {
+            "description": "The application is not a first-party M2M application."
+          }
+        }
+      }
+    },
+    "/api/applications/{applicationId}/provider-token-grants/{connectorId}": {
+      "put": {
+        "operationId": "GrantApplicationProviderTokenAccess",
+        "tags": ["Dev feature"],
+        "summary": "Grant access to provider tokens for one connector",
+        "description": "Requires the all Management API permission. For retrieval, the application must use its own credentials to request a Management API token with the all scope. Token storage must also be enabled on the connector. Repeating this request leaves the existing grant unchanged.",
+        "responses": {
+          "204": {
+            "description": "The connector grant is present."
+          },
+          "403": {
+            "description": "The caller lacks the required Management API permission."
+          },
+          "404": {
+            "description": "The application or referenced connector was not found."
+          },
+          "422": {
+            "description": "The application is not a first-party M2M application. The connector must be a social connector that supports token storage."
+          }
+        }
+      },
+      "delete": {
+        "operationId": "RevokeApplicationProviderTokenAccess",
+        "tags": ["Dev feature"],
+        "summary": "Revoke access to provider tokens for one connector",
+        "description": "Requires the all Management API permission. The revocation applies to subsequent retrievals, including those made with an already-issued M2M token. It does not invalidate access tokens already issued by the provider. Repeating this request succeeds.",
+        "responses": {
+          "204": {
+            "description": "The connector grant is absent."
+          },
+          "403": {
+            "description": "The caller lacks the required Management API permission."
+          },
+          "404": {
+            "description": "The application was not found."
+          },
+          "422": {
+            "description": "The application is not a first-party M2M application."
+          }
+        }
+      }
+    }
+  }
+}
