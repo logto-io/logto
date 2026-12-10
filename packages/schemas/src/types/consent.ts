@@ -67,10 +67,8 @@ export const publicOrganizationGuard = Organizations.guard
     name: true,
   })
   .extend({
-    /** Whether the user has previously authorized this organization for the application. */
     isConnected: z.boolean().optional(),
     missingResourceScopes: missingResourceScopesGuard.array().optional(),
-    /** Organization and API resource scopes previously consented for this organization across devices. */
     consentedResourceScopes: missingResourceScopesGuard.array().optional(),
   });
 
@@ -90,13 +88,11 @@ export type OrganizationConsentScopesResponse = z.infer<
   typeof organizationConsentScopesResponseGuard
 >;
 
-/**
- * Define the initial consent page payload returned by `GET /api/interaction/consent`.
- */
+/** Consent screen payload returned by `GET /api/interaction/consent`. */
 export const consentInfoResponseGuard = z.object({
   application: publicApplicationGuard.merge(applicationSignInExperienceGuard.partial()),
   user: publicUserInfoGuard,
-  /** Bound Mode target organization ID when the authorization request pins `organization_id`. */
+  /** Pinned target organization ID in Bound Mode (`organization_id` param). */
   organizationId: z.string().optional(),
   organizations: publicOrganizationGuard.array().optional(),
   missingOIDCScope: z.string().array().optional(),

@@ -61,8 +61,7 @@ export const getRequestedResourceIndicators = (resource?: unknown): ReadonlySet<
   return new Set();
 };
 
-/** Fetch the organization scopes and organization API resource scopes enabled on an application. */
-export const getEnabledOrganizationConsentConfig = async (
+const getEnabledOrganizationConsentConfig = async (
   libraries: Pick<Libraries, 'applications'>,
   applicationId: string
 ): Promise<EnabledOrganizationConsentConfig> => {
@@ -194,4 +193,42 @@ export const computeOrganizationConsentScopes = ({
       filterOrganizationConsentConfig(enabledConfig, isPersistedScope)
     ),
   };
+};
+
+/** Resolve one organization's consent scopes from app config and stored consent without live-role queries. */
+export const resolveOrganizationConsentScopes = async ({
+  queries,
+  libraries,
+  applicationId,
+  userId,
+  organizationId,
+  requestedScopes,
+  requestedResourceIndicators,
+}: {
+  queries: Queries;
+  libraries: Libraries;
+  applicationId: string;
+  userId: string;
+  organizationId: string;
+  requestedScopes: readonly string[];
+  requestedResourceIndicators: ReadonlySet<string>;
+}): Promise<OrganizationConsentScopesResponse> => {
+  const [enabledConfig, consentRow] = await Promise.all([
+    getEnabledOrganizationConsentConfig(libraries, applicationId),
+    queries.applications.userConsentOrganizations.findConsent(
+      applicationId,
+      userId,
+      organizationId
+    ),
+  ]);
+
+  return computeOrganizationConsentScopes({
+    enabledConfig,
+    requestedOrgConfig: getValidRequestedOrganizationScopes({
+      enabledConfig,
+      requestedScopes,
+      requestedResourceIndicators,
+    }),
+    consentRow,
+  });
 };

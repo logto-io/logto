@@ -24,7 +24,7 @@ import { interactionPrefix } from '../const.js';
 
 import { getConsentApplicationDisplayData } from './application-display.js';
 import { registerOrganizationConsentRoutes } from './organization-consent-routes.js';
-import { buildIncrementalConsentInfoResponse } from './organization-consent.js';
+import { resolveOrganizationConsentInfo } from './organization-consent.js';
 import {
   buildResourceScopesToReject,
   filterAndParseMissingResourceScopes,
@@ -282,66 +282,67 @@ export default function consentRoutes<T extends IRouterParamContext>(
       const { missingOIDCScope, missingResourceScopes: allMissingResourceScopes = {} } =
         getMissingScopes(prompt);
 
-      // DEV: Incremental organization consent
-      if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient && isThirdParty) {
-        ctx.body = await buildIncrementalConsentInfoResponse({
-          envSet,
-          queries,
-          libraries,
-          application,
-          applicationId: clientId,
-          userId: accountId,
-          redirectUri,
-          requestedScope: scope,
-          requestedResource: resource,
-          boundOrganizationIdParam: boundOrganizationId,
-          missingOIDCScope,
-          allMissingResourceScopes,
-        });
+      const resolveLegacyOrganizations = async () => {
+        const organizations = missingOIDCScope?.includes(UserScope.Organizations)
+          ? await queries.organizations.relations.users.getOrganizationsByUserId(accountId)
+          : [];
 
-        return next();
-      }
+        const organizationsWithMissingResourceScopes = await Promise.all(
+          organizations.map(async ({ name, id }) => ({
+            name,
+            id,
+            missingResourceScopes: await filterAndParseMissingResourceScopes({
+              resourceScopes: allMissingResourceScopes,
+              envSet,
+              queries,
+              libraries,
+              userId: accountId,
+              organizationId: id,
+              applicationId: clientId,
+            }),
+          }))
+        );
 
-      const userInfo = await queries.users.findUserById(accountId);
+        return {
+          organizationId: undefined,
+          organizations: organizationsWithMissingResourceScopes,
+        };
+      };
 
-      // The missingResourceScopes from the prompt details are from `getResourceServerInfo`,
-      // which contains resource scopes and organization resource scopes.
-      // We need to separate the organization resource scopes from the resource scopes.
-      // The "scopes" in `missingResourceScopes` do not have "id", so we have to rebuild the scopes list.
-      const missingResourceScopes = await filterAndParseMissingResourceScopes({
-        resourceScopes: allMissingResourceScopes,
-        envSet,
-        queries,
-        libraries,
-        userId: accountId,
-        applicationId: clientId,
-      });
-
-      // Find the organizations if the application is requesting the organizations scope.
-      const organizations = missingOIDCScope?.includes(UserScope.Organizations)
-        ? await queries.organizations.relations.users.getOrganizationsByUserId(accountId)
-        : [];
-
-      const organizationsWithMissingResourceScopes = await Promise.all(
-        organizations.map(async ({ name, id }) => {
-          const missingResourceScopes = await filterAndParseMissingResourceScopes({
+      const [{ organizationId, organizations }, userInfo, missingResourceScopes] =
+        await Promise.all([
+          // DEV: Incremental organization consent
+          EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient && isThirdParty
+            ? resolveOrganizationConsentInfo({
+                queries,
+                libraries,
+                applicationId: clientId,
+                userId: accountId,
+                requestedScope: scope,
+                requestedResource: resource,
+                boundOrganizationIdParam: boundOrganizationId,
+              })
+            : resolveLegacyOrganizations(),
+          queries.users.findUserById(accountId),
+          // The missingResourceScopes from the prompt details are from `getResourceServerInfo`,
+          // which contains resource scopes and organization resource scopes.
+          // We need to separate the organization resource scopes from the resource scopes.
+          // The "scopes" in `missingResourceScopes` do not have "id", so we have to rebuild the scopes list.
+          filterAndParseMissingResourceScopes({
             resourceScopes: allMissingResourceScopes,
             envSet,
             queries,
             libraries,
             userId: accountId,
-            organizationId: id,
             applicationId: clientId,
-          });
-
-          return { name, id, missingResourceScopes };
-        })
-      );
+          }),
+        ]);
 
       ctx.body = {
         application,
         user: publicUserInfoGuard.parse(userInfo),
-        organizations: organizationsWithMissingResourceScopes,
+        ...conditional(organizationId && { organizationId }),
+        organizations,
         // Filter out the OIDC scopes that are not needed for the consent page.
         missingOIDCScope: missingOIDCScope?.filter(
           (scope) => scope !== 'openid' && scope !== 'offline_access'
