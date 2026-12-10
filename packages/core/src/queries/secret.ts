@@ -78,7 +78,11 @@ class SecretQueries extends SchemaQueries<SecretKeys, CreateSecret, Secret> {
   /**
    * For user federated token exchange use, we need to find the secret by user id and social target.
    */
-  public async findSocialTokenSetSecretByUserIdAndTarget(userId: string, target: string) {
+  public async findSocialTokenSetSecretByUserIdAndTarget(
+    userId: string,
+    target: string,
+    filters?: Pick<SecretSocialConnectorRelationPayload, 'connectorId' | 'identityId'>
+  ) {
     return this.pool.maybeOne<SocialTokenSetSecret>(sql`
         select ${sql.join(Object.values(secrets.fields), sql`, `)},
           ${secretSocialConnectorRelations.fields.connectorId},
@@ -90,6 +94,12 @@ class SecretQueries extends SchemaQueries<SecretKeys, CreateSecret, Secret> {
         where ${secrets.fields.userId} = ${userId}
           and ${secrets.fields.type} = ${SecretType.FederatedTokenSet}
           and ${secretSocialConnectorRelations.fields.target} = ${target}
+          ${
+            filters
+              ? sql`and ${secretSocialConnectorRelations.fields.identityId} = ${filters.identityId}
+                and ${secretSocialConnectorRelations.fields.connectorId} = ${filters.connectorId}`
+              : sql``
+          }
     `);
   }
 

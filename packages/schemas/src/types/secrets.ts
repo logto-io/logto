@@ -132,6 +132,7 @@ export const getThirdPartyAccessTokenResponseGuard = tokenResponseGuard
   })
   .extend({
     access_token: z.string(),
+    identity_id: z.string().optional(),
   });
 
 export type GetThirdPartyAccessTokenResponse = z.infer<
