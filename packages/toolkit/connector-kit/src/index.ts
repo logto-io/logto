@@ -1,6 +1,7 @@
+import { trySafe } from '@silverhand/essentials';
 import { type Json, type JsonObject } from '@withtyped/server';
 import ky, { HTTPError } from 'ky';
-import { type ZodType, type ZodTypeDef } from 'zod';
+import { z, type ZodType, type ZodTypeDef } from 'zod';
 
 import {
   ConnectorError,
@@ -60,18 +61,20 @@ export const mockConnectorFilePaths = Object.freeze({
   [ConnectorType.Email]: '/tmp/logto/mock_email_record.txt',
 });
 
-/**
- * Shared function to get access token by refresh token.
- * This function provides a standard interface for OAuth/OIDC social connectors
- * to exchange a refresh token for an access token.
- * It is used by connectors like Google, GitHub, etc.
- */
+const invalidGrantResponseGuard = z.object({ error: z.literal('invalid_grant') });
+
+/** Checks whether an OAuth token endpoint rejected a grant with an HTTP 400 JSON response. */
+export const isInvalidGrantResponse = (status: number, body: string): boolean =>
+  status === 400 &&
+  invalidGrantResponseGuard.safeParse(trySafe((): unknown => JSON.parse(body))).success;
+
 type ConnectorConfig = {
   clientId: string;
   clientSecret: string;
   tokenEndpoint: string;
 };
 
+/** Exchanges a refresh token at an OAuth/OIDC provider's token endpoint. */
 export const getAccessTokenByRefreshToken = async (
   { clientId, clientSecret, tokenEndpoint }: ConnectorConfig,
   refreshToken: string
@@ -103,7 +106,12 @@ export const getAccessTokenByRefreshToken = async (
     return result.data;
   } catch (error: unknown) {
     if (error instanceof HTTPError) {
-      throw new ConnectorError(ConnectorErrorCodes.General, await error.response.text());
+      const body = await error.response.text();
+      if (isInvalidGrantResponse(error.response.status, body)) {
+        throw new ConnectorError(ConnectorErrorCodes.AuthorizationFailed);
+      }
+
+      throw new ConnectorError(ConnectorErrorCodes.General, body);
     }
 
     throw error;

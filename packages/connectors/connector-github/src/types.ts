@@ -29,6 +29,10 @@ export const accessTokenResponseGuard = z.object({
 
 export type AccessTokenResponse = z.infer<typeof accessTokenResponseGuard>;
 
+export const rejectedRefreshTokenGuard = z.object({
+  error: z.enum(['bad_refresh_token', 'invalid_grant']),
+});
+
 export const userInfoResponseGuard = z.object({
   id: z.number(),
   avatar_url: z.string().optional().nullable(),

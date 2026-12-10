@@ -213,7 +213,8 @@ const getAccessTokenByRefreshToken =
   async (refreshToken: string) => {
     const config = await getConfig(defaultMetadata.id);
     validateConfig(config, oidcConnectorConfigGuard);
-    return _getAccessTokenByRefreshToken(config, refreshToken);
+    const parsedConfig = oidcConnectorConfigGuard.parse(config);
+    return _getAccessTokenByRefreshToken(parsedConfig, refreshToken);
   };
 
 const createOidcConnector: CreateConnector<SocialConnector> = async ({ getConfig }) => {

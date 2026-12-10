@@ -33,6 +33,7 @@ import {
   githubConfigGuard,
   emailAddressGuard,
   accessTokenResponseGuard,
+  rejectedRefreshTokenGuard,
   userInfoResponseGuard,
   authResponseGuard,
 } from './types.js';
@@ -112,17 +113,24 @@ export const getAccessToken = async (config: GithubConfig, codeObject: { code: s
 const _getAccessTokenByRefreshToken = async (config: GithubConfig, refreshToken: string) => {
   const { clientId: client_id, clientSecret: client_secret } = config;
 
-  const httpResponse = await ky
-    .post(accessTokenEndpoint, {
-      body: new URLSearchParams({
-        client_id,
-        client_secret,
-        refresh_token: refreshToken,
-        grant_type: 'refresh_token',
-      }),
-      timeout: defaultTimeout,
-    })
-    .json();
+  const response = await ky.post(accessTokenEndpoint, {
+    body: new URLSearchParams({
+      client_id,
+      client_secret,
+      refresh_token: refreshToken,
+      grant_type: 'refresh_token',
+    }),
+    timeout: defaultTimeout,
+    headers: { accept: 'application/json' },
+    throwHttpErrors: false,
+  });
+  const httpResponse = await response.json();
+
+  if (rejectedRefreshTokenGuard.safeParse(httpResponse).success) {
+    throw new ConnectorError(ConnectorErrorCodes.AuthorizationFailed);
+  }
+
+  assert(response.ok, new ConnectorError(ConnectorErrorCodes.InvalidResponse));
 
   const result = accessTokenResponseGuard.safeParse(httpResponse);
 
@@ -235,15 +243,7 @@ const getAccessTokenByRefreshToken =
     const config = await getConfig(defaultMetadata.id);
     validateConfig(config, githubConfigGuard);
 
-    try {
-      return await _getAccessTokenByRefreshToken(config, refreshToken);
-    } catch (error: unknown) {
-      if (error instanceof HTTPError) {
-        throw new ConnectorError(ConnectorErrorCodes.General, await error.response.text());
-      }
-
-      throw error;
-    }
+    return _getAccessTokenByRefreshToken(config, refreshToken);
   };
 
 const createGithubConnector: CreateConnector<SocialConnector> = async ({ getConfig }) => {
