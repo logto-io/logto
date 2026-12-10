@@ -21,6 +21,7 @@ import {
   mockNanoIdForHook,
   mockTenantIdForHook,
 } from '#src/__mocks__/hook.js';
+import RequestError from '#src/errors/RequestError/index.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createRequester } from '#src/utils/test-utils.js';
@@ -89,9 +90,10 @@ const mockQueries = {
 };
 
 const triggerTestHook = jest.fn();
+const redeliverHookLog = jest.fn();
 
 const mockLibraries = {
-  hooks: { triggerTestHook },
+  hooks: { triggerTestHook, redeliverHookLog },
   quota: createMockQuotaLibrary(),
 };
 
@@ -162,7 +164,7 @@ describe('hook routes', () => {
     const page = 1;
     const pageSize = 5;
 
-    const startTime = subDays(new Date(100_000), 1).getTime();
+    const startTime = subDays(new Date(100_000), 2).getTime();
 
     await hookRequest.get(
       `/hooks/${hookId}/recent-logs?logKey=${logKey}&page=${page}&page_size=${pageSize}`
@@ -213,7 +215,7 @@ describe('hook routes', () => {
 
   describe('GET /hooks/:id/recent-logs start_time / end_time params', () => {
     const now = 100_000_000;
-    const internalFloor = subDays(new Date(now), 1).getTime();
+    const twoDayFloor = subDays(new Date(now), 2).getTime();
 
     beforeEach(() => {
       jest.useFakeTimers().setSystemTime(now);
@@ -223,21 +225,21 @@ describe('hook routes', () => {
       jest.useRealTimers();
     });
 
-    it('uses the 24h default when no time params are supplied', async () => {
+    it('uses the 48h default when no time params are supplied', async () => {
       await hookRequest.get(`/hooks/foo/recent-logs`);
       expect(countLogs).toHaveBeenCalledWith(
         expect.objectContaining({
-          startTime: internalFloor,
+          startTime: twoDayFloor,
           endTime: undefined,
         }),
         expect.any(Object)
       );
     });
 
-    it('skips the 24h default and honors start_time as-is', async () => {
-      // 48 hours ago — older than the default 24h, but the user's value wins
+    it('skips the 48h default and honors start_time as-is', async () => {
+      // 72 hours ago — older than the default 48h, but the user's value wins
       // because they supplied an explicit window.
-      const userStart = now - 48 * 60 * 60 * 1000;
+      const userStart = now - 72 * 60 * 60 * 1000;
       await hookRequest.get(`/hooks/foo/recent-logs?start_time=${userStart}`);
       expect(countLogs).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -248,7 +250,7 @@ describe('hook routes', () => {
       );
     });
 
-    it('skips the 24h default when only end_time is supplied', async () => {
+    it('skips the 48h default when only end_time is supplied', async () => {
       const userEnd = now - 60_000;
       await hookRequest.get(`/hooks/foo/recent-logs?end_time=${userEnd}`);
       expect(countLogs).toHaveBeenCalledWith(
@@ -290,6 +292,41 @@ describe('hook routes', () => {
     it('returns 400 when start_time is not a finite number', async () => {
       const response = await hookRequest.get(`/hooks/foo/recent-logs?start_time=oops`);
       expect(response.status).toEqual(400);
+    });
+  });
+
+  describe('POST /hooks/:id/recent-logs/:logId/redeliver', () => {
+    it('returns 202 with the new logId', async () => {
+      redeliverHookLog.mockResolvedValueOnce({ logId: 'new-log-id' });
+
+      const response = await hookRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver');
+
+      expect(response.status).toEqual(202);
+      expect(response.body).toEqual({ logId: 'new-log-id' });
+      expect(redeliverHookLog).toHaveBeenCalledWith('hook-1', 'log-1');
+    });
+
+    it('propagates 409, 422, and 429 errors from redeliverHookLog', async () => {
+      redeliverHookLog.mockRejectedValueOnce(
+        new RequestError({ code: 'hook.redelivery_in_progress', status: 409 })
+      );
+      await expect(
+        hookRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver')
+      ).resolves.toHaveProperty('status', 409);
+
+      redeliverHookLog.mockRejectedValueOnce(
+        new RequestError({ code: 'hook.disabled', status: 422 })
+      );
+      await expect(
+        hookRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver')
+      ).resolves.toHaveProperty('status', 422);
+
+      redeliverHookLog.mockRejectedValueOnce(
+        new RequestError({ code: 'request.rate_limited', status: 429 })
+      );
+      await expect(
+        hookRequest.post('/hooks/hook-1/recent-logs/log-1/redeliver')
+      ).resolves.toHaveProperty('status', 429);
     });
   });
 

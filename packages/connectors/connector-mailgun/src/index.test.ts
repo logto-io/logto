@@ -258,13 +258,13 @@ describe('Maligun connector', () => {
       to: 'bar@example.com',
       subject: 'Passcode 123456',
       html: '<p>Your passcode is 123456</p>',
-      'h:Reply-To': 'Reply to foo@email.com',
+      'h:Reply-To': 'Reply to <foo@email.com>',
     });
 
     getI18nEmailTemplate.mockResolvedValue({
       subject: 'Passcode {{code}}',
       content: '<p>Your passcode is {{code}}</p>',
-      replyTo: 'Reply to {{user.primaryEmail}}',
+      replyTo: 'Reply to <{{user.primaryEmail}}>',
     } satisfies EmailTemplateDetails);
 
     getConfig.mockResolvedValue({
@@ -285,20 +285,25 @@ describe('Maligun connector', () => {
     });
   });
 
-  it('should send text email with custom i18n template', async () => {
-    nockMessages({
-      from: `Foo <${baseConfig.from}>`,
-      to: 'bar@example.com',
-      subject: 'Passcode 123456',
-      html: 'Your passcode is 123456',
-      text: 'Your passcode is 123456',
-      'h:Reply-To': 'Reply to {{user.primaryEmail}}',
-    });
+  it('should send text email with custom i18n template and omit unresolved replyTo', async () => {
+    const scope = nock('https://api.mailgun.net')
+      .post(`/v3/${domain}/messages`)
+      .basicAuth({ user: 'api', pass: apiKey })
+      .reply((_, body, callback) => {
+        const params = new URLSearchParams(body);
+        expect(params.get('from')).toBe(`Foo <${baseConfig.from}>`);
+        expect(params.get('to')).toBe('bar@example.com');
+        expect(params.get('subject')).toBe('Passcode 123456');
+        expect(params.get('html')).toBe('Your passcode is 123456');
+        expect(params.get('text')).toBe('Your passcode is 123456');
+        expect(params.has('h:Reply-To')).toBe(false);
+        callback(null, [200, 'OK']);
+      });
 
     getI18nEmailTemplate.mockResolvedValue({
       subject: 'Passcode {{code}}',
       content: 'Your passcode is {{code}}',
-      replyTo: 'Reply to {{user.primaryEmail}}',
+      replyTo: 'Reply to <{{user.primaryEmail}}>',
       contentType: 'text/plain',
       sendFrom: `{{application.name}} <${baseConfig.from}>`,
     } satisfies EmailTemplateDetails);
@@ -319,5 +324,7 @@ describe('Maligun connector', () => {
       type: TemplateType.Generic,
       payload: { code: '123456', application: { name: 'Foo' } },
     });
+
+    expect(scope.isDone()).toBe(true);
   });
 });

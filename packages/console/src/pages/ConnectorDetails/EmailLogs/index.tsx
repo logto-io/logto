@@ -78,13 +78,21 @@ function EmailLogs() {
       title: t('connector_details.email_logs.recipient'),
       dataIndex: 'recipient',
       colSpan: 4,
-      render: ({ recipient }) => recipient ?? '-',
+      render: ({ recipient }) => (
+        <div className={styles.ellipsis} title={recipient}>
+          {recipient ?? '-'}
+        </div>
+      ),
     },
     {
       title: t('connector_details.email_logs.template_type'),
       dataIndex: 'templateType',
       colSpan: 3,
-      render: ({ templateType }) => templateType ?? '-',
+      render: ({ templateType }) => (
+        <div className={styles.ellipsis} title={templateType}>
+          {templateType ?? '-'}
+        </div>
+      ),
     },
     {
       title: t('connector_details.email_logs.language_tag'),

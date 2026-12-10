@@ -53,6 +53,10 @@ export class OrganizationRoleApi extends ApiFactory<
     await authedAdminApi.post(`${this.path}/${id}/resource-scopes`, { json: { scopeIds } });
   }
 
+  async replaceResourceScopes(id: string, scopeIds: string[]): Promise<void> {
+    await authedAdminApi.put(`${this.path}/${id}/resource-scopes`, { json: { scopeIds } });
+  }
+
   async getResourceScopes(id: string, searchParams?: URLSearchParams): Promise<Scope[]> {
     return authedAdminApi
       .get(`${this.path}/${id}/resource-scopes`, { searchParams })

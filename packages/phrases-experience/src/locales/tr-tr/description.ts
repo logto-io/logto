@@ -11,6 +11,7 @@ const description = {
   privacy_policy: 'Gizlilik Politikası',
   create_account: 'Hesap Oluştur',
   switch_account: 'Hesabı değiştir',
+  select_account: 'Bir hesap seçin',
   or: 'veya',
   and: 've',
   enter_passcode: 'Doğrulama kodu {{address}} {{target}} adresinize gönderildi',
@@ -128,6 +129,8 @@ const description = {
   switch_account_title: 'Şu anda {{account}} olarak oturum açtınız',
   switch_account_description:
     'Devam etmek için, mevcut hesaptan çıkış yapacak ve otomatik olarak yeni hesaba geçeceksiniz.',
+  select_account_description:
+    'Başka bir hesapla oturum açtığınızda, bu hesaptan çıkış yapılacaktır.',
   continue_to_app_title: 'Uygulamaya dön',
   continue_to_app_description: 'Uygulamaya dönmek için devam edin.',
   about_yourself: 'Kendinizden bahsedin',

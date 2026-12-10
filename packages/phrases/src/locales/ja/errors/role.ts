@@ -3,6 +3,8 @@ const role = {
   scope_exists: 'スコープID {{scopeId}}はすでにこのロールに追加されています',
   management_api_scopes_not_assignable_to_user_role:
     'ユーザーのロールに管理APIのスコープを割り当てることはできません。',
+  management_api_scopes_not_assignable_to_organization_role:
+    '組織ロールに管理APIのスコープを割り当てることはできません。',
   user_exists: 'ユーザーID{{userId}}はすでにこのロールに追加されています',
   application_exists: 'アプリケーション ID {{applicationId}} はすでにこのロールに追加されています',
   default_role_missing:

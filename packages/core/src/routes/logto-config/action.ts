@@ -1,5 +1,6 @@
 import {
   LogtoActionKey,
+  ManagementApiScope,
   logtoActionGuard,
   actionExecutionRequestBodyGuard,
   jsonGuard,
@@ -10,6 +11,7 @@ import { z } from 'zod';
 import RequestError from '#src/errors/RequestError/index.js';
 import { buildSafeActionErrorSummary } from '#src/libraries/action-sanitization.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { koaQuotaGuard } from '#src/middleware/koa-quota-guard.js';
 import { getConsoleLogFromContext } from '#src/utils/console.js';
 import { actionQuotaKey } from '#src/utils/subscription/types.js';
@@ -59,6 +61,7 @@ export default function logtoConfigActionRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/configs/actions',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: actionConfigsGuard.array(),
       status: [200],
@@ -142,6 +145,7 @@ export default function logtoConfigActionRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/configs/actions/:actionType',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       params: z.object({
         actionType: z.nativeEnum(LogtoActionKey),

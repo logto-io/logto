@@ -9,7 +9,7 @@ create table sso_connectors (
   /** The name of the SSO provider for display. */
   connector_name varchar(128) not null,
   /** The connector configuration. Different schemas for different provide type */
-  config jsonb /* @use JsonObject */ not null default '{}'::jsonb,
+  config jsonb /* @use JsonObject */ /* @sensitive credential */ not null default '{}'::jsonb,
   /** The SSO email domains. */
   domains jsonb /* @use SsoDomains */ not null default '[]'::jsonb,
   /** The SSO branding. */

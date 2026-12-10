@@ -1,22 +1,34 @@
-import { scopeResponseGuard, Scopes } from '@logto/schemas';
+import {
+  getManagementApiResourceIndicator,
+  ManagementApiScope,
+  scopeResponseGuard,
+  Scopes,
+} from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { tryThat } from '@silverhand/essentials';
 import { object, string } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import { parseSearchParamsForSearch } from '#src/utils/search.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from './types.js';
 
 export default function roleScopeRoutes<T extends ManagementApiRouter>(
-  ...[router, { queries, libraries }]: RouterInitArgs<T>
+  ...[router, { id: tenantId, queries, libraries }]: RouterInitArgs<T>
 ) {
   const {
     rolesScopes: { deleteRolesScope, findRolesScopesByRoleId, insertRolesScopes },
     roles: { findRoleById },
-    scopes: { findScopesByIds, countScopesByScopeIds, searchScopesByScopeIds },
+    scopes: {
+      findScopesByIds,
+      findScopesByIdsAndResourceIndicator,
+      countScopesByScopeIds,
+      searchScopesByScopeIds,
+    },
   } = queries;
   const {
     quota,
@@ -26,6 +38,7 @@ export default function roleScopeRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/roles/:id/scopes',
+    koaManagementApiPermission(ManagementApiScope.ReadRoles),
     koaPagination({ isOptional: true }),
     koaGuard({
       params: object({ id: string().min(1) }),
@@ -93,10 +106,30 @@ export default function roleScopeRoutes<T extends ManagementApiRouter>(
         body: { scopeIds },
       } = ctx.guard;
 
-      await quota.guardTenantUsageByKey('scopesPerRoleLimit', {
-        entityId: id,
-        consumeUsageCount: scopeIds.length,
-      });
+      // Fine-grained Management API access: exclude built-in Management API scopes from
+      // `scopesPerRoleLimit` when dev features are enabled.
+      if (EnvSet.values.isDevFeaturesEnabled) {
+        const managementApiScopes = await findScopesByIdsAndResourceIndicator(
+          scopeIds,
+          getManagementApiResourceIndicator(tenantId)
+        );
+        const managementApiScopeIds = new Set(managementApiScopes.map(({ id }) => id));
+        const nonManagementApiScopeCount = scopeIds.filter(
+          (scopeId) => !managementApiScopeIds.has(scopeId)
+        ).length;
+
+        if (nonManagementApiScopeCount > 0) {
+          await quota.guardTenantUsageByKey('scopesPerRoleLimit', {
+            entityId: id,
+            consumeUsageCount: nonManagementApiScopeCount,
+          });
+        }
+      } else {
+        await quota.guardTenantUsageByKey('scopesPerRoleLimit', {
+          entityId: id,
+          consumeUsageCount: scopeIds.length,
+        });
+      }
 
       await validateRoleScopeAssignment(scopeIds, id);
       await insertRolesScopes(

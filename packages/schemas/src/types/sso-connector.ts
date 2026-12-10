@@ -3,6 +3,7 @@ import { z } from 'zod';
 
 import { SamlSsoConnectorSigningKeys } from '../db-entries/saml-sso-connector-signing-key.js';
 import { SsoConnectors, type SsoConnector } from '../db-entries/sso-connector.js';
+import { classify } from '../foundations/schema-classification.js';
 
 import { certificateFingerprintsGuard } from './saml-application.js';
 
@@ -87,7 +88,7 @@ export const ssoConnectorWithProviderConfigGuard = SsoConnectors.guard
       // SSO connection config parsed from the provider.
       // - OIDC: connection config fetched from the OIDC provider.
       // - SAML: connection config fetched from the metadata url or metadata file.
-      providerConfig: z.record(z.unknown()).optional(),
+      providerConfig: classify(z.record(z.unknown()), { type: 'credential' }).optional(),
     })
   );
 

@@ -13,7 +13,16 @@ const webhook_details = {
   deletion_reminder: '您正在删除此 Webhook。删除后，将不会向端点 URL 发送 HTTP 请求。',
   deleted: 'Webhook 已成功删除。',
   settings_tab: '设置',
-  recent_requests_tab: '最近请求（24小时）',
+  recent_requests_tab_48h: '最近请求（48小时）',
+  logs: {
+    status: '状态',
+    request_error: '请求错误',
+    attempts: '尝试次数',
+    retrying: '重试中',
+    queued: '排队中',
+    redeliver: '重新投递',
+    redelivery_queued: '已加入重新投递队列。',
+  },
   settings: {
     settings: '设置',
     settings_description:

@@ -36,6 +36,7 @@ const action = {
   single_sign_on: 'ورود یکپارچه',
   authorize: 'مجوز دادن',
   use_another_account: 'استفاده از حساب دیگر',
+  sign_in_with_another_account: 'ورود با حساب دیگر',
   back_to_current_account: 'بازگشت به حساب فعلی',
   done: 'انجام شد',
   close: 'بستن',

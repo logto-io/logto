@@ -25,6 +25,13 @@ export const selfHostedPlanIds = Object.freeze([
 /** The plan a license key grants. See {@link selfHostedPlanIds}. */
 export type SelfHostedPlanId = (typeof selfHostedPlanIds)[number];
 
+/** Whether a self-hosted deployment matches an official Logto release build. */
+export enum BuildIntegrityStatus {
+  Official = 'official',
+  Modified = 'modified',
+  Unofficial = 'unofficial',
+}
+
 /**
  * The entitlements of a self-hosted instance: the features a license unlocks, plus the numeric
  * quotas it raises.
@@ -44,7 +51,7 @@ export type LicenseQuota = {
   idpInitiatedSso: boolean;
   /** Whether the instance's Console may be administered by more than one member. */
   consoleCollaboration: boolean;
-  /** Whether the sign-in experience MFA policy may be set to mandatory. */
+  /** Whether self-hosted Console members may be required to configure MFA. */
   mandatoryMfa: boolean;
   /**
    * Whether Logto's hosted email service may be used.

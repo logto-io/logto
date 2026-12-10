@@ -1,10 +1,11 @@
-import { OrganizationJitEmailDomains } from '@logto/schemas';
+import { ManagementApiScope, OrganizationJitEmailDomains } from '@logto/schemas';
 import type Router from 'koa-router';
 import { z } from 'zod';
 
 import { type WithAuthContext } from '#src/middleware/koa-auth/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import { type WithHookContext } from '#src/middleware/koa-management-api-hooks.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import type OrganizationQueries from '#src/queries/organization/index.js';
 
@@ -17,6 +18,7 @@ export default function emailDomainRoutes(
 
   router.get(
     pathname,
+    koaManagementApiPermission(ManagementApiScope.ReadOrganizations),
     koaPagination({
       isOptional: true,
     }),

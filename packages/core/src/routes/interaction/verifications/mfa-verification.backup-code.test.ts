@@ -188,7 +188,7 @@ describe('validateBindMfaBackupCode', () => {
     ).rejects.toThrowError(
       new RequestError(
         { code: 'session.mfa.backup_code_required', status: 422 },
-        { codes: mockBackupCodes }
+        { type: MfaFactor.BackupCode, codes: mockBackupCodes }
       )
     );
   });
@@ -209,7 +209,7 @@ describe('validateBindMfaBackupCode', () => {
     ).rejects.toThrowError(
       new RequestError(
         { code: 'session.mfa.backup_code_required', status: 422 },
-        { codes: mockBackupCodes }
+        { type: MfaFactor.BackupCode, codes: mockBackupCodes }
       )
     );
 

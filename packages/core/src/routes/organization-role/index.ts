@@ -1,4 +1,6 @@
 import {
+  isManagementApi,
+  ManagementApiScope,
   OrganizationRoles,
   organizationRoleWithScopesGuard,
   ProductEvent,
@@ -8,13 +10,17 @@ import {
   type OrganizationRoleKeys,
 } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
+import { deduplicate } from '@silverhand/essentials';
 import { z } from 'zod';
 
+import RequestError from '#src/errors/RequestError/index.js';
 import { buildManagementApiContext } from '#src/libraries/hook/utils.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import { organizationRoleSearchKeys } from '#src/queries/organization/index.js';
 import SchemaRouter from '#src/utils/SchemaRouter.js';
+import assertThat from '#src/utils/assert-that.js';
 import { parseSearchOptions } from '#src/utils/search.js';
 
 import { captureEvent } from '../../utils/posthog.js';
@@ -30,7 +36,7 @@ export default function organizationRoleRoutes<T extends ManagementApiRouter>(
     originalRouter,
     {
       id: tenantId,
-      queries: { organizations },
+      queries: { organizations, resources, scopes },
       libraries: { quota },
     },
   ]: RouterInitArgs<T>
@@ -39,6 +45,20 @@ export default function organizationRoleRoutes<T extends ManagementApiRouter>(
     roles,
     relations: { rolesScopes, rolesResourceScopes },
   } = organizations;
+
+  const assertNoManagementApiScopes = async (scopeIds: readonly string[]) => {
+    const foundScopes = await scopes.findScopesByIds([...scopeIds]);
+    const resourceIds = deduplicate(foundScopes.map(({ resourceId }) => resourceId));
+    const foundResources = await resources.findResourcesByIds(resourceIds);
+
+    assertThat(
+      foundResources.every(({ indicator }) => !isManagementApi(indicator)),
+      new RequestError({
+        code: 'role.management_api_scopes_not_assignable_to_organization_role',
+        status: 422,
+      })
+    );
+  };
 
   const router = new SchemaRouter<
     OrganizationRoleKeys,
@@ -51,6 +71,9 @@ export default function organizationRoleRoutes<T extends ManagementApiRouter>(
     disabled: { get: true, post: true },
     errorHandler,
     searchFields: ['name'],
+    permissions: {
+      getById: ManagementApiScope.ReadOrganizationRoles,
+    },
     hooks: {
       afterDelete: (ctx) =>
         captureEvent({ tenantId, request: ctx.req }, ProductEvent.OrganizationRoleDeleted),
@@ -59,6 +82,7 @@ export default function organizationRoleRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/',
+    koaManagementApiPermission(ManagementApiScope.ReadOrganizationRoles),
     koaPagination(),
     koaGuard({
       query: z.object({ q: z.string().optional() }),
@@ -102,6 +126,8 @@ export default function organizationRoleRoutes<T extends ManagementApiRouter>(
     async (ctx, next) => {
       const { organizationScopeIds, resourceScopeIds, ...data } = ctx.guard.body;
 
+      await assertNoManagementApiScopes(resourceScopeIds);
+
       await quota.guardTenantUsageByKey(
         data.type === RoleType.MachineToMachine
           ? 'organizationMachineToMachineRolesLimit'
@@ -132,8 +158,15 @@ export default function organizationRoleRoutes<T extends ManagementApiRouter>(
     }
   );
 
-  router.addRelationRoutes(rolesScopes, 'scopes', { isPaginationOptional: true });
-  router.addRelationRoutes(rolesResourceScopes, 'resource-scopes', { isPaginationOptional: true });
+  router.addRelationRoutes(rolesScopes, 'scopes', {
+    isPaginationOptional: true,
+    permissions: { get: ManagementApiScope.ReadOrganizationRoles },
+  });
+  router.addRelationRoutes(rolesResourceScopes, 'resource-scopes', {
+    isPaginationOptional: true,
+    permissions: { get: ManagementApiScope.ReadOrganizationRoles },
+    validateRelationIds: assertNoManagementApiScopes,
+  });
 
   originalRouter.use(router.routes());
 }

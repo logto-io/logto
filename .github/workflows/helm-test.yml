@@ -3,15 +3,19 @@ name: Helm Test
 on:
   pull_request:
     paths:
-      - 'helm/**'
+      - 'charts/**'
       - '.scripts/helm/**'
       - '.github/workflows/helm-test.yml'
   push:
     branches: [master]
     paths:
-      - 'helm/**'
+      - 'charts/**'
       - '.scripts/helm/**'
       - '.github/workflows/helm-test.yml'
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -28,7 +32,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           set -euo pipefail
-          chart=helm/logto
+          chart=charts/logto
           if ! git cat-file -e "HEAD^1:$chart/Chart.yaml" 2>/dev/null; then
             echo "No chart on the base branch, skipping"
             exit 0
@@ -53,9 +57,9 @@ jobs:
         run: helm plugin install https://github.com/helm-unittest/helm-unittest --version 1.0.3
       - name: Lint and test chart templates
         run: |
-          helm lint --strict helm/logto -f helm/logto/ci/smoke-values.yaml
+          helm lint --strict charts/logto -f charts/logto/ci/smoke-values.yaml
           helm lint --strict .scripts/helm/test-postgresql --set-string password=lint-only
-          helm unittest --strict helm/logto
+          helm unittest --strict charts/logto
 
   smoke:
     needs: helm

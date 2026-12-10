@@ -58,6 +58,15 @@ const tenants = {
     usage_metric_mau: 'Utenti attivi mensili',
     usage_metric_access_tokens: 'Token di accesso mensili',
     usage_metric_production_deployments: 'Distribuzioni di produzione',
+    build_integrity_field: 'Build',
+    build_integrity_official: 'Ufficiale',
+    build_integrity_unofficial: 'Non ufficiale',
+    build_integrity_modified: 'Modificata',
+    build_integrity_unofficial_description:
+      'Questa distribuzione non esegue una build ufficiale di Logto. Il supporto Logto potrebbe non essere in grado di assistere con problemi causati da codice modificato. La manomissione della verifica della licenza non è consentita ai sensi dei Termini di abbonamento self-hosted.',
+    build_integrity_modified_description:
+      'Alcuni file in questa release di Logto sono stati modificati. Il supporto Logto potrebbe non essere in grado di assistere con problemi causati da codice modificato. La manomissione della verifica della licenza non è consentita ai sensi dei Termini di abbonamento self-hosted.',
+    build_integrity_terms_action: 'Visualizza termini',
   },
   members: {
     card_title: 'Gestisci i tenant in modo più sicuro con Logto Cloud',

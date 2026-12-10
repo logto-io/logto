@@ -186,6 +186,7 @@ export const fulfillProfile = async (
 
 export const resetPassword = async (password: string) => {
   await api.put(`${experienceApiRoutes.profile}/password`, {
+    retry: 0,
     json: {
       password,
     },

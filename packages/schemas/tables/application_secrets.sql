@@ -8,7 +8,7 @@ create table application_secrets (
     references applications (id) on update cascade on delete cascade,
   /** The name of the secret. Should be unique within the application. */
   name varchar(256) not null,
-  value varchar(64) not null,
+  value varchar(64) /* @sensitive credential */ not null,
   created_at timestamptz not null default now(),
   expires_at timestamptz,
   primary key (tenant_id, application_id, name),

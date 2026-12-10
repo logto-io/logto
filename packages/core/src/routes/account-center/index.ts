@@ -1,4 +1,6 @@
 import {
+  AccountCenters,
+  ManagementApiScope,
   accountCenterProfileFieldsGuard,
   deleteAccountUrlGuard,
   maximumAuthenticationAgeInSecondsGuard,
@@ -8,6 +10,7 @@ import { deduplicate } from '@silverhand/essentials';
 import { z } from 'zod';
 
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 
@@ -23,6 +26,7 @@ export default function accountCentersRoutes<T extends ManagementApiRouter>(
     getAccountCenterApiGuards();
   router.get(
     '/account-center',
+    koaManagementApiPermission(ManagementApiScope.ReadSignInExperience),
     koaGuard({
       response: accountCenterApiGuard,
       status: [200],
@@ -36,13 +40,14 @@ export default function accountCentersRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/account-center',
+    koaManagementApiPermission(ManagementApiScope.UpdateSignInExperience),
     koaGuard({
       body: z.object({
         enabled: z.boolean().optional(),
         fields: accountCenterFieldsApiGuard.optional(),
         webauthnRelatedOrigins: webauthnRelatedOriginsGuard.optional(),
         deleteAccountUrl: deleteAccountUrlGuard.nullable().optional(),
-        customCss: z.string().nullish(),
+        customCss: AccountCenters.createGuard.shape.customCss,
         profileFields: accountCenterProfileFieldsGuard.nullable().optional(),
         maximumAuthenticationAgeInSeconds: maximumAuthenticationAgeInSecondsGuard.optional(),
       }),

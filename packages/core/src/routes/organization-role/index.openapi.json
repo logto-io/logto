@@ -46,7 +46,7 @@
             "description": "The organization role was created successfully."
           },
           "422": {
-            "description": "The organization role name is already in use."
+            "description": "The organization role name is already in use, one or more scope IDs do not exist, or a Management API scope was included in `resourceScopeIds`."
           }
         }
       }
@@ -202,7 +202,7 @@
             "description": "Resource scopes were assigned successfully."
           },
           "422": {
-            "description": "At least one of the IDs provided is invalid. For example, the resource scope ID does not exist;"
+            "description": "At least one of the IDs provided is invalid (for example, the resource scope ID does not exist) or belongs to the Logto Management API, which cannot be assigned to organization roles."
           }
         }
       },
@@ -227,7 +227,7 @@
             "description": "Resource scopes were replaced successfully."
           },
           "422": {
-            "description": "At least one of the IDs provided is invalid. For example, the resource scope ID does not exist."
+            "description": "At least one of the IDs provided is invalid (for example, the resource scope ID does not exist) or belongs to the Logto Management API, which cannot be assigned to organization roles."
           }
         }
       }

@@ -1,28 +1,29 @@
-import { exec } from 'node:child_process';
-import { promisify } from 'node:util';
-
-const execAsync = promisify(exec);
+import { execSync } from 'node:child_process';
 
 const cmd = ['pnpm changeset version', ...process.argv.slice(2)].join(' ');
 
-const catchCmdError = ({ stderr, stdout, code }) => {
-  console.log(stdout);
-  console.error(stderr);
-  process.exit(code ?? 1);
+// Inherit stdio so a failing step's full output reaches the CI log; buffering it and printing it
+// right before `process.exit()` loses the unflushed tail.
+const run = (command) => {
+  try {
+    execSync(command, { stdio: 'inherit' });
+  } catch (error) {
+    process.exit(error.status ?? 1);
+  }
 };
 
 console.log(cmd);
 
-await execAsync(cmd).catch(catchCmdError);
+run(cmd);
 
 // Manually run lifecycle script since changesets didn't
-await execAsync(`pnpm -r run version`).catch(catchCmdError);
+run(`pnpm -r run version`);
 
 // Align the Helm chart's `appVersion` with the bumped core version
-await execAsync(`node .scripts/helm/sync-chart-version.js`).catch(catchCmdError);
+run(`node .scripts/helm/sync-chart-version.js`);
 
 // Sanity check for prepublish scripts
-await execAsync(`pnpm -r prepack`).catch(catchCmdError);
+run(`pnpm -r prepack`);
 
 // Note: We deliberately move the lockfile update before `prepublishOnly` to ensure the lockfile
 // is always updated after version bump and before publishing, so that Docker build and other CI
@@ -30,10 +31,10 @@ await execAsync(`pnpm -r prepack`).catch(catchCmdError);
 // Docker Compose file and needs to be built in CI.
 
 // Update lockfile
-await execAsync(`pnpm i --no-frozen-lockfile`).catch(catchCmdError);
+run(`pnpm i --no-frozen-lockfile`);
 
 // Sanity check for prepublish scripts
-await execAsync(`pnpm -r prepublishOnly`).catch(catchCmdError);
+run(`pnpm -r prepublishOnly`);
 
 // Show Git changes
-await execAsync(`git status`).catch(catchCmdError);
+run(`git status`);

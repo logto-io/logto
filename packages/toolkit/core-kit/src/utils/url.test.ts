@@ -17,6 +17,8 @@ describe('url utilities', () => {
     expect(validateRedirectUrl('https://*.example.com/callback', 'web')).toBeTruthy();
     expect(validateRedirectUrl('https://pr-*-myapp.vercel.app/callback', 'web')).toBeTruthy();
     expect(validateRedirectUrl('https://example.com/callback/*', 'web')).toBeTruthy();
+    expect(validateRedirectUrl('https://example.com/v1.2/callback', 'web')).toBeTruthy();
+    expect(validateRedirectUrl('https://example.com/callback/..a/admin', 'web')).toBeTruthy();
     expect(validateRedirectUrl('io.logto://my-app/callback', 'mobile')).toBeTruthy();
     expect(validateRedirectUrl('com.company://myDemoApp/callback', 'mobile')).toBeTruthy();
     expect(validateRedirectUrl('com.company://demo:1234', 'mobile')).toBeTruthy();
@@ -40,6 +42,21 @@ describe('url utilities', () => {
     expect(validateRedirectUrl('https://*/callback', 'web')).toBeFalsy();
     expect(validateRedirectUrl('https://example.com/callback/../../admin', 'web')).toBeFalsy();
     expect(validateRedirectUrl('https://example.com/callback/%2e%2e/admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/%2e./admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/.%2e/admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/%2E./admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/.%2E/admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/%2E%2E/admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback\\..\\admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com\\..\\admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/%2e.\\admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https:/example.com/callback/../admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https:example.com/callback/../admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/.\t./admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl(' https://example.com/callback/../admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl(' https://*.example.com/callback/../admin', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/.. ', 'web')).toBeFalsy();
+    expect(validateRedirectUrl('https://example.com/callback/%2e. ', 'web')).toBeFalsy();
   });
 
   it('should allow valid URIs', () => {
@@ -88,11 +105,17 @@ describe('isLocalhost()', () => {
     expect(isLocalhost('http://localhost:3001')).toBeTruthy();
     expect(isLocalhost('https://localhost:3001')).toBeTruthy();
     expect(isLocalhost('http://localhost:3001/callback')).toBeTruthy();
+    expect(isLocalhost('http://127.0.0.1')).toBeTruthy();
+    expect(isLocalhost('http://127.0.0.1:3001/callback')).toBeTruthy();
+    expect(isLocalhost('http://[::1]')).toBeTruthy();
+    expect(isLocalhost('http://[::1]:3001/callback')).toBeTruthy();
+    expect(isLocalhost('https://[0:0:0:0:0:0:0:1]:3001')).toBeTruthy();
   });
 
   it('should return false for non-localhost', () => {
     expect(isLocalhost('https://localhost.dev/callback')).toBeFalsy();
     expect(isLocalhost('https://my-company.com/callback?test=123')).toBeFalsy();
     expect(isLocalhost('https://abc.com/callback?test=123#param=hash')).toBeFalsy();
+    expect(isLocalhost('http://[::2]:3001')).toBeFalsy();
   });
 });

@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
+import { promisify } from 'node:util';
 
 import { type PasswordPolicyChecker } from '@logto/core-kit';
 import { type User, UsersPasswordEncryptionMethod } from '@logto/schemas';
-import { condObject } from '@silverhand/essentials';
+import { condObject, trySafe } from '@silverhand/essentials';
 import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
@@ -62,6 +63,32 @@ function parsePbkdf2Salt(salt: string): crypto.BinaryLike {
   return Buffer.from(hexSalt, 'hex');
 }
 
+const pbkdf2 = promisify(crypto.pbkdf2);
+
+const pbkdf2KeyLengthMax = 64;
+/** PBKDF2 runs `iterations` HMAC rounds for each digest-sized block of the key. */
+const pbkdf2WorkMax = 2_000_000;
+
+/**
+ * Validate the iterations, key length and digest of a PBKDF2 expression so that one verification on
+ * the main thread takes about a second. These positions must be literal; a `@` there does not
+ * parse.
+ */
+function assertPbkdf2Cost([, iterations = '', keylen = '', digest = '']: string[]): void {
+  const iterationCount = Number.parseInt(iterations, 10);
+  const keyLength = Number.parseInt(keylen, 10);
+  const blockLength = trySafe(() => crypto.createHash(digest).digest().length);
+
+  assertThat(
+    blockLength !== undefined &&
+      iterationCount >= 1 &&
+      keyLength >= 1 &&
+      keyLength <= pbkdf2KeyLengthMax &&
+      iterationCount * Math.ceil(keyLength / blockLength) <= pbkdf2WorkMax,
+    new RequestError({ code: 'password.invalid_legacy_password_format' })
+  );
+}
+
 function isLegacyPassword(value: string): [string, string[], string] | undefined {
   const json = safeParseJson(value);
 
@@ -104,9 +131,10 @@ export const parseLegacyPassword = (passwordDigest: string | undefined): LegacyP
     new RequestError({ code: 'password.unsupported_legacy_hash_algorithm', algorithm })
   );
 
-  // Validate PBKDF2 salt format early to surface errors at user creation time
+  // Validate PBKDF2 salt format and cost early to surface errors at user creation time
   if (isPbkdf2Algorithm(algorithm) && args[0] !== undefined) {
     parsePbkdf2Salt(args[0]);
+    assertPbkdf2Cost(args);
   }
 
   // Validate the stored SHA-crypt string early to surface errors at user creation time
@@ -150,15 +178,15 @@ export const executeLegacyHash = async (
       throw new RequestError({ code: 'password.invalid_legacy_password_format' });
     }
 
-    return crypto
-      .pbkdf2Sync(
-        inputPassword,
-        parsePbkdf2Salt(salt),
-        Number.parseInt(`${iterations}`, 10),
-        Number.parseInt(`${keylen}`, 10),
-        digest
-      )
-      .toString('hex');
+    const derivedKey = await pbkdf2(
+      inputPassword,
+      parsePbkdf2Salt(salt),
+      Number.parseInt(`${iterations}`, 10),
+      Number.parseInt(`${keylen}`, 10),
+      digest
+    );
+
+    return derivedKey.toString('hex');
   }
 
   // Use `node:crypto` for hash calculation

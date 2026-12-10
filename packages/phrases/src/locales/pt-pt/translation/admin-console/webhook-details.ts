@@ -15,7 +15,16 @@ const webhook_details = {
     'Você está removendo este webhook. Depois de excluí-lo, ele não enviará solicitação HTTP para o URL do endpoint.',
   deleted: 'O webhook foi excluído com sucesso.',
   settings_tab: 'Configurações',
-  recent_requests_tab: 'Solicitações recentes (24h)',
+  recent_requests_tab_48h: 'Solicitações recentes (48h)',
+  logs: {
+    status: 'Estado',
+    request_error: 'Erro no pedido',
+    attempts: 'Tentativas',
+    retrying: 'A tentar novamente',
+    queued: 'Em fila',
+    redeliver: 'Reenviar',
+    redelivery_queued: 'Reenvio colocado em fila.',
+  },
   settings: {
     settings: 'Configurações',
     settings_description:

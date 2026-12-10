@@ -36,6 +36,7 @@ const action = {
   single_sign_on: '單點登錄',
   authorize: '授權',
   use_another_account: '使用其他帳戶',
+  sign_in_with_another_account: '登入其他帳戶',
   back_to_current_account: '返回當前帳戶',
   done: '完成',
   close: '關閉',

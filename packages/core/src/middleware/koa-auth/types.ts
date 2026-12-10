@@ -30,6 +30,8 @@ type Auth = {
    * advertises it as `max_age`, so the client and the policy that rejected the request agree.
    */
   maximumAuthenticationAgeInSeconds?: number;
+  /** Set by the Management API router when fine-grained permissions are enabled. */
+  isManagementApi?: boolean;
   /** Set by `koaReadOnlyAccess` for a read-only Management API request. */
   isReadOnly?: boolean;
 };
@@ -40,7 +42,9 @@ export type WithAuthContext<ContextT extends IRouterParamContext = IRouterParamC
   };
 
 export type TokenInfo = {
+  iss?: string;
   sub: string;
   clientId: unknown;
+  organizationId?: unknown;
   scopes: string[];
 };

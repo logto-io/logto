@@ -1,6 +1,6 @@
 {
   "name": "@logto/cli",
-  "version": "1.46.0",
+  "version": "1.47.0",
   "description": "Logto CLI.",
   "author": "Silverhand Inc. <contact@silverhand.io>",
   "homepage": "https://github.com/logto-io/logto#readme",
@@ -61,7 +61,7 @@
     "p-retry": "^6.0.0",
     "pg-protocol": "^1.6.0",
     "semver": "^7.3.8",
-    "tar": "^7.5.21",
+    "tar": "^8.0.2",
     "yargs": "^17.6.0",
     "zod": "3.24.3"
   },
@@ -72,7 +72,6 @@
     "@types/node": "^26.0.0",
     "@types/semver": "^7.3.12",
     "@types/sinon": "^17.0.0",
-    "@types/tar": "^6.1.12",
     "@types/yargs": "^17.0.13",
     "@vitest/coverage-v8": "^4.1.12",
     "@withtyped/server": "^0.14.0",

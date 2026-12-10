@@ -112,6 +112,10 @@ const enterprise_sso_details = {
     'Entra ID（OIDC）连接器不返回 `email_verified` 声明，这意味着来自 Azure 的电子邮件地址不一定经过验证。默认情况下，Logto 将不会将未验证的电子邮件地址同步到用户配置文件。只有在你信任来自 Entra ID 目录的所有电子邮件地址时才启用此选项。',
   trust_unverified_email_tip_oidc:
     'OIDC 连接器可能不会返回 `email_verified` 声明，这意味着来自身份提供者的电子邮件地址不一定经过验证。默认情况下，Logto 不会将未验证的电子邮件地址同步到用户配置文件。只有在你信任来自身份提供者的所有电子邮件地址时才启用此选项。',
+  disable_email_sync: '禁用电子邮件同步',
+  disable_email_sync_label: '不将 IdP 的电子邮件用作主电子邮件或用于关联账户',
+  disable_email_sync_tip:
+    'SAML 断言不包含电子邮件验证状态。启用后，仍会读取上方映射的电子邮件属性，但 Logto 只会以 `unverifiedEmail` 将其保留在 SSO 身份中：不会保存为主电子邮件，也不会用它关联现有账户。首次登录时会创建一个没有电子邮件地址的新账户；如果已禁用注册，则会被拒绝。',
   offline_access: {
     label: '刷新访问令牌',
     description:

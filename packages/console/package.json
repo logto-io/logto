@@ -1,6 +1,6 @@
 {
   "name": "@logto/console",
-  "version": "1.43.0",
+  "version": "1.44.0",
   "description": "> TODO: description",
   "author": "Silverhand Inc. <contact@silverhand.io>",
   "homepage": "https://github.com/logto-io/logto#readme",
@@ -120,6 +120,7 @@
     "recharts": "^2.1.13",
     "rehype-mdx-code-props": "^3.0.1",
     "remark-gfm": "^4.0.0",
+    "sass": "^1.77.8",
     "stylelint": "^15.0.0",
     "swr": "^2.2.0",
     "tiny-cookie": "^2.4.1",

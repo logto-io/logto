@@ -69,7 +69,7 @@ Pick your path:
 
 [📚 Full OSS installation guide →](https://docs.logto.io/logto-oss/get-started-with-oss?ref=readme)
 
-For Kubernetes, see the [experimental Helm chart](./helm/logto/README.md).
+For Kubernetes, see the [experimental Helm chart](./charts/logto/README.md).
 
 ## Integrate anywhere
 

@@ -11,6 +11,7 @@ const description = {
   privacy_policy: 'سیاست حریم خصوصی',
   create_account: 'ایجاد حساب',
   switch_account: 'تغییر حساب',
+  select_account: 'یک حساب انتخاب کنید',
   or: 'یا',
   and: 'و',
   enter_passcode: 'کد تأیید به {{address}} {{target}} شما ارسال شد',
@@ -130,6 +131,7 @@ const description = {
   switch_account_title: 'در حال حاضر با {{account}} وارد شده‌اید',
   switch_account_description:
     'برای ادامه، از حساب فعلی خارج می‌شوید و به‌طور خودکار به حساب جدید تغییر می‌کنید.',
+  select_account_description: 'پس از ورود با حساب دیگر، از این حساب خارج خواهید شد.',
   continue_to_app_title: 'بازگشت به برنامه',
   continue_to_app_description: 'برای بازگشت به برنامه ادامه دهید.',
   about_yourself: 'درباره خودتان بگویید',

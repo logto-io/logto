@@ -118,6 +118,10 @@ const enterprise_sso_details = {
     'Entra ID (OIDC) 커넥터는 `email_verified` 클레임을 반환하지 않으며, 이는 Azure의 이메일 주소가 검증되지 않았음을 의미합니다. 기본적으로 Logto는 검증되지 않은 이메일 주소를 사용자 프로필과 동기화하지 않습니다. Entra ID 디렉토리의 모든 이메일 주소를 신뢰하는 경우에만 이 옵션을 활성화하세요.',
   trust_unverified_email_tip_oidc:
     'OIDC 커넥터는 `email_verified` 클레임을 반환하지 않을 수 있으며, 이 경우 IdP에서 제공되는 이메일 주소가 검증되었다는 보장이 없습니다. 기본적으로 Logto는 검증되지 않은 이메일 주소를 사용자 프로필에 동기화하지 않습니다. IdP의 모든 이메일 주소를 신뢰하는 경우에만 이 옵션을 활성화하세요.',
+  disable_email_sync: '이메일 동기화 비활성화',
+  disable_email_sync_label: 'IdP 이메일을 기본 이메일이나 계정 연결에 사용하지 않음',
+  disable_email_sync_tip:
+    'SAML 어설션에는 이메일 인증 상태가 포함되지 않습니다. 활성화하면 위에서 매핑한 이메일 속성은 계속 읽히지만, Logto는 이를 SSO ID에 `unverifiedEmail`로만 보관합니다. 기본 이메일로 저장되지 않으며 기존 계정을 연결하는 데에도 사용되지 않습니다. 처음 로그인하면 이메일 주소가 없는 새 계정이 생성됩니다. 단, 회원가입이 비활성화된 경우에는 로그인이 거부됩니다.',
   offline_access: {
     label: '액세스 토큰 갱신',
     description:

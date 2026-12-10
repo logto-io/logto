@@ -9,13 +9,14 @@ import { filterResourceScopesForTheCimdClient } from '#src/oidc/cimd/resource-sc
 import {
   filterResourceScopesForTheThirdPartyApplication,
   findResourceScopes,
+  isReservedResource,
   isThirdPartyApplication,
 } from '#src/oidc/resource.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 
-const { InvalidClient, InvalidRedirectUri, InvalidScope, InvalidTarget } = errors;
+const { InvalidClient, InvalidRedirectUri, InvalidRequest, InvalidScope, InvalidTarget } = errors;
 
 /**
  * Parse the missing resource scopes info with details. We need to display the resource name and scope details on the consent page.
@@ -233,16 +234,22 @@ export const filterAndParseMissingResourceScopes = async ({
     await Promise.all(
       Object.entries(resourceScopes).map(
         async ([resourceIndicator, missingScopes]): Promise<[string, string[]]> => {
-          // Fetch the list of scopes, `findFromOrganizations` is set to false,
-          // so it will only search the user resource scopes.
-          const scopes = await findResourceScopes({
-            queries,
-            libraries,
-            indicator: resourceIndicator,
-            userId,
-            findFromOrganizations: Boolean(organizationId),
-            organizationId,
-          });
+          // Per-org API scopes come from that organization's roles only (skipping global roles);
+          // keep `ReservedResource.Organization` on `findResourceScopes` to preserve its short-circuit.
+          const scopes =
+            organizationId && !isReservedResource(resourceIndicator)
+              ? await queries.organizations.relations.usersRoles.getUserResourceScopes(
+                  userId,
+                  resourceIndicator,
+                  organizationId
+                )
+              : await findResourceScopes({
+                  queries,
+                  libraries,
+                  indicator: resourceIndicator,
+                  userId,
+                  findFromOrganizations: false,
+                });
 
           if (shouldTreatAsCimdClient(envSet, applicationId)) {
             /**
@@ -293,4 +300,64 @@ export const filterAndParseMissingResourceScopes = async ({
   );
 
   return parseMissingResourceScopesInfo(queries, filteredResourceScopes);
+};
+
+/**
+ * Validate and persist user-consented organizations for an interaction consent submission.
+ *
+ * Validates organization membership, enforces the single-organization rule for CIMD clients,
+ * and populates newly inserted registered-app consent rows from the app's currently enabled
+ * org-level scopes rather than this round's role-trimmed scopes, since `insert` uses
+ * `on conflict do nothing` and never updates an existing row.
+ */
+export const saveUserConsentOrganizations = async ({
+  queries,
+  libraries: {
+    applications: {
+      validateUserConsentOrganizationMembership,
+      getApplicationEnabledOrganizationConsentScopes,
+    },
+  },
+  applicationId,
+  userId,
+  organizationIds,
+  treatAsCimdClient,
+}: {
+  queries: Queries;
+  libraries: Libraries;
+  applicationId: string;
+  userId: string;
+  organizationIds: string[] | undefined;
+  treatAsCimdClient: boolean;
+}) => {
+  if (!organizationIds?.length) {
+    return;
+  }
+
+  /** One grant carries one organization for a CIMD client. */
+  if (treatAsCimdClient) {
+    assertThat(
+      organizationIds.length === 1,
+      new InvalidRequest('at most one organization can be consented to a CIMD client')
+    );
+  }
+
+  // Assert that user is a member of all organizations
+  await validateUserConsentOrganizationMembership(userId, organizationIds);
+
+  /** The CIMD counterpart is grant-keyed — `consent()` writes it after `grant.save()`. */
+  if (!treatAsCimdClient) {
+    const { resourceScopes, organizationScopes } =
+      await getApplicationEnabledOrganizationConsentScopes(applicationId);
+
+    await queries.applications.userConsentOrganizations.insert(
+      ...organizationIds.map((organizationId) => ({
+        applicationId,
+        userId,
+        organizationId,
+        resourceScopes,
+        organizationScopes,
+      }))
+    );
+  }
 };

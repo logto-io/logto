@@ -9,4 +9,5 @@ export const experienceRoutes = Object.freeze({
   mfa: `${prefix}/profile/mfa`,
   abort: `${prefix}/abort`,
   directSignIn: `${prefix}/interaction/direct-sign-in`,
+  selectAccount: `${prefix}/interaction/select-account`,
 });

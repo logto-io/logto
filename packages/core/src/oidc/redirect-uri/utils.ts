@@ -5,15 +5,13 @@
  * build on them without an import cycle.
  */
 
+import { matchesWildcardPattern } from '@logto/core-kit';
 import { trySafe } from '@silverhand/essentials';
 
 /** @see {@link https://github.com/logto-io/node-oidc-provider/blob/v9/lib/consts/client_attributes.js | Upstream `LOOPBACKS`} */
 export const loopbackHostnames = new Set(['localhost', '127.0.0.1', '[::1]']);
 
 export const parseUrl = (value: string) => trySafe(() => new URL(value));
-
-export const escapeRegExp = (value: string) =>
-  value.replaceAll(/[$()*+.?[\\\]^{|}]/g, String.raw`\$&`);
 
 export const getEffectivePort = (protocol: string, port: string) => {
   if (port) {
@@ -55,14 +53,7 @@ const matchHostnameWithWildcards = (patternHostname: string, actualHostname: str
       return labelPattern === label;
     }
 
-    const regex = new RegExp(
-      `^${labelPattern
-        .split('*')
-        .map((part) => escapeRegExp(part))
-        .join('[^.]+')}$`,
-      'i'
-    );
-    return regex.test(label);
+    return matchesWildcardPattern(labelPattern, label, { allowEmptyRuns: false });
   });
 };
 
@@ -71,13 +62,7 @@ const matchPathWithWildcards = (patternPathname: string, actualPathname: string)
     return patternPathname === actualPathname;
   }
 
-  const regex = new RegExp(
-    `^${patternPathname
-      .split('*')
-      .map((part) => escapeRegExp(part))
-      .join('.*')}$`
-  );
-  return regex.test(actualPathname);
+  return matchesWildcardPattern(patternPathname, actualPathname, { allowEmptyRuns: true });
 };
 
 type WildcardUrlPattern = {

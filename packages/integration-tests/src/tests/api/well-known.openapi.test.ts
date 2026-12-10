@@ -29,6 +29,15 @@ describe('.well-known openapi.json endpoints', () => {
 
     expect(json.paths['/api/systems/license']?.get).toMatchObject({
       operationId: 'GetSystemLicense',
+      responses: {
+        '200': {
+          content: {
+            'application/json': {
+              schema: { properties: { buildIntegrity: { type: 'string' } } },
+            },
+          },
+        },
+      },
     });
     expect(json.paths['/api/systems/license']?.put).toMatchObject({
       operationId: 'InstallSystemLicense',

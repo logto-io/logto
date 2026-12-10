@@ -25,10 +25,16 @@ export type WithPaginationContext<ContextT, IsOptional extends boolean> = Contex
   pagination: IsOptional extends true ? Pagination | DisabledPagination : Pagination;
 };
 
+type PaginationSkipContext = {
+  request: { query: Record<string, unknown> };
+};
+
 type PaginationConfig<IsOptional extends boolean> = {
   defaultPageSize?: number;
   maxPageSize?: number;
   isOptional?: IsOptional;
+  /** Skip pagination processing for requests that use another pagination mode. */
+  skip?: (ctx: PaginationSkipContext) => boolean;
 };
 
 export const isPaginationMiddleware = <Type extends IMiddleware>(
@@ -39,31 +45,35 @@ export const fallbackDefaultPageSize = 20;
 export const pageNumberKey = 'page';
 export const pageSizeKey = 'page_size';
 
-function koaPagination<StateT, ContextT, ResponseBodyT>(
+function koaPagination(
   config?: PaginationConfig<false>
-): MiddlewareType<StateT, WithPaginationContext<ContextT, false>, ResponseBodyT>;
-function koaPagination<StateT, ContextT, ResponseBodyT>(
+): MiddlewareType<unknown, WithPaginationContext<unknown, false>>;
+function koaPagination(
   config: PaginationConfig<true>
-): MiddlewareType<StateT, WithPaginationContext<ContextT, true>, ResponseBodyT>;
-function koaPagination<StateT, ContextT, ResponseBodyT>(
+): MiddlewareType<unknown, WithPaginationContext<unknown, true>>;
+function koaPagination(
   config?: PaginationConfig<boolean>
-): MiddlewareType<StateT, WithPaginationContext<ContextT, boolean>, ResponseBodyT>;
-function koaPagination<StateT, ContextT, ResponseBodyT, IsOptional extends boolean>({
+): MiddlewareType<unknown, WithPaginationContext<unknown, boolean>>;
+function koaPagination<IsOptional extends boolean>({
   defaultPageSize = fallbackDefaultPageSize,
   maxPageSize = 100,
   isOptional,
+  skip,
 }: PaginationConfig<IsOptional> = {}): MiddlewareType<
-  StateT,
-  WithPaginationContext<ContextT, true>,
-  ResponseBodyT
+  unknown,
+  WithPaginationContext<unknown, true>
 > {
   // Name this anonymous function for the utility function `isPaginationMiddleware` to identify it
   const paginationMiddleware: MiddlewareType<
-    StateT,
-    WithPaginationContext<ContextT, true>,
-    ResponseBodyT
+    unknown,
+    WithPaginationContext<unknown, true>
     // eslint-disable-next-line complexity -- maybe refactor me
   > = async (ctx, next) => {
+    if (skip?.(ctx)) {
+      await next();
+      return;
+    }
+
     try {
       const {
         request: {

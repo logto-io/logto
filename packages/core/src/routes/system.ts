@@ -1,6 +1,8 @@
 import {
+  BuildIntegrityStatus,
   LicenseEnv,
   LicenseKey,
+  ManagementApiScope,
   licenseDeploymentIdGuard,
   licenseQuotaGuard,
   licenseUsageGuard,
@@ -13,6 +15,7 @@ import { generateStandardId } from '@logto/shared';
 import { type CommonQueryMethods } from '@silverhand/slonik';
 import { z } from 'zod';
 
+import BuildIntegrityChecker from '#src/build-integrity/index.js';
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import LicenseReader, {
@@ -31,6 +34,7 @@ import {
   verifyLicenseKey,
 } from '#src/license/verify.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { createSystemsQuery } from '#src/queries/system.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -59,6 +63,8 @@ const licenseResponseGuard = z.object({
   usageWarnings: licenseUsageWarningGuard.array().optional(),
   /** Whether the license refresh reports usage. Only an environment variable changes it. */
   usageReportingEnabled: z.boolean().optional(),
+  /** Whether this deployment runs an official Logto release build. */
+  buildIntegrity: z.nativeEnum(BuildIntegrityStatus).optional(),
 });
 
 /**
@@ -128,6 +134,7 @@ export default function systemRoutes<T extends ManagementApiRouter>(
 ) {
   router.get(
     '/systems/application',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: z.object({ protectedApps: z.object({ defaultDomain: z.string() }) }),
       status: [200, 501],
@@ -143,6 +150,7 @@ export default function systemRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/systems/license',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: licenseResponseGuard,
       status: [200, 404, 501],
@@ -155,6 +163,9 @@ export default function systemRoutes<T extends ManagementApiRouter>(
 
       assertThat(license, new RequestError({ code: 'license.not_installed', status: 404 }));
 
+      void BuildIntegrityChecker.shared.start();
+      const buildIntegrity = BuildIntegrityChecker.shared.getStatus();
+
       ctx.body = {
         plan: license.payload.plan,
         env: license.payload.env,
@@ -165,6 +176,7 @@ export default function systemRoutes<T extends ManagementApiRouter>(
         graceEndsAt: license.graceEndsAt,
         ...(license.refusalReason && { refusalReason: license.refusalReason }),
         ...(await readLicenseUsage(license, pool)),
+        ...(buildIntegrity && { buildIntegrity }),
       };
 
       return next();
@@ -173,6 +185,7 @@ export default function systemRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/systems/license/usage-statement',
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       response: licenseUsageStatementGuard,
       status: [200, 404, 501],

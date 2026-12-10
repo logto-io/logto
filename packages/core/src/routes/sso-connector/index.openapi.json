@@ -24,7 +24,7 @@
     "/api/sso-connectors": {
       "get": {
         "summary": "List SSO connectors",
-        "description": "Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.",
+        "description": "Get SSO connectors with pagination. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.",
         "responses": {
           "200": {
             "description": "A list of SSO connectors."
@@ -34,6 +34,19 @@
       "post": {
         "summary": "Create SSO connector",
         "description": "Create an new SSO connector instance for a given provider.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "config": {
+                    "description": "The connector config. Its shape depends on the connector's provider. For the `SAML` and `AzureAD` providers, set `disableEmailSync` to `true` to keep the email address from the SAML assertion only on the SSO identity `detail` as `unverifiedEmail`: it is then neither saved as a new user's primary email nor used to link an existing account."
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "The created SSO connector."
@@ -47,7 +60,7 @@
     "/api/sso-connectors/{id}": {
       "get": {
         "summary": "Get SSO connector",
-        "description": "Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached.",
+        "description": "Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.",
         "responses": {
           "200": {
             "description": "The SSO connector data with the given ID."
@@ -72,6 +85,19 @@
       "patch": {
         "summary": "Update SSO connector",
         "description": "Update an SSO connector by ID. This method performs a partial update.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "config": {
+                    "description": "The connector config. Its shape depends on the connector's provider. For the `SAML` and `AzureAD` providers, set `disableEmailSync` to `true` to keep the email address from the SAML assertion only on the SSO identity `detail` as `unverifiedEmail`: it is then neither saved as a new user's primary email nor used to link an existing account. Unlike the other fields, `config` is not merged: send the complete config, as it replaces the stored one."
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "The updated SSO connector."

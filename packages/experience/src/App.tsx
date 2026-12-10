@@ -47,6 +47,7 @@ import Register from './pages/Register';
 import RegisterPassword from './pages/RegisterPassword';
 import ResetPassword from './pages/ResetPassword';
 import ResetPasswordLanding from './pages/ResetPasswordLanding';
+import SelectAccount from './pages/SelectAccount';
 import SignIn from './pages/SignIn';
 import SignInPasskeyVerification from './pages/SignInPasskeyVerification';
 import SignInPassword from './pages/SignInPassword';
@@ -268,6 +269,9 @@ const App = () => {
                         <Route path="link/:connectorId" element={<SocialLinkAccount />} />
                         <Route path="landing/:connectorId" element={<SocialLanding />} />
                       </Route>
+
+                      {/* Single-session account selection (`prompt=select_account`) */}
+                      <Route path={experience.routes.selectAccount} element={<SelectAccount />} />
 
                       {/* Consent */}
                       <Route path="consent" element={<Consent />} />

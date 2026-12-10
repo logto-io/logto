@@ -11,6 +11,7 @@ const description = {
   privacy_policy: 'Política de privacidade',
   create_account: 'Criar conta',
   switch_account: 'Trocar conta',
+  select_account: 'Escolha uma conta',
   or: 'ou',
   and: 'e',
   enter_passcode: 'O código de verificação foi enviado para o seu {{address}} {{target}}',
@@ -130,6 +131,8 @@ const description = {
   switch_account_title: 'Você está atualmente conectado como {{account}}',
   switch_account_description:
     'Para continuar, você será desconectado da conta atual e automaticamente trocado para a nova conta.',
+  select_account_description:
+    'Assim que você entrar com outra conta, você será desconectado desta.',
   continue_to_app_title: 'Voltar ao app',
   continue_to_app_description: 'Continue para voltar ao app.',
   about_yourself: 'Conte-nos sobre você',

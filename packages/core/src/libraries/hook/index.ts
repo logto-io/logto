@@ -24,28 +24,39 @@ import {
   type HookContext,
 } from './context-manager.js';
 import { createWebhookDispatcher, type TenantRequestSlot } from './delivery.js';
+import { createRedeliverHookLog } from './redeliver.js';
 import { generateHookTestPayload, sendWebhookRequest } from './utils.js';
 
 type CreateHookLibraryOptions = {
+  tenantId?: string;
   requestSlot?: TenantRequestSlot;
   jobQueue?: CoreJobQueue;
+  waitingRowCaps?: {
+    perHook: number;
+    perTenant: number;
+  };
 };
 
 export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryOptions) => {
   const {
     applications: { findApplicationById },
-    logs: { insertLog },
+    logs: { insertLog, findLogById },
     // TODO: @gao should we use the library function thus we can pass full userinfo to the payload?
     users: { findUserById },
     hooks: { findAllHooks, findHookById },
-    jobs: { enqueueJob },
+    jobs: { enqueueJob, enqueueJobWithLog, countJobsByGroup, countJobsByType },
   } = queries;
+
+  const queue = options?.jobQueue ?? jobQueue;
 
   const { dispatchWebhooks, runWithTriggerLifecycle } = createWebhookDispatcher({
     insertLog,
     enqueueJob,
-    queue: options?.jobQueue ?? jobQueue,
+    countJobsByGroup,
+    countJobsByType,
+    queue,
     requestSlot: options?.requestSlot,
+    waitingRowCaps: options?.waitingRowCaps,
   });
 
   const fetchInteractionHookUsersById = async (
@@ -76,7 +87,7 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
       return;
     }
 
-    await runWithTriggerLifecycle(async (useJobQueue) => {
+    await runWithTriggerLifecycle(async () => {
       const { interactionEvent, sessionId, applicationId, cimdClientId, userIp, userAgent } =
         metadata;
 
@@ -133,7 +144,7 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
         webhooks.push(...hooks.map((hook) => ({ hook, payload })));
       }
 
-      await dispatchWebhooks(webhooks, consoleLog, useJobQueue);
+      await dispatchWebhooks(webhooks, consoleLog);
     });
   };
 
@@ -145,11 +156,11 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
       return;
     }
 
-    await runWithTriggerLifecycle(async (useJobQueue) => {
+    await runWithTriggerLifecycle(async () => {
       const { dataHookContextArray: contextArray, metadata } = contextManager;
 
       const webhooks = await buildWebhooks({ contextArray, metadata });
-      await dispatchWebhooks(webhooks, consoleLog, useJobQueue);
+      await dispatchWebhooks(webhooks, consoleLog);
     });
   };
 
@@ -164,11 +175,11 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
       return;
     }
 
-    await runWithTriggerLifecycle(async (useJobQueue) => {
+    await runWithTriggerLifecycle(async () => {
       const { exceptionHookContextArray: contextArray, metadata } = contextManager;
 
       const webhooks = await buildWebhooks({ contextArray, metadata });
-      await dispatchWebhooks(webhooks, consoleLog, useJobQueue);
+      await dispatchWebhooks(webhooks, consoleLog);
     });
   };
 
@@ -267,7 +278,7 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
     payload: GrantLimitExceededEventData,
     metadata?: { ip?: string; userAgent?: string }
   ) => {
-    await runWithTriggerLifecycle(async (useJobQueue) => {
+    await runWithTriggerLifecycle(async () => {
       const hooks = await findAllHooks();
       const matchingHooks = hooks.filter(
         ({ event: hookEvent, events, enabled }) =>
@@ -297,9 +308,19 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
         } satisfies BetterOmit<ExceptionHookEventPayload, 'hookId' | 'deliveryId'>,
       }));
 
-      await dispatchWebhooks(webhookPayloads, consoleLog, useJobQueue);
+      await dispatchWebhooks(webhookPayloads, consoleLog);
     });
   };
+
+  const redeliverHookLog = createRedeliverHookLog({
+    findHookById,
+    findLogById,
+    enqueueJobWithLog,
+    countJobsByGroup,
+    countJobsByType,
+    queue,
+    waitingRowCaps: options?.waitingRowCaps,
+  });
 
   return {
     triggerInteractionHooks,
@@ -307,5 +328,6 @@ export const createHookLibrary = (queries: Queries, options?: CreateHookLibraryO
     triggerExceptionHooks,
     triggerTestHook,
     triggerEvent,
+    redeliverHookLog,
   };
 };

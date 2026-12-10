@@ -13,7 +13,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const repoRoot = path.resolve(import.meta.dirname, '../..');
-const chartDir = path.join(repoRoot, 'helm/logto');
+const chartDir = path.join(repoRoot, 'charts/logto');
 const chartFile = path.join(chartDir, 'Chart.yaml');
 const smokeValuesFile = path.join(chartDir, 'ci/smoke-values.yaml');
 

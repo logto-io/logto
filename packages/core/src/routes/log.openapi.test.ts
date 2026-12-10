@@ -3,7 +3,6 @@ import fs from 'node:fs/promises';
 import Router from 'koa-router';
 import { type OpenAPIV3 } from 'openapi-types';
 
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { type DeepPartial, MockTenant } from '#src/test-utils/tenant.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
 
@@ -13,14 +12,20 @@ import {
   assembleSwaggerDocument,
   buildManagementApiBaseDocument,
 } from './swagger/utils/documents.js';
-import { devFeatureSchemaExtension } from './swagger/utils/general.js';
+import {
+  devFeatureSchemaExtension,
+  removeUnnecessaryOperations,
+  validateSupplement,
+} from './swagger/utils/general.js';
 import { buildRouterObjects, groupRoutesByPath } from './swagger/utils/operation.js';
 import { type ManagementApiRouter } from './types.js';
 
 const loadSupplement = async (relativePath: string): Promise<DeepPartial<OpenAPIV3.Document>> =>
-  JSON.parse(
-    await fs.readFile(new URL(relativePath, import.meta.url), 'utf8')
-  ) as DeepPartial<OpenAPIV3.Document>;
+  removeUnnecessaryOperations(
+    JSON.parse(
+      await fs.readFile(new URL(relativePath, import.meta.url), 'utf8')
+    ) as DeepPartial<OpenAPIV3.Document>
+  );
 
 const buildLogOpenApiDocument = async () => {
   const router: ManagementApiRouter = new Router();
@@ -36,6 +41,10 @@ const buildLogOpenApiDocument = async () => {
     loadSupplement('./hooks.openapi.json'),
     loadSupplement('./log.openapi.json'),
   ]);
+
+  for (const supplement of supplements) {
+    validateSupplement(baseDocument, supplement);
+  }
 
   return assembleSwaggerDocument(supplements, baseDocument, createContextWithRouteParameters());
 };
@@ -78,25 +87,7 @@ const webhookLogPaths = [
 ] as const;
 
 describe('webhook log payload OpenAPI fields', () => {
-  afterEach(resetDevFeaturesEnabled);
-
-  it('hides the retry fields without dev features', async () => {
-    setDevFeaturesEnabled(false);
-    const document = await buildLogOpenApiDocument();
-
-    for (const [path, isArray] of webhookLogPaths) {
-      const payloadProperties = getResponsePayloadProperties(document, path, isArray);
-      expect(payloadProperties).toBeDefined();
-      expect(payloadProperties).not.toHaveProperty('attempts');
-      expect(payloadProperties).not.toHaveProperty('nextAttemptAt');
-      expect(payloadProperties).not.toHaveProperty('redeliveredFrom');
-    }
-
-    expect(JSON.stringify(document)).not.toContain(devFeatureSchemaExtension);
-  });
-
-  it('exposes the retry fields with dev features', async () => {
-    setDevFeaturesEnabled(true);
+  it('exposes the retry fields and the redeliver operation', async () => {
     const document = await buildLogOpenApiDocument();
 
     for (const [path, isArray] of webhookLogPaths) {
@@ -109,7 +100,7 @@ describe('webhook log payload OpenAPI fields', () => {
         nextAttemptAt: {
           type: 'number',
           description:
-            'The scheduled time of the next retry attempt, in unix milliseconds. Present only while a retry is pending.',
+            "The scheduled time of the next delivery attempt, in unix milliseconds. Present while a retry or a manual redelivery's first attempt is pending.",
         },
         redeliveredFrom: {
           type: 'string',
@@ -119,6 +110,37 @@ describe('webhook log payload OpenAPI fields', () => {
       });
     }
 
+    const redeliverOperation =
+      document.paths['/api/hooks/{id}/recent-logs/{logId}/redeliver']?.post;
+    expect(redeliverOperation?.description).toContain('sanitized');
+    expect(redeliverOperation?.description).toContain('******');
+    expect(redeliverOperation).toMatchObject({
+      operationId: 'CreateHookRecentLogRedeliver',
+      summary: 'Redeliver a failed webhook log',
+      tags: ['Hooks'],
+      responses: {
+        202: {
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['logId'],
+                properties: {
+                  logId: {
+                    type: 'string',
+                    description:
+                      'The ID of the new redelivery log entry. It can be retrieved immediately and has zero attempts until the first attempt finishes.',
+                  },
+                },
+              },
+            },
+          },
+        },
+        429: {
+          description: 'The waiting delivery queue cap for this hook or tenant has been reached.',
+        },
+      },
+    });
     expect(JSON.stringify(document)).not.toContain(devFeatureSchemaExtension);
   });
 });

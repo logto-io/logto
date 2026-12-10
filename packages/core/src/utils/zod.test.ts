@@ -1,6 +1,8 @@
 import { languages, languageTagGuard } from '@logto/language-kit';
 import {
   ApplicationType,
+  classify,
+  jsonGuard,
   jsonObjectGuard,
   translationGuard,
   customContentGuard,
@@ -24,6 +26,15 @@ import type { ZodStringCheck } from './zod.js';
 import { zodTypeToSwagger } from './zod.js';
 
 describe('zodTypeToSwagger', () => {
+  it.each([jsonGuard, jsonObjectGuard, translationGuard, languageTagGuard])(
+    'preserves the OpenAPI form of a classified shared guard',
+    (guard) => {
+      expect(zodTypeToSwagger(classify(guard, { type: 'credential' }))).toEqual(
+        zodTypeToSwagger(guard)
+      );
+    }
+  );
+
   it('arbitrary object guard', () => {
     expect(zodTypeToSwagger(jsonObjectGuard)).toEqual({
       type: 'object',

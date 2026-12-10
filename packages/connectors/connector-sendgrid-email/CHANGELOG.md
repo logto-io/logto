@@ -1,5 +1,17 @@
 # @logto/connector-sendgrid-email
 
+## 1.5.7
+
+### Patch Changes
+
+- 0309523: mark credential fields as confidential in built-in connector configuration metadata
+
+  Mark `authToken` (Twilio), `serverToken` (Postmark), `accessToken` (WhatsApp), `apikey` (Yunpian), `apiToken` (GatewayAPI), `authorization` (HTTP Email and HTTP SMS), and SAML private key password fields as confidential so they are masked by default in the Console UI.
+
+- 766e954: honor `sendFrom` and `replyTo` of the i18n email template
+
+  With a custom i18n template, the SendGrid connector put the configured sender name on the recipient and dropped it from `from`, and ignored the template's `replyTo`. The recipient is now addressed by email only, `from.name` comes from the template's `sendFrom` (falling back to the configured `fromName`), and `reply_to` is set from the template's `replyTo`.
+
 ## 1.5.6
 
 ### Patch Changes

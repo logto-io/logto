@@ -2,10 +2,12 @@ import { UserScope } from '@logto/core-kit';
 import {
   applicationUserConsentScopesResponseGuard,
   ApplicationUserConsentScopeType,
+  ManagementApiScope,
 } from '@logto/schemas';
 import { object, string, nativeEnum } from 'zod';
 
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 
@@ -66,6 +68,7 @@ export default function applicationUserConsentScopeRoutes<T extends ManagementAp
 
   router.get(
     '/applications/:applicationId/user-consent-scopes',
+    koaManagementApiPermission(ManagementApiScope.ReadApplications),
     koaGuard({
       params: object({
         applicationId: string(),

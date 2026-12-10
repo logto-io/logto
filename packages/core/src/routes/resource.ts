@@ -1,10 +1,17 @@
-import { isManagementApi, ProductEvent, Resources, Scopes } from '@logto/schemas';
+import {
+  isManagementApi,
+  ManagementApiScope,
+  ProductEvent,
+  Resources,
+  Scopes,
+} from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { tryThat, yes } from '@silverhand/essentials';
 import { boolean, object, string } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import { koaQuotaGuard, koaReportSubscriptionUpdates } from '#src/middleware/koa-quota-guard.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -41,6 +48,7 @@ export default function resourceRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/resources',
+    koaManagementApiPermission(ManagementApiScope.ReadApiResources),
     koaPagination({ isOptional: true }),
     koaGuard({
       query: object({
@@ -147,6 +155,7 @@ export default function resourceRoutes<T extends ManagementApiRouter>(
 
   router.get(
     '/resources/:id',
+    koaManagementApiPermission(ManagementApiScope.ReadApiResources),
     koaGuard({
       params: object({ id: string().min(1) }),
       response: Resources.guard,

@@ -57,6 +57,15 @@ const tenants = {
     usage_metric_mau: 'کاربران فعال ماهانه',
     usage_metric_access_tokens: 'توکن‌های دسترسی ماهانه',
     usage_metric_production_deployments: 'استقرارهای تولیدی',
+    build_integrity_field: 'ساخت',
+    build_integrity_official: 'رسمی',
+    build_integrity_unofficial: 'غیررسمی',
+    build_integrity_modified: 'تغییریافته',
+    build_integrity_unofficial_description:
+      'این استقرار در حال اجرای نسخه رسمی Logto نیست. پشتیبانی Logto ممکن است نتواند در مشکلات ناشی از کد تغییریافته کمک کند. دستکاری در بررسی مجوز طبق شرایط اشتراک میزبانی‌شده شخصی مجاز نیست.',
+    build_integrity_modified_description:
+      'برخی فایل‌ها در این نسخه Logto تغییر یافته‌اند. پشتیبانی Logto ممکن است نتواند در مشکلات ناشی از کد تغییریافته کمک کند. دستکاری در بررسی مجوز طبق شرایط اشتراک میزبانی‌شده شخصی مجاز نیست.',
+    build_integrity_terms_action: 'مشاهده شرایط',
   },
   members: {
     card_title: 'مدیریت امن‌تر مستأجرها با Logto Cloud',

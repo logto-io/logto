@@ -1,12 +1,19 @@
 import { ReservedResource } from '@logto/core-kit';
-import { isBuiltInApplicationId, isCimdClientId, type Resource } from '@logto/schemas';
+import {
+  buildBuiltInApplicationDataForTenant,
+  isBuiltInApplicationId,
+  isCimdClientId,
+  isManagementApi,
+  type Resource,
+} from '@logto/schemas';
 import { trySafe, type Nullable } from '@silverhand/essentials';
 import { type ResourceServer } from 'oidc-provider';
 
-import { type EnvSet } from '#src/env-set/index.js';
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
+import { isFineGrainedManagementApiScope } from '#src/utils/resource.js';
 
 export const isReservedResource = (indicator: string): indicator is ReservedResource =>
   // eslint-disable-next-line no-restricted-syntax -- it's the best way to do it
@@ -78,28 +85,41 @@ export const findResourceScopes = async ({
     applications: { findApplicationScopesForResourceIndicator },
   } = libraries;
 
-  if (userId) {
-    return findUserScopesForResourceIndicator(
-      userId,
-      indicator,
-      findFromOrganizations,
-      organizationId
-    );
+  const resolveScopes = async (): Promise<ReadonlyArray<{ name: string; id: string }>> => {
+    if (userId) {
+      return findUserScopesForResourceIndicator(
+        userId,
+        indicator,
+        findFromOrganizations,
+        organizationId
+      );
+    }
+
+    if (applicationId && organizationId) {
+      return queries.organizations.relations.appsRoles.getApplicationResourceScopes(
+        organizationId,
+        applicationId,
+        indicator
+      );
+    }
+
+    if (applicationId) {
+      return findApplicationScopesForResourceIndicator(applicationId, indicator);
+    }
+
+    return [];
+  };
+
+  const scopes = await resolveScopes();
+
+  // Fine-grained Management API access: do not issue unreleased built-in Management API scopes
+  // when dev features are off (e.g. after backfill or during a flag rollback), while preserving
+  // `all` and any legacy custom scopes on the Management API resource.
+  if (!EnvSet.values.isDevFeaturesEnabled && isManagementApi(indicator)) {
+    return scopes.filter(({ name }) => !isFineGrainedManagementApiScope(name));
   }
 
-  if (applicationId && organizationId) {
-    return queries.organizations.relations.appsRoles.getApplicationResourceScopes(
-      organizationId,
-      applicationId,
-      indicator
-    );
-  }
-
-  if (applicationId) {
-    return findApplicationScopesForResourceIndicator(applicationId, indicator);
-  }
-
-  return [];
+  return scopes;
 };
 
 /**
@@ -142,9 +162,10 @@ export const resolveIsThirdPartyApplication = async (
   { applications }: Queries,
   applicationId: string
 ): Promise<boolean | undefined> => {
-  // Built-in clients have no applications row and are always first-party.
+  // Built-in clients have no applications row; derive their third-party status from their
+  // built-in definition (e.g. `device-demo-app` is treated as third-party).
   if (isBuiltInApplicationId(applicationId)) {
-    return false;
+    return buildBuiltInApplicationDataForTenant('', applicationId).isThirdParty;
   }
 
   // A CIMD client identifier is a URL and never names a registered application.
@@ -182,7 +203,7 @@ export const isThirdPartyApplication = async (queries: Queries, applicationId: s
  * Available resource scopes can be found using {@link findResourceScopes}.
  */
 export const filterResourceScopesForTheThirdPartyApplication = async (
-  libraries: Libraries,
+  libraries: Pick<Libraries, 'applications'>,
   applicationId: string,
   indicator: string,
   scopes: ReadonlyArray<{ name: string; id: string }>,
@@ -204,13 +225,11 @@ export const filterResourceScopesForTheThirdPartyApplication = async (
       case ReservedResource.Organization: {
         const userConsentOrganizationScopes =
           await getApplicationUserConsentOrganizationScopes(applicationId);
-
-        // Filter out the organization scopes that are not enabled in the application
-        return scopes.filter(({ id: organizationScopeId }) =>
-          userConsentOrganizationScopes.some(
-            ({ id: consentOrganizationId }) => consentOrganizationId === organizationScopeId
-          )
+        const allowedOrganizationScopeIds = new Set(
+          userConsentOrganizationScopes.map(({ id }) => id)
         );
+
+        return scopes.filter(({ id }) => allowedOrganizationScopeIds.has(id));
       }
       // FIXME: @simeng double check if it's necessary
       // Return all the scopes for the reserved resources
@@ -235,16 +254,12 @@ export const filterResourceScopesForTheThirdPartyApplication = async (
     ({ resource }) => resource.indicator === indicator
   );
 
-  const resourceScopes = [
-    ...(userConsentResource?.scopes ?? []),
-    ...(userConsentOrganizationResource?.scopes ?? []),
-  ];
+  const allowedResourceScopeIds = new Set([
+    ...(userConsentResource?.scopes ?? []).map(({ id }) => id),
+    ...(userConsentOrganizationResource?.scopes ?? []).map(({ id }) => id),
+  ]);
 
-  return scopes.filter(({ id: resourceScopeId }) =>
-    resourceScopes.some(
-      ({ id: consentResourceScopeId }) => consentResourceScopeId === resourceScopeId
-    )
-  );
+  return scopes.filter(({ id }) => allowedResourceScopeIds.has(id));
 };
 
 /**

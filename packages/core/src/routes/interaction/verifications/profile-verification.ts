@@ -1,8 +1,8 @@
 import type { Profile, User } from '@logto/schemas';
 import { InteractionEvent, UsersPasswordEncryptionMethod } from '@logto/schemas';
-import { argon2Verify } from 'hash-wasm';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { isPasswordValid } from '#src/libraries/user-password-verification.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -201,7 +201,11 @@ export default async function verifyProfile(
   assertThat(
     !oldPasswordEncrypted ||
       passwordEncryptionMethod !== UsersPasswordEncryptionMethod.Argon2i ||
-      !(await argon2Verify({ password: passwordProfile.password, hash: oldPasswordEncrypted })),
+      !(await isPasswordValid({
+        password: passwordProfile.password,
+        passwordEncrypted: oldPasswordEncrypted,
+        passwordEncryptionMethod,
+      })),
     new RequestError({ code: 'user.same_password', status: 422 })
   );
 

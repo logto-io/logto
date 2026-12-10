@@ -180,7 +180,17 @@ class SamlConnector {
 
     const profileMap = attributeMappingPostProcessor(this.idpConfig.attributeMapping);
 
-    return getExtendedUserInfoFromRawUserProfile(rawUserProfile, profileMap);
+    const userInfo = getExtendedUserInfoFromRawUserProfile(rawUserProfile, profileMap);
+
+    if (!this.idpConfig.disableEmailSync) {
+      return userInfo;
+    }
+
+    // Strip `email` after mapping, not from the map: unmapped attributes keep their names, so a raw
+    // `email` attribute lands there too.
+    const { email, ...rest } = userInfo;
+
+    return { ...rest, ...conditional(email && { unverifiedEmail: email }) };
   }
 
   /**

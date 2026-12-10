@@ -47,9 +47,10 @@ export const seedAdminData = async (
   ...additionalScopes: CreateScope[]
 ) => {
   const { resource, scopes, role } = data;
+  const allScopes = [...scopes, ...additionalScopes];
 
   assert(
-    scopes.every(
+    allScopes.every(
       (scope) => resource.tenantId === scope.tenantId && scope.tenantId === role.tenantId
     ),
     new Error('All data should have the same tenant ID')
@@ -73,9 +74,7 @@ export const seedAdminData = async (
   };
 
   await pool.query(insertInto(resource, 'resources'));
-  await Promise.all(
-    [...scopes, ...additionalScopes].map(async (scope) => pool.query(insertInto(scope, 'scopes')))
-  );
+  await Promise.all(allScopes.map(async (scope) => pool.query(insertInto(scope, 'scopes'))));
 
   const roleId = await processRole();
   await Promise.all(

@@ -1,9 +1,10 @@
-import { emailTemplateDetailsGuard, EmailTemplates } from '@logto/schemas';
+import { emailTemplateDetailsGuard, EmailTemplates, ManagementApiScope } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 
 import assertThat from '../../utils/assert-that.js';
 import { type ManagementApiRouter, type RouterInitArgs } from '../types.js';
@@ -45,6 +46,7 @@ export default function emailTemplateRoutes<T extends ManagementApiRouter>(
 
   router.get(
     pathPrefix,
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       query: EmailTemplates.guard
         .pick({
@@ -64,6 +66,7 @@ export default function emailTemplateRoutes<T extends ManagementApiRouter>(
 
   router.get(
     `${pathPrefix}/:id`,
+    koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
       params: z.object({
         id: z.string(),

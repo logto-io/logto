@@ -185,6 +185,20 @@ const parseStringMaxLength = (rawType: string) => {
   );
 };
 
+const isKnownSchemaAnnotation = (annotation: string) =>
+  /^\/\* @use \S+ \*\/$/.test(annotation) ||
+  annotation === '/* @sensitive credential */' ||
+  annotation === '/* @capability code */';
+
+const assertKnownSchemaAnnotations = (name: string, definition: string) => {
+  for (const [annotation] of definition.matchAll(/\/\*\s*@[^*]*\*\//g)) {
+    assert(
+      isKnownSchemaAnnotation(annotation),
+      new Error(`Unrecognized schema annotation for ${name}: ${annotation}`)
+    );
+  }
+};
+
 export const parseType = (tableFieldDefinition: string): Field => {
   const normalized = stripLeadingJsDocComments(tableFieldDefinition);
   const comments = getLeadingJsDocComments(tableFieldDefinition);
@@ -207,7 +221,13 @@ export const parseType = (tableFieldDefinition: string): Field => {
 
   const hasDefaultValue = restLowercased.includes('default');
   const nullable = !restLowercased.includes('not null');
-  const tsType = /\/\* @use (.*) \*\//.exec(restJoined)?.[1];
+
+  assertKnownSchemaAnnotations(name, normalized);
+
+  const tsType = /\/\* @use (.*?) \*\//.exec(restJoined)?.[1];
+  const isCredential = restJoined.includes('/* @sensitive credential */');
+  const isCode = restJoined.includes('/* @capability code */');
+  assert(!(isCredential && isCode), new Error(`Conflicting schema classifications for ${name}`));
 
   assert(
     !(!primitiveType && tsType),
@@ -225,6 +245,7 @@ export const parseType = (tableFieldDefinition: string): Field => {
     maxLength: conditional(isString && parseStringMaxLength(type)),
     customType: conditional(!primitiveType && type),
     tsType,
+    classification: isCredential ? 'credential' : conditional(isCode && 'code'),
     hasDefaultValue,
     nullable,
   };

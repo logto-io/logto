@@ -1,11 +1,15 @@
-import { isVerificationCodeMfaFactor, MfaFactor } from '@logto/schemas';
+import {
+  isVerificationCodeMfaFactor,
+  ManagementApiScope,
+  MfaFactor,
+  PredefinedScope,
+} from '@logto/schemas';
 import { getUserDisplayName } from '@logto/shared';
 import { yes } from '@silverhand/essentials';
 import { authenticator } from 'otplib';
 import qrcode from 'qrcode';
 import { object, string, z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import {
   generateBackupCodes,
@@ -16,6 +20,7 @@ import {
   validateTotpSecret,
 } from '#src/libraries/verification-helpers/totp-validation.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import assertThat from '#src/utils/assert-that.js';
 import {
   adminUserMfaVerificationResponseGuard,
@@ -43,6 +48,7 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
 
   router.get(
     '/users/:userId/mfa-verifications',
+    koaManagementApiPermission(ManagementApiScope.ReadUsers),
     koaGuard({
       params: object({ userId: string() }),
       query: object({ includeWebAuthnCredentials: string().optional() }),
@@ -56,14 +62,13 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
       } = ctx.guard;
       const user = await findUserById(userId);
       ctx.body = transpileUserMfaVerifications(user.mfaVerifications, {
-        includeWebAuthnCredentials: yes(includeWebAuthnCredentials),
+        includeWebAuthnCredentials:
+          yes(includeWebAuthnCredentials) && ctx.auth.scopes.has(PredefinedScope.All),
       });
       return next();
     }
   );
 
-  // Email / SMS MFA explicit enrollment: accept email and phone MFA only with dev features
-  const { isDevFeaturesEnabled } = EnvSet.values;
   const createdVerificationCodeMfa = { id: z.string(), createdAt: z.string() };
 
   router.post(
@@ -79,12 +84,8 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
           type: z.literal(MfaFactor.BackupCode),
           codes: z.string().array().optional(),
         }),
-        ...(isDevFeaturesEnabled
-          ? [
-              z.object({ type: z.literal(MfaFactor.EmailVerificationCode) }),
-              z.object({ type: z.literal(MfaFactor.PhoneVerificationCode) }),
-            ]
-          : []),
+        z.object({ type: z.literal(MfaFactor.EmailVerificationCode) }),
+        z.object({ type: z.literal(MfaFactor.PhoneVerificationCode) }),
       ]),
       response: z.discriminatedUnion('type', [
         z.object({
@@ -96,18 +97,14 @@ export default function adminUserMfaVerificationsRoutes<T extends ManagementApiR
           type: z.literal(MfaFactor.BackupCode),
           codes: z.string().array(),
         }),
-        ...(isDevFeaturesEnabled
-          ? [
-              z.object({
-                type: z.literal(MfaFactor.EmailVerificationCode),
-                ...createdVerificationCodeMfa,
-              }),
-              z.object({
-                type: z.literal(MfaFactor.PhoneVerificationCode),
-                ...createdVerificationCodeMfa,
-              }),
-            ]
-          : []),
+        z.object({
+          type: z.literal(MfaFactor.EmailVerificationCode),
+          ...createdVerificationCodeMfa,
+        }),
+        z.object({
+          type: z.literal(MfaFactor.PhoneVerificationCode),
+          ...createdVerificationCodeMfa,
+        }),
       ]),
       status: [200, 404, 422],
     }),

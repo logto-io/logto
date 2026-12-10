@@ -150,7 +150,7 @@ function WebhookDetails() {
               <DynamicT forKey="webhook_details.settings_tab" />
             </TabNavItem>
             <TabNavItem href={`/webhooks/${data.id}/${WebhookDetailsTabs.RecentRequests}`}>
-              <DynamicT forKey="webhook_details.recent_requests_tab" />
+              <DynamicT forKey="webhook_details.recent_requests_tab_48h" />
             </TabNavItem>
           </TabNav>
           <Outlet

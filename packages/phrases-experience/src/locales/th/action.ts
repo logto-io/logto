@@ -36,6 +36,7 @@ const action = {
   single_sign_on: 'เข้าสู่ระบบ SSO',
   authorize: 'อนุมัติ',
   use_another_account: 'ใช้บัญชีอื่น',
+  sign_in_with_another_account: 'เข้าสู่ระบบด้วยบัญชีอื่น',
   back_to_current_account: 'กลับไปยังบัญชีปัจจุบัน',
   done: 'เสร็จสิ้น',
   close: 'ปิด',

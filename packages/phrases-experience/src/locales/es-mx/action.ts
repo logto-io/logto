@@ -36,6 +36,7 @@ const action = {
   single_sign_on: 'Inicio de sesión único',
   authorize: 'Autorizar',
   use_another_account: 'Usar otra cuenta',
+  sign_in_with_another_account: 'Iniciar sesión con otra cuenta',
   back_to_current_account: 'Regresar a la cuenta actual',
   done: 'Listo',
   close: 'Cerrar',

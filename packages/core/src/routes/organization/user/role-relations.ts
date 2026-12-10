@@ -1,5 +1,6 @@
 import {
   type CreateOrganization,
+  ManagementApiScope,
   type Organization,
   type OrganizationKeys,
   OrganizationRoles,
@@ -10,6 +11,7 @@ import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
 import type OrganizationQueries from '#src/queries/organization/index.js';
 import type SchemaRouter from '#src/utils/SchemaRouter.js';
@@ -40,6 +42,7 @@ export default function userRoleRelationRoutes(
 
   router.get(
     pathname,
+    koaManagementApiPermission(ManagementApiScope.ReadOrganizations),
     koaPagination({ isOptional: true }),
     koaGuard({
       params: z.object(params),
@@ -182,6 +185,7 @@ export default function userRoleRelationRoutes(
 
   router.get(
     '/:id/users/:userId/scopes',
+    koaManagementApiPermission(ManagementApiScope.ReadOrganizations),
     koaGuard({
       params: z.object(params),
       response: z.array(OrganizationScopes.guard),

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { classify } from '../schema-classification.js';
+
 /**
  * We categorize the hook events into three types:
  *
@@ -111,11 +113,11 @@ export const hookConfigGuard = z.object({
   /** Method fixed to `POST` */
   url: z.string(),
   /** Additional headers that attach to the request */
-  headers: z.record(z.string()).optional(),
+  headers: z.record(classify(z.string(), { type: 'credential' })).optional(),
   /**
    * @deprecated
    * Retry times when hook response status >= 500.
-   * Now the retry times is fixed to 3.
+   * No longer affects deliveries, which are retried with exponential backoff for up to 24 hours.
    * Keep for backward compatibility.
    */
   retries: z.number().gte(0).lte(3).optional(),
