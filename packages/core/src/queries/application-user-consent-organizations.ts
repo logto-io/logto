@@ -3,6 +3,7 @@ import {
   Applications,
   Organizations,
   Users,
+  type ApplicationUserConsentOrganization,
   type ConsentedOrganizationScopes,
   type ConsentedResourceScopes,
 } from '@logto/schemas';
@@ -10,6 +11,9 @@ import { sql, type CommonQueryMethods } from '@silverhand/slonik';
 
 import RelationQueries from '#src/utils/RelationQueries.js';
 import { conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
+
+const { table, fields } = convertToIdentifiers(ApplicationUserConsentOrganizations);
+const users = convertToIdentifiers(Users);
 
 export type ApplicationUserConsentOrganizationScopes = {
   resourceScopes: ConsentedResourceScopes;
@@ -29,19 +33,29 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     super(pool, ApplicationUserConsentOrganizations.table, Applications, Users, Organizations);
   }
 
+  /** Get a user's consented organization record for an application by primary key. */
+  async findConsent(applicationId: string, userId: string, organizationId: string) {
+    return this.pool.maybeOne<ApplicationUserConsentOrganization>(sql`
+      select ${sql.join(Object.values(fields), sql`, `)}
+      from ${table}
+      where ${fields.applicationId} = ${applicationId}
+      and ${fields.userId} = ${userId}
+      and ${fields.organizationId} = ${organizationId}
+    `);
+  }
+
   /** Get the organization IDs consented by a user for an application. */
   async findOrganizationIds(
     applicationId: string,
     userId: string,
     organizationId?: string
   ): Promise<readonly string[]> {
-    const relations = convertToIdentifiers(ApplicationUserConsentOrganizations);
     const rows = await this.pool.any<{ organizationId: string }>(sql`
-      select ${relations.fields.organizationId}
-      from ${relations.table}
-      where ${relations.fields.applicationId} = ${applicationId}
-      and ${relations.fields.userId} = ${userId}
-      ${conditionalSql(organizationId, (value) => sql`and ${relations.fields.organizationId} = ${value}`)}
+      select ${fields.organizationId}
+      from ${table}
+      where ${fields.applicationId} = ${applicationId}
+      and ${fields.userId} = ${userId}
+      ${conditionalSql(organizationId, (value) => sql`and ${fields.organizationId} = ${value}`)}
     `);
 
     return rows.map(({ organizationId }) => organizationId);
@@ -53,15 +67,13 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
       return;
     }
 
-    const relations = convertToIdentifiers(ApplicationUserConsentOrganizations);
-
     return this.pool.query(sql`
-      insert into ${relations.table} (
-        ${relations.fields.applicationId},
-        ${relations.fields.userId},
-        ${relations.fields.organizationId},
-        ${relations.fields.resourceScopes},
-        ${relations.fields.organizationScopes}
+      insert into ${table} (
+        ${fields.applicationId},
+        ${fields.userId},
+        ${fields.organizationId},
+        ${fields.resourceScopes},
+        ${fields.organizationScopes}
       ) values ${sql.join(
         data.map(
           ({ applicationId, userId, organizationId, resourceScopes, organizationScopes }) =>
@@ -87,9 +99,6 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     organizationIds: readonly string[],
     { resourceScopes, organizationScopes }: ApplicationUserConsentOrganizationScopes
   ) {
-    const users = convertToIdentifiers(Users);
-    const relations = convertToIdentifiers(ApplicationUserConsentOrganizations);
-
     return this.pool.transaction(async (transaction) => {
       // Lock user
       await transaction.query(sql`
@@ -101,10 +110,10 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
 
       // Delete removed relations while keeping retained rows and their consented scopes intact
       await transaction.query(sql`
-        delete from ${relations.table}
-        where ${relations.fields.applicationId} = ${applicationId}
-        and ${relations.fields.userId} = ${userId}
-        and not (${relations.fields.organizationId} = any(${sql.array(organizationIds, 'varchar')}))
+        delete from ${table}
+        where ${fields.applicationId} = ${applicationId}
+        and ${fields.userId} = ${userId}
+        and not (${fields.organizationId} = any(${sql.array(organizationIds, 'varchar')}))
       `);
 
       if (organizationIds.length === 0) {
@@ -113,12 +122,12 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
 
       // Insert newly added relations; existing retained rows and duplicate input ids are ignored on conflict
       await transaction.query(sql`
-        insert into ${relations.table} (
-          ${relations.fields.applicationId},
-          ${relations.fields.organizationId},
-          ${relations.fields.userId},
-          ${relations.fields.resourceScopes},
-          ${relations.fields.organizationScopes}
+        insert into ${table} (
+          ${fields.applicationId},
+          ${fields.organizationId},
+          ${fields.userId},
+          ${fields.resourceScopes},
+          ${fields.organizationScopes}
         ) values ${sql.join(
           organizationIds.map(
             (organizationId) =>

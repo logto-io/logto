@@ -1,159 +1,27 @@
 import { ReservedResource } from '@logto/core-kit';
-import {
-  defaultTenantId,
-  type OrganizationScope,
-  type ResourceScopeEntity,
-  type Scope,
-} from '@logto/schemas';
-import { type Provider } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
-import { mockEnvSet } from '#src/test-utils/env-set.js';
-import { MockTenant } from '#src/test-utils/tenant.js';
+import { type MockTenant } from '#src/test-utils/tenant.js';
 
 import {
   resolveIssuableOrganizationScopes,
   resolveIssuableResourceScopes,
 } from './resolve-issuable-scopes.js';
-
-const { jest } = import.meta;
-
-type Grant = InstanceType<Provider['Grant']>;
-
-const indicator = 'https://api.notes.com';
-const registeredClientId = 'third_party_app_id';
-const cimdClientId = 'https://client.example.com/client-metadata.json';
-const userId = 'alice';
-const organizationId = 'org_a';
-
-class MockCimdEnvSet extends EnvSet {
-  override get oidc(): EnvSet['oidc'] {
-    return { ...mockEnvSet.oidc, cimdEnabled: true };
-  }
-}
-
-const cimdEnvSet = new MockCimdEnvSet(defaultTenantId, EnvSet.values.dbUrl);
-
-const buildScope = (id: string, name: string): Scope => ({
-  tenantId: defaultTenantId,
-  id,
-  resourceId: 'resource_1',
-  name,
-  description: null,
-  createdAt: 0,
-});
-
-const buildResourceScope = (id: string, name: string): ResourceScopeEntity => ({
-  id,
-  name,
-  resource: { id: 'resource_1', name: 'Notes API' },
-});
-
-const buildOrganizationScope = (id: string, name: string): OrganizationScope => ({
-  tenantId: defaultTenantId,
-  id,
-  name,
-  description: null,
-});
-
-const personalReadScope = buildScope('scope_personal_read', 'global:read');
-const personalWriteScope = buildScope('scope_personal_write', 'global:write');
-const orgApiReadScope = buildScope('scope_org_api_read', 'org:read');
-const orgApiWriteScope = buildScope('scope_org_api_write', 'org:write');
-const inviteMemberOrgScope = buildOrganizationScope('org_scope_invite', 'invite:member');
-const manageBillingOrgScope = buildOrganizationScope('org_scope_billing', 'manage:billing');
-const auditLogOrgScope = buildOrganizationScope('org_scope_audit', 'audit:log');
-
-const createMockGrant = (resourceScopes: Record<string, string>) => {
-  const getResourceScope = jest.fn((resource: string) => resourceScopes[resource] ?? '');
-  const grant = { getResourceScope } as unknown as Grant;
-  return { grant, getResourceScope };
-};
-
-const createMocks = ({
-  personalRoleScopes = [personalReadScope, personalWriteScope],
-  orgApiRoleScopes = [
-    buildResourceScope(orgApiReadScope.id, orgApiReadScope.name),
-    buildResourceScope(orgApiWriteScope.id, orgApiWriteScope.name),
-  ],
-  orgRoleScopes = [inviteMemberOrgScope, manageBillingOrgScope, auditLogOrgScope],
-  enabledPersonalScopes = [personalReadScope, personalWriteScope],
-  enabledOrgApiScopes = [orgApiReadScope, orgApiWriteScope],
-  enabledOrgScopes = [inviteMemberOrgScope, manageBillingOrgScope],
-}: {
-  personalRoleScopes?: readonly Scope[];
-  orgApiRoleScopes?: readonly ResourceScopeEntity[];
-  orgRoleScopes?: readonly OrganizationScope[];
-  enabledPersonalScopes?: readonly Scope[];
-  enabledOrgApiScopes?: readonly Scope[];
-  enabledOrgScopes?: readonly OrganizationScope[];
-} = {}) => {
-  const findUserScopesForResourceIndicator = jest.fn().mockResolvedValue(personalRoleScopes);
-  const getUserResourceScopes = jest.fn().mockResolvedValue(orgApiRoleScopes);
-  const getUserScopes = jest.fn().mockResolvedValue(orgRoleScopes);
-  const getApplicationUserConsentResourceScopes = jest
-    .fn()
-    .mockResolvedValue([{ resource: { indicator }, scopes: enabledPersonalScopes }]);
-  const getApplicationUserConsentOrganizationResourceScopes = jest
-    .fn()
-    .mockResolvedValue([{ resource: { indicator }, scopes: enabledOrgApiScopes }]);
-  const getApplicationUserConsentOrganizationScopes = jest.fn().mockResolvedValue(enabledOrgScopes);
-  const findAllCimdResourceScopes = jest.fn().mockResolvedValue(enabledPersonalScopes);
-  const findAllCimdOrganizationResourceScopes = jest.fn().mockResolvedValue(enabledOrgApiScopes);
-  const findAllCimdOrganizationScopes = jest.fn().mockResolvedValue(enabledOrgScopes);
-
-  const tenant = new MockTenant(
-    undefined,
-    {
-      cimd: {
-        resourceScopes: {
-          insert: jest.fn(),
-          findAll: findAllCimdResourceScopes,
-          delete: jest.fn(),
-        },
-        organizationResourceScopes: {
-          insert: jest.fn(),
-          findAll: findAllCimdOrganizationResourceScopes,
-          delete: jest.fn(),
-        },
-        organizationScopes: {
-          insert: jest.fn(),
-          findAll: findAllCimdOrganizationScopes,
-          delete: jest.fn(),
-        },
-      },
-    },
-    undefined,
-    {
-      users: { findUserScopesForResourceIndicator },
-      applications: {
-        getApplicationUserConsentResourceScopes,
-        getApplicationUserConsentOrganizationResourceScopes,
-        getApplicationUserConsentOrganizationScopes,
-      },
-    }
-  );
-
-  jest
-    .spyOn(tenant.queries.organizations.relations.usersRoles, 'getUserResourceScopes')
-    .mockImplementation(getUserResourceScopes);
-  jest
-    .spyOn(tenant.queries.organizations.relations.usersRoles, 'getUserScopes')
-    .mockImplementation(getUserScopes);
-
-  return {
-    tenant,
-    findUserScopesForResourceIndicator,
-    getUserResourceScopes,
-    getUserScopes,
-    getApplicationUserConsentResourceScopes,
-    getApplicationUserConsentOrganizationResourceScopes,
-    getApplicationUserConsentOrganizationScopes,
-    findAllCimdResourceScopes,
-    findAllCimdOrganizationResourceScopes,
-    findAllCimdOrganizationScopes,
-  };
-};
+import {
+  auditLogOrgScope,
+  buildResourceScope,
+  cimdClientId,
+  cimdEnvSet,
+  createMockGrant,
+  createMocks,
+  indicator,
+  inviteMemberOrgScope,
+  manageBillingOrgScope,
+  orgApiReadScope,
+  organizationId,
+  personalReadScope,
+  registeredClientId,
+  userId,
+} from './resolve-issuable-scopes.test-utils.js';
 
 describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', () => {
   describe.each([
@@ -183,6 +51,7 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
         expect(mocks.findUserScopesForResourceIndicator).toHaveBeenCalledWith(userId, indicator);
         expect(mocks.getUserResourceScopes).not.toHaveBeenCalled();
         expect(mocks.getUserScopes).not.toHaveBeenCalled();
+        expect(mocks.findConsent).not.toHaveBeenCalled();
         if (isCimd) {
           expect(mocks.findAllCimdResourceScopes).toHaveBeenCalledTimes(1);
           expect(mocks.findAllCimdOrganizationResourceScopes).not.toHaveBeenCalled();
@@ -222,12 +91,14 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
           expect(mocks.findAllCimdOrganizationResourceScopes).toHaveBeenCalledTimes(1);
           expect(mocks.findAllCimdResourceScopes).not.toHaveBeenCalled();
           expect(mocks.getApplicationUserConsentOrganizationResourceScopes).not.toHaveBeenCalled();
+          expect(mocks.findConsent).not.toHaveBeenCalled();
         } else {
           expect(mocks.getApplicationUserConsentOrganizationResourceScopes).toHaveBeenCalledWith(
             clientId
           );
           expect(mocks.getApplicationUserConsentResourceScopes).not.toHaveBeenCalled();
           expect(mocks.findAllCimdOrganizationResourceScopes).not.toHaveBeenCalled();
+          expect(mocks.findConsent).toHaveBeenCalledWith(clientId, userId, organizationId);
         }
       });
 
@@ -247,6 +118,7 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
           });
 
           expect(scopes).toEqual([]);
+          expect(mocks.findConsent).not.toHaveBeenCalled();
           expect(mocks.findUserScopesForResourceIndicator).not.toHaveBeenCalled();
           expect(mocks.getUserResourceScopes).not.toHaveBeenCalled();
           expect(mocks.getUserScopes).not.toHaveBeenCalled();
@@ -275,6 +147,7 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
           });
 
           expect(scopes).toEqual([]);
+          expect(mocks.findConsent).not.toHaveBeenCalled();
           expect(mocks.findUserScopesForResourceIndicator).not.toHaveBeenCalled();
           expect(mocks.getUserResourceScopes).not.toHaveBeenCalled();
           expect(mocks.getUserScopes).not.toHaveBeenCalled();
@@ -312,9 +185,11 @@ describe('resolveIssuableResourceScopes & resolveIssuableOrganizationScopes', ()
         if (isCimd) {
           expect(mocks.findAllCimdOrganizationScopes).toHaveBeenCalledTimes(1);
           expect(mocks.getApplicationUserConsentOrganizationScopes).not.toHaveBeenCalled();
+          expect(mocks.findConsent).not.toHaveBeenCalled();
         } else {
           expect(mocks.getApplicationUserConsentOrganizationScopes).toHaveBeenCalledWith(clientId);
           expect(mocks.findAllCimdOrganizationScopes).not.toHaveBeenCalled();
+          expect(mocks.findConsent).toHaveBeenCalledWith(clientId, userId, organizationId);
         }
       });
 

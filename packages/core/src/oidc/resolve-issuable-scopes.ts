@@ -1,7 +1,7 @@
 import { ReservedResource } from '@logto/core-kit';
 import { type Provider } from 'oidc-provider';
 
-import { type EnvSet } from '#src/env-set/index.js';
+import { EnvSet } from '#src/env-set/index.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 
@@ -21,6 +21,8 @@ type FilterIssuableScopesOptions = {
   queries: Queries;
   libraries: Pick<Libraries, 'applications'>;
   clientId: string;
+  userId: string;
+  organizationId?: string;
   filterIndicator: string;
   roleScopes: ReadonlyArray<{ id: string; name: string }>;
   filterOptions?: ScopeFilterOptions;
@@ -46,31 +48,95 @@ type ResolveIssuableOrganizationScopesOptions = {
   grant: Grant;
 };
 
+const filterByOrganizationConsent = async ({
+  queries,
+  applicationId,
+  userId,
+  organizationId,
+  indicator,
+  scopeNames,
+}: {
+  queries: Queries;
+  applicationId: string;
+  userId: string;
+  organizationId: string;
+  indicator: string;
+  scopeNames: string[];
+}): Promise<string[]> => {
+  const consent = await queries.applications.userConsentOrganizations.findConsent(
+    applicationId,
+    userId,
+    organizationId
+  );
+
+  // `checkOrganizationAccess` already rejects registered third-party requests without a consent
+  // record; fail closed as a safety net if it is absent (e.g. concurrent revocation).
+  if (!consent) {
+    return [];
+  }
+
+  const { resourceScopes, organizationScopes } = consent;
+
+  // TODO @xiaoyijun: Remove once legacy NULL records are backfilled and columns become NOT NULL.
+  // Pre-backfill records already narrow to the app's enabled scopes via
+  // `filterResourceScopesForTheThirdPartyApplication`.
+  if (resourceScopes === null || organizationScopes === null) {
+    return scopeNames;
+  }
+
+  const consentedScopes = new Set(
+    indicator === ReservedResource.Organization
+      ? organizationScopes
+      : (resourceScopes[indicator] ?? [])
+  );
+
+  return scopeNames.filter((name) => consentedScopes.has(name));
+};
+
 const filterIssuableScopes = async ({
   envSet,
   queries,
   libraries,
   clientId,
+  userId,
+  organizationId,
   filterIndicator,
   roleScopes,
   filterOptions = {},
 }: FilterIssuableScopesOptions): Promise<string[]> => {
-  const allowedScopes = shouldTreatAsCimdClient(envSet, clientId)
-    ? await filterResourceScopesForTheCimdClient(
-        queries,
-        filterIndicator,
-        roleScopes,
-        filterOptions
-      )
-    : await filterResourceScopesForTheThirdPartyApplication(
-        libraries,
-        clientId,
-        filterIndicator,
-        roleScopes,
-        filterOptions
-      );
+  if (shouldTreatAsCimdClient(envSet, clientId)) {
+    const allowedScopes = await filterResourceScopesForTheCimdClient(
+      queries,
+      filterIndicator,
+      roleScopes,
+      filterOptions
+    );
 
-  return allowedScopes.map(({ name }) => name);
+    return allowedScopes.map(({ name }) => name);
+  }
+
+  const allowedScopes = await filterResourceScopesForTheThirdPartyApplication(
+    libraries,
+    clientId,
+    filterIndicator,
+    roleScopes,
+    filterOptions
+  );
+  const scopeNames = allowedScopes.map(({ name }) => name);
+
+  // DEV: Incremental organization consent
+  if (!EnvSet.values.isDevFeaturesEnabled || !organizationId) {
+    return scopeNames;
+  }
+
+  return filterByOrganizationConsent({
+    queries,
+    applicationId: clientId,
+    userId,
+    organizationId,
+    indicator: filterIndicator,
+    scopeNames,
+  });
 };
 
 /** Third-party apps and CIMD clients only; first-party callers use live role scopes directly. */
@@ -102,6 +168,8 @@ export const resolveIssuableResourceScopes = async ({
     queries,
     libraries,
     clientId,
+    userId,
+    organizationId,
     filterIndicator: indicator,
     roleScopes,
     filterOptions: organizationId
@@ -129,6 +197,8 @@ export const resolveIssuableOrganizationScopes = async ({
     queries,
     libraries,
     clientId,
+    userId,
+    organizationId,
     filterIndicator: ReservedResource.Organization,
     roleScopes,
   });
