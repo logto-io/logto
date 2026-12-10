@@ -1,6 +1,6 @@
 /**
  * All built-in read-only (`read:*`) Management API scopes covering read endpoints with credential
- * masking enabled.
+ * masking enabled. Requires a Logto version with fine-grained Management API scopes.
  */
 export const readonlyManagementApiScopes = Object.freeze([
   'read:users',

@@ -48,19 +48,6 @@ describe('ClientCredentials', () => {
       const credentials = new ClientCredentials(defaultOptions);
       expect(credentials).toBeInstanceOf(ClientCredentials);
     });
-
-    it('should reject empty or invalid expectedScopes in constructor', () => {
-      expect(() => new ClientCredentials({ ...defaultOptions, expectedScopes: [] })).toThrow(
-        new TypeError('Scopes must not be empty')
-      );
-      expect(
-        () =>
-          new ClientCredentials({
-            ...defaultOptions,
-            expectedScopes: ['read:users read:roles'],
-          })
-      ).toThrow(new TypeError('Each scope must be a non-empty string without whitespace'));
-    });
   });
 
   describe('AccessTokenExpiryLeeway', () => {

@@ -41,7 +41,7 @@ describe('ClientCredentials expectedScopes subset validation', () => {
 
     const credentials = new ClientCredentials({
       ...defaultOptions,
-      expectedScopes: ['read:users', 'create:users', 'read:users'],
+      expectedScopes: ['read:users', 'create:users'],
     });
 
     const first = await credentials.getAccessToken();
@@ -117,7 +117,7 @@ describe('ClientCredentials expectedScopes subset validation', () => {
   });
 
   it.each([undefined, '', '   ', 123])(
-    'should throw without caching when returned scope is empty or invalid (%p)',
+    'should throw without caching when returned scope is empty or invalid (%s)',
     async (returnedScope) => {
       // eslint-disable-next-line @typescript-eslint/no-empty-function -- Silence unexpected warnings if any.
       const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
@@ -144,7 +144,11 @@ describe('ClientCredentials expectedScopes subset validation', () => {
         expectedScopes: ['read:users'],
       });
 
-      await expect(credentials.getAccessToken()).rejects.toThrow(ClientCredentialsError);
+      await expect(credentials.getAccessToken()).rejects.toThrow(
+        new ClientCredentialsError(
+          'None of the requested scopes were granted to this application: read:users. Check its machine-to-machine roles, see https://a.logto.io/m2m-mapi.'
+        )
+      );
       expect(warnSpy).not.toHaveBeenCalled();
 
       // Since the rejected token was not cached, a subsequent call fetches again and succeeds.

@@ -35,14 +35,16 @@ export type CreateManagementApiOptions = {
    */
   apiIndicator?: string;
   /**
-   * Explicit Management API scopes to request when fetching an access token.
+   * Management API scopes to request instead of `all`. Exact duplicate values are removed and
+   * empty or whitespace-containing entries are rejected. The application must be granted at least
+   * one of the requested scopes, otherwise the token request fails with `ClientCredentialsError`.
+   * Requested scopes that aren't granted are logged once. Requires a Logto version with
+   * fine-grained Management API scopes.
    *
    * When omitted, requests the legacy `all` scope and preserves the warn-once behavior for
-   * non-`all` responses. When provided, exact duplicate values are removed, empty lists are
-   * rejected, and returned token scopes are validated as a non-empty subset of the requested
-   * scopes before caching.
+   * non-`all` responses.
    *
-   * Use `readonlyManagementApiScopes` for one-line full read-only access.
+   * Use `readonlyManagementApiScopes` for read-only access to the whole tenant.
    */
   scopes?: readonly string[];
   /**

@@ -10,13 +10,9 @@ import {
   defaultTenantId,
   isManagementApi,
   ManagementApiScope,
-  managementApiScopeDescriptions,
   RoleType,
   type Scope,
 } from '@logto/schemas';
-import { generateStandardId } from '@logto/shared';
-import { assertEnv } from '@silverhand/essentials';
-import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 
 import {
   assignRolesToApplication,
@@ -48,46 +44,15 @@ type UntypedManagementClient = {
 
 devFeatureTest.describe('@logto/api explicit Management API scopes', () => {
   const userApi = new UserApiTest();
-  const insertedScopeIds: string[] = [];
 
   /* eslint-disable @silverhand/fp/no-let -- initialized in beforeAll */
-  let pool: DatabasePool;
   let scopesByName: Map<ManagementApiScope, Scope>;
   /* eslint-enable @silverhand/fp/no-let */
 
   beforeAll(async () => {
-    /* eslint-disable @silverhand/fp/no-mutation -- initialized in beforeAll */
-    pool = await createPool(assertEnv('DB_URL'), {
-      interceptors: createInterceptorsPreset(),
-    });
-    /* eslint-enable @silverhand/fp/no-mutation */
-
     const resources = await getResources();
     const managementApiResource = resources.find(({ indicator }) => isManagementApi(indicator));
     assert(managementApiResource, 'Expected tenant Management API resource');
-
-    // Ensure the built-in scopes exercised by this suite exist even before OSS seeding/backfill
-    // lands; track only rows inserted here so afterAll leaves pre-seeded scopes intact.
-    for (const scopeName of requiredTestScopes) {
-      // eslint-disable-next-line no-await-in-loop -- small fixed setup list
-      const inserted = await pool.maybeOne<{ id: string }>(sql`
-        insert into scopes (tenant_id, id, resource_id, name, description)
-        values (
-          ${defaultTenantId},
-          ${generateStandardId()},
-          ${managementApiResource.id},
-          ${scopeName},
-          ${managementApiScopeDescriptions[scopeName]}
-        )
-        on conflict (tenant_id, resource_id, name) do nothing
-        returning id
-      `);
-
-      if (inserted) {
-        // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- track created fixture IDs for cleanup
-        insertedScopeIds.push(inserted.id);
-      }
-    }
 
     const managementApiScopes = await getScopes(managementApiResource.id, {
       searchParams: { page_size: '100' },
@@ -106,16 +71,6 @@ devFeatureTest.describe('@logto/api explicit Management API scopes', () => {
 
   afterAll(async () => {
     await userApi.cleanUp();
-
-    if (insertedScopeIds.length > 0) {
-      await pool.query(sql`
-        delete from scopes
-        where tenant_id = ${defaultTenantId}
-          and id = any(${sql.array(insertedScopeIds, 'varchar')})
-      `);
-    }
-
-    await pool.end();
   });
 
   it('supports explicit scopes and readonlyManagementApiScopes subset validation', async () => {

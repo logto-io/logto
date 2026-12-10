@@ -33,7 +33,7 @@ describe('normalizeScopes', () => {
   });
 
   it.each([null, undefined, 'read:users', 123, {}])(
-    'should reject non-array input %p at runtime',
+    'should reject non-array input %s at runtime',
     (input) => {
       expect(() => normalizeScopesFromJavaScript(input)).toThrow(
         new TypeError('Scopes must be a non-empty array of strings')

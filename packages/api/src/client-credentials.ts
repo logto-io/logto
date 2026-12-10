@@ -1,4 +1,4 @@
-import { normalizeScopes, parseScopeString } from './scopes.js';
+import { parseScopeString } from './scopes.js';
 import { createTimeoutSignal, getAbortReason, normalizeTimeout } from './timeout.js';
 
 /** Indicates the number of seconds. */
@@ -100,8 +100,8 @@ export class ClientCredentials {
 
   constructor(protected options: ClientCredentialsOptions) {
     if (options.expectedScopes !== undefined) {
-      this.expectedScopes = normalizeScopes(options.expectedScopes);
-      this.expectedScopeSet = new Set(this.expectedScopes);
+      this.expectedScopes = [...options.expectedScopes];
+      this.expectedScopeSet = new Set(options.expectedScopes);
     }
   }
 
@@ -238,7 +238,7 @@ export class ClientCredentials {
 
     if (grantedScopeSet.size === 0) {
       throw new ClientCredentialsError(
-        `Token response did not include any granted scopes. Expected a non-empty subset of: ${this.expectedScopes.join(' ')}.`
+        `None of the requested scopes were granted to this application: ${this.expectedScopes.join(' ')}. Check its machine-to-machine roles, see https://a.logto.io/m2m-mapi.`
       );
     }
 
