@@ -89,8 +89,13 @@ describe('isTransientConnectionError()', () => {
     expect(isTransientConnectionError({ code: 'ENOTFOUND' })).toBe(true);
     expect(isTransientConnectionError({ code: 'EAI_AGAIN' })).toBe(true);
     expect(isTransientConnectionError(new Error('timeout expired'))).toBe(true);
+    expect(isTransientConnectionError(new Error('Connection terminated unexpectedly'))).toBe(true);
     expect(isTransientConnectionError({ code: '3D000' })).toBe(false);
     expect(isTransientConnectionError(new Error('password authentication failed'))).toBe(false);
     expect(isTransientConnectionError()).toBe(false);
+  });
+
+  it.each(['57P01', '57P02', '57P03'])('should identify a database restart (%s)', (code) => {
+    expect(isTransientConnectionError({ code })).toBe(true);
   });
 });
