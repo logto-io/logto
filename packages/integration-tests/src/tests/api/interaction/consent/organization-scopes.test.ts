@@ -145,8 +145,7 @@ describe('consent api organization scope columns persistence', () => {
       const { redirectTo } = await client.submitInteraction();
       await client.processSession(redirectTo, false);
 
-      // With dev features off, consent read stays live-role filtered (`scope1` only);
-      // with dev features on, incremental org consent shows all requested app-enabled org scopes.
+      // Incremental consent decouples GET candidates from live roles.
       const consentInfo = await client.send(getConsentInfo);
       const orgMissingScopes = consentInfo.organizations?.[0]?.missingResourceScopes ?? [];
       expect(
@@ -157,12 +156,9 @@ describe('consent api organization scope columns persistence', () => {
       const apiMissingScopes = orgMissingScopes
         .find(({ resource: { indicator } }) => indicator === resource.indicator)
         ?.scopes.map(({ name }) => name);
-      if (isDevFeaturesEnabled) {
-        expect(apiMissingScopes).toHaveLength(2);
-        expect(apiMissingScopes).toEqual(expect.arrayContaining([scope1.name, scope2.name]));
-      } else {
-        expect(apiMissingScopes).toEqual([scope1.name]);
-      }
+      expect(apiMissingScopes?.slice().sort()).toEqual(
+        isDevFeaturesEnabled ? [scope1.name, scope2.name].slice().sort() : [scope1.name]
+      );
 
       const { redirectTo: consentRedirectTo } = await client.send(consent, {
         organizationIds: [organization.id],

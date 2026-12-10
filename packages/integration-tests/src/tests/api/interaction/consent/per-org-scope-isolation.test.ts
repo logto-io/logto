@@ -243,10 +243,12 @@ describe('third-party per-org consent scope isolation', () => {
           )
           ?.scopes.map(({ name }) => name);
       if (isDevFeaturesEnabled) {
+        // Incremental GET decouples candidates from live roles and lazy-loads non-initial orgs;
+        // per-org isolation is enforced at Grant/token issuance below.
         const initialOrg = consentInfo.organizations?.[0];
         assert(initialOrg, new Error('Expected initial organization'));
-        expect(orgScopes(initialOrg.id)).toEqual(
-          expect.arrayContaining([orgAScope.name, sharedScope.name])
+        expect(orgScopes(initialOrg.id)?.slice().sort()).toEqual(
+          [orgAScope.name, sharedScope.name].slice().sort()
         );
         expect(consentInfo.organizations?.[1]?.missingResourceScopes).toBeUndefined();
       } else {

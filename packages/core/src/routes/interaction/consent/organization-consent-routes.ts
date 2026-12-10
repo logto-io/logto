@@ -1,8 +1,5 @@
 import { UserScope } from '@logto/core-kit';
-import {
-  type OrganizationConsentScopesResponse,
-  organizationConsentScopesResponseGuard,
-} from '@logto/schemas';
+import { organizationConsentScopesResponseGuard } from '@logto/schemas';
 import type Router from 'koa-router';
 import { type IRouterParamContext } from 'koa-router';
 import { errors } from 'oidc-provider';
@@ -20,11 +17,9 @@ import assertThat from '#src/utils/assert-that.js';
 
 import {
   assertOrganizationMembership,
-  computeOrganizationConsentScopes,
-  getEnabledOrganizationConsentConfig,
   getRequestedResourceIndicators,
-  getValidRequestedOrganizationScopes,
   parseRequestedScopes,
+  resolveOrganizationConsentScopes,
 } from './organization-consent-scopes.js';
 
 const { InvalidClient, InvalidRequest } = errors;
@@ -99,26 +94,15 @@ export const registerOrganizationConsentRoutes = <T extends IRouterParamContext>
 
       await assertOrganizationMembership(queries, organizationId, session.accountId);
 
-      const [enabledConfig, consentRow] = await Promise.all([
-        getEnabledOrganizationConsentConfig(libraries, clientId),
-        queries.applications.userConsentOrganizations.findConsent(
-          clientId,
-          session.accountId,
-          organizationId
-        ),
-      ]);
-
-      const requestedOrgConfig = getValidRequestedOrganizationScopes({
-        enabledConfig,
+      ctx.body = await resolveOrganizationConsentScopes({
+        queries,
+        libraries,
+        applicationId: clientId,
+        userId: session.accountId,
+        organizationId,
         requestedScopes,
         requestedResourceIndicators: getRequestedResourceIndicators(resource),
       });
-
-      ctx.body = computeOrganizationConsentScopes({
-        enabledConfig,
-        requestedOrgConfig,
-        consentRow,
-      }) satisfies OrganizationConsentScopesResponse;
 
       return next();
     }
