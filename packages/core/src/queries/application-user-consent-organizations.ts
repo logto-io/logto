@@ -154,6 +154,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
         where ${fields.applicationId} = ${applicationId}
         and ${fields.userId} = ${userId}
         and ${fields.organizationId} = ${organizationId}
+        for update
       `);
 
       const { resourceScopes, organizationScopes } = mergeConsentedScopes(

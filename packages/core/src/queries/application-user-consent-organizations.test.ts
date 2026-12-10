@@ -229,6 +229,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
         where "application_id" = $1
         and "user_id" = $2
         and "organization_id" = $3
+        for update
       `.sql
     );
     expectSqlAssert(
