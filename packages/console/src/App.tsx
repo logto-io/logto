@@ -216,8 +216,10 @@ function Content() {
    * if it's Cloud, render the tenant app container only when a tenant ID is available (in a tenant context).
    */
   if (!isCloud || currentTenantId) {
-    // Wait for the initial profile in Cloud and keep rendering with cached data during revalidation.
-    if (!tenantEndpoint || (isCloud && isAuthenticated && !user)) {
+    // Authenticated user should load onboarding data before rendering the app.
+    // This looks weird and it can be refactored by merging the onboarding
+    // routes with the console routes.
+    if (!tenantEndpoint || (isCloud && isAuthenticated && !isLoaded)) {
       return <AppLoading />;
     }
     return <ConsoleRoutes />;

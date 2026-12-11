@@ -86,7 +86,8 @@ const useCurrentUser = () => {
     user,
     isLoading,
     error,
-    isLoaded: !isLoading && !error,
+    // Keep `isLoaded` true once a profile is cached so background revalidation errors do not regress it.
+    isLoaded: Boolean(user) || (!isLoading && !error),
     reload: mutate,
     customData: user?.customData,
     /** Patch (shallow merge) the custom data of the current user. */
