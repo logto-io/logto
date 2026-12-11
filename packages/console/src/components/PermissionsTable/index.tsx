@@ -22,6 +22,7 @@ import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
 
 import ActionsButton from '../ActionsButton';
+import Breakable from '../Breakable';
 import EditScopeModal, { type EditScopeData } from '../EditScopeModal';
 import EmptyDataPlaceholder from '../EmptyDataPlaceholder';
 
@@ -122,7 +123,7 @@ function PermissionsTable({
     title: t('permissions.description_column'),
     dataIndex: 'description',
     colSpan: isApiColumnVisible ? 5 : 9,
-    render: ({ description }) => <div className={styles.description}>{description}</div>,
+    render: ({ description }) => <Breakable>{description}</Breakable>,
   };
 
   const apiColumn: Column<PermissionScope> = {
