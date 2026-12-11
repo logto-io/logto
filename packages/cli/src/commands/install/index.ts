@@ -3,7 +3,10 @@ import type { CommandModule } from 'yargs';
 
 import { getDatabaseUrlFromConfig } from '../../database.js';
 import { consoleLog } from '../../utils.js';
-import { disableAdminPwnedPasswordCheckDescription } from '../database/seed/options.js';
+import {
+  disableAdminPwnedPasswordCheckDescription,
+  managementApiCredentialsFileDescription,
+} from '../database/seed/options.js';
 
 import {
   validateNodeVersion,
@@ -24,6 +27,7 @@ export type InstallArgs = {
   cloud: boolean;
   downloadUrl?: string;
   disableAdminPwnedPasswordCheck?: boolean;
+  managementApiCredentialsFile?: string;
 };
 
 const installLogto = async ({
@@ -32,6 +36,7 @@ const installLogto = async ({
   downloadUrl,
   cloud,
   disableAdminPwnedPasswordCheck,
+  managementApiCredentialsFile,
 }: InstallArgs) => {
   validateNodeVersion();
 
@@ -61,6 +66,7 @@ const installLogto = async ({
     await seedDatabase(installPath, {
       cloud,
       disablePwnedPasswordCheck: disableAdminPwnedPasswordCheck,
+      managementApiCredentialsFile,
     });
   }
 
@@ -79,49 +85,65 @@ const install: CommandModule<
     cloud: boolean;
     du?: string;
     dapc?: boolean;
+    'management-api-credentials-file'?: string;
   }
 > = {
   command: ['init', 'i', 'install'],
   describe: 'Download and run the latest Logto release',
   builder: (yargs) =>
-    yargs.options({
-      p: {
-        alias: 'path',
-        describe: 'Path of Logto, must be a non-existing path',
-        type: 'string',
-      },
-      ss: {
-        alias: 'skip-seed',
-        describe: 'Skip Logto database seeding',
-        type: 'boolean',
-        default: false,
-      },
-      cloud: {
-        describe: 'Init Logto for cloud',
-        type: 'boolean',
-        hidden: true,
-        default: false,
-      },
-      du: {
-        alias: 'download-url',
-        describe: 'URL for downloading Logto, can be a local path to tar.',
-        type: 'string',
-        hidden: true,
-      },
-      dapc: {
-        describe: disableAdminPwnedPasswordCheckDescription,
-        alias: 'disable-admin-pwned-password-check',
-        type: 'boolean',
-        default: false,
-      },
-    }),
-  handler: async ({ p, ss, cloud, du, dapc }) => {
+    yargs
+      .options({
+        p: {
+          alias: 'path',
+          describe: 'Path of Logto, must be a non-existing path',
+          type: 'string',
+        },
+        ss: {
+          alias: 'skip-seed',
+          describe: 'Skip Logto database seeding',
+          type: 'boolean',
+          default: false,
+        },
+        cloud: {
+          describe: 'Init Logto for cloud',
+          type: 'boolean',
+          hidden: true,
+          default: false,
+        },
+        du: {
+          alias: 'download-url',
+          describe: 'URL for downloading Logto, can be a local path to tar.',
+          type: 'string',
+          hidden: true,
+        },
+        dapc: {
+          describe: disableAdminPwnedPasswordCheckDescription,
+          alias: 'disable-admin-pwned-password-check',
+          type: 'boolean',
+          default: false,
+        },
+        'management-api-credentials-file': {
+          describe: managementApiCredentialsFileDescription,
+          type: 'string',
+          requiresArg: true,
+        },
+      })
+      .check((args) => {
+        if (args['management-api-credentials-file'] !== undefined && (args.cloud || args.ss)) {
+          throw new Error(
+            'Management API bootstrapping cannot be combined with --cloud or --skip-seed.'
+          );
+        }
+        return true;
+      }),
+  handler: async ({ p, ss, cloud, du, dapc, managementApiCredentialsFile }) => {
     await installLogto({
       path: p,
       skipSeed: ss,
       cloud,
       downloadUrl: du,
       disableAdminPwnedPasswordCheck: dapc,
+      managementApiCredentialsFile,
     });
   },
 };

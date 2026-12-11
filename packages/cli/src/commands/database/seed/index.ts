@@ -1,3 +1,5 @@
+import { open, rm } from 'node:fs/promises';
+
 import type { DatabasePool } from '@silverhand/slonik';
 import type { CommandModule } from 'yargs';
 
@@ -8,7 +10,10 @@ import { consoleLog, oraPromise } from '../../../utils.js';
 import { getLatestAlterationTimestamp } from '../alteration/index.js';
 import { getAlterationDirectory } from '../alteration/utils.js';
 
-import { disableAdminPwnedPasswordCheckDescription } from './options.js';
+import {
+  disableAdminPwnedPasswordCheckDescription,
+  managementApiCredentialsFileDescription,
+} from './options.js';
 import { createTables, seedCloud, seedTables, seedTest } from './tables.js';
 
 type SeedByPoolOptions = {
@@ -16,6 +21,7 @@ type SeedByPoolOptions = {
   test?: boolean;
   encryptBaseRole?: boolean;
   disablePwnedPasswordCheck?: boolean;
+  managementApiCredentialsFile?: string;
 };
 
 export const seedByPool = async (
@@ -25,42 +31,71 @@ export const seedByPool = async (
     test = false,
     encryptBaseRole = false,
     disablePwnedPasswordCheck = false,
+    managementApiCredentialsFile,
   }: SeedByPoolOptions = {}
 ) => {
+  if (managementApiCredentialsFile !== undefined && (cloud || test)) {
+    throw new Error('Management API bootstrapping is only supported for new OSS installations.');
+  }
+
   // Roles left behind by an old installation are a cluster-level precondition, so fail here before
   // opening the transaction.
   const database = await getDatabaseName(pool, true);
   await assertNoExistingTenantRoles(pool, database);
 
-  await pool.transaction(async (connection) => {
-    // Check alteration scripts available in order to insert correct timestamp
-    const latestTimestamp = await getLatestAlterationTimestamp();
+  const credentialsFile =
+    managementApiCredentialsFile === undefined
+      ? undefined
+      : await open(managementApiCredentialsFile, 'wx', 0o600);
 
-    if (latestTimestamp < 1) {
-      throw new Error(
-        `No alteration script found when seeding the database.\n` +
-          `Please check \`${getAlterationDirectory()}\` to see if there are alteration scripts available.\n`
-      );
-    }
+  try {
+    await pool.transaction(async (connection) => {
+      // Check alteration scripts available in order to insert correct timestamp
+      const latestTimestamp = await getLatestAlterationTimestamp();
 
-    const tableInfo = await oraPromise(createTables(connection, encryptBaseRole), {
-      text: 'Create tables',
+      if (latestTimestamp < 1) {
+        throw new Error(
+          `No alteration script found when seeding the database.\n` +
+            `Please check \`${getAlterationDirectory()}\` to see if there are alteration scripts available.\n`
+        );
+      }
+
+      const tableInfo = await oraPromise(createTables(connection, encryptBaseRole), {
+        text: 'Create tables',
+      });
+
+      if (tableInfo.password.length > 0) {
+        consoleLog.info('base role password:', tableInfo.password);
+      }
+
+      const credentials = await seedTables(connection, latestTimestamp, cloud, {
+        disablePwnedPasswordCheck,
+        managementApi: credentialsFile !== undefined,
+      });
+
+      if (cloud) {
+        await seedCloud(connection);
+      }
+
+      if (test) {
+        await seedTest(connection);
+      }
+
+      if (credentialsFile && credentials) {
+        await credentialsFile.writeFile(JSON.stringify(credentials) + '\n');
+        await credentialsFile.sync();
+        await credentialsFile.close();
+      }
     });
-
-    if (tableInfo.password.length > 0) {
-      consoleLog.info('base role password:', tableInfo.password);
+  } catch (error: unknown) {
+    if (credentialsFile && managementApiCredentialsFile !== undefined) {
+      await credentialsFile.close();
+      await rm(managementApiCredentialsFile, { force: true });
     }
-
-    await seedTables(connection, latestTimestamp, cloud, { disablePwnedPasswordCheck });
-
-    if (cloud) {
-      await seedCloud(connection);
-    }
-
-    if (test) {
-      await seedTest(connection);
-    }
-  });
+    throw error;
+  } finally {
+    await credentialsFile?.close();
+  }
 };
 
 const seedLegacyTestData = async (pool: DatabasePool) => {
@@ -78,6 +113,7 @@ const seed: CommandModule<
     'legacy-test-data'?: boolean;
     'encrypt-base-role'?: boolean;
     dapc?: boolean;
+    'management-api-credentials-file'?: string;
   }
 > = {
   command: 'seed [type]',
@@ -110,8 +146,22 @@ const seed: CommandModule<
         describe: disableAdminPwnedPasswordCheckDescription,
         alias: 'disable-admin-pwned-password-check',
         type: 'boolean',
+      })
+      .option('management-api-credentials-file', {
+        describe: managementApiCredentialsFileDescription,
+        type: 'string',
+        requiresArg: true,
+        conflicts: ['cloud', 'test', 'legacy-test-data'],
       }),
-  handler: async ({ swe, cloud, test, legacyTestData, encryptBaseRole, dapc }) => {
+  handler: async ({
+    swe,
+    cloud,
+    test,
+    legacyTestData,
+    encryptBaseRole,
+    dapc,
+    managementApiCredentialsFile,
+  }) => {
     const pool = await createPoolAndDatabaseIfNeeded();
 
     if (legacyTestData) {
@@ -140,6 +190,7 @@ const seed: CommandModule<
         test,
         encryptBaseRole,
         disablePwnedPasswordCheck: dapc,
+        managementApiCredentialsFile,
       });
     } catch (error: unknown) {
       consoleLog.error(error);
