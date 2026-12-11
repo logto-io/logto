@@ -133,6 +133,10 @@ describe('refresh token grant for CIMD clients', () => {
 
     Sinon.stub(tenant.queries.organizations.relations.users, 'exists').resolves(true);
     Sinon.stub(tenant.queries.cimd.grantOrganizations, 'exists').resolves(true);
+    const findConsent = Sinon.stub(
+      tenant.queries.applications.userConsentOrganizations,
+      'findConsent'
+    );
     Sinon.stub(tenant.queries.organizations.relations.usersRoles, 'getUserScopes').resolves([
       { tenantId: 'default', id: 'foo', name: 'foo', description: 'foo' },
       { tenantId: 'default', id: 'bar', name: 'bar', description: 'bar' },
@@ -147,6 +151,8 @@ describe('refresh token grant for CIMD clients', () => {
 
     const entityStub = Sinon.stub(ctx.oidc, 'entity');
     await expect(buildCimdHandler(tenant)(ctx)).resolves.toBeUndefined();
+
+    expect(findConsent.called).toBe(false);
 
     // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- `entity()` args are typed `unknown`; the assertions below narrow them
     const [key, value] = entityStub.lastCall.args;

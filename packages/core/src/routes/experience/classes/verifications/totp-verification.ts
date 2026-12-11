@@ -2,8 +2,6 @@ import {
   MfaFactor,
   VerificationType,
   type BindTotp,
-  type MfaVerificationTotp,
-  type User,
   type TotpVerificationRecordData,
   totpVerificationRecordDataGuard,
   type SanitizedTotpVerificationRecordData,
@@ -14,9 +12,9 @@ import qrcode from 'qrcode';
 
 import {
   generateTotpSecret,
-  getTotpTokenTimeStep,
   validateTotpToken,
 } from '#src/libraries/verification-helpers/totp-validation.js';
+import { verifyUserTotpCode } from '#src/libraries/verification-helpers/totp-verification.js';
 import { type WithLogContext } from '#src/middleware/koa-audit-log.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
@@ -32,12 +30,6 @@ export {
 } from '@logto/schemas';
 
 const defaultDisplayName = 'Unnamed User';
-
-// Type assertion for the user's TOTP mfa verification settings
-const findUserTotp = (
-  mfaVerifications: User['mfaVerifications']
-): MfaVerificationTotp | undefined =>
-  mfaVerifications.find((mfa): mfa is MfaVerificationTotp => mfa.type === MfaFactor.TOTP);
 
 export class TotpVerification implements MfaVerificationRecord<VerificationType.TOTP> {
   /**
@@ -124,33 +116,14 @@ export class TotpVerification implements MfaVerificationRecord<VerificationType.
    * @throws RequestError with 400, if the TOTP secret is not found or the code is invalid.
    */
   async verifyUserExistingTotp(code: string) {
-    const {
-      users: { findUserById, updateUserTotpMfaVerificationLastUsed },
-    } = this.queries;
+    const { mfaVerifications } = await this.queries.users.findUserById(this.userId);
 
-    const { mfaVerifications } = await findUserById(this.userId);
-
-    // User can only have one TOTP MFA record in the profile
-    const totpVerification = findUserTotp(mfaVerifications);
-
-    // Can not found totp verification, this is an invalid request, throw invalid code error anyway for security reason
-    assertThat(totpVerification, 'session.mfa.invalid_totp_code');
-
-    const usedTimeStep = getTotpTokenTimeStep(totpVerification.key, code);
-
-    assertThat(usedTimeStep !== undefined, 'session.mfa.invalid_totp_code');
-    assertThat(
-      totpVerification.lastUsedTimeStep === undefined ||
-        usedTimeStep > totpVerification.lastUsedTimeStep,
-      'session.mfa.invalid_totp_code'
-    );
-
-    const updatedUser = await updateUserTotpMfaVerificationLastUsed(
-      this.userId,
-      totpVerification.id,
-      usedTimeStep
-    );
-    assertThat(updatedUser, 'session.mfa.invalid_totp_code');
+    await verifyUserTotpCode({
+      queries: this.queries,
+      userId: this.userId,
+      mfaVerifications,
+      code,
+    });
 
     this.verified = true;
   }

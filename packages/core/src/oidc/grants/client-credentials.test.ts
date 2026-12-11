@@ -1,3 +1,4 @@
+import { ManagementApiScope, PredefinedScope } from '@logto/schemas';
 import { isKeyInObject } from '@silverhand/essentials';
 import { type KoaContextWithOIDC, errors, type Adapter } from 'oidc-provider';
 
@@ -157,5 +158,54 @@ describe('client credentials grant', () => {
     ).resolves.toBeUndefined();
 
     expect(isKeyInObject(ctx.body, 'scope') && ctx.body.scope).toBe('foo');
+  });
+
+  it('intersects requested Management API scopes with resourceServer.scope without expanding `all`', async () => {
+    const cases: Array<{
+      granted: string;
+      requested: string;
+      expected: string | undefined;
+    }> = [
+      {
+        granted: PredefinedScope.All,
+        requested: ManagementApiScope.ReadUsers,
+        expected: undefined,
+      },
+      {
+        granted: `${ManagementApiScope.ReadUsers} ${ManagementApiScope.ReadRoles}`,
+        requested: `${ManagementApiScope.ReadUsers} ${ManagementApiScope.DeleteUsers}`,
+        expected: ManagementApiScope.ReadUsers,
+      },
+      {
+        granted: `${ManagementApiScope.ReadUsers} ${ManagementApiScope.ReadRoles}`,
+        requested: `${ManagementApiScope.ReadUsers} ${ManagementApiScope.ReadRoles}`,
+        expected: `${ManagementApiScope.ReadUsers} ${ManagementApiScope.ReadRoles}`,
+      },
+      {
+        granted: ManagementApiScope.ReadUsers,
+        requested: PredefinedScope.All,
+        expected: undefined,
+      },
+    ];
+
+    for (const { granted, requested, expected } of cases) {
+      const ctx = createOidcContext({
+        params: {
+          resource: 'https://default.logto.app/api',
+          scope: requested,
+        },
+        client: createValidClient(),
+        resourceServers: {
+          'https://default.logto.app/api': {
+            identifier: () => 'https://default.logto.app/api',
+            scope: granted,
+          } as unknown as NonNullable<KoaContextWithOIDC['oidc']['resourceServers']>[string],
+        },
+      });
+
+      // eslint-disable-next-line no-await-in-loop -- sequential assertions per scope intersection case
+      await expect(mockHandler()(ctx)).resolves.toBeUndefined();
+      expect(isKeyInObject(ctx.body, 'scope') ? ctx.body.scope : 'missing').toBe(expected);
+    }
   });
 });

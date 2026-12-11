@@ -105,6 +105,20 @@ describe('koaErrorHandler middleware', () => {
     expect(ctx.status).toEqual(500);
   });
 
+  it('expect to export a request error without new backup codes', async () => {
+    const { ctx } = createContext();
+    const code = 'session.mfa.backup_code_required';
+    const codes = ['a1b2c3d4e5'];
+    next.mockRejectedValueOnce(new RequestError(code, { codes }));
+
+    await koaErrorHandler()(ctx, next);
+
+    expect(ctx.body).toMatchObject({ code, data: { codes } });
+    const tracked = serialize(trackException.mock.calls[0]);
+    expect(tracked).toContain(code);
+    expect(tracked).not.toContain(codes[0]);
+  });
+
   describe('outbound `got` request errors', () => {
     it('expect to log a `got` request error without its request body', async () => {
       const { ctx, errorLog } = createContext();

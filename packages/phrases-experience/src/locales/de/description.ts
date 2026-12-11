@@ -11,6 +11,7 @@ const description = {
   privacy_policy: 'Datenschutzrichtlinien',
   create_account: 'Konto erstellen',
   switch_account: 'Konto wechseln',
+  select_account: 'Konto auswählen',
   or: 'oder',
   and: 'und',
   enter_passcode: 'Der Bestätigungscode wurde an deine {{address}} gesendet',
@@ -136,6 +137,8 @@ const description = {
   switch_account_title: 'Du bist derzeit als {{account}} angemeldet',
   switch_account_description:
     'Um fortzufahren, wirst du vom aktuellen Konto abgemeldet und automatisch zum neuen Konto gewechselt.',
+  select_account_description:
+    'Sobald du dich mit einem anderen Konto anmeldest, wirst du von diesem Konto abgemeldet.',
   continue_to_app_title: 'Zurück zur App',
   continue_to_app_description: 'Fahre fort, um zur App zurückzukehren.',
   about_yourself: 'Erzähl uns etwas über dich',

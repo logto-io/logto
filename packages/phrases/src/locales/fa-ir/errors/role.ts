@@ -3,6 +3,8 @@ const role = {
   scope_exists: 'شناسه scope {{scopeId}} از قبل به این نقش اضافه شده است',
   management_api_scopes_not_assignable_to_user_role:
     'نمی‌توان scopeهای Management API را به نقش کاربر اختصاص داد.',
+  management_api_scopes_not_assignable_to_organization_role:
+    'نمی‌توان scopeهای Management API را به نقش سازمان اختصاص داد.',
   user_exists: 'شناسه کاربر {{userId}} از قبل به این نقش اضافه شده است',
   application_exists: 'شناسه برنامه {{applicationId}} از قبل به این نقش اضافه شده است',
   default_role_missing:

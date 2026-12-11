@@ -14,7 +14,11 @@ import {
   ConnectorErrorCodes,
   validateConfig,
   ConnectorType,
-  replaceSendMessageHandlebars,
+  formatMailbox,
+  optionalMailboxListGuard,
+  parseSendFrom,
+  renderedEmailTemplateGuard,
+  renderTemplate,
   getConfigTemplateByType,
 } from '@logto/connector-kit';
 import nodemailer from 'nodemailer';
@@ -24,27 +28,31 @@ import type SMTPTransport from 'nodemailer/lib/smtp-transport';
 import { defaultMetadata } from './constant.js';
 import { ContextType, type SmtpConfig, smtpConfigGuard } from './types.js';
 
+const renderedSmtpTemplateGuard = renderedEmailTemplateGuard.extend({
+  replyTo: optionalMailboxListGuard,
+});
+
 const buildMailOptions = (
   config: SmtpConfig,
-  template: SmtpConfig['templates'][number] | EmailTemplateDetails,
+  template: Pick<EmailTemplateDetails, 'subject' | 'content'> & Partial<EmailTemplateDetails>,
   payload: SendMessagePayload,
   to: string
 ): Mail.Options => {
+  const { subject, content, contentType, sendFrom, replyTo } = renderTemplate(
+    template,
+    payload,
+    renderedSmtpTemplateGuard
+  );
+  const from = sendFrom
+    ? parseSendFrom(sendFrom, config.fromEmail, undefined, { loose: true })
+    : undefined;
+
   return {
     to,
-    replyTo:
-      'replyTo' in template && template.replyTo
-        ? replaceSendMessageHandlebars(template.replyTo, payload)
-        : config.replyTo,
-    from:
-      'sendFrom' in template && template.sendFrom
-        ? replaceSendMessageHandlebars(template.sendFrom, payload)
-        : config.fromEmail,
-    subject: replaceSendMessageHandlebars(template.subject, payload),
-    [template.contentType === ContextType.Text ? 'text' : 'html']: replaceSendMessageHandlebars(
-      template.content,
-      payload
-    ),
+    replyTo: replyTo ?? config.replyTo,
+    from: from ? formatMailbox(from.email, from.name) : config.fromEmail,
+    subject,
+    [contentType === ContextType.Text ? 'text' : 'html']: content,
     ...conditional(
       config.customHeaders &&
         Object.entries(config.customHeaders).length > 0 && {
@@ -80,7 +88,16 @@ const sendMessage =
     // eslint-disable-next-line no-restricted-syntax -- nodemailer's `AuthenticationTypeLogin` types `user`/`pass` as required strings, but at runtime it treats them as optional (skipping auth when absent). Our schema widens these to support relays that authorize by source.
     const configOptions = smtpConfigGuard.parse(config) as SMTPTransport.Options;
     const transporter = nodemailer.createTransport(configOptions);
-    const mailOptions = buildMailOptions(config, template, payload, to);
+    const mailOptions = buildMailOptions(
+      config,
+      customTemplate ?? {
+        subject: template.subject,
+        content: template.content,
+        contentType: template.contentType,
+      },
+      payload,
+      to
+    );
 
     try {
       return await transporter.sendMail(mailOptions);

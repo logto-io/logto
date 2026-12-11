@@ -203,6 +203,32 @@ describe('MailJunky connector', () => {
     }
   );
 
+  it.each(['  {{application.name}}  ', 'support@{{domain}}', 'Foo <not-an-email>'])(
+    'should fall back to configured sender when sendFrom %j renders empty or invalid address',
+    async (sendFrom) => {
+      getI18nEmailTemplate.mockResolvedValue({
+        subject: 'Passcode {{code}}',
+        content: '<p>{{code}}</p>',
+        contentType: 'text/html',
+        sendFrom,
+      });
+
+      nockSend({
+        from: mockedGenericEmailParameters.from,
+      });
+
+      getConfig.mockResolvedValue(mockedConfig);
+
+      await connector.sendMessage({
+        to: toEmail,
+        type: TemplateType.Generic,
+        payload: { code: '123456', application: {} },
+      });
+
+      expect(nock.isDone()).toBe(true);
+    }
+  );
+
   it('should send plain-text email when custom template contentType is text/plain', async () => {
     getI18nEmailTemplate.mockResolvedValue({
       subject: 'Plain {{code}}',
@@ -375,6 +401,27 @@ describe('MailJunky connector', () => {
       to: toEmail,
       type: TemplateType.Generic,
       payload: {},
+    });
+  });
+
+  it.each([
+    ['support@例え.jp', 'support@例え.jp'],
+    ['a@localhost', 'a@localhost'],
+    ['x!y@x.com', 'x!y@x.com'],
+    ['support@example.com (Billing, EU)', '"Billing, EU" <support@example.com>'],
+  ])('should accept loose sendFrom override %j as %j', async (sendFrom, expectedFrom) => {
+    getI18nEmailTemplate.mockResolvedValue({
+      subject: 'Mailbox {{code}}',
+      content: '<p>{{code}}</p>',
+      contentType: 'text/html',
+      sendFrom,
+    });
+    nockSend({ from: expectedFrom, to: toEmail });
+    getConfig.mockResolvedValue(mockedConfig);
+    await connector.sendMessage({
+      to: toEmail,
+      type: TemplateType.Generic,
+      payload: { code: '123456' },
     });
   });
 

@@ -2,10 +2,17 @@
 import crypto from 'node:crypto';
 
 import { PasswordPolicyChecker } from '@logto/core-kit';
-import { InteractionEvent, MfaFactor, MfaPolicy, userMfaDataKey } from '@logto/schemas';
+import {
+  InteractionEvent,
+  MfaFactor,
+  MfaPolicy,
+  MfaVerificationCodeEnrollment,
+  userMfaDataKey,
+} from '@logto/schemas';
 import { createMockUtils } from '@logto/shared/esm';
 import type { Provider } from 'oidc-provider';
 
+import { mockBackupCodeBind, mockTotpBind } from '#src/__mocks__/mfa-verification.js';
 import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
 import {
   mockUser,
@@ -105,6 +112,28 @@ const allFactorsEnabledCtx = {
     mfa: {
       factors: [MfaFactor.TOTP, MfaFactor.WebAuthn, MfaFactor.BackupCode],
       policy: MfaPolicy.PromptAtSignInAndSignUp,
+    },
+  },
+};
+
+const emailCodeCtx = {
+  ...baseCtx,
+  signInExperience: {
+    ...mockSignInExperience,
+    mfa: {
+      factors: [MfaFactor.EmailVerificationCode],
+      policy: MfaPolicy.PromptAtSignInAndSignUp,
+    },
+  },
+};
+
+const explicitEmailCodeCtx = {
+  ...emailCodeCtx,
+  signInExperience: {
+    ...emailCodeCtx.signInExperience,
+    mfa: {
+      ...emailCodeCtx.signInExperience.mfa,
+      verificationCodeEnrollment: MfaVerificationCodeEnrollment.Explicit,
     },
   },
 };
@@ -348,17 +377,65 @@ describe('verifyMfa', () => {
     await expect(verifyMfa(baseCtx, tenantContext, signInInteraction)).resolves.not.toThrow();
   });
 
-  it('should pass if verifiedMfa exists', async () => {
+  it('should pass if verifiedMfa is a factor of the user', async () => {
     findUserById.mockResolvedValueOnce(mockUserWithMfaVerifications);
     await expect(
       verifyMfa(baseCtx, tenantContext, {
         ...signInInteraction,
         verifiedMfa: {
           type: MfaFactor.TOTP,
-          id: 'id',
+          id: mockUserTotpMfaVerification.id,
         },
       })
     ).resolves.not.toThrow();
+  });
+
+  it('should pass if verifiedMfa is the second passkey of the user', async () => {
+    const secondPasskey = { ...mockUserWebAuthnMfaVerification, id: 'second_webauthn_id' };
+    findUserById.mockResolvedValueOnce({
+      ...mockUser,
+      mfaVerifications: [mockUserWebAuthnMfaVerification, secondPasskey],
+    });
+    await expect(
+      verifyMfa(allFactorsEnabledCtx, tenantContext, {
+        ...signInInteraction,
+        verifiedMfa: { type: MfaFactor.WebAuthn, id: secondPasskey.id },
+      })
+    ).resolves.not.toThrow();
+  });
+
+  it('should pass if verifiedMfa is a used-up backup code', async () => {
+    findUserById.mockResolvedValueOnce({
+      ...mockUser,
+      mfaVerifications: [
+        mockUserTotpMfaVerification,
+        {
+          ...mockUserBackupCodeMfaVerification,
+          codes: [{ code: 'code', usedAt: new Date().toISOString() }],
+        },
+      ],
+    });
+    await expect(
+      verifyMfa(allFactorsEnabledCtx, tenantContext, {
+        ...signInInteraction,
+        verifiedMfa: { type: MfaFactor.BackupCode, id: mockUserBackupCodeMfaVerification.id },
+      })
+    ).resolves.not.toThrow();
+  });
+
+  it('should reject if verifiedMfa is not a factor of the user', async () => {
+    findUserById.mockResolvedValueOnce(mockUserWithMfaVerifications);
+    await expect(
+      verifyMfa(baseCtx, tenantContext, {
+        ...signInInteraction,
+        verifiedMfa: { type: MfaFactor.TOTP, id: 'another_user_totp_id' },
+      })
+    ).rejects.toMatchError(
+      new RequestError(
+        { code: 'session.mfa.require_mfa_verification', status: 403 },
+        { availableFactors: [MfaFactor.TOTP] }
+      )
+    );
   });
 
   it('should reject if verifiedMfa can not be found', async () => {
@@ -377,6 +454,45 @@ describe('verifyMfa', () => {
       logtoConfig: { [userMfaDataKey]: { skipMfaOnSignIn: true } },
     });
     await expect(verifyMfa(baseCtx, tenantContext, signInInteraction)).resolves.not.toThrow();
+  });
+
+  it('should reject binding a factor without verifiedMfa if user skips MFA on sign-in', async () => {
+    findUserById.mockResolvedValueOnce({
+      ...mockUserWithMfaVerifications,
+      logtoConfig: { [userMfaDataKey]: { skipMfaOnSignIn: true } },
+    });
+    await expect(
+      verifyMfa(baseCtx, tenantContext, { ...signInInteraction, bindMfas: [mockBackupCodeBind] })
+    ).rejects.toMatchError(
+      new RequestError(
+        { code: 'session.mfa.require_mfa_verification', status: 403 },
+        { availableFactors: [MfaFactor.TOTP] }
+      )
+    );
+  });
+
+  it('should pass binding a factor with verifiedMfa if user skips MFA on sign-in', async () => {
+    findUserById.mockResolvedValueOnce({
+      ...mockUserWithMfaVerifications,
+      logtoConfig: { [userMfaDataKey]: { skipMfaOnSignIn: true } },
+    });
+    await expect(
+      verifyMfa(baseCtx, tenantContext, {
+        ...signInInteraction,
+        bindMfas: [mockBackupCodeBind],
+        verifiedMfa: { type: MfaFactor.TOTP, id: mockUserTotpMfaVerification.id },
+      })
+    ).resolves.not.toThrow();
+  });
+
+  it('should pass binding the first factor if user skips MFA on sign-in', async () => {
+    findUserById.mockResolvedValueOnce({
+      ...mockUser,
+      logtoConfig: { [userMfaDataKey]: { skipMfaOnSignIn: true } },
+    });
+    await expect(
+      verifyMfa(baseCtx, tenantContext, { ...signInInteraction, bindMfas: [mockTotpBind] })
+    ).resolves.not.toThrow();
   });
 
   it('should reject without verifiedMfa if MFA is required for the user who skips it', async () => {
@@ -428,7 +544,7 @@ describe('verifyMfa', () => {
     );
   });
 
-  it('ignores stored email/phone verification code MFA records', async () => {
+  it('should reject if the only factor is a stored email verification code', async () => {
     findUserById.mockResolvedValueOnce({
       ...mockUser,
       mfaVerifications: [
@@ -439,23 +555,62 @@ describe('verifyMfa', () => {
         },
       ],
     });
-    const emailEnabledCtx = {
+
+    await expect(
+      verifyMfa(explicitEmailCodeCtx, tenantContext, signInInteraction)
+    ).rejects.toMatchError(
+      new RequestError(
+        { code: 'session.mfa.require_mfa_verification', status: 403 },
+        { availableFactors: [MfaFactor.EmailVerificationCode] }
+      )
+    );
+  });
+
+  it('should reject if the only factor comes from the primary email', async () => {
+    findUserById.mockResolvedValueOnce(mockUser);
+
+    await expect(verifyMfa(emailCodeCtx, tenantContext, signInInteraction)).rejects.toMatchError(
+      new RequestError(
+        { code: 'session.mfa.require_mfa_verification', status: 403 },
+        { availableFactors: [MfaFactor.EmailVerificationCode] }
+      )
+    );
+  });
+
+  it('should pass if an explicitly enrolled email factor has no stored record', async () => {
+    findUserById.mockResolvedValueOnce(mockUser);
+
+    await expect(verifyMfa(explicitEmailCodeCtx, tenantContext, signInInteraction)).resolves.toBe(
+      signInInteraction
+    );
+  });
+
+  it('should list verification code factors after the other factors', async () => {
+    findUserById.mockResolvedValueOnce({
+      ...mockUser,
+      mfaVerifications: [mockUserTotpMfaVerification, mockUserBackupCodeMfaVerification],
+    });
+    const totpBackupCodeEmailCtx = {
       ...baseCtx,
       signInExperience: {
         ...mockSignInExperience,
         mfa: {
-          factors: [MfaFactor.EmailVerificationCode],
+          factors: [MfaFactor.TOTP, MfaFactor.BackupCode, MfaFactor.EmailVerificationCode],
           policy: MfaPolicy.PromptAtSignInAndSignUp,
         },
       },
     };
 
     await expect(
-      verifyMfa(emailEnabledCtx, tenantContext, {
-        ...signInInteraction,
-        verifiedMfa: undefined,
-      })
-    ).resolves.not.toThrow();
+      verifyMfa(totpBackupCodeEmailCtx, tenantContext, signInInteraction)
+    ).rejects.toMatchError(
+      new RequestError(
+        { code: 'session.mfa.require_mfa_verification', status: 403 },
+        {
+          availableFactors: [MfaFactor.TOTP, MfaFactor.BackupCode, MfaFactor.EmailVerificationCode],
+        }
+      )
+    );
   });
 });
 /* eslint-enable max-lines */

@@ -3,6 +3,8 @@ const role = {
   scope_exists: 'ไอดีขอบเขต {{scopeId}} ได้ถูกเพิ่มในบทบาทนี้แล้ว',
   management_api_scopes_not_assignable_to_user_role:
     'ไม่สามารถกำหนด Management API scopes ให้กับบทบาทผู้ใช้ได้',
+  management_api_scopes_not_assignable_to_organization_role:
+    'ไม่สามารถกำหนด Management API scopes ให้กับบทบาทองค์กรได้',
   user_exists: 'ไอดีผู้ใช้ {{userId}} ได้ถูกเพิ่มในบทบาทนี้แล้ว',
   application_exists: 'ไอดีแอปพลิเคชัน {{applicationId}} ได้ถูกเพิ่มในบทบาทนี้แล้ว',
   default_role_missing:

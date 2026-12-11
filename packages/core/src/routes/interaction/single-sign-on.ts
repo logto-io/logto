@@ -1,4 +1,4 @@
-import { InteractionEvent, SignInMode } from '@logto/schemas';
+import { InteractionEvent, LogtoActionKey, SignInMode } from '@logto/schemas';
 import type Router from 'koa-router';
 import { type IRouterParamContext } from 'koa-router';
 import { z } from 'zod';
@@ -145,6 +145,12 @@ export default function singleSignOnRoutes<T extends IRouterParamContext>(
       assertThat(
         signInMode !== SignInMode.SignIn,
         new RequestError({ code: 'auth.forbidden', status: 403 })
+      );
+
+      // Only the Experience API runs the Pre-register action, so legacy refuses while it's enabled.
+      assertThat(
+        !(await libraries.actions.isActionEnabled(LogtoActionKey.PreRegister)),
+        new RequestError({ code: 'action.registration_denied', status: 422 })
       );
 
       // Throw 404 if no related session found

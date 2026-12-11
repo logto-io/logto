@@ -36,6 +36,7 @@ const action = {
   single_sign_on: 'Tek oturum açma',
   authorize: 'Yetkilendir',
   use_another_account: 'Başka bir hesap kullan',
+  sign_in_with_another_account: 'Başka bir hesapla oturum aç',
   back_to_current_account: 'Mevcut hesaba geri dön',
   done: 'Bitti',
   close: 'Kapat',

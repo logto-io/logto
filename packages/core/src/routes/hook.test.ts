@@ -236,6 +236,36 @@ describe('hook routes', () => {
       );
     });
 
+    it('keeps the 48h default when start_time is blank', async () => {
+      await hookRequest.get(`/hooks/foo/recent-logs?start_time=`);
+      expect(countLogs).toHaveBeenCalledWith(
+        expect.objectContaining({
+          startTime: twoDayFloor,
+          endTime: undefined,
+        }),
+        expect.any(Object)
+      );
+    });
+
+    it('accepts a fractional start_time', async () => {
+      const userStart = now - 60 * 60 * 1000 + 0.5;
+      const response = await hookRequest.get(`/hooks/foo/recent-logs?start_time=${userStart}`);
+
+      expect(response.status).toEqual(200);
+      expect(countLogs).toHaveBeenCalledWith(
+        expect.objectContaining({ startTime: userStart }),
+        expect.any(Object)
+      );
+    });
+
+    it.each(['-210866803200001', '9224318016000000'])(
+      'returns 400 when start_time is outside the PostgreSQL timestamp range (%s)',
+      async (value) => {
+        const response = await hookRequest.get(`/hooks/foo/recent-logs?start_time=${value}`);
+        expect(response.status).toEqual(400);
+      }
+    );
+
     it('skips the 48h default and honors start_time as-is', async () => {
       // 72 hours ago — older than the default 48h, but the user's value wins
       // because they supplied an explicit window.

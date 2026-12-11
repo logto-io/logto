@@ -53,7 +53,7 @@ export default function roleRoutes<T extends ManagementApiRouter>(
   } = queries;
   const {
     quota,
-    roleScopes: { validateRoleScopeAssignment },
+    roleScopes: { validateRoleScopes },
   } = libraries;
 
   router.use('/roles(/.*)?', koaRoleRlsErrorHandler());
@@ -216,14 +216,16 @@ export default function roleRoutes<T extends ManagementApiRouter>(
         })
       );
 
+      if (scopeIds) {
+        await validateRoleScopes(scopeIds, roleBody.type ?? RoleType.User);
+      }
+
       const role = await insertRole({
         ...roleBody,
         id: generateStandardId(),
       });
 
       if (scopeIds) {
-        // Skip scope existence check because the role is newly created.
-        await validateRoleScopeAssignment(scopeIds, role.id, { skipScopeExistenceCheck: true });
         await insertRolesScopes(
           scopeIds.map((scopeId) => ({ id: generateStandardId(), roleId: role.id, scopeId }))
         );

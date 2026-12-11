@@ -36,6 +36,7 @@ const action = {
   single_sign_on: 'Єдиний вхід (SSO)',
   authorize: 'Авторизуватися',
   use_another_account: 'Використати інший обліковий запис',
+  sign_in_with_another_account: 'Увійти з іншим обліковим записом',
   back_to_current_account: 'Повернутися до поточного облікового запису',
   done: 'Готово',
   close: 'Закрити',

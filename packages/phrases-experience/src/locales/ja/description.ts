@@ -11,6 +11,7 @@ const description = {
   privacy_policy: 'プライバシーポリシー',
   create_account: 'アカウントを作成する',
   switch_account: 'アカウントを切り替える',
+  select_account: 'アカウントを選択',
   or: 'または',
   and: '及び',
   enter_passcode: '確認コードが{{address}} {{target}}に送信されました',
@@ -128,6 +129,8 @@ const description = {
   switch_account_title: '現在 {{account}} としてサインインしています',
   switch_account_description:
     '続行するには、現在のアカウントからサインアウトし、新しいアカウントに自動的に切り替わります。',
+  select_account_description:
+    '別のアカウントでサインインすると、現在のアカウントから自動的にサインアウトされます。',
   continue_to_app_title: 'アプリに戻る',
   continue_to_app_description: '続行してアプリに戻ります。',
   about_yourself: 'あなたについて教えてください',

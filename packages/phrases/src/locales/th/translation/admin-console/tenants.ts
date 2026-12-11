@@ -54,6 +54,15 @@ const tenants = {
     usage_metric_mau: 'ผู้ใช้ที่ใช้งานต่อเดือน',
     usage_metric_access_tokens: 'โทเค็นการเข้าถึงรายเดือน',
     usage_metric_production_deployments: 'ดีพลอยเมนต์โปรดักชัน',
+    build_integrity_field: 'บิลด์',
+    build_integrity_official: 'ทางการ',
+    build_integrity_unofficial: 'ไม่เป็นทางการ',
+    build_integrity_modified: 'ถูกแก้ไข',
+    build_integrity_unofficial_description:
+      'ดีพลอยเมนต์นี้ไม่ได้ใช้งานบิลด์รีลีสอย่างเป็นทางการของ Logto ฝ่ายสนับสนุนของ Logto อาจไม่สามารถช่วยแก้ไขปัญหาที่เกิดจากโค้ดที่ถูกแก้ไขได้ ทั้งนี้ ห้ามดัดแปลงการตรวจสอบใบอนุญาตตามข้อกำหนดการสมัครสมาชิกแบบโฮสต์เอง',
+    build_integrity_modified_description:
+      'ไฟล์บางส่วนในบิลด์รีลีสของ Logto นี้ถูกแก้ไข ฝ่ายสนับสนุนของ Logto อาจไม่สามารถช่วยแก้ไขปัญหาที่เกิดจากโค้ดที่ถูกแก้ไขได้ ทั้งนี้ ห้ามดัดแปลงการตรวจสอบใบอนุญาตตามข้อกำหนดการสมัครสมาชิกแบบโฮสต์เอง',
+    build_integrity_terms_action: 'ดูข้อกำหนด',
   },
   members: {
     card_title: 'จัดการเทนแนนต์ได้อย่างปลอดภัยยิ่งขึ้นด้วย Logto Cloud',

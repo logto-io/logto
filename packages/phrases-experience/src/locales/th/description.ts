@@ -11,6 +11,7 @@ const description = {
   privacy_policy: 'นโยบายความเป็นส่วนตัว',
   create_account: 'สร้างบัญชี',
   switch_account: 'สลับบัญชี',
+  select_account: 'เลือกบัญชี',
   or: 'หรือ',
   and: 'และ',
   enter_passcode: 'รหัสยืนยันได้ถูกส่งไปยัง {{address}} {{target}} แล้ว',
@@ -129,6 +130,8 @@ const description = {
   switch_account_title: 'คุณกำลังเข้าสู่ระบบในชื่อ {{account}}',
   switch_account_description:
     'ในการดำเนินการต่อ คุณจะออกจากบัญชีปัจจุบัน และสลับไปยังบัญชีใหม่โดยอัตโนมัติ',
+  select_account_description:
+    'เมื่อคุณเข้าสู่ระบบด้วยบัญชีอื่น ระบบจะลงชื่อออกจากบัญชีนี้โดยอัตโนมัติ',
   continue_to_app_title: 'กลับไปยังแอป',
   continue_to_app_description: 'ดำเนินการต่อเพื่อกลับไปยังแอป',
   about_yourself: 'บอกเราเกี่ยวกับตัวคุณ',

@@ -201,4 +201,26 @@ describe('handleSamlAssertion', () => {
       data: { ssoErrorCode: 'authorization_failed', message: 'Invalid SAML assertion' },
     });
   });
+
+  it('should reject a response that fails schema validation', async () => {
+    const invalid = Buffer.from(
+      Buffer.from(await createSamlResponse([spEntityId]), 'base64')
+        .toString()
+        .replace(' Version="2.0"', '')
+    ).toString('base64');
+
+    await expect(handle(invalid)).rejects.toMatchObject({
+      data: { message: 'Invalid SAML assertion', error: { message: 'ERR_EXCEPTION_VALIDATE_XML' } },
+    });
+  });
+
+  it('should not leave process listeners behind', async () => {
+    const uncaughtExceptionListeners = process.listenerCount('uncaughtException');
+    const stdoutDrainListeners = process.stdout.listenerCount('drain');
+
+    await handle(await createSamlResponse([spEntityId]));
+
+    expect(process.listenerCount('uncaughtException')).toBe(uncaughtExceptionListeners);
+    expect(process.stdout.listenerCount('drain')).toBe(stdoutDrainListeners);
+  });
 });

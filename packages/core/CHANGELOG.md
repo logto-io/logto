@@ -4,6 +4,10 @@
 
 ### Minor Changes
 
+- 19e6c8f: add durable webhook delivery with up to 24 hours of retries and manual redelivery
+
+  Once queued, deliveries survive Logto restarts. The Console shows the last 48 hours of delivery history, and you can redeliver permanently failed deliveries from the Console or the Management API. Retries and redeliveries keep the same delivery ID for deduplication.
+
 - 0f1a97a: add cursor-based reading to the logs API
 
   `GET /api/logs` now supports `pagination=cursor` for audit logs, returning the next cursor in the `Next-Cursor` header. Cursor mode requires a non-future `end_time`, uses a `limit` of 500 by default with a maximum of 1000. Existing page-based requests remain compatible; parameters from the other pagination mode are rejected with `400`.

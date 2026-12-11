@@ -53,6 +53,7 @@ describe('koaSlonikErrorHandler middleware', () => {
     ['22P05', 'unsupported Unicode escape sequence'],
     ['22003', 'value overflows numeric format'],
     ['22021', 'invalid byte sequence for encoding "UTF8": 0x00'],
+    ['2201B', 'invalid regular expression: parentheses () not balanced'],
   ])('should map DatabaseError %s to invalid request input', async (code, message) => {
     const error = new TestDatabaseError(code, message);
 
@@ -64,6 +65,7 @@ describe('koaSlonikErrorHandler middleware', () => {
       new RequestError({
         code: 'request.invalid_input',
         status: 400,
+        details: message,
       })
     );
   });

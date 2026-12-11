@@ -1,4 +1,4 @@
-import { describe, expect, it, beforeAll, afterAll, vi } from 'vitest';
+import { describe, expect, it, beforeAll, afterAll, onTestFinished, vi } from 'vitest';
 import { ZodError } from 'zod';
 
 import { PasswordPolicyChecker } from './password-policy.js';
@@ -136,6 +136,25 @@ describe('PasswordPolicyChecker -> hasBeenPwned()', () => {
 
   it('should accept non-pwned password', async () => {
     expect(await checker.hasBeenPwned('1')).toBe(false);
+  });
+
+  it('should pass a five-second timeout to fetch and propagate TimeoutError', async () => {
+    const { signal } = new AbortController();
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValue(signal);
+    onTestFinished(() => {
+      timeout.mockRestore();
+    });
+    const timeoutError = new DOMException(
+      'The operation was aborted due to timeout',
+      'TimeoutError'
+    );
+    vi.mocked(global.fetch).mockRejectedValueOnce(timeoutError);
+
+    await expect(checker.hasBeenPwned('123456')).rejects.toThrow(timeoutError);
+    const [requestUrl, requestInit] = vi.mocked(global.fetch).mock.lastCall ?? [];
+    expect(requestUrl).toMatch(/^https:\/\/api\.pwnedpasswords\.com\/range\/[\da-f]{5}$/);
+    expect(timeout).toHaveBeenCalledWith(5000);
+    expect(requestInit?.signal).toBe(signal);
   });
 });
 

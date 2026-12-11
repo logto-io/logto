@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+  emailAddressGuard,
   formatMailbox,
+  parseMailbox,
   parseSendFrom,
   sanitizeMailboxAddress,
   sanitizeMailboxDisplayName,
@@ -52,6 +54,165 @@ describe('parseSendFrom', () => {
       name: undefined,
     });
   });
+
+  it('falls back to configured sender when renderedSendFrom is empty or whitespace', () => {
+    expect(parseSendFrom('', fallbackEmail, fallbackName)).toEqual({
+      email: fallbackEmail,
+      name: fallbackName,
+    });
+    expect(parseSendFrom('   \r\n  ', fallbackEmail, fallbackName)).toEqual({
+      email: fallbackEmail,
+      name: fallbackName,
+    });
+  });
+
+  it('falls back to configured sender when mailbox override has an invalid email', () => {
+    expect(parseSendFrom('Foo <not-an-email>', fallbackEmail, fallbackName)).toEqual({
+      email: fallbackEmail,
+      name: fallbackName,
+    });
+    expect(parseSendFrom('Foo <{{user.primaryEmail}}>', fallbackEmail, fallbackName)).toEqual({
+      email: fallbackEmail,
+      name: fallbackName,
+    });
+  });
+
+  it('falls back to configured sender when bare address override is invalid', () => {
+    expect(parseSendFrom('support@{{domain}}', fallbackEmail, fallbackName)).toEqual({
+      email: fallbackEmail,
+      name: fallbackName,
+    });
+  });
+
+  it('handles fallbackEmail that already includes a display name or angle brackets', () => {
+    expect(parseSendFrom('Custom Name', 'Logto <noreply@logto.io>')).toEqual({
+      email: 'noreply@logto.io',
+      name: 'Custom Name',
+    });
+    expect(parseSendFrom('Foo <invalid>', 'Logto <noreply@logto.io>')).toEqual({
+      email: 'noreply@logto.io',
+      name: 'Logto',
+    });
+    expect(parseSendFrom('Custom Name', '<notice@test.smtp>')).toEqual({
+      email: 'notice@test.smtp',
+      name: 'Custom Name',
+    });
+  });
+
+  it('parses RFC 5322 comment-style mailbox as sender address with display name', () => {
+    expect(parseSendFrom('custom@example.com (Operations)', fallbackEmail, fallbackName)).toEqual({
+      email: 'custom@example.com',
+      name: 'Operations',
+    });
+    expect(parseSendFrom('Acme Corp (US)', fallbackEmail, fallbackName)).toEqual({
+      email: fallbackEmail,
+      name: 'Acme Corp (US)',
+    });
+  });
+
+  it('supports loose addresses when loose option is enabled', () => {
+    expect(parseSendFrom('a@localhost', fallbackEmail, fallbackName, { loose: true })).toEqual({
+      email: 'a@localhost',
+    });
+    expect(
+      parseSendFrom('Support <support@例え.jp>', fallbackEmail, fallbackName, { loose: true })
+    ).toEqual({
+      email: 'support@例え.jp',
+      name: 'Support',
+    });
+    expect(parseSendFrom('user@[127.0.0.1]', fallbackEmail, fallbackName, { loose: true })).toEqual(
+      {
+        email: 'user@[127.0.0.1]',
+      }
+    );
+    expect(parseSendFrom('x!y@x.com', fallbackEmail, fallbackName, { loose: true })).toEqual({
+      email: 'x!y@x.com',
+    });
+  });
+
+  it('falls back to configured sender when sendFrom retains unresolved handlebars', () => {
+    expect(parseSendFrom('{{application.name}}', fallbackEmail, fallbackName)).toEqual({
+      email: fallbackEmail,
+      name: fallbackName,
+    });
+    expect(
+      parseSendFrom('{{application.name}} <support@example.com>', fallbackEmail, fallbackName)
+    ).toEqual({
+      email: fallbackEmail,
+      name: fallbackName,
+    });
+  });
+
+  it('falls back to configured sender on malformed leading bracket', () => {
+    expect(parseSendFrom('<user@example.com', fallbackEmail, fallbackName)).toEqual({
+      email: fallbackEmail,
+      name: fallbackName,
+    });
+  });
+});
+
+describe('emailAddressGuard', () => {
+  it('trims whitespace and strips control characters from valid addresses', () => {
+    expect(emailAddressGuard.parse(' support@example.com\r\n ')).toBe('support@example.com');
+  });
+
+  it.each(['', '   ', '{{user.primaryEmail}}', 'support@{{domain}}', 'invalid-address'])(
+    'rejects invalid address %j',
+    (input) => {
+      expect(emailAddressGuard.safeParse(input).success).toBe(false);
+    }
+  );
+});
+
+describe('parseMailbox', () => {
+  it('parses a bare email address', () => {
+    expect(parseMailbox(' support@example.com ')).toEqual({ email: 'support@example.com' });
+  });
+
+  it('parses a named mailbox and sanitizes display name', () => {
+    expect(parseMailbox('Support <support@example.com>')).toEqual({
+      email: 'support@example.com',
+      name: 'Support',
+    });
+    expect(parseMailbox('My <App> <support@example.com>')).toEqual({
+      email: 'support@example.com',
+      name: 'My App',
+    });
+  });
+
+  it('parses a bracketed email without display name', () => {
+    expect(parseMailbox('<support@example.com>')).toEqual({ email: 'support@example.com' });
+  });
+
+  it('parses comment-style mailboxes and loose addresses', () => {
+    expect(parseMailbox('custom@example.com (Operations)')).toEqual({
+      email: 'custom@example.com',
+      name: 'Operations',
+    });
+    expect(parseMailbox('support@例え.jp', { loose: true })).toEqual({ email: 'support@例え.jp' });
+    expect(parseMailbox('用户@example.com', { loose: true })).toEqual({
+      email: '用户@example.com',
+    });
+    expect(parseMailbox('a@localhost', { loose: true })).toEqual({ email: 'a@localhost' });
+    expect(parseMailbox('user@[127.0.0.1]', { loose: true })).toEqual({
+      email: 'user@[127.0.0.1]',
+    });
+    expect(parseMailbox('x!y@x.com', { loose: true })).toEqual({ email: 'x!y@x.com' });
+  });
+
+  it.each([
+    '',
+    '   ',
+    '{{user.primaryEmail}}',
+    'support@{{domain}}',
+    '{{organization.name}} <support@example.com>',
+    'invalid-address',
+    'Support <not-an-email>',
+    'Reply to foo@example.com',
+    'support@example.com\r\nBcc: evil@example.com',
+  ])('returns undefined for invalid mailbox %j', (input) => {
+    expect(parseMailbox(input)).toBeUndefined();
+  });
 });
 
 describe('formatMailbox', () => {
@@ -61,6 +222,21 @@ describe('formatMailbox', () => {
 
   it('sanitizes display names with angle brackets', () => {
     expect(formatMailbox('support@example.com', 'My <App>')).toBe('My App <support@example.com>');
+  });
+
+  it('quotes display names containing commas or semicolons', () => {
+    expect(formatMailbox('support@example.com', 'Billing, EU')).toBe(
+      '"Billing, EU" <support@example.com>'
+    );
+    expect(formatMailbox('support@example.com', 'Ops; Alerts')).toBe(
+      '"Ops; Alerts" <support@example.com>'
+    );
+    expect(formatMailbox('support@example.com', '"Ops, Team"')).toBe(
+      '"Ops, Team" <support@example.com>'
+    );
+    expect(formatMailbox('support@example.com', '"A", "B"')).toBe(
+      '"\\"A\\", \\"B\\"" <support@example.com>'
+    );
   });
 });
 

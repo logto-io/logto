@@ -1,12 +1,26 @@
+import { appInsights } from '@logto/app-insights/node';
 import { createPoolWithRetry } from '@logto/cli/lib/pool-retry.js';
+import { ConsoleLog } from '@logto/shared';
 import { assert, conditional } from '@silverhand/essentials';
 import {
+  type ClientConfigurationInput,
   createMockPool,
   createMockQueryResult,
   createPool,
   parseDsn,
   createInterceptorsPreset,
 } from '@silverhand/slonik';
+import chalk from 'chalk';
+
+const consoleLog = new ConsoleLog(chalk.magenta('db-pool'));
+
+const onPoolError: ClientConfigurationInput['onPoolError'] = ({ message }) => {
+  // The original error references the database client, which holds connection details.
+  const error = new Error(`Idle database connection failed: ${message}`);
+
+  consoleLog.error(error.message);
+  void appInsights.trackException(error);
+};
 
 const createPoolByEnv = async (
   databaseDsn: string,
@@ -26,6 +40,7 @@ const createPoolByEnv = async (
     interceptors: createInterceptorsPreset(),
     maximumPoolSize: poolSize,
     connectionTimeout,
+    onPoolError,
     ...conditional(statementTimeout !== undefined && { statementTimeout }),
   };
 

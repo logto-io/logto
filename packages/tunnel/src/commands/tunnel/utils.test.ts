@@ -4,7 +4,7 @@ import { type AddressInfo } from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 
-import { afterAll, beforeAll, expect, describe, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { createStaticFileProxy, getMimeType, getSafeStaticFilePath } from './utils.js';
 
@@ -197,6 +197,22 @@ describe('Tunnel utils', () => {
 
     it('should respond 416 if the range start is greater than its end', async () => {
       await expect(requestRange('bytes=5-2')).resolves.toHaveProperty('status', 416);
+    });
+
+    it('should close the file handle even if reading fails', async () => {
+      const close = vi.fn<() => Promise<void>>().mockResolvedValue();
+      const openSpy = vi.spyOn(fs, 'open').mockResolvedValue({
+        stat: vi.fn().mockResolvedValue({ size: 10 }),
+        read: vi.fn().mockRejectedValue(new Error('Read error')),
+        close,
+      } as unknown as fs.FileHandle);
+
+      try {
+        await expect(fetch(fileUrl)).resolves.toHaveProperty('status', 500);
+        expect(close).toHaveBeenCalledTimes(1);
+      } finally {
+        openSpy.mockRestore();
+      }
     });
   });
 });

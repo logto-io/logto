@@ -2,6 +2,7 @@ import { ReservedResource, UserScope } from '@logto/core-kit';
 import Sinon from 'sinon';
 
 import { mockApplication } from '#src/__mocks__/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
@@ -23,12 +24,24 @@ import {
 
 const { jest } = import.meta;
 
+const expectIssuedAccessToken = (
+  entityStub: Sinon.SinonStub,
+  expected: Record<string, unknown>
+) => {
+  // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- `entity()` args are typed `unknown`; the assertions below narrow them
+  const [key, value] = entityStub.lastCall.args;
+  expect(key).toBe('AccessToken');
+  expect(value).toMatchObject(expected);
+};
+
 const createThirdPartyTenant = ({
   roleScopes,
   enabledOrganizationScopes,
+  consentedOrganizationScopes,
 }: {
   roleScopes: string[];
   enabledOrganizationScopes: string[];
+  consentedOrganizationScopes?: string[];
 }) => {
   const tenant = new MockTenant();
   Sinon.stub(tenant.queries.organizations.relations.users, 'exists').resolves(true);
@@ -41,6 +54,17 @@ const createThirdPartyTenant = ({
     isThirdParty: true,
   });
   Sinon.stub(tenant.queries.applications.userConsentOrganizations, 'exists').resolves(true);
+  const findConsent = Sinon.stub(
+    tenant.queries.applications.userConsentOrganizations,
+    'findConsent'
+  ).callsFake(async (applicationId, userId, organizationId) => ({
+    tenantId: 'default',
+    applicationId,
+    organizationId,
+    userId,
+    resourceScopes: {},
+    organizationScopes: consentedOrganizationScopes ?? enabledOrganizationScopes,
+  }));
   Sinon.stub(tenant.queries.organizations.relations.usersRoles, 'getUserScopes').resolves(
     roleScopes.map((name) => ({ tenantId: 'default', id: name, name, description: null }))
   );
@@ -56,17 +80,24 @@ const createThirdPartyTenant = ({
     }))
   );
   stubOrganizationMfa(tenant);
-  return { tenant, findApplicationById, getApplicationUserConsentOrganizationScopes };
+  return {
+    tenant,
+    findApplicationById,
+    findConsent,
+    getApplicationUserConsentOrganizationScopes,
+  };
 };
 
 const createThirdPartyContext = ({
   refreshTokenScopes,
   grantedOrganizationScopes,
   clientScope,
+  organizationId = 'some_org_id',
 }: {
   refreshTokenScopes: string[];
   grantedOrganizationScopes: string;
   clientScope?: string;
+  organizationId?: string;
 }) => {
   const client = {
     ...validClient,
@@ -77,7 +108,7 @@ const createThirdPartyContext = ({
     requestParamScopes: new Set(),
     params: {
       refresh_token: 'some_refresh_token',
-      organization_id: 'some_org_id',
+      organization_id: organizationId,
     },
     entities: { ...validOidcContext.entities, Client: client },
     client,
@@ -111,6 +142,7 @@ afterAll(() => {
 describe('refresh token grant for registered third-party applications', () => {
   afterEach(() => {
     assertUserHasApplicationAccess.mockClear();
+    resetDevFeaturesEnabled();
   });
 
   it('should issue enabled and consented organization scopes normally', async () => {
@@ -130,10 +162,7 @@ describe('refresh token grant for registered third-party applications', () => {
     expect(findApplicationById.calledOnceWith(clientId)).toBe(true);
     expect(getApplicationUserConsentOrganizationScopes.calledOnceWith(clientId)).toBe(true);
     expect(getResourceScope).toHaveBeenCalledWith(ReservedResource.Organization);
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- `entity()` args are typed `unknown`; the assertions below narrow them
-    const [key, value] = entityStub.lastCall.args;
-    expect(key).toBe('AccessToken');
-    expect(value).toMatchObject({
+    expectIssuedAccessToken(entityStub, {
       accountId,
       clientId,
       grantId,
@@ -157,11 +186,7 @@ describe('refresh token grant for registered third-party applications', () => {
 
     const entityStub = Sinon.stub(ctx.oidc, 'entity');
     await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
-
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- `entity()` args are typed `unknown`; the assertions below narrow them
-    const [key, value] = entityStub.lastCall.args;
-    expect(key).toBe('AccessToken');
-    expect(value).toMatchObject({
+    expectIssuedAccessToken(entityStub, {
       scope: 'invite:member',
       aud: 'urn:logto:organization:some_org_id',
     });
@@ -183,11 +208,7 @@ describe('refresh token grant for registered third-party applications', () => {
 
     const entityStub = Sinon.stub(ctx.oidc, 'entity');
     await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
-
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- `entity()` args are typed `unknown`; the assertions below narrow them
-    const [key, value] = entityStub.lastCall.args;
-    expect(key).toBe('AccessToken');
-    expect(value).toMatchObject({
+    expectIssuedAccessToken(entityStub, {
       scope: 'invite:member',
       aud: 'urn:logto:organization:some_org_id',
     });
@@ -207,11 +228,7 @@ describe('refresh token grant for registered third-party applications', () => {
 
     const entityStub = Sinon.stub(ctx.oidc, 'entity');
     await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
-
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- `entity()` args are typed `unknown`; the assertions below narrow them
-    const [key, value] = entityStub.lastCall.args;
-    expect(key).toBe('AccessToken');
-    expect(value).toMatchObject({
+    expectIssuedAccessToken(entityStub, {
       scope: 'invite:member',
       aud: 'urn:logto:organization:some_org_id',
     });
@@ -229,11 +246,7 @@ describe('refresh token grant for registered third-party applications', () => {
 
     const entityStub = Sinon.stub(ctx.oidc, 'entity');
     await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
-
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- `entity()` args are typed `unknown`; the assertions below narrow them
-    const [key, value] = entityStub.lastCall.args;
-    expect(key).toBe('AccessToken');
-    expect(value).toMatchObject({
+    expectIssuedAccessToken(entityStub, {
       scope: '',
       aud: 'urn:logto:organization:some_org_id',
     });
@@ -266,10 +279,52 @@ describe('refresh token grant for registered third-party applications', () => {
 
     const entityStub = Sinon.stub(ctx.oidc, 'entity');
     await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
+    expectIssuedAccessToken(entityStub, { scope: '' });
+  });
 
-    // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- `entity()` args are typed `unknown`; the assertions below narrow them
-    const [key, value] = entityStub.lastCall.args;
-    expect(key).toBe('AccessToken');
-    expect(value).toMatchObject({ scope: '' });
+  describe('per-organization consented organization scopes', () => {
+    it('narrows issued organization token scopes via findConsent', async () => {
+      setDevFeaturesEnabled(true);
+      const { tenant, findConsent } = createThirdPartyTenant({
+        roleScopes: ['invite:member', 'manage:billing'],
+        enabledOrganizationScopes: ['invite:member', 'manage:billing'],
+        consentedOrganizationScopes: ['invite:member'],
+      });
+      const { ctx } = createThirdPartyContext({
+        refreshTokenScopes: [UserScope.Organizations, 'invite:member', 'manage:billing'],
+        grantedOrganizationScopes: 'invite:member manage:billing',
+      });
+
+      const entityStub = Sinon.stub(ctx.oidc, 'entity');
+      await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
+
+      expect(findConsent.calledOnceWith(clientId, accountId, 'some_org_id')).toBe(true);
+      expectIssuedAccessToken(entityStub, {
+        scope: 'invite:member',
+        aud: 'urn:logto:organization:some_org_id',
+      });
+    });
+
+    it('skips per-org consent enforcement when dev features are disabled', async () => {
+      setDevFeaturesEnabled(false);
+      const { tenant, findConsent } = createThirdPartyTenant({
+        roleScopes: ['invite:member', 'manage:billing'],
+        enabledOrganizationScopes: ['invite:member', 'manage:billing'],
+        consentedOrganizationScopes: [],
+      });
+      const { ctx } = createThirdPartyContext({
+        refreshTokenScopes: [UserScope.Organizations, 'invite:member', 'manage:billing'],
+        grantedOrganizationScopes: 'invite:member manage:billing',
+      });
+
+      const entityStub = Sinon.stub(ctx.oidc, 'entity');
+      await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
+
+      expect(findConsent.called).toBe(false);
+      expectIssuedAccessToken(entityStub, {
+        scope: 'invite:member manage:billing',
+        aud: 'urn:logto:organization:some_org_id',
+      });
+    });
   });
 });

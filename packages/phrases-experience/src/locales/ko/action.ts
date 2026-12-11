@@ -36,6 +36,7 @@ const action = {
   single_sign_on: '단일 로그인',
   authorize: '권한 부여',
   use_another_account: '다른 계정 사용',
+  sign_in_with_another_account: '다른 계정으로 로그인',
   back_to_current_account: '현재 계정으로 돌아가기',
   done: '완료',
   close: '닫기',

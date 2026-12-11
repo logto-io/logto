@@ -13,7 +13,9 @@ import { type WellKnownCache } from '#src/caches/well-known.js';
 import { buildFindEntityByIdWithPool } from '#src/database/find-entity-by-id.js';
 import { buildInsertIntoWithPool } from '#src/database/insert-into.js';
 import { buildUpdateWhereWithPool } from '#src/database/update-where.js';
+import { EnvSet } from '#src/env-set/index.js';
 import { DeletionError, UpdateError } from '#src/errors/SlonikError/index.js';
+import { fineGrainedManagementApiScopeNames } from '#src/utils/resource.js';
 import type { Search } from '#src/utils/search.js';
 import { buildConditionsFromSearch } from '#src/utils/search.js';
 import type { OmitAutoSetFields } from '#src/utils/sql.js';
@@ -38,6 +40,18 @@ export type ResourceQueryOptions = {
   excludeRoleId?: string;
   search?: Search;
 };
+
+const buildHiddenManagementApiScopeExclusion = () =>
+  conditionalSql(
+    // Fine-grained Management API access: hide unreleased built-in Management API scopes when dev features are off.
+    !EnvSet.values.isDevFeaturesEnabled,
+    () => sql`
+      and not (
+        ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
+        and ${scopes.fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
+      )
+    `
+  );
 
 const buildAssignableScopeExclusion = (excludeRoleId?: string) =>
   conditionalSql(
@@ -72,6 +86,7 @@ const buildResourceSearchConditions = (search: Search, excludeRoleId?: string) =
       from ${scopes.table}
       where ${scopes.fields.resourceId} = ${resources.fields.id}
       and ${scopeCondition}
+      ${buildHiddenManagementApiScopeExclusion()}
       ${buildAssignableScopeExclusion(excludeRoleId)}
     ))`;
   });
@@ -97,6 +112,7 @@ const buildResourceConditions = ({
             select 1
             from ${scopes.table}
             where ${scopes.fields.resourceId} = ${resources.fields.id}
+            ${buildHiddenManagementApiScopeExclusion()}
             ${buildAssignableScopeExclusion(excludeRoleId)}
           )`,
         ]
