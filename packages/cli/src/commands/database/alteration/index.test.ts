@@ -6,8 +6,6 @@ import { createMockPool, createMockQueryResult } from '@silverhand/slonik';
 import Sinon from 'sinon';
 import { vi, expect, afterAll, beforeEach, describe, it } from 'vitest';
 
-import { chooseAlterationsByVersion } from './version.js';
-
 const mockQuery = vi.fn(async (_sql: string, _values: readonly unknown[]) =>
   createMockQueryResult([])
 );
@@ -30,15 +28,14 @@ vi.mock('./utils.js', async (importOriginal) => ({
 }));
 
 const getCurrentDatabaseAlterationTimestamp = vi.fn();
-const doesAlterationStateTableExist = vi.fn();
 const updateDatabaseTimestamp = vi.fn();
 const isTty = vi.fn(() => false);
+const prompt = vi.fn();
 
 vi.doMock('../../../queries/system.js', async (importOriginal) => ({
   // eslint-disable-next-line @typescript-eslint/ban-types
   ...(await importOriginal<object>()),
   getCurrentDatabaseAlterationTimestamp,
-  doesAlterationStateTableExist,
   updateDatabaseTimestamp,
 }));
 
@@ -48,6 +45,11 @@ vi.doMock('../../../utils.js', async (importOriginal) => ({
   isTty,
 }));
 
+vi.doMock('inquirer', () => ({
+  default: { prompt },
+}));
+
+const { chooseAlterationsByVersion } = await import('./version.js');
 const { deployAlterations, getAvailableAlterations } = await import('./index.js');
 
 describe('getAvailableAlterations()', () => {
@@ -119,43 +121,64 @@ describe('deployAlterations()', () => {
     vi.clearAllMocks();
     isTty.mockReturnValue(false);
     getAlterationFiles.mockResolvedValue([...defaultFiles]);
-    doesAlterationStateTableExist.mockResolvedValue(true);
     getCurrentDatabaseAlterationTimestamp.mockResolvedValue(1_663_923_772);
   });
 
-  it('rejects when database is uninitialized and releases the advisory lock', async () => {
-    doesAlterationStateTableExist.mockResolvedValueOnce(false);
+  it('acquires the transaction-scoped PostgreSQL advisory lock with retries disabled', async () => {
+    const transactionSpy = vi.spyOn(pool, 'transaction');
 
-    await expect(
-      deployAlterations(pool, 'latest', { requireInitializedDatabase: true })
-    ).rejects.toThrow('Database is not initialized');
-    expect(mockQuery).toHaveBeenCalledTimes(2);
-    expect(mockQuery.mock.calls[0]?.[0]).toContain('pg_advisory_lock(hashtextextended(');
-    expect(mockQuery.mock.calls[1]?.[0]).toContain('pg_advisory_unlock(hashtextextended(');
+    try {
+      await expect(deployAlterations(pool, 'latest')).resolves.toBe(0);
+
+      expect(transactionSpy).toHaveBeenCalledWith(expect.any(Function), 0);
+      const lockCall = mockQuery.mock.calls.find(([querySql]) =>
+        querySql.includes('pg_advisory_xact_lock(hashtextextended(')
+      );
+      expect(lockCall?.[1]).toEqual(['logto:database-alteration']);
+    } finally {
+      transactionSpy.mockRestore();
+    }
   });
 
-  it('fails fast on invalid target version without acquiring lock', async () => {
-    await expect(deployAlterations(pool, 'invalid-version')).rejects.toThrow(
-      new TypeError('Invalid Version: invalid-version')
-    );
-    expect(mockQuery).not.toHaveBeenCalled();
-  });
-
-  it('acquires and releases the PostgreSQL advisory lock when deploying', async () => {
-    await expect(deployAlterations(pool, 'latest')).resolves.toBe(0);
-
-    expect(mockQuery).toHaveBeenCalledTimes(2);
-    expect(mockQuery.mock.calls[0]?.[0]).toContain('pg_advisory_lock(hashtextextended(');
-    expect(mockQuery.mock.calls[0]?.[1]).toEqual(['logto:database-alteration']);
-    expect(mockQuery.mock.calls[1]?.[0]).toContain('pg_advisory_unlock(hashtextextended(');
-    expect(mockQuery.mock.calls[1]?.[1]).toEqual(['logto:database-alteration']);
-  });
-
-  it('skips the advisory lock during interactive TTY runs without a target', async () => {
-    isTty.mockReturnValueOnce(true);
+  it('returns early without locking during interactive TTY runs when no alterations are pending', async () => {
+    isTty.mockReturnValue(true);
 
     await expect(deployAlterations(pool)).resolves.toBe(0);
+    expect(prompt).not.toHaveBeenCalled();
     expect(mockQuery).not.toHaveBeenCalled();
+  });
+
+  it('resolves interactive TTY target before taking the lock and then deploys under the lock', async () => {
+    const temporaryDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'logto-alt-tty-'));
+
+    try {
+      const scriptPath = path.join(temporaryDirectory, '1.0.0-1663923775-tty.mjs');
+      await fs.writeFile(
+        scriptPath,
+        'export default { up: async () => {}, down: async () => {} };\n'
+      );
+      getAlterationFiles.mockResolvedValue([
+        { filename: '1.0.0-1663923775-tty.js', path: scriptPath },
+      ]);
+      isTty.mockReturnValue(true);
+      prompt.mockImplementationOnce(async () => {
+        // Prompt must run before the advisory lock transaction is opened.
+        expect(mockQuery).not.toHaveBeenCalled();
+
+        return { version: { version: '1.0.0' } };
+      });
+
+      await expect(deployAlterations(pool)).resolves.toBe(1);
+      expect(prompt).toHaveBeenCalledTimes(1);
+      expect(
+        mockQuery.mock.calls.some(([querySql]) =>
+          querySql.includes('pg_advisory_xact_lock(hashtextextended(')
+        )
+      ).toBe(true);
+      expect(updateDatabaseTimestamp).toHaveBeenCalledWith(expect.anything(), 1_663_923_775);
+    } finally {
+      await fs.rm(temporaryDirectory, { recursive: true, force: true });
+    }
   });
 
   it('deploys pending alterations in order and updates database timestamp', async () => {
@@ -173,14 +196,17 @@ describe('deployAlterations()', () => {
 
       await expect(deployAlterations(pool, 'latest')).resolves.toBe(1);
       expect(updateDatabaseTimestamp).toHaveBeenCalledWith(expect.anything(), 1_663_923_775);
-      expect(mockQuery.mock.calls[0]?.[0]).toContain('pg_advisory_lock(hashtextextended(');
-      expect(mockQuery.mock.calls.at(-1)?.[0]).toContain('pg_advisory_unlock(hashtextextended(');
+      expect(
+        mockQuery.mock.calls.some(([querySql]) =>
+          querySql.includes('pg_advisory_xact_lock(hashtextextended(')
+        )
+      ).toBe(true);
     } finally {
       await fs.rm(temporaryDirectory, { recursive: true, force: true });
     }
   });
 
-  it('surfaces non-transactional warning and releases lock when alteration fails', async () => {
+  it('surfaces non-transactional warning and rolls back lock transaction when alteration fails', async () => {
     const temporaryDirectory = await fs.mkdtemp(path.join(os.tmpdir(), 'logto-alt-fail-'));
 
     try {
@@ -197,20 +223,25 @@ describe('deployAlterations()', () => {
         'Non-transactional steps (`beforeUp`/`beforeDown`) may have been applied'
       );
       expect(updateDatabaseTimestamp).not.toHaveBeenCalled();
-      expect(mockQuery.mock.calls[0]?.[0]).toContain('pg_advisory_lock(hashtextextended(');
-      expect(mockQuery.mock.calls.at(-1)?.[0]).toContain('pg_advisory_unlock(hashtextextended(');
+      expect(
+        mockQuery.mock.calls.some(([querySql]) =>
+          querySql.includes('pg_advisory_xact_lock(hashtextextended(')
+        )
+      ).toBe(true);
     } finally {
       await fs.rm(temporaryDirectory, { recursive: true, force: true });
     }
   });
 
-  it('still releases the advisory lock when an error occurs inside the lock', async () => {
+  it('propagates errors occurring inside the lock transaction', async () => {
     getCurrentDatabaseAlterationTimestamp.mockRejectedValueOnce(new Error('db failure'));
 
     await expect(deployAlterations(pool, 'latest')).rejects.toThrow('db failure');
 
-    expect(mockQuery).toHaveBeenCalledTimes(2);
-    expect(mockQuery.mock.calls[0]?.[0]).toContain('pg_advisory_lock(hashtextextended(');
-    expect(mockQuery.mock.calls[1]?.[0]).toContain('pg_advisory_unlock(hashtextextended(');
+    expect(
+      mockQuery.mock.calls.some(([querySql]) =>
+        querySql.includes('pg_advisory_xact_lock(hashtextextended(')
+      )
+    ).toBe(true);
   });
 });

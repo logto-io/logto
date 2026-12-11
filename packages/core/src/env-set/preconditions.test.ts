@@ -9,6 +9,7 @@ const mockPool = { end: mockEnd };
 const mockCreatePoolByEnv = jest.fn(async () => mockPool);
 const mockDeployAlterations = jest.fn();
 const mockGetAvailableAlterations = jest.fn();
+const mockDoesAlterationStateTableExist = jest.fn();
 
 mockEsm('./create-pool.js', () => ({
   default: mockCreatePoolByEnv,
@@ -17,6 +18,10 @@ mockEsm('./create-pool.js', () => ({
 mockEsm('@logto/cli/lib/commands/database/alteration/index.js', () => ({
   deployAlterations: mockDeployAlterations,
   getAvailableAlterations: mockGetAvailableAlterations,
+}));
+
+mockEsm('@logto/cli/lib/queries/system.js', () => ({
+  doesAlterationStateTableExist: mockDoesAlterationStateTableExist,
 }));
 
 const { EnvSet } = await import('./index.js');
@@ -47,6 +52,7 @@ const setEnvValues = (
 describe('runAutoAlterationIfNeeded()', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockDoesAlterationStateTableExist.mockResolvedValue(true);
     // eslint-disable-next-line @silverhand/fp/no-mutation -- restore static env values between tests
     EnvSet.values = originalValues;
   });
@@ -82,9 +88,17 @@ describe('runAutoAlterationIfNeeded()', () => {
       5000,
       'DISABLE_TIMEOUT'
     );
-    expect(mockDeployAlterations).toHaveBeenCalledWith(mockPool, 'next', {
-      requireInitializedDatabase: true,
-    });
+    expect(mockDoesAlterationStateTableExist).toHaveBeenCalledWith(mockPool);
+    expect(mockDeployAlterations).toHaveBeenCalledWith(mockPool, 'next');
+    expect(mockEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects and closes the pool when the database is not initialized', async () => {
+    setEnvValues({ dbAutoAlteration: 'latest' });
+    mockDoesAlterationStateTableExist.mockResolvedValueOnce(false);
+
+    await expect(runAutoAlterationIfNeeded()).rejects.toThrow('Database is not initialized');
+    expect(mockDeployAlterations).not.toHaveBeenCalled();
     expect(mockEnd).toHaveBeenCalledTimes(1);
   });
 

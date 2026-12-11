@@ -8,7 +8,6 @@ import type { CommandModule } from 'yargs';
 
 import { createPoolFromConfig } from '../../../database.js';
 import {
-  doesAlterationStateTableExist,
   getCurrentDatabaseAlterationTimestamp,
   updateDatabaseTimestamp,
 } from '../../../queries/system.js';
@@ -20,7 +19,11 @@ import {
   getTimestampFromFilename,
   chooseRevertAlterationsByTimestamp,
 } from './utils.js';
-import { chooseAlterationsByVersion, chooseRevertAlterationsByVersion } from './version.js';
+import {
+  chooseAlterationsByVersion,
+  chooseAlterationTargetVersion,
+  chooseRevertAlterationsByVersion,
+} from './version.js';
 
 const importAlterationScript = async (filePath: string): Promise<AlterationScript> => {
   // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
@@ -59,27 +62,18 @@ export const getAvailableAlterations = async (
 const alterationLockKey = 'logto:database-alteration';
 
 /**
- * Serializes concurrent alteration deployments with a PostgreSQL session-level advisory lock.
- * Requires a direct PostgreSQL connection or session pooling (not PgBouncer transaction pooling).
+ * Serializes concurrent alteration deployments with a PostgreSQL transaction-scoped advisory lock.
+ * Passing `0` disables Slonik's transaction retries so a transient `40xxx` error cannot re-run the
+ * entire deployment callback.
  */
 const withAlterationLock = async <T>(pool: DatabasePool, callback: () => Promise<T>): Promise<T> =>
-  pool.connect(async (lockConnection) => {
-    await lockConnection.query(
-      sql`select pg_advisory_lock(hashtextextended(${alterationLockKey}, 0))`
+  pool.transaction(async (lockTransaction) => {
+    await lockTransaction.query(
+      sql`select pg_advisory_xact_lock(hashtextextended(${alterationLockKey}, 0))`
     );
 
-    try {
-      return await callback();
-    } finally {
-      try {
-        await lockConnection.query(
-          sql`select pg_advisory_unlock(hashtextextended(${alterationLockKey}, 0))`
-        );
-      } catch (unlockError: unknown) {
-        consoleLog.warn('Failed to release database alteration advisory lock:', unlockError);
-      }
-    }
-  });
+    return callback();
+  }, 0);
 
 /**
  * IMPORTANT: Logto Cloud has a parallel implementation of this logic in `CoreAlterationClient`
@@ -143,32 +137,24 @@ const deployAlteration = async (
   consoleLog.info(`Run alteration ${filename} \`${action}()\` function succeeded`);
 };
 
-export type DeployAlterationsOptions = {
-  /**
-   * When true, fail with a clear error if the database has not been seeded yet instead of
-   * attempting to run alterations from timestamp 0 against an empty database.
-   */
-  requireInitializedDatabase?: boolean;
-};
+export const deployAlterations = async (pool: DatabasePool, target?: string) => {
+  // Resolve interactive TTY target selection before taking the lock so waiting for user input
+  // never holds a database lock or an open transaction.
+  const resolvedTarget =
+    !target && isTty()
+      ? await chooseAlterationTargetVersion(await getAvailableAlterations(pool))
+      : target;
 
-export const deployAlterations = async (
-  pool: DatabasePool,
-  target?: string,
-  { requireInitializedDatabase = false }: DeployAlterationsOptions = {}
-) => {
-  // Validate the target version early so invalid values fail fast even when no alterations are pending.
-  await chooseAlterationsByVersion([], target);
+  if (!target && isTty() && !resolvedTarget) {
+    consoleLog.info('Found 0 alteration to deploy');
 
-  const runDeploy = async () => {
-    if (requireInitializedDatabase && !(await doesAlterationStateTableExist(pool))) {
-      throw new Error(
-        'Database is not initialized. Run `npm run cli db seed` before enabling `DB_AUTO_ALTERATION`.'
-      );
-    }
+    return 0;
+  }
 
+  return withAlterationLock(pool, async () => {
     const alterations = await chooseAlterationsByVersion(
       await getAvailableAlterations(pool),
-      target
+      resolvedTarget
     );
 
     consoleLog.info(
@@ -184,14 +170,7 @@ export const deployAlterations = async (
     }
 
     return alterations.length;
-  };
-
-  // Skip the advisory lock during interactive TTY prompts so waiting for user input cannot hold a database lock.
-  if (!target && isTty()) {
-    return runDeploy();
-  }
-
-  return withAlterationLock(pool, runDeploy);
+  });
 };
 
 const revertAlterations = async (alterations: AlterationFile[], pool: DatabasePool) => {

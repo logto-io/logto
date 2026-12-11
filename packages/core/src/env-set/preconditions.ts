@@ -2,6 +2,7 @@ import {
   deployAlterations,
   getAvailableAlterations,
 } from '@logto/cli/lib/commands/database/alteration/index.js';
+import { doesAlterationStateTableExist } from '@logto/cli/lib/queries/system.js';
 import { ServiceLogs, Systems } from '@logto/schemas';
 import { ConsoleLog, isKeyInObject } from '@logto/shared';
 import { conditionalString } from '@silverhand/essentials';
@@ -38,7 +39,13 @@ export const runAutoAlterationIfNeeded = async () => {
   );
 
   try {
-    await deployAlterations(pool, target, { requireInitializedDatabase: true });
+    if (!(await doesAlterationStateTableExist(pool))) {
+      throw new Error(
+        'Database is not initialized. Run `npm run cli db seed` before enabling `DB_AUTO_ALTERATION`.'
+      );
+    }
+
+    await deployAlterations(pool, target);
   } finally {
     await pool.end();
   }

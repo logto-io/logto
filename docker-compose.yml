@@ -12,8 +12,8 @@ services:
     environment:
       - TRUST_PROXY_HEADER=1
       - DB_URL=postgres://postgres:p0stgr3s@postgres:5432/logto
-      # Optional automatic database alteration on startup. Set to a truthy value (`true`/`1`) to
-      # deploy up to `latest`, or specify a target such as `latest`, `next`, or `v1.47.0`.
+      # Optional automatic database alteration on startup. Set to a truthy value (`true`/`1`) or
+      # `latest` to deploy released alterations, or `next` to include unreleased alterations (e.g. `edge`).
       - DB_AUTO_ALTERATION
       # Optional default grace period, in seconds, for OIDC private key rotation when the API
       # request omits `rotationGracePeriod`.

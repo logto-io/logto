@@ -42,7 +42,6 @@
     "@silverhand/eslint-config": "^6.1.0",
     "@silverhand/ts-config": "^6.1.0",
     "@types/node": "^26.0.0",
-    "@types/semver": "^7.3.12",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^8.56.0",
     "lint-staged": "^15.0.0",
@@ -66,7 +65,6 @@
     "find-up": "^7.0.0",
     "libphonenumber-js": "^1.12.6",
     "nanoid": "^5.0.9",
-    "semver": "^7.3.8",
     "ua-parser-js": "^2.0.3"
   }
 }

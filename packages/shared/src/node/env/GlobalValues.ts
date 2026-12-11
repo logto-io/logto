@@ -8,7 +8,6 @@ import {
   yes,
   type Optional,
 } from '@silverhand/essentials';
-import { valid } from 'semver';
 
 import UrlSet from './UrlSet.js';
 import { throwErrorWithDsnMessage } from './throw-errors.js';
@@ -65,15 +64,18 @@ export const parseNonNegativeIntegerEnv = (value?: string, fallback = 0): number
   return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : fallback;
 };
 
+export type DatabaseAutoAlterationTarget = 'latest' | 'next';
+
 /**
- * Parses `DB_AUTO_ALTERATION` into an alteration target version for startup auto-alteration.
+ * Parses `DB_AUTO_ALTERATION` into an alteration target for startup auto-alteration.
  *
- * - Truthy values recognized by `yes()` (`1`, `true`, `y`, `yes`, ...) default to `'latest'`.
- * - `'latest'`, `'next'` (case-insensitive), or a valid semver version (e.g. `'v1.47.0'`) is used
- *   as the target version.
+ * - Truthy values recognized by `yes()` (`1`, `true`, `y`, `yes`, ...) or `'latest'` map to `'latest'`.
+ * - `'next'` (case-insensitive) includes unreleased alterations (for example, the `edge` image).
  * - Any other value (unset, blank, `'false'`, `'0'`, etc.) is treated as falsy (`undefined`).
  */
-export const parseDatabaseAutoAlterationEnv = (value?: string): Optional<string> => {
+export const parseDatabaseAutoAlterationEnv = (
+  value?: string
+): Optional<DatabaseAutoAlterationTarget> => {
   const normalized = value?.trim();
 
   if (!normalized) {
@@ -90,7 +92,7 @@ export const parseDatabaseAutoAlterationEnv = (value?: string): Optional<string>
     return lower;
   }
 
-  return valid(normalized) ?? undefined;
+  return undefined;
 };
 
 const addSsrfAllowedAddress = (list: BlockList, entry: string) => {
@@ -226,8 +228,8 @@ export default class GlobalValues {
   public readonly isCloud = yes(getEnv('IS_CLOUD'));
 
   /**
-   * Target version for automatic database alteration on startup (for example `'latest'`, `'next'`,
-   * or `'v1.47.0'`). Truthy values such as `true` or `1` default to `'latest'`. Ignored in Cloud.
+   * Target for automatic database alteration on startup (`'latest'` or `'next'`).
+   * Truthy values such as `true` or `1` map to `'latest'`. Ignored in Cloud.
    */
   public readonly dbAutoAlteration = this.isCloud
     ? undefined

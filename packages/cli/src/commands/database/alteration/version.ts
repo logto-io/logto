@@ -28,6 +28,36 @@ const getAlterationVersions = (alterations: readonly AlterationFile[]) =>
 const latestTag = 'latest';
 const nextTag = 'next';
 
+const promptForTargetVersion = async (versions: readonly SemVer[]) => {
+  const { version } = await inquirer.prompt<{ version: SemVer }>({
+    type: 'list',
+    message: 'Choose the alteration target version',
+    name: 'version',
+    choices: versions.map((semVersion) => ({
+      name: semVersion.version,
+      value: semVersion,
+    })),
+  });
+
+  return version;
+};
+
+/**
+ * Interactively prompts for the target alteration version so callers can resolve the target
+ * before acquiring a database lock. Returns `undefined` when no versioned alterations are pending.
+ */
+export const chooseAlterationTargetVersion = async (alterations: readonly AlterationFile[]) => {
+  const versions = getAlterationVersions(alterations);
+
+  if (versions.length === 0) {
+    return;
+  }
+
+  const version = await promptForTargetVersion(versions);
+
+  return version.version;
+};
+
 export const chooseAlterationsByVersion = async (
   alterations: readonly AlterationFile[],
   initialVersion?: string
@@ -63,28 +93,17 @@ export const chooseAlterationsByVersion = async (
       return firstVersion;
     }
 
+    if (initialSemVersion) {
+      return initialSemVersion;
+    }
+
     if (!isTty()) {
       assert(initialSemVersion, new Error('Missing target version'));
 
       return initialSemVersion;
     }
 
-    const { version } = await inquirer.prompt<{ version: SemVer }>(
-      {
-        type: 'list',
-        message: 'Choose the alteration target version',
-        name: 'version',
-        choices: versions.map((semVersion) => ({
-          name: semVersion.version,
-          value: semVersion,
-        })),
-      },
-      {
-        version: initialSemVersion,
-      }
-    );
-
-    return version;
+    return promptForTargetVersion(versions);
   };
 
   const targetVersion = await getTargetVersion();

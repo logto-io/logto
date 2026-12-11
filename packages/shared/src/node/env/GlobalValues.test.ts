@@ -169,6 +169,7 @@ describe('parseDatabaseAutoAlterationEnv', () => {
     expect(parseDatabaseAutoAlterationEnv('no')).toBeUndefined();
     expect(parseDatabaseAutoAlterationEnv('off')).toBeUndefined();
     expect(parseDatabaseAutoAlterationEnv('flase')).toBeUndefined();
+    expect(parseDatabaseAutoAlterationEnv('v1.47.0')).toBeUndefined();
     expect(parseDatabaseAutoAlterationEnv('invalid-version')).toBeUndefined();
   });
 
@@ -179,13 +180,11 @@ describe('parseDatabaseAutoAlterationEnv', () => {
     expect(parseDatabaseAutoAlterationEnv('yes')).toBe('latest');
   });
 
-  it('normalizes latest/next and valid semver targets', () => {
+  it('normalizes latest and next targets', () => {
     expect(parseDatabaseAutoAlterationEnv('latest')).toBe('latest');
     expect(parseDatabaseAutoAlterationEnv('LATEST')).toBe('latest');
     expect(parseDatabaseAutoAlterationEnv('next')).toBe('next');
     expect(parseDatabaseAutoAlterationEnv(' NEXT ')).toBe('next');
-    expect(parseDatabaseAutoAlterationEnv('v1.47.0')).toBe('1.47.0');
-    expect(parseDatabaseAutoAlterationEnv(' 1.47.0-beta.1 ')).toBe('1.47.0-beta.1');
   });
 });
 
