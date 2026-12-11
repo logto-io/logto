@@ -1,6 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createManagementApi } from './management.js';
+import {
+  ClientCredentialsError,
+  createManagementApi,
+  readonlyManagementApiScopes,
+} from './management.js';
 import { getAbortReason } from './timeout.js';
 
 const jsonResponse = (body: unknown, status = 200, headers?: Record<string, string>) =>
@@ -232,5 +236,124 @@ describe('Management API token recovery', () => {
       page: '2',
       page_size: '1',
     });
+  });
+});
+
+describe('Management API explicit scopes', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('should deduplicate scopes, accept reordered matches, and recover on 401', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function -- Silence unexpected warnings if any.
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const mockFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          access_token: 'scoped-token-1',
+          expires_in: 3600,
+          scope: 'create:users read:users',
+        })
+      )
+      .mockResolvedValueOnce(jsonResponse({ error: 'Unauthorized' }, 401))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          access_token: 'scoped-token-2',
+          expires_in: 3600,
+          scope: 'read:users create:users',
+        })
+      )
+      .mockResolvedValueOnce(jsonResponse([]));
+    vi.stubGlobal('fetch', mockFetch);
+
+    const { apiClient } = createManagementApi('test-tenant', {
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret',
+      scopes: ['read:users', 'create:users', 'read:users'],
+    });
+
+    const first = await apiClient.get('/api/users' as never);
+    const second = await apiClient.get('/api/users' as never);
+
+    expect(first.response.status).toBe(401);
+    expect(second.response.status).toBe(200);
+    expect(warnSpy).not.toHaveBeenCalled();
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+
+    const tokenRequestBody = new URLSearchParams(String(mockFetch.mock.calls[0]?.[1]?.body));
+    expect(tokenRequestBody.get('scope')).toBe('read:users create:users');
+    expect(tokenRequestBody.get('resource')).toBe('https://test-tenant.logto.app/api');
+  });
+
+  it('should proceed with a granted subset of readonlyManagementApiScopes and warn once', async () => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function -- Silence expected warnings in this test.
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const grantedScopes = readonlyManagementApiScopes.slice(0, 12).join(' ');
+    const mockFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          access_token: 'readonly-subset-token',
+          expires_in: 3600,
+          scope: grantedScopes,
+        })
+      )
+      .mockResolvedValueOnce(jsonResponse([]))
+      .mockResolvedValueOnce(jsonResponse([]));
+    vi.stubGlobal('fetch', mockFetch);
+
+    const { apiClient } = createManagementApi({
+      tenantId: 'test-tenant',
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret',
+      scopes: readonlyManagementApiScopes,
+    });
+
+    const first = await apiClient.get('/api/users' as never);
+    const second = await apiClient.get('/api/roles' as never);
+
+    expect(first.response.status).toBe(200);
+    expect(second.response.status).toBe(200);
+    expect(mockFetch).toHaveBeenCalledTimes(3);
+    expect(warnSpy).toHaveBeenCalledTimes(1);
+    expect(warnSpy.mock.calls[0]?.[0]).toContain(readonlyManagementApiScopes[12]);
+    expect(warnSpy.mock.calls[0]?.[0]).toContain(readonlyManagementApiScopes[13]);
+  });
+
+  it('should throw without caching on empty or unexpected scopes and recover', async () => {
+    const mockFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(jsonResponse({ access_token: 'empty-token', expires_in: 3600 }))
+      .mockResolvedValueOnce(
+        jsonResponse({ access_token: 'unexpected-token', expires_in: 3600, scope: 'all' })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          access_token: 'subject-token-m2m',
+          expires_in: 3600,
+          scope: 'create:subject_tokens',
+        })
+      )
+      .mockResolvedValueOnce(jsonResponse({ subjectToken: 'sub_123', expiresIn: 600 }, 201));
+    vi.stubGlobal('fetch', mockFetch);
+
+    const { apiClient } = createManagementApi('test-tenant', {
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret',
+      scopes: ['create:subject_tokens'],
+    });
+
+    await expect(apiClient.post('/api/subject-tokens' as never)).rejects.toBeInstanceOf(
+      ClientCredentialsError
+    );
+    await expect(apiClient.post('/api/subject-tokens' as never)).rejects.toBeInstanceOf(
+      ClientCredentialsError
+    );
+
+    const result = await apiClient.post('/api/subject-tokens' as never);
+    expect(result.response.status).toBe(201);
+    expect(mockFetch).toHaveBeenCalledTimes(4);
   });
 });

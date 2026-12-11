@@ -45,6 +45,7 @@
     "openapi-fetch": "^0.14.0"
   },
   "devDependencies": {
+    "@logto/schemas": "workspace:^",
     "@silverhand/eslint-config": "^6.1.0",
     "@silverhand/ts-config": "^6.1.0",
     "@vitest/coverage-v8": "^4.1.12",
