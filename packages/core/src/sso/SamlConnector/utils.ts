@@ -1,10 +1,11 @@
 import { X509Certificate } from 'node:crypto';
 
-import * as validator from '@authenio/samlify-node-xmllint';
+import * as xmllintValidator from '@authenio/samlify-xmllint-wasm';
 import { ssoSamlAssertionContentGuard, type SsoSamlAssertionContent } from '@logto/schemas';
 import { type Optional, appendPath, tryThat } from '@silverhand/essentials';
 import { conditional } from '@silverhand/essentials';
 import { HTTPError } from 'got';
+import pLimit from 'p-limit';
 import * as saml from 'samlify';
 import { z } from 'zod';
 
@@ -27,6 +28,13 @@ import {
 } from '../types/saml.js';
 
 type ESamlHttpRequest = Parameters<saml.ServiceProviderInstance['parseLoginResponse']>[2];
+
+// Each validation starts its own xmllint worker thread, so cap how many run at once.
+const limitSchemaValidation = pLimit(2);
+const validator = {
+  validate: async (xml: string) =>
+    limitSchemaValidation(async () => xmllintValidator.validate(xml)),
+};
 
 /**
  * Return the parsed SAML metadata using SAML identity provider initiated with SAML metadata.

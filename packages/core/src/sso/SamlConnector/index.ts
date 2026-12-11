@@ -340,7 +340,7 @@ class SamlConnector {
 
     if (idpMetadataXml) {
       // Samlify validator swallows the error, validate the XML metadata on our own.
-      // Other appearance of SAML metadata validator is using '@authenio/samlify-node-xmllint',
+      // Other appearance of SAML metadata validator is using '@authenio/samlify-xmllint-wasm',
       // but this validator failed to resolve a valid XML file. Align the use of validator later on.
       try {
         XMLValidator.validate(idpMetadataXml, {
