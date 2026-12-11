@@ -72,7 +72,7 @@ const queries = new MockQueries({
   customProfileFields,
 });
 const connectorLibrary = createConnectorLibrary(queries, {
-  getClient: jest.fn(),
+  getMessagingClient: jest.fn(),
 });
 
 const getLogtoConnectors = jest.spyOn(connectorLibrary, 'getLogtoConnectors');

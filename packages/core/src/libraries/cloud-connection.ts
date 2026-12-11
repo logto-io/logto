@@ -9,6 +9,7 @@ import { z } from 'zod';
 import { EnvSet } from '#src/env-set/index.js';
 import { safeParseJson } from '#src/utils/json.js';
 
+import { mapHostedMessagingError } from './hosted-messaging.js';
 import { type LogtoConfigLibrary } from './logto-config.js';
 
 export const cloudConnectionGuard = cloudConnectionDataGuard.extend({
@@ -31,10 +32,16 @@ const accessTokenResponseGuard = z.object({
  * The `CloudScope.FetchCustomJwt` is added for now because it needs to call the cloud custom JWT service API.
  * The `CloudScope.ReportSubscriptionUpdates` is added since we need to report subscription updates to the cloud.
  */
-const scopes: string[] = [
+const baseScopes: readonly string[] = [
   CloudScope.SendEmail,
   CloudScope.FetchCustomJwt,
   CloudScope.ReportSubscriptionUpdates,
+];
+
+const getScopes = (): string[] => [
+  ...baseScopes,
+  // Built-in SMS service: gate send:sms behind dev features until legacy /services/send-sms is removed in Cloud
+  ...(EnvSet.values.isDevFeaturesEnabled ? [CloudScope.SendSms] : []),
 ];
 const accessTokenExpirationMargin = 60;
 
@@ -57,6 +64,7 @@ const cloudResourceCacheKey = '';
 /** The library for connecting to Logto Cloud service. */
 export class CloudConnectionLibrary {
   private client?: Client<typeof router>;
+  private messagingClient?: Client<typeof router>;
   /** The minted tokens by resource. Audiences differ, so they are never interchangeable. */
   private readonly accessTokenCache = new Map<string, MintedAccessToken>();
 
@@ -84,7 +92,7 @@ export class CloudConnectionLibrary {
    * @returns The access token for the Cloud service.
    */
   public getAccessToken = async (): Promise<string> =>
-    this.getCachedAccessToken(cloudResourceCacheKey, scopes.join(' '));
+    this.getCachedAccessToken(cloudResourceCacheKey, getScopes().join(' '));
 
   /**
    * Get the access token for invoking the script-runner Worker directly, minted with the same
@@ -122,6 +130,18 @@ export class CloudConnectionLibrary {
     }
 
     return this.client;
+  };
+
+  public getMessagingClient = async (): Promise<Client<typeof router>> => {
+    if (!this.messagingClient) {
+      const client = await this.getClient();
+      this.messagingClient = new Client<typeof router>({
+        ...client.config,
+        before: { error: mapHostedMessagingError },
+      });
+    }
+
+    return this.messagingClient;
   };
 
   /**

@@ -5,9 +5,10 @@ import {
   type SmsConnector,
   type EmailConnector,
   demoConnectorIds,
+  HostedMessagingError,
+  serviceConnectorIds,
   TemplateType,
 } from '@logto/connector-kit';
-import { ServiceConnector } from '@logto/connector-kit';
 import { phoneRegEx, emailRegEx } from '@logto/core-kit';
 import { jsonObjectGuard, ConnectorType } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
@@ -23,8 +24,8 @@ import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 export default function connectorConfigTestingRoutes<T extends ManagementApiRouter>(
   ...[router, { cloudConnection, connectors }]: RouterInitArgs<T>
 ) {
-  const { getClient } = cloudConnection;
   const { getI18nEmailTemplate } = connectors;
+  const { getMessagingClient } = cloudConnection;
 
   router.post(
     '/connectors/:factoryId/test',
@@ -36,7 +37,7 @@ export default function connectorConfigTestingRoutes<T extends ManagementApiRout
         config: jsonObjectGuard,
         locale: string().optional(),
       }),
-      status: [204, 400, 404],
+      status: [204, 400, 404, 429],
     }),
     async (ctx, next) => {
       const {
@@ -77,22 +78,38 @@ export default function connectorConfigTestingRoutes<T extends ManagementApiRout
       } = await buildRawConnector<typeof CloudRouter, SmsConnector | EmailConnector>(
         connectorFactory,
         notImplemented,
-        conditional(ServiceConnector.Email === connectorFactory.metadata.id && getClient),
+        conditional(
+          serviceConnectorIds.includes(connectorFactory.metadata.id) && getMessagingClient
+        ),
         conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate)
       );
 
-      await sendMessage(
-        {
-          to: subject,
-          type: TemplateType.Generic,
-          payload: {
-            code: '000000',
-            ...conditional(locale && { locale }),
+      try {
+        await sendMessage(
+          {
+            to: subject,
+            type: TemplateType.Generic,
+            payload: {
+              code: '000000',
+              ...conditional(locale && { locale }),
+            },
+            ip: ctx.request.ip,
           },
-          ip: ctx.request.ip,
-        },
-        config
-      );
+          config
+        );
+      } catch (error: unknown) {
+        if (error instanceof HostedMessagingError) {
+          throw new RequestError(
+            { code: 'connector.usage_limit_exceeded', status: 429 },
+            {
+              reason: error.reason,
+              ...conditional(error.countryCode && { countryCode: error.countryCode }),
+            }
+          );
+        }
+
+        throw error;
+      }
 
       ctx.status = 204;
 

@@ -8,7 +8,7 @@ import type {
 } from '@logto/connector-kit';
 import {
   validateConfig,
-  ServiceConnector,
+  serviceConnectorIds,
   ConnectorType,
   TemplateType,
 } from '@logto/connector-kit';
@@ -26,10 +26,10 @@ export type ConnectorLibrary = ReturnType<typeof createConnectorLibrary>;
 
 export const createConnectorLibrary = (
   queries: Queries,
-  cloudConnection: Pick<CloudConnectionLibrary, 'getClient'>
+  cloudConnection: Pick<CloudConnectionLibrary, 'getMessagingClient'>
 ) => {
   const { findAllConnectors, findAllConnectorsWellKnown } = queries.connectors;
-  const { getClient } = cloudConnection;
+  const { getMessagingClient } = cloudConnection;
 
   const getConnectorConfig = async (id: string): Promise<unknown> => {
     const connectors = await findAllConnectors();
@@ -89,7 +89,9 @@ export const createConnectorLibrary = (
           const { rawConnector, rawMetadata } = await buildRawConnector(
             connectorFactory,
             async () => getConnectorConfig(id),
-            conditional(connectorFactory.metadata.id === ServiceConnector.Email && getClient),
+            conditional(
+              serviceConnectorIds.includes(connectorFactory.metadata.id) && getMessagingClient
+            ),
             conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate)
           );
 
