@@ -6,6 +6,7 @@ import {
 } from '@logto/schemas';
 import { z } from 'zod';
 
+import { isDevFeaturesEnabled } from '#src/constants.js';
 import { WebHookApiTest, getSupportedHookEvents } from '#src/helpers/hook.js';
 import { waitFor } from '#src/utils.js';
 
@@ -96,6 +97,9 @@ export const createDataHookFixture = (port: number, hookName: string): DataHookF
 
 const organizationEventPrefixes = ['Organization', 'OrganizationRole', 'OrganizationScope'];
 
+// Fine-grained Management API access: routes only mounted when dev features are enabled.
+const devFeatureOnlyHookRoutes = new Set<string>(['PUT /roles/:id/scopes']);
+
 const isOrganizationEvent = (event: string): boolean =>
   organizationEventPrefixes.some((prefix) => event.startsWith(prefix));
 
@@ -109,7 +113,9 @@ export const partitionManagementApiHookKeys = (): {
   organizationKeys: string[];
   nonOrganizationKeys: string[];
 } => {
-  const entries = Object.entries(managementApiHooksRegistration);
+  const entries = Object.entries(managementApiHooksRegistration).filter(
+    ([key]) => isDevFeaturesEnabled || !devFeatureOnlyHookRoutes.has(key)
+  );
   return {
     organizationKeys: entries.filter(([, event]) => isOrganizationEvent(event)).map(([key]) => key),
     nonOrganizationKeys: entries

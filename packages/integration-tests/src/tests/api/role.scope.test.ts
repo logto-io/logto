@@ -7,8 +7,10 @@ import {
   createRole,
   deleteScopeFromRole,
   getRoleScopes,
+  replaceRoleScopes,
 } from '#src/api/role.js';
 import { createScope } from '#src/api/scope.js';
+import { devFeatureDisabledTest, devFeatureTest } from '#src/utils.js';
 
 describe('roles scopes', () => {
   it('should get role scopes successfully', async () => {
@@ -124,4 +126,44 @@ describe('roles scopes', () => {
     );
     expect(response instanceof HTTPError && response.response.status).toBe(404);
   });
+
+  // Fine-grained Management API access: `PUT /roles/:id/scopes` replaces a role's assigned scopes atomically.
+  devFeatureTest.describe('PUT /roles/:id/scopes', () => {
+    it('replaces and clears role scopes atomically', async () => {
+      const role = await createRole({});
+      const resource = await createResource();
+      const scope1 = await createScope(resource.id);
+      const scope2 = await createScope(resource.id);
+      const scope3 = await createScope(resource.id);
+
+      await assignScopesToRole([scope1.id, scope2.id], role.id);
+
+      await replaceRoleScopes([scope2.id, scope3.id, scope3.id], role.id);
+      const replacedScopes = await getRoleScopes(role.id);
+      expect(replacedScopes).toHaveLength(2);
+      expect(new Set(replacedScopes.map(({ id }) => id))).toEqual(new Set([scope2.id, scope3.id]));
+
+      await replaceRoleScopes([], role.id);
+      const clearedScopes = await getRoleScopes(role.id);
+      expect(clearedScopes).toEqual([]);
+    });
+
+    it('rejects assigning Management API scopes to a user role', async () => {
+      const userRole = await createRole({});
+      const response = await replaceRoleScopes(
+        [defaultManagementApi.scopes[0]!.id],
+        userRole.id
+      ).catch((error: unknown) => error);
+      expect(response instanceof HTTPError && response.response.status).toBe(400);
+    });
+  });
+
+  devFeatureDisabledTest.it(
+    'returns 405 for PUT /roles/:id/scopes when dev features are disabled',
+    async () => {
+      const role = await createRole({});
+      const response = await replaceRoleScopes([], role.id).catch((error: unknown) => error);
+      expect(response instanceof HTTPError && response.response.status).toBe(405);
+    }
+  );
 });

@@ -63,6 +63,11 @@ export const assignScopesToRole = async (scopeIds: string[], roleId: string) =>
     })
     .json<Scope[]>();
 
+export const replaceRoleScopes = async (scopeIds: string[], roleId: string) =>
+  authedAdminApi.put(`roles/${roleId}/scopes`, {
+    json: { scopeIds },
+  });
+
 export const deleteScopeFromRole = async (scopeId: string, roleId: string) =>
   authedAdminApi.delete(`roles/${roleId}/scopes/${scopeId}`);
 

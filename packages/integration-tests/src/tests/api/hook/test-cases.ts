@@ -1,3 +1,4 @@
+import { isDevFeaturesEnabled } from '#src/constants.js';
 import { type OrganizationApiTest } from '#src/helpers/organization.js';
 import { generateName } from '#src/utils.js';
 
@@ -87,6 +88,18 @@ export const roleDataHookTestCases: TestCase[] = [
     endpoint: `roles/{roleId}/scopes`,
     payload: { scopeIds: ['{scopeId}'] },
   },
+  // Fine-grained Management API access: `PUT /roles/:id/scopes` is only mounted when dev features are enabled.
+  ...(isDevFeaturesEnabled
+    ? [
+        {
+          route: 'PUT /roles/:id/scopes',
+          event: 'Role.Scopes.Updated',
+          method: 'put' as const,
+          endpoint: `roles/{roleId}/scopes`,
+          payload: { scopeIds: ['{scopeId}'] },
+        },
+      ]
+    : []),
   {
     route: 'DELETE /roles/:id/scopes/:scopeId',
     event: 'Role.Scopes.Updated',
