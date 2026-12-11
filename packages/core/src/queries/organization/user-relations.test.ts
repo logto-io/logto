@@ -58,7 +58,7 @@ describe('UserRelationQueries', () => {
       join "organizations"
         on "organization_user_relations"."organization_id" = "organizations"."id"
       where "organization_user_relations"."user_id" = $1
-      order by "organizations"."created_at", "organizations"."id"
+      order by "organizations"."name", "organizations"."id"
     `;
 
     await expect(queries.getOrganizationIdsAndNamesByUserId('user-id')).resolves.toEqual(

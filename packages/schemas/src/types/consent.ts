@@ -67,28 +67,25 @@ export const publicOrganizationGuard = Organizations.guard
     name: true,
   })
   .extend({
+    /**
+     * Whether the organization's stored consent does not cover the current request: the
+     * organization is not connected to the application yet, or `missingResourceScopes` is not
+     * empty. When `false`, the user still confirms once to grant the current session.
+     */
+    isConsentRequired: z.boolean().optional(),
     missingResourceScopes: missingResourceScopesGuard.array().optional(),
+    /** App-enabled scopes previously approved for this organization across devices. */
+    consentedResourceScopes: missingResourceScopesGuard.array().optional(),
   });
 
 export type PublicOrganization = z.infer<typeof publicOrganizationGuard>;
 
-/**
- * Define the per-organization connection status and split between newly requested and previously
- * consented scopes for the experience consent page.
- */
-export const organizationConsentScopesResponseGuard = z.object({
-  isConnected: z.boolean(),
-  missingResourceScopes: missingResourceScopesGuard.array(),
-  consentedResourceScopes: missingResourceScopesGuard.array(),
-});
-
-export type OrganizationConsentScopesResponse = z.infer<
-  typeof organizationConsentScopesResponseGuard
->;
-
+/** Consent screen payload returned by `GET /api/interaction/consent`. */
 export const consentInfoResponseGuard = z.object({
   application: publicApplicationGuard.merge(applicationSignInExperienceGuard.partial()),
   user: publicUserInfoGuard,
+  /** Pinned target organization ID in Bound Mode (`organization_id` param). */
+  organizationId: z.string().optional(),
   organizations: publicOrganizationGuard.array().optional(),
   missingOIDCScope: z.string().array().optional(),
   missingResourceScopes: missingResourceScopesGuard.array().optional(),
