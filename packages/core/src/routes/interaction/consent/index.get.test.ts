@@ -22,6 +22,7 @@ import {
   orgC,
   orgReadScope,
   orgWriteScope,
+  personalScope,
   thirdPartyApp,
   type SetupConsentRouteOptions,
 } from './index.test-utils.js';
@@ -243,5 +244,62 @@ describe('GET /interaction/consent', () => {
     expect(body.organizations?.[0]).not.toHaveProperty('consentedResourceScopes');
     expect(spies.getOrganizationsByUserId).toHaveBeenCalledWith(mockUser.id);
     expect(spies.getOrganizationIdsAndNamesByUserId).not.toHaveBeenCalled();
+  });
+
+  it('surfaces legacy Grant.rejected scopes as missing in the personal and organization columns without leaking unavailable scopes', async () => {
+    const { requester, spies } = setupConsentRouteTest({
+      interactionParams: {
+        scope: `${ReservedScope.OpenId} ${UserScope.Organizations} ${personalScope.name} ${orgApiReadScope.name} ${orgApiWriteScope.name} unknown:scope`,
+      },
+      userOrganizations: [{ id: orgA.id, name: orgA.name }],
+      consentRows: {
+        [orgA.id]: {
+          tenantId: defaultTenantId,
+          applicationId: thirdPartyApp.id,
+          userId: mockUser.id,
+          organizationId: orgA.id,
+          organizationScopes: [],
+          resourceScopes: {
+            [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
+          },
+        },
+      },
+      promptDetails: { missingOIDCScope: [], missingResourceScopes: {} },
+      grantRejectedResources: {
+        [apiResource.indicator]: `${personalScope.name} ${orgApiWriteScope.name} unknown:scope`,
+      },
+    });
+
+    const response = await requester.get('/interaction/consent');
+    const body = consentInfoResponseGuard.parse(response.body);
+
+    expect(response.status).toBe(200);
+    expect(spies.findGrant).toHaveBeenCalledWith('session-grant');
+    // The org-level `org_api:write` stays out of the personal column.
+    expect(summarizeScopes(body.missingResourceScopes)).toEqual([
+      { indicator: apiResource.indicator, scopes: [personalScope.name] },
+    ]);
+    expect(body.organizations?.[0]).toMatchObject({ id: orgA.id, isConsentRequired: true });
+    expect(summarizeScopes(body.organizations?.[0]?.missingResourceScopes)).toEqual([
+      { indicator: apiResource.indicator, scopes: [orgApiWriteScope.name] },
+    ]);
+    expect(summarizeScopes(body.organizations?.[0]?.consentedResourceScopes)).toEqual([
+      { indicator: apiResource.indicator, scopes: [orgApiReadScope.name] },
+    ]);
+  });
+
+  it.each<[string, SetupConsentRouteOptions]>([
+    ['dev features are disabled', { isDevFeaturesEnabled: false }],
+    ['the application is first-party', { app: firstPartyApp }],
+  ])('does not read the session Grant when %s', async (_, options) => {
+    const { requester, spies } = setupConsentRouteTest({
+      ...options,
+      grantRejectedResources: { [apiResource.indicator]: orgApiWriteScope.name },
+    });
+
+    const response = await requester.get('/interaction/consent');
+
+    expect(response.status).toBe(200);
+    expect(spies.findGrant).not.toHaveBeenCalled();
   });
 });

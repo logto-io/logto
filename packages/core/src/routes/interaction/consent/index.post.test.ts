@@ -258,4 +258,32 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     expect(flagOff.spies.upsertConsentedScopes).not.toHaveBeenCalled();
     expect(flagOff.spies.insertConsentOrganizations).toHaveBeenCalled();
   });
+
+  it('grants legacy Grant.rejected scopes the user confirms again', async () => {
+    const { requester } = setupConsentRouteTest({
+      interactionParams: {
+        scope: `${ReservedScope.OpenId} ${UserScope.Organizations} ${personalScope.name} ${orgApiReadScope.name}`,
+        resource: [apiResource.indicator],
+      },
+      promptDetails: { missingOIDCScope: [], missingResourceScopes: {} },
+      grantRejectedResources: {
+        [apiResource.indicator]: `${personalScope.name} ${orgApiReadScope.name}`,
+      },
+    });
+
+    const response = await requester.post('/interaction/consent').send({
+      organizationConsent: true,
+      organizationIds: [orgA.id],
+    });
+
+    expect(response.status).toBe(200);
+    expect(consentMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        resourceScopesToGrant: {
+          [apiResource.indicator]: [personalScope.name, orgApiReadScope.name],
+        },
+        resourceScopesToReject: {},
+      })
+    );
+  });
 });

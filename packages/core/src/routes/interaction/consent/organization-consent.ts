@@ -1,7 +1,12 @@
 import { UserScope } from '@logto/core-kit';
 import { type PublicOrganization } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
+import { type Provider } from 'oidc-provider';
 
+import {
+  getLegacyRejectedResourceScopesForRequest,
+  type ResourceScopeRecord,
+} from '#src/oidc/legacy-grant-rejection.js';
 import { readOptionalQueryString } from '#src/oidc/utils.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
@@ -14,6 +19,25 @@ import {
   getValidRequestedOrganizationScopes,
   parseRequestedScopes,
 } from './organization-consent-scopes.js';
+
+/**
+ * DEV: Incremental organization consent — the requested scopes the interaction's session Grant
+ * still rejects from a pre-launch consent (see `#src/oidc/legacy-grant-rejection.js`).
+ */
+export const findLegacyRejectedResourceScopes = async (
+  provider: Provider,
+  { grantId, params: { scope, resource } }: Awaited<ReturnType<Provider['interactionDetails']>>
+): Promise<ResourceScopeRecord> => {
+  const grant = grantId ? await provider.Grant.find(grantId) : undefined;
+
+  return grant
+    ? getLegacyRejectedResourceScopesForRequest(
+        grant,
+        parseRequestedScopes(scope),
+        getRequestedResourceIndicators(resource)
+      )
+    : {};
+};
 
 /**
  * Resolve Bound or Picker organization consent state without live-role queries.
@@ -33,6 +57,7 @@ export const resolveOrganizationConsentInfo = async ({
   requestedScope,
   requestedResource,
   boundOrganizationIdParam,
+  legacyRejectedResourceScopes,
 }: {
   queries: Queries;
   libraries: Libraries;
@@ -41,6 +66,8 @@ export const resolveOrganizationConsentInfo = async ({
   requestedScope: unknown;
   requestedResource: unknown;
   boundOrganizationIdParam: unknown;
+  /** DEV: Incremental organization consent — requested scopes the session Grant still rejects. */
+  legacyRejectedResourceScopes?: Readonly<Record<string, readonly string[]>>;
 }): Promise<{
   organizationId?: string;
   organizations: PublicOrganization[];
@@ -85,6 +112,7 @@ export const resolveOrganizationConsentInfo = async ({
         enabledConfig,
         requestedOrgConfig,
         consentRow: consentRowMap.get(id) ?? null,
+        legacyRejectedResourceScopes,
       }),
     })),
   };

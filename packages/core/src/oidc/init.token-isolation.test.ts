@@ -37,6 +37,17 @@ const setupEmptyOrgConsent = () => {
   return { resolve, findConsent };
 };
 
+const setupRegistered = () => {
+  setDevFeaturesEnabled(true);
+  const mocks = createIsolatedTenant({ isThirdParty: true });
+  const provider = createProvider(mocks.tenant);
+  const resolve = async (
+    options: Omit<ContextOptions, 'clientId'>,
+    resourceIndicator = indicator
+  ) => resolveScope(provider, { clientId: registeredClientId, ...options }, resourceIndicator);
+  return { ...mocks, provider, resolve };
+};
+
 describe('getResourceServerInfo token-route context isolation', () => {
   afterEach(() => {
     resetDevFeaturesEnabled();
@@ -126,6 +137,8 @@ describe('getResourceServerInfo token-route context isolation', () => {
     );
 
     it('computes consent-stage per-context union without cross-multiplying (with and without organization_id)', async () => {
+      // Registered apps keep the role-trimmed consent-stage candidates only with dev features off.
+      setDevFeaturesEnabled(isCimd);
       const { resolve, findUserScopesForResourceIndicator, getUserResourceScopes } = setup();
 
       // `global:only` and `org:only` are excluded (no cross-multiplication).
@@ -147,6 +160,7 @@ describe('getResourceServerInfo token-route context isolation', () => {
     });
 
     it('narrows org roles to consented orgs on post-consent resume and repeat org-scoped auth (registered only)', async () => {
+      setDevFeaturesEnabled(isCimd);
       const { provider, resolve, findOrganizationIds, getUserResourceScopes } = setup();
       findOrganizationIds.mockResolvedValue([organizationId]);
       const mockGrantScope = (scope: string) =>
@@ -265,6 +279,88 @@ describe('getResourceServerInfo token-route context isolation', () => {
     expect(findConsent).not.toHaveBeenCalled();
   });
 
+  describe('untrimmed consent-stage organization candidates (registered third-party app)', () => {
+    it.each([...consentAuthorizationRoutes])(
+      'offers personal scopes plus every app-enabled org API scope without live org roles on %s',
+      async (route) => {
+        const { provider, resolve, getUserResourceScopes, findOrganizationIds } = setupRegistered();
+        const grantFindSpy = jest.spyOn(provider.Grant, 'find');
+
+        // `global:only` has no org role but is enabled as an org-level scope, so it is offered;
+        // `org:only` is only personal config without a global role, so it is not.
+        const scopes = await Promise.all(
+          [undefined, organizationId].map(async (organizationIdOption) =>
+            resolve({
+              route,
+              scope: orgAuthScope,
+              organizationId: organizationIdOption,
+              hasConsentResult: true,
+              sessionGrantId: 'grant_1',
+            })
+          )
+        );
+        expect(scopes).toEqual([
+          'global:billing org:doc org:doc_b global:only',
+          'global:billing org:doc org:doc_b global:only',
+        ]);
+
+        expect(getUserResourceScopes).not.toHaveBeenCalled();
+        expect(findOrganizationIds).not.toHaveBeenCalled();
+        expect(grantFindSpy).not.toHaveBeenCalled();
+      }
+    );
+
+    it('offers only personal scopes when UserScope.Organizations is missing, even with organization_id', async () => {
+      const { resolve, getApplicationUserConsentOrganizationResourceScopes } = setupRegistered();
+
+      expect(await resolve({ route: 'authorization', scope: 'openid profile' })).toBe(
+        'global:billing'
+      );
+      expect(
+        await resolve({ route: 'authorization', scope: 'openid profile', organizationId })
+      ).toBe('global:billing');
+      expect(
+        await resolve(
+          { route: 'authorization', scope: 'openid profile', organizationId },
+          ReservedResource.Organization
+        )
+      ).toBe('');
+      expect(getApplicationUserConsentOrganizationResourceScopes).not.toHaveBeenCalled();
+    });
+
+    it('offers app-enabled organization scopes for ReservedResource.Organization without listing all tenant scopes', async () => {
+      const { resolve, findAllOrgScopes } = setupRegistered();
+
+      expect(
+        await resolve({ route: 'resume', scope: orgAuthScope }, ReservedResource.Organization)
+      ).toBe('invite:member');
+      expect(findAllOrgScopes).not.toHaveBeenCalled();
+    });
+
+    it('keeps token routes isolated and trimmed by live organization roles', async () => {
+      const { resolve, getUserResourceScopes } = setupRegistered();
+
+      expect(await resolve({ route: 'token', organizationId, scope: orgAuthScope })).toBe(
+        'org:doc'
+      );
+      expect(getUserResourceScopes).toHaveBeenCalledWith(accountId, indicator, organizationId);
+    });
+
+    it('keeps CIMD consent-stage candidates trimmed by live organization roles', async () => {
+      setDevFeaturesEnabled(true);
+      const { tenant, getUserResourceScopes } = createIsolatedTenant({ isThirdParty: true });
+
+      expect(
+        await resolveScope(createProvider(tenant, true), {
+          clientId: cimdClientId,
+          route: 'authorization',
+          scope: orgAuthScope,
+        })
+      ).toBe('global:billing org:doc org:doc_b');
+      expect(getUserResourceScopes).toHaveBeenCalledWith(accountId, indicator, undefined);
+    });
+  });
+
   describe('per-organization consented resource scopes', () => {
     it('narrows token-route org API scopes via findConsent', async () => {
       setDevFeaturesEnabled(true);
@@ -272,16 +368,6 @@ describe('getResourceServerInfo token-route context isolation', () => {
 
       expect(await resolve({ route: 'token', organizationId })).toBe('');
       expect(findConsent).toHaveBeenCalledWith(registeredClientId, accountId, organizationId);
-    });
-
-    it('does not query per-org consent on consent-stage routes', async () => {
-      setDevFeaturesEnabled(true);
-      const { resolve, findConsent } = setupEmptyOrgConsent();
-
-      expect(await resolve({ route: 'authorization', organizationId, scope: orgAuthScope })).toBe(
-        'global:billing org:doc'
-      );
-      expect(findConsent).not.toHaveBeenCalled();
     });
 
     it('skips per-org consent enforcement when dev features are disabled', async () => {

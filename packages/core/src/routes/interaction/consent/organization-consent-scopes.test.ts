@@ -264,6 +264,33 @@ describe('organization consent scope helpers', () => {
         { indicator: apiTwo.indicator, scopes: ['read:billing'] },
       ]);
     });
+
+    it('moves legacy rejected scopes from consented to missing, even for (NULL, NULL) rows', () => {
+      const result = computeOrganizationConsentScopes({
+        enabledConfig,
+        requestedOrgConfig,
+        consentRow: {
+          tenantId: 'default',
+          applicationId: 'app-1',
+          userId: 'user-1',
+          organizationId: 'org-1',
+          organizationScopes: null,
+          resourceScopes: null,
+        },
+        // `disabled:scope` is not enabled by the app, so it must not surface anywhere.
+        legacyRejectedResourceScopes: { [apiOne.indicator]: ['write:project', 'disabled:scope'] },
+      });
+
+      expect(result.isConsentRequired).toBe(true);
+      expect(summarizeScopes(result.missingResourceScopes)).toEqual([
+        { indicator: apiOne.indicator, scopes: ['write:project'] },
+      ]);
+      expect(summarizeScopes(result.consentedResourceScopes)).toEqual([
+        { indicator: ReservedResource.Organization, scopes: ['read:member', 'manage:member'] },
+        { indicator: apiOne.indicator, scopes: ['read:project'] },
+        { indicator: apiTwo.indicator, scopes: ['read:billing'] },
+      ]);
+    });
   });
 
   it('merges personal missing scopes and current valid requested org scopes into Grant without empty entries', () => {
