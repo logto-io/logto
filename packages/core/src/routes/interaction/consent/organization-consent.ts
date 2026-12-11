@@ -21,6 +21,9 @@ import {
  * Every returned organization carries its full consent state. The query count does not grow with
  * the number of organizations: Picker Mode loads all of the user's consent rows for the
  * application at once and computes each organization in memory.
+ *
+ * Organizations keep the query's name order regardless of consent state; the consent page picks
+ * the default selection from `isConsentRequired`.
  */
 export const resolveOrganizationConsentInfo = async ({
   queries,
@@ -75,18 +78,14 @@ export const resolveOrganizationConsentInfo = async ({
 
   return {
     ...conditional(boundOrganizationId && { organizationId: boundOrganizationId }),
-    organizations: organizations
-      .map(({ id, name }) => ({
-        id,
-        name,
-        ...computeOrganizationConsentScopes({
-          enabledConfig,
-          requestedOrgConfig,
-          consentRow: consentRowMap.get(id) ?? null,
-        }),
-      }))
-      // Organizations whose stored consent already covers the request come first, so the initial
-      // selection never connects a new organization or adds permissions without the user choosing it.
-      .toSorted((orgA, orgB) => Number(orgA.isConsentRequired) - Number(orgB.isConsentRequired)),
+    organizations: organizations.map(({ id, name }) => ({
+      id,
+      name,
+      ...computeOrganizationConsentScopes({
+        enabledConfig,
+        requestedOrgConfig,
+        consentRow: consentRowMap.get(id) ?? null,
+      }),
+    })),
   };
 };
