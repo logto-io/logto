@@ -67,8 +67,10 @@ export const publicOrganizationGuard = Organizations.guard
     name: true,
   })
   .extend({
+    /** Whether the user has an existing consent record for this organization on the application. */
     isConnected: z.boolean().optional(),
     missingResourceScopes: missingResourceScopesGuard.array().optional(),
+    /** App-enabled scopes previously approved for this organization across devices; omitted on non-initial Picker items. */
     consentedResourceScopes: missingResourceScopesGuard.array().optional(),
   });
 
