@@ -1,5 +1,10 @@
 version: "3.9"
 services:
+  migrate:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: svhd/logto:local
   app:
     container_name: app # Specify a container name for easier health check
     build:
