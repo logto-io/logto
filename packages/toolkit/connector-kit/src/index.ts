@@ -63,9 +63,10 @@ export const mockConnectorFilePaths = Object.freeze({
 
 const invalidGrantResponseGuard = z.object({ error: z.literal('invalid_grant') });
 
-/** Checks whether an OAuth token endpoint rejected a grant with an HTTP 400 JSON response. */
+/** Checks whether an OAuth token endpoint rejected a grant with an HTTP 4xx JSON response. */
 export const isInvalidGrantResponse = (status: number, body: string): boolean =>
-  status === 400 &&
+  status >= 400 &&
+  status < 500 &&
   invalidGrantResponseGuard.safeParse(trySafe((): unknown => JSON.parse(body))).success;
 
 type ConnectorConfig = {

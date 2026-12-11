@@ -108,7 +108,7 @@ describe('getAccessTokenByRefreshToken', () => {
       const { origin, pathname } = new URL(mockConfig.tokenEndpoint);
       const endpoint = nock(origin)
         .post(pathname)
-        .reply(400, { error: 'invalid_grant', error_description: 'sensitive provider detail' });
+        .reply(403, { error: 'invalid_grant', error_description: 'sensitive provider detail' });
       const connector = await createConnector({
         getConfig: vi.fn().mockResolvedValue({ ...mockConfig, tokenEndpointAuthMethod }),
       });

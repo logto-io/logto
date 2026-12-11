@@ -212,18 +212,21 @@ describe('getAccessTokenByRefreshToken', () => {
     expect(scope).toEqual('chat:read chat:edit');
   });
 
-  it('should report a rejected refresh grant without including the provider response', async () => {
-    nock(tokenEndpoint)
-      .post('')
-      .reply(400, { error: 'invalid_grant', error_description: mockRefreshToken });
-    await expect(
-      getAccessTokenByRefreshToken(mockedConfig, mockRefreshToken)
-    ).rejects.toMatchObject({
-      code: ConnectorErrorCodes.AuthorizationFailed,
-      data: undefined,
-      message: `ConnectorError: ${ConnectorErrorCodes.AuthorizationFailed}`,
-    });
-  });
+  it.each([400, 403])(
+    'should report a rejected refresh grant without provider details (HTTP %i)',
+    async (status) => {
+      nock(tokenEndpoint)
+        .post('')
+        .reply(status, { error: 'invalid_grant', error_description: mockRefreshToken });
+      await expect(
+        getAccessTokenByRefreshToken(mockedConfig, mockRefreshToken)
+      ).rejects.toMatchObject({
+        code: ConnectorErrorCodes.AuthorizationFailed,
+        data: undefined,
+        message: `ConnectorError: ${ConnectorErrorCodes.AuthorizationFailed}`,
+      });
+    }
+  );
 
   it.each([
     [400, JSON.stringify({ error: 'invalid_client' })],

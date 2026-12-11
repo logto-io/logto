@@ -124,13 +124,20 @@ const _getAccessTokenByRefreshToken = async (config: GithubConfig, refreshToken:
     headers: { accept: 'application/json' },
     throwHttpErrors: false,
   });
-  const httpResponse = await response.json();
+  const body = await response.text();
+  const httpResponse = trySafe((): unknown => JSON.parse(body));
 
-  if (rejectedRefreshTokenGuard.safeParse(httpResponse).success) {
+  // GitHub can return a grant error with HTTP 200 as well as 4xx.
+  if (
+    (response.ok || (response.status >= 400 && response.status < 500)) &&
+    rejectedRefreshTokenGuard.safeParse(httpResponse).success
+  ) {
     throw new ConnectorError(ConnectorErrorCodes.AuthorizationFailed);
   }
 
-  assert(response.ok, new ConnectorError(ConnectorErrorCodes.InvalidResponse));
+  if (!response.ok) {
+    throw new ConnectorError(ConnectorErrorCodes.General, body);
+  }
 
   const result = accessTokenResponseGuard.safeParse(httpResponse);
 
