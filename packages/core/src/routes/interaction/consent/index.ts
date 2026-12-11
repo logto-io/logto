@@ -17,6 +17,7 @@ import koaAppAccessControl from '#src/middleware/koa-app-access-control.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
+import { mergeResourceScopeRecords } from '#src/oidc/legacy-grant-rejection.js';
 import { isThirdPartyApplication } from '#src/oidc/resource.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -25,7 +26,10 @@ import { interactionPrefix } from '../const.js';
 
 import { getConsentApplicationDisplayData } from './application-display.js';
 import { submitIncrementalOrganizationConsent } from './organization-consent-submit.js';
-import { resolveOrganizationConsentInfo } from './organization-consent.js';
+import {
+  findLegacyRejectedResourceScopes,
+  resolveOrganizationConsentInfo,
+} from './organization-consent.js';
 import {
   buildResourceScopesToGrant,
   buildResourceScopesToReject,
@@ -299,6 +303,11 @@ export default function consentRoutes<T extends IRouterParamContext>(
       // DEV: Incremental organization consent
       const isIncrementalOrganizationConsent =
         EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient && isThirdParty;
+      // Show the requested scopes a pre-launch consent rejected as missing again; remove with
+      // `#src/oidc/legacy-grant-rejection.js`.
+      const legacyRejectedResourceScopes = isIncrementalOrganizationConsent
+        ? await findLegacyRejectedResourceScopes(provider, interactionDetails)
+        : {};
 
       const [organizationConsentInfo, userInfo, missingResourceScopes] = await Promise.all([
         isIncrementalOrganizationConsent
@@ -310,6 +319,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
               requestedScope: scope,
               requestedResource: resource,
               boundOrganizationIdParam: boundOrganizationId,
+              legacyRejectedResourceScopes,
             })
           : resolveLegacyOrganizations(),
         queries.users.findUserById(accountId),
@@ -318,7 +328,10 @@ export default function consentRoutes<T extends IRouterParamContext>(
         // We need to separate the organization resource scopes from the resource scopes.
         // The "scopes" in `missingResourceScopes` do not have "id", so we have to rebuild the scopes list.
         filterAndParseMissingResourceScopes({
-          resourceScopes: allMissingResourceScopes,
+          resourceScopes: mergeResourceScopeRecords(
+            allMissingResourceScopes,
+            legacyRejectedResourceScopes
+          ),
           envSet,
           queries,
           libraries,

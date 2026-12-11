@@ -5,6 +5,7 @@ import { type Provider } from 'oidc-provider';
 import { mockUser } from '#src/__mocks__/user.js';
 import { markAppLevelAccessControlChecked } from '#src/oidc/application-access-control.js';
 import type Queries from '#src/tenants/Queries.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { GrantMock, createMockProvider } from '#src/test-utils/oidc-provider.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
@@ -25,6 +26,8 @@ class Grant extends GrantMock {
   id: string;
 
   accountId?: string;
+
+  rejected?: { resources?: Record<string, string> };
 
   constructor() {
     super();
@@ -68,6 +71,9 @@ type Interaction = Awaited<ReturnType<Provider['interactionDetails']>>;
 describe('consent', () => {
   afterEach(() => {
     jest.clearAllMocks();
+    resetDevFeaturesEnabled();
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- reset the shared Grant mock
+    existGrant.rejected = undefined;
   });
 
   const baseInteractionDetails = {
@@ -219,5 +225,50 @@ describe('consent', () => {
       'resource1_scope1 resource1_scope2'
     );
     expect(grantAddResourceScope).toHaveBeenCalledWith('resource2', 'resource2_scope1');
+  });
+
+  describe('legacy Grant.rejected self-healing', () => {
+    const interactionDetails = {
+      ...baseInteractionDetails,
+      grantId: 'exists',
+    } as unknown as Interaction;
+
+    const consentWithRejectedGrant = async () => {
+      // eslint-disable-next-line @silverhand/fp/no-mutation -- seed the shared Grant mock
+      existGrant.rejected = { resources: { resource1: 'read write' } };
+      const rejectedAtSave: unknown[] = [];
+      grantSave.mockImplementationOnce(async (id) => {
+        // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- capture state at save time
+        rejectedAtSave.push(structuredClone(existGrant.rejected));
+        return id;
+      });
+
+      await consent({
+        ctx: context,
+        provider: createMockProvider(jest.fn().mockResolvedValue(interactionDetails), Grant),
+        envSet: mockEnvSet,
+        queries,
+        interactionDetails,
+        resourceScopesToGrant: { resource1: ['read'] },
+      });
+
+      return rejectedAtSave[0];
+    };
+
+    it('clears granted scopes from Grant.rejected before saving', async () => {
+      setDevFeaturesEnabled(true);
+
+      await expect(consentWithRejectedGrant()).resolves.toEqual({
+        resources: { resource1: 'write' },
+      });
+    });
+
+    it('keeps Grant.rejected untouched when dev features are disabled', async () => {
+      setDevFeaturesEnabled(false);
+
+      await expect(consentWithRejectedGrant()).resolves.toEqual({
+        resources: { resource1: 'read write' },
+      });
+    });
   });
 });
