@@ -137,9 +137,18 @@ export type SendMessageFunction = (data: SendMessageData, config?: unknown) => P
 
 export type GetUsageFunction = (startFrom?: Date) => Promise<number>;
 
+export type ReportVerificationApprovedData = {
+  to: string;
+};
+
+export type ReportVerificationApprovedFunction = (
+  data: ReportVerificationApprovedData
+) => Promise<void>;
+
 export type SmsConnector = BaseConnector<ConnectorType.Sms> & {
   sendMessage: SendMessageFunction;
   getUsage?: GetUsageFunction;
+  reportVerificationApproved?: ReportVerificationApprovedFunction;
 };
 
 export type EmailConnector = BaseConnector<ConnectorType.Email> & {

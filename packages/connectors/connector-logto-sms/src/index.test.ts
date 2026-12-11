@@ -130,4 +130,30 @@ describe('connector-logto-sms', () => {
       ).rejects.toMatchObject(new ConnectorError(ConnectorErrorCodes.UsageLimitExceeded));
     });
   });
+
+  describe('reportVerificationApproved()', () => {
+    it('throws NotImplemented when getCloudServiceClient is absent', async () => {
+      const { reportVerificationApproved } = await createConnector({ getConfig });
+
+      await expect(reportVerificationApproved?.({ to: '+14155550100' })).rejects.toMatchObject(
+        new ConnectorError(ConnectorErrorCodes.NotImplemented)
+      );
+    });
+
+    it('posts to /api/services/sms/verifications/approve', async () => {
+      const post = vi.fn();
+      const { reportVerificationApproved } = await createConnector({
+        getConfig,
+        getCloudServiceClient: vi.fn().mockResolvedValue({ post }),
+      });
+
+      await reportVerificationApproved?.({ to: '+14155550100' });
+
+      expect(post).toHaveBeenCalledWith('/api/services/sms/verifications/approve', {
+        body: {
+          to: '+14155550100',
+        },
+      });
+    });
+  });
 });
