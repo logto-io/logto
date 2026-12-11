@@ -85,7 +85,8 @@ export const resolveOrganizationConsentInfo = async ({
           consentRow: consentRowMap.get(id) ?? null,
         }),
       }))
-      // Organizations that still need consent come first, so the initial selection is actionable.
-      .toSorted((orgA, orgB) => Number(orgB.isConsentRequired) - Number(orgA.isConsentRequired)),
+      // Organizations whose stored consent already covers the request come first, so the initial
+      // selection never connects a new organization or adds permissions without the user choosing it.
+      .toSorted((orgA, orgB) => Number(orgA.isConsentRequired) - Number(orgB.isConsentRequired)),
   };
 };
