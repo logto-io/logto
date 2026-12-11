@@ -1,7 +1,7 @@
 /* eslint-disable max-lines -- all Postgres job-queue tests share one test database and must run sequentially in one file */
 /**
  * Query tests for the `jobs` adapters against a seeded Postgres database (`logto db seed --test`).
- * They run only when `JOB_QUEUE_TEST_DB_URL` points to such a database, and they delete every
+ * They run only when `CONCURRENCY_TEST_DB_URL` points to such a database, and they delete every
  * row in its `jobs` table.
  */
 import { createHmac } from 'node:crypto';
@@ -46,7 +46,7 @@ import { createJobQueries } from './jobs.js';
 
 const { jest } = import.meta;
 
-const databaseUrl = process.env.JOB_QUEUE_TEST_DB_URL;
+const databaseUrl = process.env.CONCURRENCY_TEST_DB_URL;
 const describeWithDatabase = databaseUrl ? describe : describe.skip;
 
 const jobType = 'test';
@@ -278,7 +278,7 @@ describeWithDatabase('job queue queries on Postgres', () => {
   };
 
   beforeAll(async () => {
-    assert(databaseUrl, new Error('JOB_QUEUE_TEST_DB_URL is required'));
+    assert(databaseUrl, new Error('CONCURRENCY_TEST_DB_URL is required'));
     // eslint-disable-next-line @silverhand/fp/no-mutation -- pool handle assigned in beforeAll
     pool = await createPool(databaseUrl, { interceptors: createInterceptorsPreset() });
   });

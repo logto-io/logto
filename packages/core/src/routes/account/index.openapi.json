@@ -760,6 +760,15 @@
           "403": {
             "description": "Permission denied, the access token does not include the identities scope, or the application is a third-party application. Stored third-party provider tokens are only available to first-party applications."
           },
+          "429": {
+            "description": "Token refresh is busy. Logto briefly waits for a concurrent refresh of the same token. If the wait times out or refresh capacity is exhausted, retry after the indicated delay.",
+            "headers": {
+              "Retry-After": {
+                "description": "Minimum number of seconds to wait before retrying.",
+                "schema": { "type": "integer", "example": 1 }
+              }
+            }
+          },
           "502": {
             "description": "The access token is expired and the social provider could not be reached to refresh it."
           }
