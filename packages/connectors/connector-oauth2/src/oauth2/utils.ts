@@ -139,8 +139,8 @@ export const requestTokenEndpoint = async ({
  * Constructs a complete URL for initiating OAuth authorization by appending properly formatted
  * query parameters to the provided authorization endpoint URL.
  *
- * @param authorizationEndpoint The base URL to which the OAuth authorization request is sent.
- * @param queryParameters An object containing OAuth specific parameters such as responseType, clientId, scope, redirectUri, and state. Additional custom parameters can also be included as needed. Parameters are automatically converted to snake_case and undefined values are removed.
+ * @param authorizationEndpoint The base URL to which the OAuth authorization request is sent. An existing query component (e.g. `?p=B2C_1_signin` for Azure AD B2C) is retained, see https://datatracker.ietf.org/doc/html/rfc6749#section-3.1.
+ * @param queryParameters An object containing OAuth specific parameters such as responseType, clientId, scope, redirectUri, and state. Additional custom parameters can also be included as needed. Parameters are automatically converted to snake_case and undefined values are removed. They override the parameters of the same name in the authorization endpoint.
  * @returns A string representing the fully constructed URL to be used for OAuth authorization.
  */
 export const constructAuthorizationUri = (
@@ -152,7 +152,28 @@ export const constructAuthorizationUri = (
     redirectUri: string;
     state: string;
   } & Record<string, string | undefined>
-) =>
-  `${authorizationEndpoint}?${new URLSearchParams(
-    removeUndefinedKeys(snakecaseKeys(queryParameters))
-  ).toString()}`;
+) => {
+  const parameters = new URLSearchParams(removeUndefinedKeys(snakecaseKeys(queryParameters)));
+
+  // Leave an endpoint without a query as it is, including a hash route such as
+  // `https://idp.example.com/#/oauth/authorize` where a `?` after the `#` belongs to the fragment.
+  // The endpoint is not validated as an absolute URL either (e.g. a scheme-relative URL that the
+  // browser resolves), so keep the concatenation instead of throwing for a value that cannot be
+  // parsed.
+  const queryIndex = authorizationEndpoint.indexOf('?');
+  const hashIndex = authorizationEndpoint.indexOf('#');
+  const hasQuery = queryIndex !== -1 && (hashIndex === -1 || queryIndex < hashIndex);
+
+  if (!hasQuery || !URL.canParse(authorizationEndpoint)) {
+    return `${authorizationEndpoint}?${parameters.toString()}`;
+  }
+
+  // Add the parameters to the existing query instead of appending a second `?`
+  const url = new URL(authorizationEndpoint);
+
+  for (const [key, value] of parameters) {
+    url.searchParams.set(key, value);
+  }
+
+  return url.toString();
+};

@@ -184,6 +184,104 @@ describe('constructAuthorizationUri', () => {
     expect(result).toBe(`${authorizationEndpoint}?${expectedParams}`);
   });
 
+  it('keeps the existing query of the authorization endpoint', async () => {
+    // E.g. Azure AD B2C selects the user flow with the `p` query parameter
+    const authorizationEndpoint =
+      'https://contoso.b2clogin.com/contoso.onmicrosoft.com/oauth2/v2.0/authorize?p=B2C_1_signin';
+    const queryParameters = {
+      responseType: 'code',
+      clientId: 'client123',
+      scope: 'openid email',
+      redirectUri: 'https://example.com/callback',
+      state: 'state123',
+    };
+
+    const expectedParams = new URLSearchParams({
+      response_type: 'code',
+      client_id: 'client123',
+      scope: 'openid email',
+      redirect_uri: 'https://example.com/callback',
+      state: 'state123',
+    }).toString();
+
+    const result = constructAuthorizationUri(authorizationEndpoint, queryParameters);
+    expect(result).toBe(`${authorizationEndpoint}&${expectedParams}`);
+    expect(result.split('?')).toHaveLength(2);
+
+    const { searchParams } = new URL(result);
+    expect(Object.fromEntries(searchParams)).toEqual({
+      p: 'B2C_1_signin',
+      response_type: 'code',
+      client_id: 'client123',
+      scope: 'openid email',
+      redirect_uri: 'https://example.com/callback',
+      state: 'state123',
+    });
+  });
+
+  it('overrides a parameter that the authorization endpoint already contains', async () => {
+    const authorizationEndpoint = 'https://example.com/oauth/authorize?p=B2C_1_signin&state=stale';
+    const queryParameters = {
+      responseType: 'code',
+      clientId: 'client123',
+      redirectUri: 'https://example.com/callback',
+      state: 'state123',
+    };
+
+    const { searchParams } = new URL(
+      constructAuthorizationUri(authorizationEndpoint, queryParameters)
+    );
+    expect(searchParams.get('p')).toBe('B2C_1_signin');
+    expect(searchParams.getAll('state')).toEqual(['state123']);
+    expect(searchParams.get('response_type')).toBe('code');
+  });
+
+  it('keeps appending the parameters to an authorization endpoint that is not an absolute URL', async () => {
+    const authorizationEndpoint = '//example.com/oauth/authorize';
+    const queryParameters = {
+      responseType: 'code',
+      clientId: 'client123',
+      redirectUri: 'https://example.com/callback',
+      state: 'state123',
+    };
+
+    const expectedParams = new URLSearchParams({
+      response_type: 'code',
+      client_id: 'client123',
+      redirect_uri: 'https://example.com/callback',
+      state: 'state123',
+    }).toString();
+
+    const result = constructAuthorizationUri(authorizationEndpoint, queryParameters);
+    expect(result).toBe(`${authorizationEndpoint}?${expectedParams}`);
+  });
+
+  it.each([
+    // Hash route
+    'https://idp.example.com/#/oauth/authorize',
+    // Hash route with a `?` in the fragment
+    'https://idp.example.com/#/oauth/authorize?p=1',
+    // Not an absolute URL but with a `?`
+    '//example.com/oauth/authorize?p=1',
+  ])('keeps appending the parameters to the endpoint %s', async (authorizationEndpoint) => {
+    const queryParameters = {
+      responseType: 'code',
+      clientId: 'client123',
+      redirectUri: 'https://example.com/callback',
+      state: 'state123',
+    };
+
+    const expectedParams = new URLSearchParams({
+      response_type: 'code',
+      client_id: 'client123',
+      redirect_uri: 'https://example.com/callback',
+      state: 'state123',
+    }).toString();
+
+    const result = constructAuthorizationUri(authorizationEndpoint, queryParameters);
+    expect(result).toBe(`${authorizationEndpoint}?${expectedParams}`);
+  });
+
   it('should surface the error response body from the token endpoint', async () => {
     const errorBody = { status: 403, message: 'invalid client secret' };
     const failingTokenEndpoint = 'https://failing.example.com/token';
