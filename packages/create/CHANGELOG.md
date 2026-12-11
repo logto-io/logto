@@ -1,5 +1,12 @@
 # Change Log
 
+## 1.48.0
+
+### Patch Changes
+
+- Updated dependencies [bbacc14]
+  - @logto/cli@1.48.0
+
 ## 1.47.0
 
 ### Patch Changes

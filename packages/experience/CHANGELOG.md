@@ -1,5 +1,19 @@
 # Change Log
 
+## 1.26.0
+
+### Minor Changes
+
+- 6bb7857: support OIDC `prompt=select_account` for single-session account selection
+
+  When an authorization request includes `prompt=select_account` and an active session exists, users can confirm continuing with the current account (preserving the original `auth_time` while still applying consent and authentication requirements) or choose to use another account, which signs out and replaces the current session when signing in with a different account. Without an active session, Logto proceeds directly to standard sign-in.
+
+### Patch Changes
+
+- e77d38c: fix the social and enterprise SSO callback landing on an unusable sign-in page when the session has expired
+
+  When the user came back from the identity provider after the interaction had expired, the callback page navigated to the hosted sign-in page on the client side. That page cannot work without a session, and the unknown session redirect URL of the sign-in experience was ignored. The callback now leaves through the same path as any other arrival without a session: the unknown session redirect URL when one is set, the unknown session page otherwise.
+
 ## 1.25.0
 
 ### Minor Changes

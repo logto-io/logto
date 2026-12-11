@@ -1,5 +1,11 @@
 # @logto/tunnel
 
+## 0.3.13
+
+### Patch Changes
+
+- c1a2e96: fix file descriptor leaks that could crash the tunnel on Node.js 26 when a static file fails to be read
+
 ## 0.3.12
 
 ### Patch Changes
