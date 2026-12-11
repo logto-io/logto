@@ -12,6 +12,48 @@ const tenants = {
     billing_history: '請求履歴',
     license: 'ライセンス',
   },
+  messaging: {
+    title: 'メッセージング',
+    balance: 'ウォレット残高',
+    balance_description:
+      '組み込み SMS サービス用のプリペイドクレジットです。購入したクレジットに有効期限はありません。',
+    top_up: 'チャージ',
+    amount: '追加するクレジット（USD）',
+    platform_fee: 'プラットフォーム手数料',
+    total: '税抜合計',
+    checkout: '支払いへ進む',
+    amount_error: '{{min}} から $100,000 までの金額を、小数点以下 2 桁以内で入力してください。',
+    checkout_pending:
+      '支払いはまだ処理中の可能性があります。支払いが確認されると残高が更新されます。',
+    spend_limits: '1 日の利用額上限',
+    spend_limits_description:
+      '各上限は UTC の午前 0 時にリセットされ、該当するチャネルのみを停止します。',
+    sms_limit: 'SMS の 1 日の上限（USD）',
+    email_limit: 'メール超過料金の 1 日の上限（USD）',
+    unlimited: '上限なし',
+    spent_today: '本日の利用額：{{amount}}',
+    limit_error: '0 以上の金額を、小数点以下 2 桁以内で入力してください。',
+    countries: 'SMS 送信を許可する国',
+    countries_description:
+      'SMS は選択した国にのみ送信できます。受け付けられたメッセージごとに料金が発生し、未配信のメッセージも返金対象外です。',
+    country: '国または地域',
+    rate: '単価（USD）',
+    unsupported: '非対応',
+    search_countries: '国または地域を検索',
+    no_countries: 'SMS を送信する前に、少なくとも 1 つの国を有効にしてください。',
+    empty_balance: 'ウォレットの残高がありません。SMS を送信するにはチャージしてください。',
+    low_balance: '残高が $5 未満です。SMS 配信の中断を防ぐため、チャージしてください。',
+    manage: 'メッセージングを管理',
+    history: 'チャージ履歴',
+    credited: '追加されたクレジット',
+    invoice: '請求書を表示',
+    logs: '配信ログ',
+    cost: '費用（USD）',
+    error: 'エラー',
+    upsell_title: 'Logto SMS Service',
+    upsell_description:
+      'プロバイダーを設定せずに認証 SMS を送信できます。Pro および Enterprise でプリペイドクレジットを使って利用できます。',
+  },
   license: {
     purchase_title: 'セルフホストプラン',
     purchase_description:

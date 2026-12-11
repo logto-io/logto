@@ -4,7 +4,7 @@ import { Navigate, type RouteObject } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
 import { TenantSettingsTabs } from '@/consts';
-import { isCloud } from '@/consts/env';
+import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
@@ -27,6 +27,7 @@ const Invitations = safeLazy(
 const Members = safeLazy(async () => import('@/pages/TenantSettings/TenantMembers/Members'));
 const BillingHistory = safeLazy(async () => import('@/pages/TenantSettings/BillingHistory'));
 const Subscription = safeLazy(async () => import('@/pages/TenantSettings/Subscription'));
+const Messaging = safeLazy(async () => import('@/pages/TenantSettings/Messaging'));
 const OidcConfigs = safeLazy(async () => import('@/components/OidcConfigs'));
 
 const useCloudTenantSettings = () => {
@@ -64,6 +65,8 @@ const useCloudTenantSettings = () => {
         },
         { path: TenantSettingsTabs.Domains, element: <TenantDomainSettings /> },
         { path: TenantSettingsTabs.OidcConfigs, element: <OidcConfigs /> },
+        // Built-in SMS and prepaid messaging billing; write controls check ManageTenant.
+        isDevFeaturesEnabled && { path: TenantSettingsTabs.Messaging, element: <Messaging /> },
         !isDevTenant &&
           canManageTenant && [
             { path: TenantSettingsTabs.Subscription, element: <Subscription /> },

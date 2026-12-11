@@ -12,6 +12,49 @@ const tenants = {
     billing_history: 'Historia rozliczeń',
     license: 'Licencja',
   },
+  messaging: {
+    title: 'Wiadomości',
+    balance: 'Saldo portfela',
+    balance_description:
+      'Przedpłacone środki na wbudowaną usługę SMS. Opłacone środki nie wygasają.',
+    top_up: 'Doładuj',
+    amount: 'Środki do dodania (USD)',
+    platform_fee: 'Opłata za platformę',
+    total: 'Suma przed opodatkowaniem',
+    checkout: 'Przejdź do płatności',
+    amount_error: 'Wpisz kwotę od {{min}} do $100,000, z maksymalnie dwoma miejscami po przecinku.',
+    checkout_pending:
+      'Płatność może być nadal przetwarzana. Saldo zostanie zaktualizowane po potwierdzeniu płatności.',
+    spend_limits: 'Dzienne limity wydatków',
+    spend_limits_description:
+      'Każdy limit resetuje się o północy UTC i zatrzymuje tylko swój kanał.',
+    sms_limit: 'Dzienny limit SMS (USD)',
+    email_limit: 'Dzienny limit opłat za e-maile ponad pakiet (USD)',
+    unlimited: 'Bez limitu',
+    spent_today: 'Wydano dzisiaj: {{amount}}',
+    limit_error: 'Wpisz nieujemną kwotę z maksymalnie dwoma miejscami po przecinku.',
+    countries: 'Dozwolone kraje dla SMS',
+    countries_description:
+      'SMS-y można wysyłać tylko do wybranych krajów. Opłata jest naliczana za każdą przyjętą wiadomość; opłaty za niedostarczone wiadomości nie podlegają zwrotowi.',
+    country: 'Kraj lub region',
+    rate: 'Stawka (USD)',
+    unsupported: 'Nieobsługiwane',
+    search_countries: 'Szukaj krajów lub regionów',
+    no_countries: 'Włącz co najmniej jeden kraj przed wysłaniem SMS-a.',
+    empty_balance: 'Twój portfel jest pusty. Doładuj go, aby wysyłać SMS-y.',
+    low_balance:
+      'Twoje saldo jest niższe niż $5. Doładuj je, aby uniknąć przerw w wysyłaniu SMS-ów.',
+    manage: 'Zarządzaj wiadomościami',
+    history: 'Historia doładowań',
+    credited: 'Dodane środki',
+    invoice: 'Zobacz fakturę',
+    logs: 'Dzienniki dostarczania',
+    cost: 'Koszt (USD)',
+    error: 'Błąd',
+    upsell_title: 'Logto SMS Service',
+    upsell_description:
+      'Wysyłaj SMS-y weryfikacyjne bez konfigurowania dostawcy. Dostępne w planach Pro i Enterprise z przedpłaconymi środkami.',
+  },
   license: {
     purchase_title: 'PLANY SELF-HOSTED',
     purchase_description:

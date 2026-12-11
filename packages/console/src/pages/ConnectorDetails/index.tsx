@@ -191,11 +191,10 @@ function ConnectorDetails() {
               setIsSetupOpen(false);
 
               if (connectorId) {
-                /**
-                 * Note:
-                 * The "Email Service Connector" is a built-in connector that can be directly created without the need for setup in the guide.
-                 */
-                if (connectorId === ServiceConnector.Email) {
+                if (
+                  connectorId === ServiceConnector.Email ||
+                  connectorId === ServiceConnector.Sms
+                ) {
                   const created = await createConnector({ connectorId });
                   navigate(`/connectors/${ConnectorsTabs.Passwordless}/${created.id}`, {
                     replace: true,

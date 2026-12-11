@@ -12,6 +12,49 @@ const tenants = {
     billing_history: 'Histórico de faturamento',
     license: 'Licença',
   },
+  messaging: {
+    title: 'Mensagens',
+    balance: 'Saldo da carteira',
+    balance_description:
+      'Créditos pré-pagos para o serviço de SMS integrado. Os créditos pagos não expiram.',
+    top_up: 'Recarregar',
+    amount: 'Créditos a adicionar (USD)',
+    platform_fee: 'Taxa da plataforma',
+    total: 'Total antes dos impostos',
+    checkout: 'Continuar para o pagamento',
+    amount_error: 'Insira um valor entre {{min}} e $100,000, com até duas casas decimais.',
+    checkout_pending:
+      'O pagamento ainda pode estar sendo processado. Seu saldo será atualizado quando o pagamento for confirmado.',
+    spend_limits: 'Limites diários de gastos',
+    spend_limits_description:
+      'Cada limite é redefinido à meia-noite UTC e interrompe apenas o seu próprio canal.',
+    sms_limit: 'Limite diário de SMS (USD)',
+    email_limit: 'Limite diário de excedentes de e-mail (USD)',
+    unlimited: 'Sem limite',
+    spent_today: 'Gasto hoje: {{amount}}',
+    limit_error: 'Insira um valor não negativo com até duas casas decimais.',
+    countries: 'Países permitidos para SMS',
+    countries_description:
+      'Só é possível enviar SMS para os países selecionados. A cobrança é feita por mensagem aceita; mensagens não entregues não são reembolsáveis.',
+    country: 'País ou região',
+    rate: 'Tarifa (USD)',
+    unsupported: 'Não suportado',
+    search_countries: 'Buscar países ou regiões',
+    no_countries: 'Habilite pelo menos um país antes de enviar SMS.',
+    empty_balance: 'Sua carteira está vazia. Recarregue para enviar SMS.',
+    low_balance:
+      'Seu saldo está abaixo de $5. Recarregue para evitar interrupções no envio de SMS.',
+    manage: 'Gerenciar mensagens',
+    history: 'Histórico de recargas',
+    credited: 'Créditos adicionados',
+    invoice: 'Ver fatura',
+    logs: 'Logs de entrega',
+    cost: 'Custo (USD)',
+    error: 'Erro',
+    upsell_title: 'Logto SMS Service',
+    upsell_description:
+      'Envie SMS de verificação sem configurar um provedor. Disponível nos planos Pro e Enterprise com créditos pré-pagos.',
+  },
   license: {
     purchase_title: 'PLANOS SELF-HOSTED',
     purchase_description:
