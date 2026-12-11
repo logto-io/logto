@@ -41,12 +41,13 @@ afterAll(() => {
 });
 
 describe('GET /interaction/consent', () => {
-  it('returns Picker Mode with full consent state for every org, consent-required orgs first, and fixed queries even when organizations is not in missingOIDCScope', async () => {
+  it('returns Picker Mode with full consent state for every org, already-covered orgs first, and fixed queries even when organizations is not in missingOIDCScope', async () => {
     const { requester, spies } = setupConsentRouteTest({
+      // The fully covered org comes last from the database, so the sort has to move it first.
       userOrganizations: [
-        { id: orgA.id, name: orgA.name },
         { id: orgB.id, name: orgB.name },
         { id: orgC.id, name: orgC.name },
+        { id: orgA.id, name: orgA.name },
       ],
       consentRows: {
         // Fully covers the current request.
@@ -89,7 +90,7 @@ describe('GET /interaction/consent', () => {
 
     expect(response.status).toBe(200);
     expect(body.organizationId).toBeUndefined();
-    expect(body.organizations?.map(({ id }) => id)).toEqual([orgB.id, orgC.id, orgA.id]);
+    expect(body.organizations?.map(({ id }) => id)).toEqual([orgA.id, orgB.id, orgC.id]);
     expect(summarizeOrganization(orgB.id)).toEqual({
       isConsentRequired: true,
       missing: [
