@@ -1,11 +1,13 @@
 import { RoleType, type ScopeResponse } from '@logto/schemas';
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Trans, useTranslation } from 'react-i18next';
 import ReactModal from 'react-modal';
+import useSWR from 'swr';
 
 import ContactUsPhraseLink from '@/components/ContactUsPhraseLink';
 import QuotaGuardFooter from '@/components/QuotaGuardFooter';
+import RequestDataError from '@/components/RequestDataError';
 import RoleScopesTransfer from '@/components/RoleScopesTransfer';
 import { countQuotaScopes } from '@/components/RoleScopesTransfer/utils';
 import SkuName from '@/components/SkuName';
@@ -14,6 +16,7 @@ import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import Button from '@/ds-components/Button';
 import FormField from '@/ds-components/FormField';
 import ModalLayout from '@/ds-components/ModalLayout';
+import type { RequestError } from '@/hooks/use-api';
 import useApi from '@/hooks/use-api';
 import modalStyles from '@/scss/modal.module.scss';
 
@@ -33,21 +36,74 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
   } = useContext(SubscriptionDataContext);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [scopes, setScopes] = useState<ScopeResponse[]>([]);
+  const [hasUserEdited, setHasUserEdited] = useState(false);
+
+  // Fine-grained Management API access: edit role permissions in place so already-assigned scopes
+  // stay visible and checked in the picker for direct deselection and bulk read-only toggling.
+  const isEditMode = isDevFeaturesEnabled;
+  const {
+    data: assignedScopes,
+    error: assignedScopesError,
+    mutate: mutateAssignedScopes,
+  } = useSWR<ScopeResponse[], RequestError>(isEditMode && `api/roles/${roleId}/scopes`, {
+    keepPreviousData: false,
+  });
+
+  useEffect(() => {
+    if (!isEditMode || hasUserEdited || !assignedScopes) {
+      return;
+    }
+
+    setScopes(assignedScopes);
+  }, [assignedScopes, hasUserEdited, isEditMode]);
+
+  const initialScopeIds = useMemo(
+    () => new Set((assignedScopes ?? []).map(({ id }) => id)),
+    [assignedScopes]
+  );
+
+  const hasChanges = useMemo(() => {
+    if (!assignedScopes) {
+      return false;
+    }
+
+    if (scopes.length !== initialScopeIds.size) {
+      return true;
+    }
+
+    return scopes.some(({ id }) => !initialScopeIds.has(id));
+  }, [assignedScopes, initialScopeIds, scopes]);
 
   const api = useApi();
 
   const handleAssign = async () => {
-    if (isSubmitting || scopes.length === 0) {
+    if (isSubmitting) {
+      return;
+    }
+
+    if (
+      isEditMode
+        ? !assignedScopes || Boolean(assignedScopesError) || !hasChanges
+        : scopes.length === 0
+    ) {
       return;
     }
 
     setIsSubmitting(true);
 
     try {
-      await api.post(`api/roles/${roleId}/scopes`, {
-        json: { scopeIds: scopes.map(({ id }) => id) },
-      });
-      toast.success(t('role_details.permission.permission_assigned'));
+      if (isEditMode) {
+        await api.put(`api/roles/${roleId}/scopes`, {
+          json: { scopeIds: scopes.map(({ id }) => id) },
+        });
+        await mutateAssignedScopes(scopes, { revalidate: false });
+        toast.success(t('general.saved'));
+      } else {
+        await api.post(`api/roles/${roleId}/scopes`, {
+          json: { scopeIds: scopes.map(({ id }) => id) },
+        });
+        toast.success(t('role_details.permission.permission_assigned'));
+      }
       onClose(true);
     } finally {
       setIsSubmitting(false);
@@ -55,17 +111,24 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
   };
 
   // Fine-grained Management API access: exclude built-in Management API scopes from
-  // `scopesPerRoleLimit` when dev features are enabled (matching Core `POST /roles/:id/scopes`).
-  const quotaScopeCount = countQuotaScopes(scopes);
-  const shouldSkipManagementApiOnlyQuotaCheck =
-    isDevFeaturesEnabled && roleType === RoleType.MachineToMachine && quotaScopeCount === 0;
+  // `scopesPerRoleLimit` when dev features are enabled (matching Core `PUT /roles/:id/scopes`).
+  const addedQuotaScopeCount = countQuotaScopes(
+    scopes.filter(({ id }) => !initialScopeIds.has(id))
+  );
+  const nextQuotaScopeCount = countQuotaScopes(scopes);
 
-  const shouldBlockScopeAssignment =
-    !shouldSkipManagementApiOnlyQuotaCheck &&
-    hasSurpassedSubscriptionQuotaLimit(
-      'scopesPerRoleLimit',
-      (currentSubscriptionRoleScopeUsage[roleId] ?? 0) + quotaScopeCount
-    );
+  const shouldBlockScopeAssignment = isEditMode
+    ? Boolean(assignedScopes) &&
+      addedQuotaScopeCount > 0 &&
+      hasSurpassedSubscriptionQuotaLimit('scopesPerRoleLimit', nextQuotaScopeCount)
+    : hasSurpassedSubscriptionQuotaLimit(
+        'scopesPerRoleLimit',
+        (currentSubscriptionRoleScopeUsage[roleId] ?? 0) + countQuotaScopes(scopes)
+      );
+
+  const isSubmitDisabled = isEditMode
+    ? !assignedScopes || Boolean(assignedScopesError) || !hasChanges
+    : scopes.length === 0;
 
   return (
     <ReactModal
@@ -107,9 +170,9 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
           ) : (
             <Button
               isLoading={isSubmitting}
-              disabled={scopes.length === 0}
+              disabled={isSubmitDisabled}
               htmlType="submit"
-              title="role_details.permission.confirm_assign"
+              title={isEditMode ? 'general.save' : 'role_details.permission.confirm_assign'}
               size="large"
               type="primary"
               onClick={handleAssign}
@@ -119,14 +182,27 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
         onClose={onClose}
       >
         <FormField title="role_details.permission.assign_form_field">
-          <RoleScopesTransfer
-            roleId={roleId}
-            roleType={roleType}
-            value={scopes}
-            onChange={(scopes) => {
-              setScopes(scopes);
-            }}
-          />
+          {isEditMode && assignedScopesError ? (
+            <RequestDataError
+              error={assignedScopesError}
+              onRetry={() => {
+                void mutateAssignedScopes();
+              }}
+            />
+          ) : (
+            <RoleScopesTransfer
+              roleId={isEditMode ? undefined : roleId}
+              roleType={roleType}
+              value={scopes}
+              onChange={(nextScopes) => {
+                if (isEditMode && !assignedScopes) {
+                  return;
+                }
+                setHasUserEdited(true);
+                setScopes(nextScopes);
+              }}
+            />
+          )}
         </FormField>
       </ModalLayout>
     </ReactModal>

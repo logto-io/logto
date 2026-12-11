@@ -1,5 +1,6 @@
 import type { CreateRolesScope, RolesScope } from '@logto/schemas';
 import { RolesScopes } from '@logto/schemas';
+import { generateStandardId } from '@logto/shared';
 import type { CommonQueryMethods } from '@silverhand/slonik';
 import { sql } from '@silverhand/slonik';
 
@@ -55,11 +56,42 @@ export const createRolesScopesQueries = (pool: CommonQueryMethods) => {
     }
   };
 
+  const replaceRolesScopes = async (
+    roleId: string,
+    scopeIdsToAdd: readonly string[],
+    scopeIdsToRemove: readonly string[]
+  ) => {
+    if (scopeIdsToAdd.length === 0 && scopeIdsToRemove.length === 0) {
+      return;
+    }
+
+    await pool.transaction(async (connection) => {
+      if (scopeIdsToRemove.length > 0) {
+        await connection.query(sql`
+          delete from ${table}
+          where ${fields.roleId} = ${roleId}
+          and ${fields.scopeId} in (${sql.join(scopeIdsToRemove, sql`, `)})
+        `);
+      }
+
+      if (scopeIdsToAdd.length > 0) {
+        await connection.query(sql`
+          insert into ${table} (${fields.id}, ${fields.scopeId}, ${fields.roleId}) values
+          ${sql.join(
+            scopeIdsToAdd.map((scopeId) => sql`(${generateStandardId()}, ${scopeId}, ${roleId})`),
+            sql`, `
+          )}
+        `);
+      }
+    });
+  };
+
   return {
     insertRolesScopes,
     findRolesScopesByRoleId,
     findRolesScopesByRoleIds,
     deleteRolesScope,
+    replaceRolesScopes,
     countRolesScopesByRoleId,
   };
 };

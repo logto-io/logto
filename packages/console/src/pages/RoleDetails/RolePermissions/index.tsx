@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useOutletContext } from 'react-router-dom';
-import useSWR from 'swr';
+import useSWR, { useSWRConfig } from 'swr';
 
 import PermissionsTable from '@/components/PermissionsTable';
 import { defaultPageSize } from '@/consts';
@@ -47,11 +47,12 @@ function RolePermissions() {
   const [isAssignPermissionsModalOpen, setIsAssignPermissionsModalOpen] = useState(false);
 
   const api = useApi();
+  const { mutate: mutateGlobal } = useSWRConfig();
 
   const handleDelete = async (scope: Scope) => {
     await api.delete(`api/roles/${roleId}/scopes/${scope.id}`);
     toast.success(t('role_details.permission.permission_deleted', { name: scope.name }));
-    await mutate();
+    await Promise.all([mutate(), mutateGlobal(`api/roles/${roleId}/scopes`)]);
   };
 
   return (

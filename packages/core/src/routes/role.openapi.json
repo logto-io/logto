@@ -237,6 +237,29 @@
         },
         "summary": "Link scopes to role",
         "description": "Link a list of API resource scopes (permissions) to a role. The original linked scopes will be kept."
+      },
+      "put": {
+        "tags": ["Dev feature"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "scopeIds": {
+                    "description": "An array of API resource scope IDs to replace the role's linked scopes."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "The role scopes were replaced successfully."
+          }
+        },
+        "summary": "Replace role scopes",
+        "description": "Replace all API resource scopes (permissions) linked with a role."
       }
     },
     "/api/roles/{id}/scopes/{scopeId}": {
