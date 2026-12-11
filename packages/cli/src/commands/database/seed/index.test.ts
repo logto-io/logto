@@ -96,7 +96,7 @@ describe('OSS Management API bootstrapping', () => {
     'rejects incompatible seed flag %s',
     async (flag) => {
       const output = await createOutputPath();
-      await expect(
+      await expect(async () =>
         yargs()
           .command(seed)
           .exitProcess(false)
