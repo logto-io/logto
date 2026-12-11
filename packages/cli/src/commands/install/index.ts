@@ -55,6 +55,9 @@ const installLogto = async ({
   // release may require a newer one.
   await validateServerNodeVersion(installPath);
 
+  // Reserve .env before seeding so exclusive credential creation cannot overwrite it.
+  await createEnv(installPath, await getDatabaseUrlFromConfig());
+
   // Seed database
   if (skipSeed) {
     consoleLog.info(
@@ -69,9 +72,6 @@ const installLogto = async ({
       managementApiCredentialsFile,
     });
   }
-
-  // Save to dot env
-  await createEnv(installPath, await getDatabaseUrlFromConfig());
 
   // Finale
   logFinale(installPath);
