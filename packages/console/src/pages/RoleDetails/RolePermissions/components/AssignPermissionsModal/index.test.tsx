@@ -311,7 +311,7 @@ describe('AssignPermissionsModal', () => {
 
   it('keeps additive POST behavior and counts all scopes when flag is off', async () => {
     mockEnv({ isDevFeaturesEnabled: false });
-    const { onClose } = renderModal({ scopesPerRoleLimit: 1, existingRoleScopes: 0 });
+    renderModal({ scopesPerRoleLimit: 1, existingRoleScopes: 0 });
 
     expect(mockUseSwr).toHaveBeenCalledWith(false, { keepPreviousData: false });
     expect(mockTransferProps).toHaveBeenLastCalledWith(
@@ -326,7 +326,7 @@ describe('AssignPermissionsModal', () => {
     expect(screen.getByTestId('quota-guard-footer')).toBeTruthy();
 
     // Re-render with higher limit to verify POST submission
-    const { onClose: onClosePost } = renderModal({
+    const { onClose } = renderModal({
       scopesPerRoleLimit: 50,
       existingRoleScopes: 0,
     });
@@ -337,6 +337,6 @@ describe('AssignPermissionsModal', () => {
         json: { scopeIds: ['mapi-1', 'mapi-2'] },
       });
     });
-    expect(onClosePost).toHaveBeenCalledWith(true);
+    expect(onClose).toHaveBeenCalledWith(true);
   });
 });
