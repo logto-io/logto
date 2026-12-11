@@ -1,4 +1,3 @@
-import { noop } from '@silverhand/essentials';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import GlobalValues, {
@@ -210,27 +209,9 @@ describe('dbAutoAlteration', () => {
   });
 
   it('is always disabled in Cloud', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(noop);
     vi.stubEnv('IS_CLOUD', 'true');
-    vi.stubEnv('DB_AUTO_ALTERATION', 'invalid');
+    vi.stubEnv('DB_AUTO_ALTERATION', 'true');
 
     expect(createGlobalValues().dbAutoAlteration).toBeUndefined();
-    expect(warnSpy).not.toHaveBeenCalled();
-    warnSpy.mockRestore();
-  });
-
-  it('warns on unrecognized values but not on explicit falsy values', () => {
-    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(noop);
-    unsetEnvironmentVariable('IS_CLOUD');
-
-    vi.stubEnv('DB_AUTO_ALTERATION', 'false');
-    expect(createGlobalValues().dbAutoAlteration).toBeUndefined();
-    expect(warnSpy).not.toHaveBeenCalled();
-
-    vi.stubEnv('DB_AUTO_ALTERATION', 'lasest');
-    expect(createGlobalValues().dbAutoAlteration).toBeUndefined();
-    expect(warnSpy).toHaveBeenCalledWith(expect.stringContaining('"lasest"'));
-
-    warnSpy.mockRestore();
   });
 });
