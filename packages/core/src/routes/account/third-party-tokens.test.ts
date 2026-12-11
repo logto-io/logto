@@ -1,4 +1,5 @@
 import { UserScope } from '@logto/core-kit';
+import { SecretType } from '@logto/schemas';
 import { pickDefault } from '@logto/shared/esm';
 
 import { mockUser } from '#src/__mocks__/index.js';
@@ -23,7 +24,9 @@ const rejectAsThirdParty = () => {
   );
 };
 
-const findSocialTokenSetSecretByUserIdAndTarget = jest.fn(async () => null);
+const findSocialTokenSetSecretByUserIdAndTarget = jest.fn(
+  async (): ReturnType<Queries['secrets']['findSocialTokenSetSecretByUserIdAndTarget']> => null
+);
 const findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId = jest.fn(async () => null);
 
 const mockedQueries = {
@@ -37,6 +40,9 @@ const mockedQueries = {
 } satisfies Partial2<Queries>;
 
 const mockedLibraries = {
+  providerTokens: {
+    retrieveAccessToken: jest.fn(async () => ({ access_token: 'access-token' })),
+  },
   socials: {
     upsertSocialTokenSetSecret: jest.fn(),
   },
@@ -104,6 +110,33 @@ describe('account third-party token route authorization', () => {
       // No stored secret in this test, so the handler proceeds past the scope gate to a 404.
       expect(response.status).toBe(404);
       expect(findSocialTokenSetSecretByUserIdAndTarget).toHaveBeenCalledWith(mockUser.id, 'google');
+    });
+
+    it('returns the retry delay when social token refresh is busy', async () => {
+      findSocialTokenSetSecretByUserIdAndTarget.mockResolvedValueOnce({
+        id: 'secret',
+        tenantId: 'tenant',
+        type: SecretType.FederatedTokenSet,
+        userId: mockUser.id,
+        connectorId: 'google',
+        identityId: 'identity',
+        target: 'google',
+        encryptedDek: Buffer.alloc(0),
+        iv: Buffer.alloc(0),
+        authTag: Buffer.alloc(0),
+        ciphertext: Buffer.alloc(0),
+        metadata: { hasRefreshToken: true },
+        createdAt: 0,
+        updatedAt: 0,
+      });
+      mockedLibraries.providerTokens.retrieveAccessToken.mockRejectedValueOnce(
+        new RequestError({ code: 'request.rate_limited', status: 429 })
+      );
+      const response = await request
+        .get('/my-account/identities/google/access-token')
+        .expect(429)
+        .expect('Retry-After', '1');
+      expect(response.body).toHaveProperty('code', 'request.rate_limited');
     });
 
     it('passes the scope gate for GET enterprise SSO access-token', async () => {
