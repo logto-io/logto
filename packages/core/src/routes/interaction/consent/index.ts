@@ -23,7 +23,6 @@ import assertThat from '#src/utils/assert-that.js';
 import { interactionPrefix } from '../const.js';
 
 import { getConsentApplicationDisplayData } from './application-display.js';
-import { registerOrganizationConsentRoutes } from './organization-consent-routes.js';
 import { resolveOrganizationConsentInfo } from './organization-consent.js';
 import {
   buildResourceScopesToReject,
@@ -355,6 +354,4 @@ export default function consentRoutes<T extends IRouterParamContext>(
       return next();
     }
   );
-
-  registerOrganizationConsentRoutes(router, consentPath, tenant);
 }

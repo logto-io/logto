@@ -1,5 +1,6 @@
 import { UserScope } from '@logto/core-kit';
 import { type PublicOrganization } from '@logto/schemas';
+import { conditional } from '@silverhand/essentials';
 
 import { readOptionalQueryString } from '#src/oidc/utils.js';
 import type Libraries from '#src/tenants/Libraries.js';
@@ -7,14 +8,19 @@ import type Queries from '#src/tenants/Queries.js';
 
 import {
   assertOrganizationMembership,
+  computeOrganizationConsentScopes,
+  getEnabledOrganizationConsentConfig,
   getRequestedResourceIndicators,
+  getValidRequestedOrganizationScopes,
   parseRequestedScopes,
-  resolveOrganizationConsentScopes,
 } from './organization-consent-scopes.js';
 
 /**
  * Resolve Bound or Picker organization consent state without live-role queries.
- * Picker Mode populates scopes only for the initial org to avoid N×org query fan-out.
+ *
+ * Every returned organization carries its full consent state. The query count does not grow with
+ * the number of organizations: Picker Mode loads all of the user's consent rows for the
+ * application at once and computes each organization in memory.
  */
 export const resolveOrganizationConsentInfo = async ({
   queries,
@@ -42,65 +48,45 @@ export const resolveOrganizationConsentInfo = async ({
     return { organizations: [] };
   }
 
-  const requestedResourceIndicators = getRequestedResourceIndicators(requestedResource);
   const boundOrganizationId = readOptionalQueryString(boundOrganizationIdParam);
 
   if (boundOrganizationId) {
     await assertOrganizationMembership(queries, boundOrganizationId, userId);
-
-    const [organization, scopesInfo] = await Promise.all([
-      queries.organizations.findById(boundOrganizationId),
-      resolveOrganizationConsentScopes({
-        queries,
-        libraries,
-        applicationId,
-        userId,
-        organizationId: boundOrganizationId,
-        requestedScopes,
-        requestedResourceIndicators,
-      }),
-    ]);
-
-    return {
-      organizationId: boundOrganizationId,
-      organizations: [{ id: organization.id, name: organization.name, ...scopesInfo }],
-    };
   }
 
-  const [userOrganizations, connectedOrganizationIds] = await Promise.all([
-    queries.organizations.relations.users.getOrganizationIdsAndNamesByUserId(userId),
-    queries.applications.userConsentOrganizations.findOrganizationIds(applicationId, userId),
+  const { userConsentOrganizations } = queries.applications;
+  const [enabledConfig, organizations, consentRows] = await Promise.all([
+    getEnabledOrganizationConsentConfig(libraries, applicationId),
+    boundOrganizationId
+      ? queries.organizations.findById(boundOrganizationId).then(({ id, name }) => [{ id, name }])
+      : queries.organizations.relations.users.getOrganizationIdsAndNamesByUserId(userId),
+    boundOrganizationId
+      ? userConsentOrganizations
+          .findConsent(applicationId, userId, boundOrganizationId)
+          .then((row) => (row ? [row] : []))
+      : userConsentOrganizations.findConsents(applicationId, userId),
   ]);
 
-  const connectedOrganizationIdSet = new Set(connectedOrganizationIds);
-  const sortedOrganizations: PublicOrganization[] = userOrganizations
-    .map(({ id, name }) => ({
-      id,
-      name,
-      isConnected: connectedOrganizationIdSet.has(id),
-    }))
-    .toSorted((orgA, orgB) => Number(orgA.isConnected) - Number(orgB.isConnected));
-
-  const [initialOrganization, ...restOrganizations] = sortedOrganizations;
-
-  if (!initialOrganization) {
-    return { organizations: [] };
-  }
-
-  const initialScopesInfo = await resolveOrganizationConsentScopes({
-    queries,
-    libraries,
-    applicationId,
-    userId,
-    organizationId: initialOrganization.id,
+  const requestedOrgConfig = getValidRequestedOrganizationScopes({
+    enabledConfig,
     requestedScopes,
-    requestedResourceIndicators,
+    requestedResourceIndicators: getRequestedResourceIndicators(requestedResource),
   });
+  const consentRowMap = new Map(consentRows.map((row) => [row.organizationId, row]));
 
   return {
-    organizations: [
-      { id: initialOrganization.id, name: initialOrganization.name, ...initialScopesInfo },
-      ...restOrganizations,
-    ],
+    ...conditional(boundOrganizationId && { organizationId: boundOrganizationId }),
+    organizations: organizations
+      .map(({ id, name }) => ({
+        id,
+        name,
+        ...computeOrganizationConsentScopes({
+          enabledConfig,
+          requestedOrgConfig,
+          consentRow: consentRowMap.get(id) ?? null,
+        }),
+      }))
+      // Organizations that still need consent come first, so the initial selection is actionable.
+      .toSorted((orgA, orgB) => Number(orgB.isConsentRequired) - Number(orgA.isConsentRequired)),
   };
 };

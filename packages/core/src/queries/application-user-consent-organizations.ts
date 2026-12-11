@@ -89,6 +89,19 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     `);
   }
 
+  /** Get all consented organization records of a user for an application. */
+  async findConsents(
+    applicationId: string,
+    userId: string
+  ): Promise<readonly ApplicationUserConsentOrganization[]> {
+    return this.pool.any<ApplicationUserConsentOrganization>(sql`
+      select ${sql.join(Object.values(fields), sql`, `)}
+      from ${table}
+      where ${fields.applicationId} = ${applicationId}
+      and ${fields.userId} = ${userId}
+    `);
+  }
+
   /** Get the organization IDs consented by a user for an application. */
   async findOrganizationIds(
     applicationId: string,
