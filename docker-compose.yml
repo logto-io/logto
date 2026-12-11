@@ -1,18 +1,16 @@
 # This compose file is for demonstration only, do not use in prod.
 services:
   migrate:
+    restart: "no"
     depends_on:
       postgres:
         condition: service_healthy
     image: svhd/logto:${TAG-latest}
     # Seeds an empty database and applies pending alterations before `app` starts.
     # For the `edge` image (which may include unreleased `next-*` alterations), set `ALTERATION_TARGET=next`.
-    entrypoint:
-      [
-        "sh",
-        "-c",
-        "npm run cli db seed -- --swe && npm run cli db alteration deploy ${ALTERATION_TARGET-latest}",
-      ]
+    entrypoint: ["sh", "-c"]
+    command:
+      - npm run cli db seed -- --swe && npm run alteration deploy ${ALTERATION_TARGET-latest}
     environment:
       - DB_URL=postgres://postgres:p0stgr3s@postgres:5432/logto
   app:
