@@ -4,12 +4,16 @@ import {
   VerificationType,
   tokenSetMetadataGuard,
 } from '@logto/schemas';
+import compose from 'koa-compose';
 import { z } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { formatTokenResponse } from '#src/libraries/provider-token.js';
 import { buildVerificationRecordByIdAndType } from '#src/libraries/verification.js';
+import koaAuditLog from '#src/middleware/koa-audit-log.js';
 import koaGuard from '#src/middleware/koa-guard.js';
+import koaLogProviderTokenRetrieval from '#src/middleware/koa-log-provider-token-retrieval.js';
 import { assertFirstPartyClient } from '#src/utils/assert-first-party-client.js';
 import assertThat from '#src/utils/assert-that.js';
 import { decryptTokens } from '#src/utils/secret-encryption.js';
@@ -31,14 +35,27 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
     socials: { upsertSocialTokenSetSecret },
   } = libraries;
 
+  // Provider token auditing is in development. Existing Account API routes remain available.
+  const audit = compose(
+    EnvSet.values.isDevFeaturesEnabled
+      ? [koaAuditLog(queries), koaLogProviderTokenRetrieval('account')]
+      : []
+  );
+
+  // Provider token identity metadata is in development. Preserve the released response shape.
+  const response = EnvSet.values.isDevFeaturesEnabled
+    ? getThirdPartyAccessTokenResponseGuard.required({ identity_id: true })
+    : getThirdPartyAccessTokenResponseGuard.omit({ identity_id: true });
+
   router.get(
     `${accountApiPrefix}/identities/:target/access-token`,
+    audit,
     koaGuard({
       params: z.object({
         target: z.string().min(1),
       }),
       status: [200, 404, 403, 401, 422, 429, 502],
-      response: getThirdPartyAccessTokenResponseGuard,
+      response,
     }),
     async (ctx, next) => {
       const { id: userId, scopes, clientId } = ctx.auth;
@@ -72,12 +89,13 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
 
   router.get(
     `${accountApiPrefix}/sso-identities/:connectorId/access-token`,
+    audit,
     koaGuard({
       params: z.object({
         connectorId: z.string().min(1),
       }),
       status: [200, 404, 403, 401],
-      response: getThirdPartyAccessTokenResponseGuard,
+      response,
     }),
     async (ctx, next) => {
       const { id: userId, scopes, clientId } = ctx.auth;
@@ -109,6 +127,7 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
 
   router.put(
     `${accountApiPrefix}/identities/:target/access-token`,
+    audit,
     koaGuard({
       params: z.object({
         target: z.string().min(1),
@@ -117,7 +136,7 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
         verificationRecordId: z.string().min(1),
       }),
       status: [200, 403, 401, 422],
-      response: getThirdPartyAccessTokenResponseGuard,
+      response,
     }),
     async (ctx, next) => {
       const { id: userId, scopes, clientId } = ctx.auth;
@@ -185,7 +204,11 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
 
       // Validate the token metadata format, make typescript happy
       const socialTokenSetMetadata = tokenSetMetadataGuard.parse(metadata);
-      ctx.body = formatTokenResponse(access_token, socialTokenSetMetadata);
+      ctx.body = formatTokenResponse(
+        access_token,
+        tokenSecret.socialConnectorRelationPayload.identityId,
+        socialTokenSetMetadata
+      );
 
       return next();
     }

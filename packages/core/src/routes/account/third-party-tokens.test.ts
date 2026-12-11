@@ -8,6 +8,7 @@ import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant, type Partial2 } from '#src/test-utils/tenant.js';
 import { createRequester } from '#src/utils/test-utils.js';
 
@@ -27,9 +28,15 @@ const rejectAsThirdParty = () => {
 const findSocialTokenSetSecretByUserIdAndTarget = jest.fn(
   async (): ReturnType<Queries['secrets']['findSocialTokenSetSecretByUserIdAndTarget']> => null
 );
-const findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId = jest.fn(async () => null);
+const findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId = jest.fn(
+  async (): ReturnType<
+    Queries['secrets']['findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId']
+  > => null
+);
+const insertLog = jest.fn<Promise<void>, Parameters<Queries['logs']['insertLog']>>();
 
 const mockedQueries = {
+  logs: { insertLog },
   secrets: {
     findSocialTokenSetSecretByUserIdAndTarget,
     findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId,
@@ -41,7 +48,10 @@ const mockedQueries = {
 
 const mockedLibraries = {
   providerTokens: {
-    retrieveAccessToken: jest.fn(async () => ({ access_token: 'access-token' })),
+    retrieveAccessToken: jest.fn(async () => ({
+      access_token: 'access-token',
+      identity_id: 'identity',
+    })),
   },
   socials: {
     upsertSocialTokenSetSecret: jest.fn(),
@@ -69,7 +79,16 @@ describe('account third-party token route authorization', () => {
     });
 
   afterEach(() => {
+    resetDevFeaturesEnabled();
     jest.clearAllMocks();
+  });
+
+  it('keeps retrieval available without auditing when dev features are disabled', async () => {
+    setDevFeaturesEnabled(false);
+    const request = buildRequester(new Set([UserScope.Identities]));
+    await request.get('/my-account/identities/google/access-token').expect(404);
+    expect(findSocialTokenSetSecretByUserIdAndTarget).toHaveBeenCalledWith(mockUser.id, 'google');
+    expect(insertLog).not.toHaveBeenCalled();
   });
 
   describe('without the identities scope (openid only)', () => {
@@ -104,6 +123,21 @@ describe('account third-party token route authorization', () => {
   describe('with the identities scope', () => {
     const request = buildRequester(new Set(['openid', UserScope.Identities]));
 
+    it('audits a malformed token update before validation rejects it', async () => {
+      await request.put('/my-account/identities/google/access-token').send({}).expect(400);
+      expect(insertLog).toHaveBeenCalledTimes(1);
+      expect(insertLog.mock.calls[0]?.[0]).toMatchObject({
+        key: 'ProviderToken.Retrieve',
+        payload: {
+          api: 'account',
+          method: 'PUT',
+          target: 'google',
+          result: 'Error',
+          error: { code: 'guard.invalid_input' },
+        },
+      });
+    });
+
     it('passes the scope gate for GET social access-token', async () => {
       const response = await request.get('/my-account/identities/google/access-token');
 
@@ -137,6 +171,87 @@ describe('account third-party token route authorization', () => {
         .expect(429)
         .expect('Retry-After', '1');
       expect(response.body).toHaveProperty('code', 'request.rate_limited');
+      expect(insertLog).toHaveBeenCalledTimes(1);
+      expect(insertLog.mock.calls[0]?.[0]).toMatchObject({
+        key: 'ProviderToken.Retrieve',
+        payload: {
+          api: 'account',
+          method: 'GET',
+          result: 'Error',
+          userId: mockUser.id,
+          target: 'google',
+          error: { code: 'request.rate_limited' },
+        },
+      });
+    });
+
+    it.each([true, false])(
+      'returns SSO token identity metadata and audits only with dev features (%s)',
+      async (enabled) => {
+        setDevFeaturesEnabled(enabled);
+        findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId.mockResolvedValueOnce({
+          id: 'secret',
+          tenantId: 'tenant',
+          type: SecretType.FederatedTokenSet,
+          userId: mockUser.id,
+          ssoConnectorId: 'sso-conn',
+          issuer: 'https://issuer.example',
+          identityId: 'identity',
+          encryptedDek: Buffer.alloc(0),
+          iv: Buffer.alloc(0),
+          authTag: Buffer.alloc(0),
+          ciphertext: Buffer.alloc(0),
+          metadata: { hasRefreshToken: true },
+          createdAt: 0,
+          updatedAt: 0,
+        });
+        const client = buildRequester(new Set([UserScope.Identities]), 'first-party');
+        await client
+          .get('/my-account/sso-identities/sso-conn/access-token')
+          .expect(
+            200,
+            enabled
+              ? { access_token: 'access-token', identity_id: 'identity' }
+              : { access_token: 'access-token' }
+          );
+        if (!enabled) {
+          expect(insertLog).not.toHaveBeenCalled();
+          return;
+        }
+        expect(insertLog).toHaveBeenCalledTimes(1);
+        expect(insertLog.mock.calls[0]?.[0]).toMatchObject({
+          key: 'ProviderToken.Retrieve',
+          payload: {
+            api: 'account',
+            method: 'GET',
+            result: 'Success',
+            userId: mockUser.id,
+            applicationId: 'first-party',
+            connectorId: 'sso-conn',
+          },
+        });
+        expect(JSON.stringify(insertLog.mock.calls)).not.toContain('access-token');
+      }
+    );
+
+    it.each([
+      new RequestError(
+        { code: 'secrets.third_party_token_set.access_token_expired', status: 401 },
+        { detail: 'provider-credential' }
+      ),
+      new Error('unexpected provider-credential'),
+    ])('keeps provider error details out of the audit log', async (error) => {
+      findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId.mockRejectedValueOnce(error);
+      await request
+        .get('/my-account/sso-identities/sso-conn/access-token')
+        .expect(error instanceof RequestError ? 401 : 500);
+      expect(insertLog).toHaveBeenCalledTimes(1);
+      const payload = insertLog.mock.calls[0]?.[0].payload;
+      expect(payload).toMatchObject({ result: 'Error', connectorId: 'sso-conn' });
+      expect(payload?.error).toEqual(
+        error instanceof RequestError ? { code: error.code } : undefined
+      );
+      expect(JSON.stringify(payload)).not.toContain('provider-credential');
     });
 
     it('passes the scope gate for GET enterprise SSO access-token', async () => {

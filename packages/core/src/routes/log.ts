@@ -7,6 +7,7 @@ import {
   LogKeyUnknown,
   jwtCustomizer,
   saml,
+  providerToken,
   trustedDevice,
   type AuditLogPrefix,
 } from '@logto/schemas';
@@ -55,6 +56,7 @@ const auditLogKeyPrefixes: AuditLogPrefix[] = [
   jwtCustomizer.prefix,
   saml.prefix,
   action.prefix,
+  providerToken.prefix,
   trustedDevice.prefix,
   LogKeyUnknown,
 ];
