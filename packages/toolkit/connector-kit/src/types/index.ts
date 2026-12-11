@@ -7,6 +7,7 @@ import { type SocialConnector } from './social.js';
 
 export * from './config-form.js';
 export * from './error.js';
+export * from './hosted-messaging.js';
 export * from './metadata.js';
 export * from './foundation.js';
 export * from './passwordless.js';
@@ -51,17 +52,17 @@ export type CreateConnector<
 export type AllConnector = SmsConnector | EmailConnector | SocialConnector;
 
 export enum DemoConnector {
-  Sms = 'logto-sms',
   Social = 'logto-social-demo',
 }
 
-export const demoConnectorIds: readonly string[] = Object.freeze([
-  DemoConnector.Sms,
-  DemoConnector.Social,
-]);
+export const demoConnectorIds: readonly string[] = Object.freeze([DemoConnector.Social]);
 
 export enum ServiceConnector {
   Email = 'logto-email',
+  Sms = 'logto-sms-service',
 }
 
-export const serviceConnectorIds: readonly string[] = Object.freeze([ServiceConnector.Email]);
+export const serviceConnectorIds: readonly string[] = Object.freeze([
+  ServiceConnector.Email,
+  ServiceConnector.Sms,
+]);
