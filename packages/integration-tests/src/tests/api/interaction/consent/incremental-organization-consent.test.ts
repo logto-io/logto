@@ -79,15 +79,14 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
 
       const initialInfo = await firstClient.send(getConsentInfo);
       expect(initialInfo.organizationId).toBeUndefined();
-      expect(
-        initialInfo.organizations
-          ?.map(({ id }) => id)
-          .slice()
-          .sort()
-      ).toEqual([createdOrgA.id, createdOrgB.id].slice().sort());
+      // Picker Mode lists organizations by name, and `org-a:` sorts before `org-b:`.
+      expect(initialInfo.organizations?.map(({ id }) => id)).toEqual([
+        createdOrgA.id,
+        createdOrgB.id,
+      ]);
 
-      // Consent the org returned first in DB order so the later re-entry proves sorting moves it behind the unconnected org.
-      const [orgA, orgB] = initialInfo.organizations ?? [];
+      // Consent the org listed second so the later re-entry proves the covered org keeps its place.
+      const [orgB, orgA] = initialInfo.organizations ?? [];
       assert(orgA && orgB, new Error('Expected two organizations in Picker Mode'));
 
       for (const organization of initialInfo.organizations ?? []) {
@@ -198,8 +197,8 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
       ]);
       expect(mergedOrgARow?.resourceScopes?.[resource2.indicator]).toEqual([scope2Read.name]);
 
-      // Re-enter Picker Mode requesting scopes Org A already covers: Org B (isConsentRequired: true)
-      // must sort before Org A (isConsentRequired: false), and Org A reports all consented scopes.
+      // Re-enter Picker Mode requesting scopes Org A already covers: the list keeps name order
+      // (Org B, then Org A) instead of moving the covered org first, and Org A reports all consented scopes.
       const thirdClient = await startPromptConsent(secondClient, {
         appId: app.id,
         appSecret: app.secret,
