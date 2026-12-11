@@ -8,9 +8,10 @@ import {
   type Passcode,
   type User,
 } from '@logto/schemas';
-import { conditional } from '@silverhand/essentials';
+import { conditional, trySafe } from '@silverhand/essentials';
 import { customAlphabet, nanoid } from 'nanoid';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type { ConnectorLibrary } from '#src/libraries/connector.js';
 import { type WithLogContext } from '#src/middleware/koa-audit-log.js';
@@ -61,6 +62,24 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     insertPasscode,
   } = queries.passcodes;
   const { getMessageConnector } = connectorLibrary;
+
+  const reportSmsVerificationApproved = async (phone: string): Promise<void> => {
+    await trySafe(
+      async () => {
+        const connector = await getMessageConnector(ConnectorType.Sms);
+        await connector.reportVerificationApproved?.({ to: phone });
+      },
+      (error) => {
+        if (error instanceof RequestError && error.code === 'connector.not_found') {
+          return;
+        }
+
+        void appInsights.trackException(error, {
+          properties: { operation: 'reportSmsVerificationApproved' },
+        });
+      }
+    );
+  };
 
   const createPasscode = async (
     jti: string | undefined,
@@ -180,6 +199,11 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
 
     if (!consumedPasscode) {
       throw new RequestError('verification_code.not_found');
+    }
+
+    // Built-in SMS service
+    if (EnvSet.values.isDevFeaturesEnabled && 'phone' in payload) {
+      void reportSmsVerificationApproved(payload.phone);
     }
   };
 

@@ -2,6 +2,7 @@ import type { ConnectorMetadata } from '@logto/connector-kit';
 import { ServiceConnector } from '@logto/connector-kit';
 
 export const smsEndpoint = '/services/sms';
+export const smsVerificationApproveEndpoint = '/services/sms/verifications/approve';
 
 export const defaultMetadata: ConnectorMetadata = {
   id: ServiceConnector.Sms,
