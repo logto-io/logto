@@ -34,10 +34,6 @@ export const seedByPool = async (
     managementApiCredentialsFile,
   }: SeedByPoolOptions = {}
 ) => {
-  if (managementApiCredentialsFile !== undefined && (cloud || test)) {
-    throw new Error('Management API bootstrapping is only supported for new OSS installations.');
-  }
-
   // Roles left behind by an old installation are a cluster-level precondition, so fail here before
   // opening the transaction.
   const database = await getDatabaseName(pool, true);
@@ -95,6 +91,10 @@ export const seedByPool = async (
     throw error;
   } finally {
     await credentialsFile?.close();
+  }
+
+  if (managementApiCredentialsFile !== undefined) {
+    consoleLog.info(`Saved Management API credentials to ${managementApiCredentialsFile}`);
   }
 };
 

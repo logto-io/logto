@@ -55,7 +55,8 @@ const installLogto = async ({
   // release may require a newer one.
   await validateServerNodeVersion(installPath);
 
-  // Reserve .env before seeding so exclusive credential creation cannot overwrite it.
+  // Write .env first so credentials at the same path fail with EEXIST instead of being
+  // overwritten after the seed transaction commits.
   await createEnv(installPath, await getDatabaseUrlFromConfig());
 
   // Seed database

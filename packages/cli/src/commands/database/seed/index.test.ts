@@ -55,24 +55,19 @@ beforeEach(() => {
 });
 
 afterEach(() => {
-  vi.unstubAllEnvs();
   vi.resetAllMocks();
   vi.restoreAllMocks();
 });
 
 describe('OSS Management API bootstrapping', () => {
-  it.each([undefined, '0'])(
-    'writes owner-only credentials without dev features (DEV_FEATURES_ENABLED: %s)',
-    async (value) => {
-      vi.stubEnv('DEV_FEATURES_ENABLED', value);
-      const output = await createOutputPath();
-      await seedByPool(createPool(), { managementApiCredentialsFile: output });
+  it('writes owner-only credentials', async () => {
+    const output = await createOutputPath();
+    await seedByPool(createPool(), { managementApiCredentialsFile: output });
 
-      expect(JSON.parse(await readFile(output, 'utf8'))).toEqual(credentials);
-      const { mode } = await stat(output);
-      expect(mode % 0o1000).toBe(0o600);
-    }
-  );
+    expect(JSON.parse(await readFile(output, 'utf8'))).toEqual(credentials);
+    const { mode } = await stat(output);
+    expect(mode % 0o1000).toBe(0o600);
+  });
 
   it.each([false, true])('never overwrites an existing file (symlink: %s)', async (isSymlink) => {
     const output = await createOutputPath();
@@ -97,13 +92,19 @@ describe('OSS Management API bootstrapping', () => {
     await expect(access(output)).rejects.toMatchObject({ code: 'ENOENT' });
   });
 
-  it.each([{ cloud: true }, { test: true }])('rejects non-OSS seeding: %j', async (options) => {
-    const output = await createOutputPath();
-    await expect(
-      seedByPool(createPool(), { ...options, managementApiCredentialsFile: output })
-    ).rejects.toThrow('only supported for new OSS installations');
-    await expect(access(output)).rejects.toMatchObject({ code: 'ENOENT' });
-  });
+  it.each(['--cloud', '--test', '--legacy-test-data'])(
+    'rejects incompatible seed flag %s',
+    async (flag) => {
+      const output = await createOutputPath();
+      await expect(
+        yargs()
+          .command(seed)
+          .exitProcess(false)
+          .parseAsync(['seed', '--management-api-credentials-file', output, flag])
+      ).rejects.toThrow('mutually exclusive');
+      await expect(access(output)).rejects.toMatchObject({ code: 'ENOENT' });
+    }
+  );
 
   it('leaves credentials untouched when the CLI skips an existing database', async () => {
     const output = await createOutputPath();
