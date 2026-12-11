@@ -243,14 +243,13 @@ describe('third-party per-org consent scope isolation', () => {
           )
           ?.scopes.map(({ name }) => name);
       if (isDevFeaturesEnabled) {
-        // Incremental GET decouples candidates from live roles and lazy-loads non-initial orgs;
-        // per-org isolation is enforced at Grant/token issuance below.
-        const initialOrg = consentInfo.organizations?.[0];
-        assert(initialOrg, new Error('Expected initial organization'));
-        expect(orgScopes(initialOrg.id)?.slice().sort()).toEqual(
-          [orgAScope.name, sharedScope.name].slice().sort()
-        );
-        expect(consentInfo.organizations?.[1]?.missingResourceScopes).toBeUndefined();
+        // Incremental GET decouples candidates from live roles, so every org lists the same
+        // app-enabled request; per-org isolation is enforced at Grant/token issuance below.
+        for (const orgId of [orgA.id, orgB.id]) {
+          expect(orgScopes(orgId)?.slice().sort()).toEqual(
+            [orgAScope.name, sharedScope.name].slice().sort()
+          );
+        }
       } else {
         expect(orgScopes(orgA.id)).toEqual([orgAScope.name]);
         expect(orgScopes(orgB.id)).toEqual([sharedScope.name]);
@@ -296,7 +295,7 @@ describe('third-party per-org consent scope isolation', () => {
       const client = await fixture.signInToConsent();
       const consentInfo = await client.send(getConsentInfo);
       expect(consentInfo.missingResourceScopes).toEqual([]);
-      const orgScopes = (orgId: string | undefined) =>
+      const orgScopes = (orgId: string) =>
         consentInfo.organizations
           ?.find(({ id }) => id === orgId)
           ?.missingResourceScopes?.find(
@@ -304,8 +303,8 @@ describe('third-party per-org consent scope isolation', () => {
           )
           ?.scopes.map(({ name }) => name);
       if (isDevFeaturesEnabled) {
-        expect(orgScopes(consentInfo.organizations?.[0]?.id)).toEqual([sharedScope.name]);
-        expect(consentInfo.organizations?.[1]?.missingResourceScopes).toBeUndefined();
+        expect(orgScopes(orgA.id)).toEqual([sharedScope.name]);
+        expect(orgScopes(orgB.id)).toEqual([sharedScope.name]);
       } else {
         expect(
           consentInfo.organizations?.find(({ id }) => id === orgA.id)?.missingResourceScopes

@@ -116,7 +116,6 @@ export type SetupConsentRouteOptions = {
   interactionParams?: Record<string, unknown>;
   promptDetails?: Record<string, unknown>;
   userOrganizations?: Array<{ id: string; name: string }>;
-  connectedOrgIds?: string[];
   consentRows?: Record<string, Nullable<ApplicationUserConsentOrganization>>;
   memberOrgIds?: string[];
 };
@@ -137,7 +136,6 @@ export const createConsentRouteTestSetup =
       { id: orgA.id, name: orgA.name },
       { id: orgB.id, name: orgB.name },
     ],
-    connectedOrgIds = [],
     consentRows = {},
     memberOrgIds = userOrganizations.map(({ id }) => id),
   }: SetupConsentRouteOptions = {}) => {
@@ -265,9 +263,13 @@ export const createConsentRouteTestSetup =
           resource: { id: apiResource.id, name: apiResource.name },
         },
       ]),
-      findOrganizationIds: jest
-        .spyOn(userConsentOrganizations, 'findOrganizationIds')
-        .mockResolvedValue(connectedOrgIds),
+      findConsents: jest
+        .spyOn(userConsentOrganizations, 'findConsents')
+        .mockImplementation(async () =>
+          Object.values(consentRows).filter(
+            (row): row is ApplicationUserConsentOrganization => row !== null
+          )
+        ),
       findConsent: jest
         .spyOn(userConsentOrganizations, 'findConsent')
         .mockImplementation(

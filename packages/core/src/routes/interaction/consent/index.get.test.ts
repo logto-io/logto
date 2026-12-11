@@ -2,7 +2,6 @@ import { ReservedResource, ReservedScope, UserScope } from '@logto/core-kit';
 import {
   consentInfoResponseGuard,
   defaultTenantId,
-  organizationConsentScopesResponseGuard,
   type MissingResourceScopes,
 } from '@logto/schemas';
 
@@ -42,24 +41,34 @@ afterAll(() => {
 });
 
 describe('GET /interaction/consent', () => {
-  it('returns Picker Mode with unconnected-first sorting, lightweight non-initial orgs, and zero live-role queries even when organizations is not in missingOIDCScope', async () => {
+  it('returns Picker Mode with full consent state for every org, consent-required orgs first, and fixed queries even when organizations is not in missingOIDCScope', async () => {
     const { requester, spies } = setupConsentRouteTest({
-      connectedOrgIds: [orgA.id],
       userOrganizations: [
         { id: orgA.id, name: orgA.name },
         { id: orgB.id, name: orgB.name },
         { id: orgC.id, name: orgC.name },
       ],
       consentRows: {
+        // Fully covers the current request.
         [orgA.id]: {
           tenantId: defaultTenantId,
           applicationId: thirdPartyApp.id,
           userId: mockUser.id,
           organizationId: orgA.id,
+          organizationScopes: [orgReadScope.name, orgWriteScope.name],
+          resourceScopes: {
+            [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
+          },
+        },
+        // Connected, but the current request adds new scopes.
+        [orgC.id]: {
+          tenantId: defaultTenantId,
+          applicationId: thirdPartyApp.id,
+          userId: mockUser.id,
+          organizationId: orgC.id,
           organizationScopes: [orgReadScope.name],
           resourceScopes: { [apiResource.indicator]: [orgApiReadScope.name] },
         },
-        [orgB.id]: null,
       },
       promptDetails: {
         missingOIDCScope: [],
@@ -69,39 +78,61 @@ describe('GET /interaction/consent', () => {
 
     const response = await requester.get('/interaction/consent');
     const body = consentInfoResponseGuard.parse(response.body);
+    const summarizeOrganization = (id: string) => {
+      const organization = body.organizations?.find((item) => item.id === id);
+      return {
+        isConsentRequired: organization?.isConsentRequired,
+        missing: summarizeScopes(organization?.missingResourceScopes),
+        consented: summarizeScopes(organization?.consentedResourceScopes),
+      };
+    };
 
     expect(response.status).toBe(200);
     expect(body.organizationId).toBeUndefined();
-    expect(body.organizations?.[0]).toMatchObject({
-      id: orgB.id,
-      name: orgB.name,
-      isConnected: false,
-      consentedResourceScopes: [],
+    expect(body.organizations?.map(({ id }) => id)).toEqual([orgB.id, orgC.id, orgA.id]);
+    expect(summarizeOrganization(orgB.id)).toEqual({
+      isConsentRequired: true,
+      missing: [
+        {
+          indicator: ReservedResource.Organization,
+          scopes: [orgReadScope.name, orgWriteScope.name],
+        },
+        { indicator: apiResource.indicator, scopes: [orgApiReadScope.name, orgApiWriteScope.name] },
+      ],
+      consented: [],
     });
-    expect(summarizeScopes(body.organizations?.[0]?.missingResourceScopes)).toEqual([
-      {
-        indicator: ReservedResource.Organization,
-        scopes: [orgReadScope.name, orgWriteScope.name],
-      },
-      {
-        indicator: apiResource.indicator,
-        scopes: [orgApiReadScope.name, orgApiWriteScope.name],
-      },
-    ]);
-    expect(body.organizations?.slice(1)).toEqual([
-      { id: orgC.id, name: orgC.name, isConnected: false },
-      { id: orgA.id, name: orgA.name, isConnected: true },
-    ]);
+    expect(summarizeOrganization(orgC.id)).toEqual({
+      isConsentRequired: true,
+      missing: [
+        { indicator: ReservedResource.Organization, scopes: [orgWriteScope.name] },
+        { indicator: apiResource.indicator, scopes: [orgApiWriteScope.name] },
+      ],
+      consented: [
+        { indicator: ReservedResource.Organization, scopes: [orgReadScope.name] },
+        { indicator: apiResource.indicator, scopes: [orgApiReadScope.name] },
+      ],
+    });
+    expect(summarizeOrganization(orgA.id)).toEqual({
+      isConsentRequired: false,
+      missing: [],
+      consented: [
+        {
+          indicator: ReservedResource.Organization,
+          scopes: [orgReadScope.name, orgWriteScope.name],
+        },
+        { indicator: apiResource.indicator, scopes: [orgApiReadScope.name, orgApiWriteScope.name] },
+      ],
+    });
     expect(spies.getOrganizationIdsAndNamesByUserId).toHaveBeenCalledWith(mockUser.id);
-    expect(spies.findOrganizationIds).toHaveBeenCalledWith(thirdPartyApp.id, mockUser.id);
+    expect(spies.findConsents).toHaveBeenCalledTimes(1);
+    expect(spies.findConsents).toHaveBeenCalledWith(thirdPartyApp.id, mockUser.id);
+    expect(spies.findConsent).not.toHaveBeenCalled();
     expect(spies.getOrganizationsByUserId).not.toHaveBeenCalled();
     expect(spies.getUserResourceScopes).not.toHaveBeenCalled();
-    expect(spies.findConsent).toHaveBeenCalledTimes(1);
-    expect(spies.findConsent).toHaveBeenCalledWith(thirdPartyApp.id, mockUser.id, orgB.id);
   });
 
   it('returns empty organizations array in Picker Mode when user belongs to 0 organizations', async () => {
-    const { requester, spies } = setupConsentRouteTest({ userOrganizations: [] });
+    const { requester } = setupConsentRouteTest({ userOrganizations: [] });
 
     const response = await requester.get('/interaction/consent');
     const body = consentInfoResponseGuard.parse(response.body);
@@ -109,7 +140,6 @@ describe('GET /interaction/consent', () => {
     expect(response.status).toBe(200);
     expect(body.organizations).toEqual([]);
     expect(body.organizationId).toBeUndefined();
-    expect(spies.findConsent).not.toHaveBeenCalled();
   });
 
   it('returns Bound Mode with top-level organizationId and 1 target org splitting missing vs consented scopes', async () => {
@@ -139,7 +169,7 @@ describe('GET /interaction/consent', () => {
     expect(body.organizations?.[0]).toMatchObject({
       id: orgA.id,
       name: orgA.name,
-      isConnected: true,
+      isConsentRequired: true,
     });
     expect(summarizeScopes(body.organizations?.[0]?.missingResourceScopes)).toEqual([
       { indicator: ReservedResource.Organization, scopes: [orgWriteScope.name] },
@@ -151,6 +181,7 @@ describe('GET /interaction/consent', () => {
       { indicator: extraApiResource.indicator, scopes: [extraBillingScope.name] },
     ]);
     expect(spies.getOrganizationIdsAndNamesByUserId).not.toHaveBeenCalled();
+    expect(spies.findConsents).not.toHaveBeenCalled();
     expect(spies.getUserResourceScopes).not.toHaveBeenCalled();
   });
 
@@ -166,6 +197,7 @@ describe('GET /interaction/consent', () => {
     expect(response.body).toMatchObject({ code: 'organization.require_membership' });
     expect(spies.findOrganizationById).not.toHaveBeenCalled();
     expect(spies.findConsent).not.toHaveBeenCalled();
+    expect(spies.findConsents).not.toHaveBeenCalled();
   });
 
   it('ignores organization_id for personal-only requests without UserScope.Organizations', async () => {
@@ -208,86 +240,9 @@ describe('GET /interaction/consent', () => {
     expect(response.status).toBe(200);
     expect(body.organizationId).toBeUndefined();
     expect(body.organizations).toHaveLength(2);
-    expect(body.organizations?.[0]).not.toHaveProperty('isConnected');
+    expect(body.organizations?.[0]).not.toHaveProperty('isConsentRequired');
     expect(body.organizations?.[0]).not.toHaveProperty('consentedResourceScopes');
     expect(spies.getOrganizationsByUserId).toHaveBeenCalledWith(mockUser.id);
     expect(spies.getOrganizationIdsAndNamesByUserId).not.toHaveBeenCalled();
   });
-});
-
-describe('GET /interaction/consent/organizations/:organizationId', () => {
-  it('returns per-org consented and missing scopes via single findConsent lookup without live-role queries', async () => {
-    const { requester, spies } = setupConsentRouteTest({
-      consentRows: {
-        [orgA.id]: {
-          tenantId: defaultTenantId,
-          applicationId: thirdPartyApp.id,
-          userId: mockUser.id,
-          organizationId: orgA.id,
-          organizationScopes: [orgReadScope.name],
-          resourceScopes: { [apiResource.indicator]: [orgApiReadScope.name] },
-        },
-      },
-    });
-
-    const response = await requester.get(`/interaction/consent/organizations/${orgA.id}`);
-    const body = organizationConsentScopesResponseGuard.parse(response.body);
-
-    expect(response.status).toBe(200);
-    expect(body.isConnected).toBe(true);
-    expect(summarizeScopes(body.missingResourceScopes)).toEqual([
-      { indicator: ReservedResource.Organization, scopes: [orgWriteScope.name] },
-      { indicator: apiResource.indicator, scopes: [orgApiWriteScope.name] },
-    ]);
-    expect(summarizeScopes(body.consentedResourceScopes)).toEqual([
-      { indicator: ReservedResource.Organization, scopes: [orgReadScope.name] },
-      { indicator: apiResource.indicator, scopes: [orgApiReadScope.name] },
-    ]);
-    expect(spies.findConsent).toHaveBeenCalledTimes(1);
-    expect(spies.findConsent).toHaveBeenCalledWith(thirdPartyApp.id, mockUser.id, orgA.id);
-    expect(spies.getUserResourceScopes).not.toHaveBeenCalled();
-  });
-
-  it.each<[string, SetupConsentRouteOptions, string, string]>([
-    [
-      'another organization in Bound Mode',
-      { interactionParams: { organization_id: orgA.id } },
-      orgB.id,
-      'organizationId does not match the bound organization_id',
-    ],
-    [
-      'first-party applications',
-      { app: firstPartyApp },
-      orgA.id,
-      'organization consent scopes endpoint is only available for registered third-party applications',
-    ],
-    [
-      'CIMD clients',
-      { cimdClientId: 'https://client.example.com/metadata.json' },
-      orgA.id,
-      'organization consent scopes endpoint is only available for registered third-party applications',
-    ],
-    [
-      'interactions without the organizations scope',
-      { interactionParams: { scope: `${ReservedScope.OpenId} ${UserScope.Profile}` } },
-      orgA.id,
-      'organizations scope is required',
-    ],
-  ])(
-    'rejects %s with 400 invalid_request',
-    async (_label, options, targetOrganizationId, expectedDescription) => {
-      const { requester, spies } = setupConsentRouteTest(options);
-      const response = await requester.get(
-        `/interaction/consent/organizations/${targetOrganizationId}`
-      );
-
-      expect(response.status).toBe(400);
-      expect(response.body).toMatchObject({
-        code: 'oidc.invalid_request',
-        error: 'invalid_request',
-        error_description: expectedDescription,
-      });
-      expect(spies.findConsent).not.toHaveBeenCalled();
-    }
-  );
 });

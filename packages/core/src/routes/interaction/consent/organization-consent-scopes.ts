@@ -2,8 +2,8 @@ import { ReservedResource } from '@logto/core-kit';
 import {
   type ApplicationUserConsentOrganization,
   type MissingResourceScopes,
-  type OrganizationConsentScopesResponse,
   type OrganizationScope,
+  type PublicOrganization,
   type Resource,
   type Scope,
 } from '@logto/schemas';
@@ -22,6 +22,14 @@ export type EnabledOrganizationConsentConfig = {
     scopes: readonly Scope[];
   }>;
 };
+
+/** One organization's consent state for the current request. */
+type OrganizationConsentScopes = Required<
+  Pick<
+    PublicOrganization,
+    'isConsentRequired' | 'missingResourceScopes' | 'consentedResourceScopes'
+  >
+>;
 
 /** Assert that `userId` belongs to `organizationId`, or throw `403 organization.require_membership`. */
 export const assertOrganizationMembership = async (
@@ -61,7 +69,8 @@ export const getRequestedResourceIndicators = (resource?: unknown): ReadonlySet<
   return new Set();
 };
 
-const getEnabledOrganizationConsentConfig = async (
+/** Fetch the organization scopes and organization API resource scopes enabled on an application. */
+export const getEnabledOrganizationConsentConfig = async (
   libraries: Pick<Libraries, 'applications'>,
   applicationId: string
 ): Promise<EnabledOrganizationConsentConfig> => {
@@ -163,8 +172,9 @@ const getEffectivePersistedScopes = (
 };
 
 /**
- * Compute an organization's connection status and split between newly requested and previously
- * consented permissions from app-enabled config and the stored consent row (no live-role queries).
+ * Compute whether an organization needs consent for the current request and split newly requested
+ * vs previously consented permissions from app-enabled config and the stored consent row (no
+ * live-role queries).
  */
 export const computeOrganizationConsentScopes = ({
   enabledConfig,
@@ -174,61 +184,27 @@ export const computeOrganizationConsentScopes = ({
   enabledConfig: EnabledOrganizationConsentConfig;
   requestedOrgConfig: EnabledOrganizationConsentConfig;
   consentRow: Nullable<ApplicationUserConsentOrganization>;
-}): OrganizationConsentScopesResponse => {
+}): OrganizationConsentScopes => {
   const persisted = getEffectivePersistedScopes(consentRow, enabledConfig);
   const isPersistedScope = (indicator: string, scopeName: string) =>
     indicator === ReservedResource.Organization
       ? persisted.organizationScopes.has(scopeName)
       : Boolean(persisted.resourceScopes[indicator]?.has(scopeName));
 
+  const missingResourceScopes = toMissingResourceScopesList(
+    filterOrganizationConsentConfig(
+      requestedOrgConfig,
+      (indicator, scopeName) => !isPersistedScope(indicator, scopeName)
+    )
+  );
+
   return {
-    isConnected: Boolean(consentRow),
-    missingResourceScopes: toMissingResourceScopesList(
-      filterOrganizationConsentConfig(
-        requestedOrgConfig,
-        (indicator, scopeName) => !isPersistedScope(indicator, scopeName)
-      )
-    ),
+    // An unconnected organization still needs consent to create its connection, even when the
+    // request carries no organization scopes.
+    isConsentRequired: !consentRow || missingResourceScopes.length > 0,
+    missingResourceScopes,
     consentedResourceScopes: toMissingResourceScopesList(
       filterOrganizationConsentConfig(enabledConfig, isPersistedScope)
     ),
   };
-};
-
-/** Resolve one organization's consent scopes from app config and stored consent without live-role queries. */
-export const resolveOrganizationConsentScopes = async ({
-  queries,
-  libraries,
-  applicationId,
-  userId,
-  organizationId,
-  requestedScopes,
-  requestedResourceIndicators,
-}: {
-  queries: Queries;
-  libraries: Libraries;
-  applicationId: string;
-  userId: string;
-  organizationId: string;
-  requestedScopes: readonly string[];
-  requestedResourceIndicators: ReadonlySet<string>;
-}): Promise<OrganizationConsentScopesResponse> => {
-  const [enabledConfig, consentRow] = await Promise.all([
-    getEnabledOrganizationConsentConfig(libraries, applicationId),
-    queries.applications.userConsentOrganizations.findConsent(
-      applicationId,
-      userId,
-      organizationId
-    ),
-  ]);
-
-  return computeOrganizationConsentScopes({
-    enabledConfig,
-    requestedOrgConfig: getValidRequestedOrganizationScopes({
-      enabledConfig,
-      requestedScopes,
-      requestedResourceIndicators,
-    }),
-    consentRow,
-  });
 };
