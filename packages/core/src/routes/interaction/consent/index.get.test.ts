@@ -125,8 +125,7 @@ describe('GET /interaction/consent', () => {
     });
     expect(spies.getOrganizationIdsAndNamesByUserId).toHaveBeenCalledWith(mockUser.id);
     expect(spies.findConsents).toHaveBeenCalledTimes(1);
-    expect(spies.findConsents).toHaveBeenCalledWith(thirdPartyApp.id, mockUser.id);
-    expect(spies.findConsent).not.toHaveBeenCalled();
+    expect(spies.findConsents).toHaveBeenCalledWith(thirdPartyApp.id, mockUser.id, undefined);
     expect(spies.getOrganizationsByUserId).not.toHaveBeenCalled();
     expect(spies.getUserResourceScopes).not.toHaveBeenCalled();
   });
@@ -181,7 +180,7 @@ describe('GET /interaction/consent', () => {
       { indicator: extraApiResource.indicator, scopes: [extraBillingScope.name] },
     ]);
     expect(spies.getOrganizationIdsAndNamesByUserId).not.toHaveBeenCalled();
-    expect(spies.findConsents).not.toHaveBeenCalled();
+    expect(spies.findConsents).toHaveBeenCalledWith(thirdPartyApp.id, mockUser.id, orgA.id);
     expect(spies.getUserResourceScopes).not.toHaveBeenCalled();
   });
 
@@ -196,7 +195,6 @@ describe('GET /interaction/consent', () => {
     expect(response.status).toBe(403);
     expect(response.body).toMatchObject({ code: 'organization.require_membership' });
     expect(spies.findOrganizationById).not.toHaveBeenCalled();
-    expect(spies.findConsent).not.toHaveBeenCalled();
     expect(spies.findConsents).not.toHaveBeenCalled();
   });
 

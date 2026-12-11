@@ -265,15 +265,11 @@ export const createConsentRouteTestSetup =
       ]),
       findConsents: jest
         .spyOn(userConsentOrganizations, 'findConsents')
-        .mockImplementation(async () =>
+        .mockImplementation(async (_applicationId, _userId, organizationId) =>
           Object.values(consentRows).filter(
-            (row): row is ApplicationUserConsentOrganization => row !== null
+            (row): row is ApplicationUserConsentOrganization =>
+              row !== null && (!organizationId || row.organizationId === organizationId)
           )
-        ),
-      findConsent: jest
-        .spyOn(userConsentOrganizations, 'findConsent')
-        .mockImplementation(
-          async (_applicationId, _userId, organizationId) => consentRows[organizationId] ?? null
         ),
     };
 
