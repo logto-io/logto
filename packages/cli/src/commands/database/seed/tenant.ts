@@ -8,6 +8,10 @@ import {
   adminTenantId,
   Applications,
   ApplicationsRoles,
+  ApplicationSecrets,
+  ApplicationType,
+  defaultApplicationSecretName,
+  internalPrefix,
   getMapiProxyM2mApp,
   getMapiProxyRole,
   defaultManagementApiAdminName,
@@ -15,7 +19,7 @@ import {
   PredefinedScope,
   getManagementApiResourceIndicator,
 } from '@logto/schemas';
-import { generateStandardId } from '@logto/shared';
+import { generateStandardId, generateStandardSecret } from '@logto/shared';
 import { assert } from '@silverhand/essentials';
 import type { CommonQueryMethods, DatabaseTransactionConnection } from '@silverhand/slonik';
 import { sql } from '@silverhand/slonik';
@@ -148,6 +152,52 @@ export const seedManagementApiProxyApplications = async (
     )
   );
   consoleLog.succeed('Assigned the proxy roles to the applications');
+};
+
+export const seedManagementApiApplication = async (
+  connection: DatabaseTransactionConnection,
+  roleId: string
+) => {
+  const appId = generateStandardId();
+  const appSecret = generateStandardSecret();
+
+  await connection.query(
+    insertInto(
+      {
+        tenantId: defaultTenantId,
+        id: appId,
+        name: 'Management API access',
+        type: ApplicationType.MachineToMachine,
+        secret: internalPrefix + generateStandardSecret(),
+        oidcClientMetadata: { redirectUris: [], postLogoutRedirectUris: [] },
+      },
+      Applications.table
+    )
+  );
+  await connection.query(
+    insertInto(
+      {
+        tenantId: defaultTenantId,
+        applicationId: appId,
+        name: defaultApplicationSecretName,
+        value: appSecret,
+      },
+      ApplicationSecrets.table
+    )
+  );
+  await connection.query(
+    insertInto(
+      {
+        tenantId: defaultTenantId,
+        id: generateStandardId(),
+        applicationId: appId,
+        roleId,
+      },
+      ApplicationsRoles.table
+    )
+  );
+
+  return { appId, appSecret };
 };
 
 /**

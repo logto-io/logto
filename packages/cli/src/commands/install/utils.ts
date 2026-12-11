@@ -238,15 +238,16 @@ export const decompress = async (toPath: string, tarPath: string) => {
 type SeedDatabaseOptions = {
   cloud: boolean;
   disablePwnedPasswordCheck?: boolean;
+  managementApiCredentialsFile?: string;
 };
 
 export const seedDatabase = async (
   instancePath: string,
-  { cloud, disablePwnedPasswordCheck }: SeedDatabaseOptions
+  { cloud, disablePwnedPasswordCheck, managementApiCredentialsFile }: SeedDatabaseOptions
 ) => {
   try {
     const pool = await createPoolAndDatabaseIfNeeded();
-    await seedByPool(pool, { cloud, disablePwnedPasswordCheck });
+    await seedByPool(pool, { cloud, disablePwnedPasswordCheck, managementApiCredentialsFile });
     await pool.end();
   } catch (error: unknown) {
     consoleLog.error(error);
