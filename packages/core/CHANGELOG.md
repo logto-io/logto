@@ -1,5 +1,84 @@
 # Change Log
 
+## 1.48.0
+
+### Minor Changes
+
+- 6bb7857: support OIDC `prompt=select_account` for single-session account selection
+
+  When an authorization request includes `prompt=select_account` and an active session exists, users can confirm continuing with the current account (preserving the original `auth_time` while still applying consent and authentication requirements) or choose to use another account, which signs out and replaces the current session when signing in with a different account. Without an active session, Logto proceeds directly to standard sign-in.
+
+- 85b1200: show build integrity status for licensed self-hosted deployments
+
+  The License page shows whether your deployment runs an official Logto release. Console warns about modified or unofficial builds without affecting licensed features.
+
+- e380a88: add Management API endpoint to verify a user's TOTP code
+
+  Added `POST /api/users/{userId}/mfa-verifications/totp/verify` (requires the `all` scope) so backends can verify a user's TOTP code outside of a sign-in interaction. Returns `204` on success, `400` on invalid/replayed/missing TOTP or Sentinel lockout, and `404` if the user does not exist. Replay protection and Sentinel lockout state are shared with sign-in TOTP verification, and successful checks update the factor's `lastUsedAt` timestamp.
+
+### Patch Changes
+
+- 2010a2e: keep MFA backup codes in legacy interaction API errors out of telemetry
+- fdf4c0c: prevent legacy PBKDF2 password verification from blocking the event loop
+- 8a84e42: return `request.invalid_input` instead of a 500 when a `posix` or `similar_to` search value is not a valid regular expression
+
+  A Management API list endpoint searched with `mode=posix` or `mode=similar_to` and a pattern that Postgres cannot compile, such as `(` or `[`, now responds with 400 `request.invalid_input`. Before, the database error `2201B` was not handled and the request failed with 500 `Internal server error.`
+
+- 85e27a3: prevent organization roles and organization-scoped tokens from granting Management API access
+
+  Organization roles are scoped to organization templates and were never meant to carry Logto Management API permissions, matching the existing guard on user roles:
+
+  - `POST /api/organization-roles`, `POST /api/organization-roles/:id/resource-scopes`, and `PUT /api/organization-roles/:id/resource-scopes` now reject scopes belonging to the tenant's Management API resource with `422 role.management_api_scopes_not_assignable_to_organization_role` (scopes with the same name on customer-defined API resources remain assignable, and `DELETE` remains allowed).
+  - OIDC scope resolution for organization roles now excludes Management API resources for both user and machine-to-machine tokens.
+  - Management API authentication now rejects access tokens carrying a non-empty string `organization_id` claim with `403 auth.forbidden`. Custom JWT scripts that inject a non-empty `organization_id` string into global Management API tokens will also be rejected.
+
+- bbacc14: keep Logto running when PostgreSQL closes a connection
+
+  Previously, the whole process exited when an idle database connection was lost, for example during a database restart, a failover, or a network reset. Logto now logs the error and opens a new connection for the next query. A database restart while Logto is connecting is now retried as well.
+
+- 361f673: mask MFA backup codes in legacy interaction API audit logs
+- 2b29c19: tighten MFA checks in legacy interaction API sign-in
+
+  Submitting a legacy `/api/interaction` sign-in now also responds with `session.mfa.require_mfa_verification` (403) in these cases:
+
+  - The user's only MFA factors are email or phone verification codes, including ones from a verified primary email or phone.
+  - A user with `skipMfaOnSignIn` enabled adds another MFA factor, such as backup codes, without verifying an existing one. Sign-ins that add no factor can still skip MFA.
+  - The verified MFA factor is not one of the user's own factors.
+
+  The legacy API cannot verify email or phone codes, so users with no other MFA factor must use the Experience API in these cases. `availableFactors` in the response now lists email and phone code factors too, after any other factors.
+
+- 2043cdc: refuse legacy interaction API registration while the pre-register action is enabled
+
+  The pre-register action runs only in the Experience API. While it is enabled, legacy `/api/interaction` registration, including single sign-on registration, now responds with `action.registration_denied` (422) and creates no user. Apps that rely on the pre-register action must register users through the Experience API.
+
+- d9bad8b: align legacy interaction API TOTP and identifier verification with the Experience API
+- 7162b4f: speed up the OpenAPI document endpoints
+
+  `/api/swagger.json` and `/api/.well-known/{management,experience,user}.openapi.json` merged their supplement documents in quadratic time, which held up every other request served by the same instance for a second or more. They are now assembled in linear time, about 10 times faster for `/api/swagger.json`, and the returned documents are unchanged.
+
+- fe4db58: fix a memory leak when validating SAML responses for enterprise SSO connectors
+
+  Each SAML response validated by an enterprise SSO SAML connector kept memory that was never released, so instances with steady SAML sign-in traffic grew until they ran out of memory. SAML responses are still validated against the SAML 2.0 XML schemas, now with a validator that releases its memory after each response.
+
+- 0ade680: keep the recent logs default window when `start_time` is blank
+
+  An empty `start_time=` was coerced to `0`, so `GET /api/hooks/:id/recent-logs` treated it as an explicit lower bound and returned the whole hook log history instead of the recent entries. A blank value is now read as not supplied, so the 48 hour default window applies again.
+
+  `GET /api/logs` and `GET /api/hooks/:id/recent-logs` now return a 400 when a timestamp is outside the range the database can store, instead of failing with a server error. Fractional milliseconds and dates before 1970 keep working.
+
+- Updated dependencies [bbacc14]
+- Updated dependencies [25104ef]
+- Updated dependencies [26c7487]
+- Updated dependencies [6bb7857]
+- Updated dependencies [85b1200]
+- Updated dependencies [e77d38c]
+  - @logto/cli@1.48.0
+  - @logto/console@1.45.0
+  - @logto/connector-kit@5.3.0
+  - @logto/experience@1.26.0
+  - @logto/phrases-experience@1.17.0
+  - @logto/schemas@1.48.0
+
 ## 1.47.0
 
 ### Minor Changes

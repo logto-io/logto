@@ -1,5 +1,17 @@
 # Change Log
 
+## 1.45.0
+
+### Minor Changes
+
+- 85b1200: show build integrity status for licensed self-hosted deployments
+
+  The License page shows whether your deployment runs an official Logto release. Console warns about modified or unofficial builds without affecting licensed features.
+
+### Patch Changes
+
+- 25104ef: keep the current Console page visible when a background profile refresh fails
+
 ## 1.44.0
 
 ### Minor Changes
