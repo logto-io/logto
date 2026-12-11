@@ -400,6 +400,15 @@ export class ActionLibrary {
     return result.value;
   }
 
+  /** Whether {@link ActionLibrary.runAction} would run the action's script. */
+  async isActionEnabled(key: LogtoActionKey): Promise<boolean> {
+    if (!(await this.findEnabledAction(key))) {
+      return false;
+    }
+
+    return this.isActionsEnabledByQuota();
+  }
+
   async runAction<Event, Result>({
     key,
     auditContext: { createLog, ...auditContext },

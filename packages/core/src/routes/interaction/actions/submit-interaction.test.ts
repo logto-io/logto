@@ -1,6 +1,7 @@
 /* eslint-disable max-lines */
 import {
   InteractionEvent,
+  LogtoActionKey,
   adminConsoleApplicationId,
   adminTenantId,
   userMfaDataKey,
@@ -161,6 +162,18 @@ describe('submit action', () => {
         ...upsertProfile,
       },
     });
+  });
+
+  it('refuses to register while the Pre-register action is enabled', async () => {
+    const isActionEnabled = jest
+      .spyOn(tenant.libraries.actions, 'isActionEnabled')
+      .mockResolvedValueOnce(true);
+
+    await expect(
+      submitInteraction({ event: InteractionEvent.Register, profile, identifiers }, ctx, tenant)
+    ).rejects.toMatchObject({ code: 'action.registration_denied', status: 422 });
+    expect(isActionEnabled).toBeCalledWith(LogtoActionKey.PreRegister);
+    expect(insertUser).not.toBeCalled();
   });
 
   it('register and use pendingAccountId', async () => {
