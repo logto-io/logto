@@ -17,6 +17,10 @@ const transientConnectionErrorCodes = new Set([
   'EPIPE',
   'ENOTFOUND',
   'EAI_AGAIN',
+  // PostgreSQL is shutting down, has crashed, or is starting up
+  '57P01',
+  '57P02',
+  '57P03',
 ]);
 
 type PoolLike = Pick<DatabasePool, 'query' | 'end'>;
@@ -39,7 +43,7 @@ export const isTransientConnectionError = (error?: unknown) => {
     return true;
   }
 
-  return typeof message === 'string' && message.toLowerCase().includes('timeout');
+  return typeof message === 'string' && /timeout|connection terminated unexpectedly/i.test(message);
 };
 
 type RetryOptions = { minTimeout?: number; maxTimeout?: number; factor?: number };
