@@ -12,6 +12,48 @@ const tenants = {
     billing_history: 'Fatura geçmişi',
     license: 'Lisans',
   },
+  messaging: {
+    title: 'Mesajlaşma',
+    balance: 'Cüzdan bakiyesi',
+    balance_description:
+      'Yerleşik SMS hizmeti için ön ödemeli krediler. Satın alınan kredilerin süresi dolmaz.',
+    top_up: 'Bakiye yükle',
+    amount: 'Eklenecek kredi (USD)',
+    platform_fee: 'Platform ücreti',
+    total: 'Vergi öncesi toplam',
+    checkout: 'Ödemeye devam et',
+    amount_error: '{{min}} ile $100,000 arasında, en fazla iki ondalık basamaklı bir tutar girin.',
+    checkout_pending: 'Ödeme hâlâ işleniyor olabilir. Ödeme onaylandığında bakiyeniz güncellenir.',
+    spend_limits: 'Günlük harcama limitleri',
+    spend_limits_description:
+      'Her limit UTC gece yarısında sıfırlanır ve yalnızca kendi kanalını durdurur.',
+    sms_limit: 'Günlük SMS limiti (USD)',
+    email_limit: 'Günlük e-posta kota aşımı limiti (USD)',
+    unlimited: 'Limitsiz',
+    spent_today: 'Bugünkü harcama: {{amount}}',
+    limit_error: 'En fazla iki ondalık basamaklı, negatif olmayan bir tutar girin.',
+    countries: 'SMS gönderimine izin verilen ülkeler',
+    countries_description:
+      'SMS yalnızca seçili ülkelere gönderilebilir. Kabul edilen her mesaj için ücret alınır; teslim edilmeyen mesajların ücreti iade edilmez.',
+    country: 'Ülke veya bölge',
+    rate: 'Birim ücret (USD)',
+    unsupported: 'Desteklenmiyor',
+    search_countries: 'Ülke veya bölge ara',
+    no_countries: 'SMS göndermeden önce en az bir ülkeyi etkinleştirin.',
+    empty_balance: 'Cüzdanınız boş. SMS göndermek için bakiye yükleyin.',
+    low_balance:
+      'Bakiyeniz $5 tutarının altında. SMS gönderiminde kesinti yaşamamak için bakiye yükleyin.',
+    manage: 'Mesajlaşmayı yönet',
+    history: 'Bakiye yükleme geçmişi',
+    credited: 'Eklenen krediler',
+    invoice: 'Faturayı görüntüle',
+    logs: 'Teslimat günlükleri',
+    cost: 'Maliyet (USD)',
+    error: 'Hata',
+    upsell_title: 'Logto SMS Service',
+    upsell_description:
+      'Sağlayıcı yapılandırmadan doğrulama SMS’i gönderin. Pro ve Enterprise planlarında ön ödemeli kredilerle kullanılabilir.',
+  },
   license: {
     purchase_title: 'SELF-HOSTED PLANLAR',
     purchase_description:

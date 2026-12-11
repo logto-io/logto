@@ -1,3 +1,4 @@
+import { ServiceConnector } from '@logto/connector-kit';
 import {
   ConnectorType,
   type ConnectorFactoryResponse,
@@ -11,6 +12,7 @@ import useSWR from 'swr';
 import ExternalLink from '@/assets/icons/external-link.svg?react';
 import LogtoEmailLogoDark from '@/assets/icons/logto-email-service-dark.svg?url';
 import LogtoEmailLogo from '@/assets/icons/logto-email-service.svg?url';
+import { useHostedSmsAvailability } from '@/cloud/hooks/use-messaging';
 import ConnectorLogo from '@/components/ConnectorLogo';
 import { isCloud } from '@/consts/env';
 import Button from '@/ds-components/Button';
@@ -29,6 +31,7 @@ import ConnectorRadioGroup from './ConnectorRadioGroup';
 import Footer from './Footer';
 import PlatformSelector from './PlatformSelector';
 import Skeleton from './Skeleton';
+import SmsUpsell from './SmsUpsell';
 import styles from './index.module.scss';
 import {
   compareConnectors,
@@ -85,6 +88,7 @@ function EmailConnectorUpsellBanner() {
 }
 
 function CreateConnectorForm({ onClose, isOpen: isFormOpen, type }: Props) {
+  const { isEnabled: isSmsEnabled, isEligible: isSmsEligible } = useHostedSmsAvailability();
   const { data: existingConnectors, error: connectorsError } = useSWR<
     ConnectorResponse[],
     RequestError
@@ -110,6 +114,7 @@ function CreateConnectorForm({ onClose, isOpen: isFormOpen, type }: Props) {
     const allGroups = getConnectorGroups<ConnectorFactoryResponse>(
       factories
         .filter(({ type: factoryType, isDemo }) => factoryType === type && !isDemo)
+        .filter(({ id }) => id !== ServiceConnector.Sms || (isSmsEnabled && isSmsEligible))
         // Hide the entrance of adding SAML social connectors, users should go to Enterprise SSO if they want to use SAML.
         // Should not remove the SAML factory from GET /connector-factories API, since that could break the existing SAML connectors.
         .filter(({ id }) => id !== 'saml')
@@ -128,7 +133,7 @@ function CreateConnectorForm({ onClose, isOpen: isFormOpen, type }: Props) {
       .filter(({ connectors }) => !connectors.every(({ added }) => added))
       .slice()
       .sort(compareConnectors);
-  }, [factories, type, existingConnectors]);
+  }, [factories, type, existingConnectors, isSmsEnabled, isSmsEligible]);
 
   const shouldShowEmailConnectorUpsellBannerValue = shouldShowEmailConnectorUpsellBanner({
     type,
@@ -217,6 +222,7 @@ function CreateConnectorForm({ onClose, isOpen: isFormOpen, type }: Props) {
         {isLoading && <Skeleton />}
         {factoriesError?.message ?? connectorsError?.message}
         {shouldShowEmailConnectorUpsellBannerValue && <EmailConnectorUpsellBanner />}
+        {type === ConnectorType.Sms && isSmsEnabled && !isSmsEligible && <SmsUpsell />}
 
         <ConnectorRadioGroup
           name="group"

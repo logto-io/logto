@@ -1,0 +1,77 @@
+@use '@/scss/underscore' as _;
+
+.container,
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: _.unit(6);
+}
+
+.container {
+  padding-bottom: _.unit(6);
+}
+
+.balance {
+  font: var(--font-headline-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.row,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: _.unit(3);
+  flex-wrap: wrap;
+}
+
+.row {
+  justify-content: space-between;
+}
+
+.amount {
+  width: 200px;
+}
+
+.muted {
+  color: var(--color-text-secondary);
+  font: var(--font-body-2);
+}
+
+.countryList {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--color-divider);
+  border-radius: 8px;
+}
+
+.country {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: _.unit(4);
+  padding: _.unit(3) _.unit(4);
+
+  + .country {
+    border-top: 1px solid var(--color-divider);
+  }
+}
+
+.sectionTitle {
+  font: var(--font-title-2);
+}
+
+.table {
+  min-height: 240px;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: _.unit(4);
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
