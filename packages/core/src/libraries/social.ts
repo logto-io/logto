@@ -1,6 +1,6 @@
 import { appInsights } from '@logto/app-insights/node';
 import type { GetSession, SocialUserInfo } from '@logto/connector-kit';
-import { socialUserInfoGuard } from '@logto/connector-kit';
+import { ConnectorError, ConnectorErrorCodes, socialUserInfoGuard } from '@logto/connector-kit';
 import type { EncryptedTokenSet, SecretSocialConnectorRelationPayload, User } from '@logto/schemas';
 import { ConnectorType } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
@@ -257,18 +257,8 @@ export const createSocialLibrary = (queries: Queries, connectorLibrary: Connecto
     );
   };
 
-  /**
-   * Refreshes the token set secret by using the provided refresh token.
-   *
-   * - Fetches the latest token response using the refresh token.
-   * - Updates the secret using the latest encrypted token response.
-   * - Returns the access token and metadata from the updated secret.
-   */
-  const refreshTokenSetSecret = async (
-    connectorId: string,
-    secretId: string,
-    refreshToken: string
-  ) => {
+  /** Resolve the connector and check refresh support before locking the vault row. */
+  const getTokenSetRefresher = async (connectorId: string) => {
     const connector = await getConnector(connectorId);
 
     assertThat(
@@ -294,35 +284,40 @@ export const createSocialLibrary = (queries: Queries, connectorLibrary: Connecto
       })
     );
 
-    const tokenResponse = await callSocialProvider(connectorId, async () =>
-      getAccessTokenByRefreshToken(refreshToken)
-    );
+    return async (refreshToken: string) => {
+      const tokenResponse = await callSocialProvider(connectorId, async () =>
+        getAccessTokenByRefreshToken(refreshToken)
+      ).catch((error: unknown) => {
+        // Never return a provider error body, which may echo credentials, to the API or audit log.
+        if (
+          error instanceof ConnectorError &&
+          error.code === ConnectorErrorCodes.AuthorizationFailed
+        ) {
+          throw new RequestError({
+            code: 'secrets.third_party_token_set.access_token_expired',
+            status: 401,
+          });
+        }
+        if (
+          error instanceof RequestError &&
+          error.code === 'connector.social_provider_unreachable'
+        ) {
+          throw error;
+        }
+        throw new RequestError({ code: 'connector.invalid_response', status: 502 });
+      });
 
-    assertThat(
-      isValidAccessTokenResponse(tokenResponse),
-      new RequestError('connector.invalid_response')
-    );
-
-    // This is to ensure that the refresh token is included in the updated token response.
-    // For some providers like Google, the refresh token is issued only once during the initial authorization.
-    // We need keep the original refresh token in the updated token response.
-    // If new refresh token is returned, it will replace the original one.
-    const updatedTokenResponse: typeof tokenResponse = {
-      refresh_token: refreshToken,
-      ...tokenResponse,
-    };
-
-    const { tokenSecret, metadata } = encryptTokenResponse(updatedTokenResponse);
-    const { access_token } = updatedTokenResponse;
-
-    await queries.secrets.updateById(secretId, {
-      ...tokenSecret,
-      metadata,
-    });
-
-    return {
-      access_token,
-      metadata,
+      assertThat(
+        isValidAccessTokenResponse(tokenResponse),
+        new RequestError({ code: 'connector.invalid_response', status: 502 })
+      );
+      return {
+        access_token: tokenResponse.access_token,
+        ...encryptTokenResponse({
+          ...tokenResponse,
+          refresh_token: tokenResponse.refresh_token ?? refreshToken,
+        }),
+      };
     };
   };
 
@@ -333,6 +328,6 @@ export const createSocialLibrary = (queries: Queries, connectorLibrary: Connecto
     getUserInfoFromInteractionResult,
     findSocialRelatedUser,
     upsertSocialTokenSetSecret,
-    refreshTokenSetSecret,
+    getTokenSetRefresher,
   };
 };

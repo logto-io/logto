@@ -15,6 +15,7 @@ import { OrganizationInvitationLibrary } from '#src/libraries/organization-invit
 import { createPasscodeLibrary } from '#src/libraries/passcode.js';
 import { createPhraseLibrary } from '#src/libraries/phrase.js';
 import { createProtectedAppLibrary } from '#src/libraries/protected-app.js';
+import { createProviderTokenLibrary } from '#src/libraries/provider-token.js';
 import { QuotaLibrary } from '#src/libraries/quota.js';
 import { createRoleScopeLibrary } from '#src/libraries/role-scope.js';
 import { createSamlApplicationsLibrary } from '#src/libraries/saml-application/saml-applications.js';
@@ -76,6 +77,12 @@ export default class Libraries {
   );
 
   ssoConnectors = createSsoConnectorLibrary(this.queries);
+  providerTokens = createProviderTokenLibrary(
+    this.queries.secrets,
+    this.socials,
+    this.ssoConnectors
+  );
+
   oneTimeTokens = createOneTimeTokenLibrary(this.queries);
   signInExperiences = createSignInExperienceLibrary(
     this.tenantId,

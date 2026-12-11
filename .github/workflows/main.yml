@@ -93,6 +93,8 @@ jobs:
     # resolves to, so `playwright install --with-deps` fails before any test runs. Pin the image
     # until Playwright ships support, as `integration-test.yml` already does for Puppeteer.
     runs-on: ubuntu-24.04
+    env:
+      CONCURRENCY_TEST_DB_URL: postgres://postgres:postgres@localhost:5432/concurrency_test
 
     steps:
       - uses: actions/checkout@v4
@@ -116,15 +118,12 @@ jobs:
       - name: Setup Postgres
         uses: ikalnytskyi/action-setup-postgres@v6
 
-      - name: Setup job queue test database
-        run: pnpm cli db seed --test
-        env:
-          DB_URL: postgres://postgres:postgres@localhost:5432/job_queue_test
+      - name: Seed concurrency test database
+        run: |
+          DB_URL="${CONCURRENCY_TEST_DB_URL:?CONCURRENCY_TEST_DB_URL is required for concurrency tests}" pnpm cli db seed --test
 
       - name: Test
         run: pnpm ci:test
-        env:
-          JOB_QUEUE_TEST_DB_URL: postgres://postgres:postgres@localhost:5432/job_queue_test
 
       - name: Codecov core
         uses: codecov/codecov-action@v4

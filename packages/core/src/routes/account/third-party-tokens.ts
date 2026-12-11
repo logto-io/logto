@@ -1,93 +1,23 @@
 import { UserScope } from '@logto/core-kit';
 import {
-  type EnterpriseSsoTokenSetSecret,
   getThirdPartyAccessTokenResponseGuard,
-  type GetThirdPartyAccessTokenResponse,
-  type SocialTokenSetSecret,
-  type TokenSetMetadata,
   VerificationType,
   tokenSetMetadataGuard,
 } from '@logto/schemas';
-import { conditional } from '@silverhand/essentials';
 import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { formatTokenResponse } from '#src/libraries/provider-token.js';
 import { buildVerificationRecordByIdAndType } from '#src/libraries/verification.js';
 import koaGuard from '#src/middleware/koa-guard.js';
-import type Libraries from '#src/tenants/Libraries.js';
-import type Queries from '#src/tenants/Queries.js';
 import { assertFirstPartyClient } from '#src/utils/assert-first-party-client.js';
 import assertThat from '#src/utils/assert-that.js';
 import { decryptTokens } from '#src/utils/secret-encryption.js';
 
 import { type UserRouter, type RouterInitArgs } from '../types.js';
+import { getSocialAccessToken } from '../utils/get-social-access-token.js';
 
 import { accountApiPrefix } from './constants.js';
-
-const isSocialTokenSetSecret = (
-  tokenSetSecret: SocialTokenSetSecret | EnterpriseSsoTokenSetSecret
-): tokenSetSecret is SocialTokenSetSecret =>
-  'connectorId' in tokenSetSecret && 'target' in tokenSetSecret;
-
-const formatTokenResponse = (
-  access_token: string,
-  metadata: TokenSetMetadata,
-  now = Math.floor(Date.now() / 1000)
-) => {
-  const { expiresAt, scope, tokenType } = metadata;
-
-  const expires_in = expiresAt ? expiresAt - now : undefined;
-
-  return {
-    access_token,
-    ...conditional(scope && { scope }),
-    ...conditional(tokenType && { token_type: tokenType }),
-    ...conditional(expires_in && { expires_in }),
-  };
-};
-
-const getAccessToken = async (
-  { socials, ssoConnectors }: Libraries,
-  { secrets }: Queries,
-  tokenSetSecret: SocialTokenSetSecret | EnterpriseSsoTokenSetSecret
-): Promise<GetThirdPartyAccessTokenResponse> => {
-  const { id, metadata, iv, encryptedDek, ciphertext, authTag } = tokenSetSecret;
-
-  const { access_token, refresh_token } = decryptTokens({
-    iv,
-    encryptedDek,
-    ciphertext,
-    authTag,
-  });
-
-  if (!access_token) {
-    throw new RequestError({
-      code: 'secrets.third_party_token_set.token_not_found',
-      status: 404,
-    });
-  }
-
-  const { expiresAt } = metadata;
-  const now = Math.floor(Date.now() / 1000);
-
-  if (!expiresAt || now < expiresAt) {
-    return formatTokenResponse(access_token, metadata, now);
-  }
-
-  if (refresh_token) {
-    const refreshedResponse = isSocialTokenSetSecret(tokenSetSecret)
-      ? await socials.refreshTokenSetSecret(tokenSetSecret.connectorId, id, refresh_token)
-      : await ssoConnectors.refreshTokenSetSecret(tokenSetSecret.ssoConnectorId, id, refresh_token);
-
-    return formatTokenResponse(refreshedResponse.access_token, refreshedResponse.metadata);
-  }
-
-  await secrets.deleteById(id);
-  throw new RequestError({
-    code: 'secrets.third_party_token_set.access_token_expired',
-    status: 401,
-  });
-};
 
 export default function thirdPartyTokensRoutes<T extends UserRouter>(
   ...[router, { queries, libraries }]: RouterInitArgs<T>
@@ -107,7 +37,7 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
       params: z.object({
         target: z.string().min(1),
       }),
-      status: [200, 404, 403, 401, 422, 502],
+      status: [200, 404, 403, 401, 422, 429, 502],
       response: getThirdPartyAccessTokenResponseGuard,
     }),
     async (ctx, next) => {
@@ -134,7 +64,7 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
         });
       }
 
-      ctx.body = await getAccessToken(libraries, queries, tokenSetSecret);
+      ctx.body = await getSocialAccessToken(ctx, libraries.providerTokens, tokenSetSecret);
 
       return next();
     }
@@ -171,7 +101,7 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
         });
       }
 
-      ctx.body = await getAccessToken(libraries, queries, tokenSetSecret);
+      ctx.body = await libraries.providerTokens.retrieveAccessToken(tokenSetSecret);
 
       return next();
     }
