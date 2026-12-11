@@ -119,6 +119,8 @@ export type SetupConsentRouteOptions = {
   userOrganizations?: Array<{ id: string; name: string }>;
   consentRows?: Record<string, Nullable<ApplicationUserConsentOrganization>>;
   memberOrgIds?: string[];
+  /** Seeds the interaction's session Grant with legacy `Grant.rejected` resource scopes. */
+  grantRejectedResources?: Record<string, string>;
 };
 
 const emptyQueryResult = createMockQueryResult([]);
@@ -141,6 +143,7 @@ export const createConsentRouteTestSetup =
     ],
     consentRows = {},
     memberOrgIds = userOrganizations.map(({ id }) => id),
+    grantRejectedResources,
   }: SetupConsentRouteOptions = {}) => {
     Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', isDevFeaturesEnabled);
 
@@ -158,6 +161,7 @@ export const createConsentRouteTestSetup =
       },
       prompt: { name: 'consent', reasons: ['consent_required'], details: promptDetails },
       result: undefined,
+      ...(grantRejectedResources ? { grantId: 'session-grant' } : {}),
     };
 
     const provider = createMockProvider(
@@ -172,6 +176,17 @@ export const createConsentRouteTestSetup =
         }),
       }
     );
+
+    const findGrant = jest.spyOn(provider.Grant, 'find').mockImplementation(async (id) => {
+      if (!grantRejectedResources || id !== 'session-grant') {
+        return;
+      }
+
+      const grant = new provider.Grant({ accountId: mockUser.id, clientId });
+      // eslint-disable-next-line @silverhand/fp/no-mutation -- seed the mock Grant's legacy rejection
+      grant.rejected = { resources: grantRejectedResources };
+      return grant;
+    });
 
     const orgMap = new Map([orgA, orgB, orgC].map((org) => [org.id, org]));
     const memberSet = new Set(memberOrgIds);
@@ -254,6 +269,7 @@ export const createConsentRouteTestSetup =
     jest.spyOn(userConsentOrganizations, 'getEntities').mockImplementation(async () => [1, [orgA]]);
 
     const spies = {
+      findGrant,
       getOrganizationIdsAndNamesByUserId: jest
         .spyOn(orgUsers, 'getOrganizationIdsAndNamesByUserId')
         .mockResolvedValue(userOrganizations),

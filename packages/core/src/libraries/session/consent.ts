@@ -5,9 +5,10 @@ import type { PromptDetail, Provider } from 'oidc-provider';
 import { errors } from 'oidc-provider';
 import { z } from 'zod';
 
-import { type EnvSet } from '#src/env-set/index.js';
+import { EnvSet } from '#src/env-set/index.js';
 import { markAppLevelAccessControlChecked } from '#src/oidc/application-access-control.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
+import { clearLegacyRejectedScopesFromGrant } from '#src/oidc/legacy-grant-rejection.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -121,6 +122,22 @@ const saveInteractionLastSubmissionToSession = async (
   }
 };
 
+/**
+ * DEV: Incremental organization consent — a pre-launch consent may have rejected scopes the user
+ * grants now, and `Grant.rejected` would keep subtracting them from tokens. Registered clients
+ * only: a CIMD grant serves one authorization, so its rejections never outlive it. Remove with
+ * `#src/oidc/legacy-grant-rejection.js`.
+ */
+const clearLegacyRejection = (
+  grant: InstanceType<Provider['Grant']>,
+  resourceScopesToGrant: Record<string, string[]>,
+  { registeredClientId }: ClientIdentifiers
+) => {
+  if (EnvSet.values.isDevFeaturesEnabled && registeredClientId) {
+    clearLegacyRejectedScopesFromGrant(grant, resourceScopesToGrant);
+  }
+};
+
 export const consent = async ({
   ctx,
   provider,
@@ -198,6 +215,8 @@ export const consent = async ({
   for (const [indicator, scope] of Object.entries(resourceScopesToReject)) {
     grant.rejectResourceScope(indicator, scope.join(' '));
   }
+
+  clearLegacyRejection(grant, resourceScopesToGrant, { registeredClientId });
 
   const finalGrantId = await grant.save();
 

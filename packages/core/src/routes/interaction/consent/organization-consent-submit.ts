@@ -5,6 +5,7 @@ import { errors } from 'oidc-provider';
 
 import { consent } from '#src/libraries/session/index.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
+import { mergeResourceScopeRecords } from '#src/oidc/legacy-grant-rejection.js';
 import { readOptionalQueryString } from '#src/oidc/utils.js';
 import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
 import type Libraries from '#src/tenants/Libraries.js';
@@ -21,6 +22,7 @@ import {
   parseRequestedScopes,
   toConsentedOrganizationScopePayload,
 } from './organization-consent-scopes.js';
+import { findLegacyRejectedResourceScopes } from './organization-consent.js';
 import { filterAndParseMissingResourceScopes } from './utils.js';
 
 const { InvalidRequest } = errors;
@@ -177,8 +179,19 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
     boundOrganizationIdParam: boundOrganizationId,
   });
 
+  // DEV: Incremental organization consent — also grant the requested scopes a pre-launch consent
+  // rejected; `consent()` then clears them from `Grant.rejected`. Remove with
+  // `#src/oidc/legacy-grant-rejection.js`.
+  const legacyRejectedResourceScopes = await findLegacyRejectedResourceScopes(
+    provider,
+    interactionDetails
+  );
+
   const personalMissingResourceScopes = await filterAndParseMissingResourceScopes({
-    resourceScopes: allMissingResourceScopes,
+    resourceScopes: mergeResourceScopeRecords(
+      allMissingResourceScopes,
+      legacyRejectedResourceScopes
+    ),
     envSet,
     queries,
     libraries,

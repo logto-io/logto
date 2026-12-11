@@ -191,21 +191,28 @@ const getEffectivePersistedScopes = (
  * Compute whether an organization needs consent for the current request and split newly requested
  * vs previously consented permissions from app-enabled config and the stored consent row (no
  * live-role queries).
+ *
+ * Requested scopes the session Grant still rejects from a pre-launch consent
+ * (`legacyRejectedResourceScopes`) count as missing even when the row approved them, since the
+ * Grant withholds them from tokens until the user confirms them again.
  */
 export const computeOrganizationConsentScopes = ({
   enabledConfig,
   requestedOrgConfig,
   consentRow,
+  legacyRejectedResourceScopes = {},
 }: {
   enabledConfig: EnabledOrganizationConsentConfig;
   requestedOrgConfig: EnabledOrganizationConsentConfig;
   consentRow: Nullable<ApplicationUserConsentOrganization>;
+  legacyRejectedResourceScopes?: Readonly<Record<string, readonly string[]>>;
 }): OrganizationConsentScopes => {
   const persisted = getEffectivePersistedScopes(consentRow, enabledConfig);
   const isPersistedScope = (indicator: string, scopeName: string) =>
-    indicator === ReservedResource.Organization
+    !legacyRejectedResourceScopes[indicator]?.includes(scopeName) &&
+    (indicator === ReservedResource.Organization
       ? persisted.organizationScopes.has(scopeName)
-      : Boolean(persisted.resourceScopes[indicator]?.has(scopeName));
+      : Boolean(persisted.resourceScopes[indicator]?.has(scopeName)));
 
   const missingResourceScopes = toMissingResourceScopesList(
     filterOrganizationConsentConfig(
