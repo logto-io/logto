@@ -43,8 +43,14 @@
   .scopeGroup {
     &:not(:first-child) {
       margin-block-start: _.unit(1.5);
-      padding-block-start: _.unit(1.5);
-      border-top: 1px solid var(--color-border);
+
+      &::before {
+        content: '';
+        display: block;
+        margin-inline: _.unit(11.5) _.unit(4);
+        margin-block-end: _.unit(1.5);
+        border-top: 1px solid var(--color-border);
+      }
     }
   }
 
