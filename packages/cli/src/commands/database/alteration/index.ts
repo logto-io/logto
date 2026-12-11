@@ -12,7 +12,7 @@ import {
   getCurrentDatabaseAlterationTimestamp,
   updateDatabaseTimestamp,
 } from '../../../queries/system.js';
-import { consoleLog } from '../../../utils.js';
+import { consoleLog, isTty } from '../../../utils.js';
 
 import type { AlterationFile } from './type.js';
 import {
@@ -58,6 +58,10 @@ export const getAvailableAlterations = async (
 
 const alterationLockKey = 'logto:database-alteration';
 
+/**
+ * Serializes concurrent alteration deployments with a PostgreSQL session-level advisory lock.
+ * Requires a direct PostgreSQL connection or session pooling (not PgBouncer transaction pooling).
+ */
 const withAlterationLock = async <T>(pool: DatabasePool, callback: () => Promise<T>): Promise<T> =>
   pool.connect(async (lockConnection) => {
     await lockConnection.query(
@@ -152,16 +156,16 @@ export const deployAlterations = async (
   target?: string,
   { requireInitializedDatabase = false }: DeployAlterationsOptions = {}
 ) => {
-  if (requireInitializedDatabase && !(await doesAlterationStateTableExist(pool))) {
-    throw new Error(
-      'Database is not initialized. Run `npm run cli db seed` before enabling `DB_AUTO_ALTERATION`.'
-    );
-  }
-
   // Validate the target version early so invalid values fail fast even when no alterations are pending.
   await chooseAlterationsByVersion([], target);
 
-  return withAlterationLock(pool, async () => {
+  const runDeploy = async () => {
+    if (requireInitializedDatabase && !(await doesAlterationStateTableExist(pool))) {
+      throw new Error(
+        'Database is not initialized. Run `npm run cli db seed` before enabling `DB_AUTO_ALTERATION`.'
+      );
+    }
+
     const alterations = await chooseAlterationsByVersion(
       await getAvailableAlterations(pool),
       target
@@ -180,7 +184,14 @@ export const deployAlterations = async (
     }
 
     return alterations.length;
-  });
+  };
+
+  // Skip the advisory lock during interactive TTY prompts so waiting for user input cannot hold a database lock.
+  if (!target && isTty()) {
+    return runDeploy();
+  }
+
+  return withAlterationLock(pool, runDeploy);
 };
 
 const revertAlterations = async (alterations: AlterationFile[], pool: DatabasePool) => {

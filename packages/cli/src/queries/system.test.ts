@@ -7,7 +7,11 @@ import { convertToIdentifiers } from '../sql.js';
 import type { QueryType } from '../test-utils.js';
 import { expectSqlAssert } from '../test-utils.js';
 
-import { updateDatabaseTimestamp, getCurrentDatabaseAlterationTimestamp } from './system.js';
+import {
+  doesAlterationStateTableExist,
+  updateDatabaseTimestamp,
+  getCurrentDatabaseAlterationTimestamp,
+} from './system.js';
 
 const mockQuery: MockedFunction<QueryType> = vi.fn();
 
@@ -115,5 +119,29 @@ describe('updateDatabaseTimestamp()', () => {
       });
 
     await updateDatabaseTimestamp(pool, timestamp);
+  });
+});
+
+describe('doesAlterationStateTableExist()', () => {
+  it('returns true when systems table exists', async () => {
+    mockQuery.mockImplementationOnce(systemsTableExists);
+
+    await expect(doesAlterationStateTableExist(pool)).resolves.toBe(true);
+  });
+
+  it('falls back to legacy _logto_configs table when systems table is missing', async () => {
+    mockQuery
+      .mockImplementationOnce(async () => createMockQueryResult([{ regclass: null }]))
+      .mockImplementationOnce(async () => createMockQueryResult([{ regclass: '_logto_configs' }]));
+
+    await expect(doesAlterationStateTableExist(pool)).resolves.toBe(true);
+  });
+
+  it('returns false when neither systems nor _logto_configs exists', async () => {
+    mockQuery
+      .mockImplementationOnce(async () => createMockQueryResult([{ regclass: null }]))
+      .mockImplementationOnce(async () => createMockQueryResult([{ regclass: null }]));
+
+    await expect(doesAlterationStateTableExist(pool)).resolves.toBe(false);
   });
 });

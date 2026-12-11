@@ -27,13 +27,14 @@ export const runAutoAlterationIfNeeded = async () => {
   );
 
   // Use a dedicated pool with at least 2 connections (one holds the session advisory lock,
-  // another executes alteration queries/transactions) and no default statement timeout.
+  // another executes alteration queries/transactions) and statement timeout disabled so neither
+  // advisory lock waits nor long-running migrations are aborted by online API statement timeouts.
   const pool = await createPoolByEnv(
     EnvSet.dbUrl,
     EnvSet.values.isUnitTest,
     Math.max(EnvSet.values.databasePoolSize, 2),
     EnvSet.values.databaseConnectionTimeout,
-    EnvSet.values.databaseStatementTimeout ?? 'DISABLE_TIMEOUT'
+    'DISABLE_TIMEOUT'
   );
 
   try {

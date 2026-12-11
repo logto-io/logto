@@ -65,6 +65,8 @@ export const parseNonNegativeIntegerEnv = (value?: string, fallback = 0): number
   return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : fallback;
 };
 
+const explicitFalsyEnvValues = new Set(['0', 'false', 'f', 'n', 'no', 'off']);
+
 /**
  * Parses `DB_AUTO_ALTERATION` into an alteration target version for startup auto-alteration.
  *
@@ -459,6 +461,20 @@ export default class GlobalValues {
         '[deprecated] CASE_SENSITIVE_USERNAME=false overrides every tenant to case-insensitive' +
           ' username matching, ignoring the per-tenant username policy. Configure case sensitivity' +
           ' per-tenant via Sign-in experience > Username policy, then remove this env var.'
+      );
+    }
+
+    const rawDatabaseAutoAlteration = getEnv('DB_AUTO_ALTERATION').trim();
+
+    if (
+      !this.isCloud &&
+      rawDatabaseAutoAlteration &&
+      !this.dbAutoAlteration &&
+      !explicitFalsyEnvValues.has(rawDatabaseAutoAlteration.toLowerCase())
+    ) {
+      console.warn(
+        `Unrecognized \`DB_AUTO_ALTERATION\` value "${rawDatabaseAutoAlteration}" is ignored. ` +
+          'Use a truthy value (`true`/`1`), `latest`, `next`, or a valid semver version (e.g. `v1.47.0`).'
       );
     }
   }

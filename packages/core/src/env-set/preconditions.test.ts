@@ -88,7 +88,7 @@ describe('runAutoAlterationIfNeeded()', () => {
     expect(mockEnd).toHaveBeenCalledTimes(1);
   });
 
-  it('closes the pool even when alteration deployment throws', async () => {
+  it('closes the pool and ignores DATABASE_STATEMENT_TIMEOUT even when deployment throws', async () => {
     setEnvValues({
       dbAutoAlteration: 'latest',
       databaseStatementTimeout: 30_000,
@@ -101,7 +101,7 @@ describe('runAutoAlterationIfNeeded()', () => {
       EnvSet.values.isUnitTest,
       Math.max(EnvSet.values.databasePoolSize, 2),
       EnvSet.values.databaseConnectionTimeout,
-      30_000
+      'DISABLE_TIMEOUT'
     );
     expect(mockEnd).toHaveBeenCalledTimes(1);
   });
