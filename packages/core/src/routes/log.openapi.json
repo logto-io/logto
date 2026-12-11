@@ -69,7 +69,7 @@
         ],
         "responses": {
           "400": {
-            "description": "Returned when `start_time` or `end_time` is not a finite number, when `start_time > end_time`, or when a page-mode or cursor-mode parameter is invalid or incompatible. Cursor mode requires `end_time`, rejects a future `end_time`, rejects `page`, `page_size`, `enableCap`, `userId`, `applicationId`, and `logKey`, and rejects `cursor` or `limit` without `pagination=cursor`."
+            "description": "Returned when `start_time` or `end_time` is not a finite number or falls outside the range of timestamps PostgreSQL can store, or when `start_time > end_time`, or when a page-mode or cursor-mode parameter is invalid or incompatible. Cursor mode requires `end_time`, rejects a future `end_time`, rejects `page`, `page_size`, `enableCap`, `userId`, `applicationId`, and `logKey`, and rejects `cursor` or `limit` without `pagination=cursor`."
           },
           "200": {
             "description": "An array of logs that match the given query. Sensitive values in `payload`, including secrets, tokens, passwords, MFA backup codes, and SAML callback assertions, are masked as `******`. Script and environment variable fields are omitted. In page mode, `Total-Number` and `Link` describe the page-based result set. In cursor mode, a non-empty page includes a `Next-Cursor` header when more rows were found; the header is omitted on the last or empty page.",
