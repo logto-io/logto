@@ -82,6 +82,59 @@ describe('getAccessToken', () => {
   });
 });
 
+describe('refreshing a GitHub App user access token', () => {
+  it('requests JSON and returns the rotated credentials', async () => {
+    const rotated = {
+      access_token: 'new-token',
+      refresh_token: 'new-refresh',
+      token_type: 'bearer',
+      scope: 'repo',
+    };
+    nock(accessTokenEndpoint)
+      .matchHeader('accept', 'application/json')
+      .post('')
+      .reply(200, rotated);
+    const connector = await createConnector({ getConfig });
+    await expect(connector.getAccessTokenByRefreshToken?.('old-token')).resolves.toMatchObject(
+      rotated
+    );
+  });
+
+  it.each([
+    [401, JSON.stringify({ error: 'invalid_client' })],
+    [503, '<html>Service unavailable</html>'],
+    [503, JSON.stringify({ error: 'invalid_grant' })],
+  ] as const)('preserves other HTTP errors (%i, %s)', async (status, body) => {
+    nock(accessTokenEndpoint).post('').reply(status, body);
+    const connector = await createConnector({ getConfig });
+    await expect(connector.getAccessTokenByRefreshToken?.('old-token')).rejects.toStrictEqual(
+      new ConnectorError(ConnectorErrorCodes.General, body)
+    );
+  });
+
+  it('reports a malformed successful response as invalid', async () => {
+    nock(accessTokenEndpoint).post('').reply(200, 'malformed JSON');
+    const connector = await createConnector({ getConfig });
+    await expect(connector.getAccessTokenByRefreshToken?.('old-token')).rejects.toMatchObject({
+      code: ConnectorErrorCodes.InvalidResponse,
+    });
+  });
+
+  it.each([
+    ['bad_refresh_token', 200],
+    ['invalid_grant', 400],
+  ] as const)('recognizes a rejected grant (%s, HTTP %s)', async (error, status) => {
+    nock(accessTokenEndpoint)
+      .matchHeader('accept', 'application/json')
+      .post('')
+      .reply(status, { error });
+    const connector = await createConnector({ getConfig });
+    await expect(connector.getAccessTokenByRefreshToken?.('old-token')).rejects.toStrictEqual(
+      new ConnectorError(ConnectorErrorCodes.AuthorizationFailed)
+    );
+  });
+});
+
 describe('getUserInfo', () => {
   beforeEach(() => {
     nock(accessTokenEndpoint).post('').query(true).reply(200, {

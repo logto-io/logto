@@ -184,26 +184,31 @@ describe('constructAuthorizationUri', () => {
     expect(result).toBe(`${authorizationEndpoint}?${expectedParams}`);
   });
 
-  it('should surface the error response body from the token endpoint', async () => {
-    const errorBody = { status: 403, message: 'invalid client secret' };
-    const failingTokenEndpoint = 'https://failing.example.com/token';
-    nock('https://failing.example.com').post('/token').reply(403, errorBody);
+  it.each([
+    [403, { status: 403, message: 'invalid client secret' }],
+    [400, { error: 'invalid_grant' }],
+  ] as const)(
+    'preserves HTTP %i errors during an authorization code exchange',
+    async (status, errorBody) => {
+      const failingTokenEndpoint = 'https://failing.example.com/token';
+      nock('https://failing.example.com').post('/token').reply(status, errorBody);
 
-    await expect(
-      requestTokenEndpoint({
-        tokenEndpoint: failingTokenEndpoint,
-        tokenEndpointAuthOptions: { method: TokenEndpointAuthMethod.ClientSecretPost },
-        tokenRequestBody: {
-          grantType: 'authorization_code',
-          code: 'authcode123',
-          redirectUri: 'https://example.com/callback',
-          clientId: 'client123',
-          clientSecret: 'secret123',
-        },
-      })
-    ).rejects.toMatchObject({
-      code: ConnectorErrorCodes.General,
-      data: { message: JSON.stringify(errorBody) },
-    });
-  });
+      await expect(
+        requestTokenEndpoint({
+          tokenEndpoint: failingTokenEndpoint,
+          tokenEndpointAuthOptions: { method: TokenEndpointAuthMethod.ClientSecretPost },
+          tokenRequestBody: {
+            grantType: 'authorization_code',
+            code: 'authcode123',
+            redirectUri: 'https://example.com/callback',
+            clientId: 'client123',
+            clientSecret: 'secret123',
+          },
+        })
+      ).rejects.toMatchObject({
+        code: ConnectorErrorCodes.General,
+        data: { message: JSON.stringify(errorBody) },
+      });
+    }
+  );
 });

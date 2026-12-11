@@ -33,6 +33,7 @@ import {
   githubConfigGuard,
   emailAddressGuard,
   accessTokenResponseGuard,
+  rejectedRefreshTokenGuard,
   userInfoResponseGuard,
   authResponseGuard,
 } from './types.js';
@@ -112,17 +113,31 @@ export const getAccessToken = async (config: GithubConfig, codeObject: { code: s
 const _getAccessTokenByRefreshToken = async (config: GithubConfig, refreshToken: string) => {
   const { clientId: client_id, clientSecret: client_secret } = config;
 
-  const httpResponse = await ky
-    .post(accessTokenEndpoint, {
-      body: new URLSearchParams({
-        client_id,
-        client_secret,
-        refresh_token: refreshToken,
-        grant_type: 'refresh_token',
-      }),
-      timeout: defaultTimeout,
-    })
-    .json();
+  const response = await ky.post(accessTokenEndpoint, {
+    body: new URLSearchParams({
+      client_id,
+      client_secret,
+      refresh_token: refreshToken,
+      grant_type: 'refresh_token',
+    }),
+    timeout: defaultTimeout,
+    headers: { accept: 'application/json' },
+    throwHttpErrors: false,
+  });
+  const body = await response.text();
+  const httpResponse = trySafe((): unknown => JSON.parse(body));
+
+  // GitHub can return a grant error with HTTP 200 as well as 4xx.
+  if (
+    (response.ok || (response.status >= 400 && response.status < 500)) &&
+    rejectedRefreshTokenGuard.safeParse(httpResponse).success
+  ) {
+    throw new ConnectorError(ConnectorErrorCodes.AuthorizationFailed);
+  }
+
+  if (!response.ok) {
+    throw new ConnectorError(ConnectorErrorCodes.General, body);
+  }
 
   const result = accessTokenResponseGuard.safeParse(httpResponse);
 
@@ -235,15 +250,7 @@ const getAccessTokenByRefreshToken =
     const config = await getConfig(defaultMetadata.id);
     validateConfig(config, githubConfigGuard);
 
-    try {
-      return await _getAccessTokenByRefreshToken(config, refreshToken);
-    } catch (error: unknown) {
-      if (error instanceof HTTPError) {
-        throw new ConnectorError(ConnectorErrorCodes.General, await error.response.text());
-      }
-
-      throw error;
-    }
+    return _getAccessTokenByRefreshToken(config, refreshToken);
   };
 
 const createGithubConnector: CreateConnector<SocialConnector> = async ({ getConfig }) => {
