@@ -54,17 +54,16 @@ export const resolveOrganizationConsentInfo = async ({
     await assertOrganizationMembership(queries, boundOrganizationId, userId);
   }
 
-  const { userConsentOrganizations } = queries.applications;
   const [enabledConfig, organizations, consentRows] = await Promise.all([
     getEnabledOrganizationConsentConfig(libraries, applicationId),
     boundOrganizationId
       ? queries.organizations.findById(boundOrganizationId).then(({ id, name }) => [{ id, name }])
       : queries.organizations.relations.users.getOrganizationIdsAndNamesByUserId(userId),
-    boundOrganizationId
-      ? userConsentOrganizations
-          .findConsent(applicationId, userId, boundOrganizationId)
-          .then((row) => (row ? [row] : []))
-      : userConsentOrganizations.findConsents(applicationId, userId),
+    queries.applications.userConsentOrganizations.findConsents(
+      applicationId,
+      userId,
+      boundOrganizationId
+    ),
   ]);
 
   const requestedOrgConfig = getValidRequestedOrganizationScopes({
