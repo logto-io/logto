@@ -1,5 +1,5 @@
 import type { AdminConsoleKey } from '@logto/phrases';
-import type { ScopeResponse } from '@logto/schemas';
+import { isManagementApi, type ScopeResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -22,6 +22,7 @@ import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
 
 import ActionsButton from '../ActionsButton';
+import Breakable from '../Breakable';
 import EditScopeModal, { type EditScopeData } from '../EditScopeModal';
 import EmptyDataPlaceholder from '../EmptyDataPlaceholder';
 
@@ -33,9 +34,11 @@ type SearchProps = {
   clearSearchHandler: () => void;
 };
 
+type PermissionScope = Omit<ScopeResponse, 'resource'> & Partial<Pick<ScopeResponse, 'resource'>>;
+
 type Props = {
   /** List of permissions to be displayed in the table. */
-  readonly scopes?: ScopeResponse[];
+  readonly scopes?: PermissionScope[];
   /** Whether the table is loading data or not. */
   readonly isLoading: boolean;
   /** Error message to be displayed when the table fails to load data. */
@@ -61,7 +64,7 @@ type Props = {
   /** Function that will be called when the create button is clicked. */
   readonly createHandler: () => void;
   /** Callback function that will be called when a permission is going to be deleted. */
-  readonly deleteHandler: (scope: ScopeResponse) => void;
+  readonly deleteHandler: (scope: PermissionScope) => void;
   /** Function that will be called when the retry button is click. */
   readonly retryHandler: () => void;
   /** Callback function that will be called when the permission is updated (edited). */
@@ -98,46 +101,47 @@ function PermissionsTable({
     access: { isReadOnly: isReadOnlyMember },
   } = useCurrentTenantScopes();
   const { getDocumentationUrl } = useDocumentationUrl();
-  const [editingScope, setEditingScope] = useState<ScopeResponse>();
+  const [editingScope, setEditingScope] = useState<PermissionScope>();
 
   const api = useApi();
 
-  const handleEdit = async (scope: ScopeResponse, editedData: EditScopeData) => {
+  const handleEdit = async (scope: PermissionScope, editedData: EditScopeData) => {
     const patchApiEndpoint = `api/resources/${scope.resourceId}/scopes/${scope.id}`;
     await api.patch(patchApiEndpoint, { json: editedData });
     toast.success(t('general.saved'));
     onPermissionUpdated();
   };
 
-  const nameColumn: Column<ScopeResponse> = {
+  const nameColumn: Column<PermissionScope> = {
     title: t('permissions.name_column'),
     dataIndex: 'name',
     colSpan: isApiColumnVisible ? 5 : 6,
     render: ({ name }) => <Tag variant="cell">{name}</Tag>,
   };
 
-  const descriptionColumn: Column<ScopeResponse> = {
+  const descriptionColumn: Column<PermissionScope> = {
     title: t('permissions.description_column'),
     dataIndex: 'description',
     colSpan: isApiColumnVisible ? 5 : 9,
-    render: ({ description }) => <div className={styles.description}>{description}</div>,
+    render: ({ description }) => <Breakable>{description}</Breakable>,
   };
 
-  const apiColumn: Column<ScopeResponse> = {
+  const apiColumn: Column<PermissionScope> = {
     title: t('permissions.api_column'),
     dataIndex: 'resource',
     colSpan: 5,
-    render: ({ resource }) => (
-      <TextLink
-        className={styles.link}
-        to={`/api-resources/${resource.id}/${ApiResourceDetailsTabs.General}`}
-      >
-        {resource.name}
-      </TextLink>
-    ),
+    render: ({ resource }) =>
+      resource ? (
+        <TextLink
+          className={styles.link}
+          to={`/api-resources/${resource.id}/${ApiResourceDetailsTabs.General}`}
+        >
+          {resource.name}
+        </TextLink>
+      ) : null,
   };
 
-  const actionColumn: Column<ScopeResponse> = {
+  const actionColumn: Column<PermissionScope> = {
     title: null,
     dataIndex: 'action',
     colSpan: 1,
@@ -158,9 +162,12 @@ function PermissionsTable({
           onDelete={() => {
             deleteHandler(scope);
           }}
-          onEdit={() => {
-            setEditingScope(scope);
-          }}
+          onEdit={conditional(
+            !(scope.resource && isManagementApi(scope.resource.indicator)) &&
+              (() => {
+                setEditingScope(scope);
+              })
+          )}
         />
       ),
   };
@@ -171,7 +178,7 @@ function PermissionsTable({
     conditional(isApiColumnVisible && apiColumn),
     actionColumn,
     // eslint-disable-next-line unicorn/prefer-native-coercion-functions
-  ].filter((column): column is Column<ScopeResponse> => Boolean(column));
+  ].filter((column): column is Column<PermissionScope> => Boolean(column));
 
   return (
     <>

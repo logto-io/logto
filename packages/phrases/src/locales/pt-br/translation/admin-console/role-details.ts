@@ -25,6 +25,8 @@ const role_details = {
     assign_title: 'Atribuir permissões',
     assign_subtitle:
       'Atribua permissões a este papel. O papel adquirirá as permissões adicionadas e os usuários com este papel herdarão essas permissões.',
+    assign_m2m_subtitle:
+      'Atribua permissões a esta função máquina para máquina. Aplicativos atribuídos a várias funções recebem as permissões combinadas de todas elas.',
     assign_form_field: 'Atribuir permissões',
     added_text: '{{count, number}} permissão adicionada',
     added_text_other: '{{count, number}} permissões adicionadas',
@@ -36,6 +38,12 @@ const role_details = {
       'Se esta permissão for removida, o usuário afetado com este papel perderá o acesso concedido por esta permissão.',
     permission_deleted: 'A permissão "{{name}}" foi removida com sucesso deste papel',
     empty: 'Nenhuma permissão disponível',
+    management_api_full_access_group: 'Acesso total',
+    management_api_read_only_group: 'Somente leitura',
+    management_api_write_group: 'Escrita',
+    management_api_other_group: 'Outros',
+    select_all_read_only_scopes: 'Selecionar todos os escopos somente leitura',
+    deselect_all_read_only_scopes: 'Desmarcar todos os escopos somente leitura',
   },
   users: {
     assign_button: 'Atribuir usuários',
@@ -64,6 +72,8 @@ const role_details = {
     assign_title: 'Atribuir aplicativos de máquina para máquina a {{name}}',
     assign_subtitle:
       'Encontre aplicativos de máquina para máquina apropriados pesquisando por nome, descrição ou ID do aplicativo.',
+    assign_subtitle_with_union:
+      'Encontre aplicativos máquina para máquina apropriados pesquisando por nome, descrição ou ID do aplicativo. Aplicativos atribuídos a várias funções recebem as permissões combinadas de todas elas.',
     assign_field: 'Atribuir aplicativos de máquina para máquina',
     confirm_assign: 'Atribuir aplicativos de máquina para máquina',
     assigned_toast_text: 'Os aplicativos selecionados foram atribuídos com sucesso a este papel',

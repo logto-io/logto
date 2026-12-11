@@ -25,6 +25,8 @@ const role_details = {
     assign_title: 'Asignar permisos',
     assign_subtitle:
       'Asigne permisos a este rol. El rol adquirirá los permisos agregados y los usuarios con este rol heredarán estos permisos.',
+    assign_m2m_subtitle:
+      'Asigna permisos a este rol de máquina a máquina. Las aplicaciones asignadas a múltiples roles reciben los permisos combinados de todos ellos.',
     assign_form_field: 'Asignar permisos',
     added_text: '{{count, number}} permiso agregado',
     added_text_other: '{{count, number}} permisos agregados',
@@ -36,6 +38,12 @@ const role_details = {
       'Si se elimina este permiso, el usuario afectado con este rol perderá el acceso otorgado por este permiso.',
     permission_deleted: 'El permiso "{{name}}" fue eliminado correctamente de este rol',
     empty: 'No hay permisos disponibles',
+    management_api_full_access_group: 'Acceso completo',
+    management_api_read_only_group: 'Solo lectura',
+    management_api_write_group: 'Escritura',
+    management_api_other_group: 'Otros',
+    select_all_read_only_scopes: 'Seleccionar todos los permisos de solo lectura',
+    deselect_all_read_only_scopes: 'Deseleccionar todos los permisos de solo lectura',
   },
   users: {
     assign_button: 'Asignar usuarios',
@@ -64,6 +72,8 @@ const role_details = {
     assign_title: 'Asignar aplicaciones de máquina a máquina a {{name}}',
     assign_subtitle:
       'Encuentra aplicaciones de máquina a máquina apropiadas buscando por nombre, descripción o ID de aplicación.',
+    assign_subtitle_with_union:
+      'Encuentra aplicaciones de máquina a máquina adecuadas buscando por nombre, descripción o ID de aplicación. Las aplicaciones asignadas a múltiples roles reciben los permisos combinados de todos ellos.',
     assign_field: 'Asignar aplicaciones de máquina a máquina',
     confirm_assign: 'Asignar aplicaciones de máquina a máquina',
     assigned_toast_text: 'Las aplicaciones seleccionadas se asignaron correctamente a este rol',

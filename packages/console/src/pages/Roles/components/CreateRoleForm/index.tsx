@@ -1,6 +1,6 @@
 import { type AdminConsoleKey } from '@logto/phrases';
 import type { Role, ScopeResponse } from '@logto/schemas';
-import { RoleType, internalRolePrefix } from '@logto/schemas';
+import { isManagementApi, RoleType, internalRolePrefix } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { useContext } from 'react';
 import { Controller, useForm } from 'react-hook-form';
@@ -53,11 +53,13 @@ function CreateRoleForm({ onClose }: Props) {
 
   const {
     control,
+    getValues,
     handleSubmit,
     register,
+    setValue,
     watch,
     formState: { isSubmitting, errors },
-  } = useForm<CreateRoleFormData>({ defaultValues: { type: RoleType.User } });
+  } = useForm<CreateRoleFormData>({ defaultValues: { type: RoleType.User, scopes: [] } });
 
   const api = useApi();
 
@@ -126,6 +128,15 @@ function CreateRoleForm({ onClose }: Props) {
                 value={value}
                 onChange={(value) => {
                   onChange(value);
+                  if (value === RoleType.User) {
+                    const currentScopes = getValues('scopes');
+                    const nonManagementApiScopes = currentScopes.filter(
+                      ({ resource: { indicator } }) => !isManagementApi(indicator)
+                    );
+                    if (nonManagementApiScopes.length !== currentScopes.length) {
+                      setValue('scopes', nonManagementApiScopes);
+                    }
+                  }
                 }}
               >
                 {radioOptions.map(({ key, value }) => (
@@ -146,7 +157,6 @@ function CreateRoleForm({ onClose }: Props) {
           <Controller
             control={control}
             name="scopes"
-            defaultValue={[]}
             render={({ field: { value, onChange } }) => (
               <RoleScopesTransfer roleType={watch('type')} value={value} onChange={onChange} />
             )}

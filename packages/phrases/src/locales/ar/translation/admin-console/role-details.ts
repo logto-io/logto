@@ -25,6 +25,8 @@ const role_details = {
     assign_title: 'تعيين الأذونات',
     assign_subtitle:
       'تعيين الأذونات لهذا الدور. سيحصل الدور على الأذونات المضافة، وسيكون للمستخدمين بهذا الدور هذه الأذونات.',
+    assign_m2m_subtitle:
+      'قم بتعيين الأذونات لهذا الدور من جهاز إلى جهاز. تتلقى التطبيقات المعينة لعدة أدوار الأذونات المجمعة من جميعها.',
     assign_form_field: 'تعيين الأذونات',
     added_text: 'تمت إضافة {{count, number}} أذونة',
     added_text_other: 'تمت إضافة {{count, number}} أذونة',
@@ -36,6 +38,12 @@ const role_details = {
       'إذا تمت إزالة هذه الأذونة، فسيفقد المستخدم المتأثر بهذا الدور الوصول الذي يتم منحه بواسطة هذه الأذونة.',
     permission_deleted: 'تمت إزالة الأذونة "{{name}}" بنجاح من هذا الدور',
     empty: 'لا توجد أذونة متاحة',
+    management_api_full_access_group: 'وصول كامل',
+    management_api_read_only_group: 'للقراءة فقط',
+    management_api_write_group: 'كتابة',
+    management_api_other_group: 'أخرى',
+    select_all_read_only_scopes: 'تحديد جميع نطاقات القراءة فقط',
+    deselect_all_read_only_scopes: 'إلغاء تحديد جميع نطاقات القراءة فقط',
   },
   users: {
     assign_button: 'تعيين المستخدمين',
@@ -64,6 +72,8 @@ const role_details = {
     assign_title: 'تعيين تطبيقات الجهاز إلى الجهاز لـ {{name}}',
     assign_subtitle:
       'ابحث عن تطبيقات الجهاز إلى الجهاز المناسبة عن طريق البحث بالاسم أو الوصف أو معرف التطبيق.',
+    assign_subtitle_with_union:
+      'ابحث عن التطبيقات المناسبة من جهاز إلى جهاز عن طريق البحث بالاسم أو الوصف أو معرف التطبيق. تتلقى التطبيقات المعينة لعدة أدوار الأذونات المجمعة من جميعها.',
     assign_field: 'تعيين تطبيقات الجهاز إلى الجهاز',
     confirm_assign: 'تعيين تطبيقات الجهاز إلى الجهاز',
     assigned_toast_text: 'تم تعيين التطبيقات المحددة بنجاح لهذا الدور',

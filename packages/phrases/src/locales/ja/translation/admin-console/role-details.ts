@@ -25,6 +25,8 @@ const role_details = {
     assign_title: '許可の割り当て',
     assign_subtitle:
       'このロールに許可を割り当てます。ロールに追加された許可がこのロールを持つユーザーにも適用されます。',
+    assign_m2m_subtitle:
+      'このマシン間ロールに権限を割り当てます。複数のロールが割り当てられたアプリケーションは、すべてのロールの権限を合わせたアクセス権を受け取ります。',
     assign_form_field: '許可を割り当てる',
     added_text: '{{count, number}} 個の許可が追加されました',
     added_text_other: '{{count, number}} 個の許可が追加されました',
@@ -36,6 +38,12 @@ const role_details = {
       'この許可が削除されると、このロールに属するユーザーが失ったアクセス権に影響を受けます。',
     permission_deleted: '許可 "{{name}}" がこのロールから正常に削除されました。',
     empty: '利用可能な許可はありません。',
+    management_api_full_access_group: 'フルアクセス',
+    management_api_read_only_group: '読み取り専用',
+    management_api_write_group: '書き込み',
+    management_api_other_group: 'その他',
+    select_all_read_only_scopes: 'すべての読み取り専用スコープを選択',
+    deselect_all_read_only_scopes: 'すべての読み取り専用スコープの選択を解除',
   },
   users: {
     assign_button: 'ユーザーを割り当てる',
@@ -62,6 +70,8 @@ const role_details = {
     deleted: '{{name}} はこのロールから正常に削除されました。',
     assign_title: '{{name}} にマシン間アプリを割り当てる',
     assign_subtitle: '名前、説明、アプリIDで検索して適切なマシン間アプリを見つけます。',
+    assign_subtitle_with_union:
+      '名前、説明、アプリIDで検索して適切なマシン間アプリを見つけます。複数のロールが割り当てられたアプリケーションは、すべてのロールの権限を合わせたアクセス権を受け取ります。',
     assign_field: 'マシン間アプリを割り当てる',
     confirm_assign: 'マシン間アプリを割り当てる',
     assigned_toast_text: '選択したアプリケーションがこのロールに正常に割り当てられました。',

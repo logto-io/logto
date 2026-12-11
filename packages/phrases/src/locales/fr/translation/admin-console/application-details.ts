@@ -234,6 +234,8 @@ const application_details = {
     assign_title: 'Attribuer des rôles de machine à machine à {{name}}',
     assign_subtitle:
       'Les applications entre machines doivent avoir des rôles de type machine à machine pour accéder aux ressources API associées.',
+    assign_subtitle_with_union:
+      "Les applications machine à machine doivent disposer de rôles machine à machine pour accéder aux ressources API associées. Lorsque plusieurs rôles sont attribués, l'application reçoit les autorisations combinées de l'ensemble de ces rôles.",
     assign_role_field: 'Attribuer des rôles de machine à machine',
     role_search_placeholder: 'Rechercher par nom de rôle',
     added_text: '{{value, number}} ajouté(s)',

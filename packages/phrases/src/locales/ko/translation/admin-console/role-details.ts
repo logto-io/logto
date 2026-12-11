@@ -25,6 +25,8 @@ const role_details = {
     assign_title: '권한 할당',
     assign_subtitle:
       '이 역할에 권한을 할당해요. 이 역할은 추가된 권한을 할당받고, 이 역할을 가진 이용자들은 이 권한들을 상속받을 거예요.',
+    assign_m2m_subtitle:
+      '이 머신 투 머신 역할에 권한을 할당합니다. 여러 역할이 할당된 애플리케이션은 모든 역할의 권한을 합친 권한을 받습니다.',
     assign_form_field: '권한 할당',
     added_text: '권한 {{count, number}}개 추가됨',
     added_text_other: '권한 {{count, number}}개 추가됨',
@@ -36,6 +38,12 @@ const role_details = {
       '이 권한이 삭제되면, 이 역할에 영향을 받는 사용자가 이 권한에 의해 부여된 접근 권한을 잃게 돼요.',
     permission_deleted: '권한 "{{name}}"이 이 역할에서 성공적으로 삭제되었어요.',
     empty: '권한 없음',
+    management_api_full_access_group: '전체 액세스',
+    management_api_read_only_group: '읽기 전용',
+    management_api_write_group: '쓰기',
+    management_api_other_group: '기타',
+    select_all_read_only_scopes: '모든 읽기 전용 스코프 선택',
+    deselect_all_read_only_scopes: '모든 읽기 전용 스코프 선택 해제',
   },
   users: {
     assign_button: '사용자 할당',
@@ -60,6 +68,8 @@ const role_details = {
     deleted: '{{name}} 이(가) 이 역할에서 성공적으로 제거되었습니다.',
     assign_title: '{{name}} 에 머신 투 머신 앱 할당',
     assign_subtitle: '이름, 설명 또는 앱 ID로 검색하여 적절한 머신 투 머신 앱을 찾습니다.',
+    assign_subtitle_with_union:
+      '이름, 설명 또는 앱 ID로 검색하여 적절한 머신 투 머신 앱을 찾습니다. 여러 역할이 할당된 애플리케이션은 모든 역할의 권한을 합친 권한을 받습니다.',
     assign_field: '머신 투 머신 앱 할당',
     confirm_assign: '머신 투 머신 앱 할당',
     assigned_toast_text: '선택된 앱이 이 역할에 성공적으로 할당되었습니다',

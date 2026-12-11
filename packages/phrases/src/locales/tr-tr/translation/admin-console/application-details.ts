@@ -231,6 +231,8 @@ const application_details = {
     assign_title: '{{name}} için makineden makineye rolleri atayın',
     assign_subtitle:
       'Makine-makine uygulamalarının ilgili API kaynaklarına erişmek için makine-makine türünde rolleri olması gerekir.',
+    assign_subtitle_with_union:
+      'Makineden makineye uygulamaların ilgili API kaynaklarına erişebilmesi için makineden makineye rollere sahip olması gerekir. Birden fazla rol atandığında uygulama tüm bu rollerin birleşik izinlerini alır.',
     assign_role_field: 'Makineden makineye rolleri atayın',
     role_search_placeholder: 'Rol adıyla arama yapın',
     added_text: '{{value, number}} eklendi',

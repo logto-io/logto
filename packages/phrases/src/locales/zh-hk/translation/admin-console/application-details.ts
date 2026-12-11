@@ -213,6 +213,8 @@ const application_details = {
     deleted: '{{name}} 已成功從此使用者中刪除。',
     assign_title: '將機器對機器角色分配給 {{name}}',
     assign_subtitle: '機器對機器應用程式必須具有機器對機器類型的角色才能訪問相關的 API 資源。',
+    assign_subtitle_with_union:
+      '機器對機器應用程式必須具有機器對機器角色才能存取相關的 API 資源。當分配多個角色時，應用程式會取得所有這些角色的合併權限。',
     assign_role_field: '分配機器對機器角色',
     role_search_placeholder: '按角色名稱搜索',
     added_text: '{{value, number}} 已添加',

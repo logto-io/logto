@@ -25,6 +25,8 @@ const role_details = {
     assign_title: 'Assegna permessi',
     assign_subtitle:
       'Assegna autorizzazioni a questo ruolo. Il ruolo acquisirà le autorizzazioni aggiunte e gli utenti con questo ruolo erediteranno queste autorizzazioni.',
+    assign_m2m_subtitle:
+      'Assegna autorizzazioni a questo ruolo da macchina a macchina. Le applicazioni assegnate a più ruoli ricevono le autorizzazioni combinate di tutti i ruoli.',
     assign_form_field: 'Assegna permessi',
     added_text: '{{count, number}} permesso aggiunto',
     added_text_other: '{{count, number}} autorizzazioni aggiunte',
@@ -37,6 +39,12 @@ const role_details = {
       "Se questa autorizzazione viene rimossa, l'utente interessato con questo ruolo perderà l'accesso garantito da questa autorizzazione.",
     permission_deleted: 'La permissione "{{name}}" è stata rimossa con successo da questo ruolo',
     empty: 'Nessuna autorizzazione disponibile',
+    management_api_full_access_group: 'Accesso completo',
+    management_api_read_only_group: 'Sola lettura',
+    management_api_write_group: 'Scrittura',
+    management_api_other_group: 'Altro',
+    select_all_read_only_scopes: 'Seleziona tutti gli ambiti di sola lettura',
+    deselect_all_read_only_scopes: 'Deseleziona tutti gli ambiti di sola lettura',
   },
   users: {
     assign_button: 'Assegna utenti',
@@ -64,6 +72,8 @@ const role_details = {
     assign_title: 'Assegna applicazioni macchina a macchina a {{name}}',
     assign_subtitle:
       "Trova le applicazioni macchina a macchina appropriate cercando per nome, descrizione o ID dell'app.",
+    assign_subtitle_with_union:
+      'Trova le app da macchina a macchina appropriate cercando per nome, descrizione o ID app. Le applicazioni assegnate a più ruoli ricevono le autorizzazioni combinate di tutti i ruoli.',
     assign_field: 'Assegna applicazioni macchina a macchina',
     confirm_assign: 'Assegna applicazioni macchina a macchina',
     assigned_toast_text:

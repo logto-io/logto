@@ -235,6 +235,8 @@ const application_details = {
     assign_title: 'Asignar roles de máquina a máquina a {{name}}',
     assign_subtitle:
       'Las aplicaciones de máquina a máquina deben tener roles de tipo máquina a máquina para acceder a los recursos relacionados con la API.',
+    assign_subtitle_with_union:
+      'Las aplicaciones de máquina a máquina deben tener roles de máquina a máquina para acceder a los recursos API relacionados. Cuando se asignan múltiples roles, la aplicación recibe los permisos combinados de todos ellos.',
     assign_role_field: 'Asignar roles de máquina a máquina',
     role_search_placeholder: 'Buscar por nombre de rol',
     added_text: '{{value, number}} añadido',

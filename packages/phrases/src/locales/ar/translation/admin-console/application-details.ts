@@ -228,6 +228,8 @@ const application_details = {
     assign_title: 'Assign roles to {{name}}',
     assign_subtitle:
       'Machine-to-machine apps must have machine-to-machine type of roles to access related API resources.',
+    assign_subtitle_with_union:
+      'يجب أن تمتلك التطبيقات من جهاز إلى جهاز أدوارًا من جهاز إلى جهاز للوصول إلى موارد API ذات الصلة. عند تعيين عدة أدوار، يتلقى التطبيق الأذونات المجمعة من جميعها.',
     assign_role_field: 'Assign roles',
     role_search_placeholder: 'Search by role name',
     added_text: '{{value, number}} added',

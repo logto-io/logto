@@ -1,4 +1,4 @@
-import type { ScopeResponse } from '@logto/schemas';
+import type { Scope, ScopeResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -48,7 +48,7 @@ function RolePermissions() {
 
   const api = useApi();
 
-  const handleDelete = async (scope: ScopeResponse) => {
+  const handleDelete = async (scope: Scope) => {
     await api.delete(`api/roles/${roleId}/scopes/${scope.id}`);
     toast.success(t('role_details.permission.permission_deleted', { name: scope.name }));
     await mutate();

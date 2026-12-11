@@ -1,7 +1,10 @@
 import type { ScopeResponse } from '@logto/schemas';
 
 import Checkbox from '@/ds-components/Checkbox';
+import { Tooltip } from '@/ds-components/Tip';
 import { onKeyDownHandler } from '@/utils/a11y';
+
+import { getManagementApiScopeDescription } from '../../utils';
 
 import styles from './index.module.scss';
 
@@ -12,8 +15,10 @@ type Props = {
 };
 
 function SourceScopeItem({ scope, scope: { name }, isSelected, onSelect }: Props) {
-  return (
-    <div className={styles.sourceScopeItem}>
+  const managementApiDescription = getManagementApiScopeDescription(scope);
+
+  const itemContent = (
+    <div className={styles.content}>
       <Checkbox
         checked={isSelected}
         onChange={() => {
@@ -24,7 +29,7 @@ function SourceScopeItem({ scope, scope: { name }, isSelected, onSelect }: Props
         className={styles.name}
         role="button"
         tabIndex={0}
-        title={name}
+        title={managementApiDescription ? undefined : name}
         onKeyDown={onKeyDownHandler(() => {
           onSelect(scope);
         })}
@@ -34,6 +39,18 @@ function SourceScopeItem({ scope, scope: { name }, isSelected, onSelect }: Props
       >
         {name}
       </div>
+    </div>
+  );
+
+  return (
+    <div className={styles.sourceScopeItem}>
+      {managementApiDescription ? (
+        <Tooltip content={managementApiDescription} anchorClassName={styles.tooltipAnchor}>
+          {itemContent}
+        </Tooltip>
+      ) : (
+        itemContent
+      )}
     </div>
   );
 }
