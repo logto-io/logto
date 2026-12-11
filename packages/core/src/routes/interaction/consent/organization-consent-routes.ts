@@ -9,7 +9,6 @@ import { errors } from 'oidc-provider';
 import { z } from 'zod';
 
 import { EnvSet } from '#src/env-set/index.js';
-import { getMissingScopes } from '#src/libraries/session/index.js';
 import koaAppAccessControl from '#src/middleware/koa-app-access-control.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
@@ -66,7 +65,6 @@ export const registerOrganizationConsentRoutes = <T extends IRouterParamContext>
       const {
         session,
         params: { client_id: clientId, scope, resource, organization_id: boundOrganizationId },
-        prompt,
       } = interactionDetails;
 
       assertThat(session, 'session.not_found');
@@ -101,7 +99,6 @@ export const registerOrganizationConsentRoutes = <T extends IRouterParamContext>
 
       await assertOrganizationMembership(queries, organizationId, session.accountId);
 
-      const { missingResourceScopes: allMissingResourceScopes = {} } = getMissingScopes(prompt);
       const [enabledConfig, consentRow] = await Promise.all([
         getEnabledOrganizationConsentConfig(libraries, clientId),
         queries.applications.userConsentOrganizations.findConsent(
@@ -114,10 +111,7 @@ export const registerOrganizationConsentRoutes = <T extends IRouterParamContext>
       const requestedOrgConfig = getValidRequestedOrganizationScopes({
         enabledConfig,
         requestedScopes,
-        requestedResourceIndicators: getRequestedResourceIndicators(
-          resource,
-          allMissingResourceScopes
-        ),
+        requestedResourceIndicators: getRequestedResourceIndicators(resource),
       });
 
       ctx.body = computeOrganizationConsentScopes({

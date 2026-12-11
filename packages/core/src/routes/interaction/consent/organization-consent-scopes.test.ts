@@ -13,7 +13,6 @@ import {
   computeOrganizationConsentScopes,
   getRequestedResourceIndicators,
   getValidRequestedOrganizationScopes,
-  parseRequestedResources,
   parseRequestedScopes,
   type EnabledOrganizationConsentConfig,
 } from './organization-consent-scopes.js';
@@ -78,21 +77,20 @@ describe('organization consent scope helpers', () => {
     ]);
     expect(parseRequestedScopes()).toEqual([]);
 
-    expect(parseRequestedResources('https://api.example.com')).toEqual(['https://api.example.com']);
-    expect(parseRequestedResources('')).toEqual([]);
-    expect(
-      parseRequestedResources(['https://api.a.com', '', 'https://api.b.com', 'https://api.a.com'])
-    ).toEqual(['https://api.a.com', 'https://api.b.com']);
-    expect(parseRequestedResources(123)).toEqual([]);
-
-    expect(
-      getRequestedResourceIndicators(['https://api.a.com'], {
-        'https://api.b.com': ['read'],
-      })
-    ).toEqual(new Set(['https://api.a.com', 'https://api.b.com']));
-    expect(getRequestedResourceIndicators('https://api.default.com', {})).toEqual(
-      new Set(['https://api.default.com'])
+    expect(getRequestedResourceIndicators('https://api.example.com')).toEqual(
+      new Set(['https://api.example.com'])
     );
+    expect(getRequestedResourceIndicators('')).toEqual(new Set());
+    expect(
+      getRequestedResourceIndicators([
+        'https://api.a.com',
+        '',
+        'https://api.b.com',
+        'https://api.a.com',
+      ])
+    ).toEqual(new Set(['https://api.a.com', 'https://api.b.com']));
+    expect(getRequestedResourceIndicators(123)).toEqual(new Set());
+    expect(getRequestedResourceIndicators()).toEqual(new Set());
   });
 
   it('computes valid requested org-level scopes gated by requested resource indicators and app config', () => {

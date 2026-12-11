@@ -41,33 +41,25 @@ export const assertOrganizationMembership = async (
 export const parseRequestedScopes = (scope?: unknown): string[] =>
   typeof scope === 'string' ? deduplicate(scope.split(/\s+/).filter(Boolean)) : [];
 
-/** Normalize a single or repeated OAuth `resource` parameter into deduplicated indicators. */
-export const parseRequestedResources = (resource?: unknown): string[] => {
-  if (typeof resource === 'string') {
-    return resource.length > 0 ? [resource] : [];
-  }
-
-  if (Array.isArray(resource)) {
-    return deduplicate(
-      resource.filter((item): item is string => typeof item === 'string' && item.length > 0)
-    );
-  }
-
-  return [];
-};
-
 /**
  * Collect all resource indicators requested by the current authorization interaction.
  *
  * `oidc-provider`'s `checkResource` middleware already materializes `defaultResource` into
- * `interactionDetails.params.resource` before persisting the interaction, even when the client
- * omitted `resource` and the current `Grant` already covers its scopes.
+ * `interactionDetails.params.resource` before persisting the interaction.
  */
-export const getRequestedResourceIndicators = (
-  resource: unknown,
-  allMissingResourceScopes: Record<string, string[]>
-): ReadonlySet<string> =>
-  new Set([...parseRequestedResources(resource), ...Object.keys(allMissingResourceScopes)]);
+export const getRequestedResourceIndicators = (resource?: unknown): ReadonlySet<string> => {
+  if (typeof resource === 'string') {
+    return resource.length > 0 ? new Set([resource]) : new Set();
+  }
+
+  if (Array.isArray(resource)) {
+    return new Set(
+      resource.filter((item): item is string => typeof item === 'string' && item.length > 0)
+    );
+  }
+
+  return new Set();
+};
 
 /** Fetch the organization scopes and organization API resource scopes enabled on an application. */
 export const getEnabledOrganizationConsentConfig = async (
