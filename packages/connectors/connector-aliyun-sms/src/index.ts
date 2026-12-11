@@ -55,8 +55,8 @@ const sendMessage =
     );
 
     // Aliyun SMS verification API only accepts [a-zA-Z0-9] values in the payload.
-    // We need to filter out the locale key from the payload as it may contain special characters e.g. zh-CN.
-    const { locale, ...filteredPayload } = payload;
+    // We need to filter out the locale and uiLocales keys from the payload as they may contain special characters e.g. zh-CN.
+    const { locale, uiLocales, ...filteredPayload } = payload;
 
     try {
       const httpResponse = await sendSms(

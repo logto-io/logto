@@ -45,8 +45,8 @@ function sendMessage(getConfig: GetConnectorConfig): SendMessageFunction {
       )
     );
 
-    // Filter out locale from payload
-    const { locale, ...filteredPayload } = payload;
+    // Filter out locale and uiLocales, as the remaining values are sent as positional template parameters
+    const { locale, uiLocales, ...filteredPayload } = payload;
 
     // Tencent SMS API requires all parameters to be strings. Force parse all payload values to string.
     const parametersSet = Object.values(filteredPayload).map(String);

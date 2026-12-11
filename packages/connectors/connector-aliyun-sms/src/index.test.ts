@@ -25,7 +25,7 @@ describe('sendMessage()', () => {
     await connector.sendMessage({
       to: phoneTest,
       type: TemplateType.SignIn,
-      payload: { code: codeTest, locale: 'zh-CN' },
+      payload: { code: codeTest, locale: 'zh-CN', uiLocales: 'zh-CN en' },
     });
     expect(sendSms).toHaveBeenCalledWith(
       expect.objectContaining({
