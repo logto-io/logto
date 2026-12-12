@@ -18,6 +18,17 @@ const application_details = {
     '이 어플리케이션에서 OIDC 연결 설정을 위해 다음 엔드포인트 및 자격증명을 사용하세요.',
   refresh_token_settings: 'Refresh 토큰',
   refresh_token_settings_description: '이 어플리케이션을 위한 Refresh 토큰 규칙을 관리하세요.',
+  provider_token_access: {
+    token_storage: '토큰 저장',
+    title: '제공자 토큰 접근',
+    description:
+      '이 앱에 <code>{{scope}}</code> Management API 권한이 있는 역할을 할당하세요. 앱은 자체 자격 증명을 사용하여 이 범위의 Management API 토큰을 요청해야 합니다. 커넥터의 토큰 저장 기능도 켜져 있어야 합니다.',
+    empty: '이 테넌트에는 토큰 저장을 지원하는 소셜 커넥터가 없습니다.',
+    confirm_grant:
+      '{{app}}에서 {{connector}} 커넥터로 연결된 모든 사용자의 저장된 액세스 토큰을 가져오도록 허용할까요?',
+    confirm_revoke:
+      '{{app}}에서 {{connector}} 커넥터를 통해 토큰을 가져오지 못하게 할까요? 이미 가져온 토큰은 계속 유효할 수 있습니다.',
+  },
   machine_logs: '기계 로그',
   application_name: '어플리케이션 이름',
   application_name_placeholder: '나의 앱',

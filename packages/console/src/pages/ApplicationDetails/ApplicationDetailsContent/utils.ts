@@ -1,7 +1,20 @@
-import { customClientMetadataDefault, type ApplicationResponse } from '@logto/schemas';
+import {
+  ApplicationType,
+  customClientMetadataDefault,
+  type ApplicationResponse,
+} from '@logto/schemas';
 import { cond, conditional, type DeepPartial } from '@silverhand/essentials';
 
 import { isJsonObject } from '@/utils/json';
+
+// Management API retrieval of stored provider access tokens.
+export const shouldShowProviderTokenAccessTab = (
+  application: Pick<ApplicationResponse, 'type' | 'isThirdParty'>,
+  isDevFeaturesEnabled: boolean
+) =>
+  isDevFeaturesEnabled &&
+  application.type === ApplicationType.MachineToMachine &&
+  !application.isThirdParty;
 
 type ProtectedAppMetadataType = ApplicationResponse['protectedAppMetadata'];
 

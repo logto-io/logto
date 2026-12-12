@@ -19,6 +19,17 @@ const application_details = {
   refresh_token_settings: 'Token di aggiornamento',
   refresh_token_settings_description:
     'Gestisci le regole dei token di aggiornamento per questa applicazione.',
+  provider_token_access: {
+    token_storage: 'Memorizzazione dei token',
+    title: 'Accesso ai token del provider',
+    description:
+      'Assegna a questa app un ruolo con il permesso <code>{{scope}}</code> della Management API. L’app deve usare le proprie credenziali per richiedere un token della Management API con questo ambito. Sul connettore deve essere attiva anche la memorizzazione dei token.',
+    empty: 'Nessun connettore social di questo tenant supporta la memorizzazione dei token.',
+    confirm_grant:
+      'Consentire a {{app}} di recuperare i token di accesso memorizzati per qualsiasi utente collegato tramite il connettore {{connector}}?',
+    confirm_revoke:
+      'Impedire a {{app}} di recuperare token tramite il connettore {{connector}}? I token già recuperati potrebbero continuare a funzionare.',
+  },
   machine_logs: 'Log delle macchine',
   application_name: "Nome dell'applicazione",
   application_name_placeholder: 'La mia app',

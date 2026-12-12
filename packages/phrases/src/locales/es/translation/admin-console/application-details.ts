@@ -19,6 +19,17 @@ const application_details = {
   refresh_token_settings: 'Token de actualización',
   refresh_token_settings_description:
     'Gestiona las reglas del token de actualización para esta aplicación.',
+  provider_token_access: {
+    token_storage: 'Almacenamiento de tokens',
+    title: 'Acceso a tokens del proveedor',
+    description:
+      'Asigna a esta aplicación un rol con el permiso <code>{{scope}}</code> de la API de gestión. La aplicación debe usar sus propias credenciales para solicitar un token de la API de gestión con ese alcance. El conector también debe tener activado el almacenamiento de tokens.',
+    empty: 'Ningún conector social de este inquilino admite el almacenamiento de tokens.',
+    confirm_grant:
+      '¿Permitir que {{app}} recupere tokens de acceso almacenados de cualquier usuario vinculado mediante el conector {{connector}}?',
+    confirm_revoke:
+      '¿Impedir que {{app}} recupere tokens mediante el conector {{connector}}? Los tokens ya obtenidos podrían seguir funcionando.',
+  },
   machine_logs: 'Registros de Máquina',
   application_name: 'Nombre de Aplicación',
   application_name_placeholder: 'Mi App',
