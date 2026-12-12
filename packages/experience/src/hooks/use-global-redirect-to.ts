@@ -52,23 +52,18 @@ function useGlobalRedirectTo({
   const navigate = useNavigateWithPreservedSearchParams();
   const activeControllersRef = useRef(new Set<AbortController>());
 
-  useEffect(() => {
-    const controllers = activeControllersRef.current;
-
-    return () => {
-      for (const controller of controllers) {
-        controller.abort();
-      }
-      controllers.clear();
-    };
+  const clearActiveRedirects = useCallback(() => {
+    for (const controller of activeControllersRef.current) {
+      controller.abort();
+    }
+    activeControllersRef.current.clear();
   }, []);
+
+  useEffect(() => clearActiveRedirects, [clearActiveRedirects]);
 
   const redirectTo = useCallback(
     async (url: string | URL): Promise<void> => {
-      for (const controller of activeControllersRef.current) {
-        controller.abort();
-      }
-      activeControllersRef.current.clear();
+      clearActiveRedirects();
 
       /**
        * Hold the final sign-in redirect on the "Continue to app" page when the client asks for it
@@ -110,10 +105,6 @@ function useGlobalRedirectTo({
         activeControllersRef.current.add(controller);
 
         const reset = () => {
-          if (signal.aborted) {
-            return;
-          }
-
           controller.abort();
           activeControllersRef.current.delete(controller);
           setLoading(false);
@@ -135,6 +126,7 @@ function useGlobalRedirectTo({
     },
     [
       canConfirmRedirect,
+      clearActiveRedirects,
       clearInteractionContextSessionStorage,
       hasEnteredPassword,
       isReplace,
