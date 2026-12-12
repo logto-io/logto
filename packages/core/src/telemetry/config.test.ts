@@ -24,6 +24,15 @@ describe('resolveTelemetryConfig()', () => {
     expect(resolveTelemetryConfig({ ...baseEnv, NODE_ENV: 'production' }, true)).toBeUndefined();
   });
 
+  it('returns undefined in production when dev features are explicitly disabled', () => {
+    expect(
+      resolveTelemetryConfig(
+        { ...baseEnv, NODE_ENV: 'production', DEV_FEATURES_ENABLED: 'false' },
+        true
+      )
+    ).toBeUndefined();
+  });
+
   it('returns the configuration in production when dev features are enabled', () => {
     expect(
       resolveTelemetryConfig(

@@ -52,8 +52,20 @@ jobs:
       - name: Telemetry preload smoke
         working-directory: ./packages/core
         run: |
-          node --import ./build/telemetry.js -e "process.exit(0)"
-          DEV_FEATURES_ENABLED=true OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 node --import ./build/telemetry.js -e "process.exit(0)"
+          # Closed by default: no OTLP endpoint.
+          output=$(NODE_ENV=production node --import ./build/telemetry.js -e "")
+          echo "$output"
+          grep -q "not enabled" <<< "$output"
+
+          # Enabled: production with an endpoint and dev features explicitly on.
+          output=$(NODE_ENV=production DEV_FEATURES_ENABLED=true OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 node --import ./build/telemetry.js -e "")
+          echo "$output"
+          grep -q "started" <<< "$output"
+
+          # Guarded: production with an endpoint but dev features explicitly off.
+          output=$(NODE_ENV=production DEV_FEATURES_ENABLED=false OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 node --import ./build/telemetry.js -e "")
+          echo "$output"
+          grep -q "not enabled" <<< "$output"
 
   main-check:
     runs-on: ubuntu-latest
