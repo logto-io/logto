@@ -19,6 +19,17 @@ const application_details = {
   refresh_token_settings: 'Token de rafraîchissement',
   refresh_token_settings_description:
     'Gérez les règles du jeton de rafraîchissement pour cette application.',
+  provider_token_access: {
+    token_storage: 'Stockage des jetons',
+    title: 'Accès aux jetons du fournisseur',
+    description:
+      'Attribuez à cette application un rôle disposant de la permission <code>{{scope}}</code> de l’API de gestion. L’application doit utiliser ses propres identifiants pour demander un jeton de l’API de gestion avec cette portée. Le stockage des jetons doit aussi être activé sur le connecteur.',
+    empty: 'Aucun connecteur social de ce locataire ne prend en charge le stockage des jetons.',
+    confirm_grant:
+      'Autoriser {{app}} à récupérer les jetons d’accès stockés pour tout utilisateur lié via le connecteur {{connector}} ?',
+    confirm_revoke:
+      'Empêcher {{app}} de récupérer des jetons via le connecteur {{connector}} ? Les jetons déjà récupérés peuvent rester valides.',
+  },
   machine_logs: 'Journaux de machine',
   application_name: "Nom de l'application",
   application_name_placeholder: 'Mon App',

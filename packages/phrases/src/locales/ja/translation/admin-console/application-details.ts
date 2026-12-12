@@ -19,6 +19,17 @@ const application_details = {
   refresh_token_settings: 'リフレッシュトークン',
   refresh_token_settings_description:
     'このアプリケーションのリフレッシュトークン規則を管理します。',
+  provider_token_access: {
+    token_storage: 'トークンの保存',
+    title: 'プロバイダーのトークンへのアクセス',
+    description:
+      'このアプリに Management API の <code>{{scope}}</code> 権限を持つロールを割り当ててください。アプリは自身の認証情報を使い、このスコープを指定して Management API のトークンをリクエストする必要があります。コネクターでトークンの保存を有効にする必要もあります。',
+    empty: 'このテナントにはトークンの保存に対応したソーシャルコネクターがありません。',
+    confirm_grant:
+      '{{app}} が、コネクター {{connector}} で連携しているすべてのユーザーの保存済みアクセストークンを取得できるようにしますか？',
+    confirm_revoke:
+      '{{app}} によるコネクター {{connector}} 経由のトークン取得を停止しますか？ 取得済みのトークンは引き続き使える場合があります。',
+  },
   machine_logs: 'マシンログ',
   application_name: 'アプリケーション名',
   application_name_placeholder: '私のアプリ',

@@ -10,14 +10,16 @@ import { organizations } from '@/hooks/use-console-routes/routes/organizations';
 
 import MachineLogs from './MachineLogs';
 import MachineToMachineApplicationRoles from './MachineToMachineApplicationRoles';
+import ProviderTokenAccess from './ProviderTokenAccess';
 import styles from './index.module.scss';
 
 type Props = {
   readonly application: ApplicationResponse;
   readonly activeTab?: string;
+  readonly hasProviderTokenAccess: boolean;
 };
 
-function MachineToMachineTabs({ application, activeTab }: Props) {
+function MachineToMachineTabs({ application, activeTab, hasProviderTokenAccess }: Props) {
   return (
     <>
       <TabWrapper
@@ -26,6 +28,11 @@ function MachineToMachineTabs({ application, activeTab }: Props) {
       >
         <MachineToMachineApplicationRoles application={application} />
       </TabWrapper>
+      {hasProviderTokenAccess && activeTab === ApplicationDetailsTabs.ProviderTokenAccess && (
+        <TabWrapper isActive className={styles.tabContainer}>
+          <ProviderTokenAccess key={application.id} application={application} />
+        </TabWrapper>
+      )}
       <TabWrapper
         isActive={activeTab === ApplicationDetailsTabs.Logs}
         className={styles.tabContainer}
