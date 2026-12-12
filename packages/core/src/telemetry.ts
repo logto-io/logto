@@ -17,18 +17,12 @@ const shutdownTimeoutMs = 2000;
 const loadOpenTelemetry = async () => {
   const [
     { NodeSDK },
-    { OTLPTraceExporter },
-    { resourceFromAttributes },
-    { ATTR_SERVICE_NAME },
     { HttpInstrumentation },
     { PgInstrumentation },
     { RedisInstrumentation },
     { UndiciInstrumentation },
   ] = await Promise.all([
     import('@opentelemetry/sdk-node'),
-    import('@opentelemetry/exporter-trace-otlp-http'),
-    import('@opentelemetry/resources'),
-    import('@opentelemetry/semantic-conventions'),
     import('@opentelemetry/instrumentation-http'),
     import('@opentelemetry/instrumentation-pg'),
     import('@opentelemetry/instrumentation-redis'),
@@ -37,9 +31,6 @@ const loadOpenTelemetry = async () => {
 
   return {
     NodeSDK,
-    OTLPTraceExporter,
-    resourceFromAttributes,
-    ATTR_SERVICE_NAME,
     HttpInstrumentation,
     PgInstrumentation,
     RedisInstrumentation,
@@ -50,9 +41,6 @@ const loadOpenTelemetry = async () => {
 const startTelemetry = async (config: TelemetryConfig) => {
   const {
     NodeSDK,
-    OTLPTraceExporter,
-    resourceFromAttributes,
-    ATTR_SERVICE_NAME,
     HttpInstrumentation,
     PgInstrumentation,
     RedisInstrumentation,
@@ -60,11 +48,9 @@ const startTelemetry = async (config: TelemetryConfig) => {
   } = await loadOpenTelemetry();
 
   const sdk = new NodeSDK({
-    resource: resourceFromAttributes({
-      [ATTR_SERVICE_NAME]: config.serviceName,
-    }),
-    // The exporter reads `OTEL_EXPORTER_OTLP_ENDPOINT` (and related variables) itself.
-    traceExporter: new OTLPTraceExporter(),
+    serviceName: config.serviceName,
+    // Do not pass a trace exporter: let `NodeSDK` select it from the standard environment
+    // variables (`OTEL_EXPORTER_OTLP_PROTOCOL`, default `http/protobuf`).
     instrumentations: [
       new HttpInstrumentation(),
       new PgInstrumentation(),
@@ -121,8 +107,5 @@ if (isMainThread) {
       // eslint-disable-next-line no-console -- this module is preloaded before the app logger exists
       console.error('Failed to initialize OpenTelemetry tracing:', error);
     }
-  } else {
-    // eslint-disable-next-line no-console -- this module is preloaded before the app logger exists
-    console.info('OpenTelemetry tracing is not enabled, SDK not started');
   }
 }

@@ -3,7 +3,7 @@ import dotenv from 'dotenv';
 import { findUp } from 'find-up';
 
 export type TelemetryConfig = {
-  /** Base OTLP/HTTP endpoint, e.g. `http://localhost:4318`. */
+  /** Base or traces-specific OTLP endpoint, e.g. `http://localhost:4318`. */
   endpoint: string;
   /** Value reported as the `service.name` resource attribute. */
   serviceName: string;
@@ -56,7 +56,7 @@ export const resolveTelemetryConfig = (
     return;
   }
 
-  const endpoint = env.OTEL_EXPORTER_OTLP_ENDPOINT;
+  const endpoint = env.OTEL_EXPORTER_OTLP_TRACES_ENDPOINT ?? env.OTEL_EXPORTER_OTLP_ENDPOINT;
 
   if (!endpoint || yes(env.OTEL_SDK_DISABLED)) {
     return;

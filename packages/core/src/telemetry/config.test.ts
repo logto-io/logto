@@ -5,6 +5,7 @@ import path from 'node:path';
 import { loadDotEnv, resolveTelemetryConfig } from './config.js';
 
 const endpoint = 'http://localhost:4318';
+const tracesEndpoint = 'http://localhost:4317';
 
 const baseEnv = { OTEL_EXPORTER_OTLP_ENDPOINT: endpoint };
 
@@ -18,6 +19,24 @@ describe('resolveTelemetryConfig()', () => {
       endpoint,
       serviceName: 'logto-core',
     });
+  });
+
+  it('supports OTEL_EXPORTER_OTLP_TRACES_ENDPOINT', () => {
+    expect(
+      resolveTelemetryConfig({ OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: tracesEndpoint }, true)
+    ).toEqual({ endpoint: tracesEndpoint, serviceName: 'logto-core' });
+  });
+
+  it('prefers OTEL_EXPORTER_OTLP_TRACES_ENDPOINT over the base endpoint', () => {
+    expect(
+      resolveTelemetryConfig(
+        {
+          ...baseEnv,
+          OTEL_EXPORTER_OTLP_TRACES_ENDPOINT: tracesEndpoint,
+        },
+        true
+      )
+    ).toEqual({ endpoint: tracesEndpoint, serviceName: 'logto-core' });
   });
 
   it('returns undefined in production when dev features are not enabled', () => {
