@@ -18,6 +18,17 @@ const application_details = {
     'Use the following endpoints and credentials to set up the OIDC connection in your application.',
   refresh_token_settings: 'Refresh token',
   refresh_token_settings_description: 'Manage the refresh token rules for this application.',
+  provider_token_access: {
+    token_storage: 'Token storage',
+    title: 'Provider token access',
+    description:
+      'Assign this app a role with the <code>{{scope}}</code> Management API permission. The app must use its own credentials to request a Management API token with that scope. Token retrieval also requires token storage on the connector.',
+    empty: 'No social connectors support token storage in this tenant.',
+    confirm_grant:
+      'Allow {{app}} to retrieve stored access tokens for any user linked through connector {{connector}}?',
+    confirm_revoke:
+      'Stop {{app}} from retrieving tokens through connector {{connector}}? Tokens already retrieved may still work.',
+  },
   machine_logs: 'Machine logs',
   application_name: 'Application name',
   application_name_placeholder: 'My App',

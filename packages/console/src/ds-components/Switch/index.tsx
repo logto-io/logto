@@ -12,6 +12,7 @@ import Tooltip from '../Tip/Tooltip';
 import styles from './index.module.scss';
 
 type BaseProps = {
+  readonly variant?: 'default' | 'inline';
   readonly hasError?: boolean;
   readonly tooltip?: ReactNode;
 };
@@ -28,7 +29,7 @@ type Props =
       });
 
 function Switch(props: Props, ref?: Ref<HTMLInputElement>) {
-  const { label, hasError, tooltip, ...rest } = props;
+  const { label, hasError, tooltip, variant = 'default', ...rest } = props;
   const { i18n } = useTranslation();
   const isReadOnlyField = useReadOnlyField();
 
@@ -45,7 +46,13 @@ function Switch(props: Props, ref?: Ref<HTMLInputElement>) {
   );
 
   return (
-    <div className={classNames(styles.wrapper, hasError && styles.error)}>
+    <div
+      className={classNames(
+        styles.wrapper,
+        variant === 'inline' && styles.inline,
+        hasError && styles.error
+      )}
+    >
       {'description' in props && (
         <div className={styles.label}>
           {typeof props.description === 'string' ? (

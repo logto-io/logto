@@ -18,6 +18,17 @@ const application_details = {
     'ใช้ endpoint และข้อมูลรับรองต่อไปนี้เพื่อตั้งค่าการเชื่อมต่อ OIDC ในแอปพลิเคชันของคุณ',
   refresh_token_settings: 'Refresh token',
   refresh_token_settings_description: 'จัดการกฎ refresh token สำหรับแอปพลิเคชันนี้',
+  provider_token_access: {
+    token_storage: 'การจัดเก็บโทเค็น',
+    title: 'การเข้าถึงโทเค็นของผู้ให้บริการ',
+    description:
+      'กำหนดบทบาทที่มีสิทธิ์ <code>{{scope}}</code> ของ Management API ให้แอปนี้ แอปต้องใช้ข้อมูลประจำตัวของตนเองเพื่อขอโทเค็น Management API ที่มีขอบเขตนี้ และต้องเปิดใช้การจัดเก็บโทเค็นในตัวเชื่อมต่อด้วย',
+    empty: 'ไม่มีตัวเชื่อมต่อโซเชียลในเทนแนนต์นี้ที่รองรับการจัดเก็บโทเค็น',
+    confirm_grant:
+      'อนุญาตให้ {{app}} ดึงโทเค็นการเข้าถึงที่จัดเก็บไว้ของผู้ใช้ทุกคนที่เชื่อมโยงผ่านตัวเชื่อมต่อ {{connector}} หรือไม่',
+    confirm_revoke:
+      'หยุดไม่ให้ {{app}} ดึงโทเค็นผ่านตัวเชื่อมต่อ {{connector}} หรือไม่ โทเค็นที่ดึงไปแล้วอาจยังใช้ได้',
+  },
   machine_logs: 'บันทึกของเครื่อง',
   application_name: 'ชื่อแอปพลิเคชัน',
   application_name_placeholder: 'แอปของฉัน',

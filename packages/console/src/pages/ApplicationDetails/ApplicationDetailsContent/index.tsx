@@ -18,6 +18,7 @@ import DetailsPageHeader from '@/components/DetailsPage/DetailsPageHeader';
 import Drawer from '@/components/Drawer';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { ApplicationDetailsTabs, logtoThirdPartyGuideLink, protectedApp } from '@/consts';
+import { isDevFeaturesEnabled } from '@/consts/env';
 import DeleteConfirmModal from '@/ds-components/DeleteConfirmModal';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
 import TabWrapper from '@/ds-components/TabWrapper';
@@ -40,7 +41,11 @@ import RefreshTokenSettings from './RefreshTokenSettings';
 import Settings from './Settings';
 import TokenExchangeSettings from './TokenExchangeSettings';
 import styles from './index.module.scss';
-import { applicationFormDataParser, type ApplicationForm } from './utils';
+import {
+  applicationFormDataParser,
+  type ApplicationForm,
+  shouldShowProviderTokenAccessTab,
+} from './utils';
 
 type Props = {
   readonly data: ApplicationResponse;
@@ -77,6 +82,7 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
     ApplicationType.Traditional,
     ApplicationType.Protected,
   ].includes(data.type);
+  const hasProviderTokenAccess = shouldShowProviderTokenAccessTab(data, isDevFeaturesEnabled);
   const hasRules = data.type !== ApplicationType.MachineToMachine;
 
   const onSubmit = handleSubmit(
@@ -206,6 +212,13 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
             <TabNavItem href={`/applications/${data.id}/${ApplicationDetailsTabs.Roles}`}>
               {t('roles.col_roles')}
             </TabNavItem>
+            {hasProviderTokenAccess && (
+              <TabNavItem
+                href={`/applications/${data.id}/${ApplicationDetailsTabs.ProviderTokenAccess}`}
+              >
+                {t('application_details.provider_token_access.title')}
+              </TabNavItem>
+            )}
             <TabNavItem href={`/applications/${data.id}/${ApplicationDetailsTabs.Logs}`}>
               {t('application_details.machine_logs')}
             </TabNavItem>
@@ -264,7 +277,11 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
         )}
       </TabWrapper>
       {data.type === ApplicationType.MachineToMachine && (
-        <MachineToMachineTabs application={data} activeTab={tab} />
+        <MachineToMachineTabs
+          application={data}
+          activeTab={tab}
+          hasProviderTokenAccess={hasProviderTokenAccess}
+        />
       )}
       {data.isThirdParty && (
         <TabWrapper

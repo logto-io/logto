@@ -17,6 +17,16 @@ const application_details = {
   endpoints_and_credentials_description: '使用以下端點和憑證在您的應用程式中設置 OIDC 連接。',
   refresh_token_settings: '刷新令牌',
   refresh_token_settings_description: '管理此應用程式的刷新令牌規則。',
+  provider_token_access: {
+    token_storage: '權杖儲存',
+    title: '供應商權杖存取',
+    description:
+      '請為此應用程式指派具有管理 API 權限 <code>{{scope}}</code> 的角色。應用程式必須使用自己的憑證，要求包含此權限的管理 API 權杖。連接器亦須啟用權杖儲存。',
+    empty: '此租戶沒有支援權杖儲存的社交連接器。',
+    confirm_grant: '允許 {{app}} 取得透過連接器 {{connector}} 連結的任何用戶已儲存的存取權杖嗎？',
+    confirm_revoke:
+      '阻止 {{app}} 繼續透過連接器 {{connector}} 取得權杖嗎？已取得的權杖可能仍然有效。',
+  },
   machine_logs: '機器日誌',
   application_name: '應用程式名稱',
   application_name_placeholder: '我的應用程式',

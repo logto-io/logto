@@ -18,6 +18,17 @@ const application_details = {
     'Uygulamanızda OIDC bağlantısını kurmak için aşağıdaki bitiş noktalarını ve kimlik bilgilerini kullanın.',
   refresh_token_settings: 'Yenileme belirteci',
   refresh_token_settings_description: 'Bu uygulama için yenileme belirteci kurallarını yönetin.',
+  provider_token_access: {
+    token_storage: 'Belirteç depolama',
+    title: 'Sağlayıcı belirteçlerine erişim',
+    description:
+      'Bu uygulamaya <code>{{scope}}</code> Management API iznine sahip bir rol atayın. Uygulama, bu kapsama sahip bir Management API belirteci istemek için kendi kimlik bilgilerini kullanmalıdır. Bağlayıcıda belirteç depolama da etkin olmalıdır.',
+    empty: 'Bu kiracıdaki sosyal bağlayıcıların hiçbiri belirteç depolamayı desteklemiyor.',
+    confirm_grant:
+      '{{app}} uygulamasının {{connector}} bağlayıcısı üzerinden bağlanan tüm kullanıcıların kayıtlı erişim belirteçlerini almasına izin verilsin mi?',
+    confirm_revoke:
+      '{{app}} uygulamasının {{connector}} bağlayıcısı üzerinden belirteç alması engellensin mi? Önceden alınan belirteçler çalışmaya devam edebilir.',
+  },
   machine_logs: 'Makine günlükleri',
   application_name: 'Uygulama Adı',
   application_name_placeholder: 'Uygulamam',

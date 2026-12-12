@@ -20,6 +20,17 @@ const application_details = {
   refresh_token_settings: 'Auffrischungstoken',
   refresh_token_settings_description:
     'Verwalten Sie die Auffrischungstoken-Regeln für diese Anwendung.',
+  provider_token_access: {
+    token_storage: 'Tokenspeicherung',
+    title: 'Zugriff auf Anbieter-Tokens',
+    description:
+      'Weisen Sie dieser App eine Rolle mit der Management-API-Berechtigung <code>{{scope}}</code> zu. Die App muss mit ihren eigenen Anmeldedaten ein Management-API-Token mit diesem Scope anfordern. Der Tokenspeicher des Konnektors muss ebenfalls aktiviert sein.',
+    empty: 'Kein Social-Konnektor in diesem Mandanten unterstützt die Tokenspeicherung.',
+    confirm_grant:
+      'Darf {{app}} gespeicherte Zugriffstokens für alle über den Konnektor {{connector}} verknüpften Benutzer abrufen?',
+    confirm_revoke:
+      'Soll {{app}} keine Tokens mehr über den Konnektor {{connector}} abrufen können? Bereits abgerufene Tokens können weiterhin gültig sein.',
+  },
   machine_logs: 'Maschinenprotokolle',
   application_name: 'Anwendungsname',
   application_name_placeholder: 'Meine App',

@@ -19,6 +19,17 @@ const application_details = {
   refresh_token_settings: 'Token odświeżania',
   refresh_token_settings_description:
     'Zarządzaj zasadami dotyczącymi tokena odświeżania dla tej aplikacji.',
+  provider_token_access: {
+    token_storage: 'Przechowywanie tokenów',
+    title: 'Dostęp do tokenów dostawcy',
+    description:
+      'Przypisz aplikacji rolę z uprawnieniem <code>{{scope}}</code> do Management API. Aplikacja musi użyć własnych danych uwierzytelniających, aby uzyskać token do Management API z tym zakresem. W konektorze musi też być włączone przechowywanie tokenów.',
+    empty: 'Żaden konektor społecznościowy w tej dzierżawie nie obsługuje przechowywania tokenów.',
+    confirm_grant:
+      'Zezwolić aplikacji {{app}} na pobieranie zapisanych tokenów dostępu dowolnego użytkownika powiązanego przez konektor {{connector}}?',
+    confirm_revoke:
+      'Zablokować aplikacji {{app}} pobieranie tokenów przez konektor {{connector}}? Już pobrane tokeny mogą nadal działać.',
+  },
   machine_logs: 'Dzienniki maszynowe',
   application_name: 'Nazwa aplikacji',
   application_name_placeholder: 'Moja aplikacja',
