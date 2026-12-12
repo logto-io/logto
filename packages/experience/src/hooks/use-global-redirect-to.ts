@@ -1,5 +1,5 @@
 import { noop } from '@react-spring/shared';
-import { useCallback, useContext } from 'react';
+import { useCallback, useContext, useEffect, useRef } from 'react';
 
 import PageContext from '@/Providers/PageContextProvider/PageContext';
 import UserInteractionContext from '@/Providers/UserInteractionContextProvider/UserInteractionContext';
@@ -8,6 +8,8 @@ import { confirmRedirectPolicyKey } from '@/shared/utils/search-parameters';
 
 /** The route of the "Continue to app" page that holds the redirect for `confirm_redirect_policy`. */
 export const continueToAppPath = 'continue-to-app';
+
+const externalRedirectResetTimeout = 2000;
 
 type Options = {
   /**
@@ -34,12 +36,10 @@ type Options = {
  * Hook for global redirection to 3rd-party URLs (e.g., social sign-in, single sign-on, and the final redirection to the
  * app redirect URI after successful sign-in).
  *
- * This hook provides an async function that represents the final step in the login process.
- * It sets a global loading state, clears the interaction context (if needed), and then redirects the user.
- *
- * The returned async function will never resolve, as the page will be redirected before
- * the Promise can settle. This behavior is intentional and serves to maintain the loading
- * state on the interaction element (e.g., a button) that triggered the successful login.
+ * Final redirects (`isReplace: true`) keep a global loading state and never settle, so the button
+ * that finished sign-in stays loading until the page leaves. Third-party redirects
+ * (`isReplace: false`) recover their loading state if the browser keeps or restores the page, such
+ * as when WebKit's native Sign in with Apple sheet is dismissed or the page returns from bfcache.
  */
 function useGlobalRedirectTo({
   shouldClearInteractionContextSession = true,
@@ -50,9 +50,26 @@ function useGlobalRedirectTo({
   const { clearInteractionContextSessionStorage, hasEnteredPassword } =
     useContext(UserInteractionContext);
   const navigate = useNavigateWithPreservedSearchParams();
+  const activeControllersRef = useRef(new Set<AbortController>());
+
+  useEffect(() => {
+    const controllers = activeControllersRef.current;
+
+    return () => {
+      for (const controller of controllers) {
+        controller.abort();
+      }
+      controllers.clear();
+    };
+  }, []);
 
   const redirectTo = useCallback(
-    async (url: string | URL): Promise<never> => {
+    async (url: string | URL): Promise<void> => {
+      for (const controller of activeControllersRef.current) {
+        controller.abort();
+      }
+      activeControllersRef.current.clear();
+
       /**
        * Hold the final sign-in redirect on the "Continue to app" page when the client asks for it
        * with `confirm_redirect_policy` (see `ExtraParamsKey.ConfirmRedirectPolicy`). It works around iOS
@@ -68,26 +85,53 @@ function useGlobalRedirectTo({
 
       if (shouldConfirmRedirect) {
         navigate(`/${continueToAppPath}`, { replace: true, state: { redirectTo: url.toString() } });
-      } else {
-        // Set the global loading state to prevent further user interaction during the redirect
-        setLoading(true);
-
-        // The identifier cache is session-isolated, so clear it once the interaction is submitted
-        if (shouldClearInteractionContextSession) {
-          clearInteractionContextSessionStorage();
-        }
-
-        // Synchronous, and unloads the current page right away
-        if (isReplace) {
-          window.location.replace(url);
-        } else {
-          window.location.assign(url);
-        }
+        return new Promise<never>(noop);
       }
 
-      // Never resolve, so the caller keeps its loading state until the page leaves or switches to
-      // the "Continue to app" page
-      return new Promise<never>(noop);
+      // Set the global loading state to prevent further user interaction during the redirect
+      setLoading(true);
+
+      // The identifier cache is session-isolated, so clear it once the interaction is submitted
+      if (shouldClearInteractionContextSession) {
+        clearInteractionContextSessionStorage();
+      }
+
+      if (isReplace) {
+        window.location.replace(url);
+        // Never resolve, so the caller keeps its loading state until the page leaves
+        return new Promise<never>(noop);
+      }
+
+      window.location.assign(url);
+
+      return new Promise<void>((resolve) => {
+        const controller = new AbortController();
+        const { signal } = controller;
+        activeControllersRef.current.add(controller);
+
+        const reset = () => {
+          if (signal.aborted) {
+            return;
+          }
+
+          controller.abort();
+          activeControllersRef.current.delete(controller);
+          setLoading(false);
+          resolve();
+        };
+
+        const resetTimer = window.setTimeout(reset, externalRedirectResetTimeout);
+
+        signal.addEventListener(
+          'abort',
+          () => {
+            window.clearTimeout(resetTimer);
+          },
+          { once: true }
+        );
+
+        window.addEventListener('pageshow', reset, { signal });
+      });
     },
     [
       canConfirmRedirect,
