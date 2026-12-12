@@ -51,6 +51,9 @@ const startTelemetry = async (config: TelemetryConfig) => {
     serviceName: config.serviceName,
     // Do not pass a trace exporter: let `NodeSDK` select it from the standard environment
     // variables (`OTEL_EXPORTER_OTLP_PROTOCOL`, default `http/protobuf`).
+    // This feature only produces traces; without this, `NodeSDK` also creates a default OTLP
+    // metrics pipeline whenever an endpoint is configured.
+    metricReaders: [],
     instrumentations: [
       new HttpInstrumentation(),
       new PgInstrumentation(),

@@ -62,9 +62,9 @@ describe('telemetry bootstrap', () => {
     }
   });
 
-  it('creates the SDK with the resolved service name', () => {
+  it('creates a traces-only SDK with the resolved service name', () => {
     expect(nodeSdkConfiguration).toHaveBeenCalledWith(
-      expect.objectContaining({ serviceName: 'logto-core' })
+      expect.objectContaining({ serviceName: 'logto-core', metricReaders: [] })
     );
   });
 
