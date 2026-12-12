@@ -1,5 +1,5 @@
 import type { CreateRolesScope, RolesScope } from '@logto/schemas';
-import { RolesScopes } from '@logto/schemas';
+import { Roles, RolesScopes } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import type { CommonQueryMethods } from '@silverhand/slonik';
 import { sql } from '@silverhand/slonik';
@@ -8,6 +8,7 @@ import { DeletionError } from '#src/errors/SlonikError/index.js';
 import { convertToIdentifiers } from '#src/utils/sql.js';
 
 const { table, fields } = convertToIdentifiers(RolesScopes);
+const { table: rolesTable, fields: rolesFields } = convertToIdentifiers(Roles);
 
 export const createRolesScopesQueries = (pool: CommonQueryMethods) => {
   const insertRolesScopes = async (rolesScopes: CreateRolesScope[]) =>
@@ -56,33 +57,38 @@ export const createRolesScopesQueries = (pool: CommonQueryMethods) => {
     }
   };
 
-  const replaceRolesScopes = async (
-    roleId: string,
-    scopeIdsToAdd: readonly string[],
-    scopeIdsToRemove: readonly string[]
-  ) => {
-    if (scopeIdsToAdd.length === 0 && scopeIdsToRemove.length === 0) {
-      return;
-    }
+  const replaceRolesScopes = async (roleId: string, scopeIds: readonly string[]) => {
+    const uniqueScopeIds = [...new Set(scopeIds)];
 
     await pool.transaction(async (connection) => {
-      if (scopeIdsToRemove.length > 0) {
-        await connection.query(sql`
-          delete from ${table}
-          where ${fields.roleId} = ${roleId}
-          and ${fields.scopeId} in (${sql.join(scopeIdsToRemove, sql`, `)})
-        `);
+      // Lock the parent role row to serialize concurrent replacements for the same role.
+      await connection.query(sql`
+        select ${rolesFields.id}
+        from ${rolesTable}
+        where ${rolesFields.id} = ${roleId}
+        for update
+      `);
+
+      // Delete deselected scopes while preserving existing retained rows.
+      await connection.query(sql`
+        delete from ${table}
+        where ${fields.roleId} = ${roleId}
+        and not (${fields.scopeId} = any(${sql.array(uniqueScopeIds, 'varchar')}))
+      `);
+
+      if (uniqueScopeIds.length === 0) {
+        return;
       }
 
-      if (scopeIdsToAdd.length > 0) {
-        await connection.query(sql`
-          insert into ${table} (${fields.id}, ${fields.scopeId}, ${fields.roleId}) values
-          ${sql.join(
-            scopeIdsToAdd.map((scopeId) => sql`(${generateStandardId()}, ${scopeId}, ${roleId})`),
-            sql`, `
-          )}
-        `);
-      }
+      // Insert newly added scopes; retained rows and concurrent inserts are ignored on conflict.
+      await connection.query(sql`
+        insert into ${table} (${fields.id}, ${fields.scopeId}, ${fields.roleId}) values
+        ${sql.join(
+          uniqueScopeIds.map((scopeId) => sql`(${generateStandardId()}, ${scopeId}, ${roleId})`),
+          sql`, `
+        )}
+        on conflict (${fields.tenantId}, ${fields.roleId}, ${fields.scopeId}) do nothing
+      `);
     });
   };
 

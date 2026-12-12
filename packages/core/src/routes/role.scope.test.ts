@@ -224,11 +224,11 @@ describe('role scope routes', () => {
         entityId: mockAdminUserRole.id,
         consumeUsageCount: 1,
       });
-      expect(replaceRolesScopes).toHaveBeenCalledWith(
-        mockAdminUserRole.id,
-        ['add-scope-1', 'add-scope-2'],
-        ['remove-scope']
-      );
+      expect(replaceRolesScopes).toHaveBeenCalledWith(mockAdminUserRole.id, [
+        'keep-scope',
+        'add-scope-1',
+        'add-scope-2',
+      ]);
     });
 
     it('allows clearing all role scopes without validation or quota checks', async () => {
@@ -244,7 +244,7 @@ describe('role scope routes', () => {
       expect(response.status).toEqual(204);
       expect(validateRoleScopes).not.toHaveBeenCalled();
       expect(quotaLibrary.guardTenantUsageByKey).not.toHaveBeenCalled();
-      expect(replaceRolesScopes).toHaveBeenCalledWith(mockAdminUserRole.id, [], ['remove-scope']);
+      expect(replaceRolesScopes).toHaveBeenCalledWith(mockAdminUserRole.id, []);
     });
 
     it('skips quota guard when only Management API scopes are added', async () => {
@@ -270,7 +270,10 @@ describe('role scope routes', () => {
         getManagementApiResourceIndicator(tenantContext.id)
       );
       expect(quotaLibrary.guardTenantUsageByKey).not.toHaveBeenCalled();
-      expect(replaceRolesScopes).toHaveBeenCalledWith(mockAdminUserRole.id, [mapiScope.id], []);
+      expect(replaceRolesScopes).toHaveBeenCalledWith(mockAdminUserRole.id, [
+        'custom-existing',
+        mapiScope.id,
+      ]);
     });
 
     it('uses net non-Management API delta for quota when swapping scopes', async () => {
@@ -296,11 +299,7 @@ describe('role scope routes', () => {
         entityId: mockAdminUserRole.id,
         consumeUsageCount: 0,
       });
-      expect(replaceRolesScopes).toHaveBeenCalledWith(
-        mockAdminUserRole.id,
-        ['custom-new'],
-        ['custom-old', removedMapiScope.id]
-      );
+      expect(replaceRolesScopes).toHaveBeenCalledWith(mockAdminUserRole.id, ['custom-new']);
     });
 
     it('is not mounted when dev features are disabled', async () => {

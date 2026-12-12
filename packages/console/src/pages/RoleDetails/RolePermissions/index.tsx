@@ -52,7 +52,10 @@ function RolePermissions() {
   const handleDelete = async (scope: Scope) => {
     await api.delete(`api/roles/${roleId}/scopes/${scope.id}`);
     toast.success(t('role_details.permission.permission_deleted', { name: scope.name }));
-    await Promise.all([mutate(), mutateGlobal(`api/roles/${roleId}/scopes`)]);
+    await Promise.all([
+      mutate(),
+      mutateGlobal(`api/roles/${roleId}/scopes`, undefined, { revalidate: false }),
+    ]);
   };
 
   return (
@@ -90,7 +93,10 @@ function RolePermissions() {
             updateSearchParameters({ keyword: '', page: 1 });
           },
         }}
-        onPermissionUpdated={mutate}
+        onPermissionUpdated={() => {
+          void mutate();
+          void mutateGlobal(`api/roles/${roleId}/scopes`, undefined, { revalidate: false });
+        }}
       />
       {isAssignPermissionsModalOpen && totalCount !== undefined && (
         <AssignPermissionsModal

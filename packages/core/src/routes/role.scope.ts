@@ -162,7 +162,9 @@ export default function roleScopeRoutes<T extends ManagementApiRouter>(
       koaGuard({
         params: object({ id: string().min(1) }),
         body: object({ scopeIds: string().min(1).array() }),
-        status: [204, 400, 403, 404, 422],
+        // Keep `400` because `validateRoleScopes` throws a non-`guard.*` 400 RequestError when
+        // assigning Management API scopes to a User role.
+        status: [204, 400, 403, 404],
       }),
       async (ctx, next) => {
         const {
@@ -205,7 +207,7 @@ export default function roleScopeRoutes<T extends ManagementApiRouter>(
           }
         }
 
-        await replaceRolesScopes(id, scopeIdsToAdd, scopeIdsToRemove);
+        await replaceRolesScopes(id, uniqueScopeIds);
 
         ctx.status = 204;
 

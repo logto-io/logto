@@ -57,6 +57,7 @@ jest.mock('@/hooks/use-api', () => ({
   default: () => ({ post: mockApiPost, put: mockApiPut }),
 }));
 jest.mock('@/scss/modal.module.scss', () => ({}));
+jest.mock('./index.module.scss', () => ({ loading: 'loading' }));
 
 const managementApiResource: Resource = {
   tenantId: 'default',
@@ -176,6 +177,7 @@ const renderModal = ({
   existingRoleScopes = 0,
   assignedScopes = [],
   assignedScopesError,
+  isValidating = false,
   onClose = jest.fn(),
 }: {
   roleType?: RoleType;
@@ -183,6 +185,7 @@ const renderModal = ({
   existingRoleScopes?: number;
   assignedScopes?: ScopeResponse[];
   assignedScopesError?: Error;
+  isValidating?: boolean;
   onClose?: jest.Mock;
 } = {}) => {
   const roleId = 'role-1';
@@ -191,9 +194,15 @@ const renderModal = ({
       ? {
           data: assignedScopesError ? undefined : assignedScopes,
           error: assignedScopesError,
+          isValidating,
           mutate: mockMutateAssignedScopes,
         }
-      : { data: undefined, error: undefined, mutate: mockMutateAssignedScopes }
+      : {
+          data: undefined,
+          error: undefined,
+          isValidating: false,
+          mutate: mockMutateAssignedScopes,
+        }
   );
 
   const contextValue = {
@@ -234,6 +243,9 @@ describe('AssignPermissionsModal', () => {
 
     expect(mockUseSwr).toHaveBeenCalledWith('api/roles/role-1/scopes', {
       keepPreviousData: false,
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      dedupingInterval: 0,
     });
     expect(mockTransferProps).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -299,6 +311,17 @@ describe('AssignPermissionsModal', () => {
     expect(screen.getByTestId('quota-guard-footer')).toBeTruthy();
   });
 
+  it('shows loading state and hides picker while assigned scopes are validating', () => {
+    mockEnv({ isDevFeaturesEnabled: true });
+    renderModal({ assignedScopes: [customScope1], isValidating: true });
+
+    expect(screen.getByTestId('assign-permissions-loading')).toBeTruthy();
+    expect(screen.queryByTestId('selected-scope-ids')).toBeNull();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: /general\.save/ }).disabled).toBe(
+      true
+    );
+  });
+
   it('renders error state and disables save when loading assigned scopes fails', () => {
     mockEnv({ isDevFeaturesEnabled: true });
     renderModal({ assignedScopesError: new Error('network error') });
@@ -313,7 +336,12 @@ describe('AssignPermissionsModal', () => {
     mockEnv({ isDevFeaturesEnabled: false });
     renderModal({ scopesPerRoleLimit: 1, existingRoleScopes: 0 });
 
-    expect(mockUseSwr).toHaveBeenCalledWith(false, { keepPreviousData: false });
+    expect(mockUseSwr).toHaveBeenCalledWith(false, {
+      keepPreviousData: false,
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      dedupingInterval: 0,
+    });
     expect(mockTransferProps).toHaveBeenLastCalledWith(
       expect.objectContaining({ roleId: 'role-1' })
     );

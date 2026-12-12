@@ -16,9 +16,12 @@ import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import Button from '@/ds-components/Button';
 import FormField from '@/ds-components/FormField';
 import ModalLayout from '@/ds-components/ModalLayout';
+import { Ring } from '@/ds-components/Spinner';
 import type { RequestError } from '@/hooks/use-api';
 import useApi from '@/hooks/use-api';
 import modalStyles from '@/scss/modal.module.scss';
+
+import styles from './index.module.scss';
 
 type Props = {
   readonly roleId: string;
@@ -36,7 +39,7 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
   } = useContext(SubscriptionDataContext);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [scopes, setScopes] = useState<ScopeResponse[]>([]);
-  const [hasUserEdited, setHasUserEdited] = useState(false);
+  const [initialScopes, setInitialScopes] = useState<ScopeResponse[]>();
 
   // Fine-grained Management API access: edit role permissions in place so already-assigned scopes
   // stay visible and checked in the picker for direct deselection and bulk read-only toggling.
@@ -44,26 +47,36 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
   const {
     data: assignedScopes,
     error: assignedScopesError,
+    isValidating: isValidatingAssignedScopes,
     mutate: mutateAssignedScopes,
   } = useSWR<ScopeResponse[], RequestError>(isEditMode && `api/roles/${roleId}/scopes`, {
     keepPreviousData: false,
+    revalidateOnFocus: false,
+    revalidateOnReconnect: false,
+    dedupingInterval: 0,
   });
 
   useEffect(() => {
-    if (!isEditMode || hasUserEdited || !assignedScopes) {
+    if (
+      !isEditMode ||
+      initialScopes !== undefined ||
+      isValidatingAssignedScopes ||
+      !assignedScopes
+    ) {
       return;
     }
 
+    setInitialScopes(assignedScopes);
     setScopes(assignedScopes);
-  }, [assignedScopes, hasUserEdited, isEditMode]);
+  }, [assignedScopes, initialScopes, isEditMode, isValidatingAssignedScopes]);
 
   const initialScopeIds = useMemo(
-    () => new Set((assignedScopes ?? []).map(({ id }) => id)),
-    [assignedScopes]
+    () => new Set((initialScopes ?? []).map(({ id }) => id)),
+    [initialScopes]
   );
 
   const hasChanges = useMemo(() => {
-    if (!assignedScopes) {
+    if (!initialScopes) {
       return false;
     }
 
@@ -72,7 +85,7 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
     }
 
     return scopes.some(({ id }) => !initialScopeIds.has(id));
-  }, [assignedScopes, initialScopeIds, scopes]);
+  }, [initialScopeIds, initialScopes, scopes]);
 
   const api = useApi();
 
@@ -83,7 +96,7 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
 
     if (
       isEditMode
-        ? !assignedScopes || Boolean(assignedScopesError) || !hasChanges
+        ? !initialScopes || Boolean(assignedScopesError) || !hasChanges
         : scopes.length === 0
     ) {
       return;
@@ -118,7 +131,7 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
   const nextQuotaScopeCount = countQuotaScopes(scopes);
 
   const shouldBlockScopeAssignment = isEditMode
-    ? Boolean(assignedScopes) &&
+    ? Boolean(initialScopes) &&
       addedQuotaScopeCount > 0 &&
       hasSurpassedSubscriptionQuotaLimit('scopesPerRoleLimit', nextQuotaScopeCount)
     : hasSurpassedSubscriptionQuotaLimit(
@@ -126,8 +139,10 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
         (currentSubscriptionRoleScopeUsage[roleId] ?? 0) + countQuotaScopes(scopes)
       );
 
+  const isLoadingAssignedScopes = isEditMode && !assignedScopesError && initialScopes === undefined;
+
   const isSubmitDisabled = isEditMode
-    ? !assignedScopes || Boolean(assignedScopesError) || !hasChanges
+    ? !initialScopes || Boolean(assignedScopesError) || !hasChanges
     : scopes.length === 0;
 
   return (
@@ -189,18 +204,16 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
                 void mutateAssignedScopes();
               }}
             />
+          ) : isLoadingAssignedScopes ? (
+            <div className={styles.loading} data-testid="assign-permissions-loading">
+              <Ring />
+            </div>
           ) : (
             <RoleScopesTransfer
               roleId={isEditMode ? undefined : roleId}
               roleType={roleType}
               value={scopes}
-              onChange={(nextScopes) => {
-                if (isEditMode && !assignedScopes) {
-                  return;
-                }
-                setHasUserEdited(true);
-                setScopes(nextScopes);
-              }}
+              onChange={setScopes}
             />
           )}
         </FormField>
