@@ -1,9 +1,10 @@
 import { SignInIdentifier } from '@logto/schemas';
 import { act, fireEvent, waitFor } from '@testing-library/react';
 import { HTTPError } from 'ky';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 
 import ConfirmModalProvider from '@/Providers/ConfirmModalProvider';
+import PageContext from '@/Providers/PageContextProvider/PageContext';
 import UserInteractionContextProvider from '@/Providers/UserInteractionContextProvider';
 import UserInteractionContext from '@/Providers/UserInteractionContextProvider/UserInteractionContext';
 import renderWithPageContext from '@/__mocks__/RenderWithPageContext';
@@ -42,10 +43,14 @@ const redirectUrl = 'https://logto.dev/oidc/auth/foo';
 
 const Harness = ({ options }: { readonly options?: Parameters<typeof useGlobalRedirectTo>[0] }) => {
   const redirectTo = useGlobalRedirectTo(options);
+  const { loading } = useContext(PageContext);
   const { setHasEnteredPassword } = useContext(UserInteractionContext);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   return (
     <>
+      <span data-testid="global-loading">{String(loading)}</span>
+      <span data-testid="button-loading">{String(isRedirecting)}</span>
       <button
         onClick={() => {
           setHasEnteredPassword(true);
@@ -55,7 +60,9 @@ const Harness = ({ options }: { readonly options?: Parameters<typeof useGlobalRe
       </button>
       <button
         onClick={async () => {
+          setIsRedirecting(true);
           await redirectTo(redirectUrl);
+          setIsRedirecting(false);
         }}
       >
         redirect
@@ -71,7 +78,7 @@ const renderHarness = ({
   hasEnteredPassword?: boolean;
   options?: Parameters<typeof useGlobalRedirectTo>[0];
 } = {}) => {
-  const { getByText } = renderWithPageContext(
+  const view = renderWithPageContext(
     <SettingsProvider>
       <UserInteractionContextProvider>
         <Harness options={options} />
@@ -80,10 +87,12 @@ const renderHarness = ({
   );
 
   if (hasEnteredPassword) {
-    fireEvent.click(getByText('enter password'));
+    fireEvent.click(view.getByText('enter password'));
   }
 
-  fireEvent.click(getByText('redirect'));
+  fireEvent.click(view.getByText('redirect'));
+
+  return view;
 };
 
 const expectContinueToAppPage = (url: string) => {
@@ -208,5 +217,75 @@ describe('useGlobalRedirectTo', () => {
     // E.g. the user switches to a verification code and finishes the sign-in with it.
     fireEvent.click(getByText('redirect'));
     expectRedirectedRightAway();
+  });
+
+  describe('external redirect loading recovery', () => {
+    beforeEach(() => {
+      jest.useFakeTimers();
+    });
+
+    afterEach(() => {
+      jest.useRealTimers();
+    });
+
+    it('should keep loading during the redirect window and reset after the timeout when the page stays open', async () => {
+      const { getByTestId } = renderHarness({
+        hasEnteredPassword: false,
+        options: { shouldClearInteractionContextSession: false, isReplace: false },
+      });
+
+      expectRedirectedRightAway(assign);
+      expect(getByTestId('global-loading').textContent).toBe('true');
+      expect(getByTestId('button-loading').textContent).toBe('true');
+
+      await act(async () => {
+        jest.advanceTimersByTime(1999);
+      });
+
+      expect(getByTestId('global-loading').textContent).toBe('true');
+      expect(getByTestId('button-loading').textContent).toBe('true');
+
+      await act(async () => {
+        jest.advanceTimersByTime(1);
+      });
+
+      expect(getByTestId('global-loading').textContent).toBe('false');
+      expect(getByTestId('button-loading').textContent).toBe('false');
+    });
+
+    it('should reset loading immediately on pageshow when restored from bfcache', async () => {
+      const { getByTestId } = renderHarness({
+        hasEnteredPassword: false,
+        options: { shouldClearInteractionContextSession: false, isReplace: false },
+      });
+
+      await act(async () => {
+        jest.advanceTimersByTime(200);
+      });
+
+      expect(getByTestId('global-loading').textContent).toBe('true');
+      expect(getByTestId('button-loading').textContent).toBe('true');
+
+      await act(async () => {
+        window.dispatchEvent(new Event('pageshow'));
+      });
+
+      expect(getByTestId('global-loading').textContent).toBe('false');
+      expect(getByTestId('button-loading').textContent).toBe('false');
+    });
+
+    it('should never reset loading for final replace redirects', async () => {
+      const { getByTestId } = renderHarness({ hasEnteredPassword: false });
+
+      expectRedirectedRightAway(replace);
+
+      await act(async () => {
+        window.dispatchEvent(new Event('pageshow'));
+        jest.advanceTimersByTime(10_000);
+      });
+
+      expect(getByTestId('global-loading').textContent).toBe('true');
+      expect(getByTestId('button-loading').textContent).toBe('true');
+    });
   });
 });
