@@ -1,4 +1,4 @@
-import { defaultManagementApi } from '@logto/schemas';
+import { defaultManagementApi, RoleType } from '@logto/schemas';
 import { HTTPError } from 'ky';
 
 import { createResource } from '#src/api/index.js';
@@ -7,8 +7,10 @@ import {
   createRole,
   deleteScopeFromRole,
   getRoleScopes,
+  replaceRoleScopes,
 } from '#src/api/role.js';
 import { createScope } from '#src/api/scope.js';
+import { devFeatureDisabledTest, devFeatureTest } from '#src/utils.js';
 
 describe('roles scopes', () => {
   it('should get role scopes successfully', async () => {
@@ -124,4 +126,74 @@ describe('roles scopes', () => {
     );
     expect(response instanceof HTTPError && response.response.status).toBe(404);
   });
+
+  // Fine-grained Management API access: `PUT /roles/:id/scopes` replaces a role's assigned scopes atomically.
+  devFeatureTest.describe('PUT /roles/:id/scopes', () => {
+    it('replaces and clears role scopes atomically', async () => {
+      const role = await createRole({});
+      const resource = await createResource();
+      const scope1 = await createScope(resource.id);
+      const scope2 = await createScope(resource.id);
+      const scope3 = await createScope(resource.id);
+
+      await assignScopesToRole([scope1.id, scope2.id], role.id);
+
+      await replaceRoleScopes([scope2.id, scope3.id, scope3.id], role.id);
+      const replacedScopes = await getRoleScopes(role.id);
+      expect(replacedScopes).toHaveLength(2);
+      expect(new Set(replacedScopes.map(({ id }) => id))).toEqual(new Set([scope2.id, scope3.id]));
+
+      await replaceRoleScopes([], role.id);
+      const clearedScopes = await getRoleScopes(role.id);
+      expect(clearedScopes).toEqual([]);
+    });
+
+    it('replaces and clears Management API scopes on an M2M role', async () => {
+      const m2mRole = await createRole({ type: RoleType.MachineToMachine });
+      const managementApiScopeId = defaultManagementApi.scopes[0]!.id;
+
+      await replaceRoleScopes([managementApiScopeId], m2mRole.id);
+      const assignedScopes = await getRoleScopes(m2mRole.id);
+      expect(assignedScopes.map(({ id }) => id)).toEqual([managementApiScopeId]);
+
+      await replaceRoleScopes([], m2mRole.id);
+      const clearedScopes = await getRoleScopes(m2mRole.id);
+      expect(clearedScopes).toEqual([]);
+    });
+
+    it('rejects assigning Management API scopes to a user role', async () => {
+      const userRole = await createRole({});
+      const response = await replaceRoleScopes(
+        [defaultManagementApi.scopes[0]!.id],
+        userRole.id
+      ).catch((error: unknown) => error);
+      expect(response instanceof HTTPError && response.response.status).toBe(400);
+    });
+
+    it('returns 404 when role or added scope does not exist', async () => {
+      const missingRoleResponse = await replaceRoleScopes([], 'not-found').catch(
+        (error: unknown) => error
+      );
+      expect(missingRoleResponse instanceof HTTPError && missingRoleResponse.response.status).toBe(
+        404
+      );
+
+      const role = await createRole({});
+      const missingScopeResponse = await replaceRoleScopes(['not-found'], role.id).catch(
+        (error: unknown) => error
+      );
+      expect(
+        missingScopeResponse instanceof HTTPError && missingScopeResponse.response.status
+      ).toBe(404);
+    });
+  });
+
+  devFeatureDisabledTest.it(
+    'returns 405 for PUT /roles/:id/scopes when dev features are disabled',
+    async () => {
+      const role = await createRole({});
+      const response = await replaceRoleScopes([], role.id).catch((error: unknown) => error);
+      expect(response instanceof HTTPError && response.response.status).toBe(405);
+    }
+  );
 });

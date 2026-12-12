@@ -103,6 +103,7 @@ const expectedRouteScopes: Readonly<
   'DELETE /roles/:id/applications/:applicationId': All,
   'GET /roles/:id/scopes': ReadRoles,
   'POST /roles/:id/scopes': All,
+  'PUT /roles/:id/scopes': All,
   'DELETE /roles/:id/scopes/:scopeId': All,
 
   // API resources (3 GETs + 7 all-only writes)

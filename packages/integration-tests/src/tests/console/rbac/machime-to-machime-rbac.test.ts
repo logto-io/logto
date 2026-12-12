@@ -1,4 +1,4 @@
-import { logtoConsoleUrl as logtoConsoleUrlString } from '#src/constants.js';
+import { isDevFeaturesEnabled, logtoConsoleUrl as logtoConsoleUrlString } from '#src/constants.js';
 import {
   expectConfirmModalAndAct,
   expectModalWithTitle,
@@ -225,10 +225,13 @@ describe('M2M RBAC', () => {
         }
       );
 
-      await expectToClickModalAction(page, 'Assign permissions');
+      // Fine-grained Management API access: `AssignPermissionsModal` runs in edit mode and submits via Save.
+      await expectToClickModalAction(page, isDevFeaturesEnabled ? 'Save' : 'Assign permissions');
 
       await waitForToast(page, {
-        text: 'The selected permissions were successfully assigned to this role',
+        text: isDevFeaturesEnabled
+          ? 'Saved'
+          : 'The selected permissions were successfully assigned to this role',
       });
 
       await expect(page).toMatchElement('table tbody tr:has(td div)', {

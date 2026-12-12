@@ -143,6 +143,7 @@ export const managementApiHooksRegistration = Object.freeze({
   'DELETE /roles/:id': 'Role.Deleted',
   'PATCH /roles/:id': 'Role.Data.Updated',
   'POST /roles/:id/scopes': 'Role.Scopes.Updated',
+  'PUT /roles/:id/scopes': 'Role.Scopes.Updated',
   'DELETE /roles/:id/scopes/:scopeId': 'Role.Scopes.Updated',
   'POST /resources/:resourceId/scopes': 'Scope.Created',
   'DELETE /resources/:resourceId/scopes/:scopeId': 'Scope.Deleted',

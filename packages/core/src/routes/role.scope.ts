@@ -5,7 +5,7 @@ import {
   Scopes,
 } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
-import { tryThat } from '@silverhand/essentials';
+import { deduplicate, tryThat } from '@silverhand/essentials';
 import { object, string } from 'zod';
 
 import { EnvSet } from '#src/env-set/index.js';
@@ -21,7 +21,12 @@ export default function roleScopeRoutes<T extends ManagementApiRouter>(
   ...[router, { id: tenantId, queries, libraries }]: RouterInitArgs<T>
 ) {
   const {
-    rolesScopes: { deleteRolesScope, findRolesScopesByRoleId, insertRolesScopes },
+    rolesScopes: {
+      deleteRolesScope,
+      findRolesScopesByRoleId,
+      insertRolesScopes,
+      replaceRolesScopes,
+    },
     roles: { findRoleById },
     scopes: {
       findScopesByIds,
@@ -32,7 +37,7 @@ export default function roleScopeRoutes<T extends ManagementApiRouter>(
   } = queries;
   const {
     quota,
-    roleScopes: { validateRoleScopeAssignment },
+    roleScopes: { validateRoleScopeAssignment, validateRoleScopes },
     scopes: { attachResourceToScopes },
   } = libraries;
 
@@ -149,6 +154,67 @@ export default function roleScopeRoutes<T extends ManagementApiRouter>(
       return next();
     }
   );
+
+  // Fine-grained Management API access: support replacing a role's assigned scopes in one request.
+  if (EnvSet.values.isDevFeaturesEnabled) {
+    router.put(
+      '/roles/:id/scopes',
+      koaGuard({
+        params: object({ id: string().min(1) }),
+        body: object({ scopeIds: string().min(1).array() }),
+        // Keep `400` because `validateRoleScopes` throws a non-`guard.*` 400 RequestError when
+        // assigning Management API scopes to a User role.
+        status: [204, 400, 403, 404],
+      }),
+      async (ctx, next) => {
+        const {
+          params: { id },
+          body: { scopeIds },
+        } = ctx.guard;
+
+        const role = await findRoleById(id);
+        const existingRolesScopes = await findRolesScopesByRoleId(id);
+        const existingScopeIds = new Set(existingRolesScopes.map(({ scopeId }) => scopeId));
+        const uniqueScopeIds = deduplicate(scopeIds);
+        const targetScopeIds = new Set(uniqueScopeIds);
+
+        const scopeIdsToAdd = uniqueScopeIds.filter((scopeId) => !existingScopeIds.has(scopeId));
+        const scopeIdsToRemove = existingRolesScopes
+          .map(({ scopeId }) => scopeId)
+          .filter((scopeId) => !targetScopeIds.has(scopeId));
+
+        if (scopeIdsToAdd.length > 0) {
+          await validateRoleScopes(scopeIdsToAdd, role.type);
+
+          const managementApiScopes = await findScopesByIdsAndResourceIndicator(
+            [...scopeIdsToAdd, ...scopeIdsToRemove],
+            getManagementApiResourceIndicator(tenantId)
+          );
+          const managementApiScopeIds = new Set(managementApiScopes.map(({ id }) => id));
+
+          const nonManagementApiAddCount = scopeIdsToAdd.filter(
+            (scopeId) => !managementApiScopeIds.has(scopeId)
+          ).length;
+          const nonManagementApiRemoveCount = scopeIdsToRemove.filter(
+            (scopeId) => !managementApiScopeIds.has(scopeId)
+          ).length;
+
+          if (nonManagementApiAddCount > 0) {
+            await quota.guardTenantUsageByKey('scopesPerRoleLimit', {
+              entityId: id,
+              consumeUsageCount: nonManagementApiAddCount - nonManagementApiRemoveCount,
+            });
+          }
+        }
+
+        await replaceRolesScopes(id, uniqueScopeIds);
+
+        ctx.status = 204;
+
+        return next();
+      }
+    );
+  }
 
   router.delete(
     '/roles/:id/scopes/:scopeId',
