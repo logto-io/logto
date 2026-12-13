@@ -63,7 +63,13 @@ const sendMessage =
       )
     );
 
-    const { subject, content, sendFrom, replyTo } = renderEmailTemplate(
+    const {
+      subject,
+      content,
+      sendFrom,
+      replyTo,
+      contentType = 'text/html',
+    } = renderEmailTemplate(
       customTemplate ?? { subject: template.subject, content: template.content },
       payload
     );
@@ -83,7 +89,7 @@ const sendMessage =
           ToAddress: to,
           FromAlias: sendFrom ?? fromAlias,
           Subject: subject,
-          HtmlBody: content,
+          ...(contentType === 'text/plain' ? { TextBody: content } : { HtmlBody: content }),
         },
         accessKeySecret
       );

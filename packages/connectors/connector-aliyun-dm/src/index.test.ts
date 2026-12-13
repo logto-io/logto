@@ -166,4 +166,21 @@ describe('sendMessage()', () => {
       expect.anything()
     );
   });
+
+  it('should send a text/plain i18n email template as TextBody', async () => {
+    const connector = await createConnector({
+      getConfig,
+      getI18nEmailTemplate: vi
+        .fn()
+        .mockResolvedValue({ ...mockGenericI18nEmailTemplate, contentType: 'text/plain' }),
+    });
+    await connector.sendMessage({
+      to: 'to@email.com',
+      type: TemplateType.Generic,
+      payload: { code: '1234', applicationName: 'bar' },
+    });
+    const [parameters] = singleSendMail.mock.calls[0] as unknown as [Record<string, unknown>];
+    expect(parameters).toHaveProperty('TextBody', expect.any(String));
+    expect(parameters).not.toHaveProperty('HtmlBody');
+  });
 });
