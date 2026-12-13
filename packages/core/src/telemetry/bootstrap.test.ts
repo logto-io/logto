@@ -1,6 +1,9 @@
+import { removePiiAttributes } from './http.js';
+
 const { jest } = import.meta;
 
 const nodeSdkConfiguration = jest.fn();
+const instrumentationConfiguration = jest.fn();
 const startMock = jest.fn(() => {
   throw new Error('mock start failure');
 });
@@ -16,6 +19,10 @@ class MockNodeSDK {
 }
 
 class MockInstrumentation {
+  constructor(configuration?: unknown) {
+    instrumentationConfiguration(configuration);
+  }
+
   get instrumentationName() {
     return 'mock';
   }
@@ -66,6 +73,19 @@ describe('telemetry bootstrap', () => {
     expect(nodeSdkConfiguration).toHaveBeenCalledWith(
       expect.objectContaining({ serviceName: 'logto-core', metricReaders: [] })
     );
+  });
+
+  it('installs the PII-removing hook on the HTTP instrumentation', () => {
+    expect(instrumentationConfiguration).toHaveBeenCalledWith({
+      applyCustomAttributesOnSpan: removePiiAttributes,
+    });
+  });
+
+  it('installs the PII-removing hooks on the undici instrumentation', () => {
+    expect(instrumentationConfiguration).toHaveBeenCalledWith({
+      requestHook: removePiiAttributes,
+      responseHook: removePiiAttributes,
+    });
   });
 
   it('does not throw when sdk.start() throws', () => {

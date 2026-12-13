@@ -1,6 +1,7 @@
 import { isMainThread } from 'node:worker_threads';
 
 import { type TelemetryConfig, loadDotEnv, resolveTelemetryConfig } from './telemetry/config.js';
+import { removePiiAttributes } from './telemetry/http.js';
 
 /**
  * Azure App Service sends `SIGKILL` five seconds after `SIGTERM`, so never let a hung exporter
@@ -55,10 +56,17 @@ const startTelemetry = async (config: TelemetryConfig) => {
     // metrics pipeline whenever an endpoint is configured.
     metricReaders: [],
     instrumentations: [
-      new HttpInstrumentation(),
+      // The hook runs after the HTTP instrumentation records its attributes and before the span
+      // ends, so it can drop the raw path, query string, and peer IPs before export.
+      new HttpInstrumentation({ applyCustomAttributesOnSpan: removePiiAttributes }),
       new PgInstrumentation(),
       new RedisInstrumentation(),
-      new UndiciInstrumentation(),
+      // `fetch`/`ky` calls go through undici; its hooks run after the URL attributes are recorded
+      // and after the peer addresses are added to the span.
+      new UndiciInstrumentation({
+        requestHook: removePiiAttributes,
+        responseHook: removePiiAttributes,
+      }),
     ],
   });
 
