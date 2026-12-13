@@ -28,6 +28,16 @@ const logListening = (type: 'core' | 'admin' = 'core') => {
 
 const serverTimeout = 120_000;
 
+/**
+ * Loads the HTTP/2 tracing helper on demand so `@opentelemetry/api` stays out of the startup path
+ * when the tracing dev feature is disabled.
+ */
+const createHttp2RequestListener = async (requestListener: ReturnType<Koa['callback']>) => {
+  const { withHttp2ServerSpans } = await import('../telemetry/http2.js');
+
+  return withHttp2ServerSpans(requestListener);
+};
+
 const http2Sessions = new WeakMap<
   http.Server | http2.Http2SecureServer,
   Set<http2.ServerHttp2Session>
@@ -113,9 +123,15 @@ export default async function initApp(
 
   if (isHttpsEnabled && httpsCert && httpsKey) {
     const createHttp2Server = async () => {
+      // `instrumentation-http` does not patch `http2`, so add a server span for the built-in
+      // HTTPS server (HTTP/2 and HTTP/1.1 fallback) while the tracing dev feature is enabled.
+      const requestListener = EnvSet.values.isDevFeaturesEnabled
+        ? await createHttp2RequestListener(app.callback())
+        : app.callback();
+
       const server = http2.createSecureServer(
         { cert: await fs.readFile(httpsCert), key: await fs.readFile(httpsKey), allowHTTP1: true },
-        app.callback()
+        requestListener
       );
       const sessions = new Set<http2.ServerHttp2Session>();
 
