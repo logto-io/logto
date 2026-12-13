@@ -22,7 +22,7 @@ import { stepUpRoutes } from '@/constants/step-up';
 import useAbortDirectSignIn from '@/hooks/use-abort-direct-sign-in';
 import useApi from '@/hooks/use-api';
 import useErrorHandler from '@/hooks/use-error-handler';
-import useGlobalRedirectTo from '@/hooks/use-global-redirect-to';
+import useExternalRedirect from '@/hooks/use-external-redirect';
 import useNavigateWithPreservedSearchParams from '@/hooks/use-navigate-with-preserved-search-params';
 import useStepUpContext from '@/hooks/use-step-up-context';
 import { usePureStepUpErrorHandler } from '@/hooks/use-step-up-error-handler';
@@ -31,7 +31,12 @@ import useToast from '@/hooks/use-toast';
 import { searchKeys } from '@/shared/utils/search-parameters';
 import { SearchParameters } from '@/types';
 import { getLogtoNativeSdk, isNativeWebview } from '@/utils/native-sdk';
-import { generateState, storeState, buildSocialLandingUri } from '@/utils/social-connectors';
+import {
+  generateState,
+  storeState,
+  buildSocialLandingUri,
+  isAppleConnector,
+} from '@/utils/social-connectors';
 import { storeRedirectContext } from '@/utils/social-redirect-fallback-context';
 import {
   discoverEvmWallets,
@@ -76,10 +81,7 @@ const useSocial = () => {
   const { termsValidation, agreeToTermsPolicy } = useTerms();
   const { setVerificationId } = useContext(UserInteractionContext);
 
-  const redirectTo = useGlobalRedirectTo({
-    shouldClearInteractionContextSession: false,
-    isReplace: false,
-  });
+  const redirectTo = useExternalRedirect();
 
   const selectWallet = useCallback(
     async (wallets: EvmWallet[]) => {
@@ -302,8 +304,10 @@ const useSocial = () => {
         return;
       }
 
-      // Invoke web social sign-in flow
-      await redirectTo(authorizationUri);
+      // WebKit can dismiss the native Apple sheet without navigating or firing pageshow.
+      await redirectTo(authorizationUri, {
+        resetTimeout: isAppleConnector(target) ? 2000 : undefined,
+      });
     },
     [
       abortDirectSignIn,
