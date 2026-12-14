@@ -82,7 +82,7 @@ describe('GET /interaction/consent', () => {
     const summarizeOrganization = (id: string) => {
       const organization = body.organizations?.find((item) => item.id === id);
       return {
-        isConsentRequired: organization?.isConsentRequired,
+        isOrganizationConsented: organization?.isOrganizationConsented,
         missing: summarizeScopes(organization?.missingResourceScopes),
         consented: summarizeScopes(organization?.consentedResourceScopes),
       };
@@ -92,7 +92,7 @@ describe('GET /interaction/consent', () => {
     expect(body.organizationId).toBeUndefined();
     expect(body.organizations?.map(({ id }) => id)).toEqual([orgB.id, orgC.id, orgA.id]);
     expect(summarizeOrganization(orgB.id)).toEqual({
-      isConsentRequired: true,
+      isOrganizationConsented: false,
       missing: [
         {
           indicator: ReservedResource.Organization,
@@ -103,7 +103,7 @@ describe('GET /interaction/consent', () => {
       consented: [],
     });
     expect(summarizeOrganization(orgC.id)).toEqual({
-      isConsentRequired: true,
+      isOrganizationConsented: true,
       missing: [
         { indicator: ReservedResource.Organization, scopes: [orgWriteScope.name] },
         { indicator: apiResource.indicator, scopes: [orgApiWriteScope.name] },
@@ -114,7 +114,7 @@ describe('GET /interaction/consent', () => {
       ],
     });
     expect(summarizeOrganization(orgA.id)).toEqual({
-      isConsentRequired: false,
+      isOrganizationConsented: true,
       missing: [],
       consented: [
         {
@@ -138,6 +138,7 @@ describe('GET /interaction/consent', () => {
     const body = consentInfoResponseGuard.parse(response.body);
 
     expect(response.status).toBe(200);
+    expect(body.organizationConsent).toBe(true);
     expect(body.organizations).toEqual([]);
     expect(body.organizationId).toBeUndefined();
   });
@@ -169,7 +170,7 @@ describe('GET /interaction/consent', () => {
     expect(body.organizations?.[0]).toMatchObject({
       id: orgA.id,
       name: orgA.name,
-      isConsentRequired: true,
+      isOrganizationConsented: true,
     });
     expect(summarizeScopes(body.organizations?.[0]?.missingResourceScopes)).toEqual([
       { indicator: ReservedResource.Organization, scopes: [orgWriteScope.name] },
@@ -237,9 +238,10 @@ describe('GET /interaction/consent', () => {
     const body = consentInfoResponseGuard.parse(response.body);
 
     expect(response.status).toBe(200);
+    expect(body).not.toHaveProperty('organizationConsent');
     expect(body.organizationId).toBeUndefined();
     expect(body.organizations).toHaveLength(2);
-    expect(body.organizations?.[0]).not.toHaveProperty('isConsentRequired');
+    expect(body.organizations?.[0]).not.toHaveProperty('isOrganizationConsented');
     expect(body.organizations?.[0]).not.toHaveProperty('consentedResourceScopes');
     expect(spies.getOrganizationsByUserId).toHaveBeenCalledWith(mockUser.id);
     expect(spies.getOrganizationIdsAndNamesByUserId).not.toHaveBeenCalled();

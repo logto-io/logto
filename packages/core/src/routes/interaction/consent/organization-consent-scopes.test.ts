@@ -134,7 +134,7 @@ describe('organization consent scope helpers', () => {
         consentRow: null,
       });
 
-      expect(result.isConsentRequired).toBe(true);
+      expect(result.isOrganizationConsented).toBe(false);
       expect(result.consentedResourceScopes).toEqual([]);
       expect(summarizeScopes(result.missingResourceScopes)).toEqual([
         { indicator: ReservedResource.Organization, scopes: ['read:member', 'manage:member'] },
@@ -162,7 +162,7 @@ describe('organization consent scope helpers', () => {
         consentRow,
       });
 
-      expect(result.isConsentRequired).toBe(true);
+      expect(result.isOrganizationConsented).toBe(true);
       expect(summarizeScopes(result.missingResourceScopes)).toEqual([
         { indicator: ReservedResource.Organization, scopes: ['manage:member'] },
         { indicator: apiOne.indicator, scopes: ['write:project'] },
@@ -192,12 +192,12 @@ describe('organization consent scope helpers', () => {
         consentRow,
       });
 
-      expect(result.isConsentRequired).toBe(true);
+      expect(result.isOrganizationConsented).toBe(true);
       expect(result.consentedResourceScopes).toEqual([]);
       expect(result.missingResourceScopes).toHaveLength(2);
     });
 
-    it('requires consent for an unconnected organization even when no organization scopes are requested', () => {
+    it('distinguishes prior organization consent even when no scopes are requested', () => {
       const emptyRequest: EnabledOrganizationConsentConfig = {
         organizationScopes: [],
         organizationResourceScopes: [],
@@ -218,7 +218,7 @@ describe('organization consent scope helpers', () => {
           consentRow: null,
         })
       ).toEqual({
-        isConsentRequired: true,
+        isOrganizationConsented: false,
         missingResourceScopes: [],
         consentedResourceScopes: [],
       });
@@ -227,8 +227,8 @@ describe('organization consent scope helpers', () => {
           enabledConfig,
           requestedOrgConfig: emptyRequest,
           consentRow: connectedRow,
-        }).isConsentRequired
-      ).toBe(false);
+        }).isOrganizationConsented
+      ).toBe(true);
     });
 
     it('falls back to all enabled app org scopes for pre-backfill legacy (NULL, NULL) rows', () => {
@@ -247,7 +247,7 @@ describe('organization consent scope helpers', () => {
         consentRow: legacyNullRow,
       });
 
-      expect(result.isConsentRequired).toBe(false);
+      expect(result.isOrganizationConsented).toBe(true);
       expect(result.missingResourceScopes).toEqual([]);
       expect(summarizeScopes(result.consentedResourceScopes)).toEqual([
         { indicator: ReservedResource.Organization, scopes: ['read:member', 'manage:member'] },

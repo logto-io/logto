@@ -27,7 +27,7 @@ export type EnabledOrganizationConsentConfig = {
 type OrganizationConsentScopes = Required<
   Pick<
     PublicOrganization,
-    'isConsentRequired' | 'missingResourceScopes' | 'consentedResourceScopes'
+    'isOrganizationConsented' | 'missingResourceScopes' | 'consentedResourceScopes'
   >
 >;
 
@@ -172,9 +172,8 @@ const getEffectivePersistedScopes = (
 };
 
 /**
- * Compute whether an organization needs consent for the current request and split newly requested
- * vs previously consented permissions from app-enabled config and the stored consent row (no
- * live-role queries).
+ * Report prior organization access consent separately from newly requested vs previously consented
+ * permissions, computed from app-enabled config and the stored consent row (no live-role queries).
  */
 export const computeOrganizationConsentScopes = ({
   enabledConfig,
@@ -199,9 +198,7 @@ export const computeOrganizationConsentScopes = ({
   );
 
   return {
-    // An unconnected organization still needs consent to create its connection, even when the
-    // request carries no organization scopes.
-    isConsentRequired: !consentRow || missingResourceScopes.length > 0,
+    isOrganizationConsented: Boolean(consentRow),
     missingResourceScopes,
     consentedResourceScopes: toMissingResourceScopesList(
       filterOrganizationConsentConfig(enabledConfig, isPersistedScope)

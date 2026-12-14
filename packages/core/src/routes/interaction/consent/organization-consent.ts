@@ -23,7 +23,7 @@ import {
  * application at once and computes each organization in memory.
  *
  * Organizations keep the query's name order regardless of consent state; the consent page picks
- * the default selection from `isConsentRequired`.
+ * the default selection from prior organization consent and the missing scopes.
  */
 export const resolveOrganizationConsentInfo = async ({
   queries,

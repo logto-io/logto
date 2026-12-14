@@ -305,9 +305,12 @@ export default function consentRoutes<T extends IRouterParamContext>(
         return { organizations: organizationsWithMissingResourceScopes };
       };
 
+      // DEV: Incremental organization consent
+      const isIncrementalOrganizationConsent =
+        EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient && isThirdParty;
+
       const [organizationConsentInfo, userInfo, missingResourceScopes] = await Promise.all([
-        // DEV: Incremental organization consent
-        EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient && isThirdParty
+        isIncrementalOrganizationConsent
           ? resolveOrganizationConsentInfo({
               queries,
               libraries,
@@ -336,6 +339,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
       ctx.body = {
         application,
         user: publicUserInfoGuard.parse(userInfo),
+        ...conditional(isIncrementalOrganizationConsent && { organizationConsent: true as const }),
         ...organizationConsentInfo,
         // Filter out the OIDC scopes that are not needed for the consent page.
         missingOIDCScope: missingOIDCScope?.filter(

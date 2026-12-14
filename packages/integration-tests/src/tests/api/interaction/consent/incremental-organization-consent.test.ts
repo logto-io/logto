@@ -46,7 +46,7 @@ devFeatureTest.describe('incremental organization consent read APIs', () => {
       ).toEqual([orgA.id, orgB.id].slice().sort());
 
       for (const organization of initialInfo.organizations ?? []) {
-        expect(organization.isConsentRequired).toBe(true);
+        expect(organization.isOrganizationConsented).toBe(false);
         expect(organization.consentedResourceScopes).toEqual([]);
         expect(
           extractScopeNames(organization.missingResourceScopes, ReservedResource.Organization)
@@ -86,7 +86,10 @@ devFeatureTest.describe('incremental organization consent read APIs', () => {
       const boundInfo = await memberClient.send(getConsentInfo);
       expect(boundInfo.organizationId).toBe(orgA.id);
       expect(boundInfo.organizations).toHaveLength(1);
-      expect(boundInfo.organizations?.[0]).toMatchObject({ id: orgA.id, isConsentRequired: true });
+      expect(boundInfo.organizations?.[0]).toMatchObject({
+        id: orgA.id,
+        isOrganizationConsented: false,
+      });
 
       const nonMemberClient = await fixture.signInToConsent({
         resources: [resource1.indicator],

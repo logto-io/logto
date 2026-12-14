@@ -4,5 +4,37 @@
       "name": "Interaction",
       "description": "Legacy endpoints for managing and processing end-user interactions, superseded by the Experience endpoints and frozen with no new rules or behavior changes."
     }
-  ]
+  ],
+  "paths": {
+    "/api/interaction/consent": {
+      "get": {
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "organizationConsent": {
+                      "x-logto-dev-feature": true,
+                      "description": "When present, send organizationConsent: true on submission, even if the organization list is empty."
+                    },
+                    "organizations": {
+                      "items": {
+                        "properties": {
+                          "isOrganizationConsented": {
+                            "x-logto-dev-feature": true,
+                            "description": "Whether the user has already consented to this application's access to the organization, independent of scope approvals."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
 }
