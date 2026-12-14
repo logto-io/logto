@@ -90,6 +90,7 @@ describe('consent cancellation and account switching', () => {
               { identifier: nonMember.username, password: nonMember.password },
               { submit: true, shouldNavigate: false }
             );
+            await experience.waitToBeAt('consent');
             await experience.toMatchElement('body', { text: 'Organization access denied' });
 
             if (action === 'Return to app') {
@@ -107,6 +108,7 @@ describe('consent cancellation and account switching', () => {
               { identifier: member.username, password: member.password },
               { submit: true, shouldNavigate: false }
             );
+            await experience.waitToBeAt('consent');
             await experience.toMatchElement('body', { text: organization.name });
             await experience.toClickButton('Authorize');
             await experience.toMatchElement('body', { text: /sign out/i });
