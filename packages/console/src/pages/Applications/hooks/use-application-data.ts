@@ -4,13 +4,14 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 
 import { defaultPageSize } from '@/consts';
+import { isDevFeaturesEnabled } from '@/consts/env';
 import { type RequestError } from '@/hooks/use-api';
 import useDynamicApp from '@/hooks/use-dynamic-app';
 import useSearchParametersWatcher from '@/hooks/use-search-parameters-watcher';
 import { dynamicAppRow, type ApplicationListRow } from '@/types/applications';
 import { buildUrl } from '@/utils/url';
 
-import { shouldListDynamicApp } from '../utils';
+import { getApplicationFilters, shouldListDynamicApp } from '../utils';
 
 const pageSize = defaultPageSize;
 const applicationsEndpoint = 'api/applications';
@@ -35,17 +36,29 @@ const applicationsEndpoint = 'api/applications';
  */
 
 const useApplicationsData = (isThirdParty = false) => {
-  const [{ page }, updateSearchParameters] = useSearchParametersWatcher({
+  const [{ page, keyword, type }, updateSearchParameters] = useSearchParametersWatcher({
     page: 1,
+    keyword: '',
+    type: '',
   });
 
-  const [firstPartyApplicationPage, setFirstPartyApplicationPage] = useState(
-    isThirdParty ? 1 : page
+  // Application search and type filtering
+  const filters = useMemo(
+    () =>
+      getApplicationFilters(isDevFeaturesEnabled ? keyword : '', isDevFeaturesEnabled ? type : ''),
+    [keyword, type]
   );
+  const isFiltered = Boolean(filters.search ?? filters.types);
+  const updateFilters = (changes: { keyword?: string; type?: string }) => {
+    updateSearchParameters({ ...changes, page: 1 });
+  };
 
-  const [thirdPartyApplicationPage, setThirdPartyApplicationPage] = useState(
-    isThirdParty ? page : 1
-  );
+  const [lastFirstPartyPage, setLastFirstPartyPage] = useState(isThirdParty ? 1 : page);
+
+  const [lastThirdPartyPage, setLastThirdPartyPage] = useState(isThirdParty ? page : 1);
+
+  const firstPartyApplicationPage = isThirdParty ? lastFirstPartyPage : page;
+  const thirdPartyApplicationPage = isThirdParty ? page : lastThirdPartyPage;
 
   const updatePagination = useCallback(
     (page: number) => {
@@ -57,9 +70,9 @@ const useApplicationsData = (isThirdParty = false) => {
   useEffect(() => {
     // Update the pagination records based on the current active tab.
     if (isThirdParty) {
-      setThirdPartyApplicationPage(page);
+      setLastThirdPartyPage(page);
     } else {
-      setFirstPartyApplicationPage(page);
+      setLastFirstPartyPage(page);
     }
   }, [page, isThirdParty]);
 
@@ -69,8 +82,9 @@ const useApplicationsData = (isThirdParty = false) => {
         page: String(firstPartyApplicationPage),
         page_size: String(pageSize),
         isThirdParty: 'false',
+        ...filters,
       }),
-    [firstPartyApplicationPage]
+    [firstPartyApplicationPage, filters]
   );
 
   const thirdPartyApplicationsFetchUrl = useMemo(
@@ -79,8 +93,9 @@ const useApplicationsData = (isThirdParty = false) => {
         page: String(thirdPartyApplicationPage),
         page_size: String(pageSize),
         isThirdParty: 'true',
+        ...filters,
       }),
-    [thirdPartyApplicationPage]
+    [thirdPartyApplicationPage, filters]
   );
 
   const firstPartyApplicationsData = useSWR<[Application[], number], RequestError>(
@@ -95,14 +110,15 @@ const useApplicationsData = (isThirdParty = false) => {
     ? thirdPartyApplicationsData
     : firstPartyApplicationsData;
 
-  const currentPage = isThirdParty ? thirdPartyApplicationPage : firstPartyApplicationPage;
   const { enabled: isDynamicAppEnabled } = useDynamicApp(isThirdParty);
   /** The dynamic app is not part of the total count, it is prepended to the listed page. */
-  const hasDynamicAppRow = shouldListDynamicApp({
-    isThirdPartyTab: isThirdParty,
-    isDynamicAppEnabled,
-    page: currentPage,
-  });
+  const hasDynamicAppRow =
+    !isFiltered &&
+    shouldListDynamicApp({
+      isThirdPartyTab: isThirdParty,
+      isDynamicAppEnabled,
+      page,
+    });
 
   const rows = useMemo((): Optional<[ApplicationListRow[], number]> => {
     if (!data) {
@@ -118,7 +134,7 @@ const useApplicationsData = (isThirdParty = false) => {
     ...applicationsData,
     data: rows,
     pagination: {
-      page: isThirdParty ? thirdPartyApplicationPage : firstPartyApplicationPage,
+      page,
       pageSize,
     },
     paginationRecords: {
@@ -126,6 +142,10 @@ const useApplicationsData = (isThirdParty = false) => {
       thirdPartyApplicationPage,
     },
     updatePagination,
+    keyword,
+    type: filters.types,
+    isFiltered,
+    updateFilters,
   };
 };
 

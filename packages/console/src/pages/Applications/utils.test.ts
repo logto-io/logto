@@ -1,9 +1,26 @@
-import { ossDefaultQuota } from '@logto/schemas';
+import { ApplicationType, ossDefaultQuota } from '@logto/schemas';
 
-import { shouldListDynamicApp, shouldShowSamlAppLimitNotice } from './utils';
+import { getApplicationFilters, shouldListDynamicApp, shouldShowSamlAppLimitNotice } from './utils';
 
 const ossSamlApplicationsLimit = ossDefaultQuota.samlApplicationsLimit;
 const belowSamlLimit = ossSamlApplicationsLimit - 1;
+
+describe('getApplicationFilters', () => {
+  it('combines a partial search with an application type', () => {
+    expect(getApplicationFilters('  client-42 ', ApplicationType.MachineToMachine)).toEqual({
+      search: '%client-42%',
+      types: ApplicationType.MachineToMachine,
+    });
+  });
+
+  it('ignores blank searches and invalid types from the URL', () => {
+    expect(getApplicationFilters(' ', 'unknown')).toEqual({});
+    expect(getApplicationFilters('demo', '')).toEqual({ search: '%demo%' });
+    expect(getApplicationFilters('', ApplicationType.Native)).toEqual({
+      types: ApplicationType.Native,
+    });
+  });
+});
 
 describe('shouldShowSamlAppLimitNotice', () => {
   it('returns true for OSS my apps when the SAML app limit is reached', () => {

@@ -14,7 +14,7 @@ import ApplicationPreview from '@/components/ItemPreview/ApplicationPreview';
 import LearnMore from '@/components/LearnMore';
 import PageMeta from '@/components/PageMeta';
 import { integrateLogto } from '@/consts';
-import { isCloud } from '@/consts/env';
+import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
 import Button from '@/ds-components/Button';
 import CardTitle from '@/ds-components/CardTitle';
 import DynamicT from '@/ds-components/DynamicT';
@@ -27,6 +27,7 @@ import pageLayout from '@/scss/page-layout.module.scss';
 import { dynamicAppGuideId, type ApplicationListRow } from '@/types/applications';
 import { buildUrl } from '@/utils/url';
 
+import ApplicationFilters from './components/ApplicationFilters';
 import ApplicationId from './components/ApplicationId';
 import EnableDynamicAppModal from './components/EnableDynamicAppModal';
 import GuideLibrary from './components/GuideLibrary';
@@ -53,10 +54,18 @@ const samlApplicationsFetchUrl = buildUrl('api/applications', [
 ]);
 
 // Build the path with pagination query param for the tabs
-const buildTabPathWithPagePagination = (page: number, tab?: keyof typeof tabs) => {
+const buildTabPathWithPagePagination = (
+  page: number,
+  filters: Record<string, string>,
+  tab?: keyof typeof tabs
+) => {
   const pathname = tab
     ? joinPath(applicationsPathname, tabs.thirdPartyApplications)
     : applicationsPathname;
+
+  if (filters.keyword ?? filters.type) {
+    return buildUrl(pathname, filters);
+  }
 
   return page > 1 ? buildUrl(pathname, { page: String(page) }) : pathname;
 };
@@ -94,14 +103,30 @@ function Applications({ tab }: Props) {
   const isThirdPartyTab = tab === 'thirdPartyApplications';
   const shouldFetchSamlApplicationsCount = !isCloud && !isThirdPartyTab;
 
-  const { data, error, mutate, pagination, updatePagination, paginationRecords } =
-    useApplicationsData(isThirdPartyTab);
+  const {
+    data,
+    error,
+    mutate,
+    pagination,
+    updatePagination,
+    paginationRecords,
+    keyword,
+    type,
+    isFiltered,
+    updateFilters,
+  } = useApplicationsData(isThirdPartyTab);
+  const tabFilters: Record<string, string> = {
+    ...(isFiltered && keyword && { keyword }),
+    ...(type && { type }),
+  };
+
   const { data: samlApplicationsData } = useSWR<[Application[], number], RequestError>(
     shouldFetchSamlApplicationsCount ? samlApplicationsFetchUrl : null
   );
 
   const isLoading = !data && !error;
   const [applications, totalCount] = data ?? [];
+  const showGuideLibrary = !error && !isFiltered && !isLoading && !applications?.length;
   const samlAppTotalCount = samlApplicationsData?.[1];
 
   const onAppCreationCompleted = useCallback(
@@ -156,11 +181,11 @@ function Applications({ tab }: Props) {
   }, []);
 
   const tablePlaceholder = useMemo(() => {
-    if (isThirdPartyTab) {
+    if (isThirdPartyTab && !isFiltered) {
       return <ThirdPartyApplicationEmptyDataPlaceHolder onCreateThirdParty={onCreateThirdParty} />;
     }
     return <EmptyDataPlaceholder />;
-  }, [isThirdPartyTab, onCreateThirdParty]);
+  }, [isThirdPartyTab, isFiltered, onCreateThirdParty]);
 
   return (
     <div className={pageLayout.container}>
@@ -175,7 +200,7 @@ function Applications({ tab }: Props) {
             </>
           }
         />
-        {!isReadOnly && hasListedApplications(totalCount, applications) && (
+        {!isReadOnly && (isFiltered || hasListedApplications(totalCount, applications)) && (
           <Button
             icon={<Plus />}
             type="primary"
@@ -187,7 +212,10 @@ function Applications({ tab }: Props) {
       </div>
       <TabNav className={styles.tabs}>
         <TabNavItem
-          href={buildTabPathWithPagePagination(paginationRecords.firstPartyApplicationPage)}
+          href={buildTabPathWithPagePagination(
+            paginationRecords.firstPartyApplicationPage,
+            tabFilters
+          )}
           isActive={!tab}
         >
           {t('applications.tab.my_applications')}
@@ -195,6 +223,7 @@ function Applications({ tab }: Props) {
         <TabNavItem
           href={buildTabPathWithPagePagination(
             paginationRecords.thirdPartyApplicationPage,
+            tabFilters,
             'thirdPartyApplications'
           )}
           isActive={tab === 'thirdPartyApplications'}
@@ -205,7 +234,7 @@ function Applications({ tab }: Props) {
       <SamlAppLimitNotice isThirdPartyTab={isThirdPartyTab} samlAppTotalCount={samlAppTotalCount} />
 
       {/* Guide library for my applications tab */}
-      {!isLoading && !applications?.length && !isThirdPartyTab && (
+      {showGuideLibrary && !isThirdPartyTab && (
         <div className={styles.guideLibraryContainer}>
           <CardTitle
             className={styles.title}
@@ -220,10 +249,10 @@ function Applications({ tab }: Props) {
           />
         </div>
       )}
-      {!isLoading && !applications?.length && isThirdPartyTab && (
+      {showGuideLibrary && isThirdPartyTab && (
         <ThirdPartyAppGuideLibrary onSelectGuide={onSelectGuide} />
       )}
-      {(isLoading || !!applications?.length) && (
+      {!showGuideLibrary && (
         <Table
           isLoading={isLoading}
           className={pageLayout.table}
@@ -231,6 +260,11 @@ function Applications({ tab }: Props) {
           rowIndexKey="id"
           errorMessage={error?.body?.message ?? error?.message}
           placeholder={tablePlaceholder}
+          filter={
+            isDevFeaturesEnabled && (
+              <ApplicationFilters keyword={keyword} type={type} onChange={updateFilters} />
+            )
+          }
           columns={[
             {
               title: t('applications.application_name'),

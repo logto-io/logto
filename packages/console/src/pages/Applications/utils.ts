@@ -1,4 +1,16 @@
+import { ApplicationType } from '@logto/schemas';
 import { type Nullable } from '@silverhand/essentials';
+
+import { formatSearchKeyword } from '@/utils/url';
+
+export const getApplicationFilters = (keyword: string, type: string) => {
+  const applicationType = Object.values(ApplicationType).find((value) => value === type);
+
+  return {
+    ...(keyword.trim() && { search: formatSearchKeyword(keyword.trim()) }),
+    ...(applicationType && { types: applicationType }),
+  };
+};
 
 type ShouldListDynamicAppOptions = {
   readonly isThirdPartyTab: boolean;
