@@ -10,6 +10,7 @@ import { OrganizationScopeApi } from '#src/api/organization-scope.js';
 import { createResource, deleteResource } from '#src/api/resource.js';
 import { assignUsersToRole, createRole, deleteRole } from '#src/api/role.js';
 import { createScope } from '#src/api/scope.js';
+import { isDevFeaturesEnabled } from '#src/constants.js';
 import { initExperienceClient } from '#src/helpers/client.js';
 import { OrganizationApiTest, OrganizationRoleApiTest } from '#src/helpers/organization.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
@@ -230,8 +231,15 @@ describe('consent api', () => {
 
       const result = await client.send(getConsentInfo);
 
-      expect(result.missingResourceScopes).toHaveLength(0);
-      // No missing resource scopes, because the scope is only assigned to resourceScopes
+      // The user holds the scope only through an organization role. Incremental organization
+      // consent lists every app-enabled personal scope regardless of global roles; the legacy
+      // flow trims it away because the user has no global role for it.
+      expect(
+        result.missingResourceScopes
+          ?.find(({ resource: { indicator } }) => indicator === resource.indicator)
+          ?.scopes.map(({ name }) => name) ?? []
+      ).toEqual(isDevFeaturesEnabled ? [scope.name] : []);
+      // No missing organization resource scopes, because the scope is only assigned to resourceScopes
       expect(result.organizations?.[0]?.missingResourceScopes).toHaveLength(0);
 
       await deleteResource(resource.id);

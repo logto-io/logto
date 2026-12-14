@@ -204,6 +204,8 @@ describe('getResourceServerInfo token-route context isolation', () => {
     });
 
     it('skips org API scopes and Grant lookups on consent routes without UserScope.Organizations', async () => {
+      // Registered apps keep the role-trimmed consent-stage candidates only with dev features off.
+      setDevFeaturesEnabled(isCimd);
       const { provider, resolve, findOrganizationIds, getUserResourceScopes } = setup();
       findOrganizationIds.mockResolvedValue([organizationId]);
       const grantFindSpy = jest.spyOn(provider.Grant, 'find');
@@ -281,13 +283,19 @@ describe('getResourceServerInfo token-route context isolation', () => {
 
   describe('untrimmed consent-stage organization candidates (registered third-party app)', () => {
     it.each([...consentAuthorizationRoutes])(
-      'offers personal scopes plus every app-enabled org API scope without live org roles on %s',
+      'offers every app-enabled personal and org API scope without live roles on %s',
       async (route) => {
-        const { provider, resolve, getUserResourceScopes, findOrganizationIds } = setupRegistered();
+        const {
+          provider,
+          resolve,
+          findUserScopesForResourceIndicator,
+          getUserResourceScopes,
+          findOrganizationIds,
+        } = setupRegistered();
         const grantFindSpy = jest.spyOn(provider.Grant, 'find');
 
-        // `global:only` has no org role but is enabled as an org-level scope, so it is offered;
-        // `org:only` is only personal config without a global role, so it is not.
+        // `org:only` is personal config without a global role and `global:only` is org config
+        // without an org role; both are offered because candidates follow the app configuration.
         const scopes = await Promise.all(
           [undefined, organizationId].map(async (organizationIdOption) =>
             resolve({
@@ -300,31 +308,37 @@ describe('getResourceServerInfo token-route context isolation', () => {
           )
         );
         expect(scopes).toEqual([
-          'global:billing org:doc org:doc_b global:only',
-          'global:billing org:doc org:doc_b global:only',
+          'global:billing org:only org:doc org:doc_b global:only',
+          'global:billing org:only org:doc org:doc_b global:only',
         ]);
 
+        expect(findUserScopesForResourceIndicator).not.toHaveBeenCalled();
         expect(getUserResourceScopes).not.toHaveBeenCalled();
         expect(findOrganizationIds).not.toHaveBeenCalled();
         expect(grantFindSpy).not.toHaveBeenCalled();
       }
     );
 
-    it('offers only personal scopes when UserScope.Organizations is missing, even with organization_id', async () => {
-      const { resolve, getApplicationUserConsentOrganizationResourceScopes } = setupRegistered();
+    it('offers only app-enabled personal scopes when UserScope.Organizations is missing, even with organization_id', async () => {
+      const {
+        resolve,
+        findUserScopesForResourceIndicator,
+        getApplicationUserConsentOrganizationResourceScopes,
+      } = setupRegistered();
 
       expect(await resolve({ route: 'authorization', scope: 'openid profile' })).toBe(
-        'global:billing'
+        'global:billing org:only'
       );
       expect(
         await resolve({ route: 'authorization', scope: 'openid profile', organizationId })
-      ).toBe('global:billing');
+      ).toBe('global:billing org:only');
       expect(
         await resolve(
           { route: 'authorization', scope: 'openid profile', organizationId },
           ReservedResource.Organization
         )
       ).toBe('');
+      expect(findUserScopesForResourceIndicator).not.toHaveBeenCalled();
       expect(getApplicationUserConsentOrganizationResourceScopes).not.toHaveBeenCalled();
     });
 

@@ -218,11 +218,43 @@ export default function initOidc(
   };
 
   /**
+   * The API scopes a registered third-party app enables for user consent on `indicator`: its
+   * personal configuration, plus its organization configuration when the request asks for
+   * `UserScope.Organizations`. Live roles are not read; token issuance trims by them.
+   */
+  const findEnabledConsentApiScopes = async (
+    clientId: string,
+    indicator: string,
+    includeOrganizationScopes: boolean
+  ) => {
+    const {
+      getApplicationUserConsentResourceScopes,
+      getApplicationUserConsentOrganizationResourceScopes,
+    } = libraries.applications;
+    const [personalResources, organizationResources] = await Promise.all([
+      getApplicationUserConsentResourceScopes(clientId),
+      includeOrganizationScopes
+        ? getApplicationUserConsentOrganizationResourceScopes(clientId)
+        : [],
+    ]);
+    const findScopes = (resources: typeof personalResources) =>
+      resources.find(({ resource }) => resource.indicator === indicator)?.scopes ?? [];
+
+    return deduplicateByKey(
+      [...findScopes(personalResources), ...findScopes(organizationResources)],
+      'id'
+    );
+  };
+
+  /**
    * Resolve consent/authorization-stage API scopes for third-party and CIMD clients.
-   * Returns only personal scopes when `requestsOrganizationsScope` is false; otherwise unions
-   * `(globalRoles ∩ personalConfig)` with `(orgRoles(targetOrganizations) ∩ orgConfig)`,
-   * narrowing registered apps to consented organizations on post-consent resume or repeat auth
-   * whose Grant already holds `UserScope.Organizations`.
+   *
+   * With dev features on, registered third-party apps offer every scope they enable (see
+   * {@link findEnabledConsentApiScopes}). Otherwise this returns only personal scopes when
+   * `requestsOrganizationsScope` is false, and else unions `(globalRoles ∩ personalConfig)` with
+   * `(orgRoles(targetOrganizations) ∩ orgConfig)`, narrowing registered apps to consented
+   * organizations on post-consent resume or repeat auth whose Grant already holds
+   * `UserScope.Organizations`.
    */
   const findConsentStageApiScopes = async ({
     clientId,
@@ -247,23 +279,16 @@ export default function initOidc(
       return [];
     }
 
-    if (!requestsOrganizationsScope) {
-      return findPersonalApiScopes(clientId, userId, indicator);
+    // Registered third-party apps offer every API scope they enable, regardless of live roles, so a
+    // scope the user gains a role for later is already consented and an organization-only approval
+    // never stands in for a personal one.
+    // DEV: Incremental organization consent
+    if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient) {
+      return findEnabledConsentApiScopes(clientId, indicator, requestsOrganizationsScope);
     }
 
-    // DEV: Incremental organization consent — registered third-party apps offer every org-level
-    // API scope the app enables, regardless of live organization roles, so a scope the user gains
-    // a role for later is already consented; token issuance still trims by live roles.
-    if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient) {
-      const [personalScopes, organizationResourceScopes] = await Promise.all([
-        findPersonalApiScopes(clientId, userId, indicator),
-        libraries.applications.getApplicationUserConsentOrganizationResourceScopes(clientId),
-      ]);
-      const enabledOrganizationScopes =
-        organizationResourceScopes.find(({ resource }) => resource.indicator === indicator)
-          ?.scopes ?? [];
-
-      return deduplicateByKey([...personalScopes, ...enabledOrganizationScopes], 'id');
+    if (!requestsOrganizationsScope) {
+      return findPersonalApiScopes(clientId, userId, indicator);
     }
 
     const restrictToConsentedOrganizations = await shouldRestrictToConsentedOrganizations({
