@@ -1,4 +1,11 @@
-import { getClientIdentifierHost, getRedirectUriOrigin } from './util';
+import { ReservedResource } from '@logto/core-kit';
+import { type MissingResourceScopes } from '@logto/schemas';
+
+import {
+  getClientIdentifierHost,
+  getRedirectUriOrigin,
+  sortOrganizationResourceScopes,
+} from './util';
 
 describe('consent page utils', () => {
   it('getRedirectUriOrigin should return the origin if the redirectUri is a http url', () => {
@@ -26,5 +33,33 @@ describe('consent page utils', () => {
     expect(getClientIdentifierHost('https://client.example.com:443/metadata.json')).toEqual(
       'client.example.com'
     );
+  });
+
+  it('sortOrganizationResourceScopes puts ReservedResource.Organization first and drops empty groups', () => {
+    const scopes: MissingResourceScopes[] = [
+      {
+        resource: { id: 'api_1', name: 'Billing API', indicator: 'https://billing.example.com' },
+        scopes: [{ id: 's1', name: 'read:invoice', description: 'Read invoices' }],
+      },
+      {
+        resource: { id: 'api_empty', name: 'Empty API', indicator: 'https://empty.example.com' },
+        scopes: [],
+      },
+      {
+        resource: {
+          id: ReservedResource.Organization,
+          name: ReservedResource.Organization,
+          indicator: ReservedResource.Organization,
+        },
+        scopes: [{ id: 's2', name: 'manage:member', description: 'Manage members' }],
+      },
+    ];
+
+    const sorted = sortOrganizationResourceScopes(scopes);
+
+    expect(sorted.map(({ resource }) => resource.id)).toEqual([
+      ReservedResource.Organization,
+      'api_1',
+    ]);
   });
 });

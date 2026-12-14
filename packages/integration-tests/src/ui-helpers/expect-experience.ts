@@ -26,6 +26,7 @@ export type ExperienceType = 'sign-in' | 'register' | 'continue' | 'forgot-passw
 
 export type ExperiencePath =
   | ExperienceType
+  | 'consent'
   | `${ExperienceType}/password`
   | `${ExperienceType}/verify`
   | `${ExperienceType}/verification-code`

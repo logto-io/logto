@@ -1,6 +1,6 @@
 import { Theme } from '@logto/schemas';
 import type { TFuncKey } from 'i18next';
-import { useContext } from 'react';
+import { type ReactNode, useContext } from 'react';
 import { type To } from 'react-router-dom';
 
 import StaticPageLayout from '@/Layout/StaticPageLayout';
@@ -16,17 +16,21 @@ import PageMeta from '@/shared/components/PageMeta';
 import SupportInfo from './SupportInfo';
 import styles from './index.module.scss';
 
+type ActionProps = {
+  readonly title: TFuncKey;
+  readonly to?: To;
+  readonly replace?: boolean;
+  readonly isLoading?: boolean;
+  readonly onClick?: () => void;
+};
+
 type Props = {
   readonly title?: TFuncKey;
   readonly message?: TFuncKey;
   readonly rawMessage?: string;
   readonly isNavbarHidden?: boolean;
-  readonly primaryAction?: {
-    readonly title: TFuncKey;
-    readonly to?: To;
-    readonly replace?: boolean;
-    readonly onClick?: () => void;
-  };
+  readonly primaryAction?: ActionProps;
+  readonly footer?: ReactNode;
 };
 
 const ErrorPage = ({
@@ -35,10 +39,22 @@ const ErrorPage = ({
   rawMessage,
   isNavbarHidden,
   primaryAction,
+  footer,
 }: Props) => {
   const { theme } = useContext(PageContext);
   const navigate = useNavigateWithPreservedSearchParams();
   const errorMessage = Boolean(rawMessage ?? message);
+
+  const handleActionClick = (action: ActionProps) => {
+    if (action.onClick) {
+      action.onClick();
+      return;
+    }
+
+    if (action.to) {
+      navigate(action.to, { replace: action.replace });
+    }
+  };
 
   return (
     <StaticPageLayout>
@@ -60,21 +76,20 @@ const ErrorPage = ({
           <div className={styles.message}>{rawMessage ?? <DynamicT forKey={message} />}</div>
         )}
         <SupportInfo />
-        {primaryAction && (
-          <Button
-            className={styles.actionButton}
-            title={primaryAction.title}
-            onClick={() => {
-              if (primaryAction.onClick) {
-                primaryAction.onClick();
-                return;
-              }
-
-              if (primaryAction.to) {
-                navigate(primaryAction.to, { replace: primaryAction.replace });
-              }
-            }}
-          />
+        {(primaryAction ?? footer) && (
+          <div className={styles.actions}>
+            {primaryAction && (
+              <Button
+                className={styles.actionButton}
+                title={primaryAction.title}
+                isLoading={primaryAction.isLoading}
+                onClick={() => {
+                  handleActionClick(primaryAction);
+                }}
+              />
+            )}
+            {footer}
+          </div>
         )}
       </div>
     </StaticPageLayout>

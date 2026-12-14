@@ -58,6 +58,9 @@ const error = {
     'ウォレットがサポートされていないネットワークに接続されています。ネットワークを切り替えて、もう一度お試しください。',
   wallet_signature_invalid:
     'ウォレットの署名が無効か、有効期限が切れています。もう一度お試しください。',
+  organization_access_denied: '組織へのアクセスが拒否されました',
+  organization_membership_required:
+    'あなたはこの組織のメンバーではありません。\n管理者に連絡するか、別のアカウントに切り替えてください。',
 };
 
 export default Object.freeze(error);

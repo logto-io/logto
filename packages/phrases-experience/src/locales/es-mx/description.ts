@@ -155,6 +155,13 @@ const description = {
     verification_code_description: 'Enviar a {{target}}',
   },
   select_wallet: 'Selecciona una cartera',
+  consented: 'Consentimiento otorgado',
+  consent_required: 'Se requiere consentimiento',
+  new_permissions_requested: 'Nuevos permisos solicitados',
+  already_approved_permissions: 'Permisos ya aprobados',
+  search_organizations: 'Buscar organizaciones',
+  select_an_organization: 'Selecciona una organización',
+  no_organizations_found: 'No se encontraron organizaciones',
 };
 
 export default Object.freeze(description);

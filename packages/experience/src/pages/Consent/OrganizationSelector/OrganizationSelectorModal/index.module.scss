@@ -20,6 +20,50 @@
   }
 }
 
+.searchInputField {
+  margin-bottom: _.unit(2);
+
+  input {
+    padding-inline-start: _.unit(2);
+  }
+}
+
+.innerInputField {
+  padding: _.unit(1.5) _.unit(3);
+  height: auto;
+}
+
+.searchIcon {
+  width: 20px;
+  height: 20px;
+  color: var(--color-type-secondary);
+  align-self: center;
+  flex-shrink: 0;
+}
+
+.organizationList {
+  max-height: 280px;
+  overflow-y: auto;
+}
+
+.organizationItem:hover {
+  background-color: var(--color-overlay-neutral-hover);
+}
+
+.consentStatus {
+  font: var(--font-body-3);
+  color: var(--color-type-secondary);
+  max-width: 55%;
+  text-align: end;
+}
+
+.emptyState {
+  font: var(--font-body-2);
+  color: var(--color-type-secondary);
+  padding: _.unit(3) _.unit(2);
+  text-align: center;
+}
+
 :global(body.mobile) {
   .dropdownOverlay {
     background: var(--color-bg-mask);
@@ -38,8 +82,12 @@
     padding-bottom: env(safe-area-inset-bottom);
 
     .container {
-      padding: _.unit(3) _.unit(1);
+      padding: _.unit(3) _.unit(2);
     }
+  }
+
+  .organizationList {
+    max-height: 50vh;
   }
 
   .organizationItem {

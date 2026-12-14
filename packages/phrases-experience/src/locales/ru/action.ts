@@ -12,6 +12,7 @@ const action = {
   bind: 'Привязать к {{address}}',
   bind_and_continue: 'Привязать и продолжить',
   back: 'Назад',
+  return_to_app: 'Вернуться в приложение',
   nav_back: 'Назад',
   nav_skip: 'Пропустить',
   agree: 'Согласен',

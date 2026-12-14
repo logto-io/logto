@@ -3,23 +3,31 @@
 .organizationItem {
   border-radius: _.unit(2);
   padding: _.unit(2.5) _.unit(2);
-  cursor: pointer;
+  gap: _.unit(2);
   @include _.flex-row;
 
   .icon {
     width: 20px;
     height: 20px;
+    flex-shrink: 0;
     color: var(--color-type-secondary);
-    margin-inline-end: _.unit(2);
   }
 
   .organizationName {
     font: var(--font-body-2);
     flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  &:hover {
-    background-color: var(--color-overlay-neutral-hover);
+  .placeholder {
+    color: var(--color-type-secondary);
+  }
+
+  &.interactive {
+    cursor: pointer;
   }
 
   &[data-selected='true'] {

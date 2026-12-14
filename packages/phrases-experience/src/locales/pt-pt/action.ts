@@ -12,6 +12,7 @@ const action = {
   bind: 'Agregar a {{address}}',
   bind_and_continue: 'Ligar e continuar',
   back: 'Voltar',
+  return_to_app: 'Voltar à aplicação',
   nav_back: 'Anterior',
   nav_skip: 'Saltar',
   agree: 'Aceito',

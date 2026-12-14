@@ -1,3 +1,6 @@
+import { ReservedResource } from '@logto/core-kit';
+import { type MissingResourceScopes, type PublicOrganization } from '@logto/schemas';
+
 /**
  * We need to hide the query params and path from the redirectUri for security reasons when displaying it to the user.
  *
@@ -25,3 +28,31 @@ export const getRedirectUriOrigin = (redirectUri: string) => {
  * is kept, as it belongs to the origin the document is served from.
  */
 export const getClientIdentifierHost = (clientIdentifier: string) => new URL(clientIdentifier).host;
+
+export const getOrganizationConsentStatus = ({
+  isOrganizationConsented,
+  missingResourceScopes,
+}: PublicOrganization) => {
+  if (!isOrganizationConsented) {
+    return 'consent_required';
+  }
+
+  return missingResourceScopes?.length ? 'new_permissions_requested' : 'consented';
+};
+
+/**
+ * Filter out empty resource scope groups and sort organization scopes (`ReservedResource.Organization`)
+ * ahead of API resource scopes.
+ */
+export const sortOrganizationResourceScopes = (
+  resourceScopes: readonly MissingResourceScopes[] | undefined
+): MissingResourceScopes[] =>
+  (resourceScopes ?? [])
+    .filter(({ scopes }) => scopes.length > 0)
+    .slice()
+    .sort(({ resource: resourceA }, { resource: resourceB }) => {
+      if (resourceA.id === ReservedResource.Organization) {
+        return -1;
+      }
+      return resourceB.id === ReservedResource.Organization ? 1 : 0;
+    });

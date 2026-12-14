@@ -146,6 +146,13 @@ const description = {
     verification_code_description: '{{target}} adresine gönder',
   },
   select_wallet: 'Bir cüzdan seçin',
+  consented: 'Onay verildi',
+  consent_required: 'Onay gerekli',
+  new_permissions_requested: 'Yeni istenen izinler',
+  already_approved_permissions: 'Zaten onaylanmış izinler',
+  search_organizations: 'Organizasyonlarda ara',
+  select_an_organization: 'Bir organizasyon seçin',
+  no_organizations_found: 'Organizasyon bulunamadı',
 };
 
 export default Object.freeze(description);

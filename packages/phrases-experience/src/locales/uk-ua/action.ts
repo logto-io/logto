@@ -12,6 +12,7 @@ const action = {
   bind: 'Зв’язати з {{address}}',
   bind_and_continue: 'Зв’язати та продовжити',
   back: 'Повернутися',
+  return_to_app: 'Повернутися до застосунку',
   nav_back: 'Назад',
   nav_skip: 'Пропустити',
   agree: 'Погодитися',

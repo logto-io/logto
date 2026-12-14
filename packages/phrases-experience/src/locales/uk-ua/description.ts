@@ -152,6 +152,13 @@ const description = {
     verification_code_description: 'Надіслати на {{target}}',
   },
   select_wallet: 'Виберіть гаманець',
+  consented: 'Згоду надано',
+  consent_required: 'Потрібна згода',
+  new_permissions_requested: 'Нові запитані дозволи',
+  already_approved_permissions: 'Вже схвалені дозволи',
+  search_organizations: 'Пошук організацій',
+  select_an_organization: 'Виберіть організацію',
+  no_organizations_found: 'Організацій не знайдено',
 };
 
 export default Object.freeze(description);

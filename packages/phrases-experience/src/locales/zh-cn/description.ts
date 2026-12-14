@@ -132,6 +132,13 @@ const description = {
     verification_code_description: '发送至 {{target}}',
   },
   select_wallet: '选择钱包',
+  consented: '已授权',
+  consent_required: '需要授权',
+  new_permissions_requested: '请求的新权限',
+  already_approved_permissions: '已批准的权限',
+  search_organizations: '搜索组织',
+  select_an_organization: '选择组织',
+  no_organizations_found: '未找到组织',
 };
 
 export default Object.freeze(description);

@@ -5,13 +5,14 @@ import { assignUserConsentScopes } from '#src/api/application-user-consent-scope
 import { createApplication, deleteApplication } from '#src/api/application.js';
 import { updateSignInExperience } from '#src/api/sign-in-experience.js';
 import { demoAppRedirectUri, demoAppUrl, logtoUrl } from '#src/constants.js';
+import { OrganizationApiTest } from '#src/helpers/organization.js';
 import {
   createDefaultTenantUserWithPassword,
   deleteDefaultTenantUser,
 } from '#src/helpers/profile.js';
 import { setUsernamePasswordOnly } from '#src/helpers/sign-in-experience.js';
 import ExpectExperience from '#src/ui-helpers/expect-experience.js';
-import { generateTestName } from '#src/utils.js';
+import { devFeatureTest, generateTestName } from '#src/utils.js';
 
 const buildDemoAppUrl = (applicationId: string) => {
   const url = new URL(demoAppUrl);
@@ -51,7 +52,7 @@ const createThirdPartyApplication = async () => {
   return application;
 };
 
-describe('consent cancel', () => {
+describe('consent cancellation and account switching', () => {
   beforeAll(async () => {
     await setUsernamePasswordOnly();
     await updateSignInExperience({
@@ -60,6 +61,76 @@ describe('consent cancel', () => {
       agreeToTermsPolicy: AgreeToTermsPolicy.Automatic,
     });
   });
+
+  devFeatureTest.describe(
+    'when the signed-in user is not a member of the requested organization',
+    () => {
+      const organizationApi = new OrganizationApiTest();
+
+      afterEach(async () => {
+        await organizationApi.cleanUp();
+      });
+
+      it.each(['Return to app', 'Use another account'])(
+        'handles %s after access is denied',
+        async (action) => {
+          const nonMember = await createDefaultTenantUserWithPassword();
+          const member = await createDefaultTenantUserWithPassword();
+          const organization = await organizationApi.create({ name: generateTestName() });
+          const application = await createThirdPartyApplication();
+          const experience = new ExpectExperience(await browser.newPage());
+
+          try {
+            await organizationApi.addUsers(organization.id, [member.user.id]);
+            await clearExperienceCookies(experience);
+            const url = buildDemoAppUrl(application.id);
+            url.searchParams.set('organization_id', organization.id);
+            await experience.startWith(url);
+            await experience.toFillForm(
+              { identifier: nonMember.username, password: nonMember.password },
+              { submit: true, shouldNavigate: false }
+            );
+            await experience.waitToBeAt('consent');
+            await experience.toMatchElement('body', { text: 'Organization access denied' });
+
+            if (action === 'Return to app') {
+              await experience.toClickButton(action);
+              const callback = new URL(experience.page.url());
+              expect(`${callback.origin}${callback.pathname}`).toBe(demoAppRedirectUri);
+              expect(callback.searchParams.get('error')).toBe('access_denied');
+              expect(callback.searchParams.get('state')).toBeTruthy();
+              return;
+            }
+
+            await experience.toClick('a', action, false);
+            await experience.waitToBeAt('sign-in');
+            await experience.toFillForm(
+              { identifier: member.username, password: member.password },
+              { submit: true, shouldNavigate: false }
+            );
+            await experience.waitToBeAt('consent');
+            await experience.toMatchElement('body', { text: organization.name });
+            await experience.toMatchElement('body', { text: member.username });
+            await experience.toClickButton('Authorize');
+
+            // The callback URL omits app_id, so the demo app switches back to its default client.
+            const callback = new URL(experience.page.url());
+            expect(`${callback.origin}${callback.pathname}`).toBe(demoAppRedirectUri);
+            expect(callback.searchParams.get('error')).toBeNull();
+            expect(callback.searchParams.get('code')).toBeTruthy();
+            expect(callback.searchParams.get('state')).toBeTruthy();
+          } finally {
+            await Promise.allSettled([
+              experience.page.close(),
+              deleteApplication(application.id),
+              deleteDefaultTenantUser(nonMember.user.id),
+              deleteDefaultTenantUser(member.user.id),
+            ]);
+          }
+        }
+      );
+    }
+  );
 
   it('returns access_denied with the original state and issuer when cancelling', async () => {
     const { user, username, password } = await createDefaultTenantUserWithPassword();

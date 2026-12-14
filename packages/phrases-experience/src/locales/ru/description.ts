@@ -151,6 +151,13 @@ const description = {
     verification_code_description: 'Отправить на {{target}}',
   },
   select_wallet: 'Выберите кошелек',
+  consented: 'Согласие дано',
+  consent_required: 'Требуется согласие',
+  new_permissions_requested: 'Запрошены новые разрешения',
+  already_approved_permissions: 'Уже одобренные разрешения',
+  search_organizations: 'Поиск организаций',
+  select_an_organization: 'Выберите организацию',
+  no_organizations_found: 'Организации не найдены',
 };
 
 export default Object.freeze(description);

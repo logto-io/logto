@@ -149,6 +149,13 @@ const description = {
     phone_verification_code: 'Phone verification code',
     verification_code_description: 'Send to {{target}}',
   },
+  consented: 'Consented',
+  consent_required: 'Consent required',
+  new_permissions_requested: 'New permissions requested',
+  already_approved_permissions: 'Already approved permissions',
+  search_organizations: 'Search organizations',
+  select_an_organization: 'Select an organization',
+  no_organizations_found: 'No organizations found',
 };
 
 export default Object.freeze(description);

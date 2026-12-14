@@ -12,6 +12,7 @@ const action = {
   bind: '{{address}} とリンクする',
   bind_and_continue: 'リンクして続行する',
   back: '戻る',
+  return_to_app: 'アプリに戻る',
   nav_back: '戻る',
   nav_skip: 'スキップ',
   agree: '同意する',

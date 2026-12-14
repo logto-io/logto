@@ -13,4 +13,14 @@ describe('ErrorPage Page', () => {
     expect(queryByText('description.not_found')).not.toBeNull();
     expect(queryByText('error.invalid_email')).not.toBeNull();
   });
+
+  it('renders the footer without a primary action', () => {
+    const { queryByText, queryByRole } = render(
+      <MemoryRouter>
+        <ErrorPage title="description.not_found" footer={<span>footer content</span>} />
+      </MemoryRouter>
+    );
+    expect(queryByText('footer content')).not.toBeNull();
+    expect(queryByRole('button')).toBeNull();
+  });
 });

@@ -12,6 +12,7 @@ const action = {
   bind: 'Link with {{address}}',
   bind_and_continue: 'Link and continue',
   back: 'Go back',
+  return_to_app: 'Return to app',
   nav_back: 'Back',
   nav_skip: 'Skip',
   agree: 'Agree',

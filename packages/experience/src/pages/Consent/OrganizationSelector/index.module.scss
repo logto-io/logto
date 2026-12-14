@@ -12,6 +12,20 @@
   padding: _.unit(2) 0;
 }
 
+.scopeSection {
+  &.withTopDivider {
+    margin-top: _.unit(2);
+    padding-top: _.unit(2);
+    border-top: _.border(var(--color-line-divider));
+  }
+}
+
+.scopeSectionTitle {
+  font: var(--font-label-3);
+  color: var(--color-type-secondary);
+  padding: _.unit(1) _.unit(4);
+}
+
 .cardWrapper {
   border: _.border(var(--color-line-divider));
   border-radius: 8px;
@@ -34,10 +48,3 @@
   height: 20px;
   color: var(--color-type-disable);
 }
-
-.selectedOrganization {
-  &:hover {
-    background: none;
-  }
-}
-
