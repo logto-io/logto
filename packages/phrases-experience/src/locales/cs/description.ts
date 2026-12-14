@@ -148,6 +148,11 @@ const description = {
     verification_code_description: 'Odeslat na {{target}}',
   },
   select_wallet: 'Vyberte peněženku',
+  organization_connected: 'Připojeno',
+  new_permissions_requested: 'Nově požadovaná oprávnění',
+  already_approved_permissions: 'Již schválená oprávnění',
+  search_organizations: 'Hledat organizace',
+  no_organizations_found: 'Nebyly nalezeny žádné organizace',
 };
 
 export default Object.freeze(description);

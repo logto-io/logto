@@ -147,6 +147,11 @@ const description = {
     verification_code_description: 'ส่งไปที่ {{target}}',
   },
   select_wallet: 'เลือกกระเป๋าเงิน',
+  organization_connected: 'เชื่อมต่อแล้ว',
+  new_permissions_requested: 'สิทธิ์ใหม่ที่ร้องขอ',
+  already_approved_permissions: 'สิทธิ์ที่อนุมัติแล้ว',
+  search_organizations: 'ค้นหาองค์กร',
+  no_organizations_found: 'ไม่พบองค์กร',
 };
 
 export default Object.freeze(description);

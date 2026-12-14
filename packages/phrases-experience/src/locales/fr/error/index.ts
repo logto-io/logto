@@ -63,6 +63,9 @@ const error = {
     'Votre portefeuille est connecté à un réseau non pris en charge. Changez de réseau et réessayez.',
   wallet_signature_invalid:
     'La signature du portefeuille est invalide ou a expiré. Veuillez réessayer.',
+  organization_access_denied: "Accès à l'organisation refusé",
+  organization_membership_required:
+    "Vous n'êtes pas membre de cette organisation.\nVeuillez contacter votre administrateur ou passer à un autre compte.",
 };
 
 export default Object.freeze(error);

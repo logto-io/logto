@@ -140,6 +140,11 @@ const description = {
     verification_code_description: '{{target}}로 전송',
   },
   select_wallet: '지갑 선택',
+  organization_connected: '연결됨',
+  new_permissions_requested: '새로 요청된 권한',
+  already_approved_permissions: '이미 승인된 권한',
+  search_organizations: '조직 검색',
+  no_organizations_found: '조직을 찾을 수 없습니다',
 };
 
 export default Object.freeze(description);

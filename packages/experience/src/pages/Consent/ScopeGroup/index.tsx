@@ -11,6 +11,7 @@ import styles from './index.module.scss';
 type ScopeGroupProps = {
   readonly groupName: string;
   readonly isAutoExpand?: boolean;
+  readonly isMuted?: boolean;
   readonly scopes: Array<{
     id: string;
     name: string;
@@ -18,7 +19,12 @@ type ScopeGroupProps = {
   }>;
 };
 
-const ScopeGroup = ({ groupName, scopes, isAutoExpand = false }: ScopeGroupProps) => {
+const ScopeGroup = ({
+  groupName,
+  scopes,
+  isAutoExpand = false,
+  isMuted = false,
+}: ScopeGroupProps) => {
   const [expanded, setExpanded] = useState(isAutoExpand);
 
   const toggle = useCallback(() => {
@@ -26,7 +32,7 @@ const ScopeGroup = ({ groupName, scopes, isAutoExpand = false }: ScopeGroupProps
   }, []);
 
   return (
-    <div className={classNames(styles.scopeGroup)}>
+    <div className={classNames(styles.scopeGroup, isMuted && styles.muted)}>
       <div
         className={styles.scopeGroupHeader}
         role="button"

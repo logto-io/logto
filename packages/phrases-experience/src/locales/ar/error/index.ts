@@ -53,6 +53,9 @@ const error = {
   wallet_request_rejected: 'تم رفض طلب المحفظة. حاول مرة أخرى.',
   wallet_unsupported_chain: 'محفظتك متصلة بشبكة غير مدعومة. قم بتبديل الشبكة وحاول مرة أخرى.',
   wallet_signature_invalid: 'توقيع المحفظة غير صالح أو منتهي الصلاحية. حاول مرة أخرى.',
+  organization_access_denied: 'تم رفض الوصول إلى المؤسسة',
+  organization_membership_required:
+    'أنت لست عضواً في هذه المؤسسة.\nيرجى الاتصال بالمسؤول أو التبديل إلى حساب آخر.',
 };
 
 export default Object.freeze(error);

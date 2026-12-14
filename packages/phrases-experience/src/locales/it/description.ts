@@ -152,6 +152,11 @@ const description = {
     verification_code_description: 'Invia a {{target}}',
   },
   select_wallet: 'Seleziona un portafoglio',
+  organization_connected: 'Connesso',
+  new_permissions_requested: 'Nuove autorizzazioni richieste',
+  already_approved_permissions: 'Autorizzazioni già approvate',
+  search_organizations: 'Cerca organizzazioni',
+  no_organizations_found: 'Nessuna organizzazione trovata',
 };
 
 export default Object.freeze(description);
