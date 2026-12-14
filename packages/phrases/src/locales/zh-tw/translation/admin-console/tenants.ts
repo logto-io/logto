@@ -1,9 +1,9 @@
 const tenants = {
-  title: '設置',
+  title: '設定',
   description: '高效管理租戶設定並自訂您的網域。',
   oss_description: '請在此變更帳戶設定並管理您的個人資料，以確保帳戶安全。',
   tabs: {
-    settings: '設置',
+    settings: '設定',
     members: '成員',
     domains: '網域',
     oidc_configs: 'OIDC 設定',
@@ -195,20 +195,20 @@ const tenants = {
     create_button: '建立租戶',
     tenant_name_placeholder: '我的租戶',
     tenant_created: '租戶建立成功。',
-    invitation_failed: '某些邀請發送失敗。請稍後在設置 -> 成員中再試。',
+    invitation_failed: '某些邀請發送失敗。請稍後在設定 -> 成員中再試。',
     tenant_type_description: '這一點在建立後無法更改。',
     tenant_id_invalid: '租戶 ID 只能包含小寫字母、數字和連字符，且不能超過 {{max}} 個字元。',
     tenant_id_placeholder: '你的租戶 ID',
     tenant_id_tip: '自訂租戶 ID。如果留空，Logto 將產生預設 ID。租戶 ID 在建立後無法更改。',
   },
   dev_tenant_migration: {
-    title: '您現在可以通過創建新的 "開發租戶" 免費試用我們的專業功能！',
+    title: '您現在可以通過建立新的 "開發租戶" 免費試用我們的專業功能！',
     affect_title: '這對您有什麼影響？',
     hint_1:
       '我們正將舊的<strong>環境標籤</strong>替換為兩種新的租戶類型：<strong>“開發</strong>”和<strong>“產品</strong>”。',
     hint_2:
-      '為確保無縫過渡和不間斷的功能，所有早期創建的租戶將提升為<strong>產品</strong>租戶類型，並附上先前的訂閱。',
-    hint_3: '別擔心，您的其他設置將保持不變。',
+      '為確保無縫過渡和不間斷的功能，所有早期建立的租戶將提升為<strong>產品</strong>租戶類型，並附上先前的訂閱。',
+    hint_3: '別擔心，您的其他設定將保持不變。',
     about_tenant_type: '關於租戶類型',
   },
   delete_modal: {
@@ -223,7 +223,7 @@ const tenants = {
     delete_button: '永久刪除',
     cannot_delete_title: '無法刪除此租戶',
     cannot_delete_description:
-      '抱歉，您現在無法刪除此租戶。請確保您處於免費方案並已支付所有未結賬單。',
+      '抱歉，您現在無法刪除此租戶。請確保您處於免費方案並已支付所有未結帳單。',
   },
   leave_tenant_modal: {
     description: '您確定要離開此租戶？',
@@ -232,8 +232,8 @@ const tenants = {
   tenant_landing_page: {
     title: '您尚未建立租戶',
     description:
-      '要開始使用 Logto 配置您的項目，請創建一個新租戶。如果您需要登出或刪除您的帳戶，只需點擊右上角的頭像按鈕。',
-    create_tenant_button: '創建租戶',
+      '要開始使用 Logto 配置您的項目，請建立一個新租戶。如果您需要登出或刪除您的帳戶，只需點擊右上角的頭像按鈕。',
+    create_tenant_button: '建立租戶',
   },
   status: {
     mau_exceeded: '超過 MAU 限制',
@@ -249,8 +249,8 @@ const tenants = {
       '如果您需要進一步的說明、有任何疑慮或希望恢復全部功能並解鎖您的租戶，請立即聯絡我們。',
   },
   production_tenant_notification: {
-    text: '你正在一個開發租戶中免費測試。創建一個產品租戶來上線。',
-    action: '創建租戶',
+    text: '你正在一個開發租戶中免費測試。建立一個產品租戶來上線。',
+    action: '建立租戶',
   },
 };
 

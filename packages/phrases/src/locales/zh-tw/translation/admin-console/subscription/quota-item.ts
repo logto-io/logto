@@ -141,10 +141,10 @@ const quota_item = {
     not_eligible: '移除你的多因素認證',
   },
   sso_enabled: {
-    name: '企業單一登錄',
-    limited: '企業單一登錄',
-    unlimited: '企業單一登錄',
-    not_eligible: '移除你的 企業單一登錄',
+    name: '企業單一登入',
+    limited: '企業單一登入',
+    unlimited: '企業單一登入',
+    not_eligible: '移除你的 企業單一登入',
   },
   tenant_members_limit: {
     name: '租戶成員',

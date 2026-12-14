@@ -1,7 +1,7 @@
 const storage = {
-  not_configured: '未配置存儲提供程序。',
-  missing_parameter: '存儲提供程序缺少參數 {{parameter}}。',
-  upload_error: '無法將檔案上傳到存儲提供程序。',
+  not_configured: '未配置儲存提供程序。',
+  missing_parameter: '儲存提供程序缺少參數 {{parameter}}。',
+  upload_error: '無法將檔案上傳到儲存提供程序。',
   download_error: 'Failed to download file from the storage provider.',
   invalid_custom_ui_zip:
     '無法讀取壓縮檔。請使用 Deflate 或不壓縮方式建立一個非空的 ZIP 檔案並重新上傳。',
