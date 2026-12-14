@@ -24,6 +24,7 @@ import {
 import { generateStandardId } from '@logto/shared';
 import { conditional } from '@silverhand/essentials';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { assertTrustedSiweRedirectUri } from '#src/libraries/verification-helpers/siwe.js';
 import {
@@ -284,6 +285,18 @@ export class SocialVerification implements IdentifierVerificationRecord<Verifica
           ...conditional(avatar && { avatar }),
         }
       : {};
+  }
+
+  async shouldSkipMfa({ identities }: User): Promise<boolean> {
+    // Social connector MFA exemption
+    if (!EnvSet.values.isDevFeaturesEnabled || !this.socialUserInfo) {
+      return false;
+    }
+
+    const { dbEntry, metadata } = await this.getConnectorData();
+
+    // A related account identified for linking has not yet bound this identity.
+    return dbEntry.skipMfa && identities[metadata.target]?.userId === this.socialUserInfo.id;
   }
 
   async getTokenSetSecret(): Promise<SocialConnectorTokenSetSecret | undefined> {

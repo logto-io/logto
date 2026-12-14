@@ -21,6 +21,11 @@
                   "connectorId": {
                     "description": "The connector factory ID for creating the connector."
                   },
+                  "skipMfa": {
+                    "x-logto-dev-feature": true,
+                    "default": false,
+                    "description": "Whether to skip Logto MFA when signing in with this social connector. Only supported for social connectors."
+                  },
                   "syncProfile": {
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
                   },
@@ -37,7 +42,19 @@
         },
         "responses": {
           "200": {
-            "description": "The created connector."
+            "description": "The created connector.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "skipMfa": {
+                      "x-logto-dev-feature": true,
+                      "description": "Whether sign-in with this social connector skips Logto MFA."
+                    }
+                  }
+                }
+              }
+            }
           },
           "403": {
             "description": "The tenant has reached the maximum number of connectors."
@@ -59,7 +76,21 @@
         ],
         "responses": {
           "200": {
-            "description": "An array of connectors."
+            "description": "An array of connectors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "properties": {
+                      "skipMfa": {
+                        "x-logto-dev-feature": true,
+                        "description": "Whether sign-in with this social connector skips Logto MFA."
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "The target only allows one connector to exist, but there are multiple connectors with this target."
@@ -73,7 +104,19 @@
         "description": "Get connector data by ID",
         "responses": {
           "200": {
-            "description": "The connector data."
+            "description": "The connector data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "skipMfa": {
+                      "x-logto-dev-feature": true,
+                      "description": "Whether sign-in with this social connector skips Logto MFA."
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "Connector not found."
@@ -88,6 +131,10 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "skipMfa": {
+                    "x-logto-dev-feature": true,
+                    "description": "Whether to skip Logto MFA when signing in with this social connector. Only supported for social connectors."
+                  },
                   "syncProfile": {
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
                   },
@@ -104,7 +151,19 @@
         },
         "responses": {
           "200": {
-            "description": "The updated connector."
+            "description": "The updated connector.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "skipMfa": {
+                      "x-logto-dev-feature": true,
+                      "description": "Whether sign-in with this social connector skips Logto MFA."
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request body."

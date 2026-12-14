@@ -10,6 +10,7 @@ import {
 } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type Queries from '#src/tenants/Queries.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import assertThat from '#src/utils/assert-that.js';
 import type { LogtoConnector } from '#src/utils/connectors/types.js';
@@ -68,7 +69,37 @@ describe('connector data routes', () => {
 
   describe('PATCH /connectors/:id', () => {
     afterEach(() => {
+      resetDevFeaturesEnabled();
       jest.clearAllMocks();
+    });
+
+    it.each([true, false])('sets skipMfa to %s on a social connector', async (skipMfa) => {
+      setDevFeaturesEnabled(true);
+      const social = {
+        ...mockLogtoConnector,
+        metadata: mockMetadata,
+        type: ConnectorType.Social as const,
+      };
+      getLogtoConnectors
+        .mockResolvedValueOnce([{ ...social, dbEntry: { ...mockConnector, skipMfa: !skipMfa } }])
+        .mockResolvedValueOnce([{ ...social, dbEntry: { ...mockConnector, skipMfa } }]);
+
+      const response = await connectorRequest.patch('/connectors/id').send({ skipMfa });
+      expect(response.statusCode).toBe(200);
+      expect(updateConnector.mock.calls[0]).toMatchObject([{ set: { skipMfa } }]);
+      expect(response.body).toHaveProperty('skipMfa', skipMfa);
+    });
+
+    it.each([
+      { dev: false, type: ConnectorType.Social, skipMfa: false },
+      { dev: true, type: ConnectorType.Sms, skipMfa: true },
+    ])('rejects skipMfa for $type with dev=$dev', async ({ dev, type, skipMfa }) => {
+      setDevFeaturesEnabled(dev);
+      getLogtoConnectors.mockResolvedValueOnce(mockLogtoConnectorList);
+      const id = type === ConnectorType.Social ? 'id0' : 'id1';
+      const response = await connectorRequest.patch(`/connectors/${id}`).send({ skipMfa });
+      expect(response.statusCode).toBe(422);
+      expect(updateConnector).not.toHaveBeenCalled();
     });
 
     it('throws when connector can not be found by given connectorId (locally)', async () => {

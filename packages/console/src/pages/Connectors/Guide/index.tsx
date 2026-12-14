@@ -28,7 +28,7 @@ import useTenantPathname from '@/hooks/use-tenant-pathname';
 import modalStyles from '@/scss/modal.module.scss';
 import type { ConnectorFormType } from '@/types/connector';
 import { SyncProfileMode } from '@/types/connector';
-import { convertFactoryResponseToForm } from '@/utils/connector-form';
+import { convertFactoryResponseToForm, getSocialConnectorSettings } from '@/utils/connector-form';
 import { trySubmitSafe } from '@/utils/form';
 
 import { splitMarkdownByTitle } from '../utils';
@@ -109,11 +109,12 @@ function Guide({ connector, onClose }: Props) {
 
       const config = configParser(data, formItems);
 
-      const { syncProfile, name, logo, logoDark, target, enableTokenStorage } = data;
+      const { name, logo, logoDark, target } = data;
 
-      const basePayload = {
+      const payload = {
         config,
         connectorId,
+        ...conditional(isSocialConnector && getSocialConnectorSettings(data)),
         id: conditional(connectorType === ConnectorType.Social && callbackConnectorId.current),
         metadata: conditional(
           isStandard && {
@@ -124,14 +125,6 @@ function Guide({ connector, onClose }: Props) {
           }
         ),
       };
-
-      const payload = isSocialConnector
-        ? {
-            ...basePayload,
-            syncProfile: syncProfile === SyncProfileMode.EachSignIn,
-            enableTokenStorage,
-          }
-        : basePayload;
 
       try {
         const createdConnector = await createConnector(payload);

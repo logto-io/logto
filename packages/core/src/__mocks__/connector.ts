@@ -44,6 +44,7 @@ export const mockConnector: Connector = {
   createdAt: 1_234_567_890_123,
   syncProfile: false,
   enableTokenStorage: false,
+  skipMfa: false,
   metadata: {},
   connectorId: 'id',
 };
@@ -259,6 +260,7 @@ export const mockSocialConnectors: LogtoConnector[] = [
       createdAt: 1_234_567_890_123,
       syncProfile: false,
       enableTokenStorage: false,
+      skipMfa: false,
       metadata: {},
       connectorId: 'id0',
     },
@@ -277,6 +279,7 @@ export const mockSocialConnectors: LogtoConnector[] = [
       createdAt: 1_234_567_890_123,
       syncProfile: false,
       enableTokenStorage: false,
+      skipMfa: false,
       metadata: {},
       connectorId: 'id1',
     },

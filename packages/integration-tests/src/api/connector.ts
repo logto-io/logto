@@ -49,6 +49,7 @@ export const updateConnectorConfig = async (
     config?: Record<string, unknown>;
     metadata?: Record<string, unknown>;
     enableTokenStorage?: boolean;
+    skipMfa?: boolean;
     syncProfile?: boolean;
   }
 ) =>

@@ -86,6 +86,11 @@ export const transpileLogtoConnector = async (
     type,
     ...metadata,
     ...pick(dbEntry, 'id', 'connectorId', 'syncProfile', 'metadata', 'enableTokenStorage'),
+    // Social connector MFA exemption.
+    ...conditional(
+      EnvSet.values.isDevFeaturesEnabled &&
+        type === ConnectorType.Social && { skipMfa: dbEntry.skipMfa }
+    ),
     isDemo,
     extraInfo,
     // Hide demo connector config

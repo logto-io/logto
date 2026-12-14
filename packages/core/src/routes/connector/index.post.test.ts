@@ -13,6 +13,7 @@ import {
 } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type Queries from '#src/tenants/Queries.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -94,7 +95,43 @@ describe('connector data route', () => {
 
   describe('POST /connectors', () => {
     afterEach(() => {
+      resetDevFeaturesEnabled();
       jest.clearAllMocks();
+    });
+
+    it('stores and returns skipMfa for a social connector', async () => {
+      setDevFeaturesEnabled(true);
+      loadConnectorFactories.mockResolvedValueOnce([mockConnectorFactory]);
+      countConnectorByConnectorId.mockResolvedValueOnce({ count: 0 });
+      getLogtoConnectors.mockResolvedValueOnce([]).mockResolvedValueOnce([
+        {
+          ...mockLogtoConnector,
+          dbEntry: { ...mockConnector, skipMfa: true },
+          metadata: mockMetadata,
+          type: ConnectorType.Social,
+        },
+      ]);
+
+      const response = await connectorRequest
+        .post('/connectors')
+        .send({ id: mockConnector.id, connectorId: mockMetadata.id, skipMfa: true });
+      expect(response.statusCode).toBe(200);
+      expect(insertConnector).toHaveBeenCalledWith(expect.objectContaining({ skipMfa: true }));
+      expect(response.body).toHaveProperty('skipMfa', true);
+    });
+
+    it.each([
+      { dev: false, type: ConnectorType.Social, skipMfa: true },
+      { dev: true, type: ConnectorType.Email, skipMfa: false },
+    ])('rejects skipMfa for $type with dev=$dev', async ({ dev, type, skipMfa }) => {
+      setDevFeaturesEnabled(dev);
+      loadConnectorFactories.mockResolvedValueOnce([{ ...mockConnectorFactory, type }]);
+      const response = await connectorRequest
+        .post('/connectors')
+        .send({ connectorId: mockMetadata.id, skipMfa });
+      expect(response.statusCode).toBe(422);
+      expect(insertConnector).not.toHaveBeenCalled();
+      expect(replaceConnectorsByType).not.toHaveBeenCalled();
     });
 
     it('should post a new connector record', async () => {

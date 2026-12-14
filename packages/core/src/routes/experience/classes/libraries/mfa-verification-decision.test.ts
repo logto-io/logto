@@ -29,6 +29,7 @@ type MatrixCase = {
   userFactors?: readonly MfaFactor[];
   userMfaConfig?: MfaVerificationSnapshot['userMfaConfig'];
   isMfaRequiredByUser?: boolean;
+  skipSocialMfa?: boolean;
   hasVerifiedSsoIdentity?: boolean;
   hasVerifiedSignInPasskey?: boolean;
   hasVerifiedMfaRecord?: boolean;
@@ -46,6 +47,7 @@ const toSnapshot = ({
   userFactors = [MfaFactor.TOTP],
   userMfaConfig = {},
   isMfaRequiredByUser = false,
+  skipSocialMfa = false,
   hasVerifiedSsoIdentity = false,
   hasVerifiedSignInPasskey = false,
   hasVerifiedMfaRecord = false,
@@ -58,6 +60,7 @@ const toSnapshot = ({
   userFactors,
   userMfaConfig,
   isMfaRequiredByUser,
+  skipSocialMfa,
   hasVerifiedSsoIdentity,
   hasVerifiedSignInPasskey,
   hasVerifiedMfaRecord,
@@ -69,6 +72,30 @@ const toSnapshot = ({
 // Specification matrix: tenant mode (optional, adaptive, mandatory) x user state x sign-in proof /
 // trusted device / requested ACR -> required, reason, and availableFactors.
 const verificationMatrix: MatrixCase[] = [
+  {
+    name: 'social connector exemption applies to mandatory tenant MFA',
+    mfaPolicy: MfaPolicy.Mandatory,
+    skipSocialMfa: true,
+    expectedRequired: false,
+    expectedReason: MfaVerificationReason.SocialExempt,
+    expectedFactors: [],
+  },
+  {
+    name: 'explicit user or organization requirement overrides social exemption',
+    skipSocialMfa: true,
+    isMfaRequiredByUser: true,
+    expectedRequired: true,
+    expectedReason: MfaVerificationReason.Required,
+    expectedFactors: [MfaFactor.TOTP],
+  },
+  {
+    name: 'adaptive trigger overrides social exemption',
+    skipSocialMfa: true,
+    adaptiveMfaResult: adaptiveTriggered,
+    expectedRequired: true,
+    expectedReason: MfaVerificationReason.Required,
+    expectedFactors: [MfaFactor.TOTP],
+  },
   // Optional policy (non-mandatory, adaptive off)
   {
     name: 'optional: no factors -> noFactors',
@@ -257,7 +284,8 @@ const verificationMatrix: MatrixCase[] = [
     expectedFactors: [],
   },
   {
-    name: 'requested ACR unmet ignores SSO, adaptive non-trigger, opt-out, unpairable MFA, trusted device',
+    name: 'requested ACR unmet ignores SSO, social, adaptive non-trigger, opt-out, unpairable MFA, trusted device',
+    skipSocialMfa: true,
     mfaPolicy: MfaPolicy.NoPrompt,
     adaptiveMfaResult: adaptiveNotTriggered,
     userFactors: [MfaFactor.EmailVerificationCode, MfaFactor.TOTP],
@@ -293,7 +321,8 @@ const verificationMatrix: MatrixCase[] = [
   },
   // Binding guard (`purpose: 'binding'`)
   {
-    name: 'binding guard rejects adaptive non-trigger, opt-out, and trusted device -> required',
+    name: 'binding guard rejects social exemption, adaptive non-trigger, opt-out, and trusted device -> required',
+    skipSocialMfa: true,
     mfaPolicy: MfaPolicy.NoPrompt,
     adaptiveMfaResult: adaptiveNotTriggered,
     userMfaConfig: { enabled: false, skipMfaOnSignIn: true },

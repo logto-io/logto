@@ -33,6 +33,7 @@ import {
 import { createMockUtils, pickDefault } from '@logto/shared/esm';
 import { conditional } from '@silverhand/essentials';
 
+import { mockSocialConnectors } from '#src/__mocks__/connector.js';
 import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
 import { wellConfiguredSsoConnector } from '#src/__mocks__/sso.js';
 import {
@@ -3489,6 +3490,105 @@ describe('ExperienceInteraction class', () => {
         code: 'user.missing_mfa',
         status: 422,
         data: { availableFactors: [MfaFactor.TOTP], skippable: true },
+      });
+    });
+  });
+
+  describe('social connector MFA exemption', () => {
+    const createSocialInteraction = ({
+      interactionEvent = InteractionEvent.SignIn,
+      user = mockUserWithMfaVerifications,
+      skipMfa = true,
+      social = true,
+      linked = true,
+    }: {
+      interactionEvent?: InteractionEvent;
+      user?: User;
+      skipMfa?: boolean;
+      social?: boolean;
+      linked?: boolean;
+    } = {}) => {
+      const connector = mockSocialConnectors[0]!;
+      const role =
+        interactionEvent === InteractionEvent.Register
+          ? AuthenticationProofRole.Create
+          : AuthenticationProofRole.Identify;
+      const interaction = createSignInInteraction({
+        interactionEvent,
+        user: {
+          ...user,
+          identities: linked
+            ? { [connector.metadata.target]: { userId: 'social-user', details: {} } }
+            : {},
+        },
+        signInExperienceOverrides: {
+          mfa: {
+            policy: MfaPolicy.Mandatory,
+            factors: [MfaFactor.TOTP],
+            organizationRequiredMfaPolicy: OrganizationRequiredMfaPolicy.NoPrompt,
+          },
+        },
+        interactionResult: {
+          authenticationProofs: [social ? federatedProof(role) : passwordProof(role)],
+          verificationRecords: [
+            {
+              id: 'social',
+              type: VerificationType.Social,
+              connectorId: connector.dbEntry.id,
+              socialUserInfo: { id: 'social-user' },
+            },
+          ],
+        },
+      });
+      jest.spyOn(interaction.signInTenant.libraries.socials, 'getConnector').mockResolvedValue({
+        ...connector,
+        dbEntry: { ...connector.dbEntry, skipMfa },
+      });
+      return interaction;
+    };
+
+    it.each([
+      { event: InteractionEvent.SignIn, user: mockUserWithMfaVerifications },
+      { event: InteractionEvent.SignIn, user: mockUser },
+      { event: InteractionEvent.Register, user: mockUser },
+    ])('skips tenant MFA without raising the $event assurance level', async ({ event, user }) => {
+      const { experienceInteraction, provider } = createSocialInteraction({
+        interactionEvent: event,
+        user,
+      });
+
+      if (user.mfaVerifications.length > 0) {
+        await expect(experienceInteraction.canBindMfa()).resolves.toBe(false);
+      }
+      await experienceInteraction.submit();
+      expect(provider.interactionResult).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        expect.objectContaining({ login: { accountId: user.id, amr: ['fed'] } })
+      );
+    });
+
+    it.each([
+      { name: 'dev features disabled', dev: false },
+      { name: 'connector opted out', dev: true, skipMfa: false },
+      { name: 'password sign-in with an unused social record', dev: true, social: false },
+      { name: 'pending account linking', dev: true, linked: false },
+    ])('requires MFA with $name', async ({ dev, ...options }) => {
+      setDevFeaturesEnabled(dev);
+      const { experienceInteraction } = createSocialInteraction(options);
+      await expect(experienceInteraction.submit()).rejects.toMatchObject({
+        code: 'session.mfa.require_mfa_verification',
+      });
+    });
+
+    it('keeps mandatory enrollment on registration when the connector does not opt in', async () => {
+      const { experienceInteraction } = createSocialInteraction({
+        interactionEvent: InteractionEvent.Register,
+        user: mockUser,
+        skipMfa: false,
+      });
+      await expect(experienceInteraction.submit()).rejects.toMatchObject({
+        code: 'user.missing_mfa',
       });
     });
   });

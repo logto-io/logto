@@ -3,6 +3,7 @@ import { ConnectorConfigFormItemType, ConnectorType } from '@logto/connector-kit
 import { type ConnectorFactoryResponse, type ConnectorResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 
+import { isDevFeaturesEnabled } from '@/consts/env';
 import { SyncProfileMode, type ConnectorFormType } from '@/types/connector';
 import { safeParseJson } from '@/utils/json';
 
@@ -90,6 +91,7 @@ export const convertResponseToForm = (connector: ConnectorResponse): ConnectorFo
     formConfig,
     rawConfig: config,
     enableTokenStorage,
+    skipMfa: connector.skipMfa ?? false,
   };
 };
 
@@ -107,8 +109,20 @@ export const convertFactoryResponseToForm = (
     formConfig,
     rawConfig: {},
     enableTokenStorage: false,
+    skipMfa: false,
   };
 };
+
+export const getSocialConnectorSettings = ({
+  syncProfile,
+  enableTokenStorage,
+  skipMfa,
+}: ConnectorFormType) => ({
+  syncProfile: syncProfile === SyncProfileMode.EachSignIn,
+  enableTokenStorage,
+  // Social connector MFA settings
+  ...conditional(isDevFeaturesEnabled && { skipMfa }),
+});
 
 /**
  * `scope` should be stored as a string with space-separated values.

@@ -10,6 +10,7 @@ import {
   mockLogtoConnectorList,
 } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import assertThat from '#src/utils/assert-that.js';
 import type { LogtoConnector } from '#src/utils/connectors/types.js';
@@ -62,8 +63,35 @@ describe('connector data route', () => {
 
   describe('GET /connectors', () => {
     afterEach(() => {
+      resetDevFeaturesEnabled();
       jest.clearAllMocks();
     });
+
+    it.each([true, false])(
+      'exposes skipMfa only for social connectors with dev=%s',
+      async (dev) => {
+        setDevFeaturesEnabled(dev);
+        const connectors = mockLogtoConnectorList.slice(0, 2).map((connector) => ({
+          ...connector,
+          dbEntry: { ...connector.dbEntry, skipMfa: true },
+        }));
+        getLogtoConnectors.mockResolvedValueOnce(connectors).mockResolvedValueOnce(connectors);
+
+        const list = await connectorRequest.get('/connectors');
+        const detail = await connectorRequest.get('/connectors/id0');
+        expect(list.statusCode).toBe(200);
+        expect(detail.statusCode).toBe(200);
+        expect(list.body).toHaveLength(2);
+        expect(list.body).not.toHaveProperty('1.skipMfa');
+        if (dev) {
+          expect(list.body).toHaveProperty('0.skipMfa', true);
+          expect(detail.body).toHaveProperty('skipMfa', true);
+        } else {
+          expect(list.body).not.toHaveProperty('0.skipMfa');
+          expect(detail.body).not.toHaveProperty('skipMfa');
+        }
+      }
+    );
 
     it('throws if more than one email connector exists', async () => {
       getLogtoConnectors.mockResolvedValueOnce(mockLogtoConnectorList);
