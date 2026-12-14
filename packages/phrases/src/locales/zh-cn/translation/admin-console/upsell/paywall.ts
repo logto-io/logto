@@ -14,9 +14,9 @@ const paywall = {
   resources_other:
     '已达到 <planName/> 的{{count, number}}个 API 资源限制。升级计划以满足您团队的需求。 <a>联系我们</a> 寻求帮助。',
   scopes_per_resource:
-    '已达到 <planName/> 的{{count, number}}个 API 资源每个权限限制。立即升级以扩展。如需任何帮助，请 <a>联系我们</a>。',
+    '已达到<planName/>的权限上限：每个 API 资源最多 {{count, number}} 个权限。升级计划可添加更多权限。如需帮助，请<a>联系我们</a>。',
   scopes_per_resource_other:
-    '已达到 <planName/> 的{{count, number}}个 API 资源每个权限限制。立即升级以扩展。如需任何帮助,请 <a>联系我们</a>。',
+    '已达到<planName/>的权限上限：每个 API 资源最多 {{count, number}} 个权限。升级计划可添加更多权限。如需帮助，请<a>联系我们</a>。',
   custom_domain:
     '已达到 <planName/> 的 {{count, number}} 个自定义域名限制。升级到付费计划以添加多个自定义域名和高级福利。如有任何问题,请不要犹豫 <a>联系我们</a>。',
   custom_domain_others:
@@ -37,9 +37,9 @@ const paywall = {
     '已达到 <planName/> 的{{count, number}}个标准连接器限制。为满足您团队的需求，请升级至企业版计划以获取额外的社交连接器，并可以使用 OIDC、OAuth 2.0 和 SAML 协议创建您自己的连接器。如需任何帮助，请 <a>联系我们</a>。',
   roles: '升级计划以添加额外的角色和权限。如需任何帮助，请随时 <a>联系我们</a>。',
   scopes_per_role:
-    '已达到 <planName/> 的{{count, number}}个角色每个权限限制。升级计划以添加额外的角色和权限。如需任何帮助，请 <a>联系我们</a>。',
+    '已达到<planName/>的权限上限：每个角色最多 {{count, number}} 个权限。升级计划可添加更多角色和权限。如需帮助，请<a>联系我们</a>。',
   scopes_per_role_other:
-    '已达到 <planName/> 的{{count, number}}个角色每个权限限制。升级计划以添加额外的角色和权限。如需任何帮助，请 <a>联系我们</a>。',
+    '已达到<planName/>的权限上限：每个角色最多 {{count, number}} 个权限。升级计划可添加更多角色和权限。如需帮助，请<a>联系我们</a>。',
   saml_applications_oss: '额外的 SAML 应用可用于 Logto Enterprise 计划。如需帮助，请联系我们。',
   saml_applications_oss_limit_notice:
     '你的开源实例最多支持 {{limit}} 个 SAML 应用。如需添加更多应用，请了解<selfHostedPlans>自托管计划</selfHostedPlans>或使用 Logto Cloud。',
