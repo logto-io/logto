@@ -169,7 +169,7 @@ const application_details = {
     app_logo: 'Logo do aplicativo',
     app_level_sie: 'Experiência de login ao nível do aplicativo',
     app_level_sie_switch:
-      'Ative a experiência de login ao nível do aplicativo e configure o branding específico do aplicativo. Se desativado, a experiência de login omnicanal será usada.',
+      'Ative a experiência de login ao nível do aplicativo para personalizar o branding e os termos deste aplicativo. Se desativado, a experiência de login omnicanal será usada.',
     more_info: 'Mais informações',
     more_info_description:
       'Ofereça aos usuários mais detalhes sobre sua aplicação na tela de consentimento.',
@@ -180,6 +180,9 @@ const application_details = {
     brand_color_dark: 'Cor da marca (escuro)',
     terms_of_use_url: 'URL dos termos de uso da aplicação',
     privacy_policy_url: 'URL da política de privacidade da aplicação',
+    terms_and_privacy: 'Termos e privacidade',
+    terms_and_privacy_description:
+      'Personalize os links de termos de uso e política de privacidade deste aplicativo. Se deixados em branco, serão usadas as configurações da experiência de login omnicanal.',
     use_omni_agree_to_terms_policy: 'Usar a configuração da experiência de login omnicanal',
   },
   permissions: {

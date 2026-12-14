@@ -151,7 +151,7 @@ function SamlApplicationDetailsContent({ data, onApplicationUpdated }: Props) {
           {t('application_details.saml_app_attribute_mapping.name')}
         </TabNavItem>
         <TabNavItem href={`/applications/${data.id}/${ApplicationDetailsTabs.Branding}`}>
-          {t('application_details.branding.name')}
+          {t(data.isThirdParty ? 'application_details.branding.name' : 'sign_in_exp.page_title')}
         </TabNavItem>
         <TabNavItem href={`/applications/${data.id}/${ApplicationDetailsTabs.Rules}`}>
           {t('application_details.access_control.name')}

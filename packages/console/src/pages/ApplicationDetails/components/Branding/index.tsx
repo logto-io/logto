@@ -44,7 +44,7 @@ function Branding({ application, isActive }: Props) {
     defaultValues: {
       tenantId: application.tenantId,
       applicationId: application.id,
-      isBrandingEnabled: application.isThirdParty,
+      isAppLevelSieEnabled: application.isThirdParty,
       branding: emptyBranding,
       color: {},
     },
@@ -68,7 +68,7 @@ function Branding({ application, isActive }: Props) {
   const isApplicationSieLoading = !data && !error;
   const isSieLoading = !sieData && !sieError;
   const isLoading = isApplicationSieLoading || isSieLoading;
-  const [isBrandingEnabled, color] = watch(['isBrandingEnabled', 'color']);
+  const [isAppLevelSieEnabled, color] = watch(['isAppLevelSieEnabled', 'color']);
 
   const onSubmit = handleSubmit(
     trySubmitSafe(async (data) => {
@@ -100,7 +100,7 @@ function Branding({ application, isActive }: Props) {
     reset({
       ...data,
       branding: { ...emptyBranding, ...data.branding },
-      isBrandingEnabled: application.isThirdParty
+      isAppLevelSieEnabled: application.isThirdParty
         ? true
         : Object.keys(data.branding).length > 0 ||
           Object.keys(data.color).length > 0 ||
@@ -112,16 +112,16 @@ function Branding({ application, isActive }: Props) {
     });
   }, [application.isThirdParty, data, reset]);
 
-  // When enabling branding for the first time, fill the default color values to ensure the form
-  // is valid; otherwise, directly save the form will be a no-op.
+  // When enabling the app-level sign-in experience for the first time, fill the default color
+  // values to ensure the form is valid; otherwise, directly save the form will be a no-op.
   useEffect(() => {
-    if (isBrandingEnabled && Object.values(color).filter(Boolean).length === 0) {
+    if (isAppLevelSieEnabled && Object.values(color).filter(Boolean).length === 0) {
       setValue('color', {
         primaryColor: defaultPrimaryColor,
         darkPrimaryColor: generateDarkColor(defaultPrimaryColor),
       });
     }
-  }, [color, isBrandingEnabled, setValue]);
+  }, [color, isAppLevelSieEnabled, setValue]);
 
   if (isLoading) {
     return <FormCardSkeleton />;
@@ -140,61 +140,67 @@ function Branding({ application, isActive }: Props) {
           onDiscard={reset}
           onSubmit={onSubmit}
         >
-          <FormCard
-            title="application_details.branding.name"
-            description={`application_details.branding.${
-              application.isThirdParty ? 'description_third_party' : 'description'
-            }`}
-            learnMoreLink={{
-              href: getDocumentationUrl(
-                application.isThirdParty ? logtoThirdPartyAppBrandingLink : appSpecificBrandingLink
-              ),
-              targetBlank: 'noopener',
-            }}
-          >
-            {application.isThirdParty && (
-              <>
-                <FormField title="application_details.branding.display_name">
-                  <TextInput {...register('displayName')} placeholder={application.name} />
-                </FormField>
-                <ImageInputs
-                  uploadTitle="application_details.branding.app_logo"
-                  control={control}
-                  register={register}
-                  fields={Object.values(Theme).map(
-                    (theme): ImageField<ApplicationSignInExperienceForm> => ({
-                      name: `branding.${themeToLogoName[theme]}`,
-                      error: errors.branding?.[themeToLogoName[theme]],
-                      type: 'app_logo',
-                      theme,
-                    })
-                  )}
-                />
-              </>
-            )}
-            {!application.isThirdParty && (
-              <>
-                <FormField title="application_details.branding.app_level_sie">
-                  <Switch
-                    description="application_details.branding.app_level_sie_switch"
-                    {...register('isBrandingEnabled')}
+          {!application.isThirdParty && (
+            <FormCard title="application_details.branding.app_level_sie">
+              <Switch
+                description="application_details.branding.app_level_sie_switch"
+                {...register('isAppLevelSieEnabled')}
+              />
+            </FormCard>
+          )}
+          {(application.isThirdParty || isAppLevelSieEnabled) && (
+            <FormCard
+              title="application_details.branding.name"
+              description={`application_details.branding.${
+                application.isThirdParty ? 'description_third_party' : 'description'
+              }`}
+              learnMoreLink={{
+                href: getDocumentationUrl(
+                  application.isThirdParty
+                    ? logtoThirdPartyAppBrandingLink
+                    : appSpecificBrandingLink
+                ),
+                targetBlank: 'noopener',
+              }}
+            >
+              {application.isThirdParty ? (
+                <>
+                  <FormField title="application_details.branding.display_name">
+                    <TextInput {...register('displayName')} placeholder={application.name} />
+                  </FormField>
+                  <ImageInputs
+                    uploadTitle="application_details.branding.app_logo"
+                    control={control}
+                    register={register}
+                    fields={Object.values(Theme).map(
+                      (theme): ImageField<ApplicationSignInExperienceForm> => ({
+                        name: `branding.${themeToLogoName[theme]}`,
+                        error: errors.branding?.[themeToLogoName[theme]],
+                        type: 'app_logo',
+                        theme,
+                      })
+                    )}
                   />
-                </FormField>
-                {isBrandingEnabled && (
-                  <>
-                    <NonThirdPartyBrandingForm />
-                    {isDevFeaturesEnabled && <TermsLinksFields isAgreeToTermsPolicyEnabled />}
-                  </>
-                )}
-              </>
-            )}
-          </FormCard>
+                </>
+              ) : (
+                <NonThirdPartyBrandingForm />
+              )}
+            </FormCard>
+          )}
           {application.isThirdParty && (
             <FormCard
               title="application_details.branding.more_info"
               description="application_details.branding.more_info_description"
             >
               <TermsLinksFields />
+            </FormCard>
+          )}
+          {!application.isThirdParty && isDevFeaturesEnabled && isAppLevelSieEnabled && (
+            <FormCard
+              title="application_details.branding.terms_and_privacy"
+              description="application_details.branding.terms_and_privacy_description"
+            >
+              <TermsLinksFields isAgreeToTermsPolicyEnabled />
             </FormCard>
           )}
         </DetailsForm>

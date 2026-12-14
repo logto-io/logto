@@ -169,7 +169,7 @@ const application_details = {
     app_logo: 'Logo dell’app',
     app_level_sie: 'Esperienza di accesso a livello di app',
     app_level_sie_switch:
-      'Abilita l’esperienza di accesso a livello di app e configura il branding specifico dell’app. Se disabilitato, verrà utilizzata l’esperienza di accesso omni.',
+      'Abilita l’esperienza di accesso a livello di app per personalizzare il branding e i termini di questa app. Se disabilitato, verrà utilizzata l’esperienza di accesso omni.',
     more_info: 'Maggiori informazioni',
     more_info_description:
       "Offri agli utenti ulteriori dettagli sull'applicazione sullo schermo del consenso.",
@@ -180,6 +180,9 @@ const application_details = {
     brand_color_dark: 'Colore del marchio (scuro)',
     terms_of_use_url: "URL termini d'uso dell'applicazione",
     privacy_policy_url: "URL politica sulla privacy dell'applicazione",
+    terms_and_privacy: 'Termini e privacy',
+    terms_and_privacy_description:
+      'Personalizza i link ai termini d’uso e all’informativa sulla privacy per questa app. Se lasciati vuoti, verranno utilizzate le impostazioni dell’esperienza di accesso omni.',
     use_omni_agree_to_terms_policy: 'Usa l’impostazione dell’esperienza di accesso omni',
   },
   permissions: {

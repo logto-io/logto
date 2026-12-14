@@ -4,10 +4,10 @@ import { removeFalsyValues } from '@/utils/object';
 
 export type ApplicationSignInExperienceForm = ApplicationSignInExperience & {
   /**
-   * Used to determine if the application enables branding for the app-level sign-in experience.
+   * Used to determine if the application enables the app-level sign-in experience override.
    * Only effective for non-third-party applications.
    */
-  isBrandingEnabled: boolean;
+  isAppLevelSieEnabled: boolean;
 };
 
 /**
@@ -24,14 +24,14 @@ export const formatFormToSubmitData = (
     customCss,
     applicationId,
     tenantId,
-    isBrandingEnabled,
+    isAppLevelSieEnabled,
     agreeToTermsPolicy,
     ...rest
   } = data;
 
   return {
     ...rest,
-    ...(isBrandingEnabled
+    ...(isAppLevelSieEnabled
       ? {
           color,
           branding: removeFalsyValues(branding),

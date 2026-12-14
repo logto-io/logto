@@ -12,7 +12,7 @@ const baseFormData: ApplicationSignInExperienceForm = {
   privacyPolicyUrl: 'https://example.com/privacy',
   agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
   displayName: null,
-  isBrandingEnabled: true,
+  isAppLevelSieEnabled: true,
 };
 
 describe('formatFormToSubmitData', () => {
@@ -25,7 +25,7 @@ describe('formatFormToSubmitData', () => {
   });
 
   it('clears app-level settings including terms links when disabled', () => {
-    expect(formatFormToSubmitData({ ...baseFormData, isBrandingEnabled: false })).toEqual({
+    expect(formatFormToSubmitData({ ...baseFormData, isAppLevelSieEnabled: false })).toEqual({
       displayName: baseFormData.displayName,
       color: {},
       branding: {},

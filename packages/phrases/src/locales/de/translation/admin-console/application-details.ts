@@ -171,7 +171,7 @@ const application_details = {
     app_logo: 'App-Logo',
     app_level_sie: 'Anmeldeerfahrung auf App-Ebene',
     app_level_sie_switch:
-      'Aktivieren Sie die Anmeldeerfahrung auf App-Ebene und richten Sie app-spezifisches Branding ein. Wenn deaktiviert, wird die Omni-Anmeldeerfahrung verwendet.',
+      'Aktivieren Sie die Anmeldeerfahrung auf App-Ebene, um Branding und Bedingungen für diese App anzupassen. Wenn deaktiviert, wird die Omni-Anmeldeerfahrung verwendet.',
     more_info: 'Mehr Infos',
     more_info_description:
       'Bieten Sie den Benutzern auf dem Einwilligungsbildschirm weitere Informationen über Ihre Anwendung.',
@@ -182,6 +182,9 @@ const application_details = {
     brand_color_dark: 'Markenfarbe (dunkel)',
     terms_of_use_url: 'URL der Anwendungsbedingungen',
     privacy_policy_url: 'URL der Anwendungsdatenschutzbestimmungen',
+    terms_and_privacy: 'Bedingungen & Datenschutz',
+    terms_and_privacy_description:
+      'Passen Sie die Links zu den Nutzungsbedingungen und der Datenschutzrichtlinie für diese App an. Wenn Sie die Felder leer lassen, werden die Einstellungen der Omni-Anmeldeerfahrung verwendet.',
     use_omni_agree_to_terms_policy: 'Einstellung der Omni-Anmeldeerfahrung verwenden',
   },
   permissions: {

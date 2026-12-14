@@ -163,7 +163,7 @@ const application_details = {
     app_logo: '앱 로고',
     app_level_sie: '앱 수준 로그인 경험',
     app_level_sie_switch:
-      '앱 수준 로그인 경험을 활성화하고 앱별 브랜딩을 설정하세요. 비활성화되면 전체 로그인 경험이 사용됩니다.',
+      '앱 수준 로그인 경험을 활성화하여 이 앱의 브랜딩 및 약관을 사용자 지정하세요. 비활성화되면 전체 로그인 경험이 사용됩니다.',
     more_info: '추가 정보',
     more_info_description: '동의 화면에서 사용자에게 앱에 대한 자세한 정보를 제공하세요.',
     display_name: '표시 이름',
@@ -173,6 +173,9 @@ const application_details = {
     brand_color_dark: '브랜드 색상 (다크)',
     terms_of_use_url: '애플리케이션 이용 약관 URL',
     privacy_policy_url: '애플리케이션 개인정보 보호정책 URL',
+    terms_and_privacy: '약관 및 개인정보',
+    terms_and_privacy_description:
+      '이 앱의 이용 약관 및 개인정보 보호정책 링크를 사용자 지정하세요. 비워 두면 전체 로그인 경험 설정이 사용됩니다.',
     use_omni_agree_to_terms_policy: '전체 로그인 경험 설정 사용',
   },
   permissions: {
