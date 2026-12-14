@@ -3,7 +3,7 @@ import type { Connector } from '@logto/schemas';
 import { ConnectorType } from '@logto/schemas';
 import { pickDefault, createMockUtils } from '@logto/shared/esm';
 import { type Nullable } from '@silverhand/essentials';
-import { any } from 'zod';
+import { object, string } from 'zod';
 
 import {
   mockMetadata,
@@ -12,6 +12,7 @@ import {
   mockLogtoConnector,
 } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import koaConnectorErrorHandler from '#src/middleware/koa-connector-error-handler.js';
 import type Queries from '#src/tenants/Queries.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -39,14 +40,6 @@ const { loadConnectorFactories } = await mockEsmWithActual(
     loadConnectorFactories: jest.fn(),
   })
 );
-
-const { buildRawConnector } = await mockEsmWithActual('@logto/cli/lib/connector/index.js', () => ({
-  buildRawConnector: jest.fn(),
-}));
-
-const { validateConfig } = await mockEsmWithActual('@logto/connector-kit', () => ({
-  validateConfig: jest.fn(),
-}));
 
 const tenantContext = new MockTenant(
   undefined,
@@ -90,7 +83,11 @@ const tenantContext = new MockTenant(
 const connectorDataRoutes = await pickDefault(import('./index.js'));
 
 describe('connector data route', () => {
-  const connectorRequest = createRequester({ authedRoutes: connectorDataRoutes, tenantContext });
+  const connectorRequest = createRequester({
+    authedRoutes: connectorDataRoutes,
+    tenantContext,
+    middlewares: [koaConnectorErrorHandler()],
+  });
 
   describe('POST /connectors', () => {
     afterEach(() => {
@@ -105,50 +102,47 @@ describe('connector data route', () => {
         },
       ]);
       countConnectorByConnectorId.mockResolvedValueOnce({ count: 0 });
-      getLogtoConnectors.mockResolvedValueOnce([
+      getLogtoConnectors.mockResolvedValueOnce([]).mockResolvedValueOnce([
         {
-          dbEntry: { ...mockConnector, connectorId: 'id0' },
-          metadata: { ...mockMetadata, id: 'id0' },
-          type: ConnectorType.Sms,
-          ...mockLogtoConnector,
-        },
-      ]);
-      validateConfig.mockReturnValueOnce(null);
-      buildRawConnector.mockResolvedValueOnce({ rawConnector: { configGuard: any() } });
-      await connectorRequest.post('/connectors').send({
-        connectorId: 'connectorId',
-        config: { cliend_id: 'client_id', client_secret: 'client_secret' },
-      });
-      expect(insertConnector).toHaveBeenCalledWith(
-        expect.objectContaining({
-          connectorId: 'connectorId',
-          config: { cliend_id: 'client_id', client_secret: 'client_secret' },
-        })
-      );
-    });
-
-    it('throw when create a new connector record with wrong config', async () => {
-      loadConnectorFactories.mockResolvedValueOnce([
-        {
-          ...mockConnectorFactory,
-          metadata: { ...mockConnectorFactory.metadata, id: 'connectorId' },
-        },
-      ]);
-      countConnectorByConnectorId.mockResolvedValueOnce({ count: 0 });
-      getLogtoConnectors.mockResolvedValueOnce([
-        {
-          dbEntry: { ...mockConnector, connectorId: 'id0' },
-          metadata: { ...mockMetadata, id: 'id0' },
-          type: ConnectorType.Sms,
+          dbEntry: { ...mockConnector, connectorId: 'connectorId' },
+          metadata: { ...mockMetadata, id: 'connectorId' },
+          type: ConnectorType.Social,
           ...mockLogtoConnector,
         },
       ]);
       const response = await connectorRequest.post('/connectors').send({
+        id: mockConnector.id,
         connectorId: 'connectorId',
-        config: { cliend_id: 'client_id', client_secret: 'client_secret' },
+        config: { clientId: 'client_id', customConfig: {} },
       });
-      expect(response).toHaveProperty('statusCode', 500);
+      expect(response.statusCode).toBe(200);
+      expect(insertConnector).toHaveBeenCalledWith(
+        expect.objectContaining({
+          connectorId: 'connectorId',
+          config: { clientId: 'client_id', customConfig: {} },
+        })
+      );
     });
+
+    it.each([{ host: 'relay', auth: null }, { host: '' }])(
+      'rejects invalid config %j before replacing connectors',
+      async (config) => {
+        loadConnectorFactories.mockResolvedValueOnce([
+          {
+            ...mockConnectorFactory,
+            type: ConnectorType.Email,
+            configGuard: object({ host: string(), auth: object({}).optional() }),
+          },
+        ]);
+        const response = await connectorRequest.post('/connectors').send({
+          connectorId: mockConnectorFactory.metadata.id,
+          config,
+        });
+        expect(response.statusCode).toBe(400);
+        expect(replaceConnectorsByType).not.toHaveBeenCalled();
+        expect(insertConnector).not.toHaveBeenCalled();
+      }
+    );
 
     it('throws when connector factory not found', async () => {
       loadConnectorFactories.mockResolvedValueOnce([
@@ -185,8 +179,6 @@ describe('connector data route', () => {
           ...mockLogtoConnector,
         },
       ]);
-      validateConfig.mockReturnValueOnce(null);
-      buildRawConnector.mockResolvedValueOnce({ rawConnector: { configGuard: any() } });
       await connectorRequest.post('/connectors').send({
         connectorId: 'id0',
         config: { cliend_id: 'client_id', client_secret: 'client_secret' },
@@ -246,8 +238,6 @@ describe('connector data route', () => {
           metadata: { ...mockConnectorFactory.metadata, id: 'id1' },
         },
       ]);
-      validateConfig.mockReturnValueOnce(null);
-      buildRawConnector.mockResolvedValueOnce({ rawConnector: { configGuard: any() } });
       getLogtoConnectors.mockResolvedValueOnce([
         {
           dbEntry: { ...mockConnector, connectorId: 'id0' },
@@ -256,19 +246,17 @@ describe('connector data route', () => {
           ...mockLogtoConnector,
         },
       ]);
-      await connectorRequest.post('/connectors').send({
+      const response = await connectorRequest.post('/connectors').send({
+        id: mockConnector.id,
         connectorId: 'id1',
-        config: { cliend_id: 'client_id', client_secret: 'client_secret' },
+        config: { auth: { user: '', pass: '' } },
       });
+      expect(response.statusCode).toBe(200);
       expect(replaceConnectorsByType).toHaveBeenCalledWith(
         expect.objectContaining({
-          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-          id: expect.any(String),
+          id: mockConnector.id,
           connectorId: 'id1',
-          config: {
-            cliend_id: 'client_id',
-            client_secret: 'client_secret',
-          },
+          config: { auth: {} },
         }),
         ['id1']
       );
