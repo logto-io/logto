@@ -1,4 +1,5 @@
 import { UserScope } from '@logto/core-kit';
+import { Prompt } from '@logto/node';
 import { ApplicationType, type MissingResourceScopes } from '@logto/schemas';
 
 import { deleteUser } from '#src/api/admin-user.js';
@@ -6,6 +7,7 @@ import { assignUserConsentScopes } from '#src/api/application-user-consent-scope
 import { createApplicationWithSecret, deleteApplication } from '#src/api/application.js';
 import { createResource, deleteResource } from '#src/api/resource.js';
 import { createScope } from '#src/api/scope.js';
+import { ExperienceClient } from '#src/client/experience/index.js';
 import { initExperienceClient } from '#src/helpers/client.js';
 import { identifyUserWithUsernamePassword } from '#src/helpers/experience/index.js';
 import { createUserByAdmin } from '#src/helpers/index.js';
@@ -24,17 +26,59 @@ export const extractScopeNames = (list: MissingResourceScopes[] | undefined, ind
   list?.find(({ resource }) => resource.indicator === indicator)?.scopes.map(({ name }) => name) ??
   [];
 
+export const expectSameScopeSet = (
+  actual: readonly string[] | undefined,
+  expected: readonly string[]
+) => {
+  expect(actual?.slice().sort()).toEqual(expected.slice().sort());
+};
+
+export const startPromptConsent = async (
+  sessionClient: ExperienceClient,
+  config: {
+    appId: string;
+    appSecret: string;
+    resources?: string[];
+    scopes: string[];
+    organizationId?: string;
+  }
+) => {
+  const { appId, appSecret, resources, scopes, organizationId } = config;
+  const nextClient = new ExperienceClient({
+    appId,
+    appSecret,
+    resources,
+    scopes,
+    prompt: Prompt.Consent,
+  });
+  const authResponse = await nextClient.startAuthorization(
+    redirectUri,
+    organizationId ? { extraParams: { organization_id: organizationId } } : {},
+    sessionClient.getCookieHeader('/oidc/auth')
+  );
+
+  expect(authResponse.status).toBe(303);
+  expect(authResponse.headers.get('location')).toBe(`/consent?app_id=${appId}`);
+  nextClient.assignRawCookies([...sessionClient.rawCookies]);
+  nextClient.mergeRawCookies(authResponse.headers.getSetCookie());
+  return nextClient;
+};
+
 export const createIncrementalOrgConsentFixture = async (prefix: string) => {
   const username = generateUsername();
   const password = generatePassword();
   const organizationApi = new OrganizationApiTest();
-  const [user, resource1, orgScopeRead] = await Promise.all([
+  const [user, resource1, resource2, orgScopeRead, orgScopeWrite] = await Promise.all([
     createUserByAdmin({ username, password }),
     createResource(generateResourceName(), generateResourceIndicator()),
+    createResource(generateResourceName(), generateResourceIndicator()),
     organizationApi.scopeApi.create({ name: `org:read:${randomString()}` }),
+    organizationApi.scopeApi.create({ name: `org:write:${randomString()}` }),
   ]);
-  const [scope1Read, app] = await Promise.all([
+  const [scope1Read, scope1Write, scope2Read, app] = await Promise.all([
     createScope(resource1.id, `api1:read:${randomString()}`),
+    createScope(resource1.id, `api1:write:${randomString()}`),
+    createScope(resource2.id, `api2:read:${randomString()}`),
     createApplicationWithSecret(`${prefix}-${randomString()}`, ApplicationType.Traditional, {
       isThirdParty: true,
       oidcClientMetadata: { redirectUris: [redirectUri], postLogoutRedirectUris: [] },
@@ -44,8 +88,8 @@ export const createIncrementalOrgConsentFixture = async (prefix: string) => {
 
   await assignUserConsentScopes(app.id, {
     userScopes: [UserScope.Profile, UserScope.Organizations],
-    organizationScopes: [orgScopeRead.id],
-    organizationResourceScopes: [scope1Read.id],
+    organizationScopes: [orgScopeRead.id, orgScopeWrite.id],
+    organizationResourceScopes: [scope1Read.id, scope1Write.id, scope2Read.id],
   });
 
   const signInToConsent = async (options: {
@@ -70,6 +114,7 @@ export const createIncrementalOrgConsentFixture = async (prefix: string) => {
     Promise.all([
       deleteApplication(app.id),
       deleteResource(resource1.id),
+      deleteResource(resource2.id),
       organizationApi.cleanUp(),
       deleteUser(user.id),
     ]);
@@ -77,8 +122,13 @@ export const createIncrementalOrgConsentFixture = async (prefix: string) => {
   return {
     user,
     resource1,
+    resource2,
     scope1Read,
+    scope1Write,
+    scope2Read,
     orgScopeRead,
+    orgScopeWrite,
+    app,
     organizationApi,
     signInToConsent,
     cleanUp,
