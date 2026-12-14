@@ -1,7 +1,7 @@
 import { removeUndefinedKeys } from '@silverhand/essentials';
 import snakecaseKeys from 'snakecase-keys';
 
-import { ConnectorError, ConnectorErrorCodes } from '@logto/connector-kit';
+import { ConnectorError, ConnectorErrorCodes, isInvalidGrantResponse } from '@logto/connector-kit';
 import { generateStandardId } from '@logto/shared/universal';
 import { SignJWT } from 'jose';
 import ky, { HTTPError } from 'ky';
@@ -73,7 +73,15 @@ export const requestTokenEndpoint = async ({
       });
     } catch (error: unknown) {
       if (error instanceof HTTPError) {
-        throw new ConnectorError(ConnectorErrorCodes.General, await error.response.text());
+        const body = await error.response.text();
+        if (
+          tokenRequestBody.grantType === 'refresh_token' &&
+          isInvalidGrantResponse(error.response.status, body)
+        ) {
+          throw new ConnectorError(ConnectorErrorCodes.AuthorizationFailed);
+        }
+
+        throw new ConnectorError(ConnectorErrorCodes.General, body);
       }
 
       throw error;

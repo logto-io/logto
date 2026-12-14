@@ -134,7 +134,8 @@ const getAccessTokenByRefreshToken =
   async (refreshToken: string) => {
     const config = await getConfig(defaultMetadata.id);
     validateConfig(config, oauth2ConnectorConfigGuard);
-    return _getAccessTokenByRefreshToken(config, refreshToken);
+    const parsedConfig = oauth2ConnectorConfigGuard.parse(config);
+    return _getAccessTokenByRefreshToken(parsedConfig, refreshToken);
   };
 
 const createOauthConnector: CreateConnector<SocialConnector> = async ({ getConfig }) => {
