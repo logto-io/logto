@@ -96,7 +96,7 @@ const description = {
     number: '数字',
     underscore: 'アンダースコア',
   },
-  use: '使用する',
+  use_single_sign_on: '<a>シングルサインオン</a>を利用する',
   single_sign_on_email_form: '企業のメールアドレスを入力してください',
   single_sign_on_connectors_list:
     'あなたの企業は、メールアカウント{{email}}に対してシングルサインオンを有効にしました。以下のSSOプロバイダーを使用してサインインを続けることができます。',

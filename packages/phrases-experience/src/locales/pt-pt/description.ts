@@ -99,7 +99,7 @@ const description = {
     number: 'números',
     underscore: 'sublinhados',
   },
-  use: 'Usar',
+  use_single_sign_on: 'Usar o <a>início de sessão único</a>',
   single_sign_on_email_form: 'Insira o endereço de email corporativo',
   single_sign_on_connectors_list:
     'A sua empresa ativou o Single Sign-On para a conta de email {{email}}. Pode continuar a iniciar sessão com os seguintes fornecedores de SSO.',

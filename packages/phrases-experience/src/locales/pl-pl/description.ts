@@ -101,7 +101,7 @@ const description = {
     number: 'cyfry',
     underscore: 'podkreślenia',
   },
-  use: 'Użyj',
+  use_single_sign_on: 'Użyj <a>pojedynczego logowania</a>',
   single_sign_on_email_form: 'Wpisz swój służbowy adres email',
   single_sign_on_connectors_list:
     'Twoja firma włączyła jednokrotne logowanie dla konta e-mail {{email}}. Możesz kontynuować logowanie za pomocą następujących dostawców SSO.',

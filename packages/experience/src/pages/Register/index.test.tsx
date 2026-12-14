@@ -1,3 +1,4 @@
+import resource from '@logto/phrases-experience';
 import type { SignUp } from '@logto/schemas';
 import { SignInMode, SignInIdentifier } from '@logto/schemas';
 import { Route, Routes } from 'react-router-dom';
@@ -5,6 +6,7 @@ import { Route, Routes } from 'react-router-dom';
 import renderWithPageContext from '@/__mocks__/RenderWithPageContext';
 import SettingsProvider from '@/__mocks__/RenderWithPageContext/SettingsProvider';
 import { mockSignInExperienceSettings, mockSsoConnectors } from '@/__mocks__/logto';
+import { setupI18nForTesting } from '@/jest.setup';
 import Register from '@/pages/Register';
 import type { SignInExperienceResponse } from '@/types';
 
@@ -14,6 +16,14 @@ jest.mock('i18next', () => ({
 }));
 
 describe('<Register />', () => {
+  beforeAll(async () => {
+    await setupI18nForTesting({
+      translation: {
+        description: { use_single_sign_on: resource.en.translation.description.use_single_sign_on },
+      },
+    });
+  });
+
   const renderRegisterPage = (settings?: Partial<SignInExperienceResponse>) =>
     renderWithPageContext(
       <SettingsProvider settings={{ ...mockSignInExperienceSettings, ...settings }}>
@@ -74,13 +84,14 @@ describe('<Register />', () => {
     expect(queryByText('sign-in')).not.toBeNull();
   });
 
-  test('render single sign on link', () => {
-    const { queryByText } = renderRegisterPage({
+  test('renders the English single sign-on link after the verb', () => {
+    const { getByText } = renderRegisterPage({
       ssoConnectors: mockSsoConnectors,
       singleSignOnEnabled: true,
     });
 
-    expect(queryByText('action.single_sign_on')).not.toBeNull();
+    const link = getByText('Single Sign-On', { selector: 'a' });
+    expect(link.parentElement?.textContent).toBe('Use Single Sign-On');
   });
 
   test('should render single sign on link with single sign on enabled but empty list', () => {
@@ -89,7 +100,7 @@ describe('<Register />', () => {
       singleSignOnEnabled: true,
     });
 
-    expect(queryByText('action.single_sign_on')).not.toBeNull();
+    expect(queryByText('Single Sign-On')).not.toBeNull();
   });
 
   test('should not render single sign on link with single sign on disabled', () => {
@@ -98,6 +109,6 @@ describe('<Register />', () => {
       singleSignOnEnabled: false,
     });
 
-    expect(queryByText('action.single_sign_on')).toBeNull();
+    expect(queryByText('Single Sign-On')).toBeNull();
   });
 });

@@ -99,7 +99,7 @@ const description = {
     number: 'numbers',
     underscore: 'underscores',
   },
-  use: 'Use',
+  use_single_sign_on: 'Use <a>Single Sign-On</a>',
   single_sign_on_email_form: 'Enter your enterprise email address',
   single_sign_on_connectors_list:
     'Your enterprise has enabled Single Sign-On for the email account {{email}}. You can continue to sign in with the following SSO providers.',
