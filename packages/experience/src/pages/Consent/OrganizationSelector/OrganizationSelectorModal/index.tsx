@@ -6,6 +6,7 @@ import SearchIcon from '@/assets/icons/search-icon.svg?react';
 import usePlatform from '@/hooks/use-platform';
 import InputField from '@/shared/components/InputFields/InputField';
 
+import { getOrganizationConsentStatus } from '../../util';
 import OrganizationItem, { type Organization } from '../OrganizationItem';
 
 import styles from './index.module.scss';
@@ -132,7 +133,13 @@ const OrganizationSelectorModal = ({
               className={styles.organizationItem}
               organization={organization}
               isSelected={organization.id === selectedOrganization?.id}
-              isIncrementalConsentEnabled={isIncrementalConsentEnabled}
+              suffixElement={
+                isIncrementalConsentEnabled && (
+                  <span className={styles.consentStatus}>
+                    {t(`description.${getOrganizationConsentStatus(organization)}`)}
+                  </span>
+                )
+              }
               onSelect={() => {
                 handleClose();
                 onSelect(organization);

@@ -22,23 +22,6 @@
     white-space: nowrap;
   }
 
-  .requestBadge {
-    font: var(--font-label-3);
-    color: var(--color-type-secondary);
-    max-width: 55%;
-    text-align: end;
-  }
-
-  .consentedBadge {
-    font: var(--font-label-3);
-    color: var(--color-success-60);
-    background-color: var(--color-bg-layer-2);
-    border-radius: _.unit(3);
-    padding: _.unit(0.5) _.unit(2);
-    max-width: 55%;
-    text-align: center;
-  }
-
   &.interactive {
     cursor: pointer;
 

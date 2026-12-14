@@ -111,6 +111,7 @@ describe('OrganizationSelector', () => {
       />
     );
 
+    expect(approvedRender.queryByText('description.consented')).toBeNull();
     expect(approvedRender.queryByText('description.new_permissions_requested')).toBeNull();
     expect(approvedRender.queryByText('description.already_approved_permissions')).not.toBeNull();
     // Single already-approved group auto-expands when there are no new permissions

@@ -72,7 +72,6 @@ const OrganizationSelector = ({
         <OrganizationItem
           className={styles.selectedOrganization}
           organization={selectedOrganization}
-          isIncrementalConsentEnabled={isIncrementalConsentEnabled}
           suffixElement={!isReadOnly && <ExpandableIcon className={styles.expandButton} />}
           onSelect={
             isReadOnly
