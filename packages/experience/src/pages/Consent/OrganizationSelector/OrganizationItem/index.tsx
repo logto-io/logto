@@ -7,6 +7,8 @@ import CheckMark from '@/assets/icons/check-mark.svg?react';
 import OrganizationIcon from '@/assets/icons/organization-icon.svg?react';
 import { onKeyDownHandler } from '@/shared/utils/a11y';
 
+import { getOrganizationConsentStatus } from '../../util';
+
 import styles from './index.module.scss';
 
 export type Organization = Exclude<ConsentInfoResponse['organizations'], undefined>[number];
@@ -29,6 +31,8 @@ const OrganizationItem = ({
   className,
 }: OrganizationItemProps) => {
   const { t } = useTranslation();
+  const status =
+    isIncrementalConsentEnabled && organization && getOrganizationConsentStatus(organization);
 
   return (
     <div
@@ -49,14 +53,11 @@ const OrganizationItem = ({
       <div className={styles.organizationName}>
         {organization?.name ?? t('description.search_organizations')}
       </div>
-      {isIncrementalConsentEnabled && organization?.isConsentRequired === false && (
-        <span className={styles.connectedBadge}>{t('description.organization_connected')}</span>
+      {status && (isSelected !== undefined || status === 'consented') && (
+        <span className={status === 'consented' ? styles.consentedBadge : styles.requestBadge}>
+          {t(`description.${status}`)}
+        </span>
       )}
-      {isIncrementalConsentEnabled &&
-        organization?.isConsentRequired &&
-        isSelected !== undefined && (
-          <span className={styles.requestBadge}>{t('description.new_permissions_requested')}</span>
-        )}
       {suffixElement}
     </div>
   );

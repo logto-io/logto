@@ -20,7 +20,11 @@ import ScopesListCard from './ScopesListCard';
 import UnregisteredClientNotice from './UnregisteredClientNotice';
 import UserProfile from './UserProfile';
 import styles from './index.module.scss';
-import { getClientIdentifierHost, getRedirectUriOrigin } from './util';
+import {
+  getClientIdentifierHost,
+  getOrganizationConsentStatus,
+  getRedirectUriOrigin,
+} from './util';
 
 /**
  * Resolve how the client identifies itself on the page.
@@ -165,7 +169,9 @@ const Consent = () => {
       // In Picker Mode, only preselect an organization the user already approved.
       setSelectedOrganization(
         result.organizationConsent && !result.organizationId
-          ? result.organizations?.find(({ isConsentRequired }) => isConsentRequired === false)
+          ? result.organizations?.find(
+              (organization) => getOrganizationConsentStatus(organization) === 'consented'
+            )
           : result.organizations?.[0]
       );
     };

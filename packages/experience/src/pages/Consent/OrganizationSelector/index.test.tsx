@@ -34,7 +34,7 @@ describe('OrganizationSelector', () => {
     const boundOrg: Organization = {
       id: 'org_bound',
       name: 'Acme Corp',
-      isConsentRequired: true,
+      isOrganizationConsented: true,
       missingResourceScopes: [orgScopeGroup('write:member', 'Write members')],
       consentedResourceScopes: [
         apiScopeGroup('api_1', 'Projects API', 'read:project', 'Read projects'),
@@ -53,7 +53,7 @@ describe('OrganizationSelector', () => {
     );
 
     expect(queryByText('Acme Corp')).not.toBeNull();
-    expect(queryByText('description.organization_connected')).toBeNull();
+    expect(queryByText('description.consented')).toBeNull();
     expect(queryByText('description.new_permissions_requested')).not.toBeNull();
     expect(queryByText('description.already_approved_permissions')).not.toBeNull();
     expect(queryByText('Write members')).not.toBeNull();
@@ -68,7 +68,7 @@ describe('OrganizationSelector', () => {
     const firstTimeOrg: Organization = {
       id: 'org_1',
       name: 'Org One',
-      isConsentRequired: true,
+      isOrganizationConsented: false,
       missingResourceScopes: [
         apiScopeGroup('api_1', 'Projects API', 'read:project', 'Read projects'),
         orgScopeGroup('read:member', 'Read members'),
@@ -95,7 +95,7 @@ describe('OrganizationSelector', () => {
     const approvedOnlyOrg: Organization = {
       id: 'org_2',
       name: 'Org Two',
-      isConsentRequired: false,
+      isOrganizationConsented: true,
       missingResourceScopes: [],
       consentedResourceScopes: [
         apiScopeGroup('api_1', 'Projects API', 'read:project', 'Read projects'),
@@ -118,14 +118,27 @@ describe('OrganizationSelector', () => {
     approvedRender.unmount();
   });
 
-  it('supports search filtering by name and id, connected badges, and empty search state in modal', () => {
+  it('supports search filtering by name and id, consent states, and empty search state in modal', () => {
     const organizations: Organization[] = [
-      { id: 'org_alpha', name: 'Alpha Team', isConsentRequired: true, missingResourceScopes: [] },
+      {
+        id: 'org_alpha',
+        name: 'Alpha Team',
+        isOrganizationConsented: false,
+        missingResourceScopes: [],
+      },
       {
         id: 'org_beta_42',
         name: 'Beta Workspace',
-        isConsentRequired: false,
+        isOrganizationConsented: true,
         missingResourceScopes: [],
+        consentedResourceScopes: [],
+      },
+      {
+        id: 'org_gamma',
+        name: 'Gamma',
+        isOrganizationConsented: true,
+        missingResourceScopes: [orgScopeGroup('read:member', 'Read members')],
+        consentedResourceScopes: [],
       },
     ];
     const onSelect = jest.fn();
@@ -139,14 +152,14 @@ describe('OrganizationSelector', () => {
       />
     );
 
-    // Trigger card shows Alpha Team (unconnected -> no badge)
-    expect(queryByText('description.organization_connected')).toBeNull();
+    expect(queryByText('description.consented')).toBeNull();
 
     // Open picker modal
     fireEvent.click(getByText('Alpha Team'));
 
     const searchInput = getByPlaceholderText('description.search_organizations');
-    expect(getAllByText('description.organization_connected')).toHaveLength(1);
+    expect(getAllByText('description.consented')).toHaveLength(1);
+    expect(getByText('description.consent_required')).toBeTruthy();
     expect(getByText('description.new_permissions_requested')).toBeTruthy();
 
     // Filter by organization id
@@ -167,7 +180,7 @@ describe('OrganizationSelector', () => {
     const org: Organization = {
       id: 'org_1',
       name: 'Legacy Org',
-      isConsentRequired: false,
+      isOrganizationConsented: true,
       missingResourceScopes: [orgScopeGroup('read:org', 'Read org')],
       consentedResourceScopes: [apiScopeGroup('api_1', 'Billing API', 'read:bill', 'Read bills')],
     };
@@ -176,7 +189,7 @@ describe('OrganizationSelector', () => {
       <OrganizationSelector organizations={[org]} selectedOrganization={org} onSelect={jest.fn()} />
     );
 
-    expect(queryByText('description.organization_connected')).toBeNull();
+    expect(queryByText('description.consented')).toBeNull();
     expect(queryByText('description.new_permissions_requested')).toBeNull();
     expect(queryByText('description.already_approved_permissions')).toBeNull();
     expect(queryByText('Billing API')).toBeNull();

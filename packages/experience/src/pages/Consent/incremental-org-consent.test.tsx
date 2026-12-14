@@ -128,7 +128,7 @@ describe('Consent incremental organization consent', () => {
           {
             id: 'org_bound',
             name: 'Bound Org',
-            isConsentRequired: true,
+            isOrganizationConsented: true,
             missingResourceScopes: [orgScope('write:member', 'Write members')],
             consentedResourceScopes: [
               createScope('api_1', 'Billing API', 'read:invoice', 'Read invoices'),
@@ -144,7 +144,7 @@ describe('Consent incremental organization consent', () => {
         expect(queryByText('Bound Org')).not.toBeNull();
       });
 
-      expect(queryByText('description.organization_connected')).toBeNull();
+      expect(queryByText('description.consented')).toBeNull();
       expect(queryByText('description.new_permissions_requested')).not.toBeNull();
       expect(queryByText('description.already_approved_permissions')).not.toBeNull();
       expect(queryByText('Write members')).not.toBeNull();
@@ -199,7 +199,7 @@ describe('Consent incremental organization consent', () => {
     const alpha = {
       id: 'a',
       name: 'Alpha',
-      isConsentRequired: true,
+      isOrganizationConsented: true,
       missingResourceScopes: [orgScope('write:member', 'Write members')],
       consentedResourceScopes: [],
     };
@@ -208,7 +208,7 @@ describe('Consent incremental organization consent', () => {
       const beta = {
         id: 'b',
         name: 'Beta',
-        isConsentRequired: false,
+        isOrganizationConsented: true,
         missingResourceScopes: [],
         consentedResourceScopes: [orgScope('read:member', 'Read members')],
       };
@@ -230,15 +230,21 @@ describe('Consent incremental organization consent', () => {
       expect(mockedGetConsentInfo).toHaveBeenCalledTimes(1);
     });
 
-    it('requires an explicit choice even for a single organization needing consent', async () => {
-      mockedGetConsentInfo.mockResolvedValueOnce({ ...baseConsentInfo, organizations: [alpha] });
-      const { findByRole, getByText } = renderConsent();
-      const authorize = await findByRole('button', { name: 'action.authorize' });
-      expect(authorize.hasAttribute('disabled')).toBe(true);
-      fireEvent.click(getByText('description.search_organizations'));
-      fireEvent.click(getByText('Alpha'));
-      expect(authorize.hasAttribute('disabled')).toBe(false);
-    });
+    it.each([alpha, { ...alpha, isOrganizationConsented: false, missingResourceScopes: [] }])(
+      'requires an explicit choice for a single organization needing consent: %o',
+      async (organization) => {
+        mockedGetConsentInfo.mockResolvedValueOnce({
+          ...baseConsentInfo,
+          organizations: [organization],
+        });
+        const { findByRole, getByText } = renderConsent();
+        const authorize = await findByRole('button', { name: 'action.authorize' });
+        expect(authorize.hasAttribute('disabled')).toBe(true);
+        fireEvent.click(getByText('description.search_organizations'));
+        fireEvent.click(getByText('Alpha'));
+        expect(authorize.hasAttribute('disabled')).toBe(false);
+      }
+    );
 
     it.each(['registered', 'https://client.example.com/metadata.json'])(
       'keeps the legacy default and submission for %s without the server marker',
