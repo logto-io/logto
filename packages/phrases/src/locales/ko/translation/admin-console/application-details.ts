@@ -173,6 +173,7 @@ const application_details = {
     brand_color_dark: '브랜드 색상 (다크)',
     terms_of_use_url: '애플리케이션 이용 약관 URL',
     privacy_policy_url: '애플리케이션 개인정보 보호정책 URL',
+    use_omni_agree_to_terms_policy: '전체 로그인 경험 설정 사용',
   },
   permissions: {
     name: '권한',

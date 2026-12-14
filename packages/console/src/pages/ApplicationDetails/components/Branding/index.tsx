@@ -16,6 +16,7 @@ import ImageInputs, { type ImageField, themeToLogoName } from '@/components/Imag
 import RequestDataError from '@/components/RequestDataError';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { appSpecificBrandingLink, logtoThirdPartyAppBrandingLink } from '@/consts';
+import { isDevFeaturesEnabled } from '@/consts/env';
 import FormField from '@/ds-components/FormField';
 import Switch from '@/ds-components/Switch';
 import TextInput from '@/ds-components/TextInput';
@@ -23,9 +24,9 @@ import useApi from '@/hooks/use-api';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
 import { emptyBranding } from '@/types/sign-in-experience';
 import { trySubmitSafe } from '@/utils/form';
-import { uriValidator } from '@/utils/validator';
 
 import NonThirdPartyBrandingForm from './NonThirdPartyBrandingForm';
+import TermsLinksFields from './TermsLinksFields';
 import useApplicationSignInExperienceSWR from './use-application-sign-in-experience-swr';
 import useSignInExperienceSWR from './use-sign-in-experience-swr';
 import { type ApplicationSignInExperienceForm, formatFormToSubmitData } from './utils';
@@ -103,7 +104,11 @@ function Branding({ application, isActive }: Props) {
         ? true
         : Object.keys(data.branding).length > 0 ||
           Object.keys(data.color).length > 0 ||
-          Boolean(data.customCss),
+          Boolean(data.customCss) ||
+          (isDevFeaturesEnabled &&
+            (Boolean(data.termsOfUseUrl) ||
+              Boolean(data.privacyPolicyUrl) ||
+              Boolean(data.agreeToTermsPolicy))),
     });
   }, [application.isThirdParty, data, reset]);
 
@@ -175,7 +180,12 @@ function Branding({ application, isActive }: Props) {
                     {...register('isBrandingEnabled')}
                   />
                 </FormField>
-                {isBrandingEnabled && <NonThirdPartyBrandingForm />}
+                {isBrandingEnabled && (
+                  <>
+                    <NonThirdPartyBrandingForm />
+                    {isDevFeaturesEnabled && <TermsLinksFields isAgreeToTermsPolicyEnabled />}
+                  </>
+                )}
               </>
             )}
           </FormCard>
@@ -184,26 +194,7 @@ function Branding({ application, isActive }: Props) {
               title="application_details.branding.more_info"
               description="application_details.branding.more_info_description"
             >
-              <FormField title="application_details.branding.terms_of_use_url">
-                <TextInput
-                  {...register('termsOfUseUrl', {
-                    validate: (value) =>
-                      !value || uriValidator(value) || t('errors.invalid_uri_format'),
-                  })}
-                  error={errors.termsOfUseUrl?.message}
-                  placeholder="https://"
-                />
-              </FormField>
-              <FormField title="application_details.branding.privacy_policy_url">
-                <TextInput
-                  {...register('privacyPolicyUrl', {
-                    validate: (value) =>
-                      !value || uriValidator(value) || t('errors.invalid_uri_format'),
-                  })}
-                  error={errors.privacyPolicyUrl?.message}
-                  placeholder="https://"
-                />
-              </FormField>
+              <TermsLinksFields />
             </FormCard>
           )}
         </DetailsForm>

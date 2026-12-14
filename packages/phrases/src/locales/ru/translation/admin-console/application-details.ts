@@ -179,6 +179,7 @@ const application_details = {
     brand_color_dark: 'Цвет бренда (темный)',
     terms_of_use_url: 'URL условий использования приложения',
     privacy_policy_url: 'URL политики конфиденциальности приложения',
+    use_omni_agree_to_terms_policy: 'Использовать настройки омни-опыта входа',
   },
   permissions: {
     name: 'Разрешения',

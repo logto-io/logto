@@ -164,6 +164,7 @@ const application_details = {
     brand_color_dark: '品牌顏色（深色）',
     terms_of_use_url: '應用程式使用條款網址',
     privacy_policy_url: '應用程式隱私政策網址',
+    use_omni_agree_to_terms_policy: '使用全局登入體驗設定',
   },
   permissions: {
     name: '權限',

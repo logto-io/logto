@@ -176,6 +176,7 @@ const application_details = {
     brand_color_dark: 'رنگ برند (تاریک)',
     terms_of_use_url: 'URL شرایط استفاده برنامه',
     privacy_policy_url: 'URL سیاست حریم خصوصی برنامه',
+    use_omni_agree_to_terms_policy: 'استفاده از تنظیم تجربه ورود همه‌جانبه',
   },
   permissions: {
     name: 'مجوزها',

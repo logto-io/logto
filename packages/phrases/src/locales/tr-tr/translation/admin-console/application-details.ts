@@ -177,6 +177,7 @@ const application_details = {
     brand_color_dark: 'Marka rengi (koyu)',
     terms_of_use_url: 'Kullanım Koşulları URLsi',
     privacy_policy_url: 'Gizlilik Politikası URLsi',
+    use_omni_agree_to_terms_policy: 'Genel oturum açma deneyimi ayarını kullan',
   },
   permissions: {
     name: 'İzinler',

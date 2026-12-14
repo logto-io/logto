@@ -174,6 +174,7 @@ const application_details = {
     brand_color_dark: 'لون العلامة التجارية (داكن)',
     terms_of_use_url: 'عنوان URL لشروط استخدام التطبيق',
     privacy_policy_url: 'عنوان URL لسياسة الخصوصية للتطبيق',
+    use_omni_agree_to_terms_policy: 'استخدام إعداد تجربة تسجيل الدخول الشاملة',
   },
   permissions: {
     name: 'الأذونات',

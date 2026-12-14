@@ -3,13 +3,51 @@
     "/api/applications/{applicationId}/sign-in-experience": {
       "put": {
         "summary": "Update application level sign-in experience",
-        "description": "Update application level sign-in experience for the specified application. Create a new sign-in experience if it does not exist. \n - Only branding properties and terms links customization is supported for now. \n\n - Only third-party applications can be customized for now. \n\n - Application level sign-in experience customization is optional, if provided, it will override the default branding and terms links.",
+        "description": "Update application level sign-in experience for the specified application. Create a new sign-in experience if it does not exist. \n - Only branding properties, color, custom CSS, and terms settings (terms of use URL, privacy policy URL, and agreement policy) are supported for now. \n\n - Application level sign-in experience customization is optional. For first-party applications, provided customization will override the corresponding settings of the omni sign-in experience. \n\n - For third-party applications, branding and terms links are used on the consent screen.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "agreeToTermsPolicy": {
+                    "description": "The policy for users to agree to the terms of use and privacy policy. If omitted or `null`, the omni sign-in experience setting will be used.",
+                    "x-logto-dev-feature": true
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
-            "description": "The application's sign-in experience was successfully updated."
+            "description": "The application's sign-in experience was successfully updated.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "agreeToTermsPolicy": {
+                      "description": "The policy for users to agree to the terms of use and privacy policy. If omitted or `null`, the omni sign-in experience setting will be used.",
+                      "x-logto-dev-feature": true
+                    }
+                  }
+                }
+              }
+            }
           },
           "201": {
-            "description": "A new application level sign-in experience settings was successfully created."
+            "description": "A new application level sign-in experience settings was successfully created.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "agreeToTermsPolicy": {
+                      "description": "The policy for users to agree to the terms of use and privacy policy. If omitted or `null`, the omni sign-in experience setting will be used.",
+                      "x-logto-dev-feature": true
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "The application does not exist."
@@ -18,10 +56,22 @@
       },
       "get": {
         "summary": "Get the application level sign-in experience",
-        "description": "Get application level sign-in experience for a given application. \n - Only branding properties and terms links customization is supported for now. \n\n - Only third-party applications can have the sign-in experience customization for now.",
+        "description": "Get application level sign-in experience for a given application. \n - Only branding properties, color, custom CSS, and terms settings (terms of use URL, privacy policy URL, and agreement policy) are supported for now. \n\n - For first-party applications, provided customization overrides the corresponding settings of the omni sign-in experience. \n\n - For third-party applications, branding and terms links are used on the consent screen.",
         "responses": {
           "200": {
-            "description": "Returns the application's application level sign-in experience."
+            "description": "Returns the application's application level sign-in experience.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "agreeToTermsPolicy": {
+                      "description": "The policy for users to agree to the terms of use and privacy policy. If omitted or `null`, the omni sign-in experience setting will be used.",
+                      "x-logto-dev-feature": true
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "The application does not exist or the application level sign-in experience does not exist."

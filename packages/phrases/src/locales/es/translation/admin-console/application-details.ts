@@ -181,6 +181,8 @@ const application_details = {
     brand_color_dark: 'Color de la marca (oscuro)',
     terms_of_use_url: 'URL de Términos de Uso de la Aplicación',
     privacy_policy_url: 'URL de Política de Privacidad de la Aplicación',
+    use_omni_agree_to_terms_policy:
+      'Usar la configuración de la experiencia de inicio de sesión omni',
   },
   permissions: {
     name: 'Permisos',

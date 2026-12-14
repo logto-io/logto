@@ -174,6 +174,7 @@ const application_details = {
     brand_color_dark: 'สีแบรนด์ (โหมดมืด)',
     terms_of_use_url: 'URL ข้อกำหนดการใช้งานแอปพลิเคชัน',
     privacy_policy_url: 'URL นโยบายความเป็นส่วนตัวของแอปพลิเคชัน',
+    use_omni_agree_to_terms_policy: 'ใช้การตั้งค่าประสบการณ์เซ็นอินแบบศูนย์รวม',
   },
   permissions: {
     name: 'สิทธิ์',

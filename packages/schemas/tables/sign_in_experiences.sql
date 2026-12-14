@@ -1,3 +1,4 @@
+/* init_order = 1 */
 create type sign_in_mode as enum ('SignIn', 'Register', 'SignInAndRegister');
 create type agree_to_terms_policy as enum ('Automatic', 'ManualRegistrationOnly', 'Manual');
 

@@ -178,6 +178,7 @@ const application_details = {
     brand_color_dark: 'ブランドカラー（ダーク）',
     terms_of_use_url: 'アプリケーション利用規約 URL',
     privacy_policy_url: 'アプリケーションプライバシーポリシー URL',
+    use_omni_agree_to_terms_policy: '全体のサインインエクスペリエンス設定を使用',
   },
   permissions: {
     name: '権限',

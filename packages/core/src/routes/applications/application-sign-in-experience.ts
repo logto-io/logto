@@ -27,10 +27,10 @@ function applicationSignInExperienceRoutes<T extends ManagementApiRouter>(
   ]: RouterInitArgs<T>
 ) {
   /**
-   * Customize the branding of an application.
+   * Customize the sign-in experience of an application.
    *
-   * - Only branding and terms links customization is supported for now. e.g. per app level sign-in method customization is not supported.
-   * - Application level sign-in experience customization is optional, if provided, it will override the default branding and terms links.
+   * - Only branding, color, custom CSS, and terms configuration is supported for now. e.g. per app level sign-in method customization is not supported.
+   * - Application level sign-in experience customization is optional. For first-party applications, provided configuration overrides the omni sign-in experience. For third-party applications, branding and terms links are used on the consent screen.
    * - We use application ID as the unique identifier of the application level sign-in experience ID.
    */
   router.put(
