@@ -22,12 +22,13 @@ const application_details = {
     token_storage: '토큰 저장',
     title: '제공자 토큰 접근',
     description:
-      '이 앱에 <code>{{scope}}</code> Management API 권한이 있는 역할을 할당하세요. 앱은 자체 자격 증명을 사용하여 이 범위의 Management API 토큰을 요청해야 합니다. 커넥터의 토큰 저장 기능도 켜져 있어야 합니다.',
-    empty: '이 테넌트에는 토큰 저장을 지원하는 소셜 커넥터가 없습니다.',
+      '이 앱이 사용자 액세스 토큰을 가져올 수 있는 소셜 커넥터를 선택하세요. 사용자가 Logto에서 로그아웃한 후에도 앱은 Secret Vault에 저장된 토큰을 사용해 사용자를 대신하여 제공자의 API를 호출할 수 있습니다.',
+    setup_guide: '제공자 토큰 접근 설정',
+    empty: '시작하려면 토큰 저장을 지원하는 소셜 커넥터를 추가하세요.',
     confirm_grant:
       '{{app}}에서 {{connector}} 커넥터로 연결된 모든 사용자의 저장된 액세스 토큰을 가져오도록 허용할까요?',
     confirm_revoke:
-      '{{app}}에서 {{connector}} 커넥터를 통해 토큰을 가져오지 못하게 할까요? 이미 가져온 토큰은 계속 유효할 수 있습니다.',
+      '{{app}}에서 {{connector}} 커넥터를 통해 액세스 토큰을 가져오지 못하게 할까요? 이미 가져온 토큰은 만료되거나 제공자가 취소할 때까지 유효할 수 있습니다.',
   },
   machine_logs: '기계 로그',
   application_name: '어플리케이션 이름',

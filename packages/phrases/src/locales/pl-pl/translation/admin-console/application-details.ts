@@ -23,12 +23,13 @@ const application_details = {
     token_storage: 'Przechowywanie tokenów',
     title: 'Dostęp do tokenów dostawcy',
     description:
-      'Przypisz aplikacji rolę z uprawnieniem <code>{{scope}}</code> do Management API. Aplikacja musi użyć własnych danych uwierzytelniających, aby uzyskać token do Management API z tym zakresem. W konektorze musi też być włączone przechowywanie tokenów.',
-    empty: 'Żaden konektor społecznościowy w tej dzierżawie nie obsługuje przechowywania tokenów.',
+      'Wybierz konektory społecznościowe, przez które ta aplikacja może pobierać tokeny dostępu użytkowników. Dzięki tokenom zapisanym w Secret Vault aplikacja może wywoływać API dostawcy w imieniu użytkowników, nawet po ich wylogowaniu z Logto.',
+    setup_guide: 'Skonfiguruj dostęp do tokenów dostawcy',
+    empty: 'Aby rozpocząć, dodaj konektor społecznościowy, który obsługuje przechowywanie tokenów.',
     confirm_grant:
       'Zezwolić aplikacji {{app}} na pobieranie zapisanych tokenów dostępu dowolnego użytkownika powiązanego przez konektor {{connector}}?',
     confirm_revoke:
-      'Zablokować aplikacji {{app}} pobieranie tokenów przez konektor {{connector}}? Już pobrane tokeny mogą nadal działać.',
+      'Zablokować aplikacji {{app}} pobieranie tokenów dostępu przez konektor {{connector}}? Pobrane wcześniej tokeny mogą pozostać ważne do czasu ich wygaśnięcia lub unieważnienia przez dostawcę.',
   },
   machine_logs: 'Dzienniki maszynowe',
   application_name: 'Nazwa aplikacji',

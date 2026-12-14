@@ -23,12 +23,13 @@ const application_details = {
     token_storage: 'Memorizzazione dei token',
     title: 'Accesso ai token del provider',
     description:
-      'Assegna a questa app un ruolo con il permesso <code>{{scope}}</code> della Management API. L’app deve usare le proprie credenziali per richiedere un token della Management API con questo ambito. Sul connettore deve essere attiva anche la memorizzazione dei token.',
-    empty: 'Nessun connettore social di questo tenant supporta la memorizzazione dei token.',
+      'Scegli i connettori social tramite i quali questa app può recuperare i token di accesso degli utenti. Con i token memorizzati in Secret Vault, l’app può chiamare l’API del provider per conto degli utenti anche dopo che hanno effettuato la disconnessione da Logto.',
+    setup_guide: 'Configura l’accesso ai token del provider',
+    empty: 'Per iniziare, aggiungi un connettore social che supporti la memorizzazione dei token.',
     confirm_grant:
       'Consentire a {{app}} di recuperare i token di accesso memorizzati per qualsiasi utente collegato tramite il connettore {{connector}}?',
     confirm_revoke:
-      'Impedire a {{app}} di recuperare token tramite il connettore {{connector}}? I token già recuperati potrebbero continuare a funzionare.',
+      'Impedire a {{app}} di recuperare token di accesso tramite il connettore {{connector}}? I token già recuperati possono rimanere validi fino alla scadenza o alla revoca da parte del provider.',
   },
   machine_logs: 'Log delle macchine',
   application_name: "Nome dell'applicazione",

@@ -21,11 +21,12 @@ const application_details = {
     token_storage: '權杖儲存',
     title: '供應商權杖存取',
     description:
-      '請為此應用程式指派具有管理 API 權限 <code>{{scope}}</code> 的角色。應用程式必須使用自己的憑證，要求包含此權限的管理 API 權杖。連接器亦須啟用權杖儲存。',
-    empty: '此租戶沒有支援權杖儲存的社交連接器。',
+      '選擇允許此應用程式透過哪些社交連接器取得用戶的存取權杖。即使用戶已登出 Logto，應用程式仍可使用儲存在 Secret Vault 中的權杖，代表用戶呼叫供應商的 API。',
+    setup_guide: '設定供應商權杖存取',
+    empty: '請先新增一個支援權杖儲存的社交連接器。',
     confirm_grant: '允許 {{app}} 取得透過連接器 {{connector}} 連結的任何用戶已儲存的存取權杖嗎？',
     confirm_revoke:
-      '阻止 {{app}} 繼續透過連接器 {{connector}} 取得權杖嗎？已取得的權杖可能仍然有效。',
+      '要阻止 {{app}} 繼續透過連接器 {{connector}} 取得存取權杖嗎？已取得的權杖可能仍然有效，直至權杖到期或供應商將其撤銷。',
   },
   machine_logs: '機器日誌',
   application_name: '應用程式名稱',

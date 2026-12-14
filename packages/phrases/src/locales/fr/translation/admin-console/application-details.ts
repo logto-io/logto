@@ -23,12 +23,14 @@ const application_details = {
     token_storage: 'Stockage des jetons',
     title: 'Accès aux jetons du fournisseur',
     description:
-      'Attribuez à cette application un rôle disposant de la permission <code>{{scope}}</code> de l’API de gestion. L’application doit utiliser ses propres identifiants pour demander un jeton de l’API de gestion avec cette portée. Le stockage des jetons doit aussi être activé sur le connecteur.',
-    empty: 'Aucun connecteur social de ce locataire ne prend en charge le stockage des jetons.',
+      'Choisissez les connecteurs sociaux via lesquels cette application peut récupérer les jetons d’accès des utilisateurs. Grâce aux jetons stockés dans Secret Vault, elle peut appeler l’API du fournisseur au nom des utilisateurs, même après leur déconnexion de Logto.',
+    setup_guide: 'Configurer l’accès aux jetons du fournisseur',
+    empty:
+      'Pour commencer, ajoutez un connecteur social qui prend en charge le stockage des jetons.',
     confirm_grant:
       'Autoriser {{app}} à récupérer les jetons d’accès stockés pour tout utilisateur lié via le connecteur {{connector}} ?',
     confirm_revoke:
-      'Empêcher {{app}} de récupérer des jetons via le connecteur {{connector}} ? Les jetons déjà récupérés peuvent rester valides.',
+      'Empêcher {{app}} de récupérer des jetons d’accès via le connecteur {{connector}} ? Les jetons déjà récupérés peuvent rester valides jusqu’à leur expiration ou leur révocation par le fournisseur.',
   },
   machine_logs: 'Journaux de machine',
   application_name: "Nom de l'application",

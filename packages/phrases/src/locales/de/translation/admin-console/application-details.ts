@@ -24,12 +24,13 @@ const application_details = {
     token_storage: 'Tokenspeicherung',
     title: 'Zugriff auf Anbieter-Tokens',
     description:
-      'Weisen Sie dieser App eine Rolle mit der Management-API-Berechtigung <code>{{scope}}</code> zu. Die App muss mit ihren eigenen Anmeldedaten ein Management-API-Token mit diesem Scope anfordern. Der Tokenspeicher des Konnektors muss ebenfalls aktiviert sein.',
-    empty: 'Kein Social-Konnektor in diesem Mandanten unterstützt die Tokenspeicherung.',
+      'Wählen Sie die Social-Konnektoren aus, über die diese App Zugriffstokens von Benutzern abrufen darf. Mit den in Secret Vault gespeicherten Tokens kann die App die API des Anbieters im Namen der Benutzer aufrufen, auch nachdem sie sich von Logto abgemeldet haben.',
+    setup_guide: 'Zugriff auf Anbieter-Tokens einrichten',
+    empty: 'Fügen Sie zuerst einen Social-Konnektor hinzu, der die Tokenspeicherung unterstützt.',
     confirm_grant:
       'Darf {{app}} gespeicherte Zugriffstokens für alle über den Konnektor {{connector}} verknüpften Benutzer abrufen?',
     confirm_revoke:
-      'Soll {{app}} keine Tokens mehr über den Konnektor {{connector}} abrufen können? Bereits abgerufene Tokens können weiterhin gültig sein.',
+      'Soll {{app}} keine Zugriffstokens mehr über den Konnektor {{connector}} abrufen können? Bereits abgerufene Tokens können gültig bleiben, bis sie ablaufen oder der Anbieter sie widerruft.',
   },
   machine_logs: 'Maschinenprotokolle',
   application_name: 'Anwendungsname',

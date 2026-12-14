@@ -21,11 +21,12 @@ const application_details = {
     token_storage: '令牌存储',
     title: '提供方令牌访问',
     description:
-      '请为此应用分配具有管理 API 权限 <code>{{scope}}</code> 的角色。应用必须使用自己的凭据请求包含该权限的管理 API 令牌。连接器也必须启用令牌存储。',
-    empty: '此租户没有支持令牌存储的社交连接器。',
+      '选择允许此应用通过哪些社交连接器获取用户的访问令牌。即使用户已退出 Logto，应用仍可使用存储在 Secret Vault 中的令牌，代表用户调用提供方的 API。',
+    setup_guide: '设置提供方令牌访问',
+    empty: '请先添加一个支持令牌存储的社交连接器。',
     confirm_grant: '允许 {{app}} 获取通过连接器 {{connector}} 关联的任意用户已存储的访问令牌吗？',
     confirm_revoke:
-      '阻止 {{app}} 继续通过连接器 {{connector}} 获取令牌吗？已获取的令牌可能仍然有效。',
+      '要阻止 {{app}} 继续通过连接器 {{connector}} 获取访问令牌吗？已获取的令牌可能仍然有效，直到令牌过期或提供方将其撤销。',
   },
   machine_logs: '机器日志',
   application_name: '应用名称',

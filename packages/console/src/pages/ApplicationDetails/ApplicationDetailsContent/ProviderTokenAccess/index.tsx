@@ -3,18 +3,19 @@ import {
   type ApplicationResponse,
   type ConnectorResponse,
   ConnectorType,
-  PredefinedScope,
 } from '@logto/schemas';
 import { HTTPError } from 'ky';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
-import { Trans, useTranslation } from 'react-i18next';
+import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 
 import ConnectorLogo from '@/components/ConnectorLogo';
 import EmptyDataPlaceholder from '@/components/EmptyDataPlaceholder';
 import ItemPreview from '@/components/ItemPreview';
-import { ApplicationDetailsTabs, ConnectorsTabs } from '@/consts/page-tabs';
+import LearnMore from '@/components/LearnMore';
+import { retrieveProviderTokensFromBackend } from '@/consts/external-links';
+import { ConnectorsTabs } from '@/consts/page-tabs';
 import ConfirmModal from '@/ds-components/ConfirmModal';
 import InlineNotification from '@/ds-components/InlineNotification';
 import Switch from '@/ds-components/Switch';
@@ -97,15 +98,11 @@ function ProviderTokenAccess({ application }: Props) {
 
   return (
     <>
-      <InlineNotification
-        className={styles.notice}
-        action="roles.col_roles"
-        href={`/applications/${application.id}/${ApplicationDetailsTabs.Roles}`}
-      >
-        <Trans
-          i18nKey="admin_console.application_details.provider_token_access.description"
-          values={{ scope: PredefinedScope.All }}
-          components={{ code: <code /> }}
+      <InlineNotification className={styles.notice}>
+        {t('application_details.provider_token_access.description')}
+        <LearnMore
+          href={retrieveProviderTokensFromBackend}
+          customI18nKey="application_details.provider_token_access.setup_guide"
         />
       </InlineNotification>
       <Table

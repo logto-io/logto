@@ -23,12 +23,14 @@ const application_details = {
     token_storage: 'Armazenamento de tokens',
     title: 'Acesso aos tokens do provedor',
     description:
-      'Atribua a este aplicativo uma função com a permissão <code>{{scope}}</code> da API de gerenciamento. O aplicativo deve usar as próprias credenciais para solicitar um token da API de gerenciamento com esse escopo. O armazenamento de tokens também deve estar ativado no conector.',
-    empty: 'Nenhum conector social deste tenant oferece armazenamento de tokens.',
+      'Escolha os conectores sociais pelos quais este aplicativo pode obter tokens de acesso dos usuários. Com os tokens armazenados no Secret Vault, o aplicativo pode chamar a API do provedor em nome dos usuários, mesmo depois que eles saírem do Logto.',
+    setup_guide: 'Configurar o acesso aos tokens do provedor',
+    empty:
+      'Para começar, adicione um conector social que ofereça suporte ao armazenamento de tokens.',
     confirm_grant:
       'Permitir que {{app}} recupere tokens de acesso armazenados de qualquer usuário vinculado pelo conector {{connector}}?',
     confirm_revoke:
-      'Impedir que {{app}} recupere tokens pelo conector {{connector}}? Os tokens já obtidos podem continuar funcionando.',
+      'Impedir que {{app}} obtenha tokens de acesso pelo conector {{connector}}? Os tokens já obtidos podem continuar válidos até expirarem ou serem revogados pelo provedor.',
   },
   machine_logs: 'Logs da máquina',
   application_name: 'Nome do aplicativo',

@@ -22,12 +22,13 @@ const application_details = {
     token_storage: 'Token storage',
     title: 'Provider token access',
     description:
-      'Assign this app a role with the <code>{{scope}}</code> Management API permission. The app must use its own credentials to request a Management API token with that scope. Token retrieval also requires token storage on the connector.',
-    empty: 'No social connectors support token storage in this tenant.',
+      'Choose which social connectors this app can retrieve user access tokens from. The app can use tokens stored in Secret Vault to call the provider’s API on a user’s behalf, even after they sign out of Logto.',
+    setup_guide: 'Set up provider token access',
+    empty: 'Add a social connector that supports token storage to get started.',
     confirm_grant:
       'Allow {{app}} to retrieve stored access tokens for any user linked through connector {{connector}}?',
     confirm_revoke:
-      'Stop {{app}} from retrieving tokens through connector {{connector}}? Tokens already retrieved may still work.',
+      'Stop {{app}} from retrieving access tokens through connector {{connector}}? Tokens already retrieved may remain valid until they expire or the provider revokes them.',
   },
   machine_logs: 'Machine logs',
   application_name: 'Application name',

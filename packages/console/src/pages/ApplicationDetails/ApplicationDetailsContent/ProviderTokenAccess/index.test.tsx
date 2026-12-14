@@ -28,7 +28,6 @@ jest.mock('@/hooks/use-tenant-pathname', () => ({
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('@/hooks/use-theme', () => ({ __esModule: true, default: () => 'light' }));
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
-jest.mock('@/components/LearnMore', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/ds-components/OverlayScrollbar', () => ({
   __esModule: true,
   default: ({ children }: { readonly children: ReactNode }) => <div>{children}</div>,
@@ -97,12 +96,15 @@ describe('provider token access', () => {
     mockCanWrite.mockReturnValue(true);
   });
 
-  it('shows the Management API scope the app must request with its own credentials', async () => {
+  it('explains Secret Vault access and links to the backend setup guide', async () => {
     renderPage();
     await checkbox('github-web');
-    expect(screen.getByText(/the app must use its own credentials/i).textContent).toContain(
-      'Assign this app a role with the all Management API permission.'
+    expect(screen.getByText(/Secret Vault/).textContent).toContain('sign out of Logto');
+    const guide = screen.getByRole('link', { name: 'Set up provider token access' });
+    expect(guide.getAttribute('href')).toBe(
+      'https://docs.logto.io/secret-vault/retrieve-provider-tokens-from-backend'
     );
+    expect(guide.getAttribute('target')).toBe('_blank');
   });
 
   it('confirms and updates only the selected connector, even when two share a name', async () => {

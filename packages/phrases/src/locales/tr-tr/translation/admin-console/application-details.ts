@@ -22,12 +22,13 @@ const application_details = {
     token_storage: 'Belirteç depolama',
     title: 'Sağlayıcı belirteçlerine erişim',
     description:
-      'Bu uygulamaya <code>{{scope}}</code> Management API iznine sahip bir rol atayın. Uygulama, bu kapsama sahip bir Management API belirteci istemek için kendi kimlik bilgilerini kullanmalıdır. Bağlayıcıda belirteç depolama da etkin olmalıdır.',
-    empty: 'Bu kiracıdaki sosyal bağlayıcıların hiçbiri belirteç depolamayı desteklemiyor.',
+      'Bu uygulamanın hangi sosyal bağlayıcılar üzerinden kullanıcı erişim belirteçlerini alabileceğini seçin. Uygulama, kullanıcılar Logto oturumlarını kapattıktan sonra bile Secret Vault’ta saklanan belirteçlerle kullanıcılar adına sağlayıcının API’sini çağırabilir.',
+    setup_guide: 'Sağlayıcı belirteçlerine erişimi yapılandırın',
+    empty: 'Başlamak için belirteç depolamayı destekleyen bir sosyal bağlayıcı ekleyin.',
     confirm_grant:
       '{{app}} uygulamasının {{connector}} bağlayıcısı üzerinden bağlanan tüm kullanıcıların kayıtlı erişim belirteçlerini almasına izin verilsin mi?',
     confirm_revoke:
-      '{{app}} uygulamasının {{connector}} bağlayıcısı üzerinden belirteç alması engellensin mi? Önceden alınan belirteçler çalışmaya devam edebilir.',
+      '{{app}} uygulamasının {{connector}} bağlayıcısı üzerinden erişim belirteçleri alması engellensin mi? Önceden alınan belirteçler, süreleri dolana veya sağlayıcı tarafından iptal edilene kadar geçerli kalabilir.',
   },
   machine_logs: 'Makine günlükleri',
   application_name: 'Uygulama Adı',
