@@ -187,6 +187,13 @@ const Consent = () => {
     );
   }
 
+  const accountSwitchLink = (
+    <div className={styles.footerLink}>
+      {t('description.not_you')}{' '}
+      <TextLink replace to="/sign-in" text="action.use_another_account" />
+    </div>
+  );
+
   if (isOrganizationMembershipRequired) {
     return (
       <ErrorPage
@@ -200,11 +207,7 @@ const Consent = () => {
             void cancelHandler(consentData?.redirectUri);
           },
         }}
-        secondaryAction={{
-          title: 'action.use_another_account',
-          to: '/sign-in',
-          replace: true,
-        }}
+        footer={accountSwitchLink}
       />
     );
   }
@@ -281,10 +284,7 @@ const Consent = () => {
         termsOfUseUrl={termsOfUseUrl}
         privacyPolicyUrl={privacyPolicyUrl}
       />
-      <div className={styles.footerLink}>
-        {t('description.not_you')}{' '}
-        <TextLink replace to="/sign-in" text="action.use_another_account" />
-      </div>
+      {accountSwitchLink}
     </LandingPageLayout>
   );
 };

@@ -1,6 +1,6 @@
 import { Theme } from '@logto/schemas';
 import type { TFuncKey } from 'i18next';
-import { useContext } from 'react';
+import { type ReactNode, useContext } from 'react';
 import { type To } from 'react-router-dom';
 
 import StaticPageLayout from '@/Layout/StaticPageLayout';
@@ -30,7 +30,7 @@ type Props = {
   readonly rawMessage?: string;
   readonly isNavbarHidden?: boolean;
   readonly primaryAction?: ActionProps;
-  readonly secondaryAction?: ActionProps;
+  readonly footer?: ReactNode;
 };
 
 const ErrorPage = ({
@@ -39,7 +39,7 @@ const ErrorPage = ({
   rawMessage,
   isNavbarHidden,
   primaryAction,
-  secondaryAction,
+  footer,
 }: Props) => {
   const { theme } = useContext(PageContext);
   const navigate = useNavigateWithPreservedSearchParams();
@@ -76,29 +76,17 @@ const ErrorPage = ({
           <div className={styles.message}>{rawMessage ?? <DynamicT forKey={message} />}</div>
         )}
         <SupportInfo />
-        {(primaryAction ?? secondaryAction) && (
+        {primaryAction && (
           <div className={styles.actions}>
-            {primaryAction && (
-              <Button
-                className={styles.actionButton}
-                title={primaryAction.title}
-                isLoading={primaryAction.isLoading}
-                onClick={() => {
-                  handleActionClick(primaryAction);
-                }}
-              />
-            )}
-            {secondaryAction && (
-              <Button
-                className={styles.actionButton}
-                type="secondary"
-                title={secondaryAction.title}
-                isLoading={secondaryAction.isLoading}
-                onClick={() => {
-                  handleActionClick(secondaryAction);
-                }}
-              />
-            )}
+            <Button
+              className={styles.actionButton}
+              title={primaryAction.title}
+              isLoading={primaryAction.isLoading}
+              onClick={() => {
+                handleActionClick(primaryAction);
+              }}
+            />
+            {footer}
           </div>
         )}
       </div>

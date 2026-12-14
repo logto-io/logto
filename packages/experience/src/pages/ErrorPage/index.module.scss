@@ -24,7 +24,6 @@
 .actions {
   @include _.flex-column;
   @include _.full-width;
-  gap: _.unit(3);
   margin-top: _.unit(4);
 }
 

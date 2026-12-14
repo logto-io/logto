@@ -171,19 +171,21 @@ describe('Consent incremental organization consent', () => {
         redirectTo: 'https://example.com/callback?error=access_denied&state=abc',
       });
 
-      const { getByText, queryByText } = renderConsent();
+      const { getByRole, queryByText } = renderConsent();
 
       await waitFor(() => {
         expect(queryByText('error.organization_access_denied')).not.toBeNull();
       });
 
       expect(queryByText('error.organization_membership_required')).not.toBeNull();
-      expect(queryByText('action.use_another_account')).not.toBeNull();
+      expect(
+        getByRole('link', { name: 'action.use_another_account' }).getAttribute('href')
+      ).toMatch(/^\/sign-in/);
       expect(queryByText('action.authorize')).toBeNull();
       expect(mockedAbortInteraction).not.toHaveBeenCalled();
       expect(replace).not.toHaveBeenCalled();
 
-      fireEvent.click(getByText('action.back'));
+      fireEvent.click(getByRole('button', { name: 'action.back' }));
       await waitFor(() => {
         expect(replace).toHaveBeenCalledWith(
           'https://example.com/callback?error=access_denied&state=abc'
