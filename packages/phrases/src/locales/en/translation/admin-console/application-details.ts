@@ -20,6 +20,7 @@ const application_details = {
   refresh_token_settings_description: 'Manage the refresh token rules for this application.',
   provider_token_access: {
     token_storage: 'Token storage',
+    storage_unavailable: 'Unavailable',
     title: 'Provider token access',
     description:
       'Choose which social connectors this app can retrieve user access tokens from. The app can use tokens stored in Secret Vault to call the provider’s API on a user’s behalf, even after they sign out of Logto.',

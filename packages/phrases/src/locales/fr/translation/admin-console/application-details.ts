@@ -21,6 +21,7 @@ const application_details = {
     'Gérez les règles du jeton de rafraîchissement pour cette application.',
   provider_token_access: {
     token_storage: 'Stockage des jetons',
+    storage_unavailable: 'Indisponible',
     title: 'Accès aux jetons du fournisseur',
     description:
       'Choisissez les connecteurs sociaux via lesquels cette application peut récupérer les jetons d’accès des utilisateurs. Grâce aux jetons stockés dans Secret Vault, elle peut appeler l’API du fournisseur au nom des utilisateurs, même après leur déconnexion de Logto.',

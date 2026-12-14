@@ -21,6 +21,7 @@ const application_details = {
     'Gestisci le regole dei token di aggiornamento per questa applicazione.',
   provider_token_access: {
     token_storage: 'Memorizzazione dei token',
+    storage_unavailable: 'Non disponibile',
     title: 'Accesso ai token del provider',
     description:
       'Scegli i connettori social tramite i quali questa app può recuperare i token di accesso degli utenti. Con i token memorizzati in Secret Vault, l’app può chiamare l’API del provider per conto degli utenti anche dopo che hanno effettuato la disconnessione da Logto.',

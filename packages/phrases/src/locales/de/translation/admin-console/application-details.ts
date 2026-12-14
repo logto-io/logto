@@ -22,6 +22,7 @@ const application_details = {
     'Verwalten Sie die Auffrischungstoken-Regeln für diese Anwendung.',
   provider_token_access: {
     token_storage: 'Tokenspeicherung',
+    storage_unavailable: 'Nicht verfügbar',
     title: 'Zugriff auf Anbieter-Tokens',
     description:
       'Wählen Sie die Social-Konnektoren aus, über die diese App Zugriffstokens von Benutzern abrufen darf. Mit den in Secret Vault gespeicherten Tokens kann die App die API des Anbieters im Namen der Benutzer aufrufen, auch nachdem sie sich von Logto abgemeldet haben.',

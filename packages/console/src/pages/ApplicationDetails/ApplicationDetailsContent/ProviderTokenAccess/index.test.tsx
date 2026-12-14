@@ -156,10 +156,21 @@ describe('provider token access', () => {
   });
 
   it('identifies grants by ID when their connector is unavailable', async () => {
-    renderPage(jest.fn().mockResolvedValue([{ connectorId: 'missing' }]));
+    const getGrants = jest.fn().mockResolvedValue([{ connectorId: 'missing' }]);
+    renderPage(getGrants);
     const toggle = await checkbox('missing', '');
+    expect(
+      within(screen.getByRole('row', { name: /missing/ })).getByText('Unavailable')
+    ).toBeDefined();
     fireEvent.click(toggle);
     expect(screen.getByRole('dialog').textContent).toContain('through connector missing?');
+    getGrants.mockResolvedValue([]);
+    clickInDialog('Confirm');
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    expect(mockDelete).toHaveBeenCalledWith(`${grantsPath}/missing`);
+    expect(screen.queryByRole('checkbox', { name: /missing/ })).toBeNull();
   });
 
   it('displays grants without enabling edits until write access is confirmed', async () => {
@@ -193,6 +204,50 @@ describe('provider token access', () => {
     expect(screen.queryByRole('checkbox')).toBeNull();
   });
 
+  it.each([
+    { action: 'grant', write: mockPut, granted: true },
+    { action: 'revoke', write: mockDelete, granted: false },
+  ])('shows the saved state when the $action response is lost', async ({ write, granted }) => {
+    const grants = [{ connectorId: github.id }];
+    const getGrants = jest
+      .fn()
+      .mockResolvedValueOnce(granted ? [] : grants)
+      .mockResolvedValue(granted ? grants : []);
+    write.mockRejectedValueOnce(new Error('Response lost'));
+    renderPage(getGrants);
+
+    fireEvent.click(await checkbox(github.id));
+    clickInDialog('Confirm');
+
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+    const updatedToggle = await checkbox(github.id);
+    expect(updatedToggle.checked).toBe(granted);
+    expect(write).toHaveBeenCalledTimes(1);
+  });
+
+  it('hides stale switches when the write and the follow-up read both fail', async () => {
+    mockPut.mockRejectedValueOnce(new Error('Response lost'));
+    const getGrants = jest
+      .fn()
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new Error('Could not verify grants'))
+      .mockResolvedValue([{ connectorId: github.id }]);
+    renderPage(getGrants);
+
+    fireEvent.click(await checkbox(github.id));
+    clickInDialog('Confirm');
+
+    await screen.findByText('Could not verify grants');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    const updatedToggle = await checkbox(github.id);
+    expect(updatedToggle.checked).toBe(true);
+    expect(mockPut).toHaveBeenCalledTimes(1);
+  });
+
   it('keeps the original state and lets the admin retry a failed write', async () => {
     mockPut.mockRejectedValueOnce(new Error('offline'));
     const getGrants = jest.fn().mockResolvedValue([]);
@@ -201,14 +256,18 @@ describe('provider token access', () => {
     fireEvent.click(web);
     clickInDialog('Confirm');
     await waitFor(() => {
-      expect(mockPut).toHaveBeenCalledTimes(1);
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Confirm' }).disabled).toBe(
+        false
+      );
     });
-    expect(web.checked).toBe(false);
-    expect(screen.getByRole('dialog')).toBeDefined();
+    expect(getGrants).toHaveBeenCalledTimes(2);
+    expect(mockPut).toHaveBeenCalledTimes(1);
     getGrants.mockResolvedValue([{ connectorId: github.id }]);
     clickInDialog('Confirm');
     await waitFor(() => {
-      expect(web.checked).toBe(true);
+      expect(screen.queryByRole('dialog')).toBeNull();
     });
+    const updatedToggle = await checkbox(github.id);
+    expect(updatedToggle.checked).toBe(true);
   });
 });

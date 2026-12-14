@@ -19,6 +19,7 @@ const application_details = {
   refresh_token_settings_description: '管理此應用程式的刷新令牌規則。',
   provider_token_access: {
     token_storage: '權杖儲存',
+    storage_unavailable: '無法使用',
     title: '供應商權杖存取',
     description:
       '選擇允許此應用程式透過哪些社交連接器取得用戶的存取權杖。即使用戶已登出 Logto，應用程式仍可使用儲存在 Secret Vault 中的權杖，代表用戶呼叫供應商的 API。',

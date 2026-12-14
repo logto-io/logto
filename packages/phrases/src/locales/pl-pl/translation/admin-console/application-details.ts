@@ -21,6 +21,7 @@ const application_details = {
     'Zarządzaj zasadami dotyczącymi tokena odświeżania dla tej aplikacji.',
   provider_token_access: {
     token_storage: 'Przechowywanie tokenów',
+    storage_unavailable: 'Niedostępne',
     title: 'Dostęp do tokenów dostawcy',
     description:
       'Wybierz konektory społecznościowe, przez które ta aplikacja może pobierać tokeny dostępu użytkowników. Dzięki tokenom zapisanym w Secret Vault aplikacja może wywoływać API dostawcy w imieniu użytkowników, nawet po ich wylogowaniu z Logto.',

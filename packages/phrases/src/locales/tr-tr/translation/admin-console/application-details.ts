@@ -20,6 +20,7 @@ const application_details = {
   refresh_token_settings_description: 'Bu uygulama için yenileme belirteci kurallarını yönetin.',
   provider_token_access: {
     token_storage: 'Belirteç depolama',
+    storage_unavailable: 'Kullanılamıyor',
     title: 'Sağlayıcı belirteçlerine erişim',
     description:
       'Bu uygulamanın hangi sosyal bağlayıcılar üzerinden kullanıcı erişim belirteçlerini alabileceğini seçin. Uygulama, kullanıcılar Logto oturumlarını kapattıktan sonra bile Secret Vault’ta saklanan belirteçlerle kullanıcılar adına sağlayıcının API’sini çağırabilir.',

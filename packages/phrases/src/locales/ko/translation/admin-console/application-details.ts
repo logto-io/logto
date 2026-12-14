@@ -20,6 +20,7 @@ const application_details = {
   refresh_token_settings_description: '이 어플리케이션을 위한 Refresh 토큰 규칙을 관리하세요.',
   provider_token_access: {
     token_storage: '토큰 저장',
+    storage_unavailable: '사용 불가',
     title: '제공자 토큰 접근',
     description:
       '이 앱이 사용자 액세스 토큰을 가져올 수 있는 소셜 커넥터를 선택하세요. 사용자가 Logto에서 로그아웃한 후에도 앱은 Secret Vault에 저장된 토큰을 사용해 사용자를 대신하여 제공자의 API를 호출할 수 있습니다.',

@@ -21,6 +21,7 @@ const application_details = {
     'このアプリケーションのリフレッシュトークン規則を管理します。',
   provider_token_access: {
     token_storage: 'トークンの保存',
+    storage_unavailable: '利用不可',
     title: 'プロバイダーのトークンへのアクセス',
     description:
       'このアプリがユーザーのアクセストークンを取得できるソーシャルコネクターを選択してください。ユーザーが Logto からサインアウトした後も、アプリは Secret Vault に保存されたトークンを使って、ユーザーに代わってプロバイダーの API を呼び出せます。',

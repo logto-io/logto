@@ -87,6 +87,17 @@ function ProviderTokenAccess({ application }: Props) {
       setChange(undefined);
       toast.success(t('general.saved'));
     } catch (error: unknown) {
+      // The write may have succeeded before the response was lost. Clear the cached
+      // grants so a failed revalidation shows the table's retry action instead of stale switches.
+      const currentGrants = await grants.mutate(undefined, { revalidate: true });
+      if (
+        !currentGrants ||
+        currentGrants.some((item) => item.connectorId === connectorId) === grant
+      ) {
+        setChange(undefined);
+        return;
+      }
+
       // The API client already displays HTTP errors.
       if (!(error instanceof HTTPError)) {
         toast.error(t('general.unknown_error'));
@@ -140,10 +151,15 @@ function ProviderTokenAccess({ application }: Props) {
             title: t('application_details.provider_token_access.token_storage'),
             dataIndex: 'storage',
             colSpan: 2,
-            render: ({ connector }) =>
-              connector?.enableTokenStorage && connector.isTokenStorageSupported
+            render: ({ connector }) => {
+              if (!connector) {
+                return t('application_details.provider_token_access.storage_unavailable');
+              }
+
+              return connector.enableTokenStorage && connector.isTokenStorageSupported
                 ? t('actions.status.enabled')
-                : t('actions.status.disabled'),
+                : t('actions.status.disabled');
+            },
           },
           {
             title: t('application_details.provider_token_access.title'),

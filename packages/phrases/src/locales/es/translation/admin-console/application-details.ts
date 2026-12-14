@@ -21,6 +21,7 @@ const application_details = {
     'Gestiona las reglas del token de actualización para esta aplicación.',
   provider_token_access: {
     token_storage: 'Almacenamiento de tokens',
+    storage_unavailable: 'No disponible',
     title: 'Acceso a tokens del proveedor',
     description:
       'Elige los conectores sociales a través de los cuales esta aplicación puede obtener tokens de acceso de los usuarios. Con los tokens almacenados en Secret Vault, la aplicación puede llamar a la API del proveedor en nombre de los usuarios incluso después de que cierren sesión en Logto.',

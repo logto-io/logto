@@ -19,6 +19,7 @@ const application_details = {
   refresh_token_settings_description: '管理此应用程序的刷新令牌规则。',
   provider_token_access: {
     token_storage: '令牌存储',
+    storage_unavailable: '不可用',
     title: '提供方令牌访问',
     description:
       '选择允许此应用通过哪些社交连接器获取用户的访问令牌。即使用户已退出 Logto，应用仍可使用存储在 Secret Vault 中的令牌，代表用户调用提供方的 API。',

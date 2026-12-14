@@ -20,6 +20,7 @@ const application_details = {
   refresh_token_settings_description: 'จัดการกฎ refresh token สำหรับแอปพลิเคชันนี้',
   provider_token_access: {
     token_storage: 'การจัดเก็บโทเค็น',
+    storage_unavailable: 'ไม่พร้อมใช้งาน',
     title: 'การเข้าถึงโทเค็นของผู้ให้บริการ',
     description:
       'เลือกตัวเชื่อมต่อโซเชียลที่แอปนี้สามารถใช้ดึงโทเค็นการเข้าถึงของผู้ใช้ได้ แอปสามารถใช้โทเค็นที่เก็บไว้ใน Secret Vault เพื่อเรียก API ของผู้ให้บริการในนามของผู้ใช้ได้ แม้ผู้ใช้จะออกจากระบบ Logto แล้วก็ตาม',

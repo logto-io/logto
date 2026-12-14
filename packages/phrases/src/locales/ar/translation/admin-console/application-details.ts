@@ -20,6 +20,7 @@ const application_details = {
   refresh_token_settings_description: 'إدارة قواعد رمز التحديث لهذا التطبيق.',
   provider_token_access: {
     token_storage: 'تخزين الرموز',
+    storage_unavailable: 'غير متاح',
     title: 'الوصول إلى رموز المزوّد',
     description:
       'اختر الموصّلات الاجتماعية التي يمكن لهذا التطبيق استرجاع رموز وصول المستخدمين من خلالها. يمكن للتطبيق استخدام الرموز المخزّنة في Secret Vault لاستدعاء واجهة برمجة تطبيقات المزوّد نيابةً عن المستخدم، حتى بعد تسجيل خروجه من Logto.',
