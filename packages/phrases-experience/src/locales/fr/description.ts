@@ -159,6 +159,7 @@ const description = {
   new_permissions_requested: 'Nouvelles autorisations demandées',
   already_approved_permissions: 'Autorisations déjà approuvées',
   search_organizations: 'Rechercher des organisations',
+  select_an_organization: 'Sélectionner une organisation',
   no_organizations_found: 'Aucune organisation trouvée',
 };
 

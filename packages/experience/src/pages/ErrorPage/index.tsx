@@ -76,16 +76,18 @@ const ErrorPage = ({
           <div className={styles.message}>{rawMessage ?? <DynamicT forKey={message} />}</div>
         )}
         <SupportInfo />
-        {primaryAction && (
+        {(primaryAction ?? footer) && (
           <div className={styles.actions}>
-            <Button
-              className={styles.actionButton}
-              title={primaryAction.title}
-              isLoading={primaryAction.isLoading}
-              onClick={() => {
-                handleActionClick(primaryAction);
-              }}
-            />
+            {primaryAction && (
+              <Button
+                className={styles.actionButton}
+                title={primaryAction.title}
+                isLoading={primaryAction.isLoading}
+                onClick={() => {
+                  handleActionClick(primaryAction);
+                }}
+              />
+            )}
             {footer}
           </div>
         )}

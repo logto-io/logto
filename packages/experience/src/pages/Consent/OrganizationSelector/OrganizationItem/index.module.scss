@@ -22,12 +22,12 @@
     white-space: nowrap;
   }
 
+  .placeholder {
+    color: var(--color-type-secondary);
+  }
+
   &.interactive {
     cursor: pointer;
-
-    &:hover {
-      background-color: var(--color-overlay-neutral-hover);
-    }
   }
 
   &[data-selected='true'] {

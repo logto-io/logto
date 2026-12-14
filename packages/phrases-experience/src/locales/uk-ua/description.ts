@@ -157,6 +157,7 @@ const description = {
   new_permissions_requested: 'Нові запитані дозволи',
   already_approved_permissions: 'Вже схвалені дозволи',
   search_organizations: 'Пошук організацій',
+  select_an_organization: 'Виберіть організацію',
   no_organizations_found: 'Організацій не знайдено',
 };
 

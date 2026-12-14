@@ -137,6 +137,7 @@ const description = {
   new_permissions_requested: '请求的新权限',
   already_approved_permissions: '已批准的权限',
   search_organizations: '搜索组织',
+  select_an_organization: '选择组织',
   no_organizations_found: '未找到组织',
 };
 

@@ -157,6 +157,7 @@ const description = {
   new_permissions_requested: 'Nowe żądane uprawnienia',
   already_approved_permissions: 'Już zatwierdzone uprawnienia',
   search_organizations: 'Szukaj organizacji',
+  select_an_organization: 'Wybierz organizację',
   no_organizations_found: 'Nie znaleziono organizacji',
 };
 

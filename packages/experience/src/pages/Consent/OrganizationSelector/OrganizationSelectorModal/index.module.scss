@@ -46,6 +46,10 @@
   overflow-y: auto;
 }
 
+.organizationItem:hover {
+  background-color: var(--color-overlay-neutral-hover);
+}
+
 .consentStatus {
   font: var(--font-body-3);
   color: var(--color-type-secondary);

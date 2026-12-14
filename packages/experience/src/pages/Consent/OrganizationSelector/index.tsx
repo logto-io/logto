@@ -70,7 +70,6 @@ const OrganizationSelector = ({
         data-active={!isReadOnly && showDropdown}
       >
         <OrganizationItem
-          className={styles.selectedOrganization}
           organization={selectedOrganization}
           suffixElement={!isReadOnly && <ExpandableIcon className={styles.expandButton} />}
           onSelect={

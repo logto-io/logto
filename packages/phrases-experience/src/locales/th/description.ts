@@ -152,6 +152,7 @@ const description = {
   new_permissions_requested: 'สิทธิ์ใหม่ที่ร้องขอ',
   already_approved_permissions: 'สิทธิ์ที่อนุมัติแล้ว',
   search_organizations: 'ค้นหาองค์กร',
+  select_an_organization: 'เลือกองค์กร',
   no_organizations_found: 'ไม่พบองค์กร',
 };
 

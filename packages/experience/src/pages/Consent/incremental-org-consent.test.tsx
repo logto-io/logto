@@ -217,7 +217,7 @@ describe('Consent incremental organization consent', () => {
       const { findByText, getByText, getAllByText } = renderConsent();
       await findByText('description.authorize_personal_data_usage');
       expect(getAllByText('Read invoices')).toHaveLength(1);
-      fireEvent.click(getByText('description.search_organizations'));
+      fireEvent.click(getByText('description.select_an_organization'));
       fireEvent.click(getByText('Alpha'));
       expect(getAllByText('Read invoices')).toHaveLength(2);
     });
@@ -290,7 +290,7 @@ describe('Consent incremental organization consent', () => {
         const { findByRole, getByText } = renderConsent();
         const authorize = await findByRole('button', { name: 'action.authorize' });
         expect(authorize.hasAttribute('disabled')).toBe(true);
-        fireEvent.click(getByText('description.search_organizations'));
+        fireEvent.click(getByText('description.select_an_organization'));
         fireEvent.click(getByText('Alpha'));
         expect(getByText('action.authorize')).toBeTruthy();
         expect(authorize.hasAttribute('disabled')).toBe(false);

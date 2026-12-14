@@ -151,6 +151,7 @@ const description = {
   new_permissions_requested: 'Yeni istenen izinler',
   already_approved_permissions: 'Zaten onaylanmış izinler',
   search_organizations: 'Organizasyonlarda ara',
+  select_an_organization: 'Bir organizasyon seçin',
   no_organizations_found: 'Organizasyon bulunamadı',
 };
 

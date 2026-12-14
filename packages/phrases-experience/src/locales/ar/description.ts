@@ -151,6 +151,7 @@ const description = {
   new_permissions_requested: 'أذونات جديدة مطلوبة',
   already_approved_permissions: 'أذونات تمت الموافقة عليها مسبقاً',
   search_organizations: 'ابحث في المؤسسات',
+  select_an_organization: 'اختر مؤسسة',
   no_organizations_found: 'لم يتم العثور على مؤسسات',
 };
 

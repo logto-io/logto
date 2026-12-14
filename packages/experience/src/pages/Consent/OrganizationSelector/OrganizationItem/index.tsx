@@ -44,8 +44,8 @@ const OrganizationItem = ({
       ) : (
         <OrganizationIcon className={styles.icon} />
       )}
-      <div className={styles.organizationName}>
-        {organization?.name ?? t('description.search_organizations')}
+      <div className={classNames(styles.organizationName, !organization && styles.placeholder)}>
+        {organization?.name ?? t('description.select_an_organization')}
       </div>
       {suffixElement}
     </div>

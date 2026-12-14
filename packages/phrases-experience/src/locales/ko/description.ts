@@ -145,6 +145,7 @@ const description = {
   new_permissions_requested: '새로 요청된 권한',
   already_approved_permissions: '이미 승인된 권한',
   search_organizations: '조직 검색',
+  select_an_organization: '조직 선택',
   no_organizations_found: '조직을 찾을 수 없습니다',
 };
 

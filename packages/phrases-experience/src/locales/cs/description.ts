@@ -153,6 +153,7 @@ const description = {
   new_permissions_requested: 'Nově požadovaná oprávnění',
   already_approved_permissions: 'Již schválená oprávnění',
   search_organizations: 'Hledat organizace',
+  select_an_organization: 'Vyberte organizaci',
   no_organizations_found: 'Nebyly nalezeny žádné organizace',
 };
 
