@@ -218,11 +218,43 @@ export default function initOidc(
   };
 
   /**
+   * The API scopes a registered third-party app enables for user consent on `indicator`: its
+   * personal configuration, plus its organization configuration when the request asks for
+   * `UserScope.Organizations`. Live roles are not read; token issuance trims by them.
+   */
+  const findEnabledConsentApiScopes = async (
+    clientId: string,
+    indicator: string,
+    includeOrganizationScopes: boolean
+  ) => {
+    const {
+      getApplicationUserConsentResourceScopes,
+      getApplicationUserConsentOrganizationResourceScopes,
+    } = libraries.applications;
+    const [personalResources, organizationResources] = await Promise.all([
+      getApplicationUserConsentResourceScopes(clientId),
+      includeOrganizationScopes
+        ? getApplicationUserConsentOrganizationResourceScopes(clientId)
+        : [],
+    ]);
+    const findScopes = (resources: typeof personalResources) =>
+      resources.find(({ resource }) => resource.indicator === indicator)?.scopes ?? [];
+
+    return deduplicateByKey(
+      [...findScopes(personalResources), ...findScopes(organizationResources)],
+      'id'
+    );
+  };
+
+  /**
    * Resolve consent/authorization-stage API scopes for third-party and CIMD clients.
-   * Returns only personal scopes when `requestsOrganizationsScope` is false; otherwise unions
-   * `(globalRoles ∩ personalConfig)` with `(orgRoles(targetOrganizations) ∩ orgConfig)`,
-   * narrowing registered apps to consented organizations on post-consent resume or repeat auth
-   * whose Grant already holds `UserScope.Organizations`.
+   *
+   * With dev features on, registered third-party apps offer every scope they enable (see
+   * {@link findEnabledConsentApiScopes}). Otherwise this returns only personal scopes when
+   * `requestsOrganizationsScope` is false, and else unions `(globalRoles ∩ personalConfig)` with
+   * `(orgRoles(targetOrganizations) ∩ orgConfig)`, narrowing registered apps to consented
+   * organizations on post-consent resume or repeat auth whose Grant already holds
+   * `UserScope.Organizations`.
    */
   const findConsentStageApiScopes = async ({
     clientId,
@@ -245,6 +277,14 @@ export default function initOidc(
   }) => {
     if (!userId) {
       return [];
+    }
+
+    // Registered third-party apps offer every API scope they enable, regardless of live roles, so a
+    // scope the user gains a role for later is already consented and an organization-only approval
+    // never stands in for a personal one.
+    // DEV: Incremental organization consent
+    if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient) {
+      return findEnabledConsentApiScopes(clientId, indicator, requestsOrganizationsScope);
     }
 
     if (!requestsOrganizationsScope) {
@@ -271,6 +311,50 @@ export default function initOidc(
 
     return deduplicateByKey([...personalScopes, ...organizationScopes], 'id');
   };
+  /**
+   * Resolve consent/authorization-stage scopes of reserved resources (such as
+   * `ReservedResource.Organization`) for third-party and CIMD clients.
+   */
+  const findConsentStageReservedScopes = async ({
+    clientId,
+    userId,
+    indicator,
+    organizationId,
+    treatAsCimdClient,
+    requestsOrganizationsScope,
+  }: {
+    clientId: string;
+    userId: string | undefined;
+    indicator: string;
+    organizationId: string | undefined;
+    treatAsCimdClient: boolean;
+    requestsOrganizationsScope: boolean;
+  }): Promise<ReadonlyArray<{ name: string }>> => {
+    // Offer the org scopes the app enables, and none when the request lacks
+    // `UserScope.Organizations` (`organization_id` alone only brands the sign-in), matching what
+    // the incremental consent submission grants.
+    // DEV: Incremental organization consent
+    if (EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient) {
+      return requestsOrganizationsScope
+        ? libraries.applications.getApplicationUserConsentOrganizationScopes(clientId)
+        : [];
+    }
+
+    const scopes = await findResourceScopes({
+      queries,
+      libraries,
+      indicator,
+      findFromOrganizations: true,
+      organizationId,
+      applicationId: clientId,
+      userId,
+    });
+
+    return treatAsCimdClient
+      ? filterResourceScopesForTheCimdClient(queries, indicator, scopes)
+      : filterResourceScopesForTheThirdPartyApplication(libraries, clientId, indicator, scopes);
+  };
+
   const getResourceServerInfoCore = async ({
     indicator,
     clientId,
@@ -348,29 +432,19 @@ export default function initOidc(
         };
       }
 
-      // Preserve `ReservedResource.Organization` resolution on consent/authorization routes.
-      const scopes = await findResourceScopes({
-        queries,
-        libraries,
-        indicator,
-        findFromOrganizations: true,
-        organizationId,
-        applicationId: clientId,
+      const reservedScopes = await findConsentStageReservedScopes({
+        clientId,
         userId,
+        indicator,
+        organizationId,
+        treatAsCimdClient,
+        requestsOrganizationsScope,
       });
-      const filteredScopes = treatAsCimdClient
-        ? await filterResourceScopesForTheCimdClient(queries, indicator, scopes)
-        : await filterResourceScopesForTheThirdPartyApplication(
-            libraries,
-            clientId,
-            indicator,
-            scopes
-          );
 
       return {
         ...getSharedResourceServerData(envSet),
         accessTokenTTL,
-        scope: filteredScopes.map(({ name }) => name).join(' '),
+        scope: reservedScopes.map(({ name }) => name).join(' '),
       };
     }
 
@@ -519,7 +593,7 @@ export default function initOidc(
     interactions: {
       // Evaluate `acr_values` and `max_age` strictly and route step-up prompts; without the policy
       // the provider ignores `acr_values`, which OIDC treats as voluntary.
-      policy: buildInteractionPolicy(),
+      policy: buildInteractionPolicy({ envSet, queries, libraries }),
       url: async (ctx, { params: { client_id: appId }, prompt }) => {
         const params = trySafe(() => extraParamsObjectGuard.parse(ctx.oidc.params ?? {})) ?? {};
         const resolvedAppId = readOptionalQueryString(appId);
