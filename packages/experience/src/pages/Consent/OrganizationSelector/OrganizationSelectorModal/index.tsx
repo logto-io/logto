@@ -22,6 +22,8 @@ type Props = {
 };
 
 const MAX_MODAL_HEIGHT = 360;
+// Up to this many organizations fit in the list without scrolling, so a search field adds nothing.
+const MAX_ORGANIZATIONS_WITHOUT_SEARCH = 6;
 
 const OrganizationSelectorModal = ({
   isOpen,
@@ -36,6 +38,8 @@ const OrganizationSelectorModal = ({
   const { isMobile } = usePlatform();
   const [position, setPosition] = useState({});
   const [searchValue, setSearchValue] = useState('');
+  const isSearchEnabled =
+    isIncrementalConsentEnabled && organizations.length > MAX_ORGANIZATIONS_WITHOUT_SEARCH;
 
   const handleClose = useCallback(() => {
     setSearchValue('');
@@ -45,14 +49,14 @@ const OrganizationSelectorModal = ({
   const filteredOrganizations = useMemo(() => {
     const query = searchValue.trim().toLowerCase();
 
-    if (!isIncrementalConsentEnabled || !query) {
+    if (!isSearchEnabled || !query) {
       return organizations;
     }
 
     return organizations.filter(
       ({ id, name }) => name.toLowerCase().includes(query) || id.toLowerCase().includes(query)
     );
-  }, [isIncrementalConsentEnabled, organizations, searchValue]);
+  }, [isSearchEnabled, organizations, searchValue]);
 
   const updatePosition = useCallback(() => {
     const parent = parentElementRef.current;
@@ -70,7 +74,7 @@ const OrganizationSelectorModal = ({
     // The height of each organization item
     const organizationItemHeight = 40;
     // The height of the search input field when enabled
-    const searchInputHeight = isIncrementalConsentEnabled ? 52 : 0;
+    const searchInputHeight = isSearchEnabled ? 52 : 0;
     // The padding around the modal content
     const organizationModalPadding = 8;
 
@@ -86,7 +90,14 @@ const OrganizationSelectorModal = ({
     const maxTop = Math.max(windowHeight - modalContentHeight, offset);
 
     setPosition({ top: Math.min(top + height + offset, maxTop), left, width });
-  }, [organizations.length, isMobile, isOpen, isIncrementalConsentEnabled, parentElementRef]);
+  }, [
+    organizations.length,
+    isMobile,
+    isOpen,
+    isIncrementalConsentEnabled,
+    isSearchEnabled,
+    parentElementRef,
+  ]);
 
   useLayoutEffect(() => {
     updatePosition();
@@ -111,7 +122,7 @@ const OrganizationSelectorModal = ({
       onRequestClose={handleClose}
     >
       <div className={styles.container}>
-        {isIncrementalConsentEnabled && (
+        {isSearchEnabled && (
           <InputField
             name="organization-search"
             type="text"
@@ -146,7 +157,7 @@ const OrganizationSelectorModal = ({
               }}
             />
           ))}
-          {isIncrementalConsentEnabled && filteredOrganizations.length === 0 && (
+          {isSearchEnabled && filteredOrganizations.length === 0 && (
             <div className={styles.emptyState}>{t('description.no_organizations_found')}</div>
           )}
         </div>

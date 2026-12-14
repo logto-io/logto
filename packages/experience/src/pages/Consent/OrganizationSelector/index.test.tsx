@@ -144,10 +144,35 @@ describe('OrganizationSelector', () => {
     ];
     const onSelect = jest.fn();
 
-    const { getByText, getByPlaceholderText, queryByText, getAllByText } = renderWithPageContext(
+    // A short list is visible at a glance, so the modal has no search field
+    const shortListRender = renderWithPageContext(
       <OrganizationSelector
         isIncrementalConsentEnabled
         organizations={organizations}
+        selectedOrganization={organizations[0]}
+        onSelect={jest.fn()}
+      />
+    );
+    fireEvent.click(shortListRender.getByText('Alpha Team'));
+    expect(shortListRender.queryByText('Gamma')).not.toBeNull();
+    expect(shortListRender.queryByPlaceholderText('description.search_organizations')).toBeNull();
+    shortListRender.unmount();
+
+    const longList: Organization[] = [
+      ...organizations,
+      ...['Delta', 'Epsilon', 'Zeta', 'Eta'].map((name) => ({
+        id: `org_${name.toLowerCase()}`,
+        name,
+        isOrganizationConsented: true,
+        missingResourceScopes: [],
+        consentedResourceScopes: [],
+      })),
+    ];
+
+    const { getByText, getByPlaceholderText, queryByText, getAllByText } = renderWithPageContext(
+      <OrganizationSelector
+        isIncrementalConsentEnabled
+        organizations={longList}
         selectedOrganization={organizations[0]}
         onSelect={onSelect}
       />
@@ -159,7 +184,7 @@ describe('OrganizationSelector', () => {
     fireEvent.click(getByText('Alpha Team'));
 
     const searchInput = getByPlaceholderText('description.search_organizations');
-    expect(getAllByText('description.consented')).toHaveLength(1);
+    expect(getAllByText('description.consented')).toHaveLength(5);
     expect(getByText('description.consent_required')).toBeTruthy();
     expect(getByText('description.new_permissions_requested')).toBeTruthy();
 
