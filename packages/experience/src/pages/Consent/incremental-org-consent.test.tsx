@@ -159,7 +159,7 @@ describe('Consent incremental organization consent', () => {
       });
     });
 
-    it('renders non-member denial state without auto-redirect and aborts only on manual back click', async () => {
+    it('aborts only when the non-member chooses to return to the app', async () => {
       mockedGetConsentInfo.mockRejectedValueOnce(
         createHttpError({
           code: 'organization.require_membership',
@@ -185,7 +185,7 @@ describe('Consent incremental organization consent', () => {
       expect(mockedAbortInteraction).not.toHaveBeenCalled();
       expect(replace).not.toHaveBeenCalled();
 
-      fireEvent.click(getByRole('button', { name: 'action.back' }));
+      fireEvent.click(getByRole('button', { name: 'action.return_to_app' }));
       await waitFor(() => {
         expect(replace).toHaveBeenCalledWith(
           'https://example.com/callback?error=access_denied&state=abc'

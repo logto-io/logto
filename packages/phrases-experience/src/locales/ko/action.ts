@@ -12,6 +12,7 @@ const action = {
   bind: '{{address}}로 연동',
   bind_and_continue: '연동하고 계속하기',
   back: '뒤로 가기',
+  return_to_app: '앱으로 돌아가기',
   nav_back: '뒤로',
   nav_skip: '건너뛰기',
   agree: '동의',

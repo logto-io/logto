@@ -207,7 +207,7 @@ const Consent = () => {
         title="error.organization_access_denied"
         message="error.organization_membership_required"
         primaryAction={{
-          title: 'action.back',
+          title: 'action.return_to_app',
           isLoading: isCancelLoading,
           onClick: () => {
             void cancelHandler(consentData?.redirectUri);

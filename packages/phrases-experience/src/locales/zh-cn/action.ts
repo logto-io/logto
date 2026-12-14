@@ -12,6 +12,7 @@ const action = {
   bind: '绑定到 {{address}}',
   bind_and_continue: '绑定并继续',
   back: '返回',
+  return_to_app: '返回应用',
   nav_back: '返回',
   nav_skip: '跳过',
   agree: '同意',

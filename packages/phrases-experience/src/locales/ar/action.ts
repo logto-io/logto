@@ -12,6 +12,7 @@ const action = {
   bind: 'ربط مع {{address}}',
   bind_and_continue: 'ربط ومتابعة',
   back: 'العودة',
+  return_to_app: 'العودة إلى التطبيق',
   nav_back: 'رجوع',
   nav_skip: 'تخطي',
   agree: 'موافق',

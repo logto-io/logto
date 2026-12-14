@@ -12,6 +12,7 @@ const action = {
   bind: 'Collega con {{address}}',
   bind_and_continue: 'Collega e continua',
   back: 'Torna indietro',
+  return_to_app: 'Torna all’app',
   nav_back: 'Indietro',
   nav_skip: 'Salta',
   agree: 'Accetto',

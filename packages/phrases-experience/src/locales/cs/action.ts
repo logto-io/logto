@@ -12,6 +12,7 @@ const action = {
   bind: 'Propojit s {{address}}',
   bind_and_continue: 'Propojit a pokračovat',
   back: 'Jít zpět',
+  return_to_app: 'Zpět do aplikace',
   nav_back: 'Zpět',
   nav_skip: 'Přeskočit',
   agree: 'Souhlasím',

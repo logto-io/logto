@@ -12,6 +12,7 @@ const action = {
   bind: 'Mit {{address}} verknüpfen',
   bind_and_continue: 'Verknüpfen und weiter',
   back: 'Gehe zurück',
+  return_to_app: 'Zurück zur App',
   nav_back: 'Zurück',
   nav_skip: 'Überspringen',
   agree: 'Zustimmen',

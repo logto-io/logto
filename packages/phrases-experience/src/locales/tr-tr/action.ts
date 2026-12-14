@@ -12,6 +12,7 @@ const action = {
   bind: '{{address}} ile birleştir',
   bind_and_continue: 'Bağla ve devam et',
   back: 'Geri Dön',
+  return_to_app: 'Uygulamaya dön',
   nav_back: 'Geri',
   nav_skip: 'Atla',
   agree: 'Kabul Et',

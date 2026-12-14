@@ -71,7 +71,7 @@ describe('consent cancellation and account switching', () => {
         await organizationApi.cleanUp();
       });
 
-      it.each(['Go back', 'Use another account'])(
+      it.each(['Return to app', 'Use another account'])(
         'handles %s after access is denied',
         async (action) => {
           const nonMember = await createDefaultTenantUserWithPassword();
@@ -92,7 +92,7 @@ describe('consent cancellation and account switching', () => {
             );
             await experience.toMatchElement('body', { text: 'Organization access denied' });
 
-            if (action === 'Go back') {
+            if (action === 'Return to app') {
               await experience.toClickButton(action);
               const callback = new URL(experience.page.url());
               expect(`${callback.origin}${callback.pathname}`).toBe(demoAppRedirectUri);

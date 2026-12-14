@@ -12,6 +12,7 @@ const action = {
   bind: 'Vincular con {{address}}',
   bind_and_continue: 'Vincular y continuar',
   back: 'Regresar',
+  return_to_app: 'Regresar a la aplicación',
   nav_back: 'Atrás',
   nav_skip: 'Omitir',
   agree: 'Aceptar',
