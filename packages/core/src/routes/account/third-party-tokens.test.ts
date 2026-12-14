@@ -3,7 +3,7 @@ import { SecretType } from '@logto/schemas';
 import { pickDefault } from '@logto/shared/esm';
 
 import { mockUser } from '#src/__mocks__/index.js';
-import RequestError from '#src/errors/RequestError/index.js';
+import RequestError, { RateLimitRequestError } from '#src/errors/RequestError/index.js';
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
 import type Libraries from '#src/tenants/Libraries.js';
@@ -177,7 +177,7 @@ describe('account third-party token route authorization', () => {
           });
         }
         mockedLibraries.providerTokens.retrieveAccessToken.mockRejectedValueOnce(
-          new RequestError({ code: 'request.rate_limited', status: 429 })
+          new RateLimitRequestError('request.rate_limited', 1)
         );
         const response = await request
           .get('/my-account/' + path + '/access-token')

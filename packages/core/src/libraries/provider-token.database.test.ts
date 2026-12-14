@@ -154,10 +154,14 @@ const withStoredGrants = async (
           ]);
           await Promise.all([
             // A burst for different rows in one process cannot take the last pool connection either.
-            expect(local.retrieveAccessToken(otherGrant)).rejects.toMatchObject({ status: 429 }),
+            expect(local.retrieveAccessToken(otherGrant)).rejects.toMatchObject({
+              status: 429,
+              retryAfter: 1,
+            }),
             expect(remote.retrieveAccessToken(concurrentGrant)).rejects.toMatchObject({
               code: 'request.rate_limited',
               status: 429,
+              retryAfter: 1,
             }),
             expect(pool.oneFirst(sql`select 1`)).resolves.toBe(1),
           ]);

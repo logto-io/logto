@@ -15,7 +15,7 @@ import {
 import { sql, type CommonQueryMethods } from '@silverhand/slonik';
 import { DatabaseError } from 'pg-protocol';
 
-import RequestError from '#src/errors/RequestError/index.js';
+import { RateLimitRequestError } from '#src/errors/RequestError/index.js';
 
 import { buildInsertIntoWithPool } from '../database/insert-into.js';
 import SchemaQueries from '../utils/SchemaQueries.js';
@@ -115,7 +115,8 @@ class SecretQueries extends SchemaQueries<SecretKeys, CreateSecret, Secret> {
       `);
     } catch (error: unknown) {
       if (error instanceof DatabaseError && error.code === '55P03') {
-        throw new RequestError({ code: 'request.rate_limited', status: 429 });
+        // The lock timeout is contention with an in-flight refresh, so the caller can retry.
+        throw new RateLimitRequestError('request.rate_limited', 1);
       }
       throw error;
     }
