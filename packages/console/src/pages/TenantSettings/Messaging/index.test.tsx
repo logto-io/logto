@@ -60,6 +60,7 @@ jest.mock('@/hooks/use-tenant-pathname', () => ({
 }));
 jest.mock('@/hooks/use-theme', () => ({ __esModule: true, default: () => 'light' }));
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
+jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('@/ds-components/OverlayScrollbar', () => ({
   __esModule: true,
