@@ -5,3 +5,8 @@ export const disableAdminPwnedPasswordCheckDescription =
   'user from the Welcome page will hang on the breach check. Scope: admin tenant only ' +
   "— the default tenant's password policy is unaffected and stays admin-controlled " +
   'via the Admin Console.';
+
+export const managementApiCredentialsFileDescription =
+  'Create a Management API M2M application in the default tenant during initial OSS seeding ' +
+  'and write its appId and appSecret to a new JSON file (mode 0600). ' +
+  'Never overwrites an existing file.';

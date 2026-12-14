@@ -41,4 +41,6 @@ export const seedPreConfiguredManagementApiAccessRole = async (
       ${tenantId}
     )
   `);
+
+  return role.id;
 };
