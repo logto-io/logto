@@ -21,7 +21,6 @@ import { buildAppInsightsTelemetry } from '#src/utils/request.js';
 import {
   deserializeEncryptedSecret,
   encryptAndSerializeTokenResponse,
-  encryptTokenResponse,
   isValidAccessTokenResponse,
 } from '#src/utils/secret-encryption.js';
 
@@ -311,13 +310,7 @@ export const createSocialLibrary = (queries: Queries, connectorLibrary: Connecto
         isValidAccessTokenResponse(tokenResponse),
         new RequestError({ code: 'connector.invalid_response', status: 502 })
       );
-      return {
-        access_token: tokenResponse.access_token,
-        ...encryptTokenResponse({
-          ...tokenResponse,
-          refresh_token: tokenResponse.refresh_token ?? refreshToken,
-        }),
-      };
+      return tokenResponse;
     };
   };
 

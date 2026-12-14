@@ -1,13 +1,13 @@
-import type { SocialTokenSetSecret } from '@logto/schemas';
 import type { ExtendableContext } from 'koa';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import type { ProviderTokenSetSecret } from '#src/libraries/provider-token.js';
 import type Libraries from '#src/tenants/Libraries.js';
 
-export const getSocialAccessToken = async (
+export const getProviderAccessToken = async (
   ctx: Pick<ExtendableContext, 'set'>,
   providerTokens: Libraries['providerTokens'],
-  secret: SocialTokenSetSecret
+  secret: ProviderTokenSetSecret
 ) => {
   try {
     return await providerTokens.retrieveAccessToken(secret);

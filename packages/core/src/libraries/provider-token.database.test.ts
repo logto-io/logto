@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto';
 
-import { SecretType, type SocialTokenSetSecret } from '@logto/schemas';
+import {
+  type EnterpriseSsoTokenSetSecret,
+  SecretType,
+  type SocialTokenSetSecret,
+} from '@logto/schemas';
 import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 import Sinon from 'sinon';
 
@@ -17,10 +21,11 @@ const databaseUrl = process.env.CONCURRENCY_TEST_DB_URL;
 const barrier = () => Promise.withResolvers<void>();
 
 // Use an isolated schema so this test never touches the connected tenant's own secrets.
-const withStoredGrant = async (
+const withStoredGrants = async (
   run: (fixture: {
     secrets: SecretQueries;
     account: SocialTokenSetSecret;
+    sso: EnterpriseSsoTokenSetSecret;
     pool: DatabasePool;
     onLockAttempt: () => void;
   }) => Promise<void>
@@ -50,7 +55,7 @@ const withStoredGrant = async (
   const secrets = new SecretQueries(pool);
   const stub = Sinon.stub(EnvSet, 'values').value({
     ...EnvSet.values,
-    databasePoolSize: 4, // One in-flight social refresh per tenant library in this fixture.
+    databasePoolSize: 4, // One in-flight refresh per tenant library in this fixture.
     secretVaultKek: Buffer.alloc(32).toString('base64'),
   });
   try {
@@ -62,6 +67,9 @@ const withStoredGrant = async (
     await pool.query(
       sql`create table secret_social_connector_relations(secret_id text, target text, identity_id text, connector_id text)`
     );
+    await pool.query(sql`create table secret_enterprise_sso_connector_relations (
+      secret_id text, issuer text, identity_id text, sso_connector_id text
+    )`);
     const { metadata, tokenSecret } = encryptTokenResponse({
       access_token: 'old-access',
       refresh_token: 'one-time-refresh',
@@ -78,11 +86,19 @@ const withStoredGrant = async (
       sql`insert into secret_social_connector_relations values ('secret','github','123','github-app')`
     );
     const account = await secrets.findSocialTokenSetSecretByUserIdAndTarget('alice', 'github');
-    if (!account) {
+    await secrets.upsertEnterpriseSsoTokenSetSecret(
+      { id: 'sso-secret', userId: 'alice', metadata, ...tokenSecret },
+      { issuer: 'https://idp.example.com', identityId: '456', ssoConnectorId: 'oidc' }
+    );
+    const sso = await secrets.findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId(
+      'alice',
+      'oidc'
+    );
+    if (!account || !sso) {
       throw new Error('Missing test grant');
     }
 
-    await run({ secrets, pool, account, onLockAttempt });
+    await run({ secrets, pool, account, sso, onLockAttempt });
   } finally {
     stub.restore();
     await pool.end();
@@ -91,79 +107,83 @@ const withStoredGrant = async (
   }
 };
 
-(databaseUrl ? describe : describe.skip)('social token rotation', () => {
-  it('shares a slow local refresh and returns 429 when another process exceeds the lock wait', async () =>
-    withStoredGrant(async ({ secrets, pool, account, onLockAttempt }) => {
-      const started = barrier();
-      const release = barrier();
-      const refresh = jest.fn(async (refreshToken: string) => {
-        started.resolve();
-        await release.promise;
-        expect(refreshToken).toBe('one-time-refresh');
-        return {
-          access_token: 'new-access',
-          ...encryptTokenResponse({
+(databaseUrl ? describe : describe.skip)('provider token rotation', () => {
+  it.each(['social', 'sso'] as const)(
+    'shares a slow %s refresh locally and returns 429 across instances after the lock wait',
+    async (provider) =>
+      withStoredGrants(async ({ secrets, pool, account, sso, onLockAttempt }) => {
+        const grant = provider === 'social' ? account : sso;
+        const otherGrant = provider === 'social' ? sso : account;
+        const started = barrier();
+        const release = barrier();
+        const refresh = jest.fn(async (refreshToken: string) => {
+          started.resolve();
+          await release.promise;
+          expect(refreshToken).toBe('one-time-refresh');
+          return {
             access_token: 'new-access',
             refresh_token: 'new-refresh',
             expires_in: 3600,
-          }),
-        };
-      });
-      const getTokenSetRefresher = jest.fn(async () => refresh);
-      const sso = { refreshTokenSetSecret: jest.fn() };
-      const local = createProviderTokenLibrary(secrets, { getTokenSetRefresher }, sso);
-      const remote = createProviderTokenLibrary(
-        new SecretQueries(pool),
-        { getTokenSetRefresher: async () => refresh },
-        sso
-      );
-      const winner = local.retrieveAccessToken(account);
-      await started.promise;
-      // Even a regression to blocking locks must eventually release the test connection.
-      const fallback = setTimeout(() => {
-        release.resolve();
-      }, 4000);
-      try {
-        // A local caller shares the pending promise without taking another pool connection.
-        const localReaders = Promise.allSettled([winner, local.retrieveAccessToken(account)]);
-        await Promise.all([
-          // A burst for different rows in one process cannot take the last pool connection either.
-          expect(
-            local.retrieveAccessToken({ ...account, id: 'another-row' })
-          ).rejects.toMatchObject({ status: 429 }),
-          expect(remote.retrieveAccessToken(account)).rejects.toMatchObject({
-            code: 'request.rate_limited',
-            status: 429,
-          }),
-          expect(pool.oneFirst(sql`select 1`)).resolves.toBe(1),
-        ]);
-        // One attempt from the winner and one from the competing process.
-        expect(onLockAttempt).toHaveBeenCalledTimes(2);
-        expect(getTokenSetRefresher).toHaveBeenCalledTimes(1);
-        release.resolve();
-        for (const result of await localReaders) {
-          expect(result).toMatchObject({
-            status: 'fulfilled',
-            value: { access_token: 'new-access' },
-          });
+          };
+        });
+        const socialConnector = { getTokenSetRefresher: jest.fn(async () => refresh) };
+        const ssoConnector = { getTokenSetRefresher: jest.fn(async () => refresh) };
+        const local = createProviderTokenLibrary(secrets, socialConnector, ssoConnector);
+        const remote = createProviderTokenLibrary(
+          new SecretQueries(pool),
+          socialConnector,
+          ssoConnector
+        );
+        const winner = local.retrieveAccessToken(grant);
+        await Promise.race([started.promise, winner]);
+        // Even a regression to blocking locks must eventually release the test connection.
+        const fallback = setTimeout(() => {
+          release.resolve();
+        }, 4000);
+        try {
+          // A local caller shares the pending promise without taking another pool connection.
+          const localReaders = Promise.allSettled([winner, local.retrieveAccessToken(grant)]);
+          await Promise.all([
+            // A burst for different rows in one process cannot take the last pool connection either.
+            expect(local.retrieveAccessToken(otherGrant)).rejects.toMatchObject({ status: 429 }),
+            expect(remote.retrieveAccessToken(grant)).rejects.toMatchObject({
+              code: 'request.rate_limited',
+              status: 429,
+            }),
+            expect(pool.oneFirst(sql`select 1`)).resolves.toBe(1),
+          ]);
+          // One attempt from the winner and one from the competing process.
+          expect(onLockAttempt).toHaveBeenCalledTimes(2);
+          const selected = provider === 'social' ? socialConnector : ssoConnector;
+          expect(selected.getTokenSetRefresher).toHaveBeenCalledTimes(2);
+          expect(selected.getTokenSetRefresher).toHaveBeenCalledWith(
+            provider === 'social' ? account.connectorId : sso.ssoConnectorId
+          );
+          release.resolve();
+          for (const result of await localReaders) {
+            expect(result).toMatchObject({
+              status: 'fulfilled',
+              value: { access_token: 'new-access' },
+            });
+          }
+        } finally {
+          clearTimeout(fallback);
+          release.resolve();
         }
-      } finally {
-        clearTimeout(fallback);
-        release.resolve();
-      }
-      // A client retry re-reads the committed token without a second provider call.
-      await expect(remote.retrieveAccessToken(account)).resolves.toMatchObject({
-        access_token: 'new-access',
-      });
-      expect(refresh).toHaveBeenCalledTimes(1);
-      expect(decryptTokens(await secrets.findById('secret'))).toEqual({
-        access_token: 'new-access',
-        refresh_token: 'new-refresh',
-      });
-    }));
+        // A client retry re-reads the committed token without a second provider call.
+        await expect(remote.retrieveAccessToken(grant)).resolves.toMatchObject({
+          access_token: 'new-access',
+        });
+        expect(refresh).toHaveBeenCalledTimes(1);
+        expect(decryptTokens(await secrets.findById(grant.id))).toEqual({
+          access_token: 'new-access',
+          refresh_token: 'new-refresh',
+        });
+      })
+  );
 
   it('returns the refreshed token when another transaction commits during the lock wait', async () =>
-    withStoredGrant(async ({ secrets, pool, account, onLockAttempt }) => {
+    withStoredGrants(async ({ secrets, pool, account, onLockAttempt }) => {
       const written = barrier();
       const locking = barrier();
       jest.mocked(onLockAttempt).mockImplementationOnce(locking.resolve);
@@ -171,7 +191,7 @@ const withStoredGrant = async (
       const reader = createProviderTokenLibrary(
         secrets,
         { getTokenSetRefresher: async () => refresh },
-        { refreshTokenSetSecret: jest.fn() }
+        { getTokenSetRefresher: jest.fn() }
       );
       const writer = pool.transaction(async (transaction) => {
         const { tokenSecret, metadata } = encryptTokenResponse({
@@ -200,22 +220,18 @@ const withStoredGrant = async (
     }));
 
   it('shares a failure and starts a fresh attempt after settlement', async () =>
-    withStoredGrant(async ({ secrets, account }) => {
+    withStoredGrants(async ({ secrets, account }) => {
       const upstreamError = new Error('provider temporarily unavailable');
       const refresh = jest
         .fn(async () => ({
           access_token: 'recovered',
-          ...encryptTokenResponse({
-            access_token: 'recovered',
-            refresh_token: 'rotated',
-            expires_in: 3600,
-          }),
+          expires_in: 3600,
         }))
         .mockRejectedValueOnce(upstreamError);
       const local = createProviderTokenLibrary(
         secrets,
         { getTokenSetRefresher: async () => refresh },
-        { refreshTokenSetSecret: jest.fn() }
+        { getTokenSetRefresher: jest.fn() }
       );
 
       await Promise.all([
@@ -230,6 +246,11 @@ const withStoredGrant = async (
         access_token: 'recovered',
       });
       expect(refresh).toHaveBeenCalledTimes(2);
+      // The provider omitted a replacement, so the original refresh token still works.
+      expect(decryptTokens(await secrets.findById(account.id))).toEqual({
+        access_token: 'recovered',
+        refresh_token: 'one-time-refresh',
+      });
 
       // A settled promise must never serve a token from a removed vault record.
       await secrets.deleteById(account.id);

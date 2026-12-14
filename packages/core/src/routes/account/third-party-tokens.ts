@@ -15,7 +15,7 @@ import assertThat from '#src/utils/assert-that.js';
 import { decryptTokens } from '#src/utils/secret-encryption.js';
 
 import { type UserRouter, type RouterInitArgs } from '../types.js';
-import { getSocialAccessToken } from '../utils/get-social-access-token.js';
+import { getProviderAccessToken } from '../utils/get-provider-access-token.js';
 
 import { accountApiPrefix } from './constants.js';
 
@@ -64,7 +64,7 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
         });
       }
 
-      ctx.body = await getSocialAccessToken(ctx, libraries.providerTokens, tokenSetSecret);
+      ctx.body = await getProviderAccessToken(ctx, libraries.providerTokens, tokenSetSecret);
 
       return next();
     }
@@ -76,7 +76,7 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
       params: z.object({
         connectorId: z.string().min(1),
       }),
-      status: [200, 404, 403, 401],
+      status: [200, 404, 403, 401, 429],
       response: getThirdPartyAccessTokenResponseGuard,
     }),
     async (ctx, next) => {
@@ -101,7 +101,7 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
         });
       }
 
-      ctx.body = await libraries.providerTokens.retrieveAccessToken(tokenSetSecret);
+      ctx.body = await getProviderAccessToken(ctx, libraries.providerTokens, tokenSetSecret);
 
       return next();
     }

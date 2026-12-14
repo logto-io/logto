@@ -25,7 +25,6 @@ import { type OmitAutoSetFields } from '#src/utils/sql.js';
 import OidcConnector from '../sso/OidcConnector/index.js';
 import {
   deserializeEncryptedSecret,
-  encryptTokenResponse,
   isValidAccessTokenResponse,
 } from '../utils/secret-encryption.js';
 
@@ -255,18 +254,8 @@ export const createSsoConnectorLibrary = (queries: Queries) => {
     }
   };
 
-  /**
-   * Refreshes the token set secret by using the provided refresh token.
-   *
-   * - Fetches the latest token response using the refresh token.
-   * - Updates the secret using the latest encrypted token response.
-   * - Returns the access token and metadata from the updated secret.
-   */
-  const refreshTokenSetSecret = async (
-    ssoConnectorId: string,
-    secretId: string,
-    refreshToken: string
-  ) => {
+  /** Resolve the OIDC connector and check token storage before locking the vault row. */
+  const getTokenSetRefresher = async (ssoConnectorId: string) => {
     const connector = await getSsoConnectorById(ssoConnectorId);
     const connectorInstance = new ssoConnectorFactories[connector.providerName].constructor(
       connector,
@@ -283,33 +272,13 @@ export const createSsoConnectorLibrary = (queries: Queries) => {
       })
     );
 
-    const tokenResponse = await connectorInstance.getTokenByRefreshToken(refreshToken);
-
-    assertThat(
-      isValidAccessTokenResponse(tokenResponse),
-      new RequestError('connector.invalid_response')
-    );
-
-    // This is to ensure that the refresh token is included in the updated token response.
-    // For some providers like Google, the refresh token is issued only once during the initial authorization.
-    // We need keep the original refresh token in the updated token response.
-    // If new refresh token is returned, it will replace the original one.
-    const updatedTokenResponse: typeof tokenResponse = {
-      refresh_token: refreshToken,
-      ...tokenResponse,
-    };
-
-    const { tokenSecret, metadata } = encryptTokenResponse(updatedTokenResponse);
-    const { access_token } = updatedTokenResponse;
-
-    await queries.secrets.updateById(secretId, {
-      ...tokenSecret,
-      metadata,
-    });
-
-    return {
-      access_token,
-      metadata,
+    return async (refreshToken: string) => {
+      const tokenResponse = await connectorInstance.getTokenByRefreshToken(refreshToken);
+      assertThat(
+        isValidAccessTokenResponse(tokenResponse),
+        new RequestError('connector.invalid_response')
+      );
+      return tokenResponse;
     };
   };
 
@@ -321,6 +290,6 @@ export const createSsoConnectorLibrary = (queries: Queries) => {
     createIdpInitiatedSamlSsoSession,
     getIdpInitiatedSamlSsoSignInUrl,
     upsertEnterpriseSsoTokenSetSecret,
-    refreshTokenSetSecret,
+    getTokenSetRefresher,
   };
 };

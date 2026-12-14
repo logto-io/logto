@@ -11,12 +11,9 @@ import RequestError from '#src/errors/RequestError/index.js';
 import SecretQueries from '#src/queries/secret.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import assertThat from '#src/utils/assert-that.js';
-import { decryptTokens } from '#src/utils/secret-encryption.js';
+import { decryptTokens, encryptTokenResponse } from '#src/utils/secret-encryption.js';
 
-const isSocialTokenSetSecret = (
-  tokenSetSecret: SocialTokenSetSecret | EnterpriseSsoTokenSetSecret
-): tokenSetSecret is SocialTokenSetSecret =>
-  'connectorId' in tokenSetSecret && 'target' in tokenSetSecret;
+export type ProviderTokenSetSecret = SocialTokenSetSecret | EnterpriseSsoTokenSetSecret;
 
 export const formatTokenResponse = (
   access_token: string,
@@ -40,15 +37,20 @@ type ProviderTokenResponse = ReturnType<typeof formatTokenResponse>;
 export const createProviderTokenLibrary = (
   secrets: SecretQueries,
   socials: Pick<Libraries['socials'], 'getTokenSetRefresher'>,
-  ssoConnectors: Pick<Libraries['ssoConnectors'], 'refreshTokenSetSecret'>
+  ssoConnectors: Pick<Libraries['ssoConnectors'], 'getTokenSetRefresher'>
 ) => {
-  const pendingSocialRefreshes = new Map<string, Promise<ProviderTokenResponse>>();
+  const pendingRefreshes = new Map<string, Promise<ProviderTokenResponse>>();
 
   // Leave pool capacity for other requests while a provider is slow.
   const maxConcurrentRefreshes = Math.max(1, Math.floor(EnvSet.values.databasePoolSize / 4));
 
-  const rotateSocialToken = async ({ id, connectorId }: SocialTokenSetSecret) => {
-    const refresh = await socials.getTokenSetRefresher(connectorId);
+  const rotateToken = async (secret: ProviderTokenSetSecret) => {
+    const { id } = secret;
+    const refresh =
+      'ssoConnectorId' in secret
+        ? await ssoConnectors.getTokenSetRefresher(secret.ssoConnectorId)
+        : await socials.getTokenSetRefresher(secret.connectorId);
+
     // Do not replay a transaction that may already have rotated the token at the provider.
     return secrets.pool.transaction(async (transaction) => {
       const transactionSecrets = new SecretQueries(transaction);
@@ -62,25 +64,21 @@ export const createProviderTokenLibrary = (
       }
       assertThat(current.refresh_token, 'secrets.third_party_token_set.access_token_expired', 401);
       const refreshed = await refresh(current.refresh_token);
-      await transactionSecrets.updateById(id, {
-        ...refreshed.tokenSecret,
-        metadata: refreshed.metadata,
+      // Some providers issue a refresh token only on the initial authorization.
+      const { tokenSecret, metadata: refreshedMetadata } = encryptTokenResponse({
+        ...refreshed,
+        refresh_token: refreshed.refresh_token ?? current.refresh_token,
       });
-      return formatTokenResponse(refreshed.access_token, refreshed.metadata);
+      await transactionSecrets.updateById(id, { ...tokenSecret, metadata: refreshedMetadata });
+      return formatTokenResponse(refreshed.access_token, refreshedMetadata);
     }, 0);
   };
 
   const retrieveAccessToken = async (
-    tokenSetSecret: SocialTokenSetSecret | EnterpriseSsoTokenSetSecret
+    tokenSetSecret: ProviderTokenSetSecret
   ): Promise<ProviderTokenResponse> => {
-    const { id, metadata, iv, encryptedDek, ciphertext, authTag } = tokenSetSecret;
-
-    const { access_token, refresh_token } = decryptTokens({
-      iv,
-      encryptedDek,
-      ciphertext,
-      authTag,
-    });
+    const { id, metadata } = tokenSetSecret;
+    const { access_token, refresh_token } = decryptTokens(tokenSetSecret);
 
     if (!access_token) {
       throw new RequestError({
@@ -96,41 +94,27 @@ export const createProviderTokenLibrary = (
       return formatTokenResponse(access_token, metadata, now);
     }
 
-    if (refresh_token) {
-      if (isSocialTokenSetSecret(tokenSetSecret)) {
-        const pending = pendingSocialRefreshes.get(id);
-        if (pending) {
-          return pending;
-        }
-
-        assertThat(
-          pendingSocialRefreshes.size < maxConcurrentRefreshes,
-          'request.rate_limited',
-          429
-        );
-        const refresh = rotateSocialToken(tokenSetSecret);
-        pendingSocialRefreshes.set(id, refresh);
-        try {
-          return await refresh;
-        } finally {
-          pendingSocialRefreshes.delete(id);
-        }
-      }
-
-      const refreshedResponse = await ssoConnectors.refreshTokenSetSecret(
-        tokenSetSecret.ssoConnectorId,
-        id,
-        refresh_token
-      );
-
-      return formatTokenResponse(refreshedResponse.access_token, refreshedResponse.metadata);
+    if (!refresh_token) {
+      await secrets.deleteById(id);
+      throw new RequestError({
+        code: 'secrets.third_party_token_set.access_token_expired',
+        status: 401,
+      });
     }
 
-    await secrets.deleteById(id);
-    throw new RequestError({
-      code: 'secrets.third_party_token_set.access_token_expired',
-      status: 401,
-    });
+    const pending = pendingRefreshes.get(id);
+    if (pending) {
+      return pending;
+    }
+
+    assertThat(pendingRefreshes.size < maxConcurrentRefreshes, 'request.rate_limited', 429);
+    const refresh = rotateToken(tokenSetSecret);
+    pendingRefreshes.set(id, refresh);
+    try {
+      return await refresh;
+    } finally {
+      pendingRefreshes.delete(id);
+    }
   };
 
   return { retrieveAccessToken };

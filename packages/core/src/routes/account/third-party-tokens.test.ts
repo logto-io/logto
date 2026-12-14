@@ -27,7 +27,11 @@ const rejectAsThirdParty = () => {
 const findSocialTokenSetSecretByUserIdAndTarget = jest.fn(
   async (): ReturnType<Queries['secrets']['findSocialTokenSetSecretByUserIdAndTarget']> => null
 );
-const findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId = jest.fn(async () => null);
+const findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId = jest.fn(
+  async (): ReturnType<
+    Queries['secrets']['findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId']
+  > => null
+);
 
 const mockedQueries = {
   secrets: {
@@ -112,32 +116,46 @@ describe('account third-party token route authorization', () => {
       expect(findSocialTokenSetSecretByUserIdAndTarget).toHaveBeenCalledWith(mockUser.id, 'google');
     });
 
-    it('returns the retry delay when social token refresh is busy', async () => {
-      findSocialTokenSetSecretByUserIdAndTarget.mockResolvedValueOnce({
-        id: 'secret',
-        tenantId: 'tenant',
-        type: SecretType.FederatedTokenSet,
-        userId: mockUser.id,
-        connectorId: 'google',
-        identityId: 'identity',
-        target: 'google',
-        encryptedDek: Buffer.alloc(0),
-        iv: Buffer.alloc(0),
-        authTag: Buffer.alloc(0),
-        ciphertext: Buffer.alloc(0),
-        metadata: { hasRefreshToken: true },
-        createdAt: 0,
-        updatedAt: 0,
-      });
-      mockedLibraries.providerTokens.retrieveAccessToken.mockRejectedValueOnce(
-        new RequestError({ code: 'request.rate_limited', status: 429 })
-      );
-      const response = await request
-        .get('/my-account/identities/google/access-token')
-        .expect(429)
-        .expect('Retry-After', '1');
-      expect(response.body).toHaveProperty('code', 'request.rate_limited');
-    });
+    it.each(['identities/google', 'sso-identities/sso-conn'])(
+      'returns the retry delay when refresh is busy for %s',
+      async (path) => {
+        const secret = {
+          id: 'secret',
+          tenantId: 'tenant',
+          type: SecretType.FederatedTokenSet as const,
+          userId: mockUser.id,
+          identityId: 'identity',
+          encryptedDek: Buffer.alloc(0),
+          iv: Buffer.alloc(0),
+          authTag: Buffer.alloc(0),
+          ciphertext: Buffer.alloc(0),
+          metadata: { hasRefreshToken: true },
+          createdAt: 0,
+          updatedAt: 0,
+        };
+        if (path === 'identities/google') {
+          findSocialTokenSetSecretByUserIdAndTarget.mockResolvedValueOnce({
+            ...secret,
+            connectorId: 'google',
+            target: 'google',
+          });
+        } else {
+          findEnterpriseSsoTokenSetSecretByUserIdAndConnectorId.mockResolvedValueOnce({
+            ...secret,
+            ssoConnectorId: 'sso-conn',
+            issuer: 'https://idp.example.com',
+          });
+        }
+        mockedLibraries.providerTokens.retrieveAccessToken.mockRejectedValueOnce(
+          new RequestError({ code: 'request.rate_limited', status: 429 })
+        );
+        const response = await request
+          .get('/my-account/' + path + '/access-token')
+          .expect(429)
+          .expect('Retry-After', '1');
+        expect(response.body).toHaveProperty('code', 'request.rate_limited');
+      }
+    );
 
     it('passes the scope gate for GET enterprise SSO access-token', async () => {
       const response = await request.get('/my-account/sso-identities/sso-conn/access-token');
