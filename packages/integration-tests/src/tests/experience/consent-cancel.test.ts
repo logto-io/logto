@@ -110,8 +110,15 @@ describe('consent cancellation and account switching', () => {
             );
             await experience.waitToBeAt('consent');
             await experience.toMatchElement('body', { text: organization.name });
+            await experience.toMatchElement('body', { text: member.username });
             await experience.toClickButton('Authorize');
-            await experience.toMatchElement('body', { text: /sign out/i });
+
+            // The callback URL omits app_id, so the demo app switches back to its default client.
+            const callback = new URL(experience.page.url());
+            expect(`${callback.origin}${callback.pathname}`).toBe(demoAppRedirectUri);
+            expect(callback.searchParams.get('error')).toBeNull();
+            expect(callback.searchParams.get('code')).toBeTruthy();
+            expect(callback.searchParams.get('state')).toBeTruthy();
           } finally {
             await Promise.allSettled([
               experience.page.close(),
