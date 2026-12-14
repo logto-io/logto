@@ -158,6 +158,10 @@ it.each(['checkout', 'invoice'] as const)(
       );
       await clickButton('tenants.messaging.top_up');
     } else {
+      fireEvent.change(
+        screen.getByRole('textbox', { name: 'admin_console.tenants.messaging.search_countries' }),
+        { target: { value: 'Canada' } }
+      );
       fireEvent.click(screen.getByRole('checkbox', { name: 'Canada (CA)' }));
     }
     await clickButton(`tenants.messaging.${destination}`);
