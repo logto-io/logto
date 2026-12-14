@@ -147,7 +147,8 @@ const getEffectivePersistedScopes = (
     return { organizationScopes: new Set(), resourceScopes: {} };
   }
 
-  // DEV: Incremental organization consent — temporary fallback for pre-backfill legacy NULL rows.
+  // Temporary fallback: a legacy row with NULL scope columns (not yet backfilled) stands for every
+  // app-enabled scope.
   if (consentRow.organizationScopes === null && consentRow.resourceScopes === null) {
     return {
       organizationScopes: new Set(enabledConfig.organizationScopes.map(({ name }) => name)),
