@@ -204,6 +204,24 @@ describe('Consent incremental organization consent', () => {
       consentedResourceScopes: [],
     };
 
+    it('keeps a personal permission visible when the selected organization requests it too', async () => {
+      const sharedScope = createScope('api_1', 'Billing API', 'read:invoice', 'Read invoices');
+      mockedGetConsentInfo.mockResolvedValueOnce({
+        ...baseConsentInfo,
+        missingResourceScopes: [sharedScope],
+        organizations: [
+          { ...alpha, isOrganizationConsented: false, missingResourceScopes: [sharedScope] },
+        ],
+      });
+
+      const { findByText, getByText, getAllByText } = renderConsent();
+      await findByText('description.authorize_personal_data_usage');
+      expect(getAllByText('Read invoices')).toHaveLength(1);
+      fireEvent.click(getByText('description.search_organizations'));
+      fireEvent.click(getByText('Alpha'));
+      expect(getAllByText('Read invoices')).toHaveLength(2);
+    });
+
     it('preselects the first approved organization without reordering the picker', async () => {
       const beta = {
         id: 'b',
