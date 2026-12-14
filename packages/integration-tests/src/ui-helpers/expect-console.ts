@@ -115,10 +115,10 @@ export default class ExpectConsole extends ExpectPage {
   async toExpectTableHeaders(...headers: string[]) {
     await Promise.all(
       headers.map(async (header) => {
-        return expect(this.page).toMatchElement(
-          [`table${cls('headerTable')}`, 'thead', 'tr', 'th'].join(' '),
-          { text: new RegExp(header, 'i'), visible: true }
-        );
+        return expect(this.page).toMatchElement('table thead th[scope="col"]', {
+          text: new RegExp(header, 'i'),
+          visible: true,
+        });
       })
     );
   }
