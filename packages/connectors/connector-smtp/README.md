@@ -108,6 +108,8 @@ That's it. Don't forget to [Enable connector in sign-in experience](https://docs
 | usageType           | enum string | 'Register' \| 'SignIn' \| 'ForgotPassword' \| 'Generic' |
 | contentType         | enum string | 'text/plain' \| 'text/html'                          |
 
+If your SMTP relay accepts mail without authentication, omit `auth` or set it to `{}`.
+
 **Username and password Auth Options**
 
 | Name | Type                   | Enum values |
