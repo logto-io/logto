@@ -1,3 +1,4 @@
+import InlineNotification from '@/ds-components/InlineNotification';
 import NpmLikeInstallation from '@/mdx-components/NpmLikeInstallation';
 import { generateStandardSecret } from '@logto/shared/universal';
 import Steps from '@/mdx-components/Steps';
@@ -15,34 +16,58 @@ import RedirectUrisWeb, { defaultBaseUrl } from '../../fragments/_redirect-uris-
   subtitle="Install Logto SDK"
 >
 
+<InlineNotification>
+  <code>@logto/react-router</code> requires Node.js 22 or later and supports React Router 7.15 or later and React Router 8.
+</InlineNotification>
+
 <NpmLikeInstallation packageName="@logto/react-router" />
 
 </Step>
 
 <Step
-  title="Init LogtoClient"
+  title="Init Logto and enable middleware"
 >
 
-Before initializing the SDK, we have to create a `SessionStorage` instance which takes care of the session persistence. In our case, we want to use a cookie-based session:
+`@logto/react-router` uses React Router Framework Mode middleware. React Router 8 enables middleware by default. If you are using React Router 7, enable it in `react-router.config.ts`:
+
+```ts title="react-router.config.ts"
+import type { Config } from '@react-router/dev/config';
+
+export default {
+  ssr: true,
+  future: {
+    v8_middleware: true,
+  },
+} satisfies Config;
+```
+
+Next, create a `SessionStorage` instance and initialize the SDK in `app/services/auth.server.ts`:
 
 <Code title="app/services/auth.server.ts" className="language-ts">
-    {`import { createCookieSessionStorage } from 'react-router';
-import { makeLogtoReactRouter } from '@logto/react-router';
+    {`import { createLogtoReactRouter } from '@logto/react-router';
+import { createCookieSessionStorage } from 'react-router';
 
 const sessionStorage = createCookieSessionStorage({
   cookie: {
     name: 'logto-session',
+    httpOnly: true,
     maxAge: 14 * 24 * 60 * 60,
+    sameSite: 'lax',
     secrets: ['${generateStandardSecret()}'], // Auto-generated 32 digit secret
+    secure: process.env.NODE_ENV === 'production',
   },
 });
 
-export const logto = makeLogtoReactRouter(
+const baseUrl = '${defaultBaseUrl}'; // Change to your own base URL
+
+export const applicationOrigin = new URL(baseUrl).origin;
+
+export const logto = createLogtoReactRouter(
   {
     endpoint: '${props.endpoint}',
     appId: '${props.app.id}',
     appSecret: '${props.secrets[0]?.value ?? props.app.secret}',
-    baseUrl: '${defaultBaseUrl}',  // Change to your own base URL
+    baseUrl,
   },
   { sessionStorage }
 );`}
@@ -51,6 +76,16 @@ export const logto = makeLogtoReactRouter(
 <br/>
 
 <CustomDomainEndpointNotice />
+
+Register `logto.middleware` in your root route so every server request shares one request-scoped Logto context:
+
+```tsx title="app/root.tsx"
+import type { MiddlewareFunction } from 'react-router';
+
+import { logto } from './services/auth.server';
+
+export const middleware = [logto.middleware] satisfies Array<MiddlewareFunction<Response>>;
+```
 
 </Step>
 
@@ -65,29 +100,31 @@ export const logto = makeLogtoReactRouter(
 
 <Step title="Configure routes and mount authentication routes">
 
-The SDK ships with a convenient function that mounts the authentication routes: sign-in, sign-in callback and the sign-out route. First, create a file `app/routes/api.logto.$action.ts`:
+Mount the sign-in, sign-up, callback, and sign-out routes in one route module `app/routes/api.logto.$action.ts`, and export both `loader` and `action`:
 
 ```ts title="app/routes/api.logto.$action.ts"
-import { logto } from '../services/auth.server';
+import { applicationOrigin, logto } from '../services/auth.server';
 
-export const loader = logto.handleAuthRoutes({
-  'sign-in': {
-    path: '/api/logto/sign-in',
-    redirectBackTo: '/api/logto/callback',
+const validateActionRequest = (request: Request) => {
+  if (request.headers.get('Origin') !== applicationOrigin) {
+    return new Response(null, { status: 403, statusText: 'Forbidden' });
+  }
+};
+
+const authRoutes = logto.authRoutes({
+  paths: {
+    signIn: '/api/logto/sign-in',
+    signUp: '/api/logto/sign-up',
+    callback: '/api/logto/callback',
+    signOut: '/api/logto/sign-out',
   },
-  'sign-in-callback': {
-    path: '/api/logto/callback',
-    redirectBackTo: '/',
-  },
-  'sign-out': {
-    path: '/api/logto/sign-out',
-    redirectBackTo: '/',
-  },
-  'sign-up': {
-    path: '/api/logto/sign-up',
-    redirectBackTo: '/api/logto/callback',
-  },
+  postCallbackRedirectUri: '/',
+  postSignOutRedirectUri: '/',
+  validateActionRequest,
 });
+
+export const loader = authRoutes.loader;
+export const action = authRoutes.action;
 ```
 
 Then, configure the routes in your `app/routes.ts` file. You can choose between file-based routing or manual routing:
@@ -130,9 +167,7 @@ export default [
 
 </Tabs>
 
-As you can see, the mount process is configurable and you can adjust it for your particular route structure. The whole URL path structure can be customized via the passed configuration object.
-
-When mounting the routes as described above, you can navigate your browser to `/api/logto/sign-in` and you should be redirected to your Logto instance where you have to authenticate then.
+The callback route accepts `GET` requests, while sign-in, sign-up, and sign-out accept only `POST` requests. Requests using the wrong HTTP method receive a `405 Method Not Allowed` response.
 
 </Step>
 
@@ -140,41 +175,37 @@ When mounting the routes as described above, you can navigate your browser to `/
   title="Implement sign-in and sign-out"
 >
 
-We have prepared the authentication routes, now let's implement the sign-in and sign-out buttons in your home page. We need to redirect the user to the sign-in or sign-out route when needed. To help with this, use `loader` to fetch authentication status from Logto client.
+Now let's read the authentication state from `context.get(logto.context)` in your route `loader` and trigger sign-in or sign-out with `POST` forms.
 
 ```tsx title="app/routes/_index.tsx"
-import { type LogtoContext } from '@logto/react-router';
-import { Link, type LoaderFunctionArgs } from 'react-router';
+import { Form } from 'react-router';
 
 import { logto } from '../services/auth.server';
 
-type LoaderResponse = {
-  readonly context: LogtoContext;
+import type { Route } from './+types/_index';
+
+export const loader = async ({ context }: Route.LoaderArgs) => {
+  const authentication = await context.get(logto.context).getContext();
+
+  return { authentication };
 };
 
-export const loader = async ({ request }: LoaderFunctionArgs) => {
-  const context = await logto.getContext({ getAccessToken: false })(request);
-
-  return { context };
-};
-
-const Home = ({ loaderData }: { readonly loaderData: LoaderResponse }) => {
-  const { context } = loaderData;
-  const { isAuthenticated, claims } = context;
+const Home = ({ loaderData }: Route.ComponentProps) => {
+  const { isAuthenticated, claims } = loaderData.authentication;
 
   return (
     <div>
       {isAuthenticated ? (
         <div>
           <p>Hello {claims?.email ?? claims?.name ?? claims?.sub}</p>
-          <form action="/api/logto/sign-out" method="get">
+          <Form action="/api/logto/sign-out" method="post">
             <button type="submit">Sign Out</button>
-          </form>
+          </Form>
         </div>
       ) : (
-        <form action="/api/logto/sign-in" method="get">
+        <Form action="/api/logto/sign-in" method="post">
           <button type="submit">Sign In</button>
-        </form>
+        </Form>
       )}
     </div>
   );
