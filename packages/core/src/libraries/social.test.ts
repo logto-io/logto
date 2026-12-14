@@ -1,7 +1,12 @@
-import { ConnectorError, ConnectorErrorCodes } from '@logto/connector-kit';
+import {
+  ConnectorError,
+  ConnectorErrorCodes,
+  getAccessTokenByRefreshToken,
+} from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import { ConsoleLog } from '@logto/shared';
 import { Options, RequestError as GotRequestError } from 'got';
+import nock from 'nock';
 
 import { mockConnector, mockLogtoConnector, mockMetadata } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
@@ -182,15 +187,52 @@ describe('social library', () => {
     });
   });
 
-  describe('refreshTokenSetSecret()', () => {
+  describe('getTokenSetRefresher()', () => {
+    it('preserves the Account API error when the connector was deleted', async () => {
+      const { getTokenSetRefresher } = createSocialLibrary(new MockQueries({}), {
+        getLogtoConnectorById: jest
+          .fn()
+          .mockRejectedValue(new RequestError({ code: 'entity.not_found', status: 404 })),
+      } as unknown as ConnectorLibrary);
+      await expect(getTokenSetRefresher('deleted')).rejects.toMatchObject({
+        code: 'session.invalid_connector_id',
+        status: 422,
+      });
+    });
+
+    it('returns 401 without the provider response when an OAuth refresh grant is invalid', async () => {
+      const refreshToken = 'revoked-refresh-token';
+      const provider = nock('https://oauth2.googleapis.com')
+        .post('/token')
+        .reply(400, { error: 'invalid_grant', error_description: refreshToken });
+      const { getTokenSetRefresher } = createLibrary({
+        dbEntry: { ...mockConnector, enableTokenStorage: true },
+        metadata: { ...mockMetadata, isTokenStorageSupported: true },
+        getAccessTokenByRefreshToken: async (token) =>
+          getAccessTokenByRefreshToken(
+            { clientId: 'client', clientSecret: 'secret', tokenEndpoint: tokenUrl },
+            token
+          ),
+      });
+
+      const refresh = await getTokenSetRefresher('id');
+      await expect(refresh(refreshToken)).rejects.toMatchObject({
+        code: 'secrets.third_party_token_set.access_token_expired',
+        status: 401,
+        data: undefined,
+      });
+      provider.done();
+    });
+
     it('should relay an unreachable provider as a 502', async () => {
-      const { refreshTokenSetSecret } = createLibrary({
+      const { getTokenSetRefresher } = createLibrary({
         dbEntry: { ...mockConnector, enableTokenStorage: true },
         metadata: { ...mockMetadata, isTokenStorageSupported: true },
         getAccessTokenByRefreshToken: jest.fn().mockRejectedValue(fetchFailure),
       });
 
-      const error = await rejection(refreshTokenSetSecret('id', 'secret-id', 'refresh-token'));
+      const refresh = await getTokenSetRefresher('id');
+      const error = await rejection(refresh('refresh-token'));
 
       expect(error).toMatchObject({
         ...unreachable,
