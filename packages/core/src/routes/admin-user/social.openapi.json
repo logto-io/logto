@@ -115,6 +115,62 @@
           }
         }
       }
+    },
+    "/api/users/{userId}/social-connectors/{connectorId}/access-token": {
+      "get": {
+        "operationId": "RetrieveUserProviderAccessToken",
+        "tags": ["Dev feature"],
+        "summary": "Retrieve a user’s provider access token",
+        "description": "Use the client credentials grant to request a Management API access token with the all scope. Grant the M2M application access to the connector using PUT /api/applications/{applicationId}/provider-token-grants/{connectorId} and enable token storage on the social connector. Logto returns the stored provider access token, refreshing it if needed. Refresh tokens never leave Secret Vault. A user session is not required. The ProviderToken.Retrieve audit event records the calling application, user, connector, and outcome. The calling service is responsible for authorizing the operation on behalf of the user. To pin a task to a provider account, compare the returned identity_id with the provider user ID saved when the task started before using the token. If the access token has expired and no refresh token was stored, Logto removes the unusable vault record. The user's linked identity is preserved.",
+        "responses": {
+          "200": {
+            "description": "Provider access token, provider user ID, and available expiry, scope, and token type.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "identity_id": {
+                      "description": "User ID assigned by the provider for this connector."
+                    }
+                  }
+                }
+              }
+            },
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "example": "no-store"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Invalid Management API credentials, or an expired provider grant. Inspect the error code before requesting reconnection."
+          },
+          "403": {
+            "description": "Retrieval requires an app token with the all scope, a grant for this connector, and an active user. Read-only requests are denied."
+          },
+          "404": {
+            "description": "User, linked identity, or token set not found."
+          },
+          "422": {
+            "description": "Connector is invalid or token storage is unavailable."
+          },
+          "429": {
+            "description": "Token refresh is busy. Logto briefly waits for a concurrent refresh of the same token. If the wait times out or refresh capacity is exhausted, retry after the indicated delay.",
+            "headers": {
+              "Retry-After": {
+                "description": "Minimum number of seconds to wait before retrying.",
+                "schema": { "type": "integer", "example": 1 }
+              }
+            }
+          },
+          "502": {
+            "description": "The provider could not be reached or returned an unexpected response."
+          }
+        }
+      }
     }
   }
 }

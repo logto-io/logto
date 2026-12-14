@@ -17,6 +17,7 @@ export type ProviderTokenSetSecret = SocialTokenSetSecret | EnterpriseSsoTokenSe
 
 export const formatTokenResponse = (
   access_token: string,
+  identityId: string,
   metadata: TokenSetMetadata,
   now = Math.floor(Date.now() / 1000)
 ) => {
@@ -26,6 +27,7 @@ export const formatTokenResponse = (
 
   return {
     access_token,
+    identity_id: identityId,
     ...conditional(scope && { scope }),
     ...conditional(tokenType && { token_type: tokenType }),
     ...conditional(expires_in && { expires_in }),
@@ -39,13 +41,14 @@ export const createProviderTokenLibrary = (
   socials: Pick<Libraries['socials'], 'getTokenSetRefresher'>,
   ssoConnectors: Pick<Libraries['ssoConnectors'], 'getTokenSetRefresher'>
 ) => {
+  // Both APIs authorize independently before reaching this tenant's in-flight refreshes.
   const pendingRefreshes = new Map<string, Promise<ProviderTokenResponse>>();
 
   // Leave pool capacity for other requests while a provider is slow.
   const maxConcurrentRefreshes = Math.max(1, Math.floor(EnvSet.values.databasePoolSize / 4));
 
   const rotateToken = async (secret: ProviderTokenSetSecret) => {
-    const { id } = secret;
+    const { id, identityId } = secret;
     const refresh =
       'ssoConnectorId' in secret
         ? await ssoConnectors.getTokenSetRefresher(secret.ssoConnectorId)
@@ -56,11 +59,11 @@ export const createProviderTokenLibrary = (
       const transactionSecrets = new SecretQueries(transaction);
       const locked = await transactionSecrets.findTokenSetForUpdate(id);
       assertThat(locked, 'secrets.third_party_token_set.token_not_found', 404);
-      // A concurrent request may already have rotated this grant.
+      // A concurrent Account or Management API request may already have rotated this grant.
       const current = decryptTokens(locked);
       const metadata = tokenSetMetadataGuard.parse(locked.metadata);
       if (!metadata.expiresAt || metadata.expiresAt > Math.floor(Date.now() / 1000)) {
-        return formatTokenResponse(current.access_token, metadata);
+        return formatTokenResponse(current.access_token, identityId, metadata);
       }
       assertThat(current.refresh_token, 'secrets.third_party_token_set.access_token_expired', 401);
       const refreshed = await refresh(current.refresh_token);
@@ -70,14 +73,14 @@ export const createProviderTokenLibrary = (
         refresh_token: refreshed.refresh_token ?? current.refresh_token,
       });
       await transactionSecrets.updateById(id, { ...tokenSecret, metadata: refreshedMetadata });
-      return formatTokenResponse(refreshed.access_token, refreshedMetadata);
+      return formatTokenResponse(refreshed.access_token, identityId, refreshedMetadata);
     }, 0);
   };
 
   const retrieveAccessToken = async (
     tokenSetSecret: ProviderTokenSetSecret
   ): Promise<ProviderTokenResponse> => {
-    const { id, metadata } = tokenSetSecret;
+    const { id, identityId, metadata } = tokenSetSecret;
     const { access_token, refresh_token } = decryptTokens(tokenSetSecret);
 
     if (!access_token) {
@@ -91,7 +94,7 @@ export const createProviderTokenLibrary = (
     const now = Math.floor(Date.now() / 1000);
 
     if (!expiresAt || now < expiresAt) {
-      return formatTokenResponse(access_token, metadata, now);
+      return formatTokenResponse(access_token, identityId, metadata, now);
     }
 
     if (!refresh_token) {

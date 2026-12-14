@@ -25,6 +25,7 @@ const withStoredGrants = async (
   run: (fixture: {
     secrets: SecretQueries;
     account: SocialTokenSetSecret;
+    backend: SocialTokenSetSecret;
     sso: EnterpriseSsoTokenSetSecret;
     pool: DatabasePool;
     onLockAttempt: () => void;
@@ -86,6 +87,10 @@ const withStoredGrants = async (
       sql`insert into secret_social_connector_relations values ('secret','github','123','github-app')`
     );
     const account = await secrets.findSocialTokenSetSecretByUserIdAndTarget('alice', 'github');
+    const backend = await secrets.findSocialTokenSetSecretByUserIdAndTarget('alice', 'github', {
+      connectorId: 'github-app',
+      identityId: '123',
+    });
     await secrets.upsertEnterpriseSsoTokenSetSecret(
       { id: 'sso-secret', userId: 'alice', metadata, ...tokenSecret },
       { issuer: 'https://idp.example.com', identityId: '456', ssoConnectorId: 'oidc' }
@@ -94,11 +99,11 @@ const withStoredGrants = async (
       'alice',
       'oidc'
     );
-    if (!account || !sso) {
+    if (!account || !backend || !sso) {
       throw new Error('Missing test grant');
     }
 
-    await run({ secrets, pool, account, sso, onLockAttempt });
+    await run({ secrets, pool, account, backend, sso, onLockAttempt });
   } finally {
     stub.restore();
     await pool.end();
@@ -111,8 +116,9 @@ const withStoredGrants = async (
   it.each(['social', 'sso'] as const)(
     'shares a slow %s refresh locally and returns 429 across instances after the lock wait',
     async (provider) =>
-      withStoredGrants(async ({ secrets, pool, account, sso, onLockAttempt }) => {
+      withStoredGrants(async ({ secrets, pool, account, backend, sso, onLockAttempt }) => {
         const grant = provider === 'social' ? account : sso;
+        const concurrentGrant = provider === 'social' ? backend : sso;
         const otherGrant = provider === 'social' ? sso : account;
         const started = barrier();
         const release = barrier();
@@ -142,11 +148,14 @@ const withStoredGrants = async (
         }, 4000);
         try {
           // A local caller shares the pending promise without taking another pool connection.
-          const localReaders = Promise.allSettled([winner, local.retrieveAccessToken(grant)]);
+          const localReaders = Promise.allSettled([
+            winner,
+            local.retrieveAccessToken(concurrentGrant),
+          ]);
           await Promise.all([
             // A burst for different rows in one process cannot take the last pool connection either.
             expect(local.retrieveAccessToken(otherGrant)).rejects.toMatchObject({ status: 429 }),
-            expect(remote.retrieveAccessToken(grant)).rejects.toMatchObject({
+            expect(remote.retrieveAccessToken(concurrentGrant)).rejects.toMatchObject({
               code: 'request.rate_limited',
               status: 429,
             }),
@@ -163,7 +172,7 @@ const withStoredGrants = async (
           for (const result of await localReaders) {
             expect(result).toMatchObject({
               status: 'fulfilled',
-              value: { access_token: 'new-access' },
+              value: { access_token: 'new-access', identity_id: grant.identityId },
             });
           }
         } finally {
@@ -171,8 +180,9 @@ const withStoredGrants = async (
           release.resolve();
         }
         // A client retry re-reads the committed token without a second provider call.
-        await expect(remote.retrieveAccessToken(grant)).resolves.toMatchObject({
+        await expect(remote.retrieveAccessToken(concurrentGrant)).resolves.toMatchObject({
           access_token: 'new-access',
+          identity_id: grant.identityId,
         });
         expect(refresh).toHaveBeenCalledTimes(1);
         expect(decryptTokens(await secrets.findById(grant.id))).toEqual({
@@ -211,6 +221,7 @@ const withStoredGrants = async (
             written.promise.then(async () => reader.retrieveAccessToken(account))
           ).resolves.toMatchObject({
             access_token: 'new-access',
+            identity_id: account.identityId,
           }),
         ]);
       } finally {
@@ -219,8 +230,25 @@ const withStoredGrants = async (
       expect(refresh).not.toHaveBeenCalled();
     }));
 
+  it.each([
+    ['alice', 'github-app', 'old-identity'],
+    ['alice', 'other-app', '123'],
+    ['bob', 'github-app', '123'],
+  ])(
+    'excludes a mismatched vault record for %s / %s / %s',
+    async (userId, connectorId, identityId) =>
+      withStoredGrants(async ({ secrets, backend }) => {
+        await expect(
+          secrets.findSocialTokenSetSecretByUserIdAndTarget(userId, backend.target, {
+            connectorId,
+            identityId,
+          })
+        ).resolves.toBeNull();
+      })
+  );
+
   it('shares a failure and starts a fresh attempt after settlement', async () =>
-    withStoredGrants(async ({ secrets, account }) => {
+    withStoredGrants(async ({ secrets, account, backend }) => {
       const upstreamError = new Error('provider temporarily unavailable');
       const refresh = jest
         .fn(async () => ({
@@ -236,7 +264,7 @@ const withStoredGrants = async (
 
       await Promise.all([
         expect(local.retrieveAccessToken(account)).rejects.toBe(upstreamError),
-        expect(local.retrieveAccessToken(account)).rejects.toBe(upstreamError),
+        expect(local.retrieveAccessToken(backend)).rejects.toBe(upstreamError),
       ]);
       expect(refresh).toHaveBeenCalledTimes(1);
       expect(decryptTokens(await secrets.findById(account.id)).refresh_token).toBe(
@@ -254,6 +282,6 @@ const withStoredGrants = async (
 
       // A settled promise must never serve a token from a removed vault record.
       await secrets.deleteById(account.id);
-      await expect(local.retrieveAccessToken(account)).rejects.toMatchObject({ status: 404 });
+      await expect(local.retrieveAccessToken(backend)).rejects.toMatchObject({ status: 404 });
     }));
 });
