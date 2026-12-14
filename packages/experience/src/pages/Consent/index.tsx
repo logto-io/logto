@@ -229,6 +229,16 @@ const Consent = () => {
   const { unregisteredClientHost, applicationName } = getClientDisplayData(consentData);
   const { redirectUri } = consentData;
   const redirectUriOrigin = redirectUri ? getRedirectUriOrigin(redirectUri) : undefined;
+  // The API includes organization resources in user scopes for compatibility.
+  const personalResourceScopes = consentData.missingResourceScopes?.filter(
+    ({ resource }) => resource.id !== ReservedResource.Organization
+  );
+  const isAlreadyApproved =
+    isIncrementalOrgConsentEnabled &&
+    selectedOrganization &&
+    getOrganizationConsentStatus(selectedOrganization) === 'consented' &&
+    !consentData.missingOIDCScope?.length &&
+    !personalResourceScopes?.length;
 
   return (
     <LandingPageLayout
@@ -247,12 +257,7 @@ const Consent = () => {
       <UserProfile user={consentData.user} />
       <ScopesListCard
         userScopes={consentData.missingOIDCScope}
-        /**
-         * The org resources is included in the user scopes for compatibility.
-         */
-        resourceScopes={consentData.missingResourceScopes?.filter(
-          ({ resource }) => resource.id !== ReservedResource.Organization
-        )}
+        resourceScopes={personalResourceScopes}
         appName={applicationName}
         className={styles.scopesCard}
       />
@@ -278,7 +283,7 @@ const Consent = () => {
           />
         )}
         <Button
-          title="action.authorize"
+          title={isAlreadyApproved ? 'action.continue' : 'action.authorize'}
           isLoading={isConsentLoading}
           isDisabled={needsSelection}
           onClick={consentHandler}

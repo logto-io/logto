@@ -222,6 +222,37 @@ describe('Consent incremental organization consent', () => {
       expect(getAllByText('Read invoices')).toHaveLength(2);
     });
 
+    it('continues with previously approved organization access even without individual scopes', async () => {
+      mockedGetConsentInfo.mockResolvedValueOnce({
+        ...baseConsentInfo,
+        organizations: [{ ...alpha, missingResourceScopes: [] }],
+      });
+      mockedConsent.mockResolvedValueOnce({ redirectTo: baseConsentInfo.redirectUri! });
+      const { findByText } = renderConsent();
+      fireEvent.click(await findByText('action.continue'));
+      await waitFor(() => {
+        expect(mockedConsent).toHaveBeenCalledWith('a', { organizationConsent: true });
+      });
+    });
+
+    it.each([
+      { missingOIDCScope: ['email'] },
+      {
+        missingResourceScopes: [
+          createScope('api_1', 'Billing API', 'read:invoice', 'Read invoices'),
+        ],
+      },
+    ])('still requires authorization for new personal permissions: %o', async (permissions) => {
+      mockedGetConsentInfo.mockResolvedValueOnce({
+        ...baseConsentInfo,
+        ...permissions,
+        organizations: [{ ...alpha, missingResourceScopes: [] }],
+      });
+      const { findByText, getByText } = renderConsent();
+      await findByText('Alpha');
+      expect(getByText('action.authorize')).toBeTruthy();
+    });
+
     it('preselects the first approved organization without reordering the picker', async () => {
       const beta = {
         id: 'b',
@@ -236,7 +267,8 @@ describe('Consent incremental organization consent', () => {
       });
       mockedConsent.mockResolvedValueOnce({ redirectTo: baseConsentInfo.redirectUri! });
       const { findByText, getByText, getByRole, queryByText } = renderConsent();
-      fireEvent.click(await findByText('Beta'));
+      await findByText('action.continue');
+      fireEvent.click(getByText('Beta'));
       expect(getByRole('dialog', { hidden: true }).textContent).toMatch(/Alpha.*Beta.*Gamma/);
       fireEvent.click(getByText('Alpha'));
       expect(queryByText('Read members')).toBeNull();
@@ -260,6 +292,7 @@ describe('Consent incremental organization consent', () => {
         expect(authorize.hasAttribute('disabled')).toBe(true);
         fireEvent.click(getByText('description.search_organizations'));
         fireEvent.click(getByText('Alpha'));
+        expect(getByText('action.authorize')).toBeTruthy();
         expect(authorize.hasAttribute('disabled')).toBe(false);
       }
     );
