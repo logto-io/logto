@@ -156,7 +156,10 @@ export class UserRelationQueries extends TwoRelationsQueries<typeof Organization
     return [Number(count), data];
   }
 
-  /** Get `(id, name)` for all organizations a user belongs to without role aggregation. */
+  /**
+   * Get `(id, name)` for all organizations a user belongs to without role aggregation, ordered by
+   * name so the consent page lists them in a stable, scannable order.
+   */
   async getOrganizationIdsAndNamesByUserId(
     userId: string
   ): Promise<ReadonlyArray<Pick<Organization, 'id' | 'name'>>> {
@@ -171,7 +174,7 @@ export class UserRelationQueries extends TwoRelationsQueries<typeof Organization
       join ${organizations.table}
         on ${fields.organizationId} = ${organizations.fields.id}
       where ${fields.userId} = ${userId}
-      order by ${organizations.fields.createdAt}, ${organizations.fields.id}
+      order by ${organizations.fields.name}, ${organizations.fields.id}
     `);
   }
 

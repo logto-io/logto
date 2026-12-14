@@ -11,6 +11,7 @@ import { createResource, deleteResource } from '#src/api/resource.js';
 import { assignUsersToRole, createRole, deleteRole } from '#src/api/role.js';
 import { createScope } from '#src/api/scope.js';
 import { ExperienceClient } from '#src/client/experience/index.js';
+import { isDevFeaturesEnabled } from '#src/constants.js';
 import { initExperienceClient } from '#src/helpers/client.js';
 import { identifyUserWithUsernamePassword } from '#src/helpers/experience/index.js';
 import { createUserByAdmin } from '#src/helpers/index.js';
@@ -187,9 +188,14 @@ describe('third-party per-org consent scope isolation', () => {
 
         const consentInfo = await client.send(getConsentInfo);
         expect(consentInfo.missingResourceScopes).toEqual([]);
+        const orgMissing = consentInfo.organizations?.find(
+          ({ id }) => id === organization.id
+        )?.missingResourceScopes;
         expect(
-          consentInfo.organizations?.find(({ id }) => id === organization.id)?.missingResourceScopes
-        ).toEqual([]);
+          orgMissing
+            ?.find(({ resource: item }) => item.indicator === fixture.resource.indicator)
+            ?.scopes.map(({ name }) => name) ?? []
+        ).toEqual(isDevFeaturesEnabled ? [fixture.scopes.get('global:only')?.name] : []);
 
         const { redirectTo } = await client.send(consent, { organizationIds: [organization.id] });
         await client.resumeAuthorization(redirectTo);
@@ -236,8 +242,18 @@ describe('third-party per-org consent scope isolation', () => {
             ({ resource: item }) => item.indicator === fixture.resource.indicator
           )
           ?.scopes.map(({ name }) => name);
-      expect(orgScopes(orgA.id)).toEqual([orgAScope.name]);
-      expect(orgScopes(orgB.id)).toEqual([sharedScope.name]);
+      if (isDevFeaturesEnabled) {
+        // Incremental GET decouples candidates from live roles, so every org lists the same
+        // app-enabled request; per-org isolation is enforced at Grant/token issuance below.
+        for (const orgId of [orgA.id, orgB.id]) {
+          expect(orgScopes(orgId)?.slice().sort()).toEqual(
+            [orgAScope.name, sharedScope.name].slice().sort()
+          );
+        }
+      } else {
+        expect(orgScopes(orgA.id)).toEqual([orgAScope.name]);
+        expect(orgScopes(orgB.id)).toEqual([sharedScope.name]);
+      }
 
       const { redirectTo } = await client.send(consent, { organizationIds: [orgA.id] });
       await client.resumeAuthorization(redirectTo);
@@ -279,17 +295,22 @@ describe('third-party per-org consent scope isolation', () => {
       const client = await fixture.signInToConsent();
       const consentInfo = await client.send(getConsentInfo);
       expect(consentInfo.missingResourceScopes).toEqual([]);
-      expect(
-        consentInfo.organizations?.find(({ id }) => id === orgA.id)?.missingResourceScopes
-      ).toEqual([]);
-      expect(
+      const orgScopes = (orgId: string) =>
         consentInfo.organizations
-          ?.find(({ id }) => id === orgB.id)
+          ?.find(({ id }) => id === orgId)
           ?.missingResourceScopes?.find(
             ({ resource: item }) => item.indicator === fixture.resource.indicator
           )
-          ?.scopes.map(({ name }) => name)
-      ).toEqual([sharedScope.name]);
+          ?.scopes.map(({ name }) => name);
+      if (isDevFeaturesEnabled) {
+        expect(orgScopes(orgA.id)).toEqual([sharedScope.name]);
+        expect(orgScopes(orgB.id)).toEqual([sharedScope.name]);
+      } else {
+        expect(
+          consentInfo.organizations?.find(({ id }) => id === orgA.id)?.missingResourceScopes
+        ).toEqual([]);
+        expect(orgScopes(orgB.id)).toEqual([sharedScope.name]);
+      }
 
       const { redirectTo } = await client.send(consent, { organizationIds: [orgA.id] });
       await client.resumeAuthorization(redirectTo);

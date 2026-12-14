@@ -2,8 +2,8 @@ import { ReservedResource } from '@logto/core-kit';
 import {
   type ApplicationUserConsentOrganization,
   type MissingResourceScopes,
-  type OrganizationConsentScopesResponse,
   type OrganizationScope,
+  type PublicOrganization,
   type Resource,
   type Scope,
 } from '@logto/schemas';
@@ -22,6 +22,14 @@ export type EnabledOrganizationConsentConfig = {
     scopes: readonly Scope[];
   }>;
 };
+
+/** One organization's consent state for the current request. */
+type OrganizationConsentScopes = Required<
+  Pick<
+    PublicOrganization,
+    'isOrganizationConsented' | 'missingResourceScopes' | 'consentedResourceScopes'
+  >
+>;
 
 /** Assert that `userId` belongs to `organizationId`, or throw `403 organization.require_membership`. */
 export const assertOrganizationMembership = async (
@@ -139,7 +147,8 @@ const getEffectivePersistedScopes = (
     return { organizationScopes: new Set(), resourceScopes: {} };
   }
 
-  // DEV: Incremental organization consent — temporary fallback for pre-backfill legacy NULL rows.
+  // Temporary fallback: a legacy row with NULL scope columns (not yet backfilled) stands for every
+  // app-enabled scope.
   if (consentRow.organizationScopes === null && consentRow.resourceScopes === null) {
     return {
       organizationScopes: new Set(enabledConfig.organizationScopes.map(({ name }) => name)),
@@ -164,8 +173,8 @@ const getEffectivePersistedScopes = (
 };
 
 /**
- * Compute an organization's connection status and split between newly requested and previously
- * consented permissions from app-enabled config and the stored consent row (no live-role queries).
+ * Report prior organization access consent separately from newly requested vs previously consented
+ * permissions, computed from app-enabled config and the stored consent row (no live-role queries).
  */
 export const computeOrganizationConsentScopes = ({
   enabledConfig,
@@ -175,21 +184,23 @@ export const computeOrganizationConsentScopes = ({
   enabledConfig: EnabledOrganizationConsentConfig;
   requestedOrgConfig: EnabledOrganizationConsentConfig;
   consentRow: Nullable<ApplicationUserConsentOrganization>;
-}): OrganizationConsentScopesResponse => {
+}): OrganizationConsentScopes => {
   const persisted = getEffectivePersistedScopes(consentRow, enabledConfig);
   const isPersistedScope = (indicator: string, scopeName: string) =>
     indicator === ReservedResource.Organization
       ? persisted.organizationScopes.has(scopeName)
       : Boolean(persisted.resourceScopes[indicator]?.has(scopeName));
 
+  const missingResourceScopes = toMissingResourceScopesList(
+    filterOrganizationConsentConfig(
+      requestedOrgConfig,
+      (indicator, scopeName) => !isPersistedScope(indicator, scopeName)
+    )
+  );
+
   return {
-    isConnected: Boolean(consentRow),
-    missingResourceScopes: toMissingResourceScopesList(
-      filterOrganizationConsentConfig(
-        requestedOrgConfig,
-        (indicator, scopeName) => !isPersistedScope(indicator, scopeName)
-      )
-    ),
+    isOrganizationConsented: Boolean(consentRow),
+    missingResourceScopes,
     consentedResourceScopes: toMissingResourceScopesList(
       filterOrganizationConsentConfig(enabledConfig, isPersistedScope)
     ),

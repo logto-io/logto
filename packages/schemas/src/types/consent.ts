@@ -67,28 +67,26 @@ export const publicOrganizationGuard = Organizations.guard
     name: true,
   })
   .extend({
+    /**
+     * Whether the user has consented to this application's access to the organization,
+     * regardless of which individual scopes they have approved.
+     */
+    isOrganizationConsented: z.boolean().optional(),
     missingResourceScopes: missingResourceScopesGuard.array().optional(),
+    /** App-enabled scopes previously approved for this organization across devices. */
+    consentedResourceScopes: missingResourceScopesGuard.array().optional(),
   });
 
 export type PublicOrganization = z.infer<typeof publicOrganizationGuard>;
 
-/**
- * Define the per-organization connection status and split between newly requested and previously
- * consented scopes for the experience consent page.
- */
-export const organizationConsentScopesResponseGuard = z.object({
-  isConnected: z.boolean(),
-  missingResourceScopes: missingResourceScopesGuard.array(),
-  consentedResourceScopes: missingResourceScopesGuard.array(),
-});
-
-export type OrganizationConsentScopesResponse = z.infer<
-  typeof organizationConsentScopesResponseGuard
->;
-
+/** Consent screen payload returned by `GET /api/interaction/consent`. */
 export const consentInfoResponseGuard = z.object({
   application: publicApplicationGuard.merge(applicationSignInExperienceGuard.partial()),
   user: publicUserInfoGuard,
+  /** Set for incremental organization consent. Echo on submit even when there are no organizations. */
+  organizationConsent: z.literal(true).optional(),
+  /** Pinned target organization ID in Bound Mode (`organization_id` param). */
+  organizationId: z.string().optional(),
   organizations: publicOrganizationGuard.array().optional(),
   missingOIDCScope: z.string().array().optional(),
   missingResourceScopes: missingResourceScopesGuard.array().optional(),
