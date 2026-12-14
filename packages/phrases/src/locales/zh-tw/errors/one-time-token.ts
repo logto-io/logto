@@ -5,7 +5,7 @@ const one_time_token = {
   token_expired: '令牌已過期。',
   token_consumed: '令牌已被使用。',
   token_revoked: '令牌已被撤銷。',
-  cannot_reactivate_token: '無法重新激活令牌。',
+  cannot_reactivate_token: '無法重新啟用令牌。',
 };
 
 export default Object.freeze(one_time_token);

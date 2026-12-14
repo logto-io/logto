@@ -1,8 +1,8 @@
 const webhooks = {
   page_title: 'Webhooks',
   title: 'Webhooks',
-  subtitle: '創建 Webhook 以輕鬆收到特定事件的即時更新。',
-  create: '創建 Webhook',
+  subtitle: '建立 Webhook 以輕鬆收到特定事件的即時更新。',
+  create: '建立 Webhook',
   schemas: {
     interaction: '使用者互動',
     user: '使用者',
@@ -23,11 +23,11 @@ const webhooks = {
   placeholder: {
     title: 'Webhook',
     description:
-      '創建 Webhook 以收到通過 POST 請求發送到您的端點 URL 的即時更新。保持資訊，對「創建帳戶」「登錄」和「重置密碼」等事件立即採取行動。',
-    create_webhook: '創建 Webhook',
+      '建立 Webhook 以收到通過 POST 請求發送到您的端點 URL 的即時更新。保持資訊，對「建立帳戶」「登入」和「重置密碼」等事件立即採取行動。',
+    create_webhook: '建立 Webhook',
   },
   create_form: {
-    title: '創建 Webhook',
+    title: '建立 Webhook',
     subtitle: '添加 Webhook 以發送 POST 請求到端點 URL，包含任何使用者事件的詳細資訊。',
     events: '事件',
     events_description: '選擇 Logto 將發送 POST 請求的觸發事件。',
@@ -36,10 +36,10 @@ const webhooks = {
     endpoint_url: '端點 URL',
     endpoint_url_placeholder: 'https://your.webhook.endpoint.url',
     endpoint_url_tip: '輸入您的端點 URL，當事件發生時會將 Webhook 的載荷發送到該 URL。',
-    create_webhook: '創建 webhook',
+    create_webhook: '建立 webhook',
     missing_event_error: '您需要選擇至少一個事件。',
   },
-  webhook_created: 'Webhook {{name}} 已成功創建。',
+  webhook_created: 'Webhook {{name}} 已成功建立。',
 };
 
 export default Object.freeze(webhooks);

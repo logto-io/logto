@@ -3,23 +3,23 @@ import custom_profile_fields from './custom-profile-fields.js';
 import sign_up_and_sign_in from './sign-up-and-sign-in.js';
 
 const sign_in_exp = {
-  page_title: '登錄體驗',
-  page_title_with_account: '登錄與帳戶',
-  title: '登錄與帳戶',
-  description: '自定義身份驗證流程和用戶界面，並實時預覽現成的體驗。',
+  page_title: '登入體驗',
+  page_title_with_account: '登入與帳戶',
+  title: '登入與帳戶',
+  description: '自訂身份驗證流程和用戶介面，並即時預覽現成的體驗。',
   tabs: {
     branding: '品牌',
-    sign_up_and_sign_in: '註冊與登錄',
+    sign_up_and_sign_in: '註冊與登入',
     collect_user_profile: '收集用戶資料',
     account_center: '帳戶中心',
     content: '內容',
     password_policy: '密碼規則',
   },
   welcome: {
-    title: '自定義登錄體驗',
-    description: '通過首次登錄設置快速入門。本指南將帶領你完成所有必要的設置。',
+    title: '自訂登入體驗',
+    description: '通過首次登入設定快速入門。本指南將帶領你完成所有必要的設定。',
     get_started: '開始',
-    apply_remind: '請注意，登錄體驗將會應用到當前帳戶下的所有應用。',
+    apply_remind: '請注意，登入體驗將會應用到目前帳戶下的所有應用。',
   },
   color: {
     title: '顏色',
@@ -27,7 +27,7 @@ const sign_in_exp = {
     dark_primary_color: '品牌顏色 (深色)',
     dark_mode: '開啟深色模式',
     dark_mode_description:
-      '基於品牌顏色和 Logto 的算法，應用將會有一個自動生成的深色模式。當然，你可以自定義和修改。',
+      '基於品牌顏色和 Logto 的算法，應用將會有一個自動生成的深色模式。當然，你可以自訂和修改。',
     dark_mode_reset_tip: '基於品牌顏色，重新生成深色模式顏色。',
     reset: '重新生成',
   },
@@ -78,25 +78,25 @@ const sign_in_exp = {
     },
   },
   custom_ui: {
-    title: '自定義界面',
+    title: '自訂介面',
     cloud_tag: 'Cloud',
-    css_code_editor_title: '自定義 CSS',
+    css_code_editor_title: '自訂 CSS',
     css_code_editor_field_title: 'CSS 覆寫',
-    css_code_editor_description1: '查看自定義 CSS 範例。',
+    css_code_editor_description1: '查看自訂 CSS 範例。',
     css_code_editor_description2: '<a>{{link}}</a>',
     css_code_editor_description_link_content: '了解更多',
     css_code_editor_content_placeholder:
       '在此輸入你的 CSS 覆寫規則，以依照你的具體需求調整任何內容的樣式。展現你的創意，讓你的 UI 脫穎而出。',
-    bring_your_ui_title: '帶上你的界面',
+    bring_your_ui_title: '帶上你的介面',
     bring_your_ui_upload_title: '上傳自訂 UI 資源',
     bring_your_ui_description:
-      '上傳壓縮包 (.zip) 來用你的代碼替換 Logto 的預構建界面。<a>了解更多</a>',
+      '上傳壓縮包 (.zip) 來用你的代碼替換 Logto 的預構建介面。<a>了解更多</a>',
     bring_your_ui_oss_description: '用你的程式碼自訂登入介面。',
     bring_your_ui_oss_card_description:
       '自訂介面上傳功能可在 <a>Logto Cloud</a> 或<selfHosted>自託管方案</selfHosted>中使用。無需 fork 和重新部署。',
     bring_your_ui_oss_try_cloud: '試用 Cloud',
     preview_with_bring_your_ui_description:
-      '你的自定義界面資源已成功上傳並正在服務。因此，內置預覽窗口已被禁用。\n若要測試你的個性化登錄界面，請點擊「實時預覽」按鈕在新瀏覽器標籤頁中打開。',
+      '你的自訂介面資源已成功上傳並正在服務。因此，內置預覽視窗已被禁用。\n若要測試你的個性化登入介面，請點擊「即時預覽」按鈕在新瀏覽器標籤頁中打開。',
     csp_description: '為你的自訂登入介面允許額外的來源表達式。這些值只會在提供自訂 UI 資源時套用。',
     csp_script_src: '允許的 script-src',
     csp_script_src_tip:
@@ -225,28 +225,28 @@ const sign_in_exp = {
     delete_account_url: '刪除帳號',
     delete_account_url_description: '提供你自己的端點 URL，以使用自訂邏輯處理帳號刪除。',
     prebuilt_ui: {
-      title: '集成預構建界面',
+      title: '集成預構建介面',
       description: '快速整合帳戶中心、安全驗證或單一資料更新流程等現成的流程。',
       permission_notice:
         '要整合這些預建流程，請在下方設定中將相關的帳戶 API 權限設為<strong>編輯</strong>。',
       account_center_title: '整合現成的帳戶中心',
       account_center_description:
         '將用戶路由到帳戶中心，以管理電子郵件、電話號碼、使用者名稱、密碼、MFA 和關聯帳號等安全設定。',
-      flows_title: '整合預構建安全設置流程',
+      flows_title: '整合預構建安全設定流程',
       single_task_flows_title: '整合現成的單一資料更新流程',
       flows_description:
-        '結合你的域名與路徑形成你的帳戶設置 URL（例如：https://auth.foo.com/account/email）。你可以選擇添加 `redirect=` 在成功更新後將用戶返回到你的應用，添加 `show_success=true` 以保持成功頁面可見，添加 `ui_locales=` 以覆蓋預設語言，添加 `login_hint=` 以在登入頁面預填識別碼，或添加 `identifier=` 以在電子郵件、電話或使用者名稱路徑中預填新的值。',
+        '結合你的網域與路徑形成你的帳戶設定 URL（例如：https://auth.foo.com/account/email）。你可以選擇添加 `redirect=` 在成功更新後將用戶返回到你的應用，添加 `show_success=true` 以保持成功頁面可見，添加 `ui_locales=` 以覆蓋預設語言，添加 `login_hint=` 以在登入頁面預填識別碼，或添加 `identifier=` 以在電子郵件、電話或使用者名稱路徑中預填新的值。',
       single_task_flows_description:
         '直接將使用者導向特定流程（例如：電子郵件綁定）。你可以選擇添加 `redirect=` 在成功更新後將用戶返回到你的應用，添加 `show_success=true` 以保持成功頁面可見，添加 `ui_locales=` 以覆蓋預設語言，添加 `login_hint=` 以在登入頁面預填識別碼，或添加 `identifier=` 以在電子郵件、電話或使用者名稱路徑中預填新的值。',
       tooltips: {
         email: '更新你的主要電子郵件地址',
         phone: '更新你的主要電話號碼',
         username: '更新你的使用者名稱',
-        password: '設置新密碼',
+        password: '設定新密碼',
         social: '連結社交帳號以供登入',
         social_change: '切換至另一個已連結的社交帳號',
         social_remove: '移除已連結的社交帳號',
-        authenticator_app: '為多重驗證設置新的身份驗證器應用',
+        authenticator_app: '為多重驗證設定新的身份驗證器應用',
         authenticator_app_replace: '用新的身份驗證器應用替換你現有的身份驗證器應用',
         passkey_add: '註冊新的通行金鑰',
         passkey_manage: '管理你現有的通行金鑰或添加新的',
@@ -258,44 +258,44 @@ const sign_in_exp = {
         sessions: '查看和管理你在各裝置上的活躍工作階段',
       },
       customize_note: '不想要使用預構建體驗？你可以完全',
-      customize_link: '使用帳戶 API 來自定義你的流程。',
+      customize_link: '使用帳戶 API 來自訂你的流程。',
     },
     custom_css: {
-      title: '自定義 CSS',
-      description: '使用自定義 CSS 自定義帳戶中心的外觀。',
+      title: '自訂 CSS',
+      description: '使用自訂 CSS 自訂帳戶中心的外觀。',
     },
   },
   sign_up_and_sign_in,
   content,
   setup_warning: {
     no_connector_sms:
-      '尚未設置 SMS 短信連接器。在完成該配置前，用戶將無法通過此登錄方式登錄。<a>{{link}}</a>連接器。',
+      '尚未設定 SMS 簡訊連接器。在完成該配置前，用戶將無法通過此登入方式登入。<a>{{link}}</a>連接器。',
     no_connector_email:
-      '尚未設置電子郵件連接器。在完成該配置前，用戶將無法通過此登錄方式登錄。<a>{{link}}</a>連接器。',
+      '尚未設定電子郵件連接器。在完成該配置前，用戶將無法通過此登入方式登入。<a>{{link}}</a>連接器。',
     no_connector_social:
-      '你還沒有設置任何社交連接器。首先添加連接器以應用社交登錄方法。<a>{{link}}</a>連接器。',
+      '你還沒有設定任何社交連接器。首先添加連接器以應用社交登入方法。<a>{{link}}</a>連接器。',
     no_connector_email_account_center:
-      '尚未設置電子郵件連接器。請在<a>「郵件與短信連接器」</a>中設置。',
+      '尚未設定電子郵件連接器。請在<a>「郵件與簡訊連接器」</a>中設定。',
     no_connector_sms_account_center:
-      '尚未設置 SMS 短信連接器。請在<a>「郵件與短信連接器」</a>中設置。',
-    no_connector_social_account_center: '尚未設置社交連接器。請在<a>「社交連接器」</a>中設置。',
-    no_mfa_factor: '尚未設置 MFA 因子。請在<a>{{link}}</a>中完成設定。',
-    setup_link: '立即設置',
+      '尚未設定 SMS 簡訊連接器。請在<a>「郵件與簡訊連接器」</a>中設定。',
+    no_connector_social_account_center: '尚未設定社交連接器。請在<a>「社交連接器」</a>中設定。',
+    no_mfa_factor: '尚未設定 MFA 因子。請在<a>{{link}}</a>中完成設定。',
+    setup_link: '立即設定',
   },
   save_alert: {
     description:
-      '你正在進行登錄註冊設置的變更。當前你的所有用戶會受到新設置的影響。確認保存該設置嗎？',
-    before: '設置前',
-    after: '設置後',
+      '你正在進行登入註冊設定的變更。目前你的所有用戶會受到新設定的影響。確認保存該設定嗎？',
+    before: '設定前',
+    after: '設定後',
     sign_up: '註冊',
-    sign_in: '登錄',
+    sign_in: '登入',
     social: '社交',
     forgot_password_migration_notice:
       '我們已升級忘記密碼驗證以支援自訂方法。之前，這是由您的電子郵件和簡訊連接器自動確定的。點擊<strong>確認</strong>以完成升級。',
   },
   preview: {
-    title: '登錄預覽',
-    live_preview: '實時預覽',
+    title: '登入預覽',
+    live_preview: '即時預覽',
     live_preview_tip: '保存以預覽更改',
     native: '移動原生',
     desktop_web: '桌面網頁',

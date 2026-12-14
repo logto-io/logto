@@ -110,7 +110,7 @@ const security = {
     custom_words_placeholder: '你的服務名稱，公司名稱等。',
     password_expiration: '密碼過期',
     password_expiration_description:
-      '要求用戶在設定的天數後重置密碼。通過 SSO 或通行金鑰登錄的用戶不受影響。',
+      '要求用戶在設定的天數後重置密碼。通過 SSO 或通行金鑰登入的用戶不受影響。',
     enable_password_expiration: '啟用密碼過期',
     enable_password_expiration_description:
       '要求用戶定期重置密碼。對於沒有記錄密碼更改日期的現有用戶，將從此政策啟用之日起進行評估。',
@@ -144,7 +144,7 @@ const security = {
   sentinel_policy: {
     card_title: '識別符鎖定',
     card_description:
-      '鎖定對所有用戶都可用並帶有預設設置，但你可以自訂以獲得更多控制。\n\n在多次認證失敗（例如，連續密碼或驗證碼錯誤）後暫時鎖定識別符，以防止暴力破解。',
+      '鎖定對所有用戶都可用並帶有預設設定，但你可以自訂以獲得更多控制。\n\n在多次認證失敗（例如，連續密碼或驗證碼錯誤）後暫時鎖定識別符，以防止暴力破解。',
     enable_sentinel_policy: {
       title: '自訂鎖定體驗',
       description: '允許自訂在鎖定之前的最大失敗登入嘗試次數、鎖定持續時間和立即手動解鎖。',

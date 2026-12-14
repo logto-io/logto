@@ -1,6 +1,6 @@
 const permissions = {
-  search_placeholder: '通過 API 或權限名稱搜索',
-  search_placeholder_without_api: '通過權限名稱搜索',
+  search_placeholder: '通過 API 或權限名稱搜尋',
+  search_placeholder_without_api: '通過權限名稱搜尋',
   name_column: '權限',
   description_column: '描述',
   api_column: 'API',

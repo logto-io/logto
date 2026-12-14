@@ -8,14 +8,14 @@ const role_details = {
   users_tab: '用戶',
   m2m_apps_tab: '機器對機器應用',
   permissions_tab: '權限',
-  settings: '設置',
+  settings: '設定',
   settings_description:
     '角色是一組權限，可以分配給用戶。它們還提供了一種聚合不同 API 定義的權限的方法，使得添加、刪除或調整權限比將其單獨分配給用戶更有效率。',
   field_name: '名稱',
   field_description: '描述',
-  field_is_default: '默認角色',
+  field_is_default: '預設角色',
   field_is_default_description:
-    '將此角色設置為新用戶的默認角色。可以設置多個默認角色。這也將影響通過管理 API 創建的用戶的默認角色。',
+    '將此角色設定為新用戶的預設角色。可以設定多個預設角色。這也將影響通過管理 API 建立的用戶的預設角色。',
   type_m2m_role_tag: '機器對機器角色',
   type_user_role_tag: '用戶角色',
   m2m_role_notification:
@@ -49,7 +49,7 @@ const role_details = {
     assign_button: '分配用戶',
     name_column: '用戶',
     app_column: '應用',
-    latest_sign_in_column: '最近登錄',
+    latest_sign_in_column: '最近登入',
     delete_description: '它將保留在您的用戶池中，但失去此角色的授權。',
     deleted: '{{name}} 已成功從此角色中刪除',
     assign_title: '分配用戶到 {{name}}',
