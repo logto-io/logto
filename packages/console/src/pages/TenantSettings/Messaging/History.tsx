@@ -13,9 +13,12 @@ import Table from '@/ds-components/Table';
 import styles from './index.module.scss';
 import { formatMicroUsd } from './utils';
 
-type Props = { readonly isManageable: boolean };
+type Props = {
+  readonly isManageable: boolean;
+  readonly onBeforeLeave: () => Promise<boolean>;
+};
 
-function History({ isManageable }: Props) {
+function History({ isManageable, onBeforeLeave }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { currentTenantId } = useContext(TenantsContext);
   const api = useMessagingApi();
@@ -28,6 +31,10 @@ function History({ isManageable }: Props) {
   );
   const openInvoice = async (id: string) => {
     try {
+      if (!(await onBeforeLeave())) {
+        return;
+      }
+
       const { hostedInvoiceUrl } = await api
         .get(`${base}/${id}/hosted-invoice-url`)
         .json<{ hostedInvoiceUrl: string }>();
@@ -41,7 +48,7 @@ function History({ isManageable }: Props) {
     <section>
       <h2 className={styles.sectionTitle}>{t('tenants.messaging.history')}</h2>
       <Table
-        className={styles.table}
+        className={data?.entries.length ? undefined : styles.table}
         rowGroups={[{ key: 'top-ups', data: data?.entries }]}
         rowIndexKey="id"
         columns={[

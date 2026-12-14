@@ -8,6 +8,8 @@ import FormCard from '@/components/FormCard';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
 import Checkbox from '@/ds-components/Checkbox';
+import DangerousRaw from '@/ds-components/DangerousRaw';
+import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
 import TextInput from '@/ds-components/TextInput';
 
@@ -80,11 +82,26 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
     >
       <div className={styles.fields}>
         {(['sms', 'email'] as const).map((channel) => (
-          <div key={channel} className={styles.fields}>
-            <label htmlFor={`${channel}-limit`}>{t(`tenants.messaging.${channel}_limit`)}</label>
+          <FormField
+            key={channel}
+            className={styles.field}
+            title={`tenants.messaging.${channel}_limit`}
+            description={
+              <DangerousRaw>
+                {t('tenants.messaging.spent_today', {
+                  amount: formatMicroUsd(
+                    channel === 'sms'
+                      ? wallet.smsDailySpendMicroUsd
+                      : wallet.emailDailySpendMicroUsd
+                  ),
+                })}
+              </DangerousRaw>
+            }
+          >
             <div className={styles.actions}>
               <TextInput
                 id={`${channel}-limit`}
+                aria-label={t(`tenants.messaging.${channel}_limit`)}
                 className={styles.amount}
                 inputMode="decimal"
                 value={limits[channel] ?? ''}
@@ -99,6 +116,7 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
                 }}
               />
               <Checkbox
+                className={styles.limitToggle}
                 checked={limits[channel] === null}
                 disabled={!isManageable || isSaving}
                 label={t('tenants.messaging.unlimited')}
@@ -107,14 +125,7 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
                 }}
               />
             </div>
-            <span className={styles.muted}>
-              {t('tenants.messaging.spent_today', {
-                amount: formatMicroUsd(
-                  channel === 'sms' ? wallet.smsDailySpendMicroUsd : wallet.emailDailySpendMicroUsd
-                ),
-              })}
-            </span>
-          </div>
+          </FormField>
         ))}
         {error && <InlineNotification severity="error">{error}</InlineNotification>}
         {isManageable && (

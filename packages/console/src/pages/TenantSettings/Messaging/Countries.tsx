@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { getMessagingCountriesKey, useMessagingApi } from '@/cloud/hooks/use-messaging';
 import { type MessagingCountries } from '@/cloud/types/messaging';
 import FormCard from '@/components/FormCard';
+import { EditableFieldScope } from '@/contexts/ReadOnlyFieldScope';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
 import Checkbox from '@/ds-components/Checkbox';
@@ -91,19 +92,21 @@ function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
       description="tenants.messaging.countries_description"
     >
       <div className={styles.fields}>
-        <TextInput
-          aria-label={t('tenants.messaging.search_countries')}
-          placeholder={t('tenants.messaging.search_countries')}
-          value={search}
-          onChange={({ currentTarget }) => {
-            setSearch(currentTarget.value);
-          }}
-        />
-        <div className={styles.row}>
-          <span>{t('tenants.messaging.country')}</span>
-          <span>{t('tenants.messaging.rate')}</span>
-        </div>
+        <EditableFieldScope>
+          <TextInput
+            aria-label={t('tenants.messaging.search_countries')}
+            placeholder={t('tenants.messaging.search_countries')}
+            value={search}
+            onChange={({ currentTarget }) => {
+              setSearch(currentTarget.value);
+            }}
+          />
+        </EditableFieldScope>
         <div className={styles.countryList}>
+          <div className={styles.countryHeader}>
+            <span>{t('tenants.messaging.country')}</span>
+            <span>{t('tenants.messaging.rate')}</span>
+          </div>
           {countryRows
             .filter(({ name, code }) =>
               `${name} ${code}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())

@@ -9,6 +9,7 @@ import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
 import InlineNotification from '@/ds-components/InlineNotification';
+import { useConfirmModal } from '@/hooks/use-confirm-modal';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import NotFound from '@/pages/NotFound';
 
@@ -33,6 +34,20 @@ function Messaging() {
   const [isCountriesDirty, setIsCountriesDirty] = useState(false);
   const [searchParams] = useSearchParams();
   const error = wallet.error ?? countries.error;
+  const { show } = useConfirmModal();
+
+  const confirmLeave = async () => {
+    if (!isLimitsDirty && !isCountriesDirty) {
+      return true;
+    }
+
+    const [confirmed] = await show({
+      ModalContent: t('general.unsaved_changes_warning'),
+      confirmButtonText: 'general.leave_page',
+      cancelButtonText: 'general.stay_on_page',
+    });
+    return confirmed;
+  };
 
   if (!isEnabled || !isEligible) {
     return <NotFound />;
@@ -124,11 +139,16 @@ function Messaging() {
         }}
       />
       <DeliveryLogs key={`logs-${currentTenantId}`} />
-      <History key={`history-${currentTenantId}`} isManageable={canManageTenant} />
+      <History
+        key={`history-${currentTenantId}`}
+        isManageable={canManageTenant}
+        onBeforeLeave={confirmLeave}
+      />
       {isTopUpOpen && canManageTenant && (
         <TopUp
           key={currentTenantId}
           fee={wallet.data.topUpFee}
+          onBeforeLeave={confirmLeave}
           onClose={() => {
             setIsTopUpOpen(false);
           }}

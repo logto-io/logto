@@ -7,6 +7,7 @@ import { type MessagingWallet, type TopUpCheckout } from '@/cloud/types/messagin
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
 import DangerousRaw from '@/ds-components/DangerousRaw';
+import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
 import ModalLayout from '@/ds-components/ModalLayout';
 import TextInput from '@/ds-components/TextInput';
@@ -18,10 +19,11 @@ import { formatMicroUsd, getTopUpFeeCents, parseUsdCents } from './utils';
 
 type Props = {
   readonly fee: MessagingWallet['topUpFee'];
+  readonly onBeforeLeave: () => Promise<boolean>;
   readonly onClose: () => void;
 };
 
-function TopUp({ fee, onClose }: Props) {
+function TopUp({ fee, onBeforeLeave, onClose }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { currentTenantId } = useContext(TenantsContext);
   const api = useMessagingApi();
@@ -43,6 +45,10 @@ function TopUp({ fee, onClose }: Props) {
     setIsLoading(true);
     setError(undefined);
     try {
+      if (!(await onBeforeLeave())) {
+        return;
+      }
+
       const callback = getUrl('/tenant-settings/messaging');
       const successCallback = new URL(callback);
       successCallback.searchParams.set('checkout', 'returned');
@@ -103,8 +109,7 @@ function TopUp({ fee, onClose }: Props) {
               />
             ))}
           </div>
-          <label>
-            {t('tenants.messaging.amount')}
+          <FormField className={styles.field} title="tenants.messaging.amount">
             <TextInput
               aria-label={t('tenants.messaging.amount')}
               inputMode="decimal"
@@ -120,7 +125,7 @@ function TopUp({ fee, onClose }: Props) {
                 setAmount(currentTarget.value);
               }}
             />
-          </label>
+          </FormField>
           <div className={styles.row}>
             <span>{t('tenants.messaging.platform_fee')}</span>
             <span>{feeCents === undefined ? '—' : formatMicroUsd(feeCents * 10_000)}</span>

@@ -43,7 +43,7 @@ function DeliveryLogs() {
     <section>
       <h2 className={styles.sectionTitle}>{t('tenants.messaging.logs')}</h2>
       <Table
-        className={styles.table}
+        className={data?.logs.length ? undefined : styles.table}
         rowGroups={[{ key: 'logs', data: data?.logs }]}
         rowIndexKey="id"
         filter={

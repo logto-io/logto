@@ -31,6 +31,7 @@ const renderTopUp = () =>
   render(
     <TopUp
       fee={{ topUpMinAmountCents: 1000, platformFeeRateBps: 550, platformFeeMinCents: 80 }}
+      onBeforeLeave={async () => true}
       onClose={noop}
     />
   );
