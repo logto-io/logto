@@ -21,7 +21,8 @@ type Props = {
   readonly onClose: () => void;
 };
 
-const MAX_MODAL_HEIGHT = 360;
+// Matches the `max-height` of `.organizationList`
+const MAX_LIST_HEIGHT = 280;
 // Up to this many organizations fit in the list without scrolling, so a search field adds nothing.
 const MAX_ORGANIZATIONS_WITHOUT_SEARCH = 6;
 
@@ -77,17 +78,18 @@ const OrganizationSelectorModal = ({
     const searchInputHeight = isSearchEnabled ? 52 : 0;
     // The padding around the modal content
     const organizationModalPadding = 8;
+    // The modal border on each side
+    const organizationModalBorder = 1;
 
     // Calculate the max top position so that the modal doesn't go off the screen
-    const rawModalHeight =
-      organizations.length * organizationItemHeight +
-      searchInputHeight +
-      organizationModalPadding * 2;
-    const modalContentHeight = isIncrementalConsentEnabled
-      ? Math.min(rawModalHeight, MAX_MODAL_HEIGHT)
-      : rawModalHeight;
+    const rawListHeight = organizations.length * organizationItemHeight;
+    const listHeight = isIncrementalConsentEnabled
+      ? Math.min(rawListHeight, MAX_LIST_HEIGHT)
+      : rawListHeight;
+    const modalHeight =
+      listHeight + searchInputHeight + (organizationModalPadding + organizationModalBorder) * 2;
     const windowHeight = window.innerHeight;
-    const maxTop = Math.max(windowHeight - modalContentHeight, offset);
+    const maxTop = Math.max(windowHeight - modalHeight, offset);
 
     setPosition({ top: Math.min(top + height + offset, maxTop), left, width });
   }, [
