@@ -28,7 +28,7 @@ export const wrapCreateRolePermissionError = (error: unknown, database: string):
       `  - ${defaultTenant.role}`,
       `  - ${adminTenant.role}`,
       '',
-      'Grant the CREATEROLE attribute to the database user in DB_URL (for example, `ALTER ROLE <user> CREATEROLE;`), and run the seed command again.',
+      'Grant the CREATEROLE attribute to the PostgreSQL user Logto connects as (for example, `ALTER ROLE <user> CREATEROLE;`), and try again.',
     ].join('\n'),
     { cause: error }
   );
