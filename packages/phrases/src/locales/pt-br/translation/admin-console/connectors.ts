@@ -61,7 +61,7 @@ const connectors = {
     skip_mfa: {
       title: 'Pular MFA',
       description:
-        'Pule a verificação e o cadastro padrão da MFA neste conector. Os requisitos explícitos do usuário ou da organização, as regras baseadas em risco e os requisitos do aplicativo continuam valendo.',
+        'Pule a verificação e o cadastro padrão da MFA neste conector. Os requisitos explícitos do usuário ou da organização, o MFA adaptativo e a MFA solicitada pelo aplicativo continuam valendo.',
     },
     enable_token_storage: {
       title: 'Armazenar tokens para acesso persistente a APIs',

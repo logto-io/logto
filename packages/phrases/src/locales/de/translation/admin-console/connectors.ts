@@ -62,7 +62,7 @@ const connectors = {
     skip_mfa: {
       title: 'MFA überspringen',
       description:
-        'Die standardmäßige MFA-Prüfung und -Einrichtung für diesen Konnektor überspringen. Explizite Benutzer- oder Organisationsvorgaben, risikobasierte Regeln und App-Anforderungen gelten weiterhin.',
+        'Die standardmäßige MFA-Prüfung und -Einrichtung für diesen Konnektor überspringen. Explizite Benutzer- oder Organisationsvorgaben, Adaptive MFA und von der App angeforderte MFA gelten weiterhin.',
     },
     enable_token_storage: {
       title: 'Speicher Tokens für dauerhaften API-Zugriff',

@@ -62,7 +62,7 @@ const connectors = {
     skip_mfa: {
       title: 'Salta la MFA',
       description:
-        'Salta la verifica e la registrazione MFA standard per questo connettore. Restano validi i requisiti espliciti dell’utente o dell’organizzazione, le regole basate sul rischio e i requisiti dell’app.',
+        'Salta la verifica e la registrazione MFA standard per questo connettore. Restano validi i requisiti espliciti dell’utente o dell’organizzazione, la MFA adattiva e la MFA richiesta dall’app.',
     },
     enable_token_storage: {
       title: 'Memorizza i token per un accesso API persistente',

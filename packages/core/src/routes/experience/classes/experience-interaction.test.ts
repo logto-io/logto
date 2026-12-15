@@ -3767,7 +3767,7 @@ describe('ExperienceInteraction class', () => {
               status: 403,
               data: { availableFactors: [MfaFactor.EmailVerificationCode] },
             })
-          : expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined());
+          : expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow());
         expect(signInUserQueries.updateUserById).not.toHaveBeenCalled();
       }
     );
@@ -3822,7 +3822,7 @@ describe('ExperienceInteraction class', () => {
         },
       });
 
-      await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+      await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
     });
 
     it('rejects an interaction that identified nobody even when a passkey is verified', async () => {

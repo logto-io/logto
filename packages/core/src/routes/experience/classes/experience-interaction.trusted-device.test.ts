@@ -134,7 +134,7 @@ describe('ExperienceInteraction trusted-device MFA verification', () => {
     findUserById.mockResolvedValueOnce(mockUser);
     const { experienceInteraction } = createInteraction({ userId: mockUser.id });
 
-    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
 
     expect(getEffectivePolicy).not.toHaveBeenCalled();
     expect(validateCredential).not.toHaveBeenCalled();
@@ -152,7 +152,7 @@ describe('ExperienceInteraction trusted-device MFA verification', () => {
       ],
     });
 
-    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
 
     expect(getEffectivePolicy).not.toHaveBeenCalled();
     expect(validateCredential).not.toHaveBeenCalled();
@@ -173,7 +173,7 @@ describe('ExperienceInteraction trusted-device MFA verification', () => {
       { 'x-logto-cf-bot-score': '10' }
     );
 
-    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
 
     expect(getEffectivePolicy).toHaveBeenCalledTimes(1);
     expect(validateCredential).toHaveBeenCalledWith(ctx, mockUserWithMfaVerifications.id);
@@ -219,8 +219,8 @@ describe('ExperienceInteraction trusted-device MFA verification', () => {
     validateCredential.mockResolvedValue(trustedDevice);
     const { ctx, experienceInteraction } = createInteraction();
 
-    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
-    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
+    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
 
     expect(getEffectivePolicy).toHaveBeenCalledTimes(1);
     expect(validateCredential).toHaveBeenCalledTimes(2);
@@ -232,7 +232,7 @@ describe('ExperienceInteraction trusted-device MFA verification', () => {
     validateCredential.mockResolvedValueOnce(trustedDevice);
     const { ctx, experienceInteraction } = createInteraction({}, { 'x-logto-cf-bot-score': '10' });
 
-    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
 
     expect(ctx.assignReleaseAnywayInteractionHookResult).toHaveBeenCalledWith({
       event: InteractionHookEvent.PostSignInAdaptiveMfaTriggered,

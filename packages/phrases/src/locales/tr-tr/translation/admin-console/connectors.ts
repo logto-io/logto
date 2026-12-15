@@ -62,7 +62,7 @@ const connectors = {
     skip_mfa: {
       title: 'MFA’yı atla',
       description:
-        'Bu bağlayıcı için standart MFA doğrulama ve kayıt adımlarını atlayın. Kullanıcı veya kuruluş için açıkça belirtilen gereksinimler, risk tabanlı kurallar ve uygulama gereksinimleri geçerli olmaya devam eder.',
+        'Bu bağlayıcı için standart MFA doğrulama ve kayıt adımlarını atlayın. Kullanıcı veya kuruluş için açıkça belirtilen gereksinimler, Uyarlanabilir MFA ve uygulamanın istediği MFA geçerli olmaya devam eder.',
     },
     enable_token_storage: {
       title: 'Kalıcı API erişimi için belirteçleri saklayın',

@@ -61,7 +61,7 @@ const connectors = {
     skip_mfa: {
       title: 'Skip MFA',
       description:
-        'Skip standard MFA verification and enrollment for this connector. Explicit user or organization requirements, risk-based rules, and app requirements still apply.',
+        'Skip standard MFA verification and enrollment for this connector. Explicit user or organization requirements, Adaptive MFA, and MFA requested by the app still apply.',
     },
     enable_token_storage: {
       title: 'Store tokens for persistent API access',

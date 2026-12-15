@@ -55,7 +55,7 @@ const connectors = {
     skip_mfa: {
       title: '跳过 MFA',
       description:
-        '使用此连接器时，跳过常规 MFA 验证和绑定。用户或组织明确设置的 MFA 要求、基于风险的规则和应用的 MFA 要求仍然生效。',
+        '使用此连接器时，跳过常规 MFA 验证和绑定。用户或组织明确设置的 MFA 要求、自适应 MFA 和应用请求的 MFA 仍然生效。',
     },
     enable_token_storage: {
       title: '存储令牌以进行持久的 API 访问',

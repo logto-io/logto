@@ -61,7 +61,7 @@ const connectors = {
     skip_mfa: {
       title: 'Pomiń MFA',
       description:
-        'Pomiń standardową weryfikację i rejestrację MFA dla tego łącznika. Nadal obowiązują wymagania określone wprost dla użytkownika lub organizacji, reguły oparte na ryzyku i wymagania aplikacji.',
+        'Pomiń standardową weryfikację i rejestrację MFA dla tego łącznika. Nadal obowiązują wymagania określone wprost dla użytkownika lub organizacji, Adaptacyjne MFA oraz MFA wymagane przez aplikację.',
     },
     enable_token_storage: {
       title: 'Przechowuj tokeny do trwałego dostępu do API',

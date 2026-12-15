@@ -170,7 +170,7 @@ describe('ExperienceInteraction adaptive MFA', () => {
     const { createLog } = createMockLogContext();
     const log = createLog('Interaction.SignIn.Submit');
 
-    await expect(experienceInteraction.guardMfaVerificationStatus(log)).resolves.toBeUndefined();
+    await expect(experienceInteraction.guardMfaVerificationStatus(log)).resolves.not.toThrow();
 
     expect(ctx.assignReleaseAnywayInteractionHookResult).not.toHaveBeenCalled();
   });
@@ -260,7 +260,7 @@ describe('ExperienceInteraction adaptive MFA', () => {
     } as unknown as ConstructorParameters<typeof ExperienceInteraction>[2];
     const experienceInteraction = new ExperienceInteraction(ctx, tenant, interactionDetails);
 
-    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
     expect(ctx.assignReleaseAnywayInteractionHookResult).not.toHaveBeenCalled();
   });
 
@@ -305,7 +305,7 @@ describe('ExperienceInteraction adaptive MFA', () => {
     } as unknown as ConstructorParameters<typeof ExperienceInteraction>[2];
     const experienceInteraction = new ExperienceInteraction(ctx, tenant, interactionDetails);
 
-    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
     expect(ctx.assignReleaseAnywayInteractionHookResult).not.toHaveBeenCalled();
   });
 
@@ -440,7 +440,7 @@ describe('ExperienceInteraction adaptive MFA', () => {
     } as unknown as ConstructorParameters<typeof ExperienceInteraction>[2];
     const experienceInteraction = new ExperienceInteraction(ctx, tenant, interactionDetails);
 
-    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
   });
 
   it('does not require MFA verification when adaptive MFA triggers but user has no supported factors', async () => {
@@ -480,7 +480,7 @@ describe('ExperienceInteraction adaptive MFA', () => {
     } as unknown as ConstructorParameters<typeof ExperienceInteraction>[2];
     const experienceInteraction = new ExperienceInteraction(ctx, tenant, interactionDetails);
 
-    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
     expect(ctx.assignReleaseAnywayInteractionHookResult).not.toHaveBeenCalled();
   });
 
@@ -832,7 +832,7 @@ describe('ExperienceInteraction adaptive MFA', () => {
     } as unknown as ConstructorParameters<typeof ExperienceInteraction>[2];
     const experienceInteraction = new ExperienceInteraction(ctx, tenant, interactionDetails);
 
-    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+    await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
   });
 
   it('requires MFA when adaptive MFA is disabled and skipMfaOnSignIn is false', async () => {

@@ -62,7 +62,7 @@ const connectors = {
     skip_mfa: {
       title: 'Ignorar MFA',
       description:
-        'Ignore a verificação e o registo habituais da MFA neste conector. Continuam a aplicar-se os requisitos explícitos do utilizador ou da organização, as regras baseadas no risco e os requisitos da aplicação.',
+        'Ignore a verificação e o registo habituais da MFA neste conector. Continuam a aplicar-se os requisitos explícitos do utilizador ou da organização, o MFA adaptativo e o MFA pedido pela aplicação.',
     },
     enable_token_storage: {
       title: 'Armazenar tokens para acesso persistente à API',

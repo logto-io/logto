@@ -58,7 +58,7 @@ const connectors = {
     skip_mfa: {
       title: 'MFA 건너뛰기',
       description:
-        '이 커넥터에서 기본 MFA 인증 및 등록을 건너뜁니다. 사용자 또는 조직에 명시적으로 설정된 요구 사항, 위험 기반 규칙 및 앱 요구 사항은 계속 적용됩니다.',
+        '이 커넥터에서 기본 MFA 인증 및 등록을 건너뜁니다. 사용자 또는 조직에 명시적으로 설정된 요구 사항, 적응형 MFA 및 앱에서 요청한 MFA는 계속 적용됩니다.',
     },
     enable_token_storage: {
       title: '지속적인 API 액세스를 위한 토큰 저장',

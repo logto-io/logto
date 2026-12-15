@@ -696,8 +696,71 @@ export default class ExperienceInteraction {
    * @throws {RequestError} with 404 if the user is not identified or not found
    * @throws {RequestError} with 403 if the mfa verification is required but not verified
    */
-  public async guardMfaVerificationStatus(log?: LogEntry) {
-    await this.verifySignInMfa(log);
+  public async guardMfaVerificationStatus(log?: LogEntry): Promise<MfaVerificationReason> {
+    // A requested `mfa` is a requirement of the relying party, not of the tenant's sign-in MFA
+    // policy: `skipMfaOnSignIn`, an adaptive-MFA non-trigger result and a trusted device are all
+    // decisions about the tenant's policy, so none of them satisfies a class the client asked for.
+    const pursued = await this.getPursuedRequestedAcr();
+    const isRequestedMfaUnmet = pursued?.acr === LogtoAcr.Mfa;
+
+    // Read the user before the exemptions: `verifiedInteractionGuard` relies on this guard to
+    // reject an interaction that identified nobody, and an exemption must never answer for an
+    // account that was never identified.
+    const user = await this.getIdentifiedUser();
+
+    const earlyDecision = this.resolveEarlyMfaGateDecision(isRequestedMfaUnmet);
+
+    if (earlyDecision) {
+      log?.append({ mfaVerificationReason: earlyDecision.reason });
+      return earlyDecision.reason;
+    }
+
+    const mfaSettings = await this.signInExperienceValidator.getMfaSettings();
+    const adaptiveMfaResult = await this.adaptiveMfaValidator.getResult(log);
+    const isRequiredByUser = await isMfaRequiredByUser(this.tenant.queries, mfaSettings, user);
+
+    const snapshot = {
+      ...this.buildMfaVerificationSnapshot({
+        mfaSettings,
+        user,
+        adaptiveMfaResult,
+        isMfaRequiredByUser: isRequiredByUser,
+        pursued,
+        purpose: 'verification',
+      }),
+      skipSocialMfa: await this.verifiedSocialIdentity?.shouldSkipMfa(user),
+    };
+    const initialDecision = resolveMfaVerificationRequirement(snapshot);
+
+    if (!initialDecision.required) {
+      log?.append({ mfaVerificationReason: initialDecision.reason });
+      return initialDecision.reason;
+    }
+
+    // Declared non-proof: a trusted device satisfies the MFA gate but proves nothing now, so it
+    // records no authentication proof and the context stays at what the first factor reached. It
+    // fulfills the tenant's policy only and is never consulted for a requested `mfa`.
+    const isTrustedDeviceVerified =
+      !isRequestedMfaUnmet && (await this.trustedDevice.tryVerifyMfa(user.id));
+
+    const finalDecision = isTrustedDeviceVerified
+      ? resolveMfaVerificationRequirement({ ...snapshot, isTrustedDeviceVerified })
+      : initialDecision;
+
+    this.assignAdaptiveMfaHookResult(user.id, adaptiveMfaResult);
+    log?.append({ mfaVerificationReason: finalDecision.reason });
+
+    if (!finalDecision.required) {
+      return finalDecision.reason;
+    }
+
+    throw new RequestError(
+      { code: 'session.mfa.require_mfa_verification', status: 403 },
+      {
+        availableFactors: finalDecision.availableFactors,
+        maskedIdentifiers: buildMfaMaskedIdentifiers(finalDecision.availableFactors, user),
+      }
+    );
   }
 
   /**
@@ -1084,7 +1147,7 @@ export default class ExperienceInteraction {
 
     const skipSocialEnrollment =
       this.#interactionEvent === InteractionEvent.SignIn
-        ? (await this.verifySignInMfa(log)) === MfaVerificationReason.SocialExempt
+        ? (await this.guardMfaVerificationStatus(log)) === MfaVerificationReason.SocialExempt
         : (await this.verifiedSocialIdentity?.shouldSkipMfa(user)) &&
           !(await isMfaRequiredByUser(
             this.tenant.queries,
@@ -1454,73 +1517,6 @@ export default class ExperienceInteraction {
       mfa: this.mfa.sanitizedData,
       verificationRecords: this.verificationRecordsArray.map((record) => record.toSanitizedJson()),
     };
-  }
-
-  private async verifySignInMfa(log?: LogEntry): Promise<MfaVerificationReason> {
-    // A requested `mfa` is a requirement of the relying party, not of the tenant's sign-in MFA
-    // policy: `skipMfaOnSignIn`, an adaptive-MFA non-trigger result and a trusted device are all
-    // decisions about the tenant's policy, so none of them satisfies a class the client asked for.
-    const pursued = await this.getPursuedRequestedAcr();
-    const isRequestedMfaUnmet = pursued?.acr === LogtoAcr.Mfa;
-
-    // Read the user before the exemptions: `verifiedInteractionGuard` relies on this guard to
-    // reject an interaction that identified nobody, and an exemption must never answer for an
-    // account that was never identified.
-    const user = await this.getIdentifiedUser();
-
-    const earlyDecision = this.resolveEarlyMfaGateDecision(isRequestedMfaUnmet);
-
-    if (earlyDecision) {
-      log?.append({ mfaVerificationReason: earlyDecision.reason });
-      return earlyDecision.reason;
-    }
-
-    const mfaSettings = await this.signInExperienceValidator.getMfaSettings();
-    const adaptiveMfaResult = await this.adaptiveMfaValidator.getResult(log);
-    const isRequiredByUser = await isMfaRequiredByUser(this.tenant.queries, mfaSettings, user);
-
-    const snapshot = {
-      ...this.buildMfaVerificationSnapshot({
-        mfaSettings,
-        user,
-        adaptiveMfaResult,
-        isMfaRequiredByUser: isRequiredByUser,
-        pursued,
-        purpose: 'verification',
-      }),
-      skipSocialMfa: await this.verifiedSocialIdentity?.shouldSkipMfa(user),
-    };
-    const initialDecision = resolveMfaVerificationRequirement(snapshot);
-
-    if (!initialDecision.required) {
-      log?.append({ mfaVerificationReason: initialDecision.reason });
-      return initialDecision.reason;
-    }
-
-    // Declared non-proof: a trusted device satisfies the MFA gate but proves nothing now, so it
-    // records no authentication proof and the context stays at what the first factor reached. It
-    // fulfills the tenant's policy only and is never consulted for a requested `mfa`.
-    const isTrustedDeviceVerified =
-      !isRequestedMfaUnmet && (await this.trustedDevice.tryVerifyMfa(user.id));
-
-    const finalDecision = isTrustedDeviceVerified
-      ? resolveMfaVerificationRequirement({ ...snapshot, isTrustedDeviceVerified })
-      : initialDecision;
-
-    this.assignAdaptiveMfaHookResult(user.id, adaptiveMfaResult);
-    log?.append({ mfaVerificationReason: finalDecision.reason });
-
-    if (!finalDecision.required) {
-      return finalDecision.reason;
-    }
-
-    throw new RequestError(
-      { code: 'session.mfa.require_mfa_verification', status: 403 },
-      {
-        availableFactors: finalDecision.availableFactors,
-        maskedIdentifiers: buildMfaMaskedIdentifiers(finalDecision.availableFactors, user),
-      }
-    );
   }
 
   /**
