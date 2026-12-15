@@ -345,7 +345,7 @@ describe('M2M RBAC', () => {
       });
 
       await waitForToast(page, {
-        text: `${roleName} was successfully removed from this user.`,
+        text: `${roleName} was successfully removed from this machine-to-machine app.`,
       });
     });
   });
