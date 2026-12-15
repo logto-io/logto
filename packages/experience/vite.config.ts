@@ -64,6 +64,10 @@ const buildConfig = (mode: string): UserConfig => ({
             return 'cap-widget';
           }
 
+          if (id.includes('/node_modules/@webdecoy/fcaptcha-client/')) {
+            return 'fcaptcha';
+          }
+
           // Keep the Friendly Captcha SDK in its own lazy-loaded chunk so other tenants don't download it.
           if (id.includes('/node_modules/@friendlycaptcha/sdk/')) {
             return 'friendly-captcha';

@@ -110,6 +110,85 @@ describe('CaptchaValidator - Cap', () => {
   });
 });
 
+describe('CaptchaValidator - FCaptcha', () => {
+  const hostname = 'login.example.com';
+  const accepted = { success: true, hostname, action: 'interaction', 'error-codes': [] };
+  const provider: CaptchaProvider = {
+    ...mockCaptchaProvider,
+    config: {
+      type: CaptchaType.FCaptcha,
+      endpoint: 'https://verify.example.com/fcaptcha/',
+      siteKey: 'logto',
+      secretKey: 'secret_key',
+    },
+  };
+
+  afterEach(() => {
+    ssrfProtectedFetch.mockReset();
+  });
+
+  it('checks the token at the instance base path without forwarding credentials on redirects', async () => {
+    ssrfProtectedFetch.mockResolvedValueOnce(Response.json(accepted));
+    const { log, append } = createLog();
+
+    await expect(
+      new CaptchaValidator(provider, log).verifyCaptcha('token', hostname)
+    ).resolves.toBe(true);
+    expect(ssrfProtectedFetch).toHaveBeenCalledWith(
+      'https://verify.example.com/fcaptcha/siteverify',
+      {
+        method: 'POST',
+        body: new URLSearchParams({ secret: 'secret_key', response: 'token' }),
+        signal: expect.any(AbortSignal) as AbortSignal,
+        redirect: 'error',
+      }
+    );
+    expect(append).toHaveBeenCalledWith({ success: true });
+  });
+
+  it.each([
+    { success: false, 'error-codes': ['invalid-input-response'] },
+    { success: false, 'error-codes': ['timeout-or-duplicate'] },
+    { ...accepted, hostname: 'other.example.com' },
+    { ...accepted, action: 'checkout' },
+    { ...accepted, would_reject: true },
+    { ...accepted, 'error-codes': ['invalid-input-response'] },
+    { ...accepted, success: 'true' },
+    { success: true },
+  ])('rejects an invalid verification result: %j', async (result) => {
+    ssrfProtectedFetch.mockResolvedValueOnce(Response.json(result));
+    const { log } = createLog();
+    await expect(
+      new CaptchaValidator(provider, log).verifyCaptcha('token', hostname)
+    ).resolves.toBe(false);
+  });
+
+  it.each([new Response('invalid'), Response.json(accepted, { status: 503 })])(
+    'fails closed for an invalid verifier response',
+    async (response) => {
+      ssrfProtectedFetch.mockResolvedValueOnce(response);
+      const { log } = createLog();
+      await expect(
+        new CaptchaValidator(provider, log).verifyCaptcha('token', hostname)
+      ).resolves.toBe(false);
+    }
+  );
+
+  it('does not retry a timeout or log sensitive verifier errors', async () => {
+    ssrfProtectedFetch.mockRejectedValueOnce(new Error('Timeout: secret_key'));
+    const { log, append } = createLog();
+
+    await expect(
+      new CaptchaValidator(provider, log).verifyCaptcha('token', hostname)
+    ).resolves.toBe(false);
+    expect(ssrfProtectedFetch).toHaveBeenCalledTimes(1);
+    expect(append).toHaveBeenCalledWith({
+      success: false,
+      errorMessage: 'Failed to get the result from FCaptcha',
+    });
+  });
+});
+
 describe('CaptchaValidator - GeeTest', () => {
   afterEach(() => {
     ssrfProtectedFetch.mockReset();

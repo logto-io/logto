@@ -10,6 +10,7 @@ export enum CaptchaType {
   Cap = 'Cap',
   Geetest = 'Geetest',
   FriendlyCaptcha = 'FriendlyCaptcha',
+  FCaptcha = 'FCaptcha',
 }
 
 export enum RecaptchaEnterpriseMode {
@@ -99,12 +100,50 @@ export const friendlyCaptchaConfigGuard = z.object({
 
 export type FriendlyCaptchaConfig = z.infer<typeof friendlyCaptchaConfigGuard>;
 
-export const captchaConfigGuard = z.discriminatedUnion('type', [
+export const fCaptchaEndpointGuard = z
+  .string()
+  .url()
+  .transform((value, context) => {
+    const { username, password, hostname } = new URL(value);
+    if (
+      !/^https?:\/\/[^/]/i.test(value) ||
+      /[\s#*?\\]/.test(value) ||
+      username ||
+      password ||
+      /[*,;]/.test(hostname)
+    ) {
+      context.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: 'Expected an HTTP(S) base URL without credentials, wildcards, query or fragment.',
+      });
+      return z.NEVER;
+    }
+
+    return value;
+  });
+
+const fCaptchaKeyGuard = z.string().min(1).regex(/\S/);
+
+export const fCaptchaConfigGuard = z.object({
+  type: z.literal(CaptchaType.FCaptcha),
+  endpoint: fCaptchaEndpointGuard,
+  siteKey: fCaptchaKeyGuard,
+  secretKey: classify(fCaptchaKeyGuard, { type: 'credential' }),
+});
+
+export type FCaptchaConfig = z.infer<typeof fCaptchaConfigGuard>;
+
+export const releasedCaptchaConfigGuard = z.discriminatedUnion('type', [
   turnstileConfigGuard,
   recaptchaEnterpriseConfigGuard,
   capConfigGuard,
   geetestConfigGuard,
   friendlyCaptchaConfigGuard,
+]);
+
+export const captchaConfigGuard = z.discriminatedUnion('type', [
+  ...releasedCaptchaConfigGuard.options,
+  fCaptchaConfigGuard,
 ]);
 
 export type CaptchaConfig = z.infer<typeof captchaConfigGuard>;

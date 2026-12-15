@@ -1,6 +1,12 @@
-import { CaptchaProviders, ManagementApiScope, captchaConfigGuard } from '@logto/schemas';
+import {
+  CaptchaProviders,
+  ManagementApiScope,
+  captchaConfigGuard,
+  releasedCaptchaConfigGuard,
+} from '@logto/schemas';
 import { z } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { koaQuotaGuard } from '#src/middleware/koa-quota-guard.js';
@@ -16,12 +22,17 @@ export default function captchaProviderRoutes<T extends ManagementApiRouter>(
   const { findCaptchaProvider, upsertCaptchaProvider, deleteCaptchaProvider } =
     queries.captchaProviders;
   const { updateDefaultSignInExperience } = queries.signInExperiences;
+  // FCaptcha: keep the request, response and generated OpenAPI variants in sync.
+  const configGuard = EnvSet.values.isDevFeaturesEnabled
+    ? captchaConfigGuard
+    : releasedCaptchaConfigGuard;
+  const response = CaptchaProviders.guard.extend({ config: configGuard });
 
   router.get(
     '/captcha-provider',
     koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
     koaGuard({
-      response: CaptchaProviders.guard,
+      response,
       status: [200, 404],
     }),
     async (ctx, next) => {
@@ -44,9 +55,9 @@ export default function captchaProviderRoutes<T extends ManagementApiRouter>(
     '/captcha-provider',
     koaGuard({
       body: z.object({
-        config: captchaConfigGuard,
+        config: configGuard,
       }),
-      response: CaptchaProviders.guard,
+      response,
       status: [200],
     }),
     koaQuotaGuard({ key: 'securityFeaturesEnabled', quota: libraries.quota }),

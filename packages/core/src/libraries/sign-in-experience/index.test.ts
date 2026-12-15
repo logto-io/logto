@@ -477,25 +477,28 @@ describe('findCaptchaPublicConfig', () => {
     });
   });
 
-  it('should return the endpoint for Cap', async () => {
-    findCaptchaProvider.mockResolvedValueOnce({
-      ...mockCaptchaProvider,
-      config: {
-        type: CaptchaType.Cap,
-        endpoint: 'https://cap.example.com',
+  it.each([CaptchaType.Cap, CaptchaType.FCaptcha] as const)(
+    'returns the %s endpoint without the secret key',
+    async (type) => {
+      findCaptchaProvider.mockResolvedValueOnce({
+        ...mockCaptchaProvider,
+        config: {
+          type,
+          endpoint: 'https://cap.example.com',
+          siteKey: 'captcha_site_key',
+          secretKey: 'captcha_secret_key',
+        },
+      });
+
+      const captchaPublicConfig = await findCaptchaPublicConfig();
+
+      expect(captchaPublicConfig).toEqual({
+        type,
         siteKey: 'captcha_site_key',
-        secretKey: 'captcha_secret_key',
-      },
-    });
-
-    const captchaPublicConfig = await findCaptchaPublicConfig();
-
-    expect(captchaPublicConfig).toEqual({
-      type: CaptchaType.Cap,
-      siteKey: 'captcha_site_key',
-      endpoint: 'https://cap.example.com',
-    });
-  });
+        endpoint: 'https://cap.example.com',
+      });
+    }
+  );
 
   it('should return the GeeTest public config without the secret key', async () => {
     findCaptchaProvider.mockResolvedValueOnce({

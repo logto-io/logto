@@ -3,6 +3,7 @@ import { createHmac } from 'node:crypto';
 import {
   type CapConfig,
   CaptchaType,
+  type FCaptchaConfig,
   FriendlyCaptchaApiEndpoint,
   type FriendlyCaptchaConfig,
   type GeetestConfig,
@@ -31,28 +32,6 @@ const geetestValidateGuard = z.object({
   gen_time: z.string(),
 });
 
-function isRecaptchaEnterprise(
-  config: CaptchaProvider['config']
-): config is RecaptchaEnterpriseConfig {
-  return config.type === CaptchaType.RecaptchaEnterprise;
-}
-
-function isCap(config: CaptchaProvider['config']): config is CapConfig {
-  return config.type === CaptchaType.Cap;
-}
-
-function isGeetest(config: CaptchaProvider['config']): config is GeetestConfig {
-  return config.type === CaptchaType.Geetest;
-}
-
-function isTurnstile(config: CaptchaProvider['config']): config is TurnstileConfig {
-  return config.type === CaptchaType.Turnstile;
-}
-
-function isFriendlyCaptcha(config: CaptchaProvider['config']): config is FriendlyCaptchaConfig {
-  return config.type === CaptchaType.FriendlyCaptcha;
-}
-
 type ScorePassParams = {
   valid: boolean;
   score: number;
@@ -76,30 +55,29 @@ export class CaptchaValidator {
     private readonly log: LogEntry
   ) {}
 
-  public async verifyCaptcha(captchaToken: string): Promise<boolean> {
+  public async verifyCaptcha(captchaToken: string, hostname?: string): Promise<boolean> {
     const { config } = this.captchaProvider;
 
-    if (isRecaptchaEnterprise(config)) {
-      return this.verifyRecaptchaEnterprise(config, captchaToken);
+    switch (config.type) {
+      case CaptchaType.RecaptchaEnterprise: {
+        return this.verifyRecaptchaEnterprise(config, captchaToken);
+      }
+      case CaptchaType.Turnstile: {
+        return this.verifyTurnstile(config, captchaToken);
+      }
+      case CaptchaType.Cap: {
+        return this.verifyCap(config, captchaToken);
+      }
+      case CaptchaType.FCaptcha: {
+        return this.verifyFCaptcha(config, captchaToken, hostname);
+      }
+      case CaptchaType.Geetest: {
+        return this.verifyGeetest(config, captchaToken);
+      }
+      case CaptchaType.FriendlyCaptcha: {
+        return this.verifyFriendlyCaptcha(config, captchaToken);
+      }
     }
-
-    if (isTurnstile(config)) {
-      return this.verifyTurnstile(config, captchaToken);
-    }
-
-    if (isCap(config)) {
-      return this.verifyCap(config, captchaToken);
-    }
-
-    if (isGeetest(config)) {
-      return this.verifyGeetest(config, captchaToken);
-    }
-
-    if (isFriendlyCaptcha(config)) {
-      return this.verifyFriendlyCaptcha(config, captchaToken);
-    }
-
-    throw new Error('Invalid captcha provider');
   }
 
   private async verifyTurnstile(config: TurnstileConfig, captchaToken: string) {
@@ -237,6 +215,42 @@ export class CaptchaValidator {
         errorMessage: 'Failed to get the result from Cap',
       });
 
+      return false;
+    }
+  }
+
+  private async verifyFCaptcha(config: FCaptchaConfig, captchaToken: string, hostname?: string) {
+    try {
+      const response = await ssrfProtectedFetch(
+        `${config.endpoint.replace(/\/+$/, '')}/siteverify`,
+        {
+          method: 'POST',
+          body: new URLSearchParams({ secret: config.secretKey, response: captchaToken }),
+          redirect: 'error',
+          signal: AbortSignal.timeout(10_000),
+        }
+      );
+
+      if (response.status !== 200) {
+        throw new Error('Unexpected FCaptcha response status');
+      }
+
+      // Hosted observe mode can report success even for a rejected submission.
+      const result = z
+        .object({
+          success: z.literal(true),
+          hostname: z.string().min(1),
+          action: z.literal('interaction'),
+          'error-codes': z.array(z.string()).max(0).optional(),
+          would_reject: z.literal(false).optional(),
+        })
+        .safeParse(await response.json());
+      const success = result.success && result.data.hostname === hostname;
+      this.log.append({ success });
+
+      return success;
+    } catch {
+      this.log.append({ success: false, errorMessage: 'Failed to get the result from FCaptcha' });
       return false;
     }
   }

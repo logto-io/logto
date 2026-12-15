@@ -8,6 +8,8 @@ import {
 import { generateStandardId } from '@logto/shared';
 import { type CommonQueryMethods } from '@silverhand/slonik';
 
+import { EnvSet } from '#src/env-set/index.js';
+
 import { type WellKnownCache } from '../caches/well-known.js';
 import SchemaQueries from '../utils/SchemaQueries.js';
 
@@ -16,37 +18,25 @@ export class CaptchaProviderQueries extends SchemaQueries<
   CreateCaptchaProvider,
   CaptchaProvider
 > {
-  /**
-   * The Cap Standalone endpoint of the current captcha provider, or `null` if the provider is not
-   * Cap. It is public data (the experience app needs it to reach the instance), so it's safe to
-   * cache and is used to build the experience CSP on every page request.
-   */
-  public readonly findCapEndpoint = this.wellKnownCache.memoize(
+  /** Cache the public endpoint and its CSP requirements together when switching providers. */
+  public readonly findCaptchaCsp = this.wellKnownCache.memoize(
     // eslint-disable-next-line unicorn/consistent-function-scoping -- False positive, `this` is used
     async () => {
       const provider = await this.findCaptchaProvider();
-      return provider?.config.type === CaptchaType.Cap ? provider.config.endpoint : null;
-    },
-    ['captcha-cap-endpoint']
-  );
+      if (!provider) {
+        return null;
+      }
 
-  /**
-   * The type of the current captcha provider, or `null` if none is configured. It is public data
-   * and is used to build the experience CSP on every page request.
-   */
-  public readonly findCaptchaProviderType = this.wellKnownCache.memoize(
-    // eslint-disable-next-line unicorn/consistent-function-scoping -- False positive, `this` is used
-    async () => {
-      const provider = await this.findCaptchaProvider();
-      return provider?.config.type ?? null;
+      const { config } = provider;
+      return { type: config.type, ...('endpoint' in config && { endpoint: config.endpoint }) };
     },
-    ['captcha-provider-type']
+    ['captcha-csp']
   );
 
   public readonly upsertCaptchaProvider = this.wellKnownCache.mutate(
     // eslint-disable-next-line unicorn/consistent-function-scoping -- False positive, `this` is used
     async (captchaProvider: Pick<CaptchaProvider, 'config'>): Promise<CaptchaProvider> => {
-      const existing = await this.findCaptchaProvider();
+      const existing = await this.findStoredProvider();
 
       if (existing) {
         return this.updateById(existing.id, captchaProvider, 'replace');
@@ -57,21 +47,19 @@ export class CaptchaProviderQueries extends SchemaQueries<
         id: generateStandardId(),
       });
     },
-    ['captcha-cap-endpoint'],
-    ['captcha-provider-type']
+    ['captcha-csp']
   );
 
   public readonly deleteCaptchaProvider = this.wellKnownCache.mutate(
     // eslint-disable-next-line unicorn/consistent-function-scoping -- False positive, `this` is used
     async (): Promise<void> => {
-      const existing = await this.findCaptchaProvider();
+      const existing = await this.findStoredProvider();
 
       if (existing) {
         await this.deleteById(existing.id);
       }
     },
-    ['captcha-cap-endpoint'],
-    ['captcha-provider-type']
+    ['captcha-csp']
   );
 
   constructor(
@@ -82,6 +70,17 @@ export class CaptchaProviderQueries extends SchemaQueries<
   }
 
   public readonly findCaptchaProvider = async (): Promise<CaptchaProvider | undefined> => {
+    const provider = await this.findStoredProvider();
+
+    // FCaptcha: a stored configuration can outlive the dev feature flag.
+    if (!EnvSet.values.isDevFeaturesEnabled && provider?.config.type === CaptchaType.FCaptcha) {
+      return;
+    }
+
+    return provider;
+  };
+
+  private async findStoredProvider() {
     const [, providers] = await this.findAll();
 
     if (providers.length === 0) {
@@ -94,5 +93,5 @@ export class CaptchaProviderQueries extends SchemaQueries<
     }
 
     return providers[0];
-  };
+  }
 }

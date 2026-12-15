@@ -51,6 +51,11 @@ const security = {
       description:
         '視覚的パズルを使わず、プライバシー重視で GDPR 準拠のプルーフ・オブ・ワーク型 CAPTCHA です。',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description:
+        'ユーザーの操作を妨げずにバックグラウンドでボットを検出するセルフホスト型 CAPTCHA です。',
+    },
   },
   captcha_details: {
     back_to_security: 'セキュリティへ戻る',
@@ -76,6 +81,10 @@ const security = {
     friendly_captcha_api_endpoint: 'API エンドポイント',
     friendly_captcha_api_endpoint_global: 'グローバル',
     friendly_captcha_api_endpoint_eu: 'EU',
+    fcaptcha_endpoint: 'FCaptcha エンドポイント',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      '認証情報、クエリパラメーター、フラグメント、ワイルドカードを含まない HTTP または HTTPS のベース URL を入力してください。',
     deletion_description: 'この CAPTCHA プロバイダーを削除してもよろしいですか？',
     captcha_deleted: 'CAPTCHA プロバイダーが正常に削除されました',
     setup_captcha: 'CAPTCHA をセットアップ',
