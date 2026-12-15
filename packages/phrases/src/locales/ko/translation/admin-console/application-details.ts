@@ -221,7 +221,7 @@ const application_details = {
     assign_button: '머신 간 역할 할당',
     delete_description:
       '이 작업은 이 장치 간 앱에서이 역할을 제거합니다. 역할 자체는 여전히 존재하지만 이 장치 간 앱과 관련이 없어집니다.',
-    deleted: '{{name}} 가 성공적으로 삭제되었습니다.',
+    deleted: '{{name}}이(가) 이 머신 간 앱에서 성공적으로 제거되었어요.',
     assign_title: '{{name}}에게 머신 간 역할 할당',
     assign_subtitle:
       '머신 간 애플리케이션은 관련 API 리소스에 액세스하기 위해 머신 간 유형의 역할을 가져야 합니다.',

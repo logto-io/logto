@@ -230,7 +230,7 @@ const application_details = {
     assign_button: 'Attribuer des rôles de machine à machine',
     delete_description:
       'Cette action supprimera ce rôle de cette application machine-to-machine. Le rôle lui-même existera toujours, mais il ne sera plus associé à cette application machine-to-machine.',
-    deleted: '{{name}} a été supprimé(e) avec succès de cet utilisateur.',
+    deleted: '{{name}} a été supprimé(e) avec succès de cette application machine-to-machine.',
     assign_title: 'Attribuer des rôles de machine à machine à {{name}}',
     assign_subtitle:
       'Les applications entre machines doivent avoir des rôles de type machine à machine pour accéder aux ressources API associées.',

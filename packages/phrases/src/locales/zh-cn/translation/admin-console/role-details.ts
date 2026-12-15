@@ -34,6 +34,8 @@ const role_details = {
     confirm_assign: '分配权限',
     permission_assigned: '所选的权限已成功分配给此角色',
     deletion_description: '如果删除此权限，则具有此角色的受影响用户将失去此权限授予的访问权限。',
+    m2m_deletion_description:
+      '如果移除此权限，此角色将不再向已分配的机器对机器应用授予该权限。通过其他角色获得此权限的应用仍将保留该权限。',
     permission_deleted: '权限 {{name}} 已成功从此角色中删除',
     empty: '无可用权限',
     management_api_full_access_group: '完全访问',

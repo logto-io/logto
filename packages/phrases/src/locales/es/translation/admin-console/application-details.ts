@@ -231,7 +231,7 @@ const application_details = {
     assign_button: 'Asignar roles de máquina a máquina',
     delete_description:
       'Esta acción eliminará este rol de esta aplicación de máquina a máquina. El rol seguirá existiendo, pero ya no estará asociado con esta aplicación de máquina a máquina.',
-    deleted: 'Se ha eliminado correctamente {{name}} de este usuario.',
+    deleted: 'Se ha eliminado correctamente {{name}} de esta aplicación de máquina a máquina.',
     assign_title: 'Asignar roles de máquina a máquina a {{name}}',
     assign_subtitle:
       'Las aplicaciones de máquina a máquina deben tener roles de tipo máquina a máquina para acceder a los recursos relacionados con la API.',

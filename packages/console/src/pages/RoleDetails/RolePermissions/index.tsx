@@ -1,4 +1,4 @@
-import type { Scope, ScopeResponse } from '@logto/schemas';
+import { RoleType, type Scope, type ScopeResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -63,7 +63,10 @@ function RolePermissions() {
         createButtonTitle="role_details.permission.assign_button"
         deletionText={{
           actionButton: 'permissions.remove',
-          confirmation: 'role_details.permission.deletion_description',
+          confirmation:
+            roleType === RoleType.MachineToMachine
+              ? 'role_details.permission.m2m_deletion_description'
+              : 'role_details.permission.deletion_description',
           confirmButton: 'general.remove',
         }}
         createHandler={() => {

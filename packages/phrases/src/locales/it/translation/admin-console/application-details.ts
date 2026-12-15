@@ -231,7 +231,7 @@ const application_details = {
     assign_button: 'Assegna ruoli da macchina a macchina',
     delete_description:
       'Questa azione rimuoverà questo ruolo da questa applicazione tra macchine. Il ruolo stesso esisterà ancora, ma non sarà più associato a questa applicazione tra macchine.',
-    deleted: '{{name}} è stato rimosso con successo da questo utente.',
+    deleted: '{{name}} è stato rimosso con successo da questa applicazione tra macchine.',
     assign_title: 'Assegna ruoli da macchina a macchina a {{name}}',
     assign_subtitle:
       'Le app da macchina a macchina devono avere ruoli di tipo macchina a macchina per accedere alle risorse API correlate.',

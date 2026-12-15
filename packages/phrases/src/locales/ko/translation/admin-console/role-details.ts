@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: '선택된 권한들이 이 역할에 성공적으로 할당되었어요.',
     deletion_description:
       '이 권한이 삭제되면, 이 역할에 영향을 받는 사용자가 이 권한에 의해 부여된 접근 권한을 잃게 돼요.',
+    m2m_deletion_description:
+      '이 권한이 제거되면 이 역할은 할당된 머신 간 앱에 더 이상 이 권한을 부여하지 않아요. 다른 역할로부터 이 권한을 부여받은 앱은 계속 유지돼요.',
     permission_deleted: '권한 "{{name}}"이 이 역할에서 성공적으로 삭제되었어요.',
     empty: '권한 없음',
     management_api_full_access_group: '전체 액세스',

@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: 'The selected permissions were successfully assigned to this role',
     deletion_description:
       'If this permission is removed, the affected user with this role will lose the access granted by this permission.',
+    m2m_deletion_description:
+      'If this permission is removed, this role will no longer grant it to assigned machine-to-machine apps. Apps that receive this permission from another role will keep it.',
     permission_deleted: 'The permission "{{name}}" was successfully removed from this role',
     empty: 'No permission available',
     management_api_full_access_group: 'Full access',
