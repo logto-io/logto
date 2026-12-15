@@ -35,7 +35,7 @@ import { shouldRetryOnError } from '@/utils/request';
 import styles from './LanguageDetails.module.scss';
 import { hiddenLocalePhraseGroups, hiddenLocalePhrases } from './constants';
 import { LanguageEditorContext } from './use-language-editor-context';
-import { createEmptyUiTranslation, flattenTranslation } from './utils';
+import { createEmptyUiTranslation, flattenTranslation, omitStalePhrases } from './utils';
 
 const emptyUiTranslation = createEmptyUiTranslation();
 
@@ -89,7 +89,11 @@ function LanguageDetails() {
   );
 
   const defaultFormValues = useMemo(
-    () => deepmerge(emptyUiTranslation, customPhrase?.translation ?? {}),
+    () =>
+      deepmerge(
+        emptyUiTranslation,
+        omitStalePhrases(customPhrase?.translation ?? {}, en.translation)
+      ),
     [customPhrase]
   );
 
