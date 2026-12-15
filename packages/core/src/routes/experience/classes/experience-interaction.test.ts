@@ -3501,12 +3501,16 @@ describe('ExperienceInteraction class', () => {
       skipMfa = true,
       social = true,
       linked = true,
+      organizationRequiresMfa = false,
+      organizationRequiredMfaPolicy,
     }: {
       interactionEvent?: InteractionEvent;
       user?: User;
       skipMfa?: boolean;
       social?: boolean;
       linked?: boolean;
+      organizationRequiresMfa?: boolean;
+      organizationRequiredMfaPolicy?: OrganizationRequiredMfaPolicy;
     } = {}) => {
       const connector = mockSocialConnectors[0]!;
       const role =
@@ -3525,7 +3529,7 @@ describe('ExperienceInteraction class', () => {
           mfa: {
             policy: MfaPolicy.Mandatory,
             factors: [MfaFactor.TOTP],
-            organizationRequiredMfaPolicy: OrganizationRequiredMfaPolicy.NoPrompt,
+            ...conditional(organizationRequiredMfaPolicy && { organizationRequiredMfaPolicy }),
           },
         },
         interactionResult: {
@@ -3544,6 +3548,14 @@ describe('ExperienceInteraction class', () => {
         ...connector,
         dbEntry: { ...connector.dbEntry, skipMfa },
       });
+      if (organizationRequiresMfa) {
+        jest
+          .spyOn(
+            interaction.signInTenant.queries.organizations.relations.users,
+            'getOrganizationsByUserId'
+          )
+          .mockResolvedValue([{ isMfaRequired: true }] as OrganizationWithRoles[]);
+      }
       return interaction;
     };
 
@@ -3589,6 +3601,39 @@ describe('ExperienceInteraction class', () => {
         code: 'user.missing_mfa',
       });
     });
+
+    it.each([
+      {
+        name: 'sign-in verification when user has MFA',
+        interactionEvent: InteractionEvent.SignIn,
+        user: mockUserWithMfaVerifications,
+        expectedCode: 'session.mfa.require_mfa_verification',
+      },
+      {
+        name: 'sign-in enrollment when user lacks MFA',
+        interactionEvent: InteractionEvent.SignIn,
+        user: mockUser,
+        expectedCode: 'user.missing_mfa',
+      },
+      {
+        name: 'registration enrollment when user lacks MFA',
+        interactionEvent: InteractionEvent.Register,
+        user: mockUser,
+        expectedCode: 'user.missing_mfa',
+      },
+    ])(
+      'keeps organization MFA requirement under mandatory tenant policy for $name',
+      async ({ interactionEvent, user, expectedCode }) => {
+        const { experienceInteraction } = createSocialInteraction({
+          interactionEvent,
+          user,
+          organizationRequiresMfa: true,
+        });
+        await expect(experienceInteraction.submit()).rejects.toMatchObject({
+          code: expectedCode,
+        });
+      }
+    );
   });
 
   describe('completion guards with unconsumed verification records', () => {

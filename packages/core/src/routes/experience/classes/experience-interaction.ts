@@ -17,6 +17,7 @@ import {
   type Mfa as MfaSettings,
   MfaFactor,
   MissingProfile,
+  OrganizationRequiredMfaPolicy,
   SignInIdentifier,
   type AuthenticationProof,
   type InteractionAuthenticationContext,
@@ -728,7 +729,7 @@ export default class ExperienceInteraction {
         pursued,
         purpose: 'verification',
       }),
-      skipSocialMfa: await this.verifiedSocialIdentity?.shouldSkipMfa(user),
+      skipSocialMfa: await this.shouldSkipSocialMfa(mfaSettings, user, isRequiredByUser),
     };
     const initialDecision = resolveMfaVerificationRequirement(snapshot);
 
@@ -1148,12 +1149,10 @@ export default class ExperienceInteraction {
     const skipSocialEnrollment =
       this.#interactionEvent === InteractionEvent.SignIn
         ? (await this.guardMfaVerificationStatus(log)) === MfaVerificationReason.SocialExempt
-        : (await this.verifiedSocialIdentity?.shouldSkipMfa(user)) &&
-          !(await isMfaRequiredByUser(
-            this.tenant.queries,
+        : await this.shouldSkipSocialMfa(
             await this.signInExperienceValidator.getMfaSettings(),
             user
-          ));
+          );
 
     // Aggregate the authentication context this sign-in or registration achieved from the proofs
     // its touchpoints recorded. The context seeds the OIDC session so the ID token carries `acr` /
@@ -2323,6 +2322,37 @@ export default class ExperienceInteraction {
 
   private get hasVerifiedSocialIdentity() {
     return Boolean(this.verifiedSocialIdentity);
+  }
+
+  private async shouldSkipSocialMfa(
+    mfaSettings: MfaSettings,
+    user: User,
+    isRequiredByUser?: boolean
+  ): Promise<boolean> {
+    if (!(await this.verifiedSocialIdentity?.shouldSkipMfa(user))) {
+      return false;
+    }
+
+    if (mfaSettings.factors.length === 0) {
+      return true;
+    }
+
+    if (isRequiredByUser ?? (await isMfaRequiredByUser(this.tenant.queries, mfaSettings, user))) {
+      return false;
+    }
+
+    // `isMfaRequiredByUser()` skips organizations when `organizationRequiredMfaPolicy` is not
+    // `Mandatory` (Console omits it in Mandatory and Adaptive modes), so check directly here.
+    if (mfaSettings.organizationRequiredMfaPolicy !== OrganizationRequiredMfaPolicy.Mandatory) {
+      const organizations =
+        await this.tenant.queries.organizations.relations.users.getOrganizationsByUserId(user.id);
+
+      if (organizations.some(({ isMfaRequired }) => isMfaRequired)) {
+        return false;
+      }
+    }
+
+    return true;
   }
 
   private get verifiedSocialIdentity() {
