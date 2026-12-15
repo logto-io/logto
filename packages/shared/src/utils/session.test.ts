@@ -105,6 +105,69 @@ describe('getSessionDisplayInfo()', () => {
 });
 
 describe('normalizeUserApplicationGrantGroups()', () => {
+  it('merges organizations once per application and keeps consent-only apps in order at the end', () => {
+    const taskBoard = { id: 'app-taskboard', name: 'TaskBoard' };
+    const notes = { id: 'app-notes', name: 'Notes' };
+    const wiki = { id: 'app-wiki', name: 'Wiki' };
+    const calendar = { id: 'app-calendar', name: 'Calendar' };
+    const engineering = { id: 'org-engineering', name: 'Engineering' };
+    const marketing = { id: 'org-marketing', name: 'Marketing' };
+
+    expect(
+      normalizeUserApplicationGrantGroups(
+        [
+          {
+            id: 'grant-phone',
+            payload: { clientId: taskBoard.id, iat: 300 },
+            application: taskBoard,
+          },
+          { id: 'grant-notes', payload: { clientId: notes.id, iat: 200 }, application: notes },
+          {
+            id: 'grant-laptop',
+            payload: { clientId: taskBoard.id, iat: 100 },
+            application: taskBoard,
+          },
+        ],
+        [
+          { application: wiki, organizations: [marketing] },
+          { application: taskBoard, organizations: [engineering, marketing] },
+          { application: calendar, organizations: [engineering] },
+        ]
+      )
+    ).toStrictEqual([
+      {
+        id: notes.id,
+        applicationId: notes.id,
+        applicationName: notes.name,
+        iat: 200,
+        grantIds: ['grant-notes'],
+        organizations: [],
+      },
+      {
+        id: taskBoard.id,
+        applicationId: taskBoard.id,
+        applicationName: taskBoard.name,
+        iat: 100,
+        grantIds: ['grant-phone', 'grant-laptop'],
+        organizations: [engineering, marketing],
+      },
+      {
+        id: wiki.id,
+        applicationId: wiki.id,
+        applicationName: wiki.name,
+        grantIds: [],
+        organizations: [marketing],
+      },
+      {
+        id: calendar.id,
+        applicationId: calendar.id,
+        applicationName: calendar.name,
+        grantIds: [],
+        organizations: [engineering],
+      },
+    ]);
+  });
+
   it('should group grants by client id and keep the earliest issued-at time', () => {
     expect(
       normalizeUserApplicationGrantGroups([
@@ -138,6 +201,7 @@ describe('normalizeUserApplicationGrantGroups()', () => {
         applicationName: 'App One',
         iat: 100,
         grantIds: ['grant-1', 'grant-2'],
+        organizations: [],
       },
     ]);
   });
@@ -175,6 +239,7 @@ describe('normalizeUserApplicationGrantGroups()', () => {
         applicationName: 'App Two',
         iat: 300,
         grantIds: ['grant-2'],
+        organizations: [],
       },
       {
         id: 'app-1',
@@ -182,6 +247,7 @@ describe('normalizeUserApplicationGrantGroups()', () => {
         applicationName: 'App One',
         iat: 100,
         grantIds: ['grant-1'],
+        organizations: [],
       },
     ]);
   });

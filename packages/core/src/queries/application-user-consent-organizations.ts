@@ -6,6 +6,7 @@ import {
   type ApplicationUserConsentOrganization,
   type ConsentedOrganizationScopes,
   type ConsentedResourceScopes,
+  type UserApplicationConsent,
 } from '@logto/schemas';
 import { deduplicate, type Nullable } from '@silverhand/essentials';
 import { sql, type CommonQueryMethods } from '@silverhand/slonik';
@@ -76,6 +77,27 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
 > {
   constructor(pool: CommonQueryMethods) {
     super(pool, ApplicationUserConsentOrganizations.table, Applications, Users, Organizations);
+  }
+
+  /** Organization consent belongs to the user and application, even after the last grant expires. */
+  async findApplicationConsentsByUserId(userId: string) {
+    const applications = convertToIdentifiers(Applications, true);
+    const organizations = convertToIdentifiers(Organizations, true);
+
+    return this.pool.any<UserApplicationConsent>(sql`
+      select
+        json_build_object('id', ${applications.fields.id}, 'name', ${applications.fields.name}) as application,
+        json_agg(
+          json_build_object('id', ${organizations.fields.id}, 'name', ${organizations.fields.name})
+          order by ${organizations.fields.name}, ${organizations.fields.id}
+        ) as organizations
+      from ${table}
+      join ${applications.table} on ${fields.applicationId} = ${applications.fields.id}
+      join ${organizations.table} on ${fields.organizationId} = ${organizations.fields.id}
+      where ${fields.userId} = ${userId} and ${applications.fields.isThirdParty}
+      group by ${applications.fields.id}, ${applications.fields.name}
+      order by ${applications.fields.name}, ${applications.fields.id}
+    `);
   }
 
   /** Get a user's consented organization record for an application by primary key. */

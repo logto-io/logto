@@ -35,24 +35,32 @@ export type SessionDisplayInfo = DeviceDisplayInfo & {
   readonly ip?: string;
 };
 
+type NamedEntity = {
+  readonly id: string;
+  readonly name: string;
+};
+
 type UserApplicationGrant = {
   readonly id: string;
   readonly payload: {
     readonly clientId: string;
     readonly iat: number;
   };
-  readonly application: {
-    readonly id: string;
-    readonly name: string;
-  };
+  readonly application: NamedEntity;
+};
+
+type UserApplicationConsent = {
+  readonly application: NamedEntity;
+  readonly organizations: readonly NamedEntity[];
 };
 
 export type UserApplicationGrantGroup = {
   readonly id: string;
   readonly applicationId: string;
   readonly applicationName: string;
-  readonly iat: number;
+  readonly iat?: number;
   readonly grantIds: string[];
+  readonly organizations: readonly NamedEntity[];
 };
 
 const signInContextKeys = ['ip', 'userAgent', 'country', 'city'] as const;
@@ -142,40 +150,46 @@ export const getSessionDisplayInfo = (session: SessionWithLastSubmission): Sessi
   };
 };
 
-export const normalizeUserApplicationGrantGroups = (
+/** With grants alone, every application has an issuance time. */
+export function normalizeUserApplicationGrantGroups(
   grants: readonly UserApplicationGrant[]
-): UserApplicationGrantGroup[] => {
-  const groupedByApplicationId = new Map<
-    string,
-    { applicationName: string; iat: number; grantIds: string[] }
-  >();
+): Array<UserApplicationGrantGroup & { readonly iat: number }>;
+export function normalizeUserApplicationGrantGroups(
+  grants: readonly UserApplicationGrant[],
+  applicationConsents?: readonly UserApplicationConsent[]
+): UserApplicationGrantGroup[];
+export function normalizeUserApplicationGrantGroups(
+  grants: readonly UserApplicationGrant[],
+  applicationConsents: readonly UserApplicationConsent[] = []
+): UserApplicationGrantGroup[] {
+  const groups = new Map<string, UserApplicationGrantGroup>();
 
-  for (const grant of grants) {
-    const group = groupedByApplicationId.get(grant.payload.clientId);
-
-    if (!group) {
-      groupedByApplicationId.set(grant.payload.clientId, {
-        applicationName: grant.application.name,
-        iat: grant.payload.iat,
-        grantIds: [grant.id],
-      });
-      continue;
-    }
-
-    groupedByApplicationId.set(grant.payload.clientId, {
-      applicationName: group.applicationName,
-      iat: Math.min(group.iat, grant.payload.iat),
-      grantIds: [...group.grantIds, grant.id],
+  for (const {
+    id,
+    payload: { clientId, iat },
+    application,
+  } of grants) {
+    const group = groups.get(clientId);
+    groups.set(clientId, {
+      id: clientId,
+      applicationId: clientId,
+      applicationName: group?.applicationName ?? application.name,
+      iat: Math.min(group?.iat ?? iat, iat),
+      grantIds: [...(group?.grantIds ?? []), id],
+      organizations: [],
     });
   }
 
-  return Array.from(groupedByApplicationId.entries())
-    .map(([applicationId, group]) => ({
-      id: applicationId,
-      applicationId,
-      applicationName: group.applicationName,
-      iat: group.iat,
-      grantIds: group.grantIds,
-    }))
-    .toSorted((previous, next) => next.iat - previous.iat);
-};
+  for (const { application, organizations } of applicationConsents) {
+    const { id, name } = application;
+    const group = groups.get(id);
+    groups.set(id, {
+      ...(group ?? { id, applicationId: id, applicationName: name, grantIds: [] }),
+      organizations,
+    });
+  }
+
+  return Array.from(groups.values()).toSorted(
+    (previous, next) => (next.iat ?? 0) - (previous.iat ?? 0)
+  );
+}

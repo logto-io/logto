@@ -28,16 +28,10 @@ export default function adminUserGrantRoutes<T extends ManagementApiRouter>(
       status: [200, 500],
     }),
     async (ctx, next) => {
-      const {
-        params: { userId },
-      } = ctx.guard;
-
+      const { userId } = ctx.guard.params;
       const { appType } = ctx.guard.query;
-      const grants = await sessionLibrary.findUserActiveApplicationGrants(userId, appType);
 
-      ctx.body = {
-        grants,
-      };
+      ctx.body = await sessionLibrary.findUserApplicationGrants(userId, appType);
 
       return next();
     }

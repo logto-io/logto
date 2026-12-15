@@ -1,12 +1,16 @@
 import { UserScope } from '@logto/core-kit';
-import { AccountCenterControlValue } from '@logto/schemas';
-import { assert } from '@silverhand/essentials';
+import { AccountCenterControlValue, defaultTenantId } from '@logto/schemas';
+import { generateStandardId } from '@logto/shared';
+import { assert, assertEnv } from '@silverhand/essentials';
+import { createPool, sql } from '@silverhand/slonik';
 
 import { enableAllAccountCenterFields, updateAccountCenter } from '#src/api/account-center.js';
-import { getUserApplicationGrants } from '#src/api/admin-user.js';
+import { getUserApplicationGrants, revokeUserGrant } from '#src/api/admin-user.js';
 import { authedAdminApi } from '#src/api/api.js';
+import { postApplicationUserConsentOrganization } from '#src/api/application-user-consent-organization.js';
 import { deleteApplication } from '#src/api/application.js';
 import { getMyAccountGrants, getSessions, revokeMyAccountGrant } from '#src/api/my-account.js';
+import { OrganizationApi } from '#src/api/organization.js';
 import { createVerificationRecordByPassword } from '#src/api/verification-record.js';
 import { expectRejects } from '#src/helpers/index.js';
 import {
@@ -21,6 +25,7 @@ import {
   findSessionByAppId,
 } from '#src/helpers/session.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
+import { devFeatureTest } from '#src/utils.js';
 
 describe('account center grant management', () => {
   beforeAll(async () => {
@@ -121,6 +126,174 @@ describe('account center grant management', () => {
         deleteApplication(thirdPartySignIn.app.id),
       ]);
       await deleteDefaultTenantUser(user.id);
+    });
+  });
+
+  devFeatureTest.describe('organization consents in Account and Management grants APIs', () => {
+    const organizations = new OrganizationApi();
+
+    it('lists each application once across devices and retains consent after the last grant is revoked', async () => {
+      const { user: alice, username, password } = await createDefaultTenantUserWithPassword();
+      const { user: bob } = await createDefaultTenantUserWithPassword();
+      const credentials = { username, password, isThirdParty: true, scopes: [UserScope.Profile] };
+      const { app: taskBoard, signIn } = await createAppAndSignInWithPassword({
+        ...credentials,
+        appName: 'TaskBoard',
+      });
+      const { app: wiki } = await createAppAndSignInWithPassword({
+        ...credentials,
+        appName: 'Wiki',
+      });
+      const [engineering, regionalEngineering, marketing] = await Promise.all([
+        organizations.create({ name: 'Engineering' }),
+        organizations.create({ name: 'Engineering' }),
+        organizations.create({ name: 'Marketing' }),
+      ]);
+      const pool = await createPool(assertEnv('DB_URL'));
+
+      try {
+        await signIn();
+        const beforeConsent = await getUserApplicationGrants(alice.id, 'thirdParty');
+        expect(beforeConsent.applicationConsents).toEqual([]);
+        const wikiGrant = beforeConsent.grants.find(
+          ({ application }) => application.id === wiki.id
+        );
+        assert(wikiGrant, new Error('Missing Wiki grant'));
+
+        await Promise.all([
+          organizations.addUsers(engineering.id, [alice.id, bob.id]),
+          organizations.addUsers(regionalEngineering.id, [alice.id]),
+          organizations.addUsers(marketing.id, [alice.id]),
+        ]);
+        // TaskBoard has no configured organization scopes. Wiki predates scope tracking.
+        await postApplicationUserConsentOrganization(taskBoard.id, alice.id, {
+          organizationIds: [marketing.id, engineering.id, regionalEngineering.id],
+        });
+        await postApplicationUserConsentOrganization(wiki.id, bob.id, {
+          organizationIds: [engineering.id],
+        });
+        await pool.query(sql`
+          insert into application_user_consent_organizations (tenant_id, application_id, user_id, organization_id)
+          values (${defaultTenantId}, ${wiki.id}, ${alice.id}, ${marketing.id})
+        `);
+        await revokeUserGrant(alice.id, wikiGrant.id);
+
+        const api = await signInAndGetUserApi(username, password, { scopes: [UserScope.Sessions] });
+        const verificationId = await createVerificationRecordByPassword(api, password);
+        const responses = await Promise.all([
+          getMyAccountGrants(api, verificationId, 'thirdParty'),
+          getUserApplicationGrants(alice.id, 'thirdParty'),
+        ]);
+        for (const { grants, applicationConsents } of responses) {
+          expect(grants.map(({ application }) => application.id)).toEqual([
+            taskBoard.id,
+            taskBoard.id,
+          ]);
+          expect(applicationConsents?.map(({ application }) => application.id)).toEqual([
+            taskBoard.id,
+            wiki.id,
+          ]);
+          const [taskBoardConsent, wikiConsent] = applicationConsents ?? [];
+          expect(taskBoardConsent?.organizations.map(({ name }) => name)).toEqual([
+            'Engineering',
+            'Engineering',
+            'Marketing',
+          ]);
+          expect(taskBoardConsent?.organizations.map(({ id }) => id)).toEqual(
+            expect.arrayContaining([engineering.id, regionalEngineering.id, marketing.id])
+          );
+          expect(wikiConsent).toEqual({
+            application: { id: wiki.id, name: wiki.name },
+            organizations: [{ id: marketing.id, name: marketing.name }],
+          });
+        }
+        await expect(
+          getMyAccountGrants(api, verificationId, 'firstParty')
+        ).resolves.not.toHaveProperty('applicationConsents');
+        await expect(getUserApplicationGrants(alice.id, 'firstParty')).resolves.not.toHaveProperty(
+          'applicationConsents'
+        );
+      } finally {
+        await Promise.all([
+          pool.end(),
+          deleteApplication(taskBoard.id),
+          deleteApplication(wiki.id),
+          organizations.delete(engineering.id),
+          organizations.delete(regionalEngineering.id),
+          organizations.delete(marketing.id),
+          deleteDefaultTenantUser(alice.id),
+          deleteDefaultTenantUser(bob.id),
+        ]);
+      }
+    });
+
+    it('keeps CIMD organizations grant-scoped and excludes first-party applications', async () => {
+      const { user: alice, username, password } = await createDefaultTenantUserWithPassword();
+      const { app: intranet } = await createAppAndSignInWithPassword({
+        username,
+        password,
+        appName: 'Intranet',
+      });
+      const engineering = await organizations.create({ name: 'Engineering' });
+      const pool = await createPool(assertEnv('DB_URL'));
+      const grantId = generateStandardId();
+      const clientId = 'https://calendar.example.com/client.json';
+      const iat = Math.floor(Date.now() / 1000);
+      const payload = {
+        kind: 'Grant',
+        accountId: alice.id,
+        clientId,
+        iat,
+        exp: iat + 3600,
+        jti: grantId,
+      };
+
+      try {
+        await organizations.addUsers(engineering.id, [alice.id]);
+        await pool.query(sql`
+          insert into oidc_model_instances (tenant_id, model_name, id, payload, expires_at)
+          values (${defaultTenantId}, 'Grant', ${grantId}, ${sql.jsonb(payload)}, now() + interval '1 hour')
+        `);
+        await pool.query(sql`
+          insert into cimd_grant_client_snapshots (tenant_id, grant_id, client_id, name)
+          values (${defaultTenantId}, ${grantId}, ${clientId}, 'Calendar')
+        `);
+        await pool.query(sql`
+          insert into cimd_grant_organizations (tenant_id, grant_id, user_id, organization_id)
+          values (${defaultTenantId}, ${grantId}, ${alice.id}, ${engineering.id})
+        `);
+        await pool.query(sql`
+          insert into application_user_consent_organizations (tenant_id, application_id, user_id, organization_id)
+          values (${defaultTenantId}, ${intranet.id}, ${alice.id}, ${engineering.id})
+        `);
+
+        const api = await signInAndGetUserApi(username, password, { scopes: [UserScope.Sessions] });
+        const verificationId = await createVerificationRecordByPassword(api, password);
+        const responses = await Promise.all([
+          getMyAccountGrants(api, verificationId),
+          getUserApplicationGrants(alice.id),
+        ]);
+        for (const { grants, applicationConsents } of responses) {
+          expect(grants.map(({ application }) => application)).toEqual(
+            expect.arrayContaining([
+              { id: clientId, name: 'Calendar' },
+              { id: intranet.id, name: intranet.name },
+            ])
+          );
+          expect(applicationConsents).toEqual([]);
+        }
+      } finally {
+        await pool.query(sql`
+          delete from oidc_model_instances
+          where tenant_id = ${defaultTenantId} and model_name = 'Grant' and id = ${grantId}
+        `);
+        await Promise.all([
+          pool.end(),
+          deleteApplication(intranet.id),
+          organizations.delete(engineering.id),
+          deleteDefaultTenantUser(alice.id),
+        ]);
+      }
     });
   });
 

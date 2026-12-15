@@ -1,15 +1,16 @@
-import { SessionGrantRevokeTarget } from '@logto/schemas';
+import { SessionGrantRevokeTarget, type UserApplicationConsent } from '@logto/schemas';
 import type { Provider } from 'oidc-provider';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import { type ActiveApplicationGrantInstance } from '#src/queries/oidc-model-instance.js';
 import type Queries from '#src/tenants/Queries.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 
 import { createSessionLibrary } from './index.js';
 
 const { jest } = import.meta;
 
-describe('findUserActiveApplicationGrants', () => {
+describe('findUserApplicationGrants', () => {
   const findActiveApplicationGrants = jest.fn<
     Promise<ActiveApplicationGrantInstance[]>,
     [string, ('firstParty' | 'thirdParty')?]
@@ -17,8 +18,12 @@ describe('findUserActiveApplicationGrants', () => {
   const findActiveCimdGrants = jest.fn<Promise<ActiveApplicationGrantInstance[]>, [string]>(
     async () => []
   );
+  const findApplicationConsentsByUserId = jest.fn<Promise<UserApplicationConsent[]>, [string]>(
+    async () => []
+  );
 
   const sessionLibrary = createSessionLibrary({
+    applications: { userConsentOrganizations: { findApplicationConsentsByUserId } },
     oidcModelInstances: {
       findUserActiveApplicationGrants: findActiveApplicationGrants,
       findUserActiveCimdGrants: findActiveCimdGrants,
@@ -34,28 +39,38 @@ describe('findUserActiveApplicationGrants', () => {
     iat: 1_700_000_000,
     jti: 'jti',
     kind: 'Grant',
-    accountId: 'user-id',
+    accountId: 'user-alice',
   } as const;
 
   const registeredGrantRow = {
-    id: 'grant-1',
-    payload: { ...basePayload, clientId: 'app-1' },
+    id: 'grant-taskboard-laptop',
+    payload: { ...basePayload, clientId: 'app-taskboard' },
     expiresAt: 1_700_000_600_000,
-    application: { id: 'app-1', name: 'App One' },
+    application: { id: 'app-taskboard', name: 'TaskBoard' },
   };
 
+  beforeEach(() => {
+    setDevFeaturesEnabled(true);
+  });
+
   afterEach(() => {
+    resetDevFeaturesEnabled();
     jest.clearAllMocks();
   });
 
-  it('should pass registered application grants through', async () => {
-    findActiveApplicationGrants.mockResolvedValueOnce([registeredGrantRow]);
+  it('should include organization consents even when no active grants remain', async () => {
+    const wikiConsent = {
+      application: { id: 'app-wiki', name: 'Wiki' },
+      organizations: [{ id: 'org-marketing', name: 'Marketing' }],
+    };
+    findApplicationConsentsByUserId.mockResolvedValueOnce([wikiConsent]);
 
     await expect(
-      sessionLibrary.findUserActiveApplicationGrants('user-id', 'thirdParty')
-    ).resolves.toEqual([registeredGrantRow]);
-    expect(findActiveApplicationGrants).toHaveBeenCalledWith('user-id', 'thirdParty');
-    expect(findActiveCimdGrants).toHaveBeenCalledWith('user-id');
+      sessionLibrary.findUserApplicationGrants('user-alice', 'thirdParty')
+    ).resolves.toEqual({ grants: [], applicationConsents: [wikiConsent] });
+    expect(findApplicationConsentsByUserId).toHaveBeenCalledWith('user-alice');
+    expect(findActiveApplicationGrants).toHaveBeenCalledWith('user-alice', 'thirdParty');
+    expect(findActiveCimdGrants).toHaveBeenCalledWith('user-alice');
   });
 
   it('should append cimd grants after the registered ones', async () => {
@@ -70,31 +85,42 @@ describe('findUserActiveApplicationGrants', () => {
     findActiveApplicationGrants.mockResolvedValueOnce([registeredGrantRow]);
     findActiveCimdGrants.mockResolvedValueOnce([cimdGrantRow]);
 
-    await expect(sessionLibrary.findUserActiveApplicationGrants('user-id')).resolves.toEqual([
-      registeredGrantRow,
-      cimdGrantRow,
-    ]);
+    await expect(sessionLibrary.findUserApplicationGrants('user-alice')).resolves.toEqual({
+      grants: [registeredGrantRow, cimdGrantRow],
+      applicationConsents: [],
+    });
   });
 
-  it('should not query cimd grants for the first-party filter', async () => {
-    await sessionLibrary.findUserActiveApplicationGrants('user-id', 'firstParty');
+  it('should skip CIMD and organization consent queries for the first-party filter', async () => {
+    await expect(
+      sessionLibrary.findUserApplicationGrants('user-alice', 'firstParty')
+    ).resolves.toStrictEqual({ grants: [] });
 
     expect(findActiveCimdGrants).not.toHaveBeenCalled();
-    expect(findActiveApplicationGrants).toHaveBeenCalledWith('user-id', 'firstParty');
+    expect(findApplicationConsentsByUserId).not.toHaveBeenCalled();
+    expect(findActiveApplicationGrants).toHaveBeenCalledWith('user-alice', 'firstParty');
+  });
+
+  it('should skip organization consents when dev features are disabled', async () => {
+    setDevFeaturesEnabled(false);
+    findActiveApplicationGrants.mockResolvedValueOnce([registeredGrantRow]);
+
+    await expect(
+      sessionLibrary.findUserApplicationGrants('user-alice', 'thirdParty')
+    ).resolves.toStrictEqual({ grants: [registeredGrantRow] });
+    expect(findApplicationConsentsByUserId).not.toHaveBeenCalled();
   });
 
   it('should throw a server error on an invalid grant payload', async () => {
     findActiveApplicationGrants.mockResolvedValueOnce([
       {
-        id: 'grant-1',
+        ...registeredGrantRow,
         // Missing the required `clientId` field.
         payload: { ...basePayload },
-        expiresAt: 1_700_000_600_000,
-        application: { id: 'app-1', name: 'App One' },
       },
     ]);
 
-    await expect(sessionLibrary.findUserActiveApplicationGrants('user-id')).rejects.toThrow(
+    await expect(sessionLibrary.findUserApplicationGrants('user-alice')).rejects.toThrow(
       RequestError
     );
   });
