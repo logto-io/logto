@@ -70,8 +70,8 @@ function History({ isManageable, onBeforeLeave }: Props) {
           {
             title: '',
             dataIndex: 'invoice',
-            render: ({ id, stripeInvoiceId }) =>
-              isManageable && stripeInvoiceId ? (
+            render: ({ id }) =>
+              isManageable ? (
                 <Button
                   title="tenants.messaging.invoice"
                   type="text"

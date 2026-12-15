@@ -20,7 +20,7 @@ const tenants = {
     platform_fee: '플랫폼 수수료',
     total: '세전 합계',
     checkout: '결제 계속하기',
-    amount_error: '{{min}}에서 $100,000 사이의 금액을 소수점 이하 두 자리까지 입력하세요.',
+    amount_error: '{{min}}에서 {{max}} 사이의 금액을 소수점 이하 두 자리까지 입력하세요.',
     checkout_pending: '결제가 아직 처리 중일 수 있습니다. 결제가 확인되면 잔액이 업데이트됩니다.',
     spend_limits: '일일 지출 한도',
     spend_limits_description: '각 한도는 UTC 자정에 초기화되며 해당 채널만 중단합니다.',

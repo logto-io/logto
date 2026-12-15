@@ -22,7 +22,7 @@ const tenants = {
     platform_fee: 'Platform fee',
     total: 'Total before tax',
     checkout: 'Continue to payment',
-    amount_error: 'Enter an amount between {{min}} and $100,000, with up to two decimal places.',
+    amount_error: 'Enter an amount between {{min}} and {{max}}, with up to two decimal places.',
     checkout_pending:
       'Payment may still be processing. Your balance updates once payment is confirmed.',
     spend_limits: 'Daily spend limits',

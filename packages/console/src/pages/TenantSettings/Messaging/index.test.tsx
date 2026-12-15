@@ -46,10 +46,6 @@ jest.mock('@/contexts/TenantsProvider', () => ({
     currentTenantId: 'tenant-id',
   }),
 }));
-jest.mock('@/hooks/use-tenant-pathname', () => ({
-  __esModule: true,
-  default: () => ({ getUrl: (path: string) => new URL(path, window.location.origin) }),
-}));
 jest.mock('@/hooks/use-theme', () => ({ __esModule: true, default: () => 'light' }));
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
 jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
@@ -104,7 +100,12 @@ const defaultWallet: MessagingWallet = {
   emailDailySpendMicroUsd: 0,
   emailDailySpendLimitMicroUsd: null,
   usageDate: '2026-12-14',
-  topUpFee: { topUpMinAmountCents: 1000, platformFeeRateBps: 550, platformFeeMinCents: 80 },
+  topUpFee: {
+    topUpMinAmountCents: 1000,
+    topUpMaxAmountCents: 500_000,
+    platformFeeRateBps: 550,
+    platformFeeMinCents: 80,
+  },
 };
 
 const defaultCountries = {
@@ -175,7 +176,7 @@ beforeEach(() => {
             id: 'top-up',
             amountMicroUsd: 20_000_000,
             feeMicroUsd: 1_100_000,
-            stripeInvoiceId: 'invoice',
+            stripeInvoiceId: null,
             createdAt: '2026-12-10T08:30:00Z',
           },
         ],
@@ -401,6 +402,10 @@ it('relies on global toast for HTTPError and toasts unexpected mutation failures
   await waitFor(() => {
     expect(mockApiPost).toHaveBeenCalledTimes(1);
   });
+  expect(mockApiPost).toHaveBeenCalledWith('/wallet/top-up-checkout', {
+    retry: 0,
+    json: { amountCents: 2000 },
+  });
   expect(toast.error).not.toHaveBeenCalled();
 
   mockApiPost.mockReturnValueOnce({
@@ -417,21 +422,15 @@ it('revalidates wallet and ledger queries when retrying after checkout return', 
   const walletMutate = jest.fn();
   jest.mocked(useMessaging).mockReturnValue(createMessagingState({ walletMutate }));
 
-  renderMessaging(['/?checkout=returned']);
+  renderMessaging(['/?sessionId=cs_1&checkout=success']);
 
-  await waitFor(() => {
-    expect(mockApiGet).toHaveBeenCalledWith('/wallet/ledger', expect.anything());
-  });
-  const initialLedgerCalls = mockApiGet.mock.calls.filter(
-    ([path]) => path === '/wallet/ledger'
-  ).length;
+  await screen.findByRole('button', { name: 'admin_console.tenants.messaging.invoice' });
+  mockApiGet.mockClear();
 
   await clickButton('general.retry');
 
   expect(walletMutate).toHaveBeenCalledTimes(1);
   await waitFor(() => {
-    expect(
-      mockApiGet.mock.calls.filter(([path]) => path === '/wallet/ledger').length
-    ).toBeGreaterThan(initialLedgerCalls);
+    expect(mockApiGet).toHaveBeenCalledWith('/wallet/ledger', expect.anything());
   });
 });

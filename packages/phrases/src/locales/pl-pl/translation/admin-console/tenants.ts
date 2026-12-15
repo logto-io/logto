@@ -22,7 +22,7 @@ const tenants = {
     platform_fee: 'Opłata za platformę',
     total: 'Suma przed opodatkowaniem',
     checkout: 'Przejdź do płatności',
-    amount_error: 'Wpisz kwotę od {{min}} do $100,000, z maksymalnie dwoma miejscami po przecinku.',
+    amount_error: 'Wpisz kwotę od {{min}} do {{max}}, z maksymalnie dwoma miejscami po przecinku.',
     checkout_pending:
       'Płatność może być nadal przetwarzana. Saldo zostanie zaktualizowane po potwierdzeniu płatności.',
     spend_limits: 'Dzienne limity wydatków',

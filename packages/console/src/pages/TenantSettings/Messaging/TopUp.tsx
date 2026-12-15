@@ -12,7 +12,6 @@ import DangerousRaw from '@/ds-components/DangerousRaw';
 import FormField from '@/ds-components/FormField';
 import ModalLayout from '@/ds-components/ModalLayout';
 import TextInput from '@/ds-components/TextInput';
-import useTenantPathname from '@/hooks/use-tenant-pathname';
 import modalStyles from '@/scss/modal.module.scss';
 
 import styles from './index.module.scss';
@@ -28,14 +27,13 @@ function TopUp({ fee, onBeforeLeave, onClose }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { currentTenantId } = useContext(TenantsContext);
   const api = useMessagingApi();
-  const { getUrl } = useTenantPathname();
   const [amount, setAmount] = useState('20');
   const [isLoading, setIsLoading] = useState(false);
   const amountCents = parseUsdCents(amount);
   const isValid =
     amountCents !== undefined &&
     amountCents >= fee.topUpMinAmountCents &&
-    amountCents <= 10_000_000;
+    amountCents <= fee.topUpMaxAmountCents;
   const feeCents = amountCents === undefined ? undefined : getTopUpFeeCents(amountCents, fee);
 
   const checkout = async () => {
@@ -48,17 +46,10 @@ function TopUp({ fee, onBeforeLeave, onClose }: Props) {
         return;
       }
 
-      const callback = getUrl('/tenant-settings/messaging');
-      const successCallback = new URL(callback);
-      successCallback.searchParams.set('checkout', 'returned');
       const result = await api
         .post(`${getMessagingWalletKey(currentTenantId)}/top-up-checkout`, {
           retry: 0,
-          json: {
-            amountCents,
-            successCallbackUrl: successCallback.href,
-            cancelCallbackUrl: callback.href,
-          },
+          json: { amountCents },
         })
         .json<TopUpCheckout>();
       if (!result.redirectUri) {
@@ -121,6 +112,7 @@ function TopUp({ fee, onBeforeLeave, onClose }: Props) {
                 !isValid &&
                 t('tenants.messaging.amount_error', {
                   min: formatMicroUsd(fee.topUpMinAmountCents * 10_000),
+                  max: formatMicroUsd(fee.topUpMaxAmountCents * 10_000),
                 })
               }
               onChange={({ currentTarget }) => {

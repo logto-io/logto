@@ -20,7 +20,7 @@ const tenants = {
     platform_fee: '平台服務費',
     total: '稅前總額',
     checkout: '繼續付款',
-    amount_error: '請輸入 {{min}} 至 $100,000 之間的金額，最多保留兩位小數。',
+    amount_error: '請輸入 {{min}} 至 {{max}} 之間的金額，最多保留兩位小數。',
     checkout_pending: '付款可能仍在處理中。付款確認後，你的餘額便會更新。',
     spend_limits: '每日消費限額',
     spend_limits_description: '各項限額在 UTC 午夜重設，且只會停止對應渠道的傳送。',

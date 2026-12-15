@@ -22,7 +22,7 @@ const tenants = {
     platform_fee: 'Frais de plateforme',
     total: 'Total hors taxes',
     checkout: 'Continuer vers le paiement',
-    amount_error: 'Saisissez un montant entre {{min}} et $100,000, avec deux décimales au maximum.',
+    amount_error: 'Saisissez un montant entre {{min}} et {{max}}, avec deux décimales au maximum.',
     checkout_pending:
       'Le paiement est peut-être encore en cours de traitement. Votre solde sera mis à jour une fois le paiement confirmé.',
     spend_limits: 'Plafonds de dépenses quotidiens',

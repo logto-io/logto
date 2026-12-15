@@ -22,7 +22,7 @@ const tenants = {
     platform_fee: 'プラットフォーム手数料',
     total: '税抜合計',
     checkout: '支払いへ進む',
-    amount_error: '{{min}} から $100,000 までの金額を、小数点以下 2 桁以内で入力してください。',
+    amount_error: '{{min}} から {{max}} までの金額を、小数点以下 2 桁以内で入力してください。',
     checkout_pending:
       '支払いはまだ処理中の可能性があります。支払いが確認されると残高が更新されます。',
     spend_limits: '1 日の利用額上限',

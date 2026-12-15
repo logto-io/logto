@@ -10,6 +10,7 @@ export type MessagingWallet = {
   usageDate: string;
   topUpFee: {
     topUpMinAmountCents: number;
+    topUpMaxAmountCents: number;
     platformFeeRateBps: number;
     platformFeeMinCents: number;
   };
@@ -46,7 +47,6 @@ type WalletLedgerEntry = {
   type: 'top_up' | 'refund' | 'manual_adjustment' | 'usage';
   amountMicroUsd: number;
   feeMicroUsd: number;
-  stripeInvoiceId: Nullable<string>;
   createdAt: string;
 };
 

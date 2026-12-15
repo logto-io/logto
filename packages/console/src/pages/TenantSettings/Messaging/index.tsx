@@ -80,7 +80,7 @@ function Messaging() {
   return (
     <div className={styles.container}>
       <PageMeta titleKey={['tenants.messaging.title', 'tenants.title']} />
-      {searchParams.get('checkout') === 'returned' && (
+      {searchParams.get('checkout') === 'success' && (
         <InlineNotification
           action="general.retry"
           onClick={() => {

@@ -23,7 +23,7 @@ const tenants = {
     total: 'Gesamtbetrag vor Steuern',
     checkout: 'Weiter zur Zahlung',
     amount_error:
-      'Gib einen Betrag zwischen {{min}} und $100,000 mit bis zu zwei Nachkommastellen ein.',
+      'Gib einen Betrag zwischen {{min}} und {{max}} mit bis zu zwei Nachkommastellen ein.',
     checkout_pending:
       'Die Zahlung wird möglicherweise noch verarbeitet. Dein Guthaben wird aktualisiert, sobald die Zahlung bestätigt ist.',
     spend_limits: 'Tägliche Ausgabenlimits',

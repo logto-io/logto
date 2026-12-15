@@ -22,7 +22,7 @@ const tenants = {
     platform_fee: 'Comisión de la plataforma',
     total: 'Total antes de impuestos',
     checkout: 'Continuar al pago',
-    amount_error: 'Introduce un importe entre {{min}} y $100,000, con hasta dos decimales.',
+    amount_error: 'Introduce un importe entre {{min}} y {{max}}, con hasta dos decimales.',
     checkout_pending:
       'Es posible que el pago siga procesándose. Tu saldo se actualizará cuando se confirme el pago.',
     spend_limits: 'Límites de gasto diarios',

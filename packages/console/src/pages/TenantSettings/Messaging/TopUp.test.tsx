@@ -16,10 +16,7 @@ jest.mock('@/contexts/TenantsProvider', () => ({
   }),
 }));
 
-jest.mock('@/hooks/use-tenant-pathname', () => ({
-  __esModule: true,
-  default: () => ({ getUrl: (path: string) => new URL(path, window.location.origin) }),
-}));
+jest.mock('@/hooks/use-tenant-pathname', () => ({ __esModule: true, default: () => ({}) }));
 
 jest.mock('@/components/FeatureTag', () => ({
   CombinedAddOnAndFeatureTag: () => null,
@@ -30,7 +27,12 @@ jest.mock('@/scss/modal.module.scss', () => ({}));
 const renderTopUp = () =>
   render(
     <TopUp
-      fee={{ topUpMinAmountCents: 1000, platformFeeRateBps: 550, platformFeeMinCents: 80 }}
+      fee={{
+        topUpMinAmountCents: 1000,
+        topUpMaxAmountCents: 2010,
+        platformFeeRateBps: 550,
+        platformFeeMinCents: 80,
+      }}
       onBeforeLeave={async () => true}
       onClose={noop}
     />
@@ -62,7 +64,7 @@ describe('Messaging top-up', () => {
     }
   );
 
-  it.each(['9.99', '100000.01', '10.001', '-10', '1e2', ''])(
+  it.each(['9.99', '20.11', '10.001', '-10', '1e2', ''])(
     'prevents checkout for invalid credit amount %s',
     (amount) => {
       renderTopUp();

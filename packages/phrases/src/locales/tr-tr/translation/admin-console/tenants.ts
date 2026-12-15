@@ -22,7 +22,7 @@ const tenants = {
     platform_fee: 'Platform ücreti',
     total: 'Vergi öncesi toplam',
     checkout: 'Ödemeye devam et',
-    amount_error: '{{min}} ile $100,000 arasında, en fazla iki ondalık basamaklı bir tutar girin.',
+    amount_error: '{{min}} ile {{max}} arasında, en fazla iki ondalık basamaklı bir tutar girin.',
     checkout_pending: 'Ödeme hâlâ işleniyor olabilir. Ödeme onaylandığında bakiyeniz güncellenir.',
     spend_limits: 'Günlük harcama limitleri',
     spend_limits_description:
