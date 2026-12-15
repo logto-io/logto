@@ -8,7 +8,7 @@
           }
         },
         "summary": "Get roles for user",
-        "description": "Get API resource roles assigned to the user with pagination."
+        "description": "Get API resource roles assigned to the user with pagination. Roles are sorted by name."
       },
       "post": {
         "requestBody": {

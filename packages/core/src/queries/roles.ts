@@ -81,6 +81,7 @@ export const createRolesQueries = (pool: CommonQueryMethods) => {
         )}
         ${conditionalSql(type, (type) => sql`and ${fields.type}=${type}`)}
         ${buildRoleConditions(search)}
+        order by ${fields.name}, ${fields.id}
         ${conditionalSql(limit, (value) => sql`limit ${value}`)}
         ${conditionalSql(offset, (value) => sql`offset ${value}`)}
       `
