@@ -31,9 +31,9 @@ function ConsentList({ userId, userName, isReadOnly }: Props) {
 
     const id = toast.error(
       <div className={styles.retryToast}>
-        {states.size > 0 ? t('refresh_failed') : (error.body?.message ?? error.message)}
+        {hasRows ? t('refresh_failed') : (error.body?.message ?? error.message)}
         <Button
-          title="general.retry"
+          title="user_details.third_party_apps.refresh_list"
           type="text"
           size="small"
           onClick={() => {
@@ -46,7 +46,7 @@ function ConsentList({ userId, userName, isReadOnly }: Props) {
     return () => {
       toast.remove(id);
     };
-  }, [error, mutate, states.size, t]);
+  }, [error, hasRows, mutate, t]);
 
   if (isLoading) {
     return <Skeleton formFieldCount={2} />;

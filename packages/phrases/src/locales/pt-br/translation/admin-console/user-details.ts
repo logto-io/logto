@@ -214,11 +214,13 @@ const user_details = {
     disconnect_failed: 'Não foi possível desconectar {{organization}} de {{app}}.',
     clear_failed:
       'Não foi possível remover os consentimentos de organizações. Nenhum acesso foi revogado nos dispositivos.',
-    organizations_cleared: 'Os consentimentos de organizações foram removidos.',
-    remaining_grants: 'Autorizações de dispositivos restantes: {{count}}.',
+    grants_failed:
+      'Não foi possível revogar {{count}} autorização de dispositivo para {{app}}. Tente novamente.',
+    grants_failed_other:
+      'Não foi possível revogar {{count}} autorizações de dispositivos para {{app}}. Tente novamente.',
     access_changed: 'O acesso mudou. Confira as permissões atuais antes de revogá-las.',
-    refresh_failed:
-      'Não foi possível verificar o resultado. Recarregue a lista para conferir o acesso restante.',
+    refresh_failed: 'Não foi possível atualizar a lista de aplicativos autorizados.',
+    refresh_list: 'Atualizar lista',
     cleanup_failed:
       'Uma autorização de {{app}} foi revogada, mas a limpeza das sessões ficou incompleta.',
   },

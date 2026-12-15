@@ -238,8 +238,8 @@ describe('Alice’s authorized third-party apps', () => {
       screen.getByRole<HTMLButtonElement>('button', { name: disconnectEngineering }).disabled
     ).toBe(true);
     finishClear();
-    await screen.findByText(/TaskBoard: .*Remaining device grants: 1/);
-    expect(screen.getByRole('list').textContent).not.toContain('Remaining device grants');
+    await screen.findByText('Couldn’t revoke 1 device authorization for TaskBoard. Try again.');
+    expect(screen.getByRole('list').textContent).not.toContain('Couldn’t revoke');
     await click(revokeTaskBoard);
     fetchGrants.mockResolvedValue({ grants: [] });
     confirm('Try again');
@@ -252,7 +252,16 @@ describe('Alice’s authorized third-party apps', () => {
     ]);
   });
 
-  it('blocks writes after a failed refresh and requires fresh confirmation for new access', async () => {
+  it('reports the number of failed authorizations when both TaskBoard grants remain', async () => {
+    mockDelete.mockRejectedValue(new Error('Offline'));
+    renderApps();
+    await click(revokeTaskBoard);
+    fetchGrants.mockResolvedValue({ grants });
+    confirm();
+    await screen.findByText('Couldn’t revoke 2 device authorizations for TaskBoard. Try again.');
+  });
+
+  it('only reloads the list after a failed refresh and requires confirmation for new access', async () => {
     mockDelete.mockRejectedValueOnce(new Error('Offline'));
     renderApps();
     await click(revokeTaskBoard);
@@ -260,7 +269,7 @@ describe('Alice’s authorized third-party apps', () => {
       .mockRejectedValueOnce(new Error('Offline'))
       .mockResolvedValue({ grants: [phone, { ...laptop, id: 'tablet' }] });
     confirm();
-    await screen.findByText(/verify the result/);
+    await screen.findByText('Couldn’t refresh the list of authorized apps.');
     expect(screen.getByText('Engineering')).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: revokeTaskBoard }).disabled).toBe(
       true
@@ -268,9 +277,10 @@ describe('Alice’s authorized third-party apps', () => {
     expect(
       screen.getByRole<HTMLButtonElement>('button', { name: disconnectEngineering }).disabled
     ).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Refresh list' }));
     await screen.findByText(/Access has changed/);
-    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(fetchGrants).toHaveBeenCalledTimes(3);
+    expect(screen.queryByRole('button', { name: 'Refresh list' })).toBeNull();
     await click(revokeTaskBoard);
     confirm('Cancel');
     expect(mockPut).toHaveBeenCalledTimes(1);

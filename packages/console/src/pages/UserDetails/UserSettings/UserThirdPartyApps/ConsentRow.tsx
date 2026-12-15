@@ -69,13 +69,9 @@ function ConsentRow({ app, userName, isReadOnly, isStale, state, onRevoke }: Pro
       return `${name}: ${t('clear_failed')}`;
     }
     if (state?.type === 'grants') {
-      if (!retryGrants) {
-        return `${name}: ${t('access_changed')}`;
-      }
-      const remaining = t('remaining_grants', { count: grantIds.length });
-      return dynamic
-        ? `${name}: ${remaining}`
-        : `${name}: ${t('organizations_cleared')} ${remaining}`;
+      return retryGrants
+        ? t('grants_failed', { app: name, count: grantIds.length })
+        : `${name}: ${t('access_changed')}`;
     }
   };
   const message = !isStale && getErrorMessage();

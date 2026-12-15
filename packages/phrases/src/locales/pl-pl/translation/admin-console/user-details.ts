@@ -213,11 +213,13 @@ const user_details = {
     disconnect_failed: 'Nie udało się odłączyć {{organization}} od {{app}}.',
     clear_failed:
       'Nie udało się usunąć zgód na dostęp do organizacji. Nie cofnięto dostępu na urządzeniach.',
-    organizations_cleared: 'Usunięto zgody na dostęp do organizacji.',
-    remaining_grants: 'Pozostałe uprawnienia na urządzeniach: {{count}}.',
+    grants_failed:
+      'Nie udało się cofnąć wszystkich uprawnień aplikacji {{app}} na urządzeniach. Pozostało: {{count}}. Spróbuj ponownie.',
+    grants_failed_other:
+      'Nie udało się cofnąć wszystkich uprawnień aplikacji {{app}} na urządzeniach. Pozostało: {{count}}. Spróbuj ponownie.',
     access_changed: 'Uprawnienia zmieniły się. Sprawdź je przed cofnięciem.',
-    refresh_failed:
-      'Nie udało się sprawdzić wyniku. Odśwież listę, aby sprawdzić pozostałe uprawnienia.',
+    refresh_failed: 'Nie udało się odświeżyć listy autoryzowanych aplikacji.',
+    refresh_list: 'Odśwież listę',
     cleanup_failed:
       'Cofnięto uprawnienie aplikacji {{app}}, ale nie usunięto wszystkich danych sesji.',
   },

@@ -217,10 +217,13 @@ const user_details = {
     disconnect_failed: '{{organization}} konnte nicht von {{app}} getrennt werden.',
     clear_failed:
       'Organisationsfreigaben konnten nicht gelöscht werden. Keine Gerätezugriffe wurden widerrufen.',
-    organizations_cleared: 'Organisationsfreigaben wurden gelöscht.',
-    remaining_grants: 'Verbleibende Gerätefreigaben: {{count}}.',
+    grants_failed:
+      '{{count}} Gerätefreigabe für {{app}} konnte nicht widerrufen werden. Versuche es erneut.',
+    grants_failed_other:
+      '{{count}} Gerätefreigaben für {{app}} konnten nicht widerrufen werden. Versuche es erneut.',
     access_changed: 'Die Freigaben haben sich geändert. Prüfe sie vor dem Widerruf.',
-    refresh_failed: 'Das Ergebnis konnte nicht geprüft werden. Lade die Freigaben erneut.',
+    refresh_failed: 'Die Liste der autorisierten Apps konnte nicht aktualisiert werden.',
+    refresh_list: 'Liste aktualisieren',
     cleanup_failed:
       'Eine Freigabe für {{app}} wurde widerrufen, aber die Sitzungsdaten wurden nur teilweise bereinigt.',
   },

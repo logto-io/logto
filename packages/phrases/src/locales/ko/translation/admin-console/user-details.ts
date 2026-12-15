@@ -206,10 +206,12 @@ const user_details = {
     retry_title: '{{app}}의 남은 기기 접근 권한을 취소할까요?',
     disconnect_failed: '{{app}}에서 {{organization}} 연결을 해제할 수 없습니다.',
     clear_failed: '조직 동의를 삭제하지 못해 기기 접근 권한을 취소하지 않았습니다.',
-    organizations_cleared: '조직 동의를 삭제했습니다.',
-    remaining_grants: '남은 기기 접근 권한: {{count}}개.',
+    grants_failed: '{{app}}의 기기 접근 권한 {{count}}개를 취소하지 못했습니다. 다시 시도하세요.',
+    grants_failed_other:
+      '{{app}}의 기기 접근 권한 {{count}}개를 취소하지 못했습니다. 다시 시도하세요.',
     access_changed: '접근 권한이 변경되었습니다. 현재 권한을 확인한 후 취소하세요.',
-    refresh_failed: '결과를 확인하지 못했습니다. 새로고침하여 남은 권한을 확인하세요.',
+    refresh_failed: '승인된 앱 목록을 새로고침하지 못했습니다.',
+    refresh_list: '목록 새로고침',
     cleanup_failed: '{{app}}의 접근 권한을 취소했지만 세션 정보를 모두 삭제하지 못했습니다.',
   },
   connections: {
