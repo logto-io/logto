@@ -17,6 +17,18 @@ const application_details = {
   endpoints_and_credentials_description: '使用以下端點和憑證在您的應用程式中設置 OIDC 連接。',
   refresh_token_settings: '刷新令牌',
   refresh_token_settings_description: '管理此應用程式的刷新令牌規則。',
+  provider_token_access: {
+    token_storage: '權杖儲存',
+    storage_unavailable: '無法使用',
+    title: '供應商權杖存取',
+    description:
+      '選擇允許此應用程式透過哪些社交連接器取得用戶的存取權杖。即使用戶已登出 Logto，應用程式仍可使用儲存在 Secret Vault 中的權杖，代表用戶呼叫供應商的 API。',
+    setup_guide: '設定供應商權杖存取',
+    empty: '請先新增一個支援權杖儲存的社交連接器。',
+    confirm_grant: '允許 {{app}} 取得透過連接器 {{connector}} 連結的任何用戶已儲存的存取權杖嗎？',
+    confirm_revoke:
+      '要阻止 {{app}} 繼續透過連接器 {{connector}} 取得存取權杖嗎？已取得的權杖可能仍然有效，直至權杖到期或供應商將其撤銷。',
+  },
   machine_logs: '機器日誌',
   application_name: '應用程式名稱',
   application_name_placeholder: '我的應用程式',

@@ -1,4 +1,20 @@
-import { applicationFormDataParser } from './utils';
+import { ApplicationType } from '@logto/schemas';
+
+import { applicationFormDataParser, shouldShowProviderTokenAccessTab } from './utils';
+
+describe('provider token access tab visibility', () => {
+  it.each([
+    [ApplicationType.MachineToMachine, false, true, true],
+    [ApplicationType.MachineToMachine, true, true, false],
+    [ApplicationType.MachineToMachine, false, false, false],
+    [ApplicationType.SPA, false, true, false],
+  ] as const)(
+    'app type %s, third-party %s, dev features %s => %s',
+    (type, isThirdParty, enabled, expected) => {
+      expect(shouldShowProviderTokenAccessTab({ type, isThirdParty }, enabled)).toBe(expected);
+    }
+  );
+});
 
 describe('application redirect URI request mapping', () => {
   it.each([

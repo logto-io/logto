@@ -1,6 +1,7 @@
 export enum ApplicationDetailsTabs {
   Settings = 'settings',
   Roles = 'roles',
+  ProviderTokenAccess = 'provider-token-access',
   Logs = 'logs',
   Branding = 'branding',
   Permissions = 'permissions',

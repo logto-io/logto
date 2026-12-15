@@ -17,6 +17,18 @@ const application_details = {
   endpoints_and_credentials_description: '使用以下端点和凭据在应用程序中设置 OIDC 连接。',
   refresh_token_settings: '刷新令牌设置',
   refresh_token_settings_description: '管理此应用程序的刷新令牌规则。',
+  provider_token_access: {
+    token_storage: '令牌存储',
+    storage_unavailable: '不可用',
+    title: '提供方令牌访问',
+    description:
+      '选择允许此应用通过哪些社交连接器获取用户的访问令牌。即使用户已退出 Logto，应用仍可使用存储在 Secret Vault 中的令牌，代表用户调用提供方的 API。',
+    setup_guide: '设置提供方令牌访问',
+    empty: '请先添加一个支持令牌存储的社交连接器。',
+    confirm_grant: '允许 {{app}} 获取通过连接器 {{connector}} 关联的任意用户已存储的访问令牌吗？',
+    confirm_revoke:
+      '要阻止 {{app}} 继续通过连接器 {{connector}} 获取访问令牌吗？已获取的令牌可能仍然有效，直到令牌过期或提供方将其撤销。',
+  },
   machine_logs: '机器日志',
   application_name: '应用名称',
   application_name_placeholder: '我的应用',
