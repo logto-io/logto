@@ -25,7 +25,7 @@
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
                   },
                   "config": {
-                    "description": "The connector config object that will be passed to the connector. The config object should be compatible with the connector factory."
+                    "description": "The connector configuration must be valid both before and after Logto removes empty strings, empty arrays, empty objects, and null values."
                   },
                   "metadata": {
                     "description": "Custom connector metadata, will be used to overwrite the default connector factory metadata."
@@ -38,6 +38,9 @@
         "responses": {
           "200": {
             "description": "The created connector."
+          },
+          "400": {
+            "description": "Invalid request body or connector configuration."
           },
           "403": {
             "description": "The tenant has reached the maximum number of connectors."
@@ -92,7 +95,7 @@
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
                   },
                   "config": {
-                    "description": "The connector config object that will be passed to the connector. The config object should be compatible with the connector factory."
+                    "description": "Replaces the entire connector configuration if provided. The configuration must be valid both before and after Logto removes empty strings, empty arrays, empty objects, and null values."
                   },
                   "metadata": {
                     "description": "Custom connector metadata, will be used to overwrite the default connector metadata."

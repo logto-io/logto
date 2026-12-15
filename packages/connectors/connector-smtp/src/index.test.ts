@@ -34,6 +34,23 @@ describe('SMTP connector', () => {
     await expect(createConnector({ getConfig, getI18nEmailTemplate })).resolves.not.toThrow();
   });
 
+  it.each([{}, { auth: {} }])('sends invitations without credentials: %j', async (options) => {
+    const { auth, ...config } = mockedConfig;
+    getConfig.mockResolvedValueOnce({ ...config, ...options });
+    const connector = await createConnector({ getConfig, getI18nEmailTemplate });
+
+    await connector.sendMessage({
+      to: 'invitee@example.com',
+      type: TemplateType.OrganizationInvitation,
+      payload: { link: 'https://example.com' },
+    });
+
+    expect(nodemailer.createTransport).toHaveBeenCalledWith(
+      smtpConfigGuard.parse({ ...config, ...options })
+    );
+    expect(sendMail).toHaveBeenCalledOnce();
+  });
+
   it('should send mail with proper options', async () => {
     const connector = await createConnector({ getConfig, getI18nEmailTemplate });
     await connector.sendMessage({

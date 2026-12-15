@@ -88,7 +88,7 @@ const securityGuardObject = {
 export const smtpConfigGuard = z.object({
   host: z.string(),
   port: z.number(),
-  auth: authGuard,
+  auth: authGuard.optional(),
   fromEmail: z.string(),
   replyTo: z.string().optional(),
   templates: z.array(templateGuard).refine(
