@@ -18,6 +18,7 @@ const mockApiPost = jest.fn();
 const mockApiPatch = jest.fn();
 const mockApiGet = jest.fn();
 
+jest.mock('libphonenumber-js', () => ({ getCountries: () => ['US', 'CA', 'GB'] }));
 jest.mock('react-hot-toast', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));
@@ -343,16 +344,17 @@ it('clears dirty state when SpendLimits and Countries unmount', async () => {
     .mocked(useMessaging)
     .mockReturnValue(createMessagingState({ walletError: new Error('Temporary error') }));
   rerenderApp();
+  expect(screen.getByText('Temporary error')).not.toBeNull();
 
   jest.mocked(useMessaging).mockReturnValue(createMessagingState());
   rerenderApp();
 
   await clickButton('tenants.messaging.invoice');
+  expect(screen.queryByText('admin_console.general.unsaved_changes_warning')).toBeNull();
 
   await waitFor(() => {
     expect(assign).toHaveBeenCalledWith('https://invoice.example.com');
   });
-  expect(screen.queryByText('admin_console.general.unsaved_changes_warning')).toBeNull();
 });
 
 it('relies on global toast for HTTPError and toasts unexpected mutation failures', async () => {
