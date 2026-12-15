@@ -4,7 +4,10 @@ import type { AlterationScript } from '../lib/types/alteration.js';
 
 import { withoutStatementTimeout } from './utils/1792569975-statement-timeout.js';
 
-/** Look up a user's organization consents across applications. */
+/**
+ * Index organization consents by user for cross-application lookups and cascading deletes
+ * when a user leaves an organization.
+ */
 const alteration: AlterationScript = {
   beforeUp: async (pool) => {
     await withoutStatementTimeout(pool, async (connection) => {
