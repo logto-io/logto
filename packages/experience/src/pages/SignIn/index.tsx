@@ -1,6 +1,6 @@
 import { AgreeToTermsPolicy, experience, ExtraParamsKey, SignInMode } from '@logto/schemas';
 import { useCallback, useContext } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Navigate, useSearchParams } from 'react-router-dom';
 
 import LandingPageLayout from '@/Layout/LandingPageLayout';
@@ -62,8 +62,11 @@ const SignInFooters = () => {
         singleSignOnEnabled && (
           <>
             <div className={styles.singleSignOn}>
-              {t('description.use')}{' '}
-              <TextLink text="action.single_sign_on" onClick={handleSsoNavigation} />
+              <Trans
+                i18nKey="description.use_single_sign_on"
+                t={t}
+                components={{ a: <TextLink onClick={handleSsoNavigation} /> }}
+              />
             </div>
             {
               /**

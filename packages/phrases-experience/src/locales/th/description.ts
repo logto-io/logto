@@ -99,6 +99,7 @@ const description = {
     underscore: 'ขีดล่าง',
   },
   use: 'ใช้',
+  use_single_sign_on: 'ใช้<a>การเข้าสู่ระบบ SSO</a>',
   single_sign_on_email_form: 'กรอกอีเมลบริษัทของคุณ',
   single_sign_on_connectors_list:
     'องค์กรของคุณได้เปิดใช้งาน Single Sign-On สำหรับอีเมล {{email}} คุณสามารถเข้าสู่ระบบผ่าน SSO ด้านล่างนี้',

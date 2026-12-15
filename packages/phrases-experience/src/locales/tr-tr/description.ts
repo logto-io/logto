@@ -97,6 +97,7 @@ const description = {
     underscore: 'alt çizgiler',
   },
   use: 'Kullan',
+  use_single_sign_on: '<a>Tek oturum açma</a> özelliğini kullan',
   single_sign_on_email_form: 'Kurumsal e-posta adresinizi girin',
   single_sign_on_connectors_list:
     'Şirketiniz, {{email}} e-posta hesabı için Tekli Oturum Açmayı (Single Sign-On) etkinleştirdi. Aşağıdaki SSO sağlayıcıları ile oturum açmaya devam edebilirsiniz.',

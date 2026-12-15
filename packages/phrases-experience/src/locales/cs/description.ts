@@ -100,6 +100,7 @@ const description = {
     underscore: 'podtržítka',
   },
   use: 'Použít',
+  use_single_sign_on: 'Použít <a>Single Sign-On</a>',
   single_sign_on_email_form: 'Zadej svou firemní e-mailovou adresu',
   single_sign_on_connectors_list:
     'Tvá firma povolila jednotné přihlašování (Single Sign-On) pro e-mailový účet {{email}}. Můžeš pokračovat přihlášením přes následující poskytovatele SSO.',
