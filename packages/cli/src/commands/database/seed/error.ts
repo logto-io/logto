@@ -1,6 +1,6 @@
+import { createTenantDatabaseMetadata } from '@logto/core-kit';
+import { adminTenantId, defaultTenantId } from '@logto/schemas';
 import { DatabaseError } from 'pg-protocol';
-
-import { getSeedTenantRoleNames } from '../../../queries/database.js';
 
 export const isCreateRolePermissionError = (error: unknown): error is DatabaseError =>
   error instanceof DatabaseError &&
@@ -16,14 +16,17 @@ export const wrapCreateRolePermissionError = (error: unknown, database: string):
     return error;
   }
 
-  const roleNames = getSeedTenantRoleNames(database);
+  const defaultTenant = createTenantDatabaseMetadata(database, defaultTenantId);
+  const adminTenant = createTenantDatabaseMetadata(database, adminTenantId);
 
   return new Error(
     [
       `Cannot seed database "${database}" because the current PostgreSQL user does not have permission to create roles (CREATEROLE).`,
       '',
       'Logto uses PostgreSQL Row-Level Security (RLS) to isolate the default and admin tenants, and needs to create these roles during seeding:',
-      ...roleNames.map((roleName) => `  - ${roleName}`),
+      `  - ${defaultTenant.parentRole}`,
+      `  - ${defaultTenant.role}`,
+      `  - ${adminTenant.role}`,
       '',
       'Grant the CREATEROLE attribute to the database user in DB_URL (for example, `ALTER ROLE <user> CREATEROLE;`), and run the seed command again.',
     ].join('\n'),

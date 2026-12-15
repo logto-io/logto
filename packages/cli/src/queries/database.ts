@@ -12,18 +12,6 @@ export const getDatabaseName = async (pool: CommonQueryMethods, normalized = fal
 };
 
 /**
- * Derive the PostgreSQL role names that `logto db seed` creates for a normalized database name.
- */
-export const getSeedTenantRoleNames = (database: string): readonly [string, string, string] => {
-  // Derive the names from the same helper `createTenant()` uses at seed time, so callers stay
-  // aligned if the naming scheme ever changes.
-  const defaultTenant = createTenantDatabaseMetadata(database, defaultTenantId);
-  const adminTenant = createTenantDatabaseMetadata(database, adminTenantId);
-
-  return [defaultTenant.parentRole, defaultTenant.role, adminTenant.role];
-};
-
-/**
  * Check the roles that a fresh Logto database needs before the seed opens its transaction.
  *
  * PostgreSQL roles are shared by the whole cluster, so dropping a database does not remove the
@@ -32,7 +20,11 @@ export const getSeedTenantRoleNames = (database: string): readonly [string, stri
  * roles instead.
  */
 export const assertNoExistingTenantRoles = async (pool: CommonQueryMethods, database: string) => {
-  const roleNames = getSeedTenantRoleNames(database);
+  // Derive the names from the same helper `createTenant()` uses at seed time, so this check keeps
+  // matching if the naming scheme ever changes.
+  const defaultTenant = createTenantDatabaseMetadata(database, defaultTenantId);
+  const adminTenant = createTenantDatabaseMetadata(database, adminTenantId);
+  const roleNames = [defaultTenant.parentRole, defaultTenant.role, adminTenant.role];
 
   const existingRoles = await pool.any<{ roleName: string }>(sql`
     select rolname as "roleName"
