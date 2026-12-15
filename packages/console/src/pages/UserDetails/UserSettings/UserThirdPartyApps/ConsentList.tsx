@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
 import Button from '@/ds-components/Button';
@@ -18,12 +20,17 @@ function ConsentList({ userId, userName, isReadOnly }: Props) {
   const { t } = useTranslation(undefined, {
     keyPrefix: 'admin_console.user_details.third_party_apps',
   });
-  const { rowData, hasRows, isLoading, error, mutate } = useUserThirdPartyGrants(userId);
-  const { states, revokeAndRefresh, cleanupWarnings } = useRevokeAccess(userId, mutate);
+  const grants = useUserThirdPartyGrants(userId);
+  const { rowData, hasRows, isLoading, error, mutate } = grants;
+  const { states, revokeAndRefresh } = useRevokeAccess(userId, grants);
 
-  if (error) {
-    return (
-      <div role="alert" className={styles.error}>
+  useEffect(() => {
+    if (!error) {
+      return;
+    }
+
+    const id = toast.error(
+      <div className={styles.retryToast}>
         {states.size > 0 ? t('refresh_failed') : (error.body?.message ?? error.message)}
         <Button
           title="general.retry"
@@ -33,38 +40,36 @@ function ConsentList({ userId, userName, isReadOnly }: Props) {
             void mutate();
           }}
         />
-      </div>
+      </div>,
+      { duration: Number.POSITIVE_INFINITY }
     );
-  }
+    return () => {
+      toast.remove(id);
+    };
+  }, [error, mutate, states.size, t]);
 
   if (isLoading) {
     return <Skeleton formFieldCount={2} />;
   }
 
+  if (!hasRows) {
+    return error ? null : <div className={styles.description}>{t('not_authorized')}</div>;
+  }
+
   return (
-    <>
-      {hasRows ? (
-        <ul className={styles.list}>
-          {rowData.map((app) => (
-            <ConsentRow
-              key={app.applicationId}
-              app={app}
-              userName={userName}
-              isReadOnly={isReadOnly}
-              state={states.get(app.applicationId)}
-              onRevoke={async (action) => revokeAndRefresh(app, action)}
-            />
-          ))}
-        </ul>
-      ) : (
-        <div className={styles.description}>{t('not_authorized')}</div>
-      )}
-      {Array.from(cleanupWarnings, ([id, app]) => (
-        <div key={id} role="alert" className={styles.error}>
-          {t('cleanup_failed', { app })}
-        </div>
+    <ul className={styles.list}>
+      {rowData.map((app) => (
+        <ConsentRow
+          key={app.applicationId}
+          app={app}
+          userName={userName}
+          isReadOnly={isReadOnly}
+          isStale={Boolean(error)}
+          state={states.get(app.applicationId)}
+          onRevoke={async (action) => revokeAndRefresh(app, action)}
+        />
       ))}
-    </>
+    </ul>
   );
 }
 

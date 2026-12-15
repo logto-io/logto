@@ -199,7 +199,6 @@ const user_details = {
     revoke_access_description:
       'Bu işlem uygulamanın bu kullanıcının hesabına tüm cihazlardaki erişimini iptal eder. Erişimi geri yüklemek için kullanıcı yeniden yetkilendirme yapmalıdır. Daha önce verilmiş erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
     organizations: 'Kuruluşlar',
-    organizations_only: 'Yalnızca kuruluş izinleri',
     show_more: '{{count}} tane daha göster',
     show_less: 'Daha az göster',
     disconnect: 'Bağlantıyı kes',

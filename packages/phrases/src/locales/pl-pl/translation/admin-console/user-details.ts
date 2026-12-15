@@ -196,7 +196,6 @@ const user_details = {
     revoke_access_description:
       'Ta operacja cofnie dostęp aplikacji do konta tego użytkownika na wszystkich urządzeniach. Użytkownik musi ponownie udzielić autoryzacji, aby przywrócić dostęp. Wcześniej wydane tokeny dostępu mogą pozostać ważne do czasu ich wygaśnięcia.',
     organizations: 'Organizacje',
-    organizations_only: 'Tylko zgody na dostęp do organizacji',
     show_more: 'Pokaż więcej ({{count}})',
     show_less: 'Pokaż mniej',
     disconnect: 'Odłącz',

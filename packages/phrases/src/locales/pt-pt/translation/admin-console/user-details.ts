@@ -200,7 +200,6 @@ const user_details = {
     revoke_access_description:
       'Isto irá revogar o acesso da aplicação à conta deste utilizador em todos os dispositivos. O utilizador terá de autorizar novamente para restaurar o acesso. Os tokens de acesso emitidos anteriormente podem permanecer válidos até expirarem.',
     organizations: 'Organizações',
-    organizations_only: 'Apenas consentimentos de organizações',
     show_more: 'Mostrar mais {{count}}',
     show_less: 'Mostrar menos',
     disconnect: 'Desligar',

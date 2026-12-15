@@ -3,11 +3,13 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import i18next from 'i18next';
 import { HTTPError } from 'ky';
 import { type ReactNode } from 'react';
+import { toast } from 'react-hot-toast';
 import ReactModal from 'react-modal';
 import { MemoryRouter } from 'react-router-dom';
 import { SWRConfig } from 'swr';
 
 import AppConfirmModalProvider from '@/contexts/AppConfirmModalProvider';
+import Toast from '@/ds-components/Toast';
 import { type EnvTestUtils, mockEnv } from '@/test-utils/env';
 
 import UserThirdPartyApps from '.';
@@ -20,7 +22,11 @@ const fetchGrants = jest.fn();
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/hooks/use-api', () => ({
   __esModule: true,
-  default: () => ({ put: mockPut, delete: mockDelete }),
+  default: () => ({
+    get: (path: string) => ({ json: async () => fetchGrants(path) }),
+    put: mockPut,
+    delete: mockDelete,
+  }),
 }));
 jest.mock('@/hooks/use-current-tenant-scopes', () => ({
   __esModule: true,
@@ -69,9 +75,8 @@ const disconnectEngineering = 'Disconnect Engineering from TaskBoard?';
 const renderApps = () => {
   const { container } = render(
     <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
-      <SWRConfig
-        value={{ provider: () => new Map(), shouldRetryOnError: false, fetcher: fetchGrants }}
-      >
+      <Toast />
+      <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
         <AppConfirmModalProvider>
           <UserThirdPartyApps userId="user-alice" userName="Alice" />
         </AppConfirmModalProvider>
@@ -95,6 +100,7 @@ describe('Alice’s authorized third-party apps', () => {
 
   beforeEach(() => {
     jest.resetAllMocks();
+    toast.remove();
     mockEnv({ isDevFeaturesEnabled: true });
     mockIsReadOnly.mockReturnValue(false);
     fetchGrants.mockResolvedValue({ grants, applicationConsents });
@@ -113,7 +119,7 @@ describe('Alice’s authorized third-party apps', () => {
       `Access created at: ${new Date(1_700_000_000_000).toLocaleString('en')}`
     );
     expect(rows[1]?.textContent).toContain('Wiki');
-    expect(rows[1]?.textContent).toContain('Organization consent only');
+    expect(screen.getAllByText('Organizations')).toHaveLength(2);
     expect(rows[1]?.textContent).not.toContain('Access created at');
     expect(screen.getAllByText('Marketing')).toHaveLength(2);
   });
@@ -164,8 +170,9 @@ describe('Alice’s authorized third-party apps', () => {
     renderApps();
     await click(disconnectEngineering);
     confirm('Disconnect');
-    const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('Engineering');
+    await screen.findByText('Couldn’t disconnect Engineering from TaskBoard.');
+    expect(screen.getByRole('list').textContent).not.toContain('Couldn’t disconnect');
+    expect(screen.getByText('Engineering')).toBeTruthy();
     expect(fetchGrants).toHaveBeenCalledTimes(2);
     expect(mockPut).not.toHaveBeenCalled();
     await click(disconnectEngineering);
@@ -198,10 +205,9 @@ describe('Alice’s authorized third-party apps', () => {
     renderApps();
     await click(revokeTaskBoard);
     confirm();
-    const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('No device grants were revoked');
+    await screen.findByText(/TaskBoard: .*No device grants were revoked/);
     expect(mockDelete).not.toHaveBeenCalled();
-    await click('Try again');
+    await click(revokeTaskBoard);
     fetchGrants.mockResolvedValue({ grants: [] });
     confirm();
     await screen.findByText(/has not authorized/);
@@ -232,9 +238,9 @@ describe('Alice’s authorized third-party apps', () => {
       screen.getByRole<HTMLButtonElement>('button', { name: disconnectEngineering }).disabled
     ).toBe(true);
     finishClear();
-    const alert = await screen.findByRole('alert');
-    expect(alert.textContent).toContain('Remaining device grants: 1');
-    await click('Try again');
+    await screen.findByText(/TaskBoard: .*Remaining device grants: 1/);
+    expect(screen.getByRole('list').textContent).not.toContain('Remaining device grants');
+    await click(revokeTaskBoard);
     fetchGrants.mockResolvedValue({ grants: [] });
     confirm('Try again');
     await screen.findByText(/has not authorized/);
@@ -255,7 +261,13 @@ describe('Alice’s authorized third-party apps', () => {
       .mockResolvedValue({ grants: [phone, { ...laptop, id: 'tablet' }] });
     confirm();
     await screen.findByText(/verify the result/);
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(screen.getByText('Engineering')).toBeTruthy();
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: revokeTaskBoard }).disabled).toBe(
+      true
+    );
+    expect(
+      screen.getByRole<HTMLButtonElement>('button', { name: disconnectEngineering }).disabled
+    ).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
     await screen.findByText(/Access has changed/);
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
@@ -265,7 +277,7 @@ describe('Alice’s authorized third-party apps', () => {
     expect(mockDelete).toHaveBeenCalledTimes(2);
   });
 
-  it('keeps the session cleanup warning after TaskBoard disappears', async () => {
+  it('shows a cleanup toast even after TaskBoard disappears', async () => {
     const response = {
       status: 500,
       json: async () => ({ code: 'oidc.failed_to_cleanup_session_authorization' }),
@@ -282,7 +294,9 @@ describe('Alice’s authorized third-party apps', () => {
     fetchGrants.mockResolvedValue({ grants: [] });
     confirm();
     await screen.findByText(/has not authorized/);
-    expect(screen.getByRole('alert').textContent).toContain('TaskBoard');
+    expect(
+      screen.getByText(/TaskBoard was revoked, but session cleanup was incomplete/)
+    ).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
 

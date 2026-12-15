@@ -195,7 +195,6 @@ const user_details = {
     revoke_access_description:
       "This will revoke the app's access to this user's account across devices. The user must reauthorize to restore access. Previously issued access tokens may remain valid until they expire.",
     organizations: 'Organizations',
-    organizations_only: 'Organization consent only',
     show_more: 'Show {{count}} more',
     show_less: 'Show less',
     disconnect: 'Disconnect',

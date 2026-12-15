@@ -2,9 +2,10 @@ import { isCimdClientId, type RequestErrorBody } from '@logto/schemas';
 import { trySafe } from '@silverhand/essentials';
 import { HTTPError } from 'ky';
 import { useState } from 'react';
+import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
-import useApi from '@/hooks/use-api';
-
+import type useUserThirdPartyGrants from './use-user-third-party-grants';
 import type { GrantedThirdPartyAppRow } from './use-user-third-party-grants';
 
 export type Organization = GrantedThirdPartyAppRow['organizations'][number];
@@ -19,10 +20,14 @@ export type RevocationState =
   | { type: 'clear' }
   | { type: 'grants'; failedIds: string[] };
 
-function useRevokeAccess(userId: string, refresh: () => Promise<unknown>) {
-  const api = useApi({ hideErrorToast: true });
+function useRevokeAccess(
+  userId: string,
+  { api, mutate }: ReturnType<typeof useUserThirdPartyGrants>
+) {
+  const { t } = useTranslation(undefined, {
+    keyPrefix: 'admin_console.user_details.third_party_apps',
+  });
   const [states, setStates] = useState(new Map<string, RevocationState | undefined>());
-  const [cleanupWarnings, setCleanupWarnings] = useState(new Map<string, string>());
 
   const revoke = async (app: GrantedThirdPartyAppRow, action: Revocation) => {
     const { applicationId, grantIds } = app;
@@ -55,9 +60,9 @@ function useRevokeAccess(userId: string, refresh: () => Promise<unknown>) {
             (await trySafe(async () => error.response.json<RequestErrorBody>()));
           // This error occurs after revocation. Repeating DELETE cannot repair the session.
           if (body && body.code === 'oidc.failed_to_cleanup_session_authorization') {
-            setCleanupWarnings((previous) =>
-              new Map(previous).set(applicationId, app.applicationName)
-            );
+            toast.error(t('cleanup_failed', { app: app.applicationName }), {
+              id: `cleanup-${userId}-${applicationId}`,
+            });
             return;
           }
           return grantId;
@@ -76,12 +81,11 @@ function useRevokeAccess(userId: string, refresh: () => Promise<unknown>) {
     };
     update({ type: 'pending' });
     const failure = await revoke(app, action);
-    // SWR retains stale data on a failed refresh. The list hides it until the read succeeds.
-    await refresh();
+    await mutate();
     update(failure);
   };
 
-  return { revokeAndRefresh, states, cleanupWarnings };
+  return { revokeAndRefresh, states };
 }
 
 export default useRevokeAccess;

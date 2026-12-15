@@ -1,5 +1,6 @@
 import { isCimdClientId } from '@logto/schemas';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
 import Minus from '@/assets/icons/minus.svg?react';
@@ -21,6 +22,7 @@ type Props = {
   readonly app: GrantedThirdPartyAppRow;
   readonly userName: string;
   readonly isReadOnly: boolean;
+  readonly isStale: boolean;
   readonly state?: RevocationState;
   readonly onRevoke: (action: Revocation) => Promise<void>;
 };
@@ -37,7 +39,7 @@ const buttonKeys = {
   grants: 'general.retry',
 } as const;
 
-function ConsentRow({ app, userName, isReadOnly, state, onRevoke }: Props) {
+function ConsentRow({ app, userName, isReadOnly, isStale, state, onRevoke }: Props) {
   const { t, i18n } = useTranslation(undefined, {
     keyPrefix: 'admin_console.user_details.third_party_apps',
   });
@@ -52,30 +54,39 @@ function ConsentRow({ app, userName, isReadOnly, state, onRevoke }: Props) {
       ? `${name} (${id})`
       : name;
 
-  const getFailure = (): { message: string; retry?: Revocation } | undefined => {
+  // Only retry the failed grants if no new access appeared during the refresh.
+  const retryGrants =
+    state?.type === 'grants' &&
+    organizations.length === 0 &&
+    grantIds.every((id) => state.failedIds.includes(id));
+
+  const getErrorMessage = () => {
     if (state?.type === 'disconnect') {
       const target = organizations.find(({ id }) => id === state.organization.id);
-      return (
-        target && { message: t('disconnect_failed', { app: name, organization: label(target) }) }
-      );
+      return target && t('disconnect_failed', { app: name, organization: label(target) });
     }
     if (state?.type === 'clear') {
-      return { message: t('clear_failed'), retry: { type: 'all' } };
+      return `${name}: ${t('clear_failed')}`;
     }
     if (state?.type === 'grants') {
-      // A new grant or consent changes the scope. Require a fresh full revocation then.
-      if (organizations.length > 0 || grantIds.some((id) => !state.failedIds.includes(id))) {
-        return { message: t('access_changed') };
+      if (!retryGrants) {
+        return `${name}: ${t('access_changed')}`;
       }
       const remaining = t('remaining_grants', { count: grantIds.length });
-      return {
-        message: dynamic ? remaining : `${t('organizations_cleared')} ${remaining}`,
-        retry: { type: 'grants' },
-      };
+      return dynamic
+        ? `${name}: ${remaining}`
+        : `${name}: ${t('organizations_cleared')} ${remaining}`;
     }
   };
-  const failure = getFailure();
-  const retry = failure?.retry;
+  const message = !isStale && getErrorMessage();
+  useEffect(() => {
+    if (message) {
+      const id = toast.error(message);
+      return () => {
+        toast.remove(id);
+      };
+    }
+  }, [message]);
 
   const confirm = async (action: Revocation) => {
     const organization = action.type === 'disconnect' ? label(action.organization) : undefined;
@@ -126,15 +137,16 @@ function ConsentRow({ app, userName, isReadOnly, state, onRevoke }: Props) {
             {dynamic ? <ClientIdentifier value={applicationId} /> : applicationId}
           </span>
         </div>
-        {!isReadOnly && !retry && (
+        {!isReadOnly && (
           <Button
             type="text"
             size="small"
             title="user_details.third_party_apps.revoke_all"
             aria-label={t('revoke_all_title', { app: name })}
+            disabled={isStale}
             isLoading={pending}
             onClick={() => {
-              void confirm({ type: 'all' });
+              void confirm({ type: retryGrants ? 'grants' : 'all' });
             }}
           />
         )}
@@ -146,7 +158,7 @@ function ConsentRow({ app, userName, isReadOnly, state, onRevoke }: Props) {
       )}
       {organizations.length > 0 && (
         <div className={styles.organizations}>
-          {t(createdAt ? 'organizations' : 'organizations_only')}
+          <span>{t('organizations')}</span>
           {(expanded ? organizations : organizations.slice(0, collapsedCount)).map(
             (organization) => (
               <Tag key={organization.id} variant="plain" className={styles.organization}>
@@ -154,7 +166,7 @@ function ConsentRow({ app, userName, isReadOnly, state, onRevoke }: Props) {
                 {!isReadOnly && (
                   <IconButton
                     size="small"
-                    disabled={pending}
+                    disabled={pending || isStale}
                     aria-label={t('disconnect_title', {
                       app: name,
                       organization: label(organization),
@@ -183,21 +195,6 @@ function ConsentRow({ app, userName, isReadOnly, state, onRevoke }: Props) {
               }
               onClick={() => {
                 setExpanded(!expanded);
-              }}
-            />
-          )}
-        </div>
-      )}
-      {failure && (
-        <div role="alert" className={styles.error}>
-          {failure.message}
-          {!isReadOnly && retry && (
-            <Button
-              title="general.retry"
-              type="text"
-              size="small"
-              onClick={() => {
-                void confirm(retry);
               }}
             />
           )}
