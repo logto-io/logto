@@ -2,6 +2,7 @@ import { CaptchaType, type SignInExperience } from '@logto/schemas';
 import { Trans } from 'react-i18next';
 import { useNavigate, useParams } from 'react-router-dom';
 import useSWR from 'swr';
+import { z } from 'zod';
 
 import { FormCardSkeleton } from '@/components/FormCard';
 import { recaptchaEnterpriseBringYourUi, turnstileBringYourUi } from '@/consts/external-links';
@@ -14,7 +15,6 @@ import useDocumentationUrl from '@/hooks/use-documentation-url';
 import PaywallNotification from '../PaywallNotification';
 
 import CaptchaForm from './CaptchaForm';
-import { captchaProviders } from './CreateCaptchaForm/constants';
 import Guide from './Guide';
 import styles from './index.module.scss';
 import useDataFetch from './use-data-fetch';
@@ -32,7 +32,7 @@ function Captcha() {
   } = useCurrentTenantScopes();
 
   const { guideId } = useParams();
-  const guideProvider = captchaProviders.find((provider) => provider.type === guideId);
+  const guideType = z.nativeEnum(CaptchaType).safeParse(guideId);
   const navigate = useNavigate();
   const shouldShowCustomUiCaptchaNotice = Boolean(signInExpData?.customUiAssets);
   const customUiCaptchaGuideLink =
@@ -40,10 +40,10 @@ function Captcha() {
       ? turnstileBringYourUi
       : recaptchaEnterpriseBringYourUi;
 
-  if (guideProvider && !isReadOnly) {
+  if (guideType.success && !isReadOnly) {
     return (
       <Guide
-        metadata={guideProvider}
+        type={guideType.data}
         onClose={() => {
           navigate(-1);
         }}

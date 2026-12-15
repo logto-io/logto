@@ -31,7 +31,7 @@
                 "properties": {
                   "config": {
                     "type": "object",
-                    "description": "Choose a CAPTCHA provider by `type` and supply its required fields. For self-hosted providers, `endpoint` is the public base URL reachable by both the sign-in page and Logto. Keep `secretKey` on the server."
+                    "description": "Choose a CAPTCHA provider by `type`: `RecaptchaEnterprise`, `Turnstile`, `Cap`, `Geetest`, `FriendlyCaptcha`, or `FCaptcha`. For `FCaptcha`, provide the public base URL of your instance as `endpoint`, its `siteKey`, and its verification secret as `secretKey`."
                   }
                 }
               }

@@ -133,16 +133,12 @@ export const fCaptchaConfigGuard = z.object({
 
 export type FCaptchaConfig = z.infer<typeof fCaptchaConfigGuard>;
 
-export const releasedCaptchaConfigGuard = z.discriminatedUnion('type', [
+export const captchaConfigGuard = z.discriminatedUnion('type', [
   turnstileConfigGuard,
   recaptchaEnterpriseConfigGuard,
   capConfigGuard,
   geetestConfigGuard,
   friendlyCaptchaConfigGuard,
-]);
-
-export const captchaConfigGuard = z.discriminatedUnion('type', [
-  ...releasedCaptchaConfigGuard.options,
   fCaptchaConfigGuard,
 ]);
 

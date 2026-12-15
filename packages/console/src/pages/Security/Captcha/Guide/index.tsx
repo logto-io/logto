@@ -1,4 +1,4 @@
-import { RecaptchaEnterpriseMode, type CaptchaProvider } from '@logto/schemas';
+import { RecaptchaEnterpriseMode, type CaptchaProvider, type CaptchaType } from '@logto/schemas';
 import { FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -19,19 +19,19 @@ import { trySubmitSafe } from '@/utils/form';
 
 import { SecurityTabs } from '../../types';
 import CaptchaFormFields from '../CaptchaFormFields';
-import { type CaptchaProviderMetadata } from '../CreateCaptchaForm/types';
+import { captchaProviders } from '../CreateCaptchaForm/constants';
 import { type CaptchaFormType } from '../types';
 import useDataFetch from '../use-data-fetch';
 
 import styles from './index.module.scss';
 
 type Props = {
-  readonly metadata: CaptchaProviderMetadata;
+  readonly type: CaptchaType;
   readonly onClose: () => void;
 };
 
-function Guide({ metadata, onClose }: Props) {
-  const { type, name, readme } = metadata;
+function Guide({ type, onClose }: Props) {
+  const captchaMetadata = captchaProviders.find((provider) => provider.type === type);
   const { navigate } = useTenantPathname();
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const api = useApi();
@@ -79,6 +79,11 @@ function Guide({ metadata, onClose }: Props) {
     })
   );
 
+  if (!captchaMetadata) {
+    return null;
+  }
+
+  const { name, description, readme } = captchaMetadata;
   const { title, content } = splitMarkdownByTitle(readme);
 
   return (
@@ -117,7 +122,7 @@ function Guide({ metadata, onClose }: Props) {
                     <div>{t('connectors.guide.parameter_configuration')}</div>
                   </div>
                   <CaptchaFormFields
-                    metadata={metadata}
+                    metadata={captchaMetadata}
                     errors={errors}
                     register={register}
                     control={control}

@@ -1,5 +1,4 @@
 import {
-  CaptchaType,
   type CaptchaProvider,
   CaptchaProviders,
   type CaptchaProviderKeys,
@@ -7,8 +6,6 @@ import {
 } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { type CommonQueryMethods } from '@silverhand/slonik';
-
-import { EnvSet } from '#src/env-set/index.js';
 
 import { type WellKnownCache } from '../caches/well-known.js';
 import SchemaQueries from '../utils/SchemaQueries.js';
@@ -36,7 +33,7 @@ export class CaptchaProviderQueries extends SchemaQueries<
   public readonly upsertCaptchaProvider = this.wellKnownCache.mutate(
     // eslint-disable-next-line unicorn/consistent-function-scoping -- False positive, `this` is used
     async (captchaProvider: Pick<CaptchaProvider, 'config'>): Promise<CaptchaProvider> => {
-      const existing = await this.findStoredProvider();
+      const existing = await this.findCaptchaProvider();
 
       if (existing) {
         return this.updateById(existing.id, captchaProvider, 'replace');
@@ -53,7 +50,7 @@ export class CaptchaProviderQueries extends SchemaQueries<
   public readonly deleteCaptchaProvider = this.wellKnownCache.mutate(
     // eslint-disable-next-line unicorn/consistent-function-scoping -- False positive, `this` is used
     async (): Promise<void> => {
-      const existing = await this.findStoredProvider();
+      const existing = await this.findCaptchaProvider();
 
       if (existing) {
         await this.deleteById(existing.id);
@@ -70,17 +67,6 @@ export class CaptchaProviderQueries extends SchemaQueries<
   }
 
   public readonly findCaptchaProvider = async (): Promise<CaptchaProvider | undefined> => {
-    const provider = await this.findStoredProvider();
-
-    // FCaptcha: a stored configuration can outlive the dev feature flag.
-    if (!EnvSet.values.isDevFeaturesEnabled && provider?.config.type === CaptchaType.FCaptcha) {
-      return;
-    }
-
-    return provider;
-  };
-
-  private async findStoredProvider() {
     const [, providers] = await this.findAll();
 
     if (providers.length === 0) {
@@ -93,5 +79,5 @@ export class CaptchaProviderQueries extends SchemaQueries<
     }
 
     return providers[0];
-  }
+  };
 }

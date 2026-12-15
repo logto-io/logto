@@ -5,7 +5,6 @@ import {
   getCaptchaProvider,
   updateCaptchaProvider,
 } from '#src/api/captcha-provider.js';
-import { isDevFeaturesEnabled } from '#src/constants.js';
 import { expectRejects } from '#src/helpers/index.js';
 
 describe('captcha provider', () => {
@@ -77,7 +76,7 @@ describe('captcha provider', () => {
     );
   });
 
-  it('only accepts an FCaptcha provider when dev features are enabled', async () => {
+  it('should update and get FCaptcha provider successfully', async () => {
     const config = {
       type: CaptchaType.FCaptcha,
       endpoint: 'https://captcha.example.com/base/',
@@ -85,15 +84,8 @@ describe('captcha provider', () => {
       secretKey: 'secret_key',
     } as const;
 
-    if (!isDevFeaturesEnabled) {
-      await expectRejects(updateCaptchaProvider({ config }), {
-        code: 'guard.invalid_input',
-        status: 400,
-      });
-      return;
-    }
-
     await updateCaptchaProvider({ config });
+
     await expect(getCaptchaProvider()).resolves.toMatchObject({ config });
   });
 
