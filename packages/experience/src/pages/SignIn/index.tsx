@@ -62,9 +62,11 @@ const SignInFooters = () => {
         singleSignOnEnabled && (
           <>
             <div className={styles.singleSignOn}>
-              <Trans components={{ a: <TextLink onClick={handleSsoNavigation} /> }}>
-                {t('description.use_single_sign_on')}
-              </Trans>
+              <Trans
+                i18nKey="description.use_single_sign_on"
+                t={t}
+                components={{ a: <TextLink onClick={handleSsoNavigation} /> }}
+              />
             </div>
             {
               /**
