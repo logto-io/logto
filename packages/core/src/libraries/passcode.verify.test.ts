@@ -171,7 +171,7 @@ describe('verifyPasscode', () => {
     ).rejects.toThrow(new RequestError('verification_code.not_found'));
   });
 
-  describe('Twilio Verify approval feedback', () => {
+  describe('SMS verification approval report', () => {
     const originalIsDevFeaturesEnabled = EnvSet.values.isDevFeaturesEnabled;
 
     afterEach(() => {
@@ -221,22 +221,10 @@ describe('verifyPasscode', () => {
       expect(getMessageConnector).not.toHaveBeenCalled();
     });
 
-    it('never fails verification when reporting fails and ignores missing SMS connector', async () => {
+    it('never fails verification when reporting fails', async () => {
       Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
       findUnconsumedPasscodeByJtiAndType.mockResolvedValue(passcode);
       const trackExceptionSpy = jest.spyOn(appInsights, 'trackException').mockResolvedValue();
-
-      // Missing SMS connector is silently ignored.
-      getMessageConnector.mockRejectedValueOnce(
-        new RequestError({ code: 'connector.not_found', status: 501 })
-      );
-      await expect(
-        verifyPasscode(passcode.interactionJti, passcode.type, passcode.code, { phone: 'phone' })
-      ).resolves.toBeUndefined();
-      await new Promise((resolve) => {
-        setTimeout(resolve, 0);
-      });
-      expect(trackExceptionSpy).not.toHaveBeenCalled();
 
       // Connector without reportVerificationApproved is a clean no-op.
       getMessageConnector.mockResolvedValueOnce({});

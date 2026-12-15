@@ -70,10 +70,6 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
         await connector.reportVerificationApproved?.({ to: phone });
       },
       (error) => {
-        if (error instanceof RequestError && error.code === 'connector.not_found') {
-          return;
-        }
-
         void appInsights.trackException(error, {
           properties: { operation: 'reportSmsVerificationApproved' },
         });

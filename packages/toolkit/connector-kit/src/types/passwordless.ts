@@ -148,6 +148,10 @@ export type ReportVerificationApprovedFunction = (
 export type SmsConnector = BaseConnector<ConnectorType.Sms> & {
   sendMessage: SendMessageFunction;
   getUsage?: GetUsageFunction;
+  /**
+   * Called after a phone verification code is verified. It is not awaited, and errors do not affect
+   * the verification. The code may have been sent by a previously configured connector.
+   */
   reportVerificationApproved?: ReportVerificationApprovedFunction;
 };
 
