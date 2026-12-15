@@ -29,7 +29,9 @@
  * - The explicit `grantId not found` guard before grant validation is a Logto addition kept
  *   from the v8 fork; upstream relies on the grant lookup failing instead.
  * - Rotate only after request and resource validation so clients can retry a rejected request
- *   with the original refresh token without triggering grant revocation.
+ *   with the original refresh token without triggering grant revocation (backported from
+ *   `panva/node-oidc-provider@5591d2c` in v9.15.1 and `panva/node-oidc-provider@e043f00` in
+ *   v9.16.0; drop this note once synced to v9.16.0+).
  */
 
 import { UserScope } from '@logto/core-kit';

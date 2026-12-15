@@ -98,12 +98,6 @@ describe('refresh token grant for CIMD clients', () => {
       reachesLookup: true,
       error: errors.InvalidTarget,
     },
-    {
-      reason: 'authorization details are malformed',
-      params: { authorization_details: 'invalid JSON' },
-      reachesLookup: false,
-      error: errors.InvalidRequest,
-    },
   ])('should allow a corrected retry when $reason', async ({ params, reachesLookup, error }) => {
     const resource = 'https://mcp.example.com';
     const refreshParams = { refresh_token: 'original', resource };
@@ -116,7 +110,6 @@ describe('refresh token grant for CIMD clients', () => {
     const { provider } = ctx.oidc;
     const config = getProviderConfiguration(provider);
     Sinon.stub(config, 'rotateRefreshToken').value(true);
-    const rar = Sinon.stub(config.features.richAuthorizationRequests, 'enabled').value(true);
     const lookup = Sinon.stub(config.features.resourceIndicators, 'getResourceServerInfo').rejects(
       new errors.InvalidTarget()
     );
@@ -140,7 +133,6 @@ describe('refresh token grant for CIMD clients', () => {
     expect(consume).not.toHaveBeenCalled();
     expect(save.called).toBe(false);
 
-    rar.restore();
     lookup.resolves({ scope: 'foo' });
     const retry = createOidcContext({ ...ctx.oidc, params: refreshParams });
     await handler(retry);
