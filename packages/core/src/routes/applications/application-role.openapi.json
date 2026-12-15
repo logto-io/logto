@@ -8,7 +8,7 @@
           }
         },
         "summary": "Get application API resource roles",
-        "description": "Get API resource roles assigned to the specified application with pagination."
+        "description": "Get API resource roles assigned to the specified application with pagination. Roles are sorted by name."
       },
       "post": {
         "requestBody": {

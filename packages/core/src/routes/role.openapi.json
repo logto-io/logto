@@ -31,7 +31,7 @@
           }
         },
         "summary": "Get roles",
-        "description": "Get roles with filters and pagination."
+        "description": "Get roles with filters and pagination. Roles are sorted by name."
       },
       "post": {
         "requestBody": {

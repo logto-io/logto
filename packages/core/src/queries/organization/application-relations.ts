@@ -82,6 +82,7 @@ export class ApplicationRelationQueries extends TwoRelationsQueries<
           on ${relations.fields.organizationRoleId} = ${roles.fields.id}
         where ${fields.applicationId} = ${applicationId}
         group by ${organizations.fields.id}
+        order by ${organizations.fields.name}, ${organizations.fields.id}
         ${conditionalSql(options, ({ limit, offset }) => sql`limit ${limit} offset ${offset}`)}
       `),
     ]);

@@ -1,4 +1,4 @@
-import { Roles } from '@logto/schemas';
+import { internalRolePrefix, Roles } from '@logto/schemas';
 import { createMockPool, createMockQueryResult, sql } from '@silverhand/slonik';
 
 import { mockAdminUserRole } from '#src/__mocks__/index.js';
@@ -21,11 +21,12 @@ const pool = createMockPool({
   },
 });
 
-const { createRolesQueries } = await import('./roles.js');
+const { createRolesQueries, defaultSearch } = await import('./roles.js');
 const {
   deleteRoleById,
   findRoleById,
   findRoleByRoleName,
+  findRoles,
   findRolesByRoleIds,
   findRolesByRoleNames,
   insertRole,
@@ -35,6 +36,26 @@ const {
 
 describe('roles query', () => {
   const { table, fields } = convertToIdentifiers(Roles);
+
+  it('findRoles orders pages by name and id', async () => {
+    const expectSql = sql`
+      select ${sql.join(Object.values(fields), sql`, `)}
+      from ${table}
+      where (not starts_with(${fields.name}, ${internalRolePrefix}))
+      order by ${fields.name}, ${fields.id}
+      limit ${20}
+      offset ${40}
+    `;
+
+    mockQuery.mockImplementationOnce(async (sql, values) => {
+      expectSqlAssert(sql, expectSql.sql);
+      expect(values).toEqual([internalRolePrefix, 20, 40]);
+
+      return createMockQueryResult([mockAdminUserRole]);
+    });
+
+    await expect(findRoles(defaultSearch, 20, 40)).resolves.toEqual([mockAdminUserRole]);
+  });
 
   it('findRolesByRoleIds', async () => {
     const roleIds = [mockAdminUserRole.id];
