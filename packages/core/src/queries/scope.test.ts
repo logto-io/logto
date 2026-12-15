@@ -96,6 +96,7 @@ describe('scope queries flag-off Management API scope hiding', () => {
         )
       )
       and ((${sql.identifier(['name'])} ~~* ${nameKeyword}) or (${sql.identifier(['id'])} ~~* ${idKeyword}))
+      order by ${fields.name}, ${fields.id}
       limit ${20}
       offset ${10}
     `;
@@ -225,6 +226,7 @@ describe('scope queries flag-off Management API scope hiding', () => {
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       where ${fields.id} in ($1)
+      order by ${fields.name}, ${fields.id}
     `;
 
     mockQuery.mockImplementationOnce(async (querySql, values) => {
@@ -235,5 +237,51 @@ describe('scope queries flag-off Management API scope hiding', () => {
     });
 
     await expect(searchScopesByScopeIds(['scope-1'], emptySearch)).resolves.toEqual([mockScope]);
+  });
+
+  it('orders paginated searchScopesByResourceId deterministically by name and id', async () => {
+    setDevFeaturesEnabled(true);
+
+    const expectSql = sql`
+      select ${sql.join(Object.values(fields), sql`, `)}
+      from ${table}
+      where ${fields.resourceId}=${'res-1'}
+      order by ${fields.name}, ${fields.id}
+      limit ${20}
+      offset ${20}
+    `;
+
+    mockQuery.mockImplementationOnce(async (querySql, values) => {
+      expectSqlAssert(querySql, expectSql.sql);
+      expect(values).toEqual(expectSql.values);
+
+      return createMockQueryResult([mockScope]);
+    });
+
+    await expect(searchScopesByResourceId('res-1', emptySearch, 20, 20)).resolves.toEqual([
+      mockScope,
+    ]);
+  });
+
+  it('orders paginated searchScopesByScopeIds deterministically by name and id', async () => {
+    const expectSql = sql`
+      select ${sql.join(Object.values(fields), sql`, `)}
+      from ${table}
+      where ${fields.id} in (${'scope-1'}, ${'scope-2'})
+      order by ${fields.name}, ${fields.id}
+      limit ${20}
+      offset ${20}
+    `;
+
+    mockQuery.mockImplementationOnce(async (querySql, values) => {
+      expectSqlAssert(querySql, expectSql.sql);
+      expect(values).toEqual(expectSql.values);
+
+      return createMockQueryResult([mockScope]);
+    });
+
+    await expect(
+      searchScopesByScopeIds(['scope-1', 'scope-2'], emptySearch, 20, 20)
+    ).resolves.toEqual([mockScope]);
   });
 });
