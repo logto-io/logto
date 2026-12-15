@@ -8,7 +8,7 @@
     "/api/organizations/{id}/jit/roles": {
       "get": {
         "summary": "Get organization JIT default roles",
-        "description": "Get organization roles that will be assigned to users during just-in-time provisioning.",
+        "description": "Get organization roles that will be assigned to users during just-in-time provisioning. Paginated results are sorted by name.",
         "responses": {
           "200": {
             "description": "A list of organization roles."

@@ -170,7 +170,7 @@
           }
         },
         "summary": "Get role applications",
-        "description": "Get applications that have the role assigned with pagination."
+        "description": "Get applications that have the role assigned with pagination. Applications are sorted by name."
       },
       "post": {
         "requestBody": {

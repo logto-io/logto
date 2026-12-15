@@ -147,7 +147,7 @@
     "/api/organizations/{id}/users/{userId}/roles": {
       "get": {
         "summary": "Get roles for a user in an organization",
-        "description": "Get roles assigned to a user in the specified organization with pagination.",
+        "description": "Get roles assigned to a user in the specified organization with pagination. Paginated results are sorted by name.",
         "responses": {
           "200": {
             "description": "A list of roles assigned to the user."

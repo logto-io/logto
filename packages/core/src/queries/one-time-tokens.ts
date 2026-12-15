@@ -158,6 +158,6 @@ const buildFindEntitiesSql = (
       end as "status"
     from ${table}
     ${buildConditionsSql(where)}
-    order by ${fields.createdAt} desc
+    order by ${fields.createdAt} desc, ${fields.id}
     ${conditionalSql(pagination, ({ limit, offset }) => sql`limit ${limit} offset ${offset}`)}
   `;

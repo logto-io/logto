@@ -3,7 +3,7 @@
     "/api/applications/{id}/users/{userId}/consent-organizations": {
       "get": {
         "summary": "List all the user consented organizations of a application.",
-        "description": "List all the user consented organizations for a application by application id and user id.",
+        "description": "List all the user consented organizations for a application by application id and user id, sorted by name.",
         "responses": {
           "200": {
             "description": "List of organization entities granted by the user for the application.",

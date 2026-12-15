@@ -34,7 +34,7 @@
       },
       "get": {
         "summary": "Get organizations",
-        "description": "Get organizations that match the given query with pagination.",
+        "description": "Get organizations that match the given query with pagination. Organizations are sorted by creation time in descending order.",
         "parameters": [
           {
             "name": "q",
