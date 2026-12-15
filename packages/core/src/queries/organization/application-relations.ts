@@ -125,6 +125,7 @@ export class ApplicationRelationQueries extends TwoRelationsQueries<
         where ${fields.organizationId} = ${organizationId}
         ${buildSearchSql(Applications, search, sql`and `)}
         group by ${applications.fields.id}
+        order by ${applications.fields.name}, ${applications.fields.id}
         limit ${limit}
         offset ${offset}
       `),

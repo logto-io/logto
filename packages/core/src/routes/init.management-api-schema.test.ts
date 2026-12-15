@@ -10,6 +10,7 @@ import { z } from 'zod';
 
 import { isGuardMiddleware } from '#src/middleware/koa-guard.js';
 import { maskManagementApiResponse } from '#src/middleware/management-api-schema.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { isRecord } from '#src/utils/type.js';
 
@@ -340,111 +341,119 @@ const toSortedObject = <Value>(entries: Array<[string, Value]>) =>
   Object.fromEntries(entries.toSorted(([left], [right]) => left.localeCompare(right)));
 
 describe('Management API mounted route schema classifications', () => {
-  it('snapshots credential response paths and code body paths and verifies canary masking', () => {
-    const managementRouter = getManagementRouter(new MockTenant());
-    const routeLayers = managementRouter.stack.filter((layer) => layer.methods.length > 0);
-    const canary = 'canary-secret-value';
+  afterEach(() => {
+    resetDevFeaturesEnabled();
+  });
 
-    const credentialResponses: Array<[string, string[]]> = [];
-    const allowUnmaskedResponses: Array<[string, readonly string[]]> = [];
-    const codeBodies: Array<[string, string[]]> = [];
+  it.each([false, true])(
+    'snapshots credential response paths and code body paths and verifies canary masking (devFeaturesEnabled=%s)',
+    (devFeaturesEnabled) => {
+      setDevFeaturesEnabled(devFeaturesEnabled);
+      const managementRouter = getManagementRouter(new MockTenant());
+      const routeLayers = managementRouter.stack.filter((layer) => layer.methods.length > 0);
+      const canary = 'canary-secret-value';
 
-    for (const layer of routeLayers) {
-      const guardMiddleware = layer.stack.find((middleware) => isGuardMiddleware(middleware));
-      if (!guardMiddleware) {
-        continue;
-      }
+      const credentialResponses: Array<[string, string[]]> = [];
+      const allowUnmaskedResponses: Array<[string, readonly string[]]> = [];
+      const codeBodies: Array<[string, string[]]> = [];
 
-      const { body, response, allowUnmaskedCredentials = [] } = guardMiddleware.config;
-      const methods = layer.methods.filter((method) => method !== 'HEAD');
+      for (const layer of routeLayers) {
+        const guardMiddleware = layer.stack.find((middleware) => isGuardMiddleware(middleware));
+        if (!guardMiddleware) {
+          continue;
+        }
 
-      const responsePaths = response
-        ? deduplicate(collectClassifiedPaths(response, 'credential')).toSorted()
-        : [];
-      if (response && responsePaths.length > 0) {
-        for (const method of methods) {
-          // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- collect route snapshot entries
-          credentialResponses.push([`${method} ${layer.path}`, responsePaths]);
-          if (allowUnmaskedCredentials.length > 0) {
+        const { body, response, allowUnmaskedCredentials = [] } = guardMiddleware.config;
+        const methods = layer.methods.filter((method) => method !== 'HEAD');
+
+        const responsePaths = response
+          ? deduplicate(collectClassifiedPaths(response, 'credential')).toSorted()
+          : [];
+        if (response && responsePaths.length > 0) {
+          for (const method of methods) {
             // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- collect route snapshot entries
-            allowUnmaskedResponses.push([`${method} ${layer.path}`, allowUnmaskedCredentials]);
+            credentialResponses.push([`${method} ${layer.path}`, responsePaths]);
+            if (allowUnmaskedCredentials.length > 0) {
+              // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- collect route snapshot entries
+              allowUnmaskedResponses.push([`${method} ${layer.path}`, allowUnmaskedCredentials]);
+            }
+          }
+
+          assertCanaryMasking(response, allowUnmaskedCredentials, canary);
+        }
+
+        const bodyPaths = body ? deduplicate(collectClassifiedPaths(body, 'code')).toSorted() : [];
+        if (bodyPaths.length > 0) {
+          for (const method of methods) {
+            // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- collect route snapshot entries
+            codeBodies.push([`${method} ${layer.path}`, bodyPaths]);
           }
         }
-
-        assertCanaryMasking(response, allowUnmaskedCredentials, canary);
       }
 
-      const bodyPaths = body ? deduplicate(collectClassifiedPaths(body, 'code')).toSorted() : [];
-      if (bodyPaths.length > 0) {
-        for (const method of methods) {
-          // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- collect route snapshot entries
-          codeBodies.push([`${method} ${layer.path}`, bodyPaths]);
-        }
-      }
+      expect({
+        credentialResponses: toSortedObject(credentialResponses),
+        allowUnmaskedResponses: toSortedObject(allowUnmaskedResponses),
+        codeBodies: toSortedObject(codeBodies),
+      }).toEqual({
+        credentialResponses: {
+          'DELETE /applications/:id/legacy-secret': ['secret'],
+          'GET /applications': ['[].secret'],
+          'GET /applications/:id': ['secret'],
+          'GET /applications/:id/secrets': ['[].value'],
+          'GET /captcha-provider': ['config.secretKey'],
+          'GET /configs/actions': ['[].value.environmentVariables.*'],
+          'GET /configs/actions/:actionType': ['environmentVariables.*'],
+          'GET /configs/jwt-customizer': ['[].value.environmentVariables.*'],
+          'GET /configs/jwt-customizer/:tokenTypePath': ['environmentVariables.*'],
+          'GET /connectors': ['[].config'],
+          'GET /connectors/:id': ['config'],
+          'GET /hooks': ['[].config.headers.*', '[].signingKey'],
+          'GET /hooks/:id': ['config.headers.*', 'signingKey'],
+          'GET /one-time-tokens': ['[].token'],
+          'GET /one-time-tokens/:id': ['token'],
+          'GET /organizations/:id/applications': ['[].secret'],
+          'GET /organizations/:id/jit/sso-connectors': ['[].config'],
+          'GET /roles/:id/applications': ['[].secret'],
+          'GET /sso-connectors': ['[].config', '[].providerConfig'],
+          'GET /sso-connectors/:id': ['config', 'providerConfig'],
+          'GET /users/:userId/personal-access-tokens': ['[].value'],
+          'PATCH /applications/:id': ['secret'],
+          'PATCH /applications/:id/secrets/:name': ['value'],
+          'PATCH /configs/actions/:actionType': ['environmentVariables.*'],
+          'PATCH /configs/jwt-customizer/:tokenTypePath': ['environmentVariables.*'],
+          'PATCH /connectors/:id': ['config'],
+          'PATCH /hooks/:id': ['config.headers.*', 'signingKey'],
+          'PATCH /hooks/:id/signing-key': ['config.headers.*', 'signingKey'],
+          'PATCH /sso-connectors/:id': ['config', 'providerConfig'],
+          'PATCH /users/:userId/personal-access-tokens': ['value'],
+          'PATCH /users/:userId/personal-access-tokens/:name': ['value'],
+          'POST /applications': ['secret'],
+          'POST /applications/:id/secrets': ['value'],
+          'POST /connectors': ['config'],
+          'POST /hooks': ['config.headers.*', 'signingKey'],
+          'POST /one-time-tokens': ['token'],
+          'POST /one-time-tokens/verify': ['token'],
+          'POST /sso-connectors': ['config'],
+          'POST /users/:userId/personal-access-tokens': ['value'],
+          'PUT /captcha-provider': ['config.secretKey'],
+          'PUT /configs/actions/:actionType': ['environmentVariables.*'],
+          'PUT /configs/jwt-customizer/:tokenTypePath': ['environmentVariables.*'],
+          'PUT /one-time-tokens/:id/status': ['token'],
+        },
+        allowUnmaskedResponses: {
+          'PATCH /hooks/:id/signing-key': ['signingKey'],
+          'POST /hooks': ['signingKey'],
+          'POST /one-time-tokens': ['token'],
+        },
+        codeBodies: {
+          'PATCH /account-center': ['customCss'],
+          'PATCH /organizations/:id': ['customCss'],
+          'PATCH /sign-in-exp': ['customContent', 'customCss', 'customUiAssets', 'customUiCsp'],
+          'POST /organizations': ['customCss'],
+          'PUT /applications/:applicationId/sign-in-experience': ['customCss'],
+        },
+      });
     }
-
-    expect({
-      credentialResponses: toSortedObject(credentialResponses),
-      allowUnmaskedResponses: toSortedObject(allowUnmaskedResponses),
-      codeBodies: toSortedObject(codeBodies),
-    }).toEqual({
-      credentialResponses: {
-        'DELETE /applications/:id/legacy-secret': ['secret'],
-        'GET /applications': ['[].secret'],
-        'GET /applications/:id': ['secret'],
-        'GET /applications/:id/secrets': ['[].value'],
-        'GET /captcha-provider': ['config.secretKey'],
-        'GET /configs/actions': ['[].value.environmentVariables.*'],
-        'GET /configs/actions/:actionType': ['environmentVariables.*'],
-        'GET /configs/jwt-customizer': ['[].value.environmentVariables.*'],
-        'GET /configs/jwt-customizer/:tokenTypePath': ['environmentVariables.*'],
-        'GET /connectors': ['[].config'],
-        'GET /connectors/:id': ['config'],
-        'GET /hooks': ['[].config.headers.*', '[].signingKey'],
-        'GET /hooks/:id': ['config.headers.*', 'signingKey'],
-        'GET /one-time-tokens': ['[].token'],
-        'GET /one-time-tokens/:id': ['token'],
-        'GET /organizations/:id/applications': ['[].secret'],
-        'GET /organizations/:id/jit/sso-connectors': ['[].config'],
-        'GET /roles/:id/applications': ['[].secret'],
-        'GET /sso-connectors': ['[].config', '[].providerConfig'],
-        'GET /sso-connectors/:id': ['config', 'providerConfig'],
-        'GET /users/:userId/personal-access-tokens': ['[].value'],
-        'PATCH /applications/:id': ['secret'],
-        'PATCH /applications/:id/secrets/:name': ['value'],
-        'PATCH /configs/actions/:actionType': ['environmentVariables.*'],
-        'PATCH /configs/jwt-customizer/:tokenTypePath': ['environmentVariables.*'],
-        'PATCH /connectors/:id': ['config'],
-        'PATCH /hooks/:id': ['config.headers.*', 'signingKey'],
-        'PATCH /hooks/:id/signing-key': ['config.headers.*', 'signingKey'],
-        'PATCH /sso-connectors/:id': ['config', 'providerConfig'],
-        'PATCH /users/:userId/personal-access-tokens': ['value'],
-        'PATCH /users/:userId/personal-access-tokens/:name': ['value'],
-        'POST /applications': ['secret'],
-        'POST /applications/:id/secrets': ['value'],
-        'POST /connectors': ['config'],
-        'POST /hooks': ['config.headers.*', 'signingKey'],
-        'POST /one-time-tokens': ['token'],
-        'POST /one-time-tokens/verify': ['token'],
-        'POST /sso-connectors': ['config'],
-        'POST /users/:userId/personal-access-tokens': ['value'],
-        'PUT /captcha-provider': ['config.secretKey'],
-        'PUT /configs/actions/:actionType': ['environmentVariables.*'],
-        'PUT /configs/jwt-customizer/:tokenTypePath': ['environmentVariables.*'],
-        'PUT /one-time-tokens/:id/status': ['token'],
-      },
-      allowUnmaskedResponses: {
-        'PATCH /hooks/:id/signing-key': ['signingKey'],
-        'POST /hooks': ['signingKey'],
-        'POST /one-time-tokens': ['token'],
-      },
-      codeBodies: {
-        'PATCH /account-center': ['customCss'],
-        'PATCH /organizations/:id': ['customCss'],
-        'PATCH /sign-in-exp': ['customContent', 'customCss', 'customUiAssets', 'customUiCsp'],
-        'POST /organizations': ['customCss'],
-        'PUT /applications/:applicationId/sign-in-experience': ['customCss'],
-      },
-    });
-  });
+  );
 });

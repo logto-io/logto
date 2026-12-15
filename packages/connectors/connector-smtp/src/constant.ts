@@ -39,7 +39,7 @@ export const defaultMetadata: ConnectorMetadata = {
       key: 'auth',
       label: 'Auth',
       type: ConnectorConfigFormItemType.Json,
-      required: true,
+      required: false,
       isConfidential: true,
       defaultValue: {
         type: 'login',

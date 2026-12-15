@@ -99,6 +99,7 @@ const description = {
     underscore: 'زیرخط',
   },
   use: 'استفاده',
+  use_single_sign_on: 'استفاده از <a>ورود یکپارچه</a>',
   single_sign_on_email_form: 'آدرس ایمیل سازمانی خود را وارد کنید',
   single_sign_on_connectors_list:
     'سازمان شما ورود یکپارچه (SSO) را برای حساب ایمیل {{email}} فعال کرده است. می‌توانید با ارائه‌دهندگان SSO زیر ادامه دهید.',

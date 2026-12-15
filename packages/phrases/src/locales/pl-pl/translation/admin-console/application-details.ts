@@ -19,6 +19,19 @@ const application_details = {
   refresh_token_settings: 'Token odświeżania',
   refresh_token_settings_description:
     'Zarządzaj zasadami dotyczącymi tokena odświeżania dla tej aplikacji.',
+  provider_token_access: {
+    token_storage: 'Przechowywanie tokenów',
+    storage_unavailable: 'Niedostępne',
+    title: 'Dostęp do tokenów dostawcy',
+    description:
+      'Wybierz konektory społecznościowe, przez które ta aplikacja może pobierać tokeny dostępu użytkowników. Dzięki tokenom zapisanym w Secret Vault aplikacja może wywoływać API dostawcy w imieniu użytkowników, nawet po ich wylogowaniu z Logto.',
+    setup_guide: 'Skonfiguruj dostęp do tokenów dostawcy',
+    empty: 'Aby rozpocząć, dodaj konektor społecznościowy, który obsługuje przechowywanie tokenów.',
+    confirm_grant:
+      'Zezwolić aplikacji {{app}} na pobieranie zapisanych tokenów dostępu dowolnego użytkownika powiązanego przez konektor {{connector}}?',
+    confirm_revoke:
+      'Zablokować aplikacji {{app}} pobieranie tokenów dostępu przez konektor {{connector}}? Pobrane wcześniej tokeny mogą pozostać ważne do czasu ich wygaśnięcia lub unieważnienia przez dostawcę.',
+  },
   machine_logs: 'Dzienniki maszynowe',
   application_name: 'Nazwa aplikacji',
   application_name_placeholder: 'Moja aplikacja',

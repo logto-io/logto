@@ -86,6 +86,7 @@ const description = {
     underscore: '底線',
   },
   use: '使用',
+  use_single_sign_on: '使用<a>單點登錄</a>',
   single_sign_on_email_form: '輸入你的企業電子郵件地址',
   single_sign_on_connectors_list:
     '你的企業已為電子郵件帳戶{{email}}啟用單一登入。你可以繼續使用以下的SSO供應商登入。',

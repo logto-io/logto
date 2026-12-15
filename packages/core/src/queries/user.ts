@@ -397,7 +397,7 @@ export const createUserQueries = (pool: CommonQueryMethods) => {
         )}
         from ${table}
         ${buildUserConditions(conditions)}
-        order by ${fields.createdAt} desc
+        order by ${fields.createdAt} desc, ${fields.id}
         limit ${limit}
         offset ${offset}
       `

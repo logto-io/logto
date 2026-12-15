@@ -1,4 +1,4 @@
-import { Organizations, Users } from '@logto/schemas';
+import { OrganizationRoles, Organizations, SsoConnectors, Users } from '@logto/schemas';
 import {
   createMockPool,
   createMockQueryResult,
@@ -6,6 +6,8 @@ import {
   type QueryResultRow,
 } from '@silverhand/slonik';
 import { type PrimitiveValueExpression } from '@silverhand/slonik/dist/src/types.js';
+
+import { createMockCommonQueryMethods, expectSqlString } from '#src/test-utils/query.js';
 
 import RelationQueries, { TwoRelationsQueries } from './RelationQueries.js';
 
@@ -69,6 +71,52 @@ describe('RelationQueries.insert()', () => {
     expect(captured[0]?.sql).toMatch(/values \(\$1, \$2\), \(\$3, \$4\)/);
     expect(captured[0]?.sql).toMatch(/on conflict do nothing/);
     expect(captured[0]?.values).toEqual(['org-1', 'user-1', 'org-2', 'user-2']);
+  });
+});
+
+describe('RelationQueries.getEntities()', () => {
+  const page = { limit: 20, offset: 40 };
+
+  it('orders pages of named entities by name and id', async () => {
+    const pool = createMockCommonQueryMethods();
+    pool.one.mockResolvedValueOnce({ count: '0' });
+    const queries = new RelationQueries(
+      pool,
+      'organization_jit_roles',
+      Organizations,
+      OrganizationRoles
+    );
+
+    await queries.getEntities(OrganizationRoles, { organizationId: 'org-1' }, page);
+
+    expect(pool.query).toHaveBeenCalledWith(
+      expectSqlString('order by "organization_roles"."name", "organization_roles"."id"')
+    );
+  });
+
+  it('orders pages of entities without a name by id', async () => {
+    const pool = createMockCommonQueryMethods();
+    pool.one.mockResolvedValueOnce({ count: '0' });
+    const queries = new RelationQueries(
+      pool,
+      'organization_jit_sso_connectors',
+      Organizations,
+      SsoConnectors
+    );
+
+    await queries.getEntities(SsoConnectors, { organizationId: 'org-1' }, page);
+
+    expect(pool.query).toHaveBeenCalledWith(expectSqlString('order by "sso_connectors"."id"'));
+  });
+
+  it('does not sort when reading all entities', async () => {
+    const pool = createMockCommonQueryMethods();
+    pool.one.mockResolvedValueOnce({ count: '0' });
+    const queries = new RelationQueries(pool, 'organization_user_relations', Organizations, Users);
+
+    await queries.getEntities(Users, { organizationId: 'org-1' });
+
+    expect(pool.query).not.toHaveBeenCalledWith(expectSqlString('order by'));
   });
 });
 

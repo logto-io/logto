@@ -182,6 +182,10 @@ export default class RelationQueries<
   /**
    * Get all entities for a specific schema that are connected to the given ids.
    *
+   * Pages are sorted by `name` (if the schema has it) and `id`, since Postgres can return unsorted
+   * rows in a different order for each page. Without `options`, the entities are not sorted, since
+   * sorting a large relation is slow.
+   *
    * @param forSchema The schema to get the entities for.
    * @param where Other ids to filter the entities by. The keys must be in camel case
    * and end with `Id`.
@@ -207,6 +211,9 @@ export default class RelationQueries<
     const { limit, offset } = options ?? {};
     const snakeCaseWhere = snakecaseKeys(where);
     const forTable = sql.identifier([forSchema.table]);
+    const orderByFields = ('name' in forSchema.fields ? ['name', 'id'] : ['id']).map((field) =>
+      sql.identifier([forSchema.table, field])
+    );
     const mainSql = sql`
       from ${this.table}
       join ${forTable} on ${sql.identifier([
@@ -232,6 +239,7 @@ export default class RelationQueries<
       this.pool.query<InferSchema<S>>(sql`
         select ${expandFields(forSchema, true)}
         ${mainSql}
+        ${conditionalSql(options, () => sql`order by ${sql.join(orderByFields, sql`, `)}`)}
         ${conditionalSql(limit, (limit) => sql`limit ${limit}`)}
         ${conditionalSql(offset, (offset) => sql`offset ${offset}`)}
       `),

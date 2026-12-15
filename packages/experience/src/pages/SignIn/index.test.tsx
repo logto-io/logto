@@ -1,3 +1,4 @@
+import resource from '@logto/phrases-experience';
 import { SignInIdentifier, SignInMode } from '@logto/schemas';
 import { Route, Routes } from 'react-router-dom';
 
@@ -8,6 +9,7 @@ import {
   mockSignInMethodSettingsTestCases,
   mockSsoConnectors,
 } from '@/__mocks__/logto';
+import { setupI18nForTesting } from '@/jest.setup';
 import SignIn from '@/pages/SignIn';
 
 jest.mock('i18next', () => ({
@@ -21,6 +23,14 @@ jest.mock('react-router-dom', () => ({
 }));
 
 describe('<SignIn />', () => {
+  beforeAll(async () => {
+    await setupI18nForTesting({
+      translation: {
+        description: { use_single_sign_on: resource.ja.translation.description.use_single_sign_on },
+      },
+    });
+  });
+
   const renderSignIn = (settings?: Partial<typeof mockSignInExperienceSettings>) =>
     renderWithPageContext(
       <SettingsProvider settings={{ ...mockSignInExperienceSettings, ...settings }}>
@@ -113,13 +123,14 @@ describe('<SignIn />', () => {
     expect(queryByText('Register')).not.toBeNull();
   });
 
-  test('render single sign on link', () => {
-    const { queryByText } = renderSignIn({
+  test('renders the Japanese single sign-on link before the verb', () => {
+    const { getByText } = renderSignIn({
       ssoConnectors: mockSsoConnectors,
       singleSignOnEnabled: true,
     });
 
-    expect(queryByText('action.single_sign_on')).not.toBeNull();
+    const link = getByText('シングルサインオン', { selector: 'a' });
+    expect(link.parentElement?.textContent).toBe('シングルサインオンを利用する');
   });
 
   test('should  render single sign on link with single sign on enabled but empty list', () => {
@@ -128,7 +139,7 @@ describe('<SignIn />', () => {
       singleSignOnEnabled: true,
     });
 
-    expect(queryByText('action.single_sign_on')).not.toBeNull();
+    expect(queryByText('シングルサインオン')).not.toBeNull();
   });
 
   test('should not render single sign on link with single sign on disabled', () => {
@@ -137,6 +148,6 @@ describe('<SignIn />', () => {
       singleSignOnEnabled: false,
     });
 
-    expect(queryByText('action.single_sign_on')).toBeNull();
+    expect(queryByText('シングルサインオン')).toBeNull();
   });
 });

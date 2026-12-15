@@ -19,6 +19,20 @@ const application_details = {
   refresh_token_settings: 'Token de atualização',
   refresh_token_settings_description:
     'Gerencie as regras do token de atualização para esta aplicação.',
+  provider_token_access: {
+    token_storage: 'Armazenamento de tokens',
+    storage_unavailable: 'Indisponível',
+    title: 'Acesso aos tokens do provedor',
+    description:
+      'Escolha os conectores sociais pelos quais este aplicativo pode obter tokens de acesso dos usuários. Com os tokens armazenados no Secret Vault, o aplicativo pode chamar a API do provedor em nome dos usuários, mesmo depois que eles saírem do Logto.',
+    setup_guide: 'Configurar o acesso aos tokens do provedor',
+    empty:
+      'Para começar, adicione um conector social que ofereça suporte ao armazenamento de tokens.',
+    confirm_grant:
+      'Permitir que {{app}} recupere tokens de acesso armazenados de qualquer usuário vinculado pelo conector {{connector}}?',
+    confirm_revoke:
+      'Impedir que {{app}} obtenha tokens de acesso pelo conector {{connector}}? Os tokens já obtidos podem continuar válidos até expirarem ou serem revogados pelo provedor.',
+  },
   machine_logs: 'Logs da máquina',
   application_name: 'Nome do aplicativo',
   application_name_placeholder: 'Meu aplicativo',

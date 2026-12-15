@@ -4,6 +4,7 @@ import type {
   CreateConnector,
   GetCloudServiceClient,
   GetConnectorConfig,
+  ReportVerificationApprovedFunction,
   SendMessageFunction,
   SendMessagePayload,
   SmsConnector,
@@ -12,7 +13,7 @@ import type {
 import { ConnectorError, ConnectorErrorCodes, ConnectorType } from '@logto/connector-kit';
 import type { BaseRoutes, PathGuard, RequestContext, Router } from '@withtyped/server';
 
-import { defaultMetadata, smsEndpoint } from './constant.js';
+import { defaultMetadata, smsEndpoint, smsVerificationApproveEndpoint } from './constant.js';
 import { logtoSmsConfigGuard } from './types.js';
 
 // TODO(LOG-14890): import type router from '@logto/cloud/routes' once POST /api/services/sms is published.
@@ -30,6 +31,14 @@ type CloudSmsRouter = Router<
             type: TemplateType;
             payload: SendMessagePayload;
           };
+        },
+        undefined
+      >;
+      '/api/services/sms/verifications/approve': PathGuard<
+        '/api/services/sms/verifications/approve',
+        unknown,
+        {
+          to: string;
         },
         undefined
       >;
@@ -82,6 +91,17 @@ const sendMessage =
     }
   };
 
+const reportVerificationApproved =
+  (getClient?: GetCloudServiceClient<CloudSmsRouter>): ReportVerificationApprovedFunction =>
+  async ({ to }) => {
+    assert(getClient, new ConnectorError(ConnectorErrorCodes.NotImplemented));
+    const client = await getClient();
+
+    await client.post(`/api${smsVerificationApproveEndpoint}`, {
+      body: { to },
+    });
+  };
+
 const createLogtoSmsConnector: CreateConnector<SmsConnector, CloudSmsRouter> = async ({
   getConfig,
   getCloudServiceClient: getClient,
@@ -91,6 +111,7 @@ const createLogtoSmsConnector: CreateConnector<SmsConnector, CloudSmsRouter> = a
     type: ConnectorType.Sms,
     configGuard: logtoSmsConfigGuard,
     sendMessage: sendMessage(getConfig, getClient),
+    reportVerificationApproved: reportVerificationApproved(getClient),
   };
 };
 

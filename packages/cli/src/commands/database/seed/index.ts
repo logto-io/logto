@@ -10,6 +10,7 @@ import { consoleLog, oraPromise } from '../../../utils.js';
 import { getLatestAlterationTimestamp } from '../alteration/index.js';
 import { getAlterationDirectory } from '../alteration/utils.js';
 
+import { wrapCreateRolePermissionError } from './error.js';
 import {
   disableAdminPwnedPasswordCheckDescription,
   managementApiCredentialsFileDescription,
@@ -88,7 +89,7 @@ export const seedByPool = async (
       await credentialsFile.close();
       await rm(managementApiCredentialsFile, { force: true });
     }
-    throw error;
+    throw wrapCreateRolePermissionError(error, database);
   } finally {
     await credentialsFile?.close();
   }

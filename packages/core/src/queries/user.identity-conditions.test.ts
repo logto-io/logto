@@ -68,7 +68,7 @@ describe('user external identity conditions', () => {
           Users.fields.id,
         ])}
       )
-      order by ${fields.createdAt} desc
+      order by ${fields.createdAt} desc, ${fields.id}
       limit ${limit}
       offset ${offset}
     `;

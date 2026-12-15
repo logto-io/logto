@@ -137,9 +137,22 @@ export type SendMessageFunction = (data: SendMessageData, config?: unknown) => P
 
 export type GetUsageFunction = (startFrom?: Date) => Promise<number>;
 
+export type ReportVerificationApprovedData = {
+  to: string;
+};
+
+export type ReportVerificationApprovedFunction = (
+  data: ReportVerificationApprovedData
+) => Promise<void>;
+
 export type SmsConnector = BaseConnector<ConnectorType.Sms> & {
   sendMessage: SendMessageFunction;
   getUsage?: GetUsageFunction;
+  /**
+   * Called after a phone verification code is verified. It is not awaited, and errors do not affect
+   * the verification. The code may have been sent by a previously configured connector.
+   */
+  reportVerificationApproved?: ReportVerificationApprovedFunction;
 };
 
 export type EmailConnector = BaseConnector<ConnectorType.Email> & {
