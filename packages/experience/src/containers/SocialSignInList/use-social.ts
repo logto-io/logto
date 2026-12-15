@@ -305,8 +305,9 @@ const useSocial = () => {
       }
 
       // WebKit can dismiss the native Apple sheet without navigating or firing pageshow.
+      // Use GestureEvent as a WebKit hint so slow redirects elsewhere stay locked.
       await redirectTo(authorizationUri, {
-        resetTimeout: isAppleConnector(target) ? 3000 : undefined,
+        resetTimeout: isAppleConnector(target) && 'GestureEvent' in window ? 3000 : undefined,
       });
     },
     [

@@ -41,6 +41,11 @@ const originalLocation = window.location;
 const assign = jest.fn();
 const verificationIdsKey = `logto:${originalLocation.origin}:${StorageKeys.verificationIds}`;
 
+const mockGestureEvent = () => {
+  // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- jsdom does not expose WebKit's GestureEvent.
+  Object.defineProperty(window, 'GestureEvent', { configurable: true, value: Event });
+};
+
 const startRedirect = async (target: string) => {
   const { result } = renderHook(
     () => ({
@@ -81,6 +86,7 @@ describe('external redirects', () => {
   });
 
   afterEach(() => {
+    Reflect.deleteProperty(window, 'GestureEvent');
     // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- Restore jsdom's original location.
     Object.defineProperty(window, 'location', { value: originalLocation });
     jest.useRealTimers();
@@ -89,7 +95,8 @@ describe('external redirects', () => {
     localStorage.clear();
   });
 
-  it('unlocks Apple after three seconds without discarding the pending verification', async () => {
+  it('unlocks Apple after three seconds with GestureEvent and keeps the pending verification', async () => {
+    mockGestureEvent();
     const { result, onSettled } = await startRedirect('apple');
     await act(async () => {
       jest.advanceTimersByTime(2999);
@@ -108,6 +115,7 @@ describe('external redirects', () => {
   });
 
   it('cancels the Apple timeout on pagehide but still unlocks on a BFCache restore', async () => {
+    mockGestureEvent();
     const { result, onSettled } = await startRedirect('apple');
     await act(async () => {
       window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
@@ -123,9 +131,17 @@ describe('external redirects', () => {
     expect(onSettled).toHaveBeenCalledTimes(1);
   });
 
-  it.each(['google', 'sso'])(
-    'keeps a slow %s redirect locked until a BFCache restore',
-    async (target) => {
+  it.each([
+    { target: 'apple', hasGestureEvent: false },
+    { target: 'google', hasGestureEvent: true },
+    { target: 'sso', hasGestureEvent: true },
+  ])(
+    'keeps a slow $target redirect locked until a BFCache restore (GestureEvent: $hasGestureEvent)',
+    async ({ target, hasGestureEvent }) => {
+      if (hasGestureEvent) {
+        mockGestureEvent();
+      }
+
       const { result, onSettled } = await startRedirect(target);
       await act(async () => {
         window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: false }));
