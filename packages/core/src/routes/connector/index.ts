@@ -54,10 +54,11 @@ const prepareConnectorConfig = (
 
   // Cleaning can hide invalid input (e.g. auth: null) or remove a required field.
   validate(config);
-  const cleaned = cleanDeep({ config }, { emptyObjects: false });
-  validate(cleaned.config);
+  // Preserve top-level `{}` when cleaning empties the config so connectors allowing `{}` stay valid.
+  const cleanedConfig = cleanDeep({ config }).config ?? {};
+  validate(cleanedConfig);
 
-  return cleaned;
+  return { config: cleanedConfig };
 };
 
 const pickFactoryProperties = <T extends ConnectorFactory<typeof router>>(factory: T) => ({
@@ -106,7 +107,6 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
       response: connectorResponseGuard,
       status: [200, 400, 403, 422],
     }),
-
     async (ctx, next) => {
       const {
         body: { id: proposedId, connectorId, metadata, config, syncProfile, enableTokenStorage },
@@ -303,7 +303,6 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
       response: connectorResponseGuard,
       status: [200, 400, 404, 422],
     }),
-
     async (ctx, next) => {
       const {
         params: { id },

@@ -2,4 +2,4 @@
 "@logto/core": patch
 ---
 
-preserve empty objects in connector configurations and reject configurations that would become invalid after saving
+validate connector configurations after cleaning so configurations that would become invalid after saving are rejected

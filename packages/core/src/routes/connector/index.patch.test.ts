@@ -1,7 +1,7 @@
 import { validateConfig } from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import { pickDefault } from '@logto/shared/esm';
-import { object, string } from 'zod';
+import { array, object, string } from 'zod';
 
 import {
   mockMetadata,
@@ -164,24 +164,79 @@ describe('connector data routes', () => {
       expect(updateConnector).toHaveBeenCalledTimes(0);
     });
 
-    it('preserves empty auth when replacing the email connector config', async () => {
+    it('drops empty nested objects and blank template rows when replacing the email connector config', async () => {
+      const guard = object({
+        host: string(),
+        auth: object({ user: string().optional(), pass: string().optional() }).optional(),
+        dkim: object({
+          domainName: string(),
+          keySelector: string(),
+          privateKey: string(),
+        }).optional(),
+        templates: array(object({ usageType: string(), content: string() })),
+      });
       getLogtoConnectors.mockResolvedValue([
         {
           dbEntry: mockConnector,
           metadata: mockMetadata,
           type: ConnectorType.Email,
           ...mockLogtoConnector,
+          validateConfig: (value) => {
+            validateConfig(value, guard);
+          },
         },
       ]);
       const response = await connectorRequest.patch('/connectors/id').send({
-        config: { host: 'relay', auth: {} },
+        config: {
+          host: 'relay',
+          auth: {},
+          dkim: { domainName: '', keySelector: '', privateKey: '' },
+          templates: [
+            { usageType: 'Register', content: 'ok' },
+            { usageType: '', content: '' },
+          ],
+        },
       });
       expect(response).toHaveProperty('statusCode', 200);
       expect(updateConnector).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'id' },
           set: {
-            config: { host: 'relay', auth: {} },
+            config: {
+              host: 'relay',
+              templates: [{ usageType: 'Register', content: 'ok' }],
+            },
+          },
+          jsonbMode: 'replace',
+        })
+      );
+    });
+
+    it('preserves top-level empty config when cleaning empties all fields', async () => {
+      const guard = object({ endpoint: string().optional() });
+      const spyValidateConfig = jest.fn((value: unknown) => {
+        validateConfig(value, guard);
+      });
+      getLogtoConnectors.mockResolvedValueOnce([
+        {
+          dbEntry: mockConnector,
+          metadata: mockMetadata,
+          type: ConnectorType.Email,
+          ...mockLogtoConnector,
+          validateConfig: spyValidateConfig,
+        },
+      ]);
+      const response = await connectorRequest.patch('/connectors/id').send({
+        config: { endpoint: '' },
+      });
+      expect(response).toHaveProperty('statusCode', 200);
+      expect(spyValidateConfig).toHaveBeenNthCalledWith(1, { endpoint: '' });
+      expect(spyValidateConfig).toHaveBeenNthCalledWith(2, {});
+      expect(updateConnector).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'id' },
+          set: {
+            config: {},
           },
           jsonbMode: 'replace',
         })

@@ -3,7 +3,7 @@ import type { Connector } from '@logto/schemas';
 import { ConnectorType } from '@logto/schemas';
 import { pickDefault, createMockUtils } from '@logto/shared/esm';
 import { type Nullable } from '@silverhand/essentials';
-import { object, string } from 'zod';
+import { array, object, string } from 'zod';
 
 import {
   mockMetadata,
@@ -119,8 +119,90 @@ describe('connector data route', () => {
       expect(insertConnector).toHaveBeenCalledWith(
         expect.objectContaining({
           connectorId: 'connectorId',
-          config: { clientId: 'client_id', customConfig: {} },
+          config: { clientId: 'client_id' },
         })
+      );
+    });
+
+    it('preserves top-level empty config when creating a connector', async () => {
+      loadConnectorFactories.mockResolvedValueOnce([
+        {
+          ...mockConnectorFactory,
+          metadata: { ...mockConnectorFactory.metadata, id: 'connectorId' },
+          configGuard: object({ endpoint: string().optional() }),
+        },
+      ]);
+      countConnectorByConnectorId.mockResolvedValueOnce({ count: 0 });
+      getLogtoConnectors.mockResolvedValueOnce([]).mockResolvedValueOnce([
+        {
+          dbEntry: { ...mockConnector, connectorId: 'connectorId' },
+          metadata: { ...mockMetadata, id: 'connectorId' },
+          type: ConnectorType.Social,
+          ...mockLogtoConnector,
+        },
+      ]);
+      const response = await connectorRequest.post('/connectors').send({
+        id: mockConnector.id,
+        connectorId: 'connectorId',
+        config: {},
+      });
+      expect(response.statusCode).toBe(200);
+      expect(insertConnector).toHaveBeenCalledWith(
+        expect.objectContaining({
+          connectorId: 'connectorId',
+          config: {},
+        })
+      );
+    });
+
+    it('drops emptied nested objects and blank template rows when creating a connector', async () => {
+      loadConnectorFactories.mockResolvedValueOnce([
+        {
+          ...mockConnectorFactory,
+          type: ConnectorType.Email,
+          metadata: { ...mockConnectorFactory.metadata, id: 'id1' },
+          configGuard: object({
+            host: string(),
+            dkim: object({
+              domainName: string(),
+              keySelector: string(),
+              privateKey: string(),
+            }).optional(),
+            templates: array(object({ usageType: string(), content: string() })),
+          }),
+        },
+      ]);
+      getLogtoConnectors.mockResolvedValueOnce([
+        {
+          dbEntry: { ...mockConnector, connectorId: 'id1' },
+          metadata: { ...mockMetadata, id: 'id1' },
+          type: ConnectorType.Email,
+          ...mockLogtoConnector,
+        },
+      ]);
+      const response = await connectorRequest.post('/connectors').send({
+        id: mockConnector.id,
+        connectorId: 'id1',
+        config: {
+          host: 'relay',
+          dkim: { domainName: '', keySelector: '', privateKey: '' },
+          templates: [
+            { usageType: 'Register', content: 'code' },
+            { usageType: '', content: '' },
+          ],
+        },
+      });
+      expect(response.statusCode).toBe(200);
+      expect(replaceConnectorsByType).toHaveBeenCalledWith(
+        expect.objectContaining({
+          id: mockConnector.id,
+          connectorId: 'id1',
+          config: {
+            host: 'relay',
+            templates: [{ usageType: 'Register', content: 'code' }],
+          },
+        }),
+        ['id1']
       );
     });
 
@@ -236,6 +318,7 @@ describe('connector data route', () => {
           ...mockConnectorFactory,
           type: ConnectorType.Sms,
           metadata: { ...mockConnectorFactory.metadata, id: 'id1' },
+          configGuard: object({ auth: object({ user: string().optional() }).optional() }),
         },
       ]);
       getLogtoConnectors.mockResolvedValueOnce([
@@ -256,7 +339,7 @@ describe('connector data route', () => {
         expect.objectContaining({
           id: mockConnector.id,
           connectorId: 'id1',
-          config: { auth: {} },
+          config: {},
         }),
         ['id1']
       );
