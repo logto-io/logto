@@ -4,4 +4,4 @@
 
 ensure deterministic ordering for paginated API resource and role permission queries
 
-Added `order by name, id` to paginated scope queries (`GET /resources/:resourceId/scopes` and `GET /roles/:id/scopes`) so permissions cannot repeat or go missing across pages.
+Permissions returned by `GET /resources/:resourceId/scopes` and `GET /roles/:id/scopes` are now sorted by name, so pages no longer repeat or skip entries.

@@ -143,7 +143,7 @@
       "get": {
         "responses": {
           "200": {
-            "description": "An array of scopes for the requested resource."
+            "description": "An array of scopes for the requested resource, sorted by name."
           }
         },
         "summary": "Get API resource scopes",

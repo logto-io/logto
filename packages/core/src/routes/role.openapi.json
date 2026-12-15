@@ -210,7 +210,7 @@
       "get": {
         "responses": {
           "200": {
-            "description": "An array of API resource scopes linked with the role."
+            "description": "An array of API resource scopes linked with the role, sorted by name."
           }
         },
         "summary": "Get role scopes",
