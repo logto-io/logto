@@ -96,6 +96,7 @@ const description = {
     number: 'rakamlar',
     underscore: 'alt çizgiler',
   },
+  use: 'Kullan',
   use_single_sign_on: '<a>Tek oturum açma</a> özelliğini kullan',
   single_sign_on_email_form: 'Kurumsal e-posta adresinizi girin',
   single_sign_on_connectors_list:

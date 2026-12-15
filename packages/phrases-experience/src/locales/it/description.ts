@@ -99,6 +99,7 @@ const description = {
     number: 'numeri',
     underscore: 'trattini bassi',
   },
+  use: 'Utilizzare',
   use_single_sign_on: 'Utilizzare il <a>Single Sign-On</a>',
   single_sign_on_email_form: 'Inserisci il tuo indirizzo email aziendale',
   single_sign_on_connectors_list:

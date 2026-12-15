@@ -96,6 +96,7 @@ const description = {
     number: 'الأرقام',
     underscore: 'الشرطات السفلية',
   },
+  use: 'استخدام',
   use_single_sign_on: 'استخدام <a>تسجيل الدخول الموحد</a>',
   single_sign_on_email_form: 'أدخل عنوان بريدك الإلكتروني الخاص بالشركة',
   single_sign_on_connectors_list:

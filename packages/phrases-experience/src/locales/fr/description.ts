@@ -102,6 +102,7 @@ const description = {
     number: 'chiffres',
     underscore: 'traits de soulignement',
   },
+  use: 'Utiliser',
   use_single_sign_on: 'Utiliser la <a>connexion unique</a>',
   single_sign_on_email_form: "Entrez votre adresse e-mail d'entreprise",
   single_sign_on_connectors_list:

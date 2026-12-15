@@ -40,4 +40,7 @@ export const hiddenLocalePhraseGroups: readonly LocalePhraseGroupKey[] = ['devel
  * ];
  * ```
  */
-export const hiddenLocalePhrases: readonly LocalePhraseKey[] = [];
+export const hiddenLocalePhrases: readonly LocalePhraseKey[] = [
+  // Deprecated phrase kept in built-in locales for existing custom phrases compatibility.
+  'description.use',
+];

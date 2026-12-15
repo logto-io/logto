@@ -98,6 +98,7 @@ const description = {
     number: 'números',
     underscore: 'sublinhados',
   },
+  use: 'Usar',
   use_single_sign_on: 'Usar o <a>Single Sign-On</a>',
   single_sign_on_email_form: 'Insira o endereço de e-mail corporativo',
   single_sign_on_connectors_list:

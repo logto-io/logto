@@ -102,6 +102,7 @@ const description = {
     number: 'números',
     underscore: 'guiones bajos',
   },
+  use: 'Usar',
   use_single_sign_on: 'Usar el <a>inicio de sesión único</a>',
   single_sign_on_email_form: 'Ingrese su dirección de correo electrónico corporativo',
   single_sign_on_connectors_list:

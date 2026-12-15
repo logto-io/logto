@@ -85,6 +85,7 @@ const description = {
     number: '数字',
     underscore: '下划线',
   },
+  use: '使用',
   use_single_sign_on: '使用<a>单点登录</a>',
   single_sign_on_email_form: '输入你的企业电子邮件地址',
   single_sign_on_connectors_list:

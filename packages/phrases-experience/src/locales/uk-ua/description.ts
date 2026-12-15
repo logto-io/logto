@@ -101,6 +101,7 @@ const description = {
     number: 'цифри',
     underscore: 'підкреслення',
   },
+  use: 'Використовувати',
   use_single_sign_on: 'Використовувати <a>єдиний вхід (SSO)</a>',
   single_sign_on_email_form: 'Введіть вашу корпоративну електронну адресу',
   single_sign_on_connectors_list:

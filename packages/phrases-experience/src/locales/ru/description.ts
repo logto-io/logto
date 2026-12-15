@@ -102,6 +102,7 @@ const description = {
     number: 'цифры',
     underscore: 'подчёркивания',
   },
+  use: 'Использовать',
   use_single_sign_on: 'Использовать <a>единый вход</a>',
   single_sign_on_email_form: 'Введите корпоративный адрес электронной почты',
   single_sign_on_connectors_list:

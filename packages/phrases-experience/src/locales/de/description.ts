@@ -102,6 +102,7 @@ const description = {
     number: 'Zahlen',
     underscore: 'Unterstriche',
   },
+  use: 'Verwenden',
   use_single_sign_on: '<a>Single Sign-On</a> verwenden',
   single_sign_on_email_form: 'Gib deine Unternehmens-E-Mail-Adresse ein.',
   single_sign_on_connectors_list:

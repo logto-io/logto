@@ -99,6 +99,7 @@ const description = {
     number: 'číslice',
     underscore: 'podtržítka',
   },
+  use: 'Použít',
   use_single_sign_on: 'Použít <a>Single Sign-On</a>',
   single_sign_on_email_form: 'Zadej svou firemní e-mailovou adresu',
   single_sign_on_connectors_list:

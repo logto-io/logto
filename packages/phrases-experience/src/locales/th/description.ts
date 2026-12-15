@@ -98,6 +98,7 @@ const description = {
     number: 'ตัวเลข',
     underscore: 'ขีดล่าง',
   },
+  use: 'ใช้',
   use_single_sign_on: 'ใช้<a>การเข้าสู่ระบบ SSO</a>',
   single_sign_on_email_form: 'กรอกอีเมลบริษัทของคุณ',
   single_sign_on_connectors_list:

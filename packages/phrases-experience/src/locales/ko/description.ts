@@ -90,6 +90,7 @@ const description = {
     number: '숫자',
     underscore: '밑줄',
   },
+  use: '사용',
   use_single_sign_on: '<a>단일 로그인</a> 사용',
   single_sign_on_email_form: '기업 이메일 주소를 입력하세요',
   single_sign_on_connectors_list:
