@@ -199,6 +199,31 @@ const user_details = {
     revoke_access_title: 'Zugriff widerrufen?',
     revoke_access_description:
       'Dadurch wird der Zugriff der App auf das Konto dieses Benutzers auf allen Geräten widerrufen. Der Benutzer muss die App erneut autorisieren, um den Zugriff wiederherzustellen. Bereits ausgestellte Zugriffstokens können bis zu ihrem Ablauf gültig bleiben.',
+    organizations: 'Organisationen',
+    organizations_only: 'Nur Organisationsfreigaben',
+    show_more: '{{count}} weitere anzeigen',
+    show_less: 'Weniger anzeigen',
+    disconnect: 'Trennen',
+    disconnect_title: '{{organization}} von {{app}} trennen?',
+    disconnect_description:
+      'Damit wird nur die Freigabe von {{user}} für den Zugriff von {{app}} auf {{organization}} widerrufen. Mitgliedschaft und andere Freigaben bleiben unverändert.',
+    revoke_all: 'Alle Zugriffe widerrufen',
+    revoke_all_title: 'Alle Zugriffe für {{app}} widerrufen?',
+    revoke_all_description:
+      '{{app}} verliert auf allen Geräten den Zugriff auf das Konto von {{user}}. Alle Organisationsfreigaben für diese App werden gelöscht. {{user}} muss die App erneut autorisieren.',
+    revoke_organizations_description:
+      'Alle gespeicherten Organisationsfreigaben von {{user}} für {{app}} werden gelöscht: {{organizations}}.',
+    token_warning: 'Bereits ausgestellte Zugriffstoken können bis zum Ablauf gültig bleiben.',
+    retry_title: 'Verbleibende Gerätezugriffe für {{app}} widerrufen?',
+    disconnect_failed: '{{organization}} konnte nicht von {{app}} getrennt werden.',
+    clear_failed:
+      'Organisationsfreigaben konnten nicht gelöscht werden. Keine Gerätezugriffe wurden widerrufen.',
+    organizations_cleared: 'Organisationsfreigaben wurden gelöscht.',
+    remaining_grants: 'Verbleibende Gerätefreigaben: {{count}}.',
+    access_changed: 'Die Freigaben haben sich geändert. Prüfe sie vor dem Widerruf.',
+    refresh_failed: 'Das Ergebnis konnte nicht geprüft werden. Lade die Freigaben erneut.',
+    cleanup_failed:
+      'Eine Freigabe für {{app}} wurde widerrufen, aber die Sitzungsdaten wurden nur teilweise bereinigt.',
   },
   connections: {
     title: 'Verbindung',

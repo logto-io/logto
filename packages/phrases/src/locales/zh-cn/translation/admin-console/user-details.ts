@@ -180,6 +180,29 @@ const user_details = {
     revoke_access_title: '撤销访问权限？',
     revoke_access_description:
       '此操作将撤销该应用在所有设备上访问此用户账户的权限。用户必须重新授权才能恢复访问。此前已签发的访问令牌可能在过期前仍然有效。',
+    organizations: '已授权组织',
+    organizations_only: '仅组织授权',
+    show_more: '另有 {{count}} 个组织',
+    show_less: '收起组织',
+    disconnect: '断开',
+    disconnect_title: '断开 {{app}} 与{{organization}}的授权？',
+    disconnect_description:
+      '仅撤销 {{user}} 授予 {{app}} 的{{organization}}访问权限。组织成员身份和其他授权都不变。',
+    revoke_all: '撤销全部授权',
+    revoke_all_title: '撤销 {{app}} 的全部授权？',
+    revoke_all_description:
+      '将撤销 {{app}} 在所有设备上对 {{user}} 账户的访问权限，并清空该应用的全部组织授权。{{user}} 需要重新授权才能恢复访问。',
+    revoke_organizations_description:
+      '将清除 {{user}} 对 {{app}} 保留的全部组织授权：{{organizations}}。',
+    token_warning: '已签发的访问令牌在过期前可能仍然有效。',
+    retry_title: '撤销 {{app}} 的剩余设备授权？',
+    disconnect_failed: '未能断开 {{app}} 与{{organization}}的授权。',
+    clear_failed: '未能清空组织授权，未尝试撤销设备授权。',
+    organizations_cleared: '组织授权已清空。',
+    remaining_grants: '仍有 {{count}} 条设备授权未移除。',
+    access_changed: '授权范围已变化，请核对当前授权后再撤销。',
+    refresh_failed: '暂时无法确认撤销结果，请重新加载以核对剩余授权。',
+    cleanup_failed: '已撤销 {{app}} 的设备授权，但会话信息未完全清理。',
   },
   connections: {
     title: '连接',

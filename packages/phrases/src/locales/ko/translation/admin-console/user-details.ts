@@ -189,6 +189,29 @@ const user_details = {
     revoke_access_title: '접근 권한을 취소하시겠습니까?',
     revoke_access_description:
       '이 작업은 모든 기기에서 이 사용자의 계정에 대한 앱 접근 권한을 취소합니다. 접근 권한을 복구하려면 사용자가 다시 승인해야 합니다. 이미 발급된 액세스 토큰은 만료될 때까지 유효할 수 있습니다.',
+    organizations: '승인된 조직',
+    organizations_only: '조직 동의만 있음',
+    show_more: '{{count}}개 더 보기',
+    show_less: '접기',
+    disconnect: '연결 해제',
+    disconnect_title: '{{app}}에서 {{organization}} 연결을 해제할까요?',
+    disconnect_description:
+      '{{user}} 님이 {{app}}에 부여한 {{organization}} 접근 권한만 취소합니다. 조직 멤버십과 다른 권한은 그대로 유지됩니다.',
+    revoke_all: '모든 접근 권한 취소',
+    revoke_all_title: '{{app}}의 모든 접근 권한을 취소할까요?',
+    revoke_all_description:
+      '모든 기기에서 {{user}} 님의 계정에 대한 {{app}}의 접근 권한을 취소하고 이 앱의 모든 조직 동의를 삭제합니다. {{user}} 님이 다시 승인해야 합니다.',
+    revoke_organizations_description:
+      '{{user}} 님이 {{app}}에 저장한 모든 조직 동의를 삭제합니다: {{organizations}}.',
+    token_warning: '이미 발급된 액세스 토큰은 만료될 때까지 유효할 수 있습니다.',
+    retry_title: '{{app}}의 남은 기기 접근 권한을 취소할까요?',
+    disconnect_failed: '{{app}}에서 {{organization}} 연결을 해제할 수 없습니다.',
+    clear_failed: '조직 동의를 삭제하지 못해 기기 접근 권한을 취소하지 않았습니다.',
+    organizations_cleared: '조직 동의를 삭제했습니다.',
+    remaining_grants: '남은 기기 접근 권한: {{count}}개.',
+    access_changed: '접근 권한이 변경되었습니다. 현재 권한을 확인한 후 취소하세요.',
+    refresh_failed: '결과를 확인하지 못했습니다. 새로고침하여 남은 권한을 확인하세요.',
+    cleanup_failed: '{{app}}의 접근 권한을 취소했지만 세션 정보를 모두 삭제하지 못했습니다.',
   },
   connections: {
     title: '연결',

@@ -198,6 +198,30 @@ const user_details = {
     revoke_access_title: 'Erişim iptal edilsin mi?',
     revoke_access_description:
       'Bu işlem uygulamanın bu kullanıcının hesabına tüm cihazlardaki erişimini iptal eder. Erişimi geri yüklemek için kullanıcı yeniden yetkilendirme yapmalıdır. Daha önce verilmiş erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
+    organizations: 'Kuruluşlar',
+    organizations_only: 'Yalnızca kuruluş izinleri',
+    show_more: '{{count}} tane daha göster',
+    show_less: 'Daha az göster',
+    disconnect: 'Bağlantıyı kes',
+    disconnect_title: '{{organization}} ile {{app}} arasındaki bağlantı kesilsin mi?',
+    disconnect_description:
+      'Yalnızca {{user}} tarafından {{app}} uygulamasına verilen {{organization}} erişim izni iptal edilir. Üyelik ve diğer izinler değişmez.',
+    revoke_all: 'Tüm erişimi iptal et',
+    revoke_all_title: '{{app}} için tüm erişim iptal edilsin mi?',
+    revoke_all_description:
+      '{{app}} uygulamasının {{user}} hesabına erişimi tüm cihazlarda iptal edilir ve bu uygulamanın tüm kuruluş izinleri kaldırılır. {{user}} uygulamaya tekrar izin vermelidir.',
+    revoke_organizations_description:
+      '{{user}} tarafından {{app}} için kaydedilen tüm kuruluş izinleri kaldırılır: {{organizations}}.',
+    token_warning: 'Daha önce verilen erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
+    retry_title: '{{app}} için kalan cihaz erişimi iptal edilsin mi?',
+    disconnect_failed: '{{organization}} ile {{app}} arasındaki bağlantı kesilemedi.',
+    clear_failed: 'Kuruluş izinleri kaldırılamadı. Cihaz erişimi iptal edilmedi.',
+    organizations_cleared: 'Kuruluş izinleri kaldırıldı.',
+    remaining_grants: 'Kalan cihaz izni sayısı: {{count}}.',
+    access_changed: 'Erişim değişti. İptal etmeden önce mevcut izinleri kontrol edin.',
+    refresh_failed: 'Sonuç doğrulanamadı. Kalan erişimi kontrol etmek için yeniden yükleyin.',
+    cleanup_failed:
+      '{{app}} için bir izin iptal edildi ancak oturum bilgileri tamamen temizlenemedi.',
   },
   connections: {
     title: 'Bağlantı',

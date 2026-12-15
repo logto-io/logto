@@ -180,6 +180,29 @@ const user_details = {
     revoke_access_title: '要撤銷存取權嗎？',
     revoke_access_description:
       '此操作會撤銷該應用程式在所有裝置上存取此使用者帳戶的權限。使用者必須重新授權才能恢復存取。先前已簽發的存取權杖可能在過期前仍然有效。',
+    organizations: '已授權組織',
+    organizations_only: '僅組織授權',
+    show_more: '另有 {{count}} 個組織',
+    show_less: '收合組織',
+    disconnect: '中斷連結',
+    disconnect_title: '中斷 {{app}} 與{{organization}}的連結？',
+    disconnect_description:
+      '只撤銷 {{user}} 授予 {{app}} 的{{organization}}存取權。組織成員資格與其他授權不變。',
+    revoke_all: '撤銷全部授權',
+    revoke_all_title: '撤銷 {{app}} 的全部授權？',
+    revoke_all_description:
+      '將撤銷 {{app}} 在所有裝置上存取 {{user}} 帳戶的權限，並清除這個應用程式的所有組織授權。{{user}} 必須重新授權才能恢復存取。',
+    revoke_organizations_description:
+      '將清除 {{user}} 為 {{app}} 保留的所有組織授權：{{organizations}}。',
+    token_warning: '已核發的存取權杖在到期前可能仍然有效。',
+    retry_title: '撤銷 {{app}} 剩餘的裝置授權？',
+    disconnect_failed: '無法中斷 {{app}} 與{{organization}}的連結。',
+    clear_failed: '無法清除組織授權，未嘗試撤銷裝置授權。',
+    organizations_cleared: '已清除組織授權。',
+    remaining_grants: '仍有 {{count}} 筆裝置授權。',
+    access_changed: '授權範圍已變更，請先確認目前的授權再撤銷。',
+    refresh_failed: '無法確認撤銷結果，請重新載入以查看剩餘授權。',
+    cleanup_failed: '已撤銷 {{app}} 的裝置授權，但未完全清除工作階段資訊。',
   },
   connections: {
     title: '連接',

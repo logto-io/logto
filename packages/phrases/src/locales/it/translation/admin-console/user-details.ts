@@ -198,6 +198,32 @@ const user_details = {
     revoke_access_title: 'Revocare accesso?',
     revoke_access_description:
       "Questa azione revoca l'accesso dell'app all'account di questo utente su tutti i dispositivi. L'utente dovrà autorizzarla di nuovo per ripristinare l'accesso. I token di accesso già emessi potrebbero restare validi fino alla loro scadenza.",
+    organizations: 'Organizzazioni',
+    organizations_only: 'Solo consensi per le organizzazioni',
+    show_more: 'Mostra altri {{count}}',
+    show_less: 'Mostra meno',
+    disconnect: 'Disconnetti',
+    disconnect_title: 'Disconnettere {{organization}} da {{app}}?',
+    disconnect_description:
+      'Verrà revocato solo il consenso di {{user}} per l’accesso di {{app}} a {{organization}}. L’appartenenza e le altre autorizzazioni non cambieranno.',
+    revoke_all: 'Revoca tutti gli accessi',
+    revoke_all_title: 'Revocare tutti gli accessi di {{app}}?',
+    revoke_all_description:
+      '{{app}} perderà l’accesso all’account di {{user}} su tutti i dispositivi e tutti i consensi per le organizzazioni verranno rimossi per questa app. {{user}} dovrà autorizzarla di nuovo.',
+    revoke_organizations_description:
+      'Verranno rimossi tutti i consensi per le organizzazioni salvati da {{user}} per {{app}}: {{organizations}}.',
+    token_warning: 'I token di accesso già emessi potrebbero restare validi fino alla scadenza.',
+    retry_title: 'Revocare gli accessi rimanenti di {{app}} sui dispositivi?',
+    disconnect_failed: 'Impossibile disconnettere {{organization}} da {{app}}.',
+    clear_failed:
+      'Impossibile rimuovere i consensi per le organizzazioni. Nessun accesso è stato revocato sui dispositivi.',
+    organizations_cleared: 'I consensi per le organizzazioni sono stati rimossi.',
+    remaining_grants: 'Autorizzazioni rimanenti sui dispositivi: {{count}}.',
+    access_changed: 'Gli accessi sono cambiati. Controllali prima di revocarli.',
+    refresh_failed:
+      'Impossibile verificare il risultato. Ricarica per controllare gli accessi rimanenti.',
+    cleanup_failed:
+      'È stata revocata un’autorizzazione di {{app}}, ma la pulizia delle sessioni è incompleta.',
   },
   connections: {
     title: 'Connessione',

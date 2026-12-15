@@ -195,6 +195,32 @@ const user_details = {
     revoke_access_title: 'Cofnąć dostęp?',
     revoke_access_description:
       'Ta operacja cofnie dostęp aplikacji do konta tego użytkownika na wszystkich urządzeniach. Użytkownik musi ponownie udzielić autoryzacji, aby przywrócić dostęp. Wcześniej wydane tokeny dostępu mogą pozostać ważne do czasu ich wygaśnięcia.',
+    organizations: 'Organizacje',
+    organizations_only: 'Tylko zgody na dostęp do organizacji',
+    show_more: 'Pokaż więcej ({{count}})',
+    show_less: 'Pokaż mniej',
+    disconnect: 'Odłącz',
+    disconnect_title: 'Odłączyć {{organization}} od {{app}}?',
+    disconnect_description:
+      'Cofniesz tylko zgodę użytkownika {{user}} na dostęp aplikacji {{app}} do organizacji {{organization}}. Członkostwo i pozostałe uprawnienia nie zmienią się.',
+    revoke_all: 'Cofnij cały dostęp',
+    revoke_all_title: 'Cofnąć cały dostęp aplikacji {{app}}?',
+    revoke_all_description:
+      'Aplikacja {{app}} straci dostęp do konta użytkownika {{user}} na wszystkich urządzeniach i wszystkie zgody na dostęp do organizacji. Użytkownik {{user}} będzie musiał ponownie autoryzować aplikację.',
+    revoke_organizations_description:
+      'Usuniesz wszystkie zapisane zgody użytkownika {{user}} na dostęp aplikacji {{app}} do organizacji: {{organizations}}.',
+    token_warning: 'Wydane tokeny dostępu mogą pozostać ważne do czasu wygaśnięcia.',
+    retry_title: 'Cofnąć pozostały dostęp aplikacji {{app}} na urządzeniach?',
+    disconnect_failed: 'Nie udało się odłączyć {{organization}} od {{app}}.',
+    clear_failed:
+      'Nie udało się usunąć zgód na dostęp do organizacji. Nie cofnięto dostępu na urządzeniach.',
+    organizations_cleared: 'Usunięto zgody na dostęp do organizacji.',
+    remaining_grants: 'Pozostałe uprawnienia na urządzeniach: {{count}}.',
+    access_changed: 'Uprawnienia zmieniły się. Sprawdź je przed cofnięciem.',
+    refresh_failed:
+      'Nie udało się sprawdzić wyniku. Odśwież listę, aby sprawdzić pozostałe uprawnienia.',
+    cleanup_failed:
+      'Cofnięto uprawnienie aplikacji {{app}}, ale nie usunięto wszystkich danych sesji.',
   },
   connections: {
     title: 'Połączenie',

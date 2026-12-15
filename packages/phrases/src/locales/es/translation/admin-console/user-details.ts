@@ -199,6 +199,33 @@ const user_details = {
     revoke_access_title: '¿Revocar acceso?',
     revoke_access_description:
       'Esto revocará el acceso de la aplicación a la cuenta de este usuario en todos los dispositivos. El usuario deberá volver a autorizarla para recuperar el acceso. Los tokens de acceso emitidos previamente pueden seguir siendo válidos hasta que expiren.',
+    organizations: 'Organizaciones',
+    organizations_only: 'Solo autorizaciones de organizaciones',
+    show_more: 'Mostrar {{count}} más',
+    show_less: 'Mostrar menos',
+    disconnect: 'Desconectar',
+    disconnect_title: '¿Desconectar {{organization}} de {{app}}?',
+    disconnect_description:
+      'Solo se revocará el permiso que {{user}} concedió a {{app}} para acceder a {{organization}}. La membresía y las demás autorizaciones no cambiarán.',
+    revoke_all: 'Revocar todo el acceso',
+    revoke_all_title: '¿Revocar todo el acceso de {{app}}?',
+    revoke_all_description:
+      'Se revocará el acceso de {{app}} a la cuenta de {{user}} en todos los dispositivos y se eliminarán todas las autorizaciones de organizaciones para esta aplicación. {{user}} tendrá que volver a autorizarla.',
+    revoke_organizations_description:
+      'Se eliminarán todas las autorizaciones de organizaciones guardadas por {{user}} para {{app}}: {{organizations}}.',
+    token_warning:
+      'Los tokens de acceso ya emitidos pueden seguir siendo válidos hasta que caduquen.',
+    retry_title: '¿Revocar el acceso restante de {{app}} en los dispositivos?',
+    disconnect_failed: 'No se pudo desconectar {{organization}} de {{app}}.',
+    clear_failed:
+      'No se pudieron eliminar las autorizaciones de organizaciones. No se revocó el acceso en ningún dispositivo.',
+    organizations_cleared: 'Se eliminaron las autorizaciones de organizaciones.',
+    remaining_grants: 'Autorizaciones de dispositivos restantes: {{count}}.',
+    access_changed: 'El acceso ha cambiado. Revisa los permisos actuales antes de revocarlos.',
+    refresh_failed:
+      'No se pudo verificar el resultado. Vuelve a cargar la lista para comprobar el acceso restante.',
+    cleanup_failed:
+      'Se revocó una autorización de {{app}}, pero no se terminó de limpiar la información de sesión.',
   },
   connections: {
     title: 'Conexión',

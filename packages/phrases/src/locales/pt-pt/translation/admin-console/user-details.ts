@@ -199,6 +199,32 @@ const user_details = {
     revoke_access_title: 'Revogar acesso?',
     revoke_access_description:
       'Isto irá revogar o acesso da aplicação à conta deste utilizador em todos os dispositivos. O utilizador terá de autorizar novamente para restaurar o acesso. Os tokens de acesso emitidos anteriormente podem permanecer válidos até expirarem.',
+    organizations: 'Organizações',
+    organizations_only: 'Apenas consentimentos de organizações',
+    show_more: 'Mostrar mais {{count}}',
+    show_less: 'Mostrar menos',
+    disconnect: 'Desligar',
+    disconnect_title: 'Desligar {{organization}} de {{app}}?',
+    disconnect_description:
+      'Será revogado apenas o consentimento de {{user}} para que {{app}} aceda a {{organization}}. A adesão à organização e as restantes autorizações mantêm-se.',
+    revoke_all: 'Revogar todo o acesso',
+    revoke_all_title: 'Revogar todo o acesso de {{app}}?',
+    revoke_all_description:
+      'Será revogado o acesso de {{app}} à conta de {{user}} em todos os dispositivos e serão removidos todos os consentimentos de organizações para esta aplicação. {{user}} terá de a autorizar novamente.',
+    revoke_organizations_description:
+      'Serão removidos todos os consentimentos de organizações guardados por {{user}} para {{app}}: {{organizations}}.',
+    token_warning: 'Os tokens de acesso já emitidos podem manter-se válidos até expirarem.',
+    retry_title: 'Revogar o acesso restante de {{app}} nos dispositivos?',
+    disconnect_failed: 'Não foi possível desligar {{organization}} de {{app}}.',
+    clear_failed:
+      'Não foi possível remover os consentimentos de organizações. Não foi revogado o acesso em nenhum dispositivo.',
+    organizations_cleared: 'Os consentimentos de organizações foram removidos.',
+    remaining_grants: 'Autorizações de dispositivos restantes: {{count}}.',
+    access_changed: 'O acesso mudou. Verifique as permissões atuais antes de as revogar.',
+    refresh_failed:
+      'Não foi possível verificar o resultado. Recarregue a lista para verificar o acesso restante.',
+    cleanup_failed:
+      'Foi revogada uma autorização de {{app}}, mas a limpeza das sessões ficou incompleta.',
   },
   connections: {
     title: 'Ligação',

@@ -194,6 +194,29 @@ const user_details = {
     revoke_access_title: 'Revoke access?',
     revoke_access_description:
       "This will revoke the app's access to this user's account across devices. The user must reauthorize to restore access. Previously issued access tokens may remain valid until they expire.",
+    organizations: 'Organizations',
+    organizations_only: 'Organization consent only',
+    show_more: 'Show {{count}} more',
+    show_less: 'Show less',
+    disconnect: 'Disconnect',
+    disconnect_title: 'Disconnect {{organization}} from {{app}}?',
+    disconnect_description:
+      'This revokes {{user}}’s consent for {{app}} to access {{organization}}. Membership and other authorizations won’t change.',
+    revoke_all: 'Revoke all access',
+    revoke_all_title: 'Revoke all access for {{app}}?',
+    revoke_all_description:
+      'This revokes {{app}}’s access to {{user}}’s account on all devices and clears all organization consents for this app. {{user}} will need to authorize it again.',
+    revoke_organizations_description:
+      'This clears all of {{user}}’s saved organization consents for {{app}}: {{organizations}}.',
+    token_warning: 'Previously issued access tokens may remain valid until they expire.',
+    retry_title: 'Revoke the remaining device access for {{app}}?',
+    disconnect_failed: 'Couldn’t disconnect {{organization}} from {{app}}.',
+    clear_failed: 'Couldn’t clear organization access. No device grants were revoked.',
+    organizations_cleared: 'Organization access was cleared.',
+    remaining_grants: 'Remaining device grants: {{count}}.',
+    access_changed: 'Access has changed. Review the current access before revoking it.',
+    refresh_failed: 'Couldn’t verify the result. Reload to check the remaining access.',
+    cleanup_failed: 'A grant for {{app}} was revoked, but session cleanup was incomplete.',
   },
   connections: {
     title: 'Connection',

@@ -191,6 +191,32 @@ const user_details = {
     revoke_access_title: 'アクセスを取り消しますか？',
     revoke_access_description:
       'この操作により、すべてのデバイスでこのユーザーのアカウントに対するアプリのアクセスが取り消されます。アクセスを復元するには、ユーザーによる再認可が必要です。すでに発行されたアクセストークンは、有効期限が切れるまで有効なままの場合があります。',
+    organizations: '許可済みの組織',
+    organizations_only: '組織の同意のみ',
+    show_more: 'さらに {{count}} 件を表示',
+    show_less: '折りたたむ',
+    disconnect: '接続を解除',
+    disconnect_title: '{{app}} と {{organization}} の接続を解除しますか？',
+    disconnect_description:
+      '{{user}} が {{app}} に許可した {{organization}} へのアクセスのみを取り消します。組織への所属や他の許可は変わりません。',
+    revoke_all: 'すべてのアクセスを取り消す',
+    revoke_all_title: '{{app}} のすべてのアクセスを取り消しますか？',
+    revoke_all_description:
+      'すべてのデバイスで {{app}} から {{user}} のアカウントへのアクセスを取り消し、このアプリに対するすべての組織の同意を削除します。{{user}} は再度許可する必要があります。',
+    revoke_organizations_description:
+      '{{user}} が {{app}} に対して保存したすべての組織の同意を削除します：{{organizations}}。',
+    token_warning: '発行済みのアクセストークンは、有効期限まで使用できる場合があります。',
+    retry_title: '{{app}} に残っているデバイスのアクセス許可を取り消しますか？',
+    disconnect_failed: '{{app}} と {{organization}} の接続を解除できませんでした。',
+    clear_failed: '組織の同意を削除できなかったため、デバイスのアクセス許可は取り消していません。',
+    organizations_cleared: '組織の同意を削除しました。',
+    remaining_grants: '残りのデバイスのアクセス許可：{{count}} 件。',
+    access_changed:
+      'アクセス権が変更されました。現在のアクセス権を確認してから取り消してください。',
+    refresh_failed:
+      '結果を確認できませんでした。再読み込みして残りのアクセス許可を確認してください。',
+    cleanup_failed:
+      '{{app}} のアクセス許可を取り消しましたが、セッション情報の削除が完了しませんでした。',
   },
   connections: {
     title: '接続',

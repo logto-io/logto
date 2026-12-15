@@ -200,6 +200,32 @@ const user_details = {
     revoke_access_title: "Révoquer l'accès ?",
     revoke_access_description:
       "Cette action révoquera l'accès de l'application au compte de cet utilisateur sur tous les appareils. L'utilisateur devra la réautoriser pour rétablir l'accès. Les jetons d'accès déjà émis peuvent rester valides jusqu'à leur expiration.",
+    organizations: 'Organisations',
+    organizations_only: 'Autorisations d’organisation uniquement',
+    show_more: 'Afficher {{count}} de plus',
+    show_less: 'Afficher moins',
+    disconnect: 'Déconnecter',
+    disconnect_title: 'Déconnecter {{organization}} de {{app}} ?',
+    disconnect_description:
+      'Seule l’autorisation accordée par {{user}} à {{app}} pour accéder à {{organization}} sera révoquée. L’adhésion et les autres autorisations restent inchangées.',
+    revoke_all: 'Révoquer tous les accès',
+    revoke_all_title: 'Révoquer tous les accès de {{app}} ?',
+    revoke_all_description:
+      '{{app}} perdra l’accès au compte de {{user}} sur tous les appareils et toutes les autorisations d’organisation de cette application seront supprimées. {{user}} devra l’autoriser à nouveau.',
+    revoke_organizations_description:
+      'Toutes les autorisations d’organisation enregistrées par {{user}} pour {{app}} seront supprimées : {{organizations}}.',
+    token_warning: 'Les jetons d’accès déjà émis peuvent rester valides jusqu’à leur expiration.',
+    retry_title: 'Révoquer les accès restants de {{app}} sur les appareils ?',
+    disconnect_failed: 'Impossible de déconnecter {{organization}} de {{app}}.',
+    clear_failed:
+      'Impossible de supprimer les autorisations d’organisation. Aucun accès sur les appareils n’a été révoqué.',
+    organizations_cleared: 'Les autorisations d’organisation ont été supprimées.',
+    remaining_grants: 'Autorisations restantes sur les appareils : {{count}}.',
+    access_changed: 'Les accès ont changé. Vérifiez-les avant de les révoquer.',
+    refresh_failed:
+      'Impossible de vérifier le résultat. Rechargez la liste pour vérifier les accès restants.',
+    cleanup_failed:
+      'Une autorisation de {{app}} a été révoquée, mais le nettoyage des sessions est incomplet.',
   },
   connections: {
     title: 'Connexion',
