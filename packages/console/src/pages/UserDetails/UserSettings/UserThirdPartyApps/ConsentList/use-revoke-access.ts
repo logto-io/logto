@@ -28,7 +28,10 @@ function useRevokeAccess(userId: string) {
         await api.delete(`${path}/${organization.id}`, { retry: 0 });
       } catch {
         toast.error(
-          t('disconnect_failed', { app: applicationName, organization: organization.name })
+          t('revoke_organization_access_failed', {
+            app: applicationName,
+            organization: organization.name,
+          })
         );
       }
       return;

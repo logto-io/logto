@@ -46,7 +46,7 @@ function ConsentRow({ app, userName, isReadOnly, onRevoke }: Props) {
     const values = { app: name, user: userName, organization: organization?.name };
     const description = () => {
       if (organization) {
-        return t('disconnect_description', values);
+        return t('revoke_organization_access_description', values);
       }
       if (grantIds.length === 0) {
         return t('revoke_organizations_description', {
@@ -61,7 +61,7 @@ function ConsentRow({ app, userName, isReadOnly, onRevoke }: Props) {
     const [confirmed] = await show({
       title: (
         <DangerousRaw>
-          {t(organization ? 'disconnect_title' : 'revoke_all_title', values)}
+          {t(organization ? 'revoke_organization_access_title' : 'revoke_all_title', values)}
         </DangerousRaw>
       ),
       className: styles.confirmation,
@@ -75,7 +75,7 @@ function ConsentRow({ app, userName, isReadOnly, onRevoke }: Props) {
               </>
             ),
       confirmButtonText: organization
-        ? 'user_details.third_party_apps.disconnect'
+        ? 'user_details.third_party_apps.revoke_organization_access'
         : 'user_details.third_party_apps.revoke_all',
     });
     if (!confirmed) {
@@ -132,7 +132,7 @@ function ConsentRow({ app, userName, isReadOnly, onRevoke }: Props) {
                   <IconButton
                     size="small"
                     disabled={pending}
-                    aria-label={t('disconnect_title', {
+                    aria-label={t('revoke_organization_access_title', {
                       app: name,
                       organization: label(organization),
                     })}

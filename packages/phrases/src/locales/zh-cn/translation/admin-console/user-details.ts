@@ -183,10 +183,10 @@ const user_details = {
     organizations: '已授权组织',
     show_more: '另有 {{count}} 个组织',
     show_less: '收起组织',
-    disconnect: '断开',
-    disconnect_title: '断开 {{app}} 与{{organization}}的授权？',
-    disconnect_description:
-      '仅撤销 {{user}} 授予 {{app}} 的{{organization}}访问权限。组织成员身份和其他授权都不变。',
+    revoke_organization_access: '撤销授权',
+    revoke_organization_access_title: '撤销 {{app}} 对 {{organization}} 的访问权限？',
+    revoke_organization_access_description:
+      '仅撤销 {{user}} 授予 {{app}} 访问 {{organization}} 的权限。{{user}} 的组织成员身份和其他授权不变。',
     revoke_all: '撤销全部授权',
     revoke_all_title: '撤销 {{app}} 的全部授权？',
     revoke_all_description:
@@ -194,7 +194,8 @@ const user_details = {
     revoke_organizations_description:
       '将清除 {{user}} 对 {{app}} 保留的全部组织授权：{{organizations}}。',
     token_warning: '已签发的访问令牌在过期前可能仍然有效。',
-    disconnect_failed: '未能断开 {{app}} 与{{organization}}的授权。',
+    revoke_organization_access_failed:
+      '未能撤销 {{app}} 对 {{organization}} 的访问权限，请稍后重试。',
     clear_failed: '未能清空组织授权，未尝试撤销设备授权。',
     grants_failed: '未能撤销 {{app}} 的 {{count}} 条设备授权，请稍后重试。',
     grants_failed_other: '未能撤销 {{app}} 的 {{count}} 条设备授权，请稍后重试。',

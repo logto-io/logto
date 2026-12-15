@@ -192,9 +192,9 @@ const user_details = {
     organizations: '승인된 조직',
     show_more: '{{count}}개 더 보기',
     show_less: '접기',
-    disconnect: '연결 해제',
-    disconnect_title: '{{app}}에서 {{organization}} 연결을 해제할까요?',
-    disconnect_description:
+    revoke_organization_access: '접근 권한 취소',
+    revoke_organization_access_title: '{{app}}의 {{organization}} 접근 권한을 취소할까요?',
+    revoke_organization_access_description:
       '{{user}} 님이 {{app}}에 부여한 {{organization}} 접근 권한만 취소합니다. 조직 멤버십과 다른 권한은 그대로 유지됩니다.',
     revoke_all: '모든 접근 권한 취소',
     revoke_all_title: '{{app}}의 모든 접근 권한을 취소할까요?',
@@ -203,7 +203,8 @@ const user_details = {
     revoke_organizations_description:
       '{{user}} 님이 {{app}}에 저장한 모든 조직 동의를 삭제합니다: {{organizations}}.',
     token_warning: '이미 발급된 액세스 토큰은 만료될 때까지 유효할 수 있습니다.',
-    disconnect_failed: '{{app}}에서 {{organization}} 연결을 해제할 수 없습니다.',
+    revoke_organization_access_failed:
+      '{{app}}의 {{organization}} 접근 권한을 취소하지 못했습니다. 나중에 다시 시도해 주세요.',
     clear_failed: '조직 동의를 삭제하지 못해 기기 접근 권한을 취소하지 않았습니다.',
     grants_failed:
       '{{app}}의 기기 접근 권한 {{count}}개를 취소하지 못했습니다. 잠시 후 다시 시도해 주세요.',

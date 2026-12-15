@@ -201,9 +201,9 @@ const user_details = {
     organizations: 'Organizzazioni',
     show_more: 'Mostra altri {{count}}',
     show_less: 'Mostra meno',
-    disconnect: 'Disconnetti',
-    disconnect_title: 'Disconnettere {{organization}} da {{app}}?',
-    disconnect_description:
+    revoke_organization_access: 'Revoca accesso',
+    revoke_organization_access_title: 'Revocare l’accesso di {{app}} a {{organization}}?',
+    revoke_organization_access_description:
       'Verrà revocato solo il consenso di {{user}} per l’accesso di {{app}} a {{organization}}. L’appartenenza e le altre autorizzazioni non cambieranno.',
     revoke_all: 'Revoca tutti gli accessi',
     revoke_all_title: 'Revocare tutti gli accessi di {{app}}?',
@@ -212,7 +212,8 @@ const user_details = {
     revoke_organizations_description:
       'Verranno rimossi tutti i consensi per le organizzazioni salvati da {{user}} per {{app}}: {{organizations}}.',
     token_warning: 'I token di accesso già emessi potrebbero restare validi fino alla scadenza.',
-    disconnect_failed: 'Impossibile disconnettere {{organization}} da {{app}}.',
+    revoke_organization_access_failed:
+      'Impossibile revocare l’accesso di {{app}} a {{organization}}. Riprova più tardi.',
     clear_failed:
       'Impossibile rimuovere i consensi per le organizzazioni. Nessun accesso è stato revocato sui dispositivi.',
     grants_failed:

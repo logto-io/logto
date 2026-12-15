@@ -199,9 +199,10 @@ const user_details = {
     organizations: 'Организации',
     show_more: 'Показать ещё {{count}}',
     show_less: 'Свернуть',
-    disconnect: 'Отключить',
-    disconnect_title: 'Отключить {{organization}} от {{app}}?',
-    disconnect_description:
+    revoke_organization_access: 'Отозвать доступ',
+    revoke_organization_access_title:
+      'Отозвать доступ приложения {{app}} к организации {{organization}}?',
+    revoke_organization_access_description:
       'Будет отозвано только разрешение пользователя {{user}} на доступ приложения {{app}} к организации {{organization}}. Членство и другие разрешения не изменятся.',
     revoke_all: 'Отозвать весь доступ',
     revoke_all_title: 'Отозвать весь доступ приложения {{app}}?',
@@ -211,7 +212,8 @@ const user_details = {
       'Будут удалены все сохранённые разрешения пользователя {{user}} на доступ приложения {{app}} к организациям: {{organizations}}.',
     token_warning:
       'Уже выданные токены доступа могут оставаться действительными до истечения срока действия.',
-    disconnect_failed: 'Не удалось отключить {{organization}} от {{app}}.',
+    revoke_organization_access_failed:
+      'Не удалось отозвать доступ приложения {{app}} к организации {{organization}}. Повторите попытку позже.',
     clear_failed:
       'Не удалось удалить разрешения на доступ к организациям. Доступ на устройствах не отозван.',
     grants_failed:

@@ -194,9 +194,9 @@ const user_details = {
     organizations: '許可済みの組織',
     show_more: 'さらに {{count}} 件を表示',
     show_less: '折りたたむ',
-    disconnect: '接続を解除',
-    disconnect_title: '{{app}} と {{organization}} の接続を解除しますか？',
-    disconnect_description:
+    revoke_organization_access: 'アクセスを取り消す',
+    revoke_organization_access_title: '{{app}} の {{organization}} へのアクセスを取り消しますか？',
+    revoke_organization_access_description:
       '{{user}} が {{app}} に許可した {{organization}} へのアクセスのみを取り消します。組織への所属や他の許可は変わりません。',
     revoke_all: 'すべてのアクセスを取り消す',
     revoke_all_title: '{{app}} のすべてのアクセスを取り消しますか？',
@@ -205,7 +205,8 @@ const user_details = {
     revoke_organizations_description:
       '{{user}} が {{app}} に対して保存したすべての組織の同意を削除します：{{organizations}}。',
     token_warning: '発行済みのアクセストークンは、有効期限まで使用できる場合があります。',
-    disconnect_failed: '{{app}} と {{organization}} の接続を解除できませんでした。',
+    revoke_organization_access_failed:
+      '{{app}} の {{organization}} へのアクセスを取り消せませんでした。しばらくしてからもう一度お試しください。',
     clear_failed: '組織の同意を削除できなかったため、デバイスのアクセス許可は取り消していません。',
     grants_failed:
       '{{app}} のデバイスのアクセス許可を {{count}} 件取り消せませんでした。しばらくしてからもう一度お試しください。',

@@ -194,9 +194,10 @@ const user_details = {
     organizations: 'องค์กร',
     show_more: 'แสดงอีก {{count}} รายการ',
     show_less: 'แสดงน้อยลง',
-    disconnect: 'ยกเลิกการเชื่อมต่อ',
-    disconnect_title: 'ยกเลิกการเชื่อมต่อ {{organization}} จาก {{app}} หรือไม่',
-    disconnect_description:
+    revoke_organization_access: 'เพิกถอนการเข้าถึง',
+    revoke_organization_access_title:
+      'เพิกถอนสิทธิ์ของ {{app}} ในการเข้าถึง {{organization}} หรือไม่',
+    revoke_organization_access_description:
       'การดำเนินการนี้จะเพิกถอนเฉพาะความยินยอมที่ {{user}} ให้ {{app}} เข้าถึง {{organization}} โดยจะไม่เปลี่ยนแปลงสมาชิกภาพและสิทธิ์อื่น ๆ',
     revoke_all: 'เพิกถอนการเข้าถึงทั้งหมด',
     revoke_all_title: 'เพิกถอนการเข้าถึงทั้งหมดของ {{app}} หรือไม่',
@@ -205,7 +206,8 @@ const user_details = {
     revoke_organizations_description:
       'การดำเนินการนี้จะลบความยินยอมสำหรับองค์กรทั้งหมดที่ {{user}} บันทึกไว้ให้ {{app}} ได้แก่ {{organizations}}',
     token_warning: 'โทเค็นการเข้าถึงที่ออกไปแล้วอาจยังใช้ได้จนกว่าจะหมดอายุ',
-    disconnect_failed: 'ยกเลิกการเชื่อมต่อ {{organization}} จาก {{app}} ไม่ได้',
+    revoke_organization_access_failed:
+      'ไม่สามารถเพิกถอนสิทธิ์ของ {{app}} ในการเข้าถึง {{organization}} ได้ โปรดลองอีกครั้งในภายหลัง',
     clear_failed: 'ลบความยินยอมสำหรับองค์กรไม่ได้ จึงไม่ได้เพิกถอนสิทธิ์บนอุปกรณ์',
     grants_failed:
       'เพิกถอนสิทธิ์บนอุปกรณ์ของ {{app}} ไม่สำเร็จ {{count}} รายการ โปรดลองอีกครั้งในภายหลัง',

@@ -202,9 +202,9 @@ const user_details = {
     organizations: 'Organisationen',
     show_more: '{{count}} weitere anzeigen',
     show_less: 'Weniger anzeigen',
-    disconnect: 'Trennen',
-    disconnect_title: '{{organization}} von {{app}} trennen?',
-    disconnect_description:
+    revoke_organization_access: 'Zugriff widerrufen',
+    revoke_organization_access_title: 'Zugriff von {{app}} auf {{organization}} widerrufen?',
+    revoke_organization_access_description:
       'Damit wird nur die Freigabe von {{user}} für den Zugriff von {{app}} auf {{organization}} widerrufen. Mitgliedschaft und andere Freigaben bleiben unverändert.',
     revoke_all: 'Alle Zugriffe widerrufen',
     revoke_all_title: 'Alle Zugriffe für {{app}} widerrufen?',
@@ -213,7 +213,8 @@ const user_details = {
     revoke_organizations_description:
       'Alle gespeicherten Organisationsfreigaben von {{user}} für {{app}} werden gelöscht: {{organizations}}.',
     token_warning: 'Bereits ausgestellte Zugriffstoken können bis zum Ablauf gültig bleiben.',
-    disconnect_failed: '{{organization}} konnte nicht von {{app}} getrennt werden.',
+    revoke_organization_access_failed:
+      'Der Zugriff von {{app}} auf {{organization}} konnte nicht widerrufen werden. Bitte versuche es später erneut.',
     clear_failed:
       'Organisationsfreigaben konnten nicht gelöscht werden. Keine Gerätezugriffe wurden widerrufen.',
     grants_failed:

@@ -184,10 +184,10 @@ const user_details = {
     organizations: '已授權組織',
     show_more: '另有 {{count}} 個組織',
     show_less: '收起組織',
-    disconnect: '中斷連結',
-    disconnect_title: '中斷 {{app}} 與{{organization}}的連結？',
-    disconnect_description:
-      '只撤銷 {{user}} 授予 {{app}} 的{{organization}}存取權。組織成員資格和其他授權維持不變。',
+    revoke_organization_access: '撤銷授權',
+    revoke_organization_access_title: '撤銷 {{app}} 對 {{organization}} 的存取權？',
+    revoke_organization_access_description:
+      '只撤銷 {{user}} 授予 {{app}} 存取 {{organization}} 的權限。{{user}} 的組織成員資格和其他授權維持不變。',
     revoke_all: '撤銷全部授權',
     revoke_all_title: '撤銷 {{app}} 的全部授權？',
     revoke_all_description:
@@ -195,7 +195,8 @@ const user_details = {
     revoke_organizations_description:
       '將清除 {{user}} 為 {{app}} 保留的所有組織授權：{{organizations}}。',
     token_warning: '已發出的存取權杖在到期前可能仍然有效。',
-    disconnect_failed: '無法中斷 {{app}} 與{{organization}}的連結。',
+    revoke_organization_access_failed:
+      '無法撤銷 {{app}} 對 {{organization}} 的存取權，請稍後再試。',
     clear_failed: '無法清除組織授權，未嘗試撤銷裝置授權。',
     grants_failed: '未能撤銷 {{app}} 的 {{count}} 項裝置授權，請稍後再試。',
     grants_failed_other: '未能撤銷 {{app}} 的 {{count}} 項裝置授權，請稍後再試。',

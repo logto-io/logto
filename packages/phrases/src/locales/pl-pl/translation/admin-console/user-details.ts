@@ -198,9 +198,10 @@ const user_details = {
     organizations: 'Organizacje',
     show_more: 'Pokaż więcej ({{count}})',
     show_less: 'Pokaż mniej',
-    disconnect: 'Odłącz',
-    disconnect_title: 'Odłączyć {{organization}} od {{app}}?',
-    disconnect_description:
+    revoke_organization_access: 'Cofnij dostęp',
+    revoke_organization_access_title:
+      'Cofnąć dostęp aplikacji {{app}} do organizacji {{organization}}?',
+    revoke_organization_access_description:
       'Cofniesz tylko zgodę użytkownika {{user}} na dostęp aplikacji {{app}} do organizacji {{organization}}. Członkostwo i pozostałe uprawnienia nie zmienią się.',
     revoke_all: 'Cofnij cały dostęp',
     revoke_all_title: 'Cofnąć cały dostęp aplikacji {{app}}?',
@@ -209,7 +210,8 @@ const user_details = {
     revoke_organizations_description:
       'Usuniesz wszystkie zapisane zgody użytkownika {{user}} na dostęp aplikacji {{app}} do organizacji: {{organizations}}.',
     token_warning: 'Wydane tokeny dostępu mogą pozostać ważne do czasu wygaśnięcia.',
-    disconnect_failed: 'Nie udało się odłączyć {{organization}} od {{app}}.',
+    revoke_organization_access_failed:
+      'Nie udało się cofnąć dostępu aplikacji {{app}} do organizacji {{organization}}. Spróbuj ponownie później.',
     clear_failed:
       'Nie udało się usunąć zgód na dostęp do organizacji. Nie cofnięto dostępu na urządzeniach.',
     grants_failed:

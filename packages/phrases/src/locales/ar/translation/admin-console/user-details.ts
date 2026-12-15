@@ -194,9 +194,9 @@ const user_details = {
     organizations: 'المؤسسات',
     show_more: 'عرض {{count}} إضافية',
     show_less: 'عرض أقل',
-    disconnect: 'قطع الاتصال',
-    disconnect_title: 'قطع اتصال {{organization}} بتطبيق {{app}}؟',
-    disconnect_description:
+    revoke_organization_access: 'إلغاء صلاحية الوصول',
+    revoke_organization_access_title: 'إلغاء صلاحية وصول {{app}} إلى {{organization}}؟',
+    revoke_organization_access_description:
       'سيؤدي هذا إلى إلغاء موافقة {{user}} على وصول {{app}} إلى {{organization}} فقط. لن تتغير العضوية أو الأذونات الأخرى.',
     revoke_all: 'إلغاء كل صلاحيات الوصول',
     revoke_all_title: 'إلغاء كل صلاحيات وصول {{app}}؟',
@@ -205,7 +205,8 @@ const user_details = {
     revoke_organizations_description:
       'ستُحذف كل موافقات {{user}} المحفوظة لوصول {{app}} إلى المؤسسات التالية: {{organizations}}.',
     token_warning: 'قد تظل رموز الوصول الصادرة سابقًا صالحة حتى انتهاء صلاحيتها.',
-    disconnect_failed: 'تعذر قطع اتصال {{organization}} بتطبيق {{app}}.',
+    revoke_organization_access_failed:
+      'تعذر إلغاء صلاحية وصول {{app}} إلى {{organization}}. يُرجى المحاولة مرة أخرى لاحقًا.',
     clear_failed: 'تعذر حذف موافقات المؤسسات. لم يتم إلغاء أي إذن على الأجهزة.',
     grants_failed:
       'تعذر إلغاء بعض أذونات الأجهزة لتطبيق {{app}}. عدد الأذونات التي لم تُلغَ: {{count}}. يُرجى المحاولة مرة أخرى لاحقًا.',

@@ -69,7 +69,7 @@ const applicationConsents = [
 const consentsPath = 'api/applications/app-taskboard/users/user-alice/consent-organizations';
 const grantsPath = 'api/users/user-alice/grants';
 const revokeTaskBoard = 'Revoke all access for TaskBoard?';
-const disconnectEngineering = 'Disconnect Engineering from TaskBoard?';
+const revokeEngineering = 'Revoke TaskBoard’s access to Engineering?';
 
 const renderApps = () => {
   const { container } = render(
@@ -146,18 +146,19 @@ describe('Alice’s authorized third-party apps', () => {
     expect(screen.queryByText('Engineering (org-east)')).toBeNull();
   });
 
-  it('cancels without writing and disconnects only Engineering after confirmation', async () => {
+  it('revokes TaskBoard’s access to Engineering only after confirmation', async () => {
     renderApps();
-    await click(disconnectEngineering);
+    await click(revokeEngineering);
+    expect(screen.getByRole('dialog').textContent).toContain(revokeEngineering);
     expect(screen.getByRole('dialog').textContent).toContain('Alice');
     confirm('Cancel');
     expect(mockDelete).not.toHaveBeenCalled();
-    await click(disconnectEngineering);
+    await click(revokeEngineering);
     fetchGrants.mockResolvedValue({
       grants,
       applicationConsents: [{ application: taskBoard, organizations: [marketing] }],
     });
-    confirm('Disconnect');
+    confirm('Revoke access');
     await waitFor(() => {
       expect(screen.queryByText('Engineering')).toBeNull();
     });
@@ -166,18 +167,20 @@ describe('Alice’s authorized third-party apps', () => {
     expect(mockDelete.mock.calls).toEqual([[`${consentsPath}/org-engineering`, { retry: 0 }]]);
   });
 
-  it('keeps a failed disconnect scoped to Engineering', async () => {
+  it('shows a toast and lets admins retry revoking access to Engineering', async () => {
     mockDelete.mockRejectedValueOnce(new Error('Offline'));
     renderApps();
-    await click(disconnectEngineering);
-    confirm('Disconnect');
-    await screen.findByText('Couldn’t disconnect Engineering from TaskBoard.');
-    expect(screen.getByRole('list').textContent).not.toContain('Couldn’t disconnect');
+    await click(revokeEngineering);
+    confirm('Revoke access');
+    await screen.findByText(
+      'Couldn’t revoke TaskBoard’s access to Engineering. Please try again later.'
+    );
+    expect(screen.getByRole('list').textContent).not.toContain('Couldn’t revoke');
     expect(screen.getByText('Engineering')).toBeTruthy();
     expect(fetchGrants).toHaveBeenCalledTimes(2);
     expect(mockPut).not.toHaveBeenCalled();
-    await click(disconnectEngineering);
-    confirm('Disconnect');
+    await click(revokeEngineering);
+    confirm('Revoke access');
     await waitFor(() => {
       expect(mockDelete).toHaveBeenCalledTimes(2);
     });
@@ -236,7 +239,7 @@ describe('Alice’s authorized third-party apps', () => {
     });
     expect(mockDelete).not.toHaveBeenCalled();
     expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: disconnectEngineering }).disabled
+      screen.getByRole<HTMLButtonElement>('button', { name: revokeEngineering }).disabled
     ).toBe(true);
     finishClear();
     await screen.findByText(

@@ -201,9 +201,10 @@ const user_details = {
     organizations: 'Kuruluşlar',
     show_more: '{{count}} tane daha göster',
     show_less: 'Daha az göster',
-    disconnect: 'Bağlantıyı kes',
-    disconnect_title: '{{organization}} ile {{app}} arasındaki bağlantı kesilsin mi?',
-    disconnect_description:
+    revoke_organization_access: 'Erişimi iptal et',
+    revoke_organization_access_title:
+      '{{app}} uygulamasının {{organization}} erişimi iptal edilsin mi?',
+    revoke_organization_access_description:
       'Yalnızca {{user}} tarafından {{app}} uygulamasına verilen {{organization}} erişim izni iptal edilir. Üyelik ve diğer izinler değişmez.',
     revoke_all: 'Tüm erişimi iptal et',
     revoke_all_title: '{{app}} için tüm erişim iptal edilsin mi?',
@@ -212,7 +213,8 @@ const user_details = {
     revoke_organizations_description:
       '{{user}} tarafından {{app}} için kaydedilen tüm kuruluş izinleri kaldırılır: {{organizations}}.',
     token_warning: 'Daha önce verilen erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
-    disconnect_failed: '{{organization}} ile {{app}} arasındaki bağlantı kesilemedi.',
+    revoke_organization_access_failed:
+      '{{app}} uygulamasının {{organization}} erişimi iptal edilemedi. Lütfen daha sonra tekrar deneyin.',
     clear_failed: 'Kuruluş izinleri kaldırılamadı. Cihaz erişimi iptal edilmedi.',
     grants_failed:
       '{{app}} için {{count}} cihaz izni iptal edilemedi. Lütfen daha sonra tekrar deneyin.',

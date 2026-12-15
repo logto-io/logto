@@ -194,9 +194,9 @@ const user_details = {
     organizations: 'سازمان‌ها',
     show_more: 'نمایش {{count}} مورد دیگر',
     show_less: 'نمایش کمتر',
-    disconnect: 'قطع ارتباط',
-    disconnect_title: 'ارتباط {{organization}} با {{app}} قطع شود؟',
-    disconnect_description:
+    revoke_organization_access: 'لغو دسترسی',
+    revoke_organization_access_title: 'دسترسی {{app}} به {{organization}} لغو شود؟',
+    revoke_organization_access_description:
       'فقط مجوزی که {{user}} برای دسترسی {{app}} به {{organization}} داده است لغو می‌شود. عضویت و سایر مجوزها تغییری نمی‌کنند.',
     revoke_all: 'لغو همهٔ دسترسی‌ها',
     revoke_all_title: 'همهٔ دسترسی‌های {{app}} لغو شوند؟',
@@ -205,7 +205,8 @@ const user_details = {
     revoke_organizations_description:
       'همهٔ مجوزهای سازمانی ذخیره‌شدهٔ {{user}} برای {{app}} حذف می‌شوند: {{organizations}}.',
     token_warning: 'توکن‌های دسترسی صادرشده ممکن است تا زمان انقضا معتبر بمانند.',
-    disconnect_failed: 'قطع ارتباط {{organization}} با {{app}} ممکن نشد.',
+    revoke_organization_access_failed:
+      'لغو دسترسی {{app}} به {{organization}} ممکن نشد. لطفاً بعداً دوباره تلاش کنید.',
     clear_failed: 'حذف مجوزهای سازمانی ممکن نشد. دسترسی در دستگاه‌ها لغو نشد.',
     grants_failed: 'لغو {{count}} مجوز دستگاه برای {{app}} ممکن نشد. لطفاً بعداً دوباره تلاش کنید.',
     grants_failed_other:

@@ -197,10 +197,10 @@ const user_details = {
     organizations: 'Organizations',
     show_more: 'Show {{count}} more',
     show_less: 'Show less',
-    disconnect: 'Disconnect',
-    disconnect_title: 'Disconnect {{organization}} from {{app}}?',
-    disconnect_description:
-      'This revokes {{user}}’s consent for {{app}} to access {{organization}}. Membership and other authorizations won’t change.',
+    revoke_organization_access: 'Revoke access',
+    revoke_organization_access_title: 'Revoke {{app}}’s access to {{organization}}?',
+    revoke_organization_access_description:
+      'This revokes {{user}}’s consent for {{app}} to access {{organization}}. {{user}}’s membership and other authorizations won’t change.',
     revoke_all: 'Revoke all access',
     revoke_all_title: 'Revoke all access for {{app}}?',
     revoke_all_description:
@@ -208,7 +208,8 @@ const user_details = {
     revoke_organizations_description:
       'This clears all of {{user}}’s saved organization consents for {{app}}: {{organizations}}.',
     token_warning: 'Previously issued access tokens may remain valid until they expire.',
-    disconnect_failed: 'Couldn’t disconnect {{organization}} from {{app}}.',
+    revoke_organization_access_failed:
+      'Couldn’t revoke {{app}}’s access to {{organization}}. Please try again later.',
     clear_failed: 'Couldn’t clear organization access. No device grants were revoked.',
     grants_failed:
       'Couldn’t revoke {{count}} device authorization for {{app}}. Please try again later.',

@@ -203,9 +203,9 @@ const user_details = {
     organizations: 'Organisations',
     show_more: 'Afficher {{count}} de plus',
     show_less: 'Afficher moins',
-    disconnect: 'Déconnecter',
-    disconnect_title: 'Déconnecter {{organization}} de {{app}} ?',
-    disconnect_description:
+    revoke_organization_access: 'Révoquer l’accès',
+    revoke_organization_access_title: 'Révoquer l’accès de {{app}} à {{organization}} ?',
+    revoke_organization_access_description:
       'Seule l’autorisation accordée par {{user}} à {{app}} pour accéder à {{organization}} sera révoquée. L’adhésion et les autres autorisations restent inchangées.',
     revoke_all: 'Révoquer tous les accès',
     revoke_all_title: 'Révoquer tous les accès de {{app}} ?',
@@ -214,7 +214,8 @@ const user_details = {
     revoke_organizations_description:
       'Toutes les autorisations d’organisation enregistrées par {{user}} pour {{app}} seront supprimées : {{organizations}}.',
     token_warning: 'Les jetons d’accès déjà émis peuvent rester valides jusqu’à leur expiration.',
-    disconnect_failed: 'Impossible de déconnecter {{organization}} de {{app}}.',
+    revoke_organization_access_failed:
+      'Impossible de révoquer l’accès de {{app}} à {{organization}}. Veuillez réessayer plus tard.',
     clear_failed:
       'Impossible de supprimer les autorisations d’organisation. Aucun accès sur les appareils n’a été révoqué.',
     grants_failed:
