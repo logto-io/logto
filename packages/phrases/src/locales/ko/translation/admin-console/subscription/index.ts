@@ -78,7 +78,7 @@ const subscription = {
   billing_customer_modal: {
     title: '결제 계정 선택',
     description:
-      '이 구독의 결제를 담당할 계정을 선택하거나 새 계정을 시작하세요. 다음 페이지에서 결제 세부 정보를 변경할 수 있습니다.',
+      '기존 결제 계정을 선택하거나 새 계정을 만드세요. 다음 페이지에서 결제 세부 정보를 변경할 수 있습니다.',
     account: '결제 계정',
     new_account: '새 결제 계정',
     default_account: '기본값',

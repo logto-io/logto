@@ -155,6 +155,7 @@ function Messaging() {
         <TopUp
           key={currentTenantId}
           fee={wallet.data.topUpFee}
+          hasOwnBillingCustomer={wallet.data.hasOwnBillingCustomer}
           onBeforeLeave={confirmLeave}
           onClose={() => {
             setIsTopUpOpen(false);

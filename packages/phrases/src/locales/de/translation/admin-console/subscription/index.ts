@@ -80,7 +80,7 @@ const subscription = {
   billing_customer_modal: {
     title: 'Wähle ein Abrechnungskonto',
     description:
-      'Wähle das Abrechnungskonto aus, das für dieses Abonnement zahlt, oder starte ein neues. Du kannst die Zahlungsdetails auf der nächsten Seite ändern.',
+      'Wähle ein bestehendes Abrechnungskonto aus oder erstelle ein neues. Du kannst die Zahlungsdetails auf der nächsten Seite ändern.',
     account: 'Abrechnungskonto',
     new_account: 'Neues Abrechnungskonto',
     default_account: 'Standard',

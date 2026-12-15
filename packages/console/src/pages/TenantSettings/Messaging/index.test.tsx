@@ -49,6 +49,7 @@ jest.mock('@/contexts/TenantsProvider', () => ({
 jest.mock('@/hooks/use-theme', () => ({ __esModule: true, default: () => 'light' }));
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
 jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
+jest.mock('@/cloud/hooks/use-cloud-api', () => ({ useCloudApi: () => ({}) }));
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('@/ds-components/OverlayScrollbar', () => ({
   __esModule: true,
@@ -94,6 +95,7 @@ const renderMessaging = (initialEntries = ['/']) => {
 };
 
 const defaultWallet: MessagingWallet = {
+  hasOwnBillingCustomer: true,
   paidBalanceMicroUsd: 20_000_000,
   smsDailySpendMicroUsd: 0,
   smsDailySpendLimitMicroUsd: 50_000_000,

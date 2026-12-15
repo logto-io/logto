@@ -12,6 +12,7 @@ import DangerousRaw from '@/ds-components/DangerousRaw';
 import FormField from '@/ds-components/FormField';
 import ModalLayout from '@/ds-components/ModalLayout';
 import TextInput from '@/ds-components/TextInput';
+import { useBillingCustomerChoice } from '@/hooks/use-billing-customer-choice';
 import modalStyles from '@/scss/modal.module.scss';
 
 import styles from './index.module.scss';
@@ -19,14 +20,16 @@ import { formatMicroUsd, getTopUpFeeCents, parseUsdCents } from './utils';
 
 type Props = {
   readonly fee: MessagingWallet['topUpFee'];
+  readonly hasOwnBillingCustomer: boolean;
   readonly onBeforeLeave: () => Promise<boolean>;
   readonly onClose: () => void;
 };
 
-function TopUp({ fee, onBeforeLeave, onClose }: Props) {
+function TopUp({ fee, hasOwnBillingCustomer, onBeforeLeave, onClose }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { currentTenantId } = useContext(TenantsContext);
   const api = useMessagingApi();
+  const { chooseBillingCustomer } = useBillingCustomerChoice('wallet');
   const [amount, setAmount] = useState('20');
   const [isLoading, setIsLoading] = useState(false);
   const amountCents = parseUsdCents(amount);
@@ -46,10 +49,15 @@ function TopUp({ fee, onBeforeLeave, onClose }: Props) {
         return;
       }
 
+      const choice = await chooseBillingCustomer({ hasBillingCustomer: hasOwnBillingCustomer });
+      if (!choice) {
+        return;
+      }
+
       const result = await api
         .post(`${getMessagingWalletKey(currentTenantId)}/top-up-checkout`, {
           retry: 0,
-          json: { amountCents },
+          json: { amountCents, ...choice },
         })
         .json<TopUpCheckout>();
       if (!result.redirectUri) {

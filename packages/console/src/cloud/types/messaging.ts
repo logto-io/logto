@@ -2,6 +2,7 @@ import { type Nullable } from '@silverhand/essentials';
 
 // Mirrors cloud PRs #2415 and #2416 until their routers are published in @logto/cloud.
 export type MessagingWallet = {
+  hasOwnBillingCustomer: boolean;
   paidBalanceMicroUsd: number;
   smsDailySpendMicroUsd: number;
   smsDailySpendLimitMicroUsd: Nullable<number>;
