@@ -190,7 +190,6 @@ export function normalizeUserApplicationGrantGroups(
   }
 
   return Array.from(groups.values()).toSorted(
-    (previous, next) =>
-      (next.iat ?? Number.NEGATIVE_INFINITY) - (previous.iat ?? Number.NEGATIVE_INFINITY)
+    (previous, next) => (next.iat ?? 0) - (previous.iat ?? 0)
   );
 }

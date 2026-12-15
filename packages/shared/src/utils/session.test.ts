@@ -105,10 +105,11 @@ describe('getSessionDisplayInfo()', () => {
 });
 
 describe('normalizeUserApplicationGrantGroups()', () => {
-  it('merges organizations once per application and lists consent-only applications last', () => {
+  it('merges organizations once per application and keeps consent-only apps in order at the end', () => {
     const taskBoard = { id: 'app-taskboard', name: 'TaskBoard' };
     const notes = { id: 'app-notes', name: 'Notes' };
     const wiki = { id: 'app-wiki', name: 'Wiki' };
+    const calendar = { id: 'app-calendar', name: 'Calendar' };
     const engineering = { id: 'org-engineering', name: 'Engineering' };
     const marketing = { id: 'org-marketing', name: 'Marketing' };
 
@@ -130,6 +131,7 @@ describe('normalizeUserApplicationGrantGroups()', () => {
         [
           { application: wiki, organizations: [marketing] },
           { application: taskBoard, organizations: [engineering, marketing] },
+          { application: calendar, organizations: [engineering] },
         ]
       )
     ).toStrictEqual([
@@ -155,6 +157,13 @@ describe('normalizeUserApplicationGrantGroups()', () => {
         applicationName: wiki.name,
         grantIds: [],
         organizations: [marketing],
+      },
+      {
+        id: calendar.id,
+        applicationId: calendar.id,
+        applicationName: calendar.name,
+        grantIds: [],
+        organizations: [engineering],
       },
     ]);
   });
