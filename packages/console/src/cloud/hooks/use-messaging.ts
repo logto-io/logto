@@ -19,7 +19,8 @@ export const useHostedSmsAvailability = () => {
   // Built-in SMS and prepaid messaging billing.
   const isEnabled = isCloud && isDevFeaturesEnabled;
   const isEligible =
-    !isDevTenant && isPaidPlan(currentSubscription.planId, currentSubscription.isEnterprisePlan);
+    currentSubscription.isEnterprisePlan ||
+    (!isDevTenant && isPaidPlan(currentSubscription.planId, false));
 
   return { isEnabled, isEligible };
 };

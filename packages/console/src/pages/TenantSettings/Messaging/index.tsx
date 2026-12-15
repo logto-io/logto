@@ -1,8 +1,12 @@
 import { useContext, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
+import { useSWRConfig } from 'swr';
 
-import useMessaging, { useHostedSmsAvailability } from '@/cloud/hooks/use-messaging';
+import useMessaging, {
+  getMessagingWalletKey,
+  useHostedSmsAvailability,
+} from '@/cloud/hooks/use-messaging';
 import FormCard, { FormCardSkeleton } from '@/components/FormCard';
 import PageMeta from '@/components/PageMeta';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
@@ -26,6 +30,7 @@ function Messaging() {
   const { isEnabled, isEligible } = useHostedSmsAvailability();
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { wallet, countries } = useMessaging();
+  const { mutate } = useSWRConfig();
   const {
     access: { canManageTenant },
   } = useCurrentTenantScopes();
@@ -80,6 +85,8 @@ function Messaging() {
           action="general.retry"
           onClick={() => {
             void wallet.mutate();
+            const ledgerKeyPrefix = `${getMessagingWalletKey(currentTenantId)}/ledger`;
+            void mutate((key) => Array.isArray(key) && key[0] === ledgerKeyPrefix);
           }}
         >
           {t('tenants.messaging.checkout_pending')}

@@ -1,3 +1,5 @@
+import { type Nullable } from '@silverhand/essentials';
+import { HTTPError } from 'ky';
 import { useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +12,6 @@ import Button from '@/ds-components/Button';
 import Checkbox from '@/ds-components/Checkbox';
 import DangerousRaw from '@/ds-components/DangerousRaw';
 import FormField from '@/ds-components/FormField';
-import InlineNotification from '@/ds-components/InlineNotification';
 import TextInput from '@/ds-components/TextInput';
 
 import styles from './index.module.scss';
@@ -23,53 +24,85 @@ type Props = {
   readonly onDirtyChange: (isDirty: boolean) => void;
 };
 
+const toLimitStrings = (wallet: MessagingWallet) => ({
+  sms:
+    wallet.smsDailySpendLimitMicroUsd === null
+      ? null
+      : String(wallet.smsDailySpendLimitMicroUsd / 1_000_000),
+  email:
+    wallet.emailDailySpendLimitMicroUsd === null
+      ? null
+      : String(wallet.emailDailySpendLimitMicroUsd / 1_000_000),
+});
+
 function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { currentTenantId } = useContext(TenantsContext);
   const api = useMessagingApi();
-  const initialLimits = {
-    sms:
-      wallet.smsDailySpendLimitMicroUsd === null
-        ? null
-        : String(wallet.smsDailySpendLimitMicroUsd / 1_000_000),
-    email:
-      wallet.emailDailySpendLimitMicroUsd === null
-        ? null
-        : String(wallet.emailDailySpendLimitMicroUsd / 1_000_000),
-  };
+  const initialLimits = toLimitStrings(wallet);
   const [limits, setLimits] = useState(initialLimits);
   const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState<string>();
-  const isDirty = limits.sms !== initialLimits.sms || limits.email !== initialLimits.email;
-  const isValid = Object.values(limits).every(
-    (value) => value === null || parseUsdCents(value) !== undefined
-  );
+
+  const parseChannelLimit = (channel: 'sms' | 'email', value: Nullable<string>) => {
+    if (value === null) {
+      return null;
+    }
+    if (value === initialLimits[channel]) {
+      return channel === 'sms'
+        ? wallet.smsDailySpendLimitMicroUsd
+        : wallet.emailDailySpendLimitMicroUsd;
+    }
+    const cents = parseUsdCents(value);
+    return cents === undefined ? undefined : cents * 10_000;
+  };
+
+  const parsedLimits = {
+    sms: parseChannelLimit('sms', limits.sms),
+    email: parseChannelLimit('email', limits.email),
+  };
+  const isDirty =
+    parsedLimits.sms !== wallet.smsDailySpendLimitMicroUsd ||
+    parsedLimits.email !== wallet.emailDailySpendLimitMicroUsd;
+  const isValid = parsedLimits.sms !== undefined && parsedLimits.email !== undefined;
 
   useEffect(() => {
     onDirtyChange(isDirty);
   }, [isDirty, onDirtyChange]);
 
+  useEffect(
+    () => () => {
+      onDirtyChange(false);
+    },
+    [onDirtyChange]
+  );
+
   const save = async () => {
-    if (!isManageable || !isValid || isSaving) {
+    if (
+      !isManageable ||
+      parsedLimits.sms === undefined ||
+      parsedLimits.email === undefined ||
+      isSaving
+    ) {
       return;
     }
     setIsSaving(true);
-    setError(undefined);
     try {
       const updated = await api
         .patch(`${getMessagingWalletKey(currentTenantId)}/settings`, {
           json: {
-            smsDailySpendLimitMicroUsd:
-              limits.sms === null ? null : Math.round(Number(limits.sms) * 100) * 10_000,
-            emailDailySpendLimitMicroUsd:
-              limits.email === null ? null : Math.round(Number(limits.email) * 100) * 10_000,
+            smsDailySpendLimitMicroUsd: parsedLimits.sms,
+            emailDailySpendLimitMicroUsd: parsedLimits.email,
           },
         })
         .json<MessagingWallet>();
+      setLimits(toLimitStrings(updated));
       onSaved(updated);
       toast.success(t('general.saved'));
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : t('general.unknown_error'));
+      // HTTPError is already handled by useStaticApi's global error handler.
+      if (!(error instanceof HTTPError)) {
+        toast.error(error instanceof Error ? error.message : t('general.unknown_error'));
+      }
     } finally {
       setIsSaving(false);
     }
@@ -106,11 +139,7 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
                 inputMode="decimal"
                 value={limits[channel] ?? ''}
                 disabled={!isManageable || limits[channel] === null || isSaving}
-                error={
-                  limits[channel] !== null &&
-                  parseUsdCents(limits[channel]) === undefined &&
-                  t('tenants.messaging.limit_error')
-                }
+                error={parsedLimits[channel] === undefined && t('tenants.messaging.limit_error')}
                 onChange={({ currentTarget }) => {
                   setLimits({ ...limits, [channel]: currentTarget.value });
                 }}
@@ -127,7 +156,6 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
             </div>
           </FormField>
         ))}
-        {error && <InlineNotification severity="error">{error}</InlineNotification>}
         {isManageable && (
           <div>
             <Button

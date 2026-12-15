@@ -1,4 +1,6 @@
+import { HTTPError } from 'ky';
 import { useContext, useState } from 'react';
+import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import Modal from 'react-modal';
 
@@ -8,7 +10,6 @@ import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
 import DangerousRaw from '@/ds-components/DangerousRaw';
 import FormField from '@/ds-components/FormField';
-import InlineNotification from '@/ds-components/InlineNotification';
 import ModalLayout from '@/ds-components/ModalLayout';
 import TextInput from '@/ds-components/TextInput';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
@@ -30,7 +31,6 @@ function TopUp({ fee, onBeforeLeave, onClose }: Props) {
   const { getUrl } = useTenantPathname();
   const [amount, setAmount] = useState('20');
   const [isLoading, setIsLoading] = useState(false);
-  const [error, setError] = useState<string>();
   const amountCents = parseUsdCents(amount);
   const isValid =
     amountCents !== undefined &&
@@ -43,7 +43,6 @@ function TopUp({ fee, onBeforeLeave, onClose }: Props) {
       return;
     }
     setIsLoading(true);
-    setError(undefined);
     try {
       if (!(await onBeforeLeave())) {
         return;
@@ -63,12 +62,15 @@ function TopUp({ fee, onBeforeLeave, onClose }: Props) {
         })
         .json<TopUpCheckout>();
       if (!result.redirectUri) {
-        setError(t('general.unknown_error'));
+        toast.error(t('general.unknown_error'));
         return;
       }
       window.location.assign(result.redirectUri);
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : t('general.unknown_error'));
+      // HTTPError is already handled by useStaticApi's global error handler.
+      if (!(error instanceof HTTPError)) {
+        toast.error(error instanceof Error ? error.message : t('general.unknown_error'));
+      }
     } finally {
       setIsLoading(false);
     }
@@ -138,7 +140,6 @@ function TopUp({ fee, onBeforeLeave, onClose }: Props) {
                 : formatMicroUsd((amountCents + feeCents) * 10_000)}
             </strong>
           </div>
-          {error && <InlineNotification severity="error">{error}</InlineNotification>}
         </div>
       </ModalLayout>
     </Modal>

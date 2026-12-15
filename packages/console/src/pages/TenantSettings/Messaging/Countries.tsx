@@ -1,3 +1,4 @@
+import { HTTPError } from 'ky';
 import { getCountries } from 'libphonenumber-js';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -10,7 +11,6 @@ import { EditableFieldScope } from '@/contexts/ReadOnlyFieldScope';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
 import Checkbox from '@/ds-components/Checkbox';
-import InlineNotification from '@/ds-components/InlineNotification';
 import TextInput from '@/ds-components/TextInput';
 
 import styles from './index.module.scss';
@@ -30,12 +30,17 @@ function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
   const [allowed, setAllowed] = useState(countries.smsAllowedCountries);
   const [search, setSearch] = useState('');
   const [isSaving, setIsSaving] = useState(false);
-  const [error, setError] = useState<string>();
   const isDirty =
     allowed.slice().sort().join(',') !== countries.smsAllowedCountries.slice().sort().join(',');
   useEffect(() => {
     onDirtyChange(isDirty);
   }, [isDirty, onDirtyChange]);
+  useEffect(
+    () => () => {
+      onDirtyChange(false);
+    },
+    [onDirtyChange]
+  );
   const countryRows = useMemo(() => {
     const names = new Intl.DisplayNames([i18n.language], { type: 'region' });
     const prices = new Map(
@@ -70,7 +75,6 @@ function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
       return;
     }
     setIsSaving(true);
-    setError(undefined);
     try {
       const updated = await api
         .patch(`${getMessagingCountriesKey(currentTenantId)}/settings`, {
@@ -80,7 +84,10 @@ function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
       onSaved(updated);
       toast.success(t('general.saved'));
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : t('general.unknown_error'));
+      // HTTPError is already handled by useStaticApi's global error handler.
+      if (!(error instanceof HTTPError)) {
+        toast.error(error instanceof Error ? error.message : t('general.unknown_error'));
+      }
     } finally {
       setIsSaving(false);
     }
@@ -131,7 +138,6 @@ function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
               </div>
             ))}
         </div>
-        {error && <InlineNotification severity="error">{error}</InlineNotification>}
         {isManageable && (
           <div>
             <Button
