@@ -229,4 +229,57 @@ describe('ResourceItem', () => {
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: legacyScope.name })).toBeTruthy();
   });
+
+  it('exposes false, mixed, and true aria-checked on parent checkbox by selection', () => {
+    mockEnv({ isDevFeaturesEnabled: true });
+    const readOnlyScopes = allManagementApiScopes.filter(({ name }) => name.startsWith('read:'));
+
+    const { rerender } = render(
+      <ResourceItem
+        resource={managementApiDetailedResource}
+        selectedScopes={[]}
+        onSelectResource={jest.fn()}
+        onSelectScope={jest.fn()}
+        onSelectScopes={jest.fn()}
+      />
+    );
+
+    expect(screen.getAllByRole('checkbox')[0]?.getAttribute('aria-checked')).toBe('false');
+
+    rerender(
+      <ResourceItem
+        resource={managementApiDetailedResource}
+        selectedScopes={readOnlyScopes}
+        onSelectResource={jest.fn()}
+        onSelectScope={jest.fn()}
+        onSelectScopes={jest.fn()}
+      />
+    );
+
+    expect(screen.getAllByRole('checkbox')[0]?.getAttribute('aria-checked')).toBe('mixed');
+
+    rerender(
+      <ResourceItem
+        resource={managementApiDetailedResource}
+        selectedScopes={allManagementApiScopes}
+        onSelectResource={jest.fn()}
+        onSelectScope={jest.fn()}
+        onSelectScopes={jest.fn()}
+      />
+    );
+
+    expect(screen.getAllByRole('checkbox')[0]?.getAttribute('aria-checked')).toBe('true');
+
+    rerender(
+      <ResourceItem
+        resource={{ ...managementApiDetailedResource, scopes: [] }}
+        selectedScopes={[]}
+        onSelectResource={jest.fn()}
+        onSelectScope={jest.fn()}
+        onSelectScopes={jest.fn()}
+      />
+    );
+
+    expect(screen.getAllByRole('checkbox')[0]?.getAttribute('aria-checked')).toBe('false');
+  });
 });

@@ -57,7 +57,7 @@ function Checkbox({
   return (
     <div className={classNames(styles.checkbox, isDisabled && styles.disabled, className)}>
       <div
-        aria-checked={checked}
+        aria-checked={isIndeterminate ? 'mixed' : Boolean(checked)}
         aria-disabled={isDisabled ? true : undefined}
         className={styles.wrapper}
         role="checkbox"
