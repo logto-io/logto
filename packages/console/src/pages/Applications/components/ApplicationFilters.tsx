@@ -1,4 +1,4 @@
-import { ApplicationType } from '@logto/schemas';
+import { type ApplicationType } from '@logto/schemas';
 import { useTranslation } from 'react-i18next';
 
 import Search from '@/ds-components/Search';
@@ -9,17 +9,17 @@ import styles from '../index.module.scss';
 
 type Props = {
   readonly keyword: string;
+  readonly types: ApplicationType[];
   readonly type?: ApplicationType;
   readonly onChange: (filters: { keyword?: string; type?: ApplicationType }) => void;
 };
 
-function ApplicationFilters({ keyword, type, onChange }: Props) {
+function ApplicationFilters({ keyword, types, type, onChange }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
 
   return (
     <div className={styles.filters}>
       <Search
-        key={keyword}
         defaultValue={keyword}
         placeholder={t('general.search_placeholder')}
         isClearable={Boolean(keyword)}
@@ -35,7 +35,7 @@ function ApplicationFilters({ keyword, type, onChange }: Props) {
         className={styles.typeFilter}
         value={type}
         placeholder={t('applications.select_application_type')}
-        options={Object.values(ApplicationType).map((value) => ({
+        options={types.map((value) => ({
           value,
           title: t(`${applicationTypeI18nKey[value]}.title`),
         }))}

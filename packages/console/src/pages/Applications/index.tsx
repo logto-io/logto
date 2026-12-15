@@ -14,7 +14,7 @@ import ApplicationPreview from '@/components/ItemPreview/ApplicationPreview';
 import LearnMore from '@/components/LearnMore';
 import PageMeta from '@/components/PageMeta';
 import { integrateLogto } from '@/consts';
-import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import Button from '@/ds-components/Button';
 import CardTitle from '@/ds-components/CardTitle';
 import DynamicT from '@/ds-components/DynamicT';
@@ -38,6 +38,7 @@ import ThirdPartyAppGuideLibrary from './components/ThirdPartyAppGuideLibrary';
 import ThirdPartyApplicationEmptyDataPlaceHolder from './components/ThirdPartyApplicationEmptyDataPlaceHolder';
 import useApplicationsData from './hooks/use-application-data';
 import styles from './index.module.scss';
+import { getApplicationTabParameters } from './utils';
 
 const tabs = Object.freeze({
   thirdPartyApplications: 'third-party-applications',
@@ -56,18 +57,21 @@ const samlApplicationsFetchUrl = buildUrl('api/applications', [
 // Build the path with pagination query param for the tabs
 const buildTabPathWithPagePagination = (
   page: number,
-  filters: Record<string, string>,
+  { keyword, type }: { keyword: string; type?: ApplicationType },
   tab?: keyof typeof tabs
 ) => {
   const pathname = tab
     ? joinPath(applicationsPathname, tabs.thirdPartyApplications)
     : applicationsPathname;
 
-  if (filters.keyword ?? filters.type) {
-    return buildUrl(pathname, filters);
-  }
-
-  return page > 1 ? buildUrl(pathname, { page: String(page) }) : pathname;
+  const parameters = getApplicationTabParameters({
+    page,
+    keyword,
+    type,
+    isCloud,
+    isThirdPartyTab: tab === 'thirdPartyApplications',
+  });
+  return Object.keys(parameters).length > 0 ? buildUrl(pathname, parameters) : pathname;
 };
 
 const thirdPartyAppGuide = guides.find((guide) => guide.id === 'third-party-oidc');
@@ -111,14 +115,12 @@ function Applications({ tab }: Props) {
     updatePagination,
     paginationRecords,
     keyword,
+    types,
     type,
     isFiltered,
     updateFilters,
   } = useApplicationsData(isThirdPartyTab);
-  const tabFilters: Record<string, string> = {
-    ...(isFiltered && keyword && { keyword }),
-    ...(type && { type }),
-  };
+  const tabFilters = { keyword, type };
 
   const { data: samlApplicationsData } = useSWR<[Application[], number], RequestError>(
     shouldFetchSamlApplicationsCount ? samlApplicationsFetchUrl : null
@@ -261,9 +263,12 @@ function Applications({ tab }: Props) {
           errorMessage={error?.body?.message ?? error?.message}
           placeholder={tablePlaceholder}
           filter={
-            isDevFeaturesEnabled && (
-              <ApplicationFilters keyword={keyword} type={type} onChange={updateFilters} />
-            )
+            <ApplicationFilters
+              keyword={keyword}
+              types={types}
+              type={type}
+              onChange={updateFilters}
+            />
           }
           columns={[
             {

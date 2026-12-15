@@ -34,7 +34,12 @@ function Search({
 }: Props) {
   const [inputValue, setInputValue] = useState<string>(defaultValue);
   const [minInputWidth, setMinInputWidth] = useState<number>(0);
+  const inputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    setInputValue(defaultValue);
+  }, [defaultValue]);
 
   const handleSearchKeyPress: KeyboardEventHandler<HTMLInputElement> = (event) => {
     if (event.key === 'Enter' && inputValue) {
@@ -64,6 +69,7 @@ function Search({
     <div className={styles.search}>
       <canvas ref={canvasRef} />
       <TextInput
+        ref={inputRef}
         className={inputClassName}
         value={inputValue}
         icon={<SearchIcon className={styles.searchIcon} />}
@@ -80,6 +86,7 @@ function Search({
           title="general.clear_result"
           onClick={() => {
             setInputValue('');
+            inputRef.current?.focus();
             onClearSearch?.();
           }}
         />
