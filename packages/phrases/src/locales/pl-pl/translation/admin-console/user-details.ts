@@ -209,17 +209,13 @@ const user_details = {
     revoke_organizations_description:
       'Usuniesz wszystkie zapisane zgody użytkownika {{user}} na dostęp aplikacji {{app}} do organizacji: {{organizations}}.',
     token_warning: 'Wydane tokeny dostępu mogą pozostać ważne do czasu wygaśnięcia.',
-    retry_title: 'Cofnąć pozostały dostęp aplikacji {{app}} na urządzeniach?',
     disconnect_failed: 'Nie udało się odłączyć {{organization}} od {{app}}.',
     clear_failed:
       'Nie udało się usunąć zgód na dostęp do organizacji. Nie cofnięto dostępu na urządzeniach.',
     grants_failed:
-      'Nie udało się cofnąć wszystkich uprawnień aplikacji {{app}} na urządzeniach. Pozostało: {{count}}. Spróbuj ponownie.',
+      'Liczba autoryzacji urządzeń, których nie udało się cofnąć dla aplikacji {{app}}: {{count}}.',
     grants_failed_other:
-      'Nie udało się cofnąć wszystkich uprawnień aplikacji {{app}} na urządzeniach. Pozostało: {{count}}. Spróbuj ponownie.',
-    access_changed: 'Uprawnienia zmieniły się. Sprawdź je przed cofnięciem.',
-    refresh_failed: 'Nie udało się odświeżyć listy autoryzowanych aplikacji.',
-    refresh_list: 'Odśwież listę',
+      'Liczba autoryzacji urządzeń, których nie udało się cofnąć dla aplikacji {{app}}: {{count}}.',
     cleanup_failed:
       'Cofnięto uprawnienie aplikacji {{app}}, ale nie usunięto wszystkich danych sesji.',
   },

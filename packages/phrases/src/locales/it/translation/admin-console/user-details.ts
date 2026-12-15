@@ -212,17 +212,12 @@ const user_details = {
     revoke_organizations_description:
       'Verranno rimossi tutti i consensi per le organizzazioni salvati da {{user}} per {{app}}: {{organizations}}.',
     token_warning: 'I token di accesso già emessi potrebbero restare validi fino alla scadenza.',
-    retry_title: 'Revocare gli accessi rimanenti di {{app}} sui dispositivi?',
     disconnect_failed: 'Impossibile disconnettere {{organization}} da {{app}}.',
     clear_failed:
       'Impossibile rimuovere i consensi per le organizzazioni. Nessun accesso è stato revocato sui dispositivi.',
-    grants_failed:
-      'Impossibile revocare {{count}} autorizzazione del dispositivo per {{app}}. Riprova.',
+    grants_failed: 'Impossibile revocare {{count}} autorizzazione del dispositivo per {{app}}.',
     grants_failed_other:
-      'Impossibile revocare {{count}} autorizzazioni dei dispositivi per {{app}}. Riprova.',
-    access_changed: 'Gli accessi sono cambiati. Controllali prima di revocarli.',
-    refresh_failed: 'Impossibile aggiornare l’elenco delle app autorizzate.',
-    refresh_list: 'Aggiorna elenco',
+      'Impossibile revocare {{count}} autorizzazioni dei dispositivi per {{app}}.',
     cleanup_failed:
       'È stata revocata un’autorizzazione di {{app}}, ma la pulizia delle sessioni è incompleta.',
   },

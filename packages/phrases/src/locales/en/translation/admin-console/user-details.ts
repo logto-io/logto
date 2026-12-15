@@ -208,14 +208,10 @@ const user_details = {
     revoke_organizations_description:
       'This clears all of {{user}}’s saved organization consents for {{app}}: {{organizations}}.',
     token_warning: 'Previously issued access tokens may remain valid until they expire.',
-    retry_title: 'Revoke the remaining device access for {{app}}?',
     disconnect_failed: 'Couldn’t disconnect {{organization}} from {{app}}.',
     clear_failed: 'Couldn’t clear organization access. No device grants were revoked.',
-    grants_failed: 'Couldn’t revoke {{count}} device authorization for {{app}}. Try again.',
-    grants_failed_other: 'Couldn’t revoke {{count}} device authorizations for {{app}}. Try again.',
-    access_changed: 'Access has changed. Review the current access before revoking it.',
-    refresh_failed: 'Couldn’t refresh the list of authorized apps.',
-    refresh_list: 'Refresh list',
+    grants_failed: 'Couldn’t revoke {{count}} device authorization for {{app}}.',
+    grants_failed_other: 'Couldn’t revoke {{count}} device authorizations for {{app}}.',
     cleanup_failed: 'A grant for {{app}} was revoked, but session cleanup was incomplete.',
   },
   connections: {

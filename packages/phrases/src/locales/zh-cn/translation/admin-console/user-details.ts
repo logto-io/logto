@@ -194,14 +194,10 @@ const user_details = {
     revoke_organizations_description:
       '将清除 {{user}} 对 {{app}} 保留的全部组织授权：{{organizations}}。',
     token_warning: '已签发的访问令牌在过期前可能仍然有效。',
-    retry_title: '撤销 {{app}} 的剩余设备授权？',
     disconnect_failed: '未能断开 {{app}} 与{{organization}}的授权。',
     clear_failed: '未能清空组织授权，未尝试撤销设备授权。',
-    grants_failed: '未能撤销 {{app}} 的 {{count}} 条设备授权，请重试。',
-    grants_failed_other: '未能撤销 {{app}} 的 {{count}} 条设备授权，请重试。',
-    access_changed: '授权范围已变化，请核对当前授权后再撤销。',
-    refresh_failed: '未能刷新已授权应用列表。',
-    refresh_list: '刷新列表',
+    grants_failed: '未能撤销 {{app}} 的 {{count}} 条设备授权。',
+    grants_failed_other: '未能撤销 {{app}} 的 {{count}} 条设备授权。',
     cleanup_failed: '已撤销 {{app}} 的设备授权，但会话信息未完全清理。',
   },
   connections: {

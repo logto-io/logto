@@ -1,56 +1,53 @@
 import { isCimdClientId, type RequestErrorBody } from '@logto/schemas';
 import { trySafe } from '@silverhand/essentials';
 import { HTTPError } from 'ky';
-import { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
-import type useUserThirdPartyGrants from './use-user-third-party-grants';
+import { getDynamicAppDisplayName } from '@/components/DynamicAppName/utils';
+import useApi from '@/hooks/use-api';
+
 import type { GrantedThirdPartyAppRow } from './use-user-third-party-grants';
 
 export type Organization = GrantedThirdPartyAppRow['organizations'][number];
-export type Revocation =
-  | { type: 'disconnect'; organization: Organization }
-  | { type: 'all' }
-  | { type: 'grants' };
 
-export type RevocationState =
-  | { type: 'pending' }
-  | { type: 'disconnect'; organization: Organization }
-  | { type: 'clear' }
-  | { type: 'grants'; failedIds: string[] };
-
-function useRevokeAccess(
-  userId: string,
-  { api, mutate }: ReturnType<typeof useUserThirdPartyGrants>
-) {
+function useRevokeAccess(userId: string) {
+  const api = useApi({ hideErrorToast: true });
   const { t } = useTranslation(undefined, {
     keyPrefix: 'admin_console.user_details.third_party_apps',
   });
-  const [states, setStates] = useState(new Map<string, RevocationState | undefined>());
 
-  const revoke = async (app: GrantedThirdPartyAppRow, action: Revocation) => {
-    const { applicationId, grantIds } = app;
+  return async (
+    { applicationId, applicationName, grantIds }: GrantedThirdPartyAppRow,
+    organization?: Organization
+  ) => {
     const path = `api/applications/${applicationId}/users/${userId}/consent-organizations`;
 
-    if (action.type === 'disconnect') {
+    if (organization) {
       try {
-        await api.delete(`${path}/${action.organization.id}`, { retry: 0 });
+        await api.delete(`${path}/${organization.id}`, { retry: 0 });
       } catch {
-        return action;
+        toast.error(
+          t('disconnect_failed', { app: applicationName, organization: organization.name })
+        );
       }
       return;
     }
 
-    if (action.type === 'all' && !isCimdClientId(applicationId)) {
+    const dynamic = isCimdClientId(applicationId);
+    const app = dynamic
+      ? getDynamicAppDisplayName(applicationId, applicationName)
+      : applicationName;
+    if (!dynamic) {
       try {
         await api.put(path, { json: { organizationIds: [] }, retry: 0 });
       } catch {
-        return { type: 'clear' } as const;
+        toast.error(`${app}: ${t('clear_failed')}`);
+        return;
       }
     }
 
-    const results = await Promise.all(
+    const results = await Promise.allSettled(
       grantIds.map(async (grantId) => {
         try {
           await api.delete(`api/users/${userId}/grants/${grantId}`, { retry: 0 });
@@ -60,32 +57,20 @@ function useRevokeAccess(
             (await trySafe(async () => error.response.json<RequestErrorBody>()));
           // This error occurs after revocation. Repeating DELETE cannot repair the session.
           if (body && body.code === 'oidc.failed_to_cleanup_session_authorization') {
-            toast.error(t('cleanup_failed', { app: app.applicationName }), {
+            toast.error(t('cleanup_failed', { app }), {
               id: `cleanup-${userId}-${applicationId}`,
             });
             return;
           }
-          return grantId;
+          throw error;
         }
       })
     );
-    const failedIds = results.filter((id): id is string => id !== undefined);
-    if (failedIds.length > 0) {
-      return { type: 'grants', failedIds } as const;
+    const count = results.filter(({ status }) => status === 'rejected').length;
+    if (count > 0) {
+      toast.error(t('grants_failed', { app, count }));
     }
   };
-
-  const revokeAndRefresh = async (app: GrantedThirdPartyAppRow, action: Revocation) => {
-    const update = (state?: RevocationState) => {
-      setStates((previous) => new Map(previous).set(app.applicationId, state));
-    };
-    update({ type: 'pending' });
-    const failure = await revoke(app, action);
-    await mutate();
-    update(failure);
-  };
-
-  return { revokeAndRefresh, states };
 }
 
 export default useRevokeAccess;

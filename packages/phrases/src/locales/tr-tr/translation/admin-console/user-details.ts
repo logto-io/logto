@@ -212,14 +212,10 @@ const user_details = {
     revoke_organizations_description:
       '{{user}} tarafından {{app}} için kaydedilen tüm kuruluş izinleri kaldırılır: {{organizations}}.',
     token_warning: 'Daha önce verilen erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
-    retry_title: '{{app}} için kalan cihaz erişimi iptal edilsin mi?',
     disconnect_failed: '{{organization}} ile {{app}} arasındaki bağlantı kesilemedi.',
     clear_failed: 'Kuruluş izinleri kaldırılamadı. Cihaz erişimi iptal edilmedi.',
-    grants_failed: '{{app}} için {{count}} cihaz izni iptal edilemedi. Tekrar deneyin.',
-    grants_failed_other: '{{app}} için {{count}} cihaz izni iptal edilemedi. Tekrar deneyin.',
-    access_changed: 'Erişim değişti. İptal etmeden önce mevcut izinleri kontrol edin.',
-    refresh_failed: 'Yetkilendirilmiş uygulamalar listesi yenilenemedi.',
-    refresh_list: 'Listeyi yenile',
+    grants_failed: '{{app}} için {{count}} cihaz izni iptal edilemedi.',
+    grants_failed_other: '{{app}} için {{count}} cihaz izni iptal edilemedi.',
     cleanup_failed:
       '{{app}} için bir izin iptal edildi ancak oturum bilgileri tamamen temizlenemedi.',
   },

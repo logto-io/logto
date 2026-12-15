@@ -23,7 +23,6 @@ jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/e
 jest.mock('@/hooks/use-api', () => ({
   __esModule: true,
   default: () => ({
-    get: (path: string) => ({ json: async () => fetchGrants(path) }),
     put: mockPut,
     delete: mockDelete,
   }),
@@ -76,7 +75,9 @@ const renderApps = () => {
   const { container } = render(
     <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
       <Toast />
-      <SWRConfig value={{ provider: () => new Map(), shouldRetryOnError: false }}>
+      <SWRConfig
+        value={{ provider: () => new Map(), fetcher: fetchGrants, errorRetryInterval: 10 }}
+      >
         <AppConfirmModalProvider>
           <UserThirdPartyApps userId="user-alice" userName="Alice" />
         </AppConfirmModalProvider>
@@ -215,7 +216,7 @@ describe('Alice’s authorized third-party apps', () => {
     expect(mockDelete).toHaveBeenCalledTimes(2);
   });
 
-  it('only retries the failed grant still listed after a partial revocation', async () => {
+  it('uses the same revoke action for the device still listed after a partial revocation', async () => {
     const finishClear = jest.fn();
     mockPut.mockReturnValueOnce(
       new Promise<void>((resolve) => {
@@ -238,13 +239,15 @@ describe('Alice’s authorized third-party apps', () => {
       screen.getByRole<HTMLButtonElement>('button', { name: disconnectEngineering }).disabled
     ).toBe(true);
     finishClear();
-    await screen.findByText('Couldn’t revoke 1 device authorization for TaskBoard. Try again.');
+    await screen.findByText('Couldn’t revoke 1 device authorization for TaskBoard.');
     expect(screen.getByRole('list').textContent).not.toContain('Couldn’t revoke');
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
     await click(revokeTaskBoard);
+    expect(screen.getByRole('dialog').textContent).toContain(revokeTaskBoard);
     fetchGrants.mockResolvedValue({ grants: [] });
-    confirm('Try again');
+    confirm();
     await screen.findByText(/has not authorized/);
-    expect(mockPut).toHaveBeenCalledTimes(1);
+    expect(mockPut).toHaveBeenCalledTimes(2);
     expect(mockDelete.mock.calls.map(([path]) => path)).toEqual([
       `${grantsPath}/phone`,
       `${grantsPath}/laptop`,
@@ -258,31 +261,29 @@ describe('Alice’s authorized third-party apps', () => {
     await click(revokeTaskBoard);
     fetchGrants.mockResolvedValue({ grants });
     confirm();
-    await screen.findByText('Couldn’t revoke 2 device authorizations for TaskBoard. Try again.');
+    await screen.findByText('Couldn’t revoke 2 device authorizations for TaskBoard.');
   });
 
-  it('only reloads the list after a failed refresh and requires confirmation for new access', async () => {
-    mockDelete.mockRejectedValueOnce(new Error('Offline'));
+  it('keeps cached apps available while SWR retries a failed refresh without repeating writes', async () => {
     renderApps();
     await click(revokeTaskBoard);
-    fetchGrants
-      .mockRejectedValueOnce(new Error('Offline'))
-      .mockResolvedValue({ grants: [phone, { ...laptop, id: 'tablet' }] });
+    const finishRefresh = jest.fn();
+    fetchGrants.mockRejectedValueOnce(new Error('Offline')).mockReturnValueOnce(
+      new Promise((resolve) => {
+        finishRefresh.mockImplementation(resolve);
+      })
+    );
     confirm();
-    await screen.findByText('Couldn’t refresh the list of authorized apps.');
+    await waitFor(() => {
+      expect(fetchGrants).toHaveBeenCalledTimes(3);
+    });
     expect(screen.getByText('Engineering')).toBeTruthy();
     expect(screen.getByRole<HTMLButtonElement>('button', { name: revokeTaskBoard }).disabled).toBe(
-      true
+      false
     );
-    expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: disconnectEngineering }).disabled
-    ).toBe(true);
-    fireEvent.click(screen.getByRole('button', { name: 'Refresh list' }));
-    await screen.findByText(/Access has changed/);
-    expect(fetchGrants).toHaveBeenCalledTimes(3);
     expect(screen.queryByRole('button', { name: 'Refresh list' })).toBeNull();
-    await click(revokeTaskBoard);
-    confirm('Cancel');
+    finishRefresh({ grants: [] });
+    await screen.findByText(/has not authorized/);
     expect(mockPut).toHaveBeenCalledTimes(1);
     expect(mockDelete).toHaveBeenCalledTimes(2);
   });

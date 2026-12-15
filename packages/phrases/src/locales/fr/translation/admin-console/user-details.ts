@@ -214,17 +214,11 @@ const user_details = {
     revoke_organizations_description:
       'Toutes les autorisations d’organisation enregistrées par {{user}} pour {{app}} seront supprimées : {{organizations}}.',
     token_warning: 'Les jetons d’accès déjà émis peuvent rester valides jusqu’à leur expiration.',
-    retry_title: 'Révoquer les accès restants de {{app}} sur les appareils ?',
     disconnect_failed: 'Impossible de déconnecter {{organization}} de {{app}}.',
     clear_failed:
       'Impossible de supprimer les autorisations d’organisation. Aucun accès sur les appareils n’a été révoqué.',
-    grants_failed:
-      'Impossible de révoquer {{count}} autorisation d’appareil pour {{app}}. Réessayez.',
-    grants_failed_other:
-      'Impossible de révoquer {{count}} autorisations d’appareils pour {{app}}. Réessayez.',
-    access_changed: 'Les accès ont changé. Vérifiez-les avant de les révoquer.',
-    refresh_failed: 'Impossible d’actualiser la liste des applications autorisées.',
-    refresh_list: 'Actualiser la liste',
+    grants_failed: 'Impossible de révoquer {{count}} autorisation d’appareil pour {{app}}.',
+    grants_failed_other: 'Impossible de révoquer {{count}} autorisations d’appareils pour {{app}}.',
     cleanup_failed:
       'Une autorisation de {{app}} a été révoquée, mais le nettoyage des sessions est incomplet.',
   },

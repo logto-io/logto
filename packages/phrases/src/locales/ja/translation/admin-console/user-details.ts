@@ -205,17 +205,10 @@ const user_details = {
     revoke_organizations_description:
       '{{user}} が {{app}} に対して保存したすべての組織の同意を削除します：{{organizations}}。',
     token_warning: '発行済みのアクセストークンは、有効期限まで使用できる場合があります。',
-    retry_title: '{{app}} に残っているデバイスのアクセス許可を取り消しますか？',
     disconnect_failed: '{{app}} と {{organization}} の接続を解除できませんでした。',
     clear_failed: '組織の同意を削除できなかったため、デバイスのアクセス許可は取り消していません。',
-    grants_failed:
-      '{{app}} のデバイスのアクセス許可を {{count}} 件取り消せませんでした。もう一度お試しください。',
-    grants_failed_other:
-      '{{app}} のデバイスのアクセス許可を {{count}} 件取り消せませんでした。もう一度お試しください。',
-    access_changed:
-      'アクセス権が変更されました。現在のアクセス権を確認してから取り消してください。',
-    refresh_failed: '許可済みアプリの一覧を更新できませんでした。',
-    refresh_list: '一覧を更新',
+    grants_failed: '{{app}} のデバイスのアクセス許可を {{count}} 件取り消せませんでした。',
+    grants_failed_other: '{{app}} のデバイスのアクセス許可を {{count}} 件取り消せませんでした。',
     cleanup_failed:
       '{{app}} のアクセス許可を取り消しましたが、セッション情報の削除が完了しませんでした。',
   },

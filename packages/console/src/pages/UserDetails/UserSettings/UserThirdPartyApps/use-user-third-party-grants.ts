@@ -8,8 +8,7 @@ import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 
 import { isDevFeaturesEnabled } from '@/consts/env';
-import useApi, { type RequestError } from '@/hooks/use-api';
-import useSwrFetcher from '@/hooks/use-swr-fetcher';
+import type { RequestError } from '@/hooks/use-api';
 
 export type GrantedThirdPartyAppRow = UserApplicationGrantGroup & {
   readonly createdAt?: string;
@@ -17,12 +16,8 @@ export type GrantedThirdPartyAppRow = UserApplicationGrantGroup & {
 
 function useUserThirdPartyGrants(userId: string) {
   const { i18n } = useTranslation();
-  // DEV: Incremental organization consent handles read errors with a retry toast.
-  const api = useApi({ hideErrorToast: isDevFeaturesEnabled });
-  const fetcher = useSwrFetcher<GetUserApplicationGrantsResponse>(api);
   const { data, isLoading, error, mutate } = useSWR<GetUserApplicationGrantsResponse, RequestError>(
-    `api/users/${userId}/grants?appType=thirdParty`,
-    fetcher
+    `api/users/${userId}/grants?appType=thirdParty`
   );
 
   const rowData = useMemo<GrantedThirdPartyAppRow[]>(() => {
@@ -38,7 +33,6 @@ function useUserThirdPartyGrants(userId: string) {
   }, [data, i18n.language]);
 
   return {
-    api,
     rowData,
     hasRows: rowData.length > 0,
     isLoading,

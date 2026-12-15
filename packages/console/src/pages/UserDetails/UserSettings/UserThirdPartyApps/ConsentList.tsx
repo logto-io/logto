@@ -1,8 +1,5 @@
-import { useEffect } from 'react';
-import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
-import Button from '@/ds-components/Button';
 import Skeleton from '@/ds-components/FormField/Skeleton';
 
 import ConsentRow from './ConsentRow';
@@ -20,33 +17,8 @@ function ConsentList({ userId, userName, isReadOnly }: Props) {
   const { t } = useTranslation(undefined, {
     keyPrefix: 'admin_console.user_details.third_party_apps',
   });
-  const grants = useUserThirdPartyGrants(userId);
-  const { rowData, hasRows, isLoading, error, mutate } = grants;
-  const { states, revokeAndRefresh } = useRevokeAccess(userId, grants);
-
-  useEffect(() => {
-    if (!error) {
-      return;
-    }
-
-    const id = toast.error(
-      <div className={styles.retryToast}>
-        {hasRows ? t('refresh_failed') : (error.body?.message ?? error.message)}
-        <Button
-          title="user_details.third_party_apps.refresh_list"
-          type="text"
-          size="small"
-          onClick={() => {
-            void mutate();
-          }}
-        />
-      </div>,
-      { duration: Number.POSITIVE_INFINITY }
-    );
-    return () => {
-      toast.remove(id);
-    };
-  }, [error, hasRows, mutate, t]);
+  const { rowData, hasRows, isLoading, error, mutate } = useUserThirdPartyGrants(userId);
+  const revoke = useRevokeAccess(userId);
 
   if (isLoading) {
     return <Skeleton formFieldCount={2} />;
@@ -64,9 +36,10 @@ function ConsentList({ userId, userName, isReadOnly }: Props) {
           app={app}
           userName={userName}
           isReadOnly={isReadOnly}
-          isStale={Boolean(error)}
-          state={states.get(app.applicationId)}
-          onRevoke={async (action) => revokeAndRefresh(app, action)}
+          onRevoke={async (organization) => {
+            await revoke(app, organization);
+            await mutate();
+          }}
         />
       ))}
     </ul>

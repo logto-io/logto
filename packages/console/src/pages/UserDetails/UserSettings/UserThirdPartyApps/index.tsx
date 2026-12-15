@@ -10,6 +10,7 @@ import { isDevFeaturesEnabled } from '@/consts/env';
 import Button from '@/ds-components/Button';
 import FormField from '@/ds-components/FormField';
 import Table from '@/ds-components/Table';
+import useApi from '@/hooks/use-api';
 import { useConfirmModal } from '@/hooks/use-confirm-modal';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 
@@ -58,7 +59,8 @@ function GrantsTable({
   });
   const { show: showConfirm } = useConfirmModal();
   const [removingApplicationId, setRemovingApplicationId] = useState<string>();
-  const { api, rowData, hasRows, isLoading, error, mutate } = useUserThirdPartyGrants(userId);
+  const api = useApi();
+  const { rowData, hasRows, isLoading, error, mutate } = useUserThirdPartyGrants(userId);
 
   const onRemove = async (app: GrantedThirdPartyAppRow) => {
     const [confirmed] = await showConfirm({

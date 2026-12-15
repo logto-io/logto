@@ -210,17 +210,12 @@ const user_details = {
     revoke_organizations_description:
       'Isso remove todos os consentimentos de organizações salvos por {{user}} para {{app}}: {{organizations}}.',
     token_warning: 'Os tokens de acesso já emitidos podem continuar válidos até expirarem.',
-    retry_title: 'Revogar o acesso restante de {{app}} nos dispositivos?',
     disconnect_failed: 'Não foi possível desconectar {{organization}} de {{app}}.',
     clear_failed:
       'Não foi possível remover os consentimentos de organizações. Nenhum acesso foi revogado nos dispositivos.',
-    grants_failed:
-      'Não foi possível revogar {{count}} autorização de dispositivo para {{app}}. Tente novamente.',
+    grants_failed: 'Não foi possível revogar {{count}} autorização de dispositivo para {{app}}.',
     grants_failed_other:
-      'Não foi possível revogar {{count}} autorizações de dispositivos para {{app}}. Tente novamente.',
-    access_changed: 'O acesso mudou. Confira as permissões atuais antes de revogá-las.',
-    refresh_failed: 'Não foi possível atualizar a lista de aplicativos autorizados.',
-    refresh_list: 'Atualizar lista',
+      'Não foi possível revogar {{count}} autorizações de dispositivos para {{app}}.',
     cleanup_failed:
       'Uma autorização de {{app}} foi revogada, mas a limpeza das sessões ficou incompleta.',
   },

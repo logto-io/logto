@@ -194,14 +194,10 @@ const user_details = {
     revoke_organizations_description:
       '將清除 {{user}} 為 {{app}} 保留的所有組織授權：{{organizations}}。',
     token_warning: '已核發的存取權杖在到期前可能仍然有效。',
-    retry_title: '撤銷 {{app}} 剩餘的裝置授權？',
     disconnect_failed: '無法中斷 {{app}} 與{{organization}}的連結。',
     clear_failed: '無法清除組織授權，未嘗試撤銷裝置授權。',
-    grants_failed: '無法撤銷 {{app}} 的 {{count}} 筆裝置授權，請再試一次。',
-    grants_failed_other: '無法撤銷 {{app}} 的 {{count}} 筆裝置授權，請再試一次。',
-    access_changed: '授權範圍已變更，請先確認目前的授權再撤銷。',
-    refresh_failed: '無法重新整理已授權的應用程式清單。',
-    refresh_list: '重新整理清單',
+    grants_failed: '無法撤銷 {{app}} 的 {{count}} 筆裝置授權。',
+    grants_failed_other: '無法撤銷 {{app}} 的 {{count}} 筆裝置授權。',
     cleanup_failed: '已撤銷 {{app}} 的裝置授權，但未完全清除工作階段資訊。',
   },
   connections: {

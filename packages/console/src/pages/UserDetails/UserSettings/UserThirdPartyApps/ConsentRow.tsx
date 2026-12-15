@@ -1,6 +1,5 @@
 import { isCimdClientId } from '@logto/schemas';
-import { useEffect, useState } from 'react';
-import { toast } from 'react-hot-toast';
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Minus from '@/assets/icons/minus.svg?react';
@@ -15,80 +14,37 @@ import TextLink from '@/ds-components/TextLink';
 import { useConfirmModal } from '@/hooks/use-confirm-modal';
 
 import styles from './index.module.scss';
-import type { Organization, Revocation, RevocationState } from './use-revoke-access';
+import type { Organization } from './use-revoke-access';
 import type { GrantedThirdPartyAppRow } from './use-user-third-party-grants';
 
 type Props = {
   readonly app: GrantedThirdPartyAppRow;
   readonly userName: string;
   readonly isReadOnly: boolean;
-  readonly isStale: boolean;
-  readonly state?: RevocationState;
-  readonly onRevoke: (action: Revocation) => Promise<void>;
+  readonly onRevoke: (organization?: Organization) => Promise<void>;
 };
 
 const collapsedCount = 2;
-const titleKeys = {
-  disconnect: 'disconnect_title',
-  all: 'revoke_all_title',
-  grants: 'retry_title',
-} as const;
-const buttonKeys = {
-  disconnect: 'user_details.third_party_apps.disconnect',
-  all: 'user_details.third_party_apps.revoke_all',
-  grants: 'general.retry',
-} as const;
 
-function ConsentRow({ app, userName, isReadOnly, isStale, state, onRevoke }: Props) {
+function ConsentRow({ app, userName, isReadOnly, onRevoke }: Props) {
   const { t, i18n } = useTranslation(undefined, {
     keyPrefix: 'admin_console.user_details.third_party_apps',
   });
   const { show } = useConfirmModal();
   const [expanded, setExpanded] = useState(false);
+  const [pending, setPending] = useState(false);
   const { applicationId, applicationName, createdAt, grantIds, organizations } = app;
   const dynamic = isCimdClientId(applicationId);
   const name = dynamic ? getDynamicAppDisplayName(applicationId, applicationName) : applicationName;
-  const pending = state?.type === 'pending';
   const label = ({ id, name }: Organization) =>
     organizations.some((other) => other.name === name && other.id !== id)
       ? `${name} (${id})`
       : name;
 
-  // Only retry the failed grants if no new access appeared during the refresh.
-  const retryGrants =
-    state?.type === 'grants' &&
-    organizations.length === 0 &&
-    grantIds.every((id) => state.failedIds.includes(id));
-
-  const getErrorMessage = () => {
-    if (state?.type === 'disconnect') {
-      const target = organizations.find(({ id }) => id === state.organization.id);
-      return target && t('disconnect_failed', { app: name, organization: label(target) });
-    }
-    if (state?.type === 'clear') {
-      return `${name}: ${t('clear_failed')}`;
-    }
-    if (state?.type === 'grants') {
-      return retryGrants
-        ? t('grants_failed', { app: name, count: grantIds.length })
-        : `${name}: ${t('access_changed')}`;
-    }
-  };
-  const message = !isStale && getErrorMessage();
-  useEffect(() => {
-    if (message) {
-      const id = toast.error(message);
-      return () => {
-        toast.remove(id);
-      };
-    }
-  }, [message]);
-
-  const confirm = async (action: Revocation) => {
-    const organization = action.type === 'disconnect' ? label(action.organization) : undefined;
-    const values = { app: name, user: userName, organization };
+  const confirm = async (organization?: Organization) => {
+    const values = { app: name, user: userName, organization: organization?.name };
     const description = () => {
-      if (action.type === 'disconnect') {
+      if (organization) {
         return t('disconnect_description', values);
       }
       if (grantIds.length === 0) {
@@ -102,7 +58,11 @@ function ConsentRow({ app, userName, isReadOnly, isStale, state, onRevoke }: Pro
       return t('revoke_all_description', values);
     };
     const [confirmed] = await show({
-      title: <DangerousRaw>{t(titleKeys[action.type], values)}</DangerousRaw>,
+      title: (
+        <DangerousRaw>
+          {t(organization ? 'disconnect_title' : 'revoke_all_title', values)}
+        </DangerousRaw>
+      ),
       className: styles.confirmation,
       ModalContent:
         organizations.length === 0
@@ -113,10 +73,19 @@ function ConsentRow({ app, userName, isReadOnly, isStale, state, onRevoke }: Pro
                 <p>{t('token_warning')}</p>
               </>
             ),
-      confirmButtonText: buttonKeys[action.type],
+      confirmButtonText: organization
+        ? 'user_details.third_party_apps.disconnect'
+        : 'user_details.third_party_apps.revoke_all',
     });
-    if (confirmed) {
-      await onRevoke(action);
+    if (!confirmed) {
+      return;
+    }
+
+    setPending(true);
+    try {
+      await onRevoke(organization);
+    } finally {
+      setPending(false);
     }
   };
 
@@ -139,10 +108,9 @@ function ConsentRow({ app, userName, isReadOnly, isStale, state, onRevoke }: Pro
             size="small"
             title="user_details.third_party_apps.revoke_all"
             aria-label={t('revoke_all_title', { app: name })}
-            disabled={isStale}
             isLoading={pending}
             onClick={() => {
-              void confirm({ type: retryGrants ? 'grants' : 'all' });
+              void confirm();
             }}
           />
         )}
@@ -162,13 +130,13 @@ function ConsentRow({ app, userName, isReadOnly, isStale, state, onRevoke }: Pro
                 {!isReadOnly && (
                   <IconButton
                     size="small"
-                    disabled={pending || isStale}
+                    disabled={pending}
                     aria-label={t('disconnect_title', {
                       app: name,
                       organization: label(organization),
                     })}
                     onClick={() => {
-                      void confirm({ type: 'disconnect', organization });
+                      void confirm({ id: organization.id, name: label(organization) });
                     }}
                   >
                     <Minus />

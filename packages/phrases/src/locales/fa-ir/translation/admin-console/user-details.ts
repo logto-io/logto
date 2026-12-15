@@ -205,14 +205,10 @@ const user_details = {
     revoke_organizations_description:
       'همهٔ مجوزهای سازمانی ذخیره‌شدهٔ {{user}} برای {{app}} حذف می‌شوند: {{organizations}}.',
     token_warning: 'توکن‌های دسترسی صادرشده ممکن است تا زمان انقضا معتبر بمانند.',
-    retry_title: 'دسترسی باقی‌ماندهٔ {{app}} در دستگاه‌ها لغو شود؟',
     disconnect_failed: 'قطع ارتباط {{organization}} با {{app}} ممکن نشد.',
     clear_failed: 'حذف مجوزهای سازمانی ممکن نشد. دسترسی در دستگاه‌ها لغو نشد.',
-    grants_failed: 'لغو {{count}} مجوز دستگاه برای {{app}} ممکن نشد. دوباره تلاش کنید.',
-    grants_failed_other: 'لغو {{count}} مجوز دستگاه برای {{app}} ممکن نشد. دوباره تلاش کنید.',
-    access_changed: 'دسترسی تغییر کرده است. پیش از لغو، مجوزهای فعلی را بررسی کنید.',
-    refresh_failed: 'به‌روزرسانی فهرست برنامه‌های مجاز ممکن نشد.',
-    refresh_list: 'به‌روزرسانی فهرست',
+    grants_failed: 'لغو {{count}} مجوز دستگاه برای {{app}} ممکن نشد.',
+    grants_failed_other: 'لغو {{count}} مجوز دستگاه برای {{app}} ممکن نشد.',
     cleanup_failed: 'یک مجوز {{app}} لغو شد اما پاک‌سازی اطلاعات نشست کامل نشد.',
   },
   connections: {
