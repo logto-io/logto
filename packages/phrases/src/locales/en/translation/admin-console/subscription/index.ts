@@ -78,7 +78,7 @@ const subscription = {
   billing_customer_modal: {
     title: 'Choose a billing account',
     description:
-      'Select the billing account that pays for this subscription, or start a new one. You can change payment details on the next page.',
+      'Select an existing billing account or create a new one. You can change payment details on the next page.',
     account: 'Billing account',
     new_account: 'New billing account',
     default_account: 'Default',

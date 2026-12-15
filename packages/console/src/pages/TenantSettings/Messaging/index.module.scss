@@ -1,0 +1,103 @@
+@use '@/scss/underscore' as _;
+
+.container,
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: _.unit(6);
+}
+
+.container {
+  padding-bottom: _.unit(6);
+}
+
+.fields > .field:not(:first-child) {
+  margin-top: 0;
+}
+
+.balance {
+  font: var(--font-title-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.row,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: _.unit(3);
+  flex-wrap: wrap;
+}
+
+.row {
+  justify-content: space-between;
+}
+
+.field .actions {
+  align-items: flex-start;
+}
+
+.limitToggle {
+  margin-top: _.unit(2);
+}
+
+.amount {
+  width: 200px;
+}
+
+.muted {
+  color: var(--color-text-secondary);
+  font: var(--font-body-2);
+}
+
+.countryList {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid var(--color-divider);
+  border-radius: 8px;
+}
+
+.countryHeader,
+.country {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: _.unit(4);
+  padding: _.unit(3) _.unit(4);
+}
+
+.countryHeader {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--color-layer-1);
+  font: var(--font-label-2);
+
+  > :first-child {
+    padding-inline-start: _.unit(7);
+  }
+}
+
+.country {
+  border-top: 1px solid var(--color-divider);
+}
+
+.sectionTitle {
+  font: var(--font-title-2);
+  margin: _.unit(2) 0 _.unit(4);
+}
+
+.table {
+  min-height: 240px;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: _.unit(4);
+}
+
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

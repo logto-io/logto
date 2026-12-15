@@ -75,7 +75,7 @@ const subscription = {
   },
   billing_customer_modal: {
     title: '选择一个计费账户',
-    description: '请选择为此订阅付款的计费账户，或开始一个新的。你可以在下一页更改付款详情。',
+    description: '选择已有的计费账户或创建新账户。你可以在下一页更改付款详情。',
     account: '计费账户',
     new_account: '新计费账户',
     default_account: '默认',

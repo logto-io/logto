@@ -81,7 +81,7 @@ const subscription = {
   billing_customer_modal: {
     title: 'Choisissez un compte de facturation',
     description:
-      'Sélectionnez le compte de facturation qui paie pour cet abonnement, ou commencez-en un nouveau. Vous pouvez modifier les détails de paiement sur la page suivante.',
+      'Sélectionnez un compte de facturation existant ou créez-en un nouveau. Vous pouvez modifier les détails de paiement sur la page suivante.',
     account: 'Compte de facturation',
     new_account: 'Nouveau compte de facturation',
     default_account: 'Par défaut',

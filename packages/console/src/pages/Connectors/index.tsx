@@ -211,11 +211,7 @@ function Connectors() {
         type={createConnectorType}
         onClose={async (id) => {
           if (createConnectorType && id) {
-            /**
-             * Note:
-             * The "Email Service Connector" is a built-in connector that can be directly created without the need for setup in the guide.
-             */
-            if (id === ServiceConnector.Email) {
+            if (id === ServiceConnector.Email || id === ServiceConnector.Sms) {
               const created = await createConnector({ connectorId: id });
               navigate(`/connectors/${ConnectorsTabs.Passwordless}/${created.id}`, {
                 replace: true,

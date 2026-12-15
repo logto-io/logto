@@ -79,7 +79,7 @@ const subscription = {
   billing_customer_modal: {
     title: 'Wybierz konto rozliczeniowe',
     description:
-      'Wybierz konto rozliczeniowe, które płaci za tę subskrypcję, lub rozpocznij nowe. Możesz zmienić szczegóły płatności na następnej stronie.',
+      'Wybierz istniejące konto rozliczeniowe lub utwórz nowe. Możesz zmienić szczegóły płatności na następnej stronie.',
     account: 'Konto rozliczeniowe',
     new_account: 'Nowe konto rozliczeniowe',
     default_account: 'Domyślne',
