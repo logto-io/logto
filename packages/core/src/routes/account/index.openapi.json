@@ -936,6 +936,43 @@
         }
       }
     },
+    "/api/my-account/applications/{applicationId}/consent-organizations/{organizationId}": {
+      "delete": {
+        "tags": ["Dev feature"],
+        "operationId": "RevokeApplicationOrganizationConsent",
+        "summary": "Disconnect an organization from an authorized application",
+        "description": "Remove the current user's consent for one organization from a registered third-party application, even if no active grant remains. Other organizations, grants, refresh tokens, sessions and organization membership are unchanged. Requires recent user authentication and the `sessions` scope.",
+        "responses": {
+          "204": { "description": "The organization was disconnected." },
+          "400": { "description": "The session field is not editable." },
+          "401": { "description": "Recent authentication or the `sessions` scope is missing." },
+          "403": { "description": "Only first-party applications can call this endpoint." },
+          "404": { "description": "The application or organization consent does not exist." },
+          "422": { "description": "The target application is not a third-party application." }
+        }
+      }
+    },
+    "/api/my-account/applications/{applicationId}": {
+      "delete": {
+        "tags": ["Dev feature"],
+        "operationId": "RevokeApplicationConsent",
+        "summary": "Revoke all access for an authorized application",
+        "description": "Revoke the current user's active grants and associated credentials for a registered third-party application. Remove the application's authorizations from all active sessions and delete all its organization consents, even if no active grant remains. The user stays signed in to Logto. Requires recent user authentication and the `sessions` scope.",
+        "responses": {
+          "204": {
+            "description": "The application has no remaining authorization, including on repeated requests."
+          },
+          "400": { "description": "The session field is not editable." },
+          "401": { "description": "Recent authentication or the `sessions` scope is missing." },
+          "403": { "description": "Only first-party applications can call this endpoint." },
+          "404": { "description": "The application does not exist." },
+          "422": { "description": "The target application is not a third-party application." },
+          "500": {
+            "description": "Revocation was incomplete. `data.details` lists revoked grant IDs, failed grants, failed session authorizations by session UID, and failed steps. Retry the same request to finish cleanup."
+          }
+        }
+      }
+    },
     "/api/my-account/sessions/{sessionId}": {
       "delete": {
         "operationId": "DeleteSessionById",

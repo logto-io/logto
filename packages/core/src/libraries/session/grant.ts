@@ -2,6 +2,7 @@ import { deduplicate } from '@silverhand/essentials';
 import type { Provider } from 'oidc-provider';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import type Queries from '#src/tenants/Queries.js';
 
 import { runNamedTasksWithSummary, serializeErrorCause } from './utils.js';
 
@@ -99,4 +100,80 @@ export const revokeUserGrantsByIds = async (provider: Provider, grantIds: string
     normalizeCause: serializeErrorCause,
     concurrency: 5, // Revoke in parallel with a reasonable concurrency limit
   });
+};
+
+// DEV: Incremental organization consent
+export const revokeUserApplication = async ({
+  provider,
+  queries: { oidcModelInstances, applications },
+  userId,
+  applicationId,
+}: {
+  provider: Provider;
+  queries: Queries;
+  userId: string;
+  applicationId: string;
+}) => {
+  const revokeGrants = async () => {
+    const grants = await oidcModelInstances.findUserActiveGrantsByClientId(userId, applicationId);
+    return revokeUserGrantsByIds(
+      provider,
+      grants.map(({ id }) => id)
+    );
+  };
+
+  const removeSessionAuthorizations = async () => {
+    // A previous attempt may have revoked the grants but failed to update their sessions.
+    const authorizations = await oidcModelInstances.findUserActiveSessionAuthorizations(
+      userId,
+      applicationId
+    );
+    const { failedTasks } = await runNamedTasksWithSummary({
+      items: [...authorizations],
+      getName: ({ sessionUid }) => sessionUid,
+      runner: async ({ sessionUid }) =>
+        oidcModelInstances.removeUserSessionAuthorization(userId, sessionUid, applicationId),
+      concurrency: 5,
+    });
+    const failedUids = new Set(failedTasks.map(({ name }) => name));
+    return authorizations.filter(({ sessionUid }) => failedUids.has(sessionUid));
+  };
+
+  const [grants, sessions, consents] = await Promise.allSettled([
+    revokeGrants(),
+    removeSessionAuthorizations(),
+    applications.userConsentOrganizations.replace(applicationId, userId, [], {
+      organizationScopes: [],
+      resourceScopes: {},
+    }),
+  ]);
+
+  // Report lookup failures separately: there are no item IDs to report in that case.
+  const failedSteps = Object.entries({ grants, sessions, consents })
+    .filter(([, result]) => result.status === 'rejected')
+    .map(([step]) => step);
+  const failedRevokeGrants =
+    grants.status === 'fulfilled'
+      ? grants.value.failedTasks.map(({ name: grantId }) => ({ grantId }))
+      : [];
+  const failedSessionAuthorizationRemovalGrants =
+    sessions.status === 'fulfilled' ? sessions.value : [];
+
+  if (
+    failedSteps.length > 0 ||
+    failedRevokeGrants.length > 0 ||
+    failedSessionAuthorizationRemovalGrants.length > 0
+  ) {
+    throw new RequestError(
+      { code: 'oidc.failed_to_revoke_grant', status: 500 },
+      {
+        details: {
+          revokedGrantIds: grants.status === 'fulfilled' ? grants.value.succeededNames : [],
+          failedRevokeGrants,
+          failedSessionAuthorizationRemovalGrants,
+          failedSteps,
+        },
+      }
+    );
+  }
 };
