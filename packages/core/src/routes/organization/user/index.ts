@@ -4,7 +4,6 @@ import {
   type CreateOrganization,
   type Organization,
   userWithOrganizationRolesGuard,
-  Users,
 } from '@logto/schemas';
 import { z } from 'zod';
 
@@ -130,9 +129,11 @@ export default function userRoutes(
 
       // For replace operation, calculate the delta (new count - current count).
       // Only check quota if we're adding more users than currently exist.
-      const [currentCount] = await organizations.relations.users.getEntities(Users, {
-        organizationId: id,
-      });
+      const currentCount = await quota.queries.tenantUsage.getSelfComputedUsageByKey(
+        quota.tenantId,
+        'usersPerOrganizationLimit',
+        id
+      );
       const delta = userIds.length - currentCount;
 
       if (delta > 0) {
