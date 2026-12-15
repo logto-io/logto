@@ -2,10 +2,12 @@ import { useTranslation } from 'react-i18next';
 
 import Skeleton from '@/ds-components/FormField/Skeleton';
 
+import sharedStyles from '../index.module.scss';
+import useUserThirdPartyGrants from '../use-user-third-party-grants';
+
 import ConsentRow from './ConsentRow';
 import styles from './index.module.scss';
 import useRevokeAccess from './use-revoke-access';
-import useUserThirdPartyGrants from './use-user-third-party-grants';
 
 type Props = {
   readonly userId: string;
@@ -25,7 +27,7 @@ function ConsentList({ userId, userName, isReadOnly }: Props) {
   }
 
   if (!hasRows) {
-    return error ? null : <div className={styles.description}>{t('not_authorized')}</div>;
+    return error ? null : <div className={sharedStyles.description}>{t('not_authorized')}</div>;
   }
 
   return (

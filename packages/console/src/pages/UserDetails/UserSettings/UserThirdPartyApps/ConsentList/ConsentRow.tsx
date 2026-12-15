@@ -13,9 +13,10 @@ import Tag from '@/ds-components/Tag';
 import TextLink from '@/ds-components/TextLink';
 import { useConfirmModal } from '@/hooks/use-confirm-modal';
 
+import type { GrantedThirdPartyAppRow } from '../use-user-third-party-grants';
+
 import styles from './index.module.scss';
 import type { Organization } from './use-revoke-access';
-import type { GrantedThirdPartyAppRow } from './use-user-third-party-grants';
 
 type Props = {
   readonly app: GrantedThirdPartyAppRow;

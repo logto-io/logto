@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { getDynamicAppDisplayName } from '@/components/DynamicAppName/utils';
 import useApi from '@/hooks/use-api';
 
-import type { GrantedThirdPartyAppRow } from './use-user-third-party-grants';
+import type { GrantedThirdPartyAppRow } from '../use-user-third-party-grants';
 
 export type Organization = GrantedThirdPartyAppRow['organizations'][number];
 
