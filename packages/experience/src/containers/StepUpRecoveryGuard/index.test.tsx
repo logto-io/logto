@@ -39,10 +39,15 @@ import { storeState } from '@/utils/social-connectors';
 import StepUpRecoveryGuard from '.';
 
 const mockRedirect = jest.fn();
+const mockExternalRedirect = jest.fn();
 
 jest.mock('@/apis/api', () => ({
   __esModule: true,
   default: { get: jest.fn(), post: jest.fn(), put: jest.fn() },
+}));
+jest.mock('@/hooks/use-external-redirect', () => ({
+  __esModule: true,
+  default: () => mockExternalRedirect,
 }));
 jest.mock('@/hooks/use-global-redirect-to', () => ({
   __esModule: true,
@@ -351,8 +356,9 @@ it.each([
     renderPage('/step-up');
     fireEvent.click(await screen.findByText('action.sign_in_with'));
     await waitFor(() => {
-      expect(mockRedirect).toHaveBeenCalledWith('https://provider.example/authorize');
+      expect(mockExternalRedirect.mock.calls[0]?.[0]).toBe('https://provider.example/authorize');
     });
+    expect(mockRedirect).not.toHaveBeenCalled();
     expect(api.post).toHaveBeenCalledWith(
       `/api/experience/verification/${type}/${connectorId}/authorization-uri`,
       expect.anything()

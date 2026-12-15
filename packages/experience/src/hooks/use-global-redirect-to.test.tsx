@@ -1,9 +1,10 @@
-import { SignInIdentifier } from '@logto/schemas';
+import { SignInIdentifier, VerificationType } from '@logto/schemas';
 import { act, fireEvent, waitFor } from '@testing-library/react';
 import { HTTPError } from 'ky';
-import { useContext } from 'react';
+import { useContext, useState } from 'react';
 
 import ConfirmModalProvider from '@/Providers/ConfirmModalProvider';
+import PageContext from '@/Providers/PageContextProvider/PageContext';
 import UserInteractionContextProvider from '@/Providers/UserInteractionContextProvider';
 import UserInteractionContext from '@/Providers/UserInteractionContextProvider/UserInteractionContext';
 import renderWithPageContext from '@/__mocks__/RenderWithPageContext';
@@ -12,6 +13,7 @@ import { signInWithPasswordIdentifier } from '@/apis/experience';
 import PasswordForm from '@/pages/SignInPassword/PasswordForm';
 
 import useGlobalRedirectTo from './use-global-redirect-to';
+import { StorageKeys } from './use-session-storages';
 
 jest.mock('@/apis/experience', () => ({
   signInWithPasswordIdentifier: jest.fn(async () => ({ redirectTo: '/oidc/auth/foo' })),
@@ -25,16 +27,18 @@ jest.mock('react-router-dom', () => ({
 }));
 
 const replace = jest.fn();
-const assign = jest.fn();
 const originalLocation = window.location;
 
 beforeAll(() => {
-  // eslint-disable-next-line @silverhand/fp/no-mutating-methods
-  Object.defineProperty(window, 'location', { value: { replace, assign }, writable: true });
+  // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- Mock location to assert redirects without navigating.
+  Object.defineProperty(window, 'location', {
+    value: { replace, origin: originalLocation.origin },
+    writable: true,
+  });
 });
 
 afterAll(() => {
-  // eslint-disable-next-line @silverhand/fp/no-mutating-methods
+  // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- Restore the original location after the suite.
   Object.defineProperty(window, 'location', { value: originalLocation });
 });
 
@@ -42,10 +46,14 @@ const redirectUrl = 'https://logto.dev/oidc/auth/foo';
 
 const Harness = ({ options }: { readonly options?: Parameters<typeof useGlobalRedirectTo>[0] }) => {
   const redirectTo = useGlobalRedirectTo(options);
+  const { loading } = useContext(PageContext);
   const { setHasEnteredPassword } = useContext(UserInteractionContext);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   return (
     <>
+      <span data-testid="global-loading">{String(loading)}</span>
+      <span data-testid="button-loading">{String(isRedirecting)}</span>
       <button
         onClick={() => {
           setHasEnteredPassword(true);
@@ -55,7 +63,9 @@ const Harness = ({ options }: { readonly options?: Parameters<typeof useGlobalRe
       </button>
       <button
         onClick={async () => {
+          setIsRedirecting(true);
           await redirectTo(redirectUrl);
+          setIsRedirecting(false);
         }}
       >
         redirect
@@ -71,7 +81,7 @@ const renderHarness = ({
   hasEnteredPassword?: boolean;
   options?: Parameters<typeof useGlobalRedirectTo>[0];
 } = {}) => {
-  const { getByText } = renderWithPageContext(
+  const view = renderWithPageContext(
     <SettingsProvider>
       <UserInteractionContextProvider>
         <Harness options={options} />
@@ -80,10 +90,12 @@ const renderHarness = ({
   );
 
   if (hasEnteredPassword) {
-    fireEvent.click(getByText('enter password'));
+    fireEvent.click(view.getByText('enter password'));
   }
 
-  fireEvent.click(getByText('redirect'));
+  fireEvent.click(view.getByText('redirect'));
+
+  return view;
 };
 
 const expectContinueToAppPage = (url: string) => {
@@ -94,9 +106,9 @@ const expectContinueToAppPage = (url: string) => {
   expect(replace).not.toHaveBeenCalled();
 };
 
-const expectRedirectedRightAway = (location = replace) => {
+const expectRedirectedRightAway = () => {
   expect(mockedNavigate).not.toHaveBeenCalled();
-  expect(location).toHaveBeenCalledWith(redirectUrl);
+  expect(replace).toHaveBeenCalledWith(redirectUrl);
 };
 
 describe('useGlobalRedirectTo', () => {
@@ -133,10 +145,29 @@ describe('useGlobalRedirectTo', () => {
     expectRedirectedRightAway();
   });
 
-  it('should never hold a social or SSO redirect', () => {
+  it('keeps the interaction through confirmation and clears it only when leaving for the app', () => {
+    const prefix = `logto:${window.location.origin}:`;
+    const identifier = `${prefix}${StorageKeys.IdentifierInputValue}`;
+    const forgotPasswordIdentifier = `${prefix}${StorageKeys.ForgotPasswordIdentifierInputValue}`;
+    const verificationIds = `${prefix}${StorageKeys.verificationIds}`;
+    const input = JSON.stringify({ type: SignInIdentifier.Username, value: 'foo' });
+    const ids = JSON.stringify({ [VerificationType.Social]: 'verification-id' });
+    sessionStorage.setItem(identifier, input);
+    sessionStorage.setItem(forgotPasswordIdentifier, input);
+    sessionStorage.setItem(verificationIds, ids);
     sessionStorage.setItem('confirm_redirect_policy', 'password');
-    renderHarness({ options: { shouldClearInteractionContextSession: false, isReplace: false } });
-    expectRedirectedRightAway(assign);
+    const view = renderHarness();
+    expectContinueToAppPage(redirectUrl);
+    expect(sessionStorage.getItem(identifier)).toBe(input);
+    expect(sessionStorage.getItem(forgotPasswordIdentifier)).toBe(input);
+    expect(sessionStorage.getItem(verificationIds)).toBe(ids);
+    view.unmount();
+
+    renderHarness({ options: { canConfirmRedirect: false } });
+    expect(replace).toHaveBeenCalledWith(redirectUrl);
+    expect(sessionStorage.getItem(identifier)).toBeNull();
+    expect(sessionStorage.getItem(forgotPasswordIdentifier)).toBeNull();
+    expect(sessionStorage.getItem(verificationIds)).toBeNull();
   });
 
   it('should show the continue-to-app page after a password sign-in', async () => {
@@ -208,5 +239,22 @@ describe('useGlobalRedirectTo', () => {
     // E.g. the user switches to a verification code and finishes the sign-in with it.
     fireEvent.click(getByText('redirect'));
     expectRedirectedRightAway();
+  });
+
+  it('keeps loading until the final redirect leaves the page', async () => {
+    jest.useFakeTimers();
+    try {
+      const { getByTestId } = renderHarness({ hasEnteredPassword: false });
+      expectRedirectedRightAway();
+      await act(async () => {
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+        jest.advanceTimersByTime(10_000);
+      });
+
+      expect(getByTestId('global-loading').textContent).toBe('true');
+      expect(getByTestId('button-loading').textContent).toBe('true');
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });
