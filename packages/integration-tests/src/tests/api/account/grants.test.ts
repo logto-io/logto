@@ -189,10 +189,11 @@ describe('account center grant management', () => {
             taskBoard.id,
             taskBoard.id,
           ]);
-          expect(applicationConsents).toHaveLength(2);
-          const taskBoardConsent = applicationConsents?.find(
-            ({ application }) => application.id === taskBoard.id
-          );
+          expect(applicationConsents?.map(({ application }) => application.id)).toEqual([
+            taskBoard.id,
+            wiki.id,
+          ]);
+          const [taskBoardConsent, wikiConsent] = applicationConsents ?? [];
           expect(taskBoardConsent?.organizations.map(({ name }) => name)).toEqual([
             'Engineering',
             'Engineering',
@@ -201,7 +202,7 @@ describe('account center grant management', () => {
           expect(taskBoardConsent?.organizations.map(({ id }) => id)).toEqual(
             expect.arrayContaining([engineering.id, regionalEngineering.id, marketing.id])
           );
-          expect(applicationConsents).toContainEqual({
+          expect(wikiConsent).toEqual({
             application: { id: wiki.id, name: wiki.name },
             organizations: [{ id: marketing.id, name: marketing.name }],
           });

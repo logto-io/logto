@@ -895,7 +895,7 @@
                 "schema": {
                   "properties": {
                     "applicationConsents": {
-                      "description": "Organizations the user has authorized, grouped by registered third-party application and sorted by organization name. Includes applications with organization consent but no active grant. Omitted when `appType=firstParty`.",
+                      "description": "Registered third-party applications with organization consent, including those without an active grant. Applications and their organizations are each sorted by name, then ID. Omitted when `appType=firstParty`.",
                       "x-logto-dev-feature": true
                     }
                   }
