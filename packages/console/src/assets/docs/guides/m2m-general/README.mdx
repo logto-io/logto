@@ -10,8 +10,7 @@ import AssignM2mRolesModalSrc from './assets/assign-m2m-roles-modal.png';
 import AssignM2mRolesPageSrc from './assets/assign-m2m-roles-page.png';
 import LogtoManagementApiSrc from './assets/logto-management-api.png';
 
-{/* Fine-grained Management API access: show granular Management API scopes in M2M guide when dev features are enabled. */}
-export const managementApiScope = isDevFeaturesEnabled ? 'read:applications' : 'all';
+{/* Fine-grained Management API access: document granular Management API scopes in M2M guide when dev features are enabled. */}
 
 <Steps>
 <Step title="Intro">
@@ -71,7 +70,7 @@ Content-Type: application/x-www-form-urlencoded
 
 grant_type=client_credentials
 resource=https://${props.app.tenantId}.logto.app/api
-scope=${managementApiScope}`}
+scope=all`}
 </Code>
 
 </Step>
@@ -107,7 +106,7 @@ The resource API indicator is in the pattern of `https://[your-tenant-id].logto.
 <InlineNotification>
 {isDevFeaturesEnabled ? (
   <>
-    Logto also provides a pre-configured "Logto Management API access" M2M role for newly created tenants, which has the Logto Management API resource's <code>all</code> permission pre-assigned for full access. For least-privilege access, create a custom M2M role with only the specific permissions your app needs.
+    Logto also provides a pre-configured "Logto Management API access" M2M role for newly created tenants, which has the Logto Management API resource's <code>all</code> permission pre-assigned for full access. For least-privilege access, create a custom M2M role with only the specific permissions your app needs. Note that the requested <code>scope</code> must match the permissions granted to your app's roles — the token endpoint does not expand <code>all</code> into granular scopes, so use <code>scope=all</code> for the pre-configured role, or replace it with specific scopes (such as <code>read:applications</code>) when using a custom role.
   </>
 ) : (
   <>
@@ -137,7 +136,7 @@ const fetchAccessToken = async () => {
     body: new URLSearchParams({
       grant_type: 'client_credentials',
       resource: 'https://${props.app.tenantId}.logto.app/api',
-      scope: '${managementApiScope}',
+      scope: 'all',${isDevFeaturesEnabled ? " // Or specific scopes like 'read:applications' if using a custom role" : ''}
     }).toString(),
   });
 };`}
@@ -154,7 +153,7 @@ const fetchAccessToken = async () => {
   --header 'Content-Type: application/x-www-form-urlencoded' \\
   --data-urlencode 'grant_type=client_credentials' \\
   --data-urlencode 'resource=https://${props.app.tenantId}.logto.app/api' \\
-  --data-urlencode 'scope=${managementApiScope}'`}
+  --data-urlencode 'scope=all'`}
 </Code>
 
 </TabItem>
@@ -170,7 +169,7 @@ A successful access token response body would be like:
   "access_token": "<granted-access-token>", // E.g. eyJhb...2g
   "expires_in": 3600, // Token expiration in seconds
   "token_type": "Bearer", // Auth type for your request when using the access token
-  "scope": "${managementApiScope}" // ${isDevFeaturesEnabled ? 'granted scopes for Logto Management API' : 'scope `all` for Logto Management API'}
+  "scope": "all" // ${isDevFeaturesEnabled ? 'granted scopes for Logto Management API (e.g., "all" or "read:applications")' : 'scope `all` for Logto Management API'}
 }`}
 </Code>
 
