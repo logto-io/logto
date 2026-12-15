@@ -31,7 +31,7 @@ const seedRows = async (connection: DatabasePoolConnection) => {
     insert into organizations (tenant_id, id, name)
     values (${defaultTenantId}, 'qp-engineering', 'Engineering')
   `);
-  // Spread consents across applications so a lookup by user is selective within the tenant.
+  // Each engineer has consented to only two of the tenant's many third-party apps.
   await connection.query(sql`
     with engineers as (
       insert into users (tenant_id, id)
@@ -45,14 +45,16 @@ const seedRows = async (connection: DatabasePoolConnection) => {
     ), apps as (
       insert into applications (tenant_id, id, name, secret, type, oidc_client_metadata, is_third_party)
       select ${defaultTenantId}, 'qp-wiki-' || app_number, 'Wiki ' || app_number, '', 'SPA', '{}', true
-      from generate_series(1, 16) as app_number
+      from generate_series(1, 256) as app_number
       returning id
     )
     insert into application_user_consent_organizations (tenant_id, application_id, organization_id, user_id)
     select ${defaultTenantId}, apps.id, members.organization_id, members.user_id
     from members cross join apps
+    where apps.id in ('qp-wiki-1', 'qp-wiki-2')
   `);
-  await connection.query(sql`analyze application_user_consent_organizations`);
+  // Without fresh app statistics, the planner can underestimate the cost of probing the primary key per app.
+  await connection.query(sql`analyze applications, application_user_consent_organizations`);
 };
 
 // DEV: Incremental organization consent
