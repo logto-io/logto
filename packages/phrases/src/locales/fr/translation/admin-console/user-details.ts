@@ -217,8 +217,10 @@ const user_details = {
     disconnect_failed: 'Impossible de déconnecter {{organization}} de {{app}}.',
     clear_failed:
       'Impossible de supprimer les autorisations d’organisation. Aucun accès sur les appareils n’a été révoqué.',
-    grants_failed: 'Impossible de révoquer {{count}} autorisation d’appareil pour {{app}}.',
-    grants_failed_other: 'Impossible de révoquer {{count}} autorisations d’appareils pour {{app}}.',
+    grants_failed:
+      'Impossible de révoquer {{count}} autorisation d’appareil pour {{app}}. Veuillez réessayer plus tard.',
+    grants_failed_other:
+      'Impossible de révoquer {{count}} autorisations d’appareils pour {{app}}. Veuillez réessayer plus tard.',
     cleanup_failed:
       'Une autorisation de {{app}} a été révoquée, mais le nettoyage des sessions est incomplet.',
   },

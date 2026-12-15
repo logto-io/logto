@@ -215,9 +215,10 @@ const user_details = {
     disconnect_failed: 'Impossibile disconnettere {{organization}} da {{app}}.',
     clear_failed:
       'Impossibile rimuovere i consensi per le organizzazioni. Nessun accesso è stato revocato sui dispositivi.',
-    grants_failed: 'Impossibile revocare {{count}} autorizzazione del dispositivo per {{app}}.',
+    grants_failed:
+      'Impossibile revocare {{count}} autorizzazione del dispositivo per {{app}}. Riprova più tardi.',
     grants_failed_other:
-      'Impossibile revocare {{count}} autorizzazioni dei dispositivi per {{app}}.',
+      'Impossibile revocare {{count}} autorizzazioni dei dispositivi per {{app}}. Riprova più tardi.',
     cleanup_failed:
       'È stata revocata un’autorizzazione di {{app}}, ma la pulizia delle sessioni è incompleta.',
   },

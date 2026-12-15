@@ -207,8 +207,9 @@ const user_details = {
     token_warning: 'توکن‌های دسترسی صادرشده ممکن است تا زمان انقضا معتبر بمانند.',
     disconnect_failed: 'قطع ارتباط {{organization}} با {{app}} ممکن نشد.',
     clear_failed: 'حذف مجوزهای سازمانی ممکن نشد. دسترسی در دستگاه‌ها لغو نشد.',
-    grants_failed: 'لغو {{count}} مجوز دستگاه برای {{app}} ممکن نشد.',
-    grants_failed_other: 'لغو {{count}} مجوز دستگاه برای {{app}} ممکن نشد.',
+    grants_failed: 'لغو {{count}} مجوز دستگاه برای {{app}} ممکن نشد. لطفاً بعداً دوباره تلاش کنید.',
+    grants_failed_other:
+      'لغو {{count}} مجوز دستگاه برای {{app}} ممکن نشد. لطفاً بعداً دوباره تلاش کنید.',
     cleanup_failed: 'یک مجوز {{app}} لغو شد اما پاک‌سازی اطلاعات نشست کامل نشد.',
   },
   connections: {

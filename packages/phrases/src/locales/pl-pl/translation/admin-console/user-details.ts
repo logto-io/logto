@@ -213,9 +213,9 @@ const user_details = {
     clear_failed:
       'Nie udało się usunąć zgód na dostęp do organizacji. Nie cofnięto dostępu na urządzeniach.',
     grants_failed:
-      'Liczba autoryzacji urządzeń, których nie udało się cofnąć dla aplikacji {{app}}: {{count}}.',
+      'Liczba autoryzacji urządzeń, których nie udało się cofnąć dla aplikacji {{app}}: {{count}}. Spróbuj ponownie później.',
     grants_failed_other:
-      'Liczba autoryzacji urządzeń, których nie udało się cofnąć dla aplikacji {{app}}: {{count}}.',
+      'Liczba autoryzacji urządzeń, których nie udało się cofnąć dla aplikacji {{app}}: {{count}}. Spróbuj ponownie później.',
     cleanup_failed:
       'Cofnięto uprawnienie aplikacji {{app}}, ale nie usunięto wszystkich danych sesji.',
   },

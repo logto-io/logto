@@ -210,8 +210,10 @@ const user_details = {
     token_warning: 'Previously issued access tokens may remain valid until they expire.',
     disconnect_failed: 'Couldn’t disconnect {{organization}} from {{app}}.',
     clear_failed: 'Couldn’t clear organization access. No device grants were revoked.',
-    grants_failed: 'Couldn’t revoke {{count}} device authorization for {{app}}.',
-    grants_failed_other: 'Couldn’t revoke {{count}} device authorizations for {{app}}.',
+    grants_failed:
+      'Couldn’t revoke {{count}} device authorization for {{app}}. Please try again later.',
+    grants_failed_other:
+      'Couldn’t revoke {{count}} device authorizations for {{app}}. Please try again later.',
     cleanup_failed: 'A grant for {{app}} was revoked, but session cleanup was incomplete.',
   },
   connections: {

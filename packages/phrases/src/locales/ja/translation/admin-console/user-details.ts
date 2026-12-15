@@ -207,8 +207,10 @@ const user_details = {
     token_warning: '発行済みのアクセストークンは、有効期限まで使用できる場合があります。',
     disconnect_failed: '{{app}} と {{organization}} の接続を解除できませんでした。',
     clear_failed: '組織の同意を削除できなかったため、デバイスのアクセス許可は取り消していません。',
-    grants_failed: '{{app}} のデバイスのアクセス許可を {{count}} 件取り消せませんでした。',
-    grants_failed_other: '{{app}} のデバイスのアクセス許可を {{count}} 件取り消せませんでした。',
+    grants_failed:
+      '{{app}} のデバイスのアクセス許可を {{count}} 件取り消せませんでした。しばらくしてからもう一度お試しください。',
+    grants_failed_other:
+      '{{app}} のデバイスのアクセス許可を {{count}} 件取り消せませんでした。しばらくしてからもう一度お試しください。',
     cleanup_failed:
       '{{app}} のアクセス許可を取り消しましたが、セッション情報の削除が完了しませんでした。',
   },

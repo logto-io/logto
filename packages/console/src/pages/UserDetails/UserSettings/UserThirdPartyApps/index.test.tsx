@@ -239,7 +239,9 @@ describe('Alice’s authorized third-party apps', () => {
       screen.getByRole<HTMLButtonElement>('button', { name: disconnectEngineering }).disabled
     ).toBe(true);
     finishClear();
-    await screen.findByText('Couldn’t revoke 1 device authorization for TaskBoard.');
+    await screen.findByText(
+      'Couldn’t revoke 1 device authorization for TaskBoard. Please try again later.'
+    );
     expect(screen.getByRole('list').textContent).not.toContain('Couldn’t revoke');
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
     await click(revokeTaskBoard);
@@ -261,7 +263,9 @@ describe('Alice’s authorized third-party apps', () => {
     await click(revokeTaskBoard);
     fetchGrants.mockResolvedValue({ grants });
     confirm();
-    await screen.findByText('Couldn’t revoke 2 device authorizations for TaskBoard.');
+    await screen.findByText(
+      'Couldn’t revoke 2 device authorizations for TaskBoard. Please try again later.'
+    );
   });
 
   it('keeps cached apps available while SWR retries a failed refresh without repeating writes', async () => {

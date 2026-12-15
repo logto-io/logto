@@ -213,9 +213,10 @@ const user_details = {
     disconnect_failed: 'Não foi possível desconectar {{organization}} de {{app}}.',
     clear_failed:
       'Não foi possível remover os consentimentos de organizações. Nenhum acesso foi revogado nos dispositivos.',
-    grants_failed: 'Não foi possível revogar {{count}} autorização de dispositivo para {{app}}.',
+    grants_failed:
+      'Não foi possível revogar {{count}} autorização de dispositivo para {{app}}. Tente novamente mais tarde.',
     grants_failed_other:
-      'Não foi possível revogar {{count}} autorizações de dispositivos para {{app}}.',
+      'Não foi possível revogar {{count}} autorizações de dispositivos para {{app}}. Tente novamente mais tarde.',
     cleanup_failed:
       'Uma autorização de {{app}} foi revogada, mas a limpeza das sessões ficou incompleta.',
   },

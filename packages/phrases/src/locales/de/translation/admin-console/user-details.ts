@@ -216,8 +216,10 @@ const user_details = {
     disconnect_failed: '{{organization}} konnte nicht von {{app}} getrennt werden.',
     clear_failed:
       'Organisationsfreigaben konnten nicht gelöscht werden. Keine Gerätezugriffe wurden widerrufen.',
-    grants_failed: '{{count}} Gerätefreigabe für {{app}} konnte nicht widerrufen werden.',
-    grants_failed_other: '{{count}} Gerätefreigaben für {{app}} konnten nicht widerrufen werden.',
+    grants_failed:
+      '{{count}} Gerätefreigabe für {{app}} konnte nicht widerrufen werden. Bitte versuche es später erneut.',
+    grants_failed_other:
+      '{{count}} Gerätefreigaben für {{app}} konnten nicht widerrufen werden. Bitte versuche es später erneut.',
     cleanup_failed:
       'Eine Freigabe für {{app}} wurde widerrufen, aber die Sitzungsdaten wurden nur teilweise bereinigt.',
   },

@@ -205,8 +205,10 @@ const user_details = {
     token_warning: '이미 발급된 액세스 토큰은 만료될 때까지 유효할 수 있습니다.',
     disconnect_failed: '{{app}}에서 {{organization}} 연결을 해제할 수 없습니다.',
     clear_failed: '조직 동의를 삭제하지 못해 기기 접근 권한을 취소하지 않았습니다.',
-    grants_failed: '{{app}}의 기기 접근 권한 {{count}}개를 취소하지 못했습니다.',
-    grants_failed_other: '{{app}}의 기기 접근 권한 {{count}}개를 취소하지 못했습니다.',
+    grants_failed:
+      '{{app}}의 기기 접근 권한 {{count}}개를 취소하지 못했습니다. 잠시 후 다시 시도해 주세요.',
+    grants_failed_other:
+      '{{app}}의 기기 접근 권한 {{count}}개를 취소하지 못했습니다. 잠시 후 다시 시도해 주세요.',
     cleanup_failed: '{{app}}의 접근 권한을 취소했지만 세션 정보를 모두 삭제하지 못했습니다.',
   },
   connections: {

@@ -214,8 +214,10 @@ const user_details = {
     token_warning: 'Daha önce verilen erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
     disconnect_failed: '{{organization}} ile {{app}} arasındaki bağlantı kesilemedi.',
     clear_failed: 'Kuruluş izinleri kaldırılamadı. Cihaz erişimi iptal edilmedi.',
-    grants_failed: '{{app}} için {{count}} cihaz izni iptal edilemedi.',
-    grants_failed_other: '{{app}} için {{count}} cihaz izni iptal edilemedi.',
+    grants_failed:
+      '{{app}} için {{count}} cihaz izni iptal edilemedi. Lütfen daha sonra tekrar deneyin.',
+    grants_failed_other:
+      '{{app}} için {{count}} cihaz izni iptal edilemedi. Lütfen daha sonra tekrar deneyin.',
     cleanup_failed:
       '{{app}} için bir izin iptal edildi ancak oturum bilgileri tamamen temizlenemedi.',
   },

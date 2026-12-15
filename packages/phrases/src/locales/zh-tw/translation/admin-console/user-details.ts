@@ -196,8 +196,8 @@ const user_details = {
     token_warning: '已核發的存取權杖在到期前可能仍然有效。',
     disconnect_failed: '無法中斷 {{app}} 與{{organization}}的連結。',
     clear_failed: '無法清除組織授權，未嘗試撤銷裝置授權。',
-    grants_failed: '無法撤銷 {{app}} 的 {{count}} 筆裝置授權。',
-    grants_failed_other: '無法撤銷 {{app}} 的 {{count}} 筆裝置授權。',
+    grants_failed: '無法撤銷 {{app}} 的 {{count}} 筆裝置授權，請稍後再試。',
+    grants_failed_other: '無法撤銷 {{app}} 的 {{count}} 筆裝置授權，請稍後再試。',
     cleanup_failed: '已撤銷 {{app}} 的裝置授權，但未完全清除工作階段資訊。',
   },
   connections: {
