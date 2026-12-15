@@ -1,3 +1,4 @@
+import { appInsights } from '@logto/app-insights/node';
 import { UserScope } from '@logto/core-kit';
 import { AccountCenterControlValue } from '@logto/schemas';
 
@@ -157,6 +158,7 @@ it('returns entity.not_found when Engineering is already disconnected', async ()
 });
 
 it('reports failed grants, sessions and consent cleanup while attempting every item', async () => {
+  const trackException = jest.spyOn(appInsights, 'trackException').mockResolvedValue();
   const laptop = { sessionUid: 'session-laptop', grantId: 'grant-taskboard-laptop' };
   const phone = { sessionUid: 'session-phone', grantId: 'grant-taskboard-phone' };
   findGrants.mockResolvedValueOnce(
@@ -183,6 +185,16 @@ it('reports failed grants, sessions and consent cleanup while attempting every i
       },
     },
   });
+  const diagnostics = JSON.stringify(trackException.mock.calls[0]?.[0]);
+  trackException.mockRestore();
+  for (const message of [
+    'Laptop grant unavailable',
+    'Phone unavailable',
+    'Consent storage unavailable',
+  ]) {
+    expect(diagnostics).toContain(message);
+    expect(response.text).not.toContain(message);
+  }
   expect(findGrants).toHaveBeenCalledWith(alice, taskBoard);
   expect(findAuthorizations).toHaveBeenCalledWith(alice, taskBoard);
   expect(replaceConsents).toHaveBeenCalledWith(taskBoard, alice, [], {

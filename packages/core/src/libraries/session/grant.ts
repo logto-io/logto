@@ -133,10 +133,14 @@ export const revokeUserApplication = async ({
       getName: ({ sessionUid }) => sessionUid,
       runner: async ({ sessionUid }) =>
         oidcModelInstances.removeUserSessionAuthorization(userId, sessionUid, applicationId),
+      normalizeCause: serializeErrorCause,
       concurrency: 5,
     });
     const failedUids = new Set(failedTasks.map(({ name }) => name));
-    return authorizations.filter(({ sessionUid }) => failedUids.has(sessionUid));
+    return {
+      failedTasks,
+      failedAuthorizations: authorizations.filter(({ sessionUid }) => failedUids.has(sessionUid)),
+    };
   };
 
   const [grants, sessions, consents] = await Promise.allSettled([
@@ -149,31 +153,27 @@ export const revokeUserApplication = async ({
   ]);
 
   // Report lookup failures separately: there are no item IDs to report in that case.
-  const failedSteps = Object.entries({ grants, sessions, consents })
-    .filter(([, result]) => result.status === 'rejected')
-    .map(([step]) => step);
-  const failedRevokeGrants =
-    grants.status === 'fulfilled'
-      ? grants.value.failedTasks.map(({ name: grantId }) => ({ grantId }))
-      : [];
-  const failedSessionAuthorizationRemovalGrants =
-    sessions.status === 'fulfilled' ? sessions.value : [];
+  const failedSteps = Object.entries({ grants, sessions, consents }).flatMap(([name, result]) =>
+    result.status === 'rejected' ? [{ name, cause: serializeErrorCause(result.reason) }] : []
+  );
+  const failedGrants = grants.status === 'fulfilled' ? grants.value.failedTasks : [];
+  const failedSessions = sessions.status === 'fulfilled' ? sessions.value.failedTasks : [];
 
-  if (
-    failedSteps.length > 0 ||
-    failedRevokeGrants.length > 0 ||
-    failedSessionAuthorizationRemovalGrants.length > 0
-  ) {
-    throw new RequestError(
+  if (failedSteps.length > 0 || failedGrants.length > 0 || failedSessions.length > 0) {
+    const error = new RequestError(
       { code: 'oidc.failed_to_revoke_grant', status: 500 },
       {
         details: {
           revokedGrantIds: grants.status === 'fulfilled' ? grants.value.succeededNames : [],
-          failedRevokeGrants,
-          failedSessionAuthorizationRemovalGrants,
-          failedSteps,
+          failedRevokeGrants: failedGrants.map(({ name: grantId }) => ({ grantId })),
+          failedSessionAuthorizationRemovalGrants:
+            sessions.status === 'fulfilled' ? sessions.value.failedAuthorizations : [],
+          failedSteps: failedSteps.map(({ name }) => name),
         },
       }
     );
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- Set cause on the new error to keep diagnostics out of the response.
+    error.cause = { failedGrants, failedSessions, failedSteps };
+    throw error;
   }
 };

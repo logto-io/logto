@@ -188,6 +188,10 @@ devFeatureTest.describe('Account Center application consent revocation', () => {
       });
       await expect(wiki.removeApplication()).resolves.toHaveProperty('status', 204);
       await expect(wiki.consents()).resolves.toEqual({ organizations: [] });
+      await expect(wiki.authorizations()).resolves.toEqual({
+        grants: [],
+        applicationConsents: [],
+      });
     } finally {
       await wiki.cleanUp();
     }
