@@ -46,11 +46,7 @@ export default function accountGrantRoutes<T extends UserRouter>(
         new RequestError({ code: 'auth.unauthorized', status: 401 })
       );
 
-      const grants = await sessionLibrary.findUserActiveApplicationGrants(userId, appType);
-
-      ctx.body = {
-        grants,
-      };
+      ctx.body = await sessionLibrary.findUserApplicationGrants(userId, appType);
 
       return next();
     }

@@ -8,6 +8,7 @@ import {
 import { deduplicate } from '@silverhand/essentials';
 import type { Provider, Session } from 'oidc-provider';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { type SessionInstanceWithExtension } from '#src/queries/oidc-session-extensions.js';
 import type Queries from '#src/tenants/Queries.js';
@@ -136,20 +137,27 @@ export const createSessionLibrary = (queries: Queries) => {
     return formatSessionWithExtension(result);
   };
 
-  const findUserActiveApplicationGrants = async (
+  const findUserApplicationGrants = async (
     userId: string,
     applicationType?: 'thirdParty' | 'firstParty'
   ) => {
-    const [applicationGrants, cimdGrants] = await Promise.all([
+    const [applicationGrants, cimdGrants, applicationConsents] = await Promise.all([
       queries.oidcModelInstances.findUserActiveApplicationGrants(userId, applicationType),
       // CIMD clients are third-party by definition, so the `firstParty` filter skips their
       // query entirely.
       applicationType === 'firstParty'
         ? []
         : queries.oidcModelInstances.findUserActiveCimdGrants(userId),
+      // DEV: Incremental organization consent
+      EnvSet.values.isDevFeaturesEnabled && applicationType !== 'firstParty'
+        ? queries.applications.userConsentOrganizations.findApplicationConsentsByUserId(userId)
+        : undefined,
     ]);
 
-    return [...applicationGrants, ...cimdGrants].map((grant) => formatApplicationGrant(grant));
+    return {
+      grants: [...applicationGrants, ...cimdGrants].map((grant) => formatApplicationGrant(grant)),
+      ...(applicationConsents && { applicationConsents }),
+    };
   };
 
   const revokeSessionAssociatedGrants = async ({
@@ -309,7 +317,7 @@ export const createSessionLibrary = (queries: Queries) => {
   return {
     findUserActiveSessionsWithExtensions,
     findUserActiveSessionWithExtension,
-    findUserActiveApplicationGrants,
+    findUserApplicationGrants,
     revokeSessionAssociatedGrants,
     revokeUserGrantById,
     revokeUserGrantsByIds,

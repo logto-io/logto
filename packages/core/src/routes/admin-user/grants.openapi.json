@@ -11,7 +11,19 @@
         ],
         "responses": {
           "200": {
-            "description": "Return non-expired grants of the user. Results are filtered by app type when `appType` is provided."
+            "description": "Return non-expired grants of the user. Results are filtered by app type when `appType` is provided.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "applicationConsents": {
+                      "description": "Organizations the user has authorized, grouped by registered third-party application and sorted by organization name. Includes applications with organization consent but no active grant. Omitted when `appType=firstParty`.",
+                      "x-logto-dev-feature": true
+                    }
+                  }
+                }
+              }
+            }
           }
         },
         "summary": "Get user active grants",
