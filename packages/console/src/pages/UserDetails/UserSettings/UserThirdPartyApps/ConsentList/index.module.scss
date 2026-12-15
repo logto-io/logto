@@ -1,0 +1,101 @@
+@use '@/scss/underscore' as _;
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.row {
+  padding: _.unit(4) _.unit(5);
+  overflow-wrap: anywhere;
+
+  + .row {
+    border-top: 1px solid var(--color-border);
+  }
+}
+
+.header,
+.identity,
+.organizations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: _.unit(2);
+}
+
+.header {
+  justify-content: space-between;
+  align-items: flex-start;
+
+  > button {
+    margin-inline-end: _.unit(-3);
+  }
+}
+
+.identity {
+  flex: 1;
+  min-width: 0;
+  min-height: _.unit(6);
+  gap: _.unit(1) _.unit(3);
+
+  > a {
+    font: var(--font-label-1);
+  }
+}
+
+.identifier,
+.date,
+.organizations {
+  color: var(--color-text-secondary);
+  font: var(--font-body-3);
+}
+
+.identifier {
+  max-width: 100%;
+  font-family: 'Roboto Mono', monospace;
+}
+
+.date {
+  margin-top: _.unit(0.5);
+}
+
+.organizations {
+  margin-top: _.unit(2);
+  row-gap: _.unit(1.5);
+
+  > span {
+    flex-basis: 100%;
+  }
+}
+
+.organizations .organization {
+  max-width: 100%;
+  min-height: _.unit(7);
+  gap: _.unit(1);
+  padding: _.unit(0.5) _.unit(2.5);
+  color: var(--color-text);
+  background: var(--color-layer-2);
+  border-radius: 6px;
+  white-space: normal;
+  overflow: visible;
+
+  &:has(button) {
+    padding-inline-end: _.unit(1);
+  }
+
+  button:not(:disabled):hover {
+    background: none;
+  }
+}
+
+.confirmation {
+  overflow-wrap: anywhere;
+
+  p {
+    margin-top: _.unit(3);
+    color: var(--color-text-secondary);
+  }
+}
