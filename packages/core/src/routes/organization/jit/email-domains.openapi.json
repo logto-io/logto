@@ -8,7 +8,7 @@
     "/api/organizations/{id}/jit/email-domains": {
       "get": {
         "summary": "Get organization JIT email domains",
-        "description": "Get email domains for just-in-time provisioning of users in the organization.",
+        "description": "Get email domains for just-in-time provisioning of users in the organization. Paginated results are sorted by email domain.",
         "responses": {
           "200": {
             "description": "A list of email domains."

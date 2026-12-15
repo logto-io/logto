@@ -66,7 +66,7 @@ export default class SsoConnectorQueries extends SchemaQueries<
   );
 
   constructor(pool: CommonQueryMethods) {
-    super(pool, SsoConnectors);
+    super(pool, SsoConnectors, { field: 'connectorName', order: 'asc' });
   }
 
   async findByConnectorName(connectorName: string) {

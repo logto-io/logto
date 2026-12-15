@@ -54,6 +54,7 @@ export class EmailDomainQueries {
       this.pool.any<OrganizationJitEmailDomain>(sql`
         select ${sql.join(Object.values(fields), sql`, `)}
         ${mainSql}
+        order by ${fields.emailDomain}
         ${conditionalSql(limit, (limit) => sql`limit ${limit}`)}
         ${conditionalSql(offset, (offset) => sql`offset ${offset}`)}
       `),

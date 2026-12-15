@@ -8,7 +8,7 @@
     "/api/organizations/{id}/jit/sso-connectors": {
       "get": {
         "summary": "Get organization JIT SSO connectors",
-        "description": "Get enterprise SSO connectors for just-in-time provisioning of users in the organization.",
+        "description": "Get enterprise SSO connectors for just-in-time provisioning of users in the organization. Paginated results are sorted by ID.",
         "responses": {
           "200": {
             "description": "A list of SSO connectors."

@@ -1,4 +1,4 @@
-import { Applications } from '@logto/schemas';
+import { Applications, SearchJointMode } from '@logto/schemas';
 import { createMockPool, createMockQueryResult, sql } from '@silverhand/slonik';
 import { snakeCase } from 'snake-case';
 
@@ -25,6 +25,8 @@ const pool = createMockPool({
 const { createApplicationQueries } = await import('./application.js');
 const {
   findTotalNumberOfApplications,
+  findApplications,
+  findM2mApplicationsByIds,
   findApplicationById,
   insertApplication,
   updateApplicationById,
@@ -33,6 +35,7 @@ const {
 
 describe('application query', () => {
   const { table, fields } = convertToIdentifiers(Applications);
+  const emptySearch = { matches: [], joint: SearchJointMode.Or, isCaseSensitive: false };
 
   it('findTotalNumberOfApplications', async () => {
     const expectSql = sql`
@@ -48,6 +51,30 @@ describe('application query', () => {
     });
 
     await expect(findTotalNumberOfApplications()).resolves.toEqual({ count: 10 });
+  });
+
+  it('findApplications orders pages by creation time and id', async () => {
+    mockQuery.mockImplementationOnce(async (sql, values) => {
+      expect(sql).toContain('order by "created_at" desc, "id"');
+      expect(values).toEqual([20, 40]);
+
+      return createMockQueryResult([]);
+    });
+
+    await expect(
+      findApplications({ search: emptySearch }, { limit: 20, offset: 40 })
+    ).resolves.toEqual([]);
+  });
+
+  it('findM2mApplicationsByIds orders pages by name and id', async () => {
+    mockQuery.mockImplementationOnce(async (sql, values) => {
+      expect(sql).toContain('order by "name", "id"');
+      expect(values.slice(-2)).toEqual([20, 40]);
+
+      return createMockQueryResult([]);
+    });
+
+    await expect(findM2mApplicationsByIds(emptySearch, 20, 40, ['foo'])).resolves.toEqual([]);
   });
 
   it('findApplicationById', async () => {
