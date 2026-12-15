@@ -48,10 +48,10 @@ const organization_details = {
   jit: {
     title: '即時配置',
     description:
-      '通過某些身份驗證方法，用户首次登入時將自動加入組織並分配角色。你可以設定即時配置的要求。',
+      '通過某些身份驗證方法，用戶首次登入時將自動加入組織並分配角色。你可以設定即時配置的要求。',
     email_domain: '電子郵件域配置',
     email_domain_description:
-      '新用户使用驗證的電子郵件地址註冊或通過社交登入時，將自動加入組織。<a>了解更多</a>',
+      '新用戶使用驗證的電子郵件地址註冊或通過社交登入時，將自動加入組織。<a>了解更多</a>',
     email_domain_placeholder: '輸入電子郵件域以進行即時配置',
     invalid_domain: '無效的網域',
     domain_already_added: '網域已添加',
@@ -62,7 +62,7 @@ const organization_details = {
       '您尚未設定任何企業 SSO 連接器。請先添加連接器以啟用企業 SSO 配置。<a>設定</a>',
     add_enterprise_connector: '添加企業連接器',
     enterprise_sso_description:
-      '首次通過企業 SSO 登入的新用户或現有用户將自動加入組織。<a>了解更多</a>',
+      '首次通過企業 SSO 登入的新用戶或現有用戶將自動加入組織。<a>了解更多</a>',
     organization_roles: '預設組織角色',
     organization_roles_description: '通過即時配置加入組織的用戶分配角色。',
   },
