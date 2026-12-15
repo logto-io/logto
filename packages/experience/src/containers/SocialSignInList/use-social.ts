@@ -306,7 +306,7 @@ const useSocial = () => {
 
       // WebKit can dismiss the native Apple sheet without navigating or firing pageshow.
       await redirectTo(authorizationUri, {
-        resetTimeout: isAppleConnector(target) ? 2000 : undefined,
+        resetTimeout: isAppleConnector(target) ? 3000 : undefined,
       });
     },
     [

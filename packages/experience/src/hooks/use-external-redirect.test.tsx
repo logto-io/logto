@@ -89,10 +89,10 @@ describe('external redirects', () => {
     localStorage.clear();
   });
 
-  it('unlocks Apple after two seconds without discarding the pending verification', async () => {
+  it('unlocks Apple after three seconds without discarding the pending verification', async () => {
     const { result, onSettled } = await startRedirect('apple');
     await act(async () => {
-      jest.advanceTimersByTime(1999);
+      jest.advanceTimersByTime(2999);
     });
     expect(result.current.loading).toBe(true);
     expect(onSettled).not.toHaveBeenCalled();
@@ -105,6 +105,22 @@ describe('external redirects', () => {
     expect(sessionStorage.getItem(verificationIdsKey)).toBe(
       JSON.stringify({ [VerificationType.Social]: 'verification-id' })
     );
+  });
+
+  it('cancels the Apple timeout on pagehide but still unlocks on a BFCache restore', async () => {
+    const { result, onSettled } = await startRedirect('apple');
+    await act(async () => {
+      window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }));
+      jest.advanceTimersByTime(3000);
+    });
+    expect(result.current.loading).toBe(true);
+    expect(onSettled).not.toHaveBeenCalled();
+
+    await act(async () => {
+      window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+    });
+    expect(result.current.loading).toBe(false);
+    expect(onSettled).toHaveBeenCalledTimes(1);
   });
 
   it.each(['google', 'sso'])(

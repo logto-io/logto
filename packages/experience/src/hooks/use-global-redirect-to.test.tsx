@@ -30,7 +30,7 @@ const replace = jest.fn();
 const originalLocation = window.location;
 
 beforeAll(() => {
-  // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- Restore the original location after the suite.
+  // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- Mock location to assert redirects without navigating.
   Object.defineProperty(window, 'location', {
     value: { replace, origin: originalLocation.origin },
     writable: true,
@@ -38,7 +38,7 @@ beforeAll(() => {
 });
 
 afterAll(() => {
-  // eslint-disable-next-line @silverhand/fp/no-mutating-methods
+  // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- Restore the original location after the suite.
   Object.defineProperty(window, 'location', { value: originalLocation });
 });
 

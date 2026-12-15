@@ -3,8 +3,8 @@ import { useCallback, useContext, useEffect, useRef } from 'react';
 import PageContext from '@/Providers/PageContextProvider/PageContext';
 
 /**
- * Visit an identity provider without clearing the pending interaction. Resolve when the
- * browser restores the page so the caller can release its own loading state too.
+ * Visit an identity provider without clearing the pending interaction. Release the caller's
+ * loading state on a BFCache restore or when the optional fallback timer expires.
  */
 const useExternalRedirect = () => {
   const { setLoading } = useContext(PageContext);
@@ -33,11 +33,19 @@ const useExternalRedirect = () => {
         window.addEventListener('pageshow', onPageShow);
         const timer =
           resetTimeout === undefined ? undefined : window.setTimeout(reset, resetTimeout);
+        const clearTimer = () => {
+          window.clearTimeout(timer);
+        };
 
-        // eslint-disable-next-line @silverhand/fp/no-mutation -- Only the latest redirect owns the listener and timer.
+        if (timer !== undefined) {
+          window.addEventListener('pagehide', clearTimer, { once: true });
+        }
+
+        // eslint-disable-next-line @silverhand/fp/no-mutation -- Only the latest redirect owns the listeners and timer.
         cleanupRef.current = () => {
           window.removeEventListener('pageshow', onPageShow);
-          window.clearTimeout(timer);
+          window.removeEventListener('pagehide', clearTimer);
+          clearTimer();
         };
       });
     },
