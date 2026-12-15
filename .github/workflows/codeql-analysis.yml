@@ -20,7 +20,9 @@ on:
     # `edited` is the only event fired when a PR base changes (e.g. a stacked PR
     # retargeting to master after its base merges); analyses are base-relative, so
     # without a fresh run the code scanning merge requirement blocks the PR forever
-    types: [opened, synchronize, reopened, edited]
+    # `stacked` fires when an existing PR joins a stack; the stack base's code scanning
+    # requirement then applies without a push or base change
+    types: [opened, synchronize, reopened, edited, stacked]
     # The branches below must be a subset of the branches above
     branches:
       - master
