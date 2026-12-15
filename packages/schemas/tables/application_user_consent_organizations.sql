@@ -20,3 +20,6 @@ create table application_user_consent_organizations (
   constraint application_user_consent_organizations__scopes_null_parity
     check ((resource_scopes is null) = (organization_scopes is null))
 );
+
+create index application_user_consent_organizations__user_id
+  on application_user_consent_organizations (tenant_id, user_id);
