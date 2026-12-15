@@ -3569,12 +3569,10 @@ describe('ExperienceInteraction class', () => {
     });
 
     it.each([
-      { name: 'dev features disabled', dev: false },
-      { name: 'connector opted out', dev: true, skipMfa: false },
-      { name: 'password sign-in with an unused social record', dev: true, social: false },
-      { name: 'pending account linking', dev: true, linked: false },
-    ])('requires MFA with $name', async ({ dev, ...options }) => {
-      setDevFeaturesEnabled(dev);
+      { name: 'connector opted out', skipMfa: false },
+      { name: 'password sign-in with an unused social record', social: false },
+      { name: 'pending account linking', linked: false },
+    ])('requires MFA with $name', async (options) => {
       const { experienceInteraction } = createSocialInteraction(options);
       await expect(experienceInteraction.submit()).rejects.toMatchObject({
         code: 'session.mfa.require_mfa_verification',

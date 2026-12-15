@@ -28,7 +28,7 @@ import {
   enableMandatoryMfaWithTotp,
 } from '#src/helpers/sign-in-experience.js';
 import { generateNewUser } from '#src/helpers/user.js';
-import { devFeatureTest, generateEmail } from '#src/utils.js';
+import { generateEmail } from '#src/utils.js';
 
 describe('social sign-in and sign-up', () => {
   const connectorIdMap = new Map<string, string>();
@@ -248,34 +248,31 @@ describe('social sign-in and sign-up', () => {
     await deleteUser(userId);
   });
 
-  devFeatureTest.it(
-    'applies connector MFA settings to registration and subsequent sign-ins',
-    async () => {
-      const connectorId = connectorIdMap.get(mockSocialConnectorId)!;
-      const identity = {
-        id: generateStandardId(),
-        email: generateEmail(),
-        tokenResponse: mockTokenResponse,
-      };
-      await enableMandatoryMfaWithTotp();
+  it('applies connector MFA settings to registration and subsequent sign-ins', async () => {
+    const connectorId = connectorIdMap.get(mockSocialConnectorId)!;
+    const identity = {
+      id: generateStandardId(),
+      email: generateEmail(),
+      tokenResponse: mockTokenResponse,
+    };
+    await enableMandatoryMfaWithTotp();
+    try {
+      await updateConnectorConfig(connectorId, { skipMfa: true });
+      const userId = await signInWithSocial(connectorId, identity, { registerNewUser: true });
       try {
-        await updateConnectorConfig(connectorId, { skipMfa: true });
-        const userId = await signInWithSocial(connectorId, identity, { registerNewUser: true });
-        try {
-          await createUserMfaVerification(userId, MfaFactor.TOTP);
-          await expect(signInWithSocial(connectorId, identity)).resolves.toBe(userId);
+        await createUserMfaVerification(userId, MfaFactor.TOTP);
+        await expect(signInWithSocial(connectorId, identity)).resolves.toBe(userId);
 
-          await updateConnectorConfig(connectorId, { skipMfa: false });
-          await expectRejects(signInWithSocial(connectorId, identity), {
-            code: 'session.mfa.require_mfa_verification',
-            status: 403,
-          });
-        } finally {
-          await deleteUser(userId);
-        }
+        await updateConnectorConfig(connectorId, { skipMfa: false });
+        await expectRejects(signInWithSocial(connectorId, identity), {
+          code: 'session.mfa.require_mfa_verification',
+          status: 403,
+        });
       } finally {
-        await enableAllPasswordSignInMethods();
+        await deleteUser(userId);
       }
+    } finally {
+      await enableAllPasswordSignInMethods();
     }
-  );
+  });
 });

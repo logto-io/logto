@@ -45,17 +45,8 @@ const guardConnectorsQuota = async (
 const passwordlessConnector = new Set([ConnectorType.Email, ConnectorType.Sms]);
 
 const validateSkipMfa = (type: ConnectorType, skipMfa?: boolean) => {
-  if (skipMfa === undefined) {
-    return;
-  }
-
-  // Social connector MFA exemption.
   assertThat(
-    EnvSet.values.isDevFeaturesEnabled,
-    new RequestError({ code: 'request.feature_not_supported', status: 422 })
-  );
-  assertThat(
-    type === ConnectorType.Social,
+    skipMfa === undefined || type === ConnectorType.Social,
     new RequestError({ code: 'connector.unexpected_type', status: 422 })
   );
 };

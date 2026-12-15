@@ -24,7 +24,6 @@ import {
 import { generateStandardId } from '@logto/shared';
 import { conditional } from '@silverhand/essentials';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { assertTrustedSiweRedirectUri } from '#src/libraries/verification-helpers/siwe.js';
 import {
@@ -288,8 +287,7 @@ export class SocialVerification implements IdentifierVerificationRecord<Verifica
   }
 
   async shouldSkipMfa({ identities }: User): Promise<boolean> {
-    // Social connector MFA exemption
-    if (!EnvSet.values.isDevFeaturesEnabled || !this.socialUserInfo) {
+    if (!this.socialUserInfo) {
       return false;
     }
 

@@ -35,7 +35,7 @@ export type ConnectorFormType = {
   /** The raw config data. */
   rawConfig: JsonObject;
   enableTokenStorage: boolean;
-  skipMfa?: boolean;
+  skipMfa: boolean;
 };
 
 export enum TokenStatus {

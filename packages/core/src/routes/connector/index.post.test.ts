@@ -13,7 +13,6 @@ import {
 } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type Queries from '#src/tenants/Queries.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -95,12 +94,10 @@ describe('connector data route', () => {
 
   describe('POST /connectors', () => {
     afterEach(() => {
-      resetDevFeaturesEnabled();
       jest.clearAllMocks();
     });
 
     it('stores and returns skipMfa for a social connector', async () => {
-      setDevFeaturesEnabled(true);
       loadConnectorFactories.mockResolvedValueOnce([mockConnectorFactory]);
       countConnectorByConnectorId.mockResolvedValueOnce({ count: 0 });
       getLogtoConnectors.mockResolvedValueOnce([]).mockResolvedValueOnce([
@@ -120,12 +117,10 @@ describe('connector data route', () => {
       expect(response.body).toHaveProperty('skipMfa', true);
     });
 
-    it.each([
-      { dev: false, type: ConnectorType.Social, skipMfa: true },
-      { dev: true, type: ConnectorType.Email, skipMfa: false },
-    ])('rejects skipMfa for $type with dev=$dev', async ({ dev, type, skipMfa }) => {
-      setDevFeaturesEnabled(dev);
-      loadConnectorFactories.mockResolvedValueOnce([{ ...mockConnectorFactory, type }]);
+    it.each([true, false])('rejects skipMfa=%s for email connectors', async (skipMfa) => {
+      loadConnectorFactories.mockResolvedValueOnce([
+        { ...mockConnectorFactory, type: ConnectorType.Email },
+      ]);
       const response = await connectorRequest
         .post('/connectors')
         .send({ connectorId: mockMetadata.id, skipMfa });

@@ -22,9 +22,8 @@
                     "description": "The connector factory ID for creating the connector."
                   },
                   "skipMfa": {
-                    "x-logto-dev-feature": true,
                     "default": false,
-                    "description": "Whether to skip Logto MFA when signing in with this social connector. Only supported for social connectors."
+                    "description": "Whether to skip standard MFA verification and enrollment for this social connector. User, organization, risk-based, and application MFA requirements still apply."
                   },
                   "syncProfile": {
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
@@ -48,8 +47,7 @@
                 "schema": {
                   "properties": {
                     "skipMfa": {
-                      "x-logto-dev-feature": true,
-                      "description": "Whether sign-in with this social connector skips Logto MFA."
+                      "description": "Whether this social connector skips standard MFA verification and enrollment."
                     }
                   }
                 }
@@ -83,8 +81,7 @@
                   "items": {
                     "properties": {
                       "skipMfa": {
-                        "x-logto-dev-feature": true,
-                        "description": "Whether sign-in with this social connector skips Logto MFA."
+                        "description": "Whether this social connector skips standard MFA verification and enrollment."
                       }
                     }
                   }
@@ -110,8 +107,7 @@
                 "schema": {
                   "properties": {
                     "skipMfa": {
-                      "x-logto-dev-feature": true,
-                      "description": "Whether sign-in with this social connector skips Logto MFA."
+                      "description": "Whether this social connector skips standard MFA verification and enrollment."
                     }
                   }
                 }
@@ -132,8 +128,7 @@
               "schema": {
                 "properties": {
                   "skipMfa": {
-                    "x-logto-dev-feature": true,
-                    "description": "Whether to skip Logto MFA when signing in with this social connector. Only supported for social connectors."
+                    "description": "Whether to skip standard MFA verification and enrollment for this social connector. User, organization, risk-based, and application MFA requirements still apply."
                   },
                   "syncProfile": {
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
@@ -157,8 +152,7 @@
                 "schema": {
                   "properties": {
                     "skipMfa": {
-                      "x-logto-dev-feature": true,
-                      "description": "Whether sign-in with this social connector skips Logto MFA."
+                      "description": "Whether this social connector skips standard MFA verification and enrollment."
                     }
                   }
                 }
