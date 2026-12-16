@@ -8,6 +8,8 @@ const connector_details = {
     '整合第三方提供商，快速進行社交登入、社交帳戶連接及 API 存取。',
   email_connector_settings_description:
     '與你的電子郵件發送服務供應商集成，以便為最終用戶提供無密碼的電子郵件註冊和登錄功能。',
+  email_sync_warning:
+    '已開啟電郵同步。Logto 可能會根據電郵地址連結帳戶。請確保供應商會驗證電郵地址是否屬於用戶本人。',
   parameter_configuration: '參數配置',
   test_connection: '測試',
   save_error_empty_config: '請輸入配置內容',

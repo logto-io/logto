@@ -5,7 +5,7 @@ import { useContext } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { isCloud } from '@/consts/env';
+import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
 import { customDomainFeatureLink } from '@/consts/external-links';
 import { AppDataContext } from '@/contexts/AppDataProvider';
 import CodeEditor from '@/ds-components/CodeEditor';
@@ -27,6 +27,7 @@ type Props = {
   readonly connectorId: string;
   readonly connectorFactoryId?: string;
   readonly connectorType?: ConnectorType;
+  readonly isFormReady?: boolean;
 };
 
 function ConfigForm({
@@ -35,6 +36,7 @@ function ConfigForm({
   connectorId,
   connectorFactoryId,
   connectorType,
+  isFormReady = true,
 }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const {
@@ -103,7 +105,13 @@ function ConfigForm({
         </FormField>
       )}
       {formItems ? (
-        <ConfigFormFields formItems={formItems} />
+        <ConfigFormFields
+          formItems={formItems}
+          // Social connector email sync
+          isEmailSyncWarningEnabled={
+            isDevFeaturesEnabled && isFormReady && connectorType === ConnectorType.Social
+          }
+        />
       ) : (
         <FormField title="connectors.guide.config">
           <Controller

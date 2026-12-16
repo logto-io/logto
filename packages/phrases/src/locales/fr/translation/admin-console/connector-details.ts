@@ -9,6 +9,8 @@ const connector_details = {
     "Intégrez des fournisseurs tiers pour une connexion sociale rapide, un lien de compte social, et un accès à l'API.",
   email_connector_settings_description:
     'Intégrez votre fournisseur de services de messagerie pour permettre une inscription et une connexion par e-mail sans mot de passe pour les utilisateurs finaux.',
+  email_sync_warning:
+    'La synchronisation des adresses e-mail est activée. Logto peut associer des comptes par adresse e-mail. Assurez-vous que le fournisseur vérifie que les adresses e-mail appartiennent bien aux utilisateurs.',
   parameter_configuration: 'Configuration des paramètres',
   test_connection: 'Test',
   save_error_empty_config: 'Veuillez entrer la configuration',

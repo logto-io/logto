@@ -5,11 +5,14 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import { AppDataContext } from '@/contexts/AppDataProvider';
-import { type EnvTestUtils } from '@/test-utils/env';
+import { createMockConnectorFactory, emailSyncSwitch } from '@/test-utils/connector';
+import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
 
 import ConnectorContent from '.';
 
 const mockUseApi = jest.fn();
+const mockIsReadOnly = jest.fn(() => false);
+const warning = 'admin_console.connector_details.email_sync_warning';
 
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
@@ -18,7 +21,7 @@ jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/e
 jest.mock('@/hooks/use-api', () => ({ __esModule: true, default: () => mockUseApi() }));
 jest.mock('@/hooks/use-current-tenant-scopes', () => ({
   __esModule: true,
-  default: () => ({ access: { isReadOnly: false } }),
+  default: () => ({ access: { isReadOnly: mockIsReadOnly() } }),
 }));
 jest.mock('@/components/UnsavedChangesAlertModal', () => ({
   __esModule: true,
@@ -36,11 +39,6 @@ jest.mock('@/ds-components/CodeEditor', () => ({ __esModule: true, default: () =
 jest.mock('../SmsSummary', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/cloud/hooks/use-cloud-api', () => ({}));
 
-const emailSyncSwitch = {
-  key: 'disableEmailSync',
-  label: 'Disable email sync',
-  type: ConnectorConfigFormItemType.Switch,
-} as const;
 const clientIdField = {
   key: 'clientId',
   label: 'Client ID',
@@ -50,16 +48,9 @@ const clientIdField = {
 } as const;
 
 const createMockConnector = (overrides: Partial<ConnectorResponse>): ConnectorResponse => ({
+  ...createMockConnectorFactory(),
   id: 'test-id',
   connectorId: 'third-party',
-  name: { en: 'Test' },
-  description: { en: 'Test connector' },
-  target: 'custom-target',
-  logo: '',
-  logoDark: null,
-  readme: '',
-  platform: null,
-  type: ConnectorType.Social,
   metadata: { name: { en: 'Test' } },
   syncProfile: true,
   enableTokenStorage: false,
@@ -111,6 +102,67 @@ const changeClientId = () => {
   fireEvent.change(screen.getByPlaceholderText('Client ID'), { target: { value: 'new-id' } });
 };
 
+beforeEach(() => {
+  mockEnv({ isDevFeaturesEnabled: true });
+  mockIsReadOnly.mockReturnValue(false);
+});
+
+afterEach(resetMockEnv);
+
+it('restores the warning state on discard', () => {
+  renderConnector(
+    createMockConnector({ config: { clientId: 'original', disableEmailSync: true } })
+  );
+  expect(screen.queryByText(warning)).toBeNull();
+  fireEvent.click(getEmailSyncSwitch());
+  expect(screen.getByText(warning)).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: /discard/ }));
+  expect(getEmailSyncSwitch().checked).toBe(true);
+  expect(screen.queryByText(warning)).toBeNull();
+  expect(document.querySelector('[data-submit-action-bar-active]')).toBeNull();
+});
+
+it('warns read-only members without enabling the switch', () => {
+  mockIsReadOnly.mockReturnValue(true);
+  renderConnector(createMockConnector({ config: { disableEmailSync: false } }));
+  expect(getEmailSyncSwitch().disabled).toBe(true);
+  expect(screen.getByText(warning)).toBeTruthy();
+});
+
+it('hides the warning when dev features are off', () => {
+  mockEnv({ isDevFeaturesEnabled: false });
+  renderConnector(createMockConnector({ config: { disableEmailSync: false } }));
+  expect(getEmailSyncSwitch().checked).toBe(false);
+  expect(screen.queryByText(warning)).toBeNull();
+});
+
+it('follows the visibility of a conditional switch', () => {
+  renderConnector(
+    createMockConnector({
+      formItems: [
+        clientIdField,
+        {
+          ...emailSyncSwitch,
+          showConditions: [{ targetKey: 'clientId', expectValue: 'new-id' }],
+        },
+      ],
+    })
+  );
+  expect(screen.queryByText(warning)).toBeNull();
+  changeClientId();
+  expect(screen.getByText(warning)).toBeTruthy();
+});
+
+it('ignores a visible text field with the same key', () => {
+  renderConnector(
+    createMockConnector({
+      formItems: [{ ...emailSyncSwitch, type: ConnectorConfigFormItemType.Text }],
+    })
+  );
+  expect(screen.getByRole('textbox')).toBeTruthy();
+  expect(screen.queryByText(warning)).toBeNull();
+});
+
 describe.each([
   { connectorId: 'oauth2', isStandard: true },
   { connectorId: 'third-party', isStandard: false },
@@ -128,12 +180,15 @@ describe.each([
       })
     );
     expect(getEmailSyncSwitch().checked).toBe(initial);
+    expect(screen.queryAllByText(warning)).toHaveLength(initial ? 0 : 1);
     fireEvent.click(getEmailSyncSwitch());
+    expect(screen.queryAllByText(warning)).toHaveLength(expected ? 0 : 1);
     const body = await saveAndReload();
 
     expect(body.config).toStrictEqual({ clientId: 'original', disableEmailSync: expected });
     expect(body.metadata?.target).toBe(isStandard ? 'custom-target' : undefined);
     expect(getEmailSyncSwitch().checked).toBe(expected);
+    expect(screen.queryAllByText(warning)).toHaveLength(expected ? 0 : 1);
   });
 
   it('keeps a saved false and config managed by other forms', async () => {
@@ -150,6 +205,7 @@ describe.each([
         },
       })
     );
+    expect(document.querySelector('[data-submit-action-bar-active]')).toBeNull();
     changeClientId();
     const body = await saveAndReload();
 
@@ -159,6 +215,7 @@ describe.each([
       oneTap: { isEnabled: true },
     });
     expect(getEmailSyncSwitch().checked).toBe(false);
+    expect(screen.getByText(warning)).toBeTruthy();
   });
 
   it.each<{ name: string; config: ConnectorResponse['config'] }>([
@@ -174,11 +231,14 @@ describe.each([
       })
     );
     expect(getEmailSyncSwitch().checked).toBe(false);
+    expect(screen.getByText(warning)).toBeTruthy();
+    expect(document.querySelector('[data-submit-action-bar-active]')).toBeNull();
     changeClientId();
     const body = await saveAndReload();
 
     expect(body.config).toStrictEqual({ clientId: 'new-id' });
     expect(getEmailSyncSwitch().checked).toBe(false);
+    expect(screen.getByText(warning)).toBeTruthy();
   });
 });
 
@@ -207,6 +267,7 @@ it.each([
       config: { clientId: 'original', disableEmailSync: false, other: false },
     })
   );
+  expect(screen.queryByText(warning)).toBeNull();
   changeClientId();
   const body = await saveAndReload();
 

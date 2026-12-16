@@ -9,6 +9,8 @@ const connector_details = {
     'Integracja z dostawcami zewnętrznymi w celu szybkiego logowania społecznościowego, łączenia kont społecznościowych i dostępu do API.',
   email_connector_settings_description:
     'Zintegruj się ze swoim dostawcą usług e-mail, aby umożliwić użytkownikom końcowym rejestrację i logowanie bez hasła za pośrednictwem e-maila.',
+  email_sync_warning:
+    'Synchronizacja adresów e-mail jest włączona. Logto może łączyć konta na podstawie adresu e-mail. Upewnij się, że dostawca sprawdza, czy adresy e-mail należą do użytkowników.',
   parameter_configuration: 'Konfiguracja parametru',
   test_connection: 'Test',
   save_error_empty_config: 'Proszę wprowadzić konfigurację',

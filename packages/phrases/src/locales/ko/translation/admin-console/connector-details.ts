@@ -8,6 +8,8 @@ const connector_details = {
     '빠른 소셜 로그인, 소셜 계정 연결 및 API 액세스를 위해 타사 제공업체와 통합합니다.',
   email_connector_settings_description:
     '이메일 전송 제공업체와 통합하여 최종 사용자에게 비밀번호가 필요 없는 이메일 등록 및 로그인을 활성화합니다.',
+  email_sync_warning:
+    '이메일 동기화가 켜져 있습니다. Logto는 이메일 주소를 기준으로 계정을 연결할 수 있습니다. 제공업체가 이메일 주소가 사용자 본인의 것인지 검증하는지 확인하세요.',
   parameter_configuration: '매개변수 설정',
   test_connection: '테스트',
   save_error_empty_config: '설정을 입력해 주세요.',
