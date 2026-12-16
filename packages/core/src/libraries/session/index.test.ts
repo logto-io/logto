@@ -2,7 +2,7 @@ import { SessionGrantRevokeTarget, type UserApplicationConsent } from '@logto/sc
 import type { Provider } from 'oidc-provider';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { type ActiveApplicationGrantInstance } from '#src/queries/oidc-model-instance.js';
+import { type ApplicationGrantInstance } from '#src/queries/oidc-model-instance.js';
 import type Queries from '#src/tenants/Queries.js';
 import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 
@@ -11,11 +11,11 @@ import { createSessionLibrary } from './index.js';
 const { jest } = import.meta;
 
 describe('findUserApplicationGrants', () => {
-  const findActiveApplicationGrants = jest.fn<
-    Promise<ActiveApplicationGrantInstance[]>,
+  const findUserRegisteredApplicationGrants = jest.fn<
+    Promise<ApplicationGrantInstance[]>,
     [string, ('firstParty' | 'thirdParty')?]
   >(async () => []);
-  const findActiveCimdGrants = jest.fn<Promise<ActiveApplicationGrantInstance[]>, [string]>(
+  const findActiveCimdGrants = jest.fn<Promise<ApplicationGrantInstance[]>, [string]>(
     async () => []
   );
   const findApplicationConsentsByUserId = jest.fn<Promise<UserApplicationConsent[]>, [string]>(
@@ -25,7 +25,7 @@ describe('findUserApplicationGrants', () => {
   const sessionLibrary = createSessionLibrary({
     applications: { userConsentOrganizations: { findApplicationConsentsByUserId } },
     oidcModelInstances: {
-      findUserActiveApplicationGrants: findActiveApplicationGrants,
+      findUserRegisteredApplicationGrants,
       findUserActiveCimdGrants: findActiveCimdGrants,
     },
     oidcSessionExtensions: {
@@ -69,7 +69,7 @@ describe('findUserApplicationGrants', () => {
       sessionLibrary.findUserApplicationGrants('user-alice', 'thirdParty')
     ).resolves.toEqual({ grants: [], applicationConsents: [wikiConsent] });
     expect(findApplicationConsentsByUserId).toHaveBeenCalledWith('user-alice');
-    expect(findActiveApplicationGrants).toHaveBeenCalledWith('user-alice', 'thirdParty');
+    expect(findUserRegisteredApplicationGrants).toHaveBeenCalledWith('user-alice', 'thirdParty');
     expect(findActiveCimdGrants).toHaveBeenCalledWith('user-alice');
   });
 
@@ -82,7 +82,7 @@ describe('findUserApplicationGrants', () => {
       application: { id: cimdClientId, name: 'Example App' },
     };
 
-    findActiveApplicationGrants.mockResolvedValueOnce([registeredGrantRow]);
+    findUserRegisteredApplicationGrants.mockResolvedValueOnce([registeredGrantRow]);
     findActiveCimdGrants.mockResolvedValueOnce([cimdGrantRow]);
 
     await expect(sessionLibrary.findUserApplicationGrants('user-alice')).resolves.toEqual({
@@ -98,12 +98,12 @@ describe('findUserApplicationGrants', () => {
 
     expect(findActiveCimdGrants).not.toHaveBeenCalled();
     expect(findApplicationConsentsByUserId).not.toHaveBeenCalled();
-    expect(findActiveApplicationGrants).toHaveBeenCalledWith('user-alice', 'firstParty');
+    expect(findUserRegisteredApplicationGrants).toHaveBeenCalledWith('user-alice', 'firstParty');
   });
 
   it('should skip organization consents when dev features are disabled', async () => {
     setDevFeaturesEnabled(false);
-    findActiveApplicationGrants.mockResolvedValueOnce([registeredGrantRow]);
+    findUserRegisteredApplicationGrants.mockResolvedValueOnce([registeredGrantRow]);
 
     await expect(
       sessionLibrary.findUserApplicationGrants('user-alice', 'thirdParty')
@@ -112,7 +112,7 @@ describe('findUserApplicationGrants', () => {
   });
 
   it('should throw a server error on an invalid grant payload', async () => {
-    findActiveApplicationGrants.mockResolvedValueOnce([
+    findUserRegisteredApplicationGrants.mockResolvedValueOnce([
       {
         ...registeredGrantRow,
         // Missing the required `clientId` field.

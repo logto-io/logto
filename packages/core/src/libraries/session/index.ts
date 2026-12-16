@@ -10,6 +10,7 @@ import type { Provider, Session } from 'oidc-provider';
 
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import { type ApplicationGrantInstance } from '#src/queries/oidc-model-instance.js';
 import { type SessionInstanceWithExtension } from '#src/queries/oidc-session-extensions.js';
 import type Queries from '#src/tenants/Queries.js';
 
@@ -45,11 +46,7 @@ const formatSessionWithExtension = (session: SessionInstanceWithExtension) => {
   };
 };
 
-const formatApplicationGrant = (
-  grant: Awaited<
-    ReturnType<Queries['oidcModelInstances']['findUserActiveApplicationGrants']>
-  >[number]
-) => {
+const formatApplicationGrant = (grant: ApplicationGrantInstance) => {
   const payloadResult = userApplicationGrantPayloadGuard.safeParse(grant.payload);
 
   if (!payloadResult.success) {
@@ -142,7 +139,7 @@ export const createSessionLibrary = (queries: Queries) => {
     applicationType?: 'thirdParty' | 'firstParty'
   ) => {
     const [applicationGrants, cimdGrants, applicationConsents] = await Promise.all([
-      queries.oidcModelInstances.findUserActiveApplicationGrants(userId, applicationType),
+      queries.oidcModelInstances.findUserRegisteredApplicationGrants(userId, applicationType),
       // CIMD clients are third-party by definition, so the `firstParty` filter skips their
       // query entirely.
       applicationType === 'firstParty'

@@ -96,9 +96,14 @@ const enforceMaxAllowedGrantsRevocation = async (
   const revokeGrantsLog = ctx.createLog('RevokeGrants');
   revokeGrantsLog.append({
     ...extractInteractionContext(ctx),
-    revokeGrantIds: grantIdsToRevoke,
-    reason:
-      excessGrantIds.length > 0 ? 'maxAllowedGrants limit reached' : 'retry pending grant cleanup',
+    excessGrantIds,
+    pendingGrantIds: [...pendingGrantIds],
+    reason: [
+      excessGrantIds.length > 0 && 'maxAllowedGrants limit reached',
+      pendingGrantIds.size > 0 && 'retry pending grant cleanup',
+    ]
+      .filter(Boolean)
+      .join('; '),
   });
 
   await trySafe(

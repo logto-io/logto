@@ -148,7 +148,8 @@ describe('createAuthorizationSuccessListener', () => {
       userId: 'user-id',
       sessionId: 'session-jti',
       interactionId: 'interaction-jti',
-      revokeGrantIds: ['grant-1', 'grant-2'],
+      excessGrantIds: ['grant-1', 'grant-2'],
+      pendingGrantIds: [],
       reason: 'maxAllowedGrants limit reached',
       params: undefined,
     });
@@ -185,6 +186,13 @@ describe('createAuthorizationSuccessListener', () => {
     expect(destroy).toHaveBeenCalledTimes(2);
     expect(destroy).toHaveBeenCalledWith('grant-1');
     expect(destroy).toHaveBeenCalledWith('grant-3');
+    expect(context.mockAppend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        excessGrantIds: ['grant-1'],
+        pendingGrantIds: ['grant-3'],
+        reason: 'maxAllowedGrants limit reached; retry pending grant cleanup',
+      })
+    );
     expect(triggerEvent).toHaveBeenCalledTimes(1);
     expect(triggerEvent).toHaveBeenCalledWith(
       expect.anything(),
@@ -235,6 +243,13 @@ describe('createAuthorizationSuccessListener', () => {
     expect(revokeByGrantId).toHaveBeenCalledWith('pending');
     expect(revokeByGrantId).not.toHaveBeenCalledWith('active');
     expect(destroy.mock.calls).toEqual([['pending']]);
+    expect(context.mockAppend).toHaveBeenCalledWith(
+      expect.objectContaining({
+        excessGrantIds: [],
+        pendingGrantIds: ['pending'],
+        reason: 'retry pending grant cleanup',
+      })
+    );
     expect(session.authorizations).toEqual({ other: { grantId: 'other-grant' } });
     expect(session.persist).toHaveBeenCalledTimes(1);
     expect(triggerEvent).not.toHaveBeenCalled();
