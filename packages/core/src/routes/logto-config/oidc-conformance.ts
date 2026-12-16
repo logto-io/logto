@@ -28,14 +28,8 @@ export default function oidcConformanceRoutes<T extends ManagementApiRouter>(
     '/configs/oidc-conformance',
     koaGuard({ body: oidcConformanceConfigGuard, response, status: [200] }),
     async (ctx, next) => {
-      const { body } = ctx.guard;
-      if (body.updatedAtInSeconds === undefined) {
-        ctx.body = await getOidcConformanceConfig();
-        return next();
-      }
-
-      await upsertOidcConformanceConfig(body);
-      ctx.body = body;
+      await upsertOidcConformanceConfig(ctx.guard.body);
+      ctx.body = await getOidcConformanceConfig();
 
       return next();
     }
