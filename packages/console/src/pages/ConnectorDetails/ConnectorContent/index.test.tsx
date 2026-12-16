@@ -12,7 +12,6 @@ import ConnectorContent from '.';
 const mockUseApi = jest.fn();
 
 jest.mock('@/scss/modal.module.scss', () => ({}));
-jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
 jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
 jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
@@ -21,16 +20,10 @@ jest.mock('@/hooks/use-current-tenant-scopes', () => ({
   __esModule: true,
   default: () => ({ access: { isReadOnly: false } }),
 }));
-jest.mock('@/hooks/use-available-domains', () => ({ __esModule: true, default: () => [] }));
-jest.mock('@/hooks/use-documentation-url', () => ({
-  __esModule: true,
-  default: () => ({ getDocumentationUrl: jest.fn() }),
-}));
 jest.mock('@/components/UnsavedChangesAlertModal', () => ({
   __esModule: true,
   default: () => null,
 }));
-jest.mock('@/components/ConnectorTester', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/ConnectorForm/GoogleOneTapCard', () => ({
   __esModule: true,
   default: () => null,
@@ -40,8 +33,7 @@ jest.mock('@/components/ConnectorForm/BasicForm', () => ({
   default: () => null,
 }));
 jest.mock('@/ds-components/CodeEditor', () => ({ __esModule: true, default: () => null }));
-jest.mock('./EmailServiceConnectorForm', () => ({ __esModule: true, default: () => null }));
-jest.mock('../SmsSummary', () => ({ __esModule: true, default: () => null }), { virtual: true });
+jest.mock('../SmsSummary', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/cloud/hooks/use-cloud-api', () => ({}));
 
 const emailSyncSwitch = {

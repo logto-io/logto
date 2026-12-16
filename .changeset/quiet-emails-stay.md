@@ -2,4 +2,4 @@
 "@logto/console": patch
 ---
 
-preserve the email sync choice when editing a social connector in Console
+keep `disableEmailSync: false` in the saved config when editing a social connector in Console

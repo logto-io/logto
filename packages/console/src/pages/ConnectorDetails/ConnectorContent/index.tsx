@@ -86,6 +86,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
       const { formItems, isStandard, id } = connectorData;
       const { name, logo, logoDark, target, rawConfig } = data;
       // Keep settings managed by other forms, with this form's edits taking precedence.
+      // Keep cleared fields until they override `rawConfig`, then remove them.
       const mergedConfig = { ...rawConfig, ...configParser(data, formItems, true) };
       const config = {
         ...removeFalsyValues(mergedConfig),
