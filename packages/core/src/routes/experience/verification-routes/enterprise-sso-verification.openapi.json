@@ -88,7 +88,7 @@
             "description": "The SSO authorization response is invalid or cannot be verified."
           },
           "404": {
-            "description": "The verification record or the SSO connector is not found."
+            "description": "The verification record, the SSO connector, or its authentication session is not found."
           },
           "500": {
             "description": "Connector error. Failed to verify the SSO authorization response or fetch the user info from the SSO provider."

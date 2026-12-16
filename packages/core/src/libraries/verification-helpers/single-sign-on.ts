@@ -213,6 +213,11 @@ export const verifySsoIdentity = async (
   log.append({ connectorId, data });
   const singleSignOnSession = await getSingleSignOnSessionResult(ctx, provider);
 
+  assertThat(
+    singleSignOnSession.connectorId === connectorId,
+    new RequestError({ code: 'session.connector_validation_session_not_found', status: 404 })
+  );
+
   try {
     // Will throw ConnectorError if the config is invalid
     const connectorInstance = new ssoConnectorFactories[providerName].constructor(

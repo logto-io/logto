@@ -491,7 +491,7 @@ export class SocialVerification implements IdentifierVerificationRecord<Verifica
     return this.libraries.socials.getUserInfoWithOptionalTokenResponse(
       connectorId,
       connectorData,
-      async () => getConnectorSessionResult(ctx, provider),
+      async () => getConnectorSessionResult(ctx, provider, connectorId),
       ctx
     );
   }

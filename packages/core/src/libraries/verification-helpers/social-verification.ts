@@ -55,8 +55,8 @@ export const createSocialAuthorizationUrl = async (
       scope,
       /**
        * For POST /authn/saml/:connectorId API, we need to block requests
-       * for non-SAML connector (relies on connectorFactoryId) and use `connectorId`
-       * to find correct connector config.
+       * for non-SAML connector (relies on connectorFactoryId) and for a session
+       * created by another connector (relies on connectorId).
        */
       connectorId,
       connectorFactoryId: connector.metadata.id,
@@ -101,7 +101,7 @@ export const verifySocialIdentity = async (
   }
 
   const userInfo = await getUserInfo(connectorId, connectorData, async () =>
-    getConnectorSessionResult(ctx, provider)
+    getConnectorSessionResult(ctx, provider, connectorId)
   );
 
   // Nested so a connector field such as Feishu's `userId` cannot replace the log's Logto `userId`.
@@ -124,7 +124,8 @@ export const assignConnectorSessionResult = async (
 
 export const getConnectorSessionResult = async (
   ctx: Context,
-  provider: Provider
+  provider: Provider,
+  connectorId: string
 ): Promise<ConnectorSession> => {
   const { result } = await provider.interactionDetails(ctx.req, ctx.res);
 
@@ -140,6 +141,14 @@ export const getConnectorSessionResult = async (
   await provider.interactionResult(ctx.req, ctx.res, {
     ...rest,
   });
+
+  const { connectorId: sessionConnectorId } = signInResult.data.connectorSession;
+
+  // Each connector chooses what its session stores, so a session may carry no connector ID to compare.
+  assertThat(
+    !sessionConnectorId || sessionConnectorId === connectorId,
+    'session.connector_validation_session_not_found'
+  );
 
   return signInResult.data.connectorSession;
 };

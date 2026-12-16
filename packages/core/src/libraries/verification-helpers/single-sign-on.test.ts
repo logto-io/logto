@@ -183,10 +183,27 @@ describe('Single sign on util methods tests', () => {
     });
 
     it('should throw an error if the connector config is invalid', async () => {
+      getSingleSignOnSessionResultMock.mockResolvedValueOnce({ connectorId: mockSsoConnector.id });
+
       await expect(getSsoAuthentication(mockContext, tenant, mockSsoConnector, {})).rejects.toThrow(
         // eslint-disable-next-line @typescript-eslint/no-unsafe-argument
         expect.objectContaining({ status: 500, code: `connector.invalid_config` })
       );
+    });
+
+    it('should refuse a session created by another connector', async () => {
+      getSingleSignOnSessionResultMock.mockResolvedValueOnce({
+        connectorId: mockSamlSsoConnector.id,
+      });
+
+      await expect(
+        getSsoAuthentication(mockContext, tenant, wellConfiguredSsoConnector, {})
+      ).rejects.toMatchObject({
+        status: 404,
+        code: 'session.connector_validation_session_not_found',
+      });
+
+      expect(getIssuerMock).not.toBeCalled();
     });
 
     it('should return the authentication result', async () => {

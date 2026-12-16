@@ -5,6 +5,7 @@ import { mockConnector } from '#src/__mocks__/connector.js';
 import type { WithLogContext } from '#src/middleware/koa-audit-log.js';
 import createMockContext from '#src/test-utils/jest-koa-mocks/create-mock-context.js';
 import { createMockLogContext } from '#src/test-utils/koa-audit-log.js';
+import { createMockProvider } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
 const { jest } = import.meta;
@@ -231,6 +232,44 @@ describe('verifySocialIdentity', () => {
     ).rejects.toThrow('CSRF token mismatch.');
 
     expect(isExternalGoogleOneTap).toHaveBeenCalledWith(connectorData);
+  });
+});
+
+const verifyWithStoredSession = async (connectorSession: Record<string, unknown>) => {
+  const sessionTenant = new MockTenant(
+    createMockProvider(jest.fn().mockResolvedValue({ result: { connectorSession } })),
+    undefined,
+    undefined,
+    { socials: { getUserInfo, getConnector } }
+  );
+  getUserInfo.mockImplementationOnce(
+    async (_connectorId: string, _data: unknown, getSession: () => Promise<unknown>) => getSession()
+  );
+
+  return verifySocialIdentity(
+    { connectorId: 'connector', connectorData: {} },
+    createContext(),
+    sessionTenant
+  );
+};
+
+describe('verifySocialIdentity connector session', () => {
+  it('should refuse a session created by another connector', async () => {
+    await expect(
+      verifyWithStoredSession({ connectorId: 'another-connector' })
+    ).rejects.toMatchObject({ code: 'session.connector_validation_session_not_found' });
+  });
+
+  it('should read a session created by the same connector', async () => {
+    const connectorSession = { connectorId: 'connector', state: 'state' };
+
+    await expect(verifyWithStoredSession(connectorSession)).resolves.toEqual(connectorSession);
+  });
+
+  it('should read a session that stores no connector ID', async () => {
+    const connectorSession = { nonce: 'nonce', redirectUri: 'https://example.com/callback' };
+
+    await expect(verifyWithStoredSession(connectorSession)).resolves.toEqual(connectorSession);
   });
 });
 

@@ -25,6 +25,9 @@
         "responses": {
           "302": {
             "description": "Redirect to the endpoint to complete the authentication flow."
+          },
+          "404": {
+            "description": "Invalid connector ID or connector authentication session not found."
           }
         }
       }
