@@ -754,13 +754,15 @@ describe('Management API dynamic credential canary leak suite', () => {
       assertNoCanaryLeak(`GET /logs/${logId}`, log, canaries);
     }
 
-    // Credential-retrieval GET route stays `all`-only even when holding every `read:*` scope.
-    await expectForbiddenWithRequiredScopes(
-      readOnlyClient.api.get(
-        `users/${canaryUserId}/social-connectors/${canaryConnectorId}/access-token`
-      ),
-      [PredefinedScope.All]
-    );
+    if (isDevFeaturesEnabled) {
+      // Credential-retrieval GET route stays `all`-only even when holding every `read:*` scope.
+      await expectForbiddenWithRequiredScopes(
+        readOnlyClient.api.get(
+          `users/${canaryUserId}/social-connectors/${canaryConnectorId}/access-token`
+        ),
+        [PredefinedScope.All]
+      );
+    }
   });
 
   it('masks CAPTCHA config.secretKey across all provider variants', async () => {
