@@ -178,6 +178,7 @@ const user_details = {
     name_column: '名稱',
     app_id_column: '應用程式 ID',
     access_created_at_column: '授權建立時間',
+    no_active_device_authorizations: '已無有效的裝置授權',
     revoke_access_title: '要撤銷存取權嗎？',
     revoke_access_description:
       '此操作會撤銷該應用程式在所有裝置上存取此使用者帳戶的權限。使用者必須重新授權才能恢復存取。先前已簽發的存取權杖可能在過期前仍然有效。',

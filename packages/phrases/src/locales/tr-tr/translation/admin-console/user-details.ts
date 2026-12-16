@@ -195,6 +195,7 @@ const user_details = {
     name_column: 'Ad',
     app_id_column: 'Uygulama Kimliği',
     access_created_at_column: 'Erişim oluşturulma zamanı',
+    no_active_device_authorizations: 'Etkin cihaz yetkilendirmesi yok',
     revoke_access_title: 'Erişim iptal edilsin mi?',
     revoke_access_description:
       'Bu işlem uygulamanın bu kullanıcının hesabına tüm cihazlardaki erişimini iptal eder. Erişimi geri yüklemek için kullanıcı yeniden yetkilendirme yapmalıdır. Daha önce verilmiş erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',

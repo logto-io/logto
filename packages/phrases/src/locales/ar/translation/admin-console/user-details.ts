@@ -188,6 +188,7 @@ const user_details = {
     name_column: 'الاسم',
     app_id_column: 'معرّف التطبيق',
     access_created_at_column: 'تاريخ إنشاء الوصول',
+    no_active_device_authorizations: 'لا توجد تفويضات نشطة للأجهزة',
     revoke_access_title: 'إلغاء الوصول؟',
     revoke_access_description:
       'سيؤدي هذا إلى إلغاء وصول التطبيق إلى حساب هذا المستخدم عبر جميع الأجهزة. يجب على المستخدم إعادة التفويض لاستعادة الوصول. قد تظل رموز الوصول التي أُصدرت سابقًا صالحة حتى انتهاء صلاحيتها.',

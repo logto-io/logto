@@ -193,6 +193,7 @@ const user_details = {
     name_column: 'Nome',
     app_id_column: 'ID do aplicativo',
     access_created_at_column: 'Acesso criado em',
+    no_active_device_authorizations: 'Nenhuma autorização de dispositivo ativa',
     revoke_access_title: 'Revogar acesso?',
     revoke_access_description:
       'Isso revogará o acesso do aplicativo à conta deste usuário em todos os dispositivos. O usuário precisará autorizar novamente para restaurar o acesso. Os tokens de acesso emitidos anteriormente podem permanecer válidos até expirarem.',
