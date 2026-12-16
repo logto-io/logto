@@ -882,7 +882,8 @@ export default function initOidc(
                 await getUserClaimsData(user, acceptedClaims, {
                   userLibrary: libraries.users,
                   organizationQueries: organizations,
-                  updatedAtInSeconds,
+                  // DEV: OIDC conformance
+                  updatedAtInSeconds: EnvSet.values.isDevFeaturesEnabled && updatedAtInSeconds,
                 })
               ),
             },

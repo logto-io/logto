@@ -1,5 +1,6 @@
 import { ManagementApiScope, oidcConformanceConfigGuard } from '@logto/schemas';
 
+import { EnvSet } from '#src/env-set/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 
@@ -10,6 +11,11 @@ const response = oidcConformanceConfigGuard.required();
 export default function oidcConformanceRoutes<T extends ManagementApiRouter>(
   ...[router, tenant]: RouterInitArgs<T>
 ) {
+  // DEV: OIDC conformance
+  if (!EnvSet.values.isDevFeaturesEnabled) {
+    return;
+  }
+
   const { getOidcConformanceConfig } = tenant.logtoConfigs;
   const { upsertOidcConformanceConfig } = tenant.queries.logtoConfigs;
 
