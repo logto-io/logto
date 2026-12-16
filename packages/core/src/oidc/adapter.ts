@@ -257,7 +257,7 @@ export default function postgresAdapter(
     findByUserCode: async (userCode) => findPayloadByUserCode(modelName, userCode),
     findByUid: async (uid) => findPayloadByUid(modelName, uid),
     consume: async (id) => {
-      // Grant invalidation is idempotent: a retry may see a marked or already deleted grant.
+      // Retries must still clean up tokens even if the grant was already marked or deleted.
       if ((await consumeInstanceById(modelName, id)) || modelName === 'Grant') {
         return;
       }
