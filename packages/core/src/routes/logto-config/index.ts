@@ -26,6 +26,7 @@ import logtoConfigActionRoutes from './action.js';
 import logtoConfigCimdRoutes from './cimd.js';
 import idTokenRoutes from './id-token.js';
 import logtoConfigJwtCustomizerRoutes from './jwt-customizer.js';
+import oidcConformanceRoutes from './oidc-conformance.js';
 
 /**
  * Provide a simple API router key type and DB config key mapping
@@ -236,6 +237,7 @@ export default function logtoConfigRoutes<T extends ManagementApiRouter>(
 
   logtoConfigJwtCustomizerRoutes(router, tenant);
   idTokenRoutes(router, tenant);
+  oidcConformanceRoutes(router, tenant);
   logtoConfigActionRoutes(router, tenant);
   logtoConfigCimdRoutes(router, tenant);
 }

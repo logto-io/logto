@@ -858,9 +858,10 @@ export default function initOidc(
             'use should be either `id_token` or `userinfo`'
           );
 
-          // Get the ID token config to determine which extended claims are enabled
-          const idTokenConfig =
-            use === 'id_token' ? await queries.logtoConfigs.getIdTokenConfig() : undefined;
+          const [idTokenConfig, { updatedAtInSeconds }] = await Promise.all([
+            use === 'id_token' ? queries.logtoConfigs.getIdTokenConfig() : undefined,
+            queries.logtoConfigs.getOidcConformanceConfig(),
+          ]);
 
           const acceptedClaims = getAcceptedUserClaims({
             use,
@@ -878,7 +879,11 @@ export default function initOidc(
                */
               sub,
               ...Object.fromEntries(
-                await getUserClaimsData(user, acceptedClaims, libraries.users, organizations)
+                await getUserClaimsData(user, acceptedClaims, {
+                  userLibrary: libraries.users,
+                  organizationQueries: organizations,
+                  updatedAtInSeconds,
+                })
               ),
             },
             {

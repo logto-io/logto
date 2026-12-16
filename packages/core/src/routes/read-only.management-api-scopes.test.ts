@@ -144,7 +144,7 @@ const expectedRouteScopes: Readonly<
   'PATCH /sso-connectors/:id/signing-keys/:keyId': All,
   'DELETE /sso-connectors/:id/signing-keys/:keyId': All,
 
-  // Tenant settings (19 GETs + 28 all-only writes)
+  // Tenant settings (20 GETs + 29 all-only writes)
   'GET /captcha-provider': ReadTenantSettings,
   'PUT /captcha-provider': All,
   'DELETE /captcha-provider': All,
@@ -178,6 +178,8 @@ const expectedRouteScopes: Readonly<
   'PATCH /configs/cimd': All,
   'GET /configs/id-token': ReadTenantSettings,
   'PUT /configs/id-token': All,
+  'GET /configs/oidc-conformance': ReadTenantSettings,
+  'PATCH /configs/oidc-conformance': All,
   'PUT /configs/jwt-customizer/:tokenTypePath': All,
   'PATCH /configs/jwt-customizer/:tokenTypePath': All,
   'GET /configs/jwt-customizer': ReadTenantSettings,

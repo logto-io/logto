@@ -10,6 +10,7 @@ import {
   type JwtCustomizerTestRequestBody,
   type Json,
   type IdTokenConfig,
+  type OidcConformanceConfig,
   type OidcSessionConfig,
   type LogtoActionKey,
   type LogtoAction,
@@ -112,6 +113,14 @@ export const getIdTokenConfig = async () =>
 
 export const upsertIdTokenConfig = async (payload: IdTokenConfig) =>
   authedAdminApi.put('configs/id-token', { json: payload }).json<IdTokenConfig>();
+
+export const getOidcConformanceConfig = async () =>
+  authedAdminApi.get('configs/oidc-conformance').json<Required<OidcConformanceConfig>>();
+
+export const updateOidcConformanceConfig = async (payload: OidcConformanceConfig) =>
+  authedAdminApi
+    .patch('configs/oidc-conformance', { json: payload })
+    .json<Required<OidcConformanceConfig>>();
 
 export const getSessionConfig = async () =>
   authedAdminApi.get('configs/oidc/session').json<

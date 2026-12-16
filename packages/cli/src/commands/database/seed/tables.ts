@@ -4,6 +4,7 @@ import path from 'node:path';
 import {
   createDefaultAdminConsoleConfig,
   createDefaultIdTokenConfig,
+  createDefaultOidcConformanceConfig,
   defaultTenantId,
   adminTenantId,
   defaultManagementApi,
@@ -218,6 +219,12 @@ export const seedTables = async (
     ),
     connection.query(insertInto(createDefaultIdTokenConfig(defaultTenantId), LogtoConfigs.table)),
     connection.query(insertInto(createDefaultIdTokenConfig(adminTenantId), LogtoConfigs.table)),
+    connection.query(
+      insertInto(createDefaultOidcConformanceConfig(defaultTenantId), LogtoConfigs.table)
+    ),
+    connection.query(
+      insertInto(createDefaultOidcConformanceConfig(adminTenantId), LogtoConfigs.table)
+    ),
     connection.query(
       insertInto(createDefaultSignInExperience(defaultTenantId, isCloud), SignInExperiences.table)
     ),

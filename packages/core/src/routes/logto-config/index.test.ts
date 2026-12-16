@@ -65,6 +65,7 @@ const logtoConfigQueries = {
     },
   }),
   updateOidcConfigsByKey: jest.fn(),
+  upsertOidcConformanceConfig: jest.fn(),
   getSigningKeyRotationState: jest.fn(),
 };
 
@@ -167,6 +168,33 @@ describe('configs routes', () => {
       ...mockAdminConsoleData,
       signInExperienceCustomized,
     });
+  });
+
+  it('GET /configs/oidc-conformance returns the effective default for an existing tenant', async () => {
+    const response = await routeRequester.get('/configs/oidc-conformance');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ updatedAtInSeconds: false });
+  });
+
+  it('PATCH /configs/oidc-conformance accepts an explicit false', async () => {
+    const config = { updatedAtInSeconds: false };
+    logtoConfigQueries.upsertOidcConformanceConfig.mockResolvedValueOnce(config);
+
+    const response = await routeRequester.patch('/configs/oidc-conformance').send(config);
+
+    expect(response.status).toBe(200);
+    expect(logtoConfigQueries.upsertOidcConformanceConfig).toHaveBeenCalledWith(config);
+    expect(response.body).toEqual(config);
+  });
+
+  it('PATCH /configs/oidc-conformance rejects a non-boolean setting', async () => {
+    const response = await routeRequester
+      .patch('/configs/oidc-conformance')
+      .send({ updatedAtInSeconds: 'false' });
+
+    expect(response.status).toBe(400);
+    expect(logtoConfigQueries.upsertOidcConformanceConfig).not.toHaveBeenCalled();
   });
 
   it('GET /configs/oidc/:keyType', async () => {

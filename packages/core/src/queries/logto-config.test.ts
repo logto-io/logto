@@ -335,6 +335,24 @@ describe('connector queries', () => {
   });
 });
 
+it('invalidates cached OIDC conformance defaults after the first update', async () => {
+  const methods = createMockCommonQueryMethods();
+  const { getOidcConformanceConfig, upsertOidcConformanceConfig } = createLogtoConfigQueries(
+    methods as never,
+    new MockWellKnownCache()
+  );
+  const value = { updatedAtInSeconds: true };
+  methods.query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ value }] });
+  methods.one.mockResolvedValueOnce({ value });
+
+  await expect(getOidcConformanceConfig()).resolves.toEqual({ updatedAtInSeconds: false });
+  await expect(getOidcConformanceConfig()).resolves.toEqual({ updatedAtInSeconds: false });
+  expect(methods.query).toHaveBeenCalledTimes(1);
+
+  await expect(upsertOidcConformanceConfig(value)).resolves.toEqual(value);
+  await expect(getOidcConformanceConfig()).resolves.toEqual(value);
+});
+
 describe('logto config transactional queries', () => {
   const methods = createMockCommonQueryMethods();
   const transactionalQueries = createLogtoConfigQueries(methods as never, new MockWellKnownCache());

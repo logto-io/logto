@@ -554,6 +554,50 @@
         }
       }
     },
+    "/api/configs/oidc-conformance": {
+      "get": {
+        "summary": "Get OIDC conformance configuration",
+        "description": "Get the tenant's OIDC conformance settings for ID tokens and userinfo responses. If the tenant has no configuration, `updatedAtInSeconds` is `false`.",
+        "responses": {
+          "200": {
+            "description": "The effective OIDC conformance configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "updatedAtInSeconds": {
+                      "description": "Whether Logto returns `updated_at` in Unix seconds instead of milliseconds."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "summary": "Update OIDC conformance configuration",
+        "description": "Update the tenant's OIDC conformance settings for newly issued ID tokens and subsequent userinfo responses. Changes also affect SAML applications that map `updated_at`. The `created_at` claim stays in milliseconds.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "updatedAtInSeconds": {
+                    "description": "Set to `true` to return `updated_at` in whole seconds since the Unix epoch as required by OpenID Connect, or `false` to return milliseconds."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated OIDC conformance configuration."
+          }
+        }
+      }
+    },
     "/api/configs/cimd": {
       "get": {
         "summary": "Get CIMD config",

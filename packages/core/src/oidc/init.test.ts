@@ -1085,6 +1085,18 @@ describe('findAccount', () => {
     });
   });
 
+  it.each(['id_token', 'userinfo'])(
+    'keeps milliseconds in %s without a conformance config row',
+    async (use) => {
+      const account = await findAccount(async () => mockUser);
+      assert(account);
+
+      expect(await account.claims(use, 'openid profile', {}, [])).toMatchObject({
+        updated_at: mockUser.updatedAt,
+      });
+    }
+  );
+
   it('should reject when the user cannot be found', async () => {
     await expect(
       findAccount(async () => {
