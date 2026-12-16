@@ -11,7 +11,6 @@ import Search from '@/assets/icons/search.svg?react';
 import EmptyDataPlaceholder from '@/components/EmptyDataPlaceholder';
 import type { DetailedResourceResponse } from '@/components/RoleScopesTransfer/types';
 import { defaultPageSize } from '@/consts';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import Pagination from '@/ds-components/Pagination';
 import TextInput from '@/ds-components/TextInput';
 import type { RequestError } from '@/hooks/use-api';
@@ -118,11 +117,10 @@ function SourceScopesBox({ roleId, roleType, selectedScopes, onChange }: Props) 
         const filteredScopes = doesResourceMatchKeyword
           ? assignableScopes
           : assignableScopes.filter(({ name }) => name.toLowerCase().includes(lowerCasedKeyword));
-        // Fine-grained Management API access: enable the read-only shortcut only when every
-        // assignable Management API read-only scope is visible in the current filter.
+        // Enable the read-only shortcut only when every assignable Management API read-only scope
+        // is visible in the current filter.
         const canToggleAllReadOnlyScopes = conditional(
-          isDevFeaturesEnabled &&
-            isManagementApi(resource.indicator) &&
+          isManagementApi(resource.indicator) &&
             (() => {
               const totalReadOnlyCount = assignableScopes.filter(({ name }) =>
                 isReadOnlyManagementApiScope(name)

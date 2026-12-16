@@ -1,4 +1,3 @@
-import { isDevFeaturesEnabled } from '@/consts/env';
 import Tabs from '@/mdx-components/Tabs';
 import TabItem from '@/mdx-components/TabItem';
 import InlineNotification from '@/ds-components/InlineNotification';
@@ -10,8 +9,6 @@ import AssignM2mRolesModalSrc from './assets/assign-m2m-roles-modal.png';
 import AssignM2mRolesPageSrc from './assets/assign-m2m-roles-page.png';
 import LogtoManagementApiSrc from './assets/logto-management-api.png';
 
-{/* Fine-grained Management API access: document granular Management API scopes in M2M guide when dev features are enabled. */}
-
 <Steps>
 <Step title="Intro">
 
@@ -21,11 +18,7 @@ Since Logto uses RBAC as its access control policy, assigning M2M roles to M2M a
 
 There are two common use cases of using machine-to-machine apps in Logto:
 
-1. **Accessing Logto Management API**: {isDevFeaturesEnabled ? (
-  <>In this case, you need to assign M2M roles that include the required permissions (such as <code>read:applications</code>, or <code>all</code> for full access) from the built-in Logto Management API to your M2M app.</>
-) : (
-  <>In this case, you need to assign a M2M role that include the <code>all</code> permission from the built-in Logto Management API to your M2M app.</>
-)}
+1. **Accessing Logto Management API**: In this case, you need to assign M2M roles that include the required permissions (such as `read:applications`, or `all` for full access) from the built-in Logto Management API to your M2M app.
 2. **Accessing your API resource**: In this case, you need to assign M2M roles that include permissions from your API resources to your M2M app.
 
 During the M2M app creation process, you'll be directed to a page where you can assign machine-to-machine (M2M) roles to your applications:
@@ -80,39 +73,15 @@ scope=all`}
 
 <TabItem value="Logto Management API" label="For Logto Management API">
 
-{isDevFeaturesEnabled ? (
-  <>
-    Logto provides a built-in "Logto Management API" resource. It is a read-only resource with granular permissions (such as <code>read:applications</code>, <code>read:users</code>, and <code>create:users</code>) as well as <code>all</code> for full access to the Logto Management API. You can see it from your API resource list.
-  </>
-) : (
-  <>
-    Logto provides a built-in "Logto Management API" resource, it's a readonly resource with the <code>all</code> permission to access Logto Management API, you can see it from your API resource list.
-  </>
-)}
+Logto provides a built-in "Logto Management API" resource. It is a read-only resource with granular permissions (such as `read:applications`, `read:users`, and `create:users`) as well as `all` for full access to the Logto Management API. You can see it from your API resource list.
 The resource API indicator is in the pattern of `https://[your-tenant-id].logto.app/api`, and this will be your resource value used in the access token request body.
 
 <img alt="Logto Management API details" src={LogtoManagementApiSrc} width="600px" style={{ borderRadius: '6px' }}/>
 
-{isDevFeaturesEnabled ? (
-  <>
-    Before accessing Logto Management API, make sure your M2M app has been assigned M2M roles that include the permissions required for the endpoints you call (for example, <code>read:applications</code> to list applications in the example below, or <code>all</code> for full access) from this built-in "Logto Management API" resource.
-  </>
-) : (
-  <>
-    Before accessing Logto Management API, make sure your M2M app has been assigned with M2M roles that include the <code>all</code> permission from this built-in "Logto Management API" resource.
-  </>
-)}
+Before accessing Logto Management API, make sure your M2M app has been assigned M2M roles that include the permissions required for the endpoints you call (for example, `read:applications` to list applications in the example below, or `all` for full access) from this built-in "Logto Management API" resource.
 
 <InlineNotification>
-{isDevFeaturesEnabled ? (
-  <>
-    Logto also provides a pre-configured "Logto Management API access" M2M role for newly created tenants, which has the Logto Management API resource's <code>all</code> permission pre-assigned for full access. For least-privilege access, create a custom M2M role with only the specific permissions your app needs. Note that the requested <code>scope</code> must match the permissions granted to your app's roles — the token endpoint does not expand <code>all</code> into granular scopes, so use <code>scope=all</code> for the pre-configured role, or replace it with specific scopes (such as <code>read:applications</code>) when using a custom role.
-  </>
-) : (
-  <>
-    Logto also provides a pre-configured "Logto Management API access" M2M role for new created tenants, which the Logto Management API resource's all permission has already assigned to. You can use it directly without manually setting permissions. This pre-configured role can also be edited and deleted as needed.
-  </>
-)}
+Logto also provides a pre-configured "Logto Management API access" M2M role for newly created tenants, which has the Logto Management API resource's `all` permission pre-assigned for full access. For least-privilege access, create a custom M2M role with only the specific permissions your app needs. Note that the requested `scope` must match the permissions granted to your app's roles — the token endpoint does not expand `all` into granular scopes, so use `scope=all` for the pre-configured role, or replace it with specific scopes (such as `read:applications`) when using a custom role.
 </InlineNotification>
 
 Now, compose all we have and send the request:
@@ -136,7 +105,7 @@ const fetchAccessToken = async () => {
     body: new URLSearchParams({
       grant_type: 'client_credentials',
       resource: 'https://${props.app.tenantId}.logto.app/api',
-      scope: 'all',${isDevFeaturesEnabled ? " // Or specific scopes like 'read:applications' if using a custom role" : ''}
+      scope: 'all', // Or specific scopes like 'read:applications' if using a custom role
     }).toString(),
   });
 };`}
@@ -169,7 +138,7 @@ A successful access token response body would be like:
   "access_token": "<granted-access-token>", // E.g. eyJhb...2g
   "expires_in": 3600, // Token expiration in seconds
   "token_type": "Bearer", // Auth type for your request when using the access token
-  "scope": "all" // ${isDevFeaturesEnabled ? 'granted scopes for Logto Management API (e.g., "all" or "read:applications")' : 'scope `all` for Logto Management API'}
+  "scope": "all" // granted scopes for Logto Management API (e.g., "all" or "read:applications")
 }`}
 </Code>
 

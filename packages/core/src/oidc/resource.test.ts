@@ -5,7 +5,6 @@ import {
   deviceDemoAppApplicationId,
   getManagementApiResourceIndicator,
   ManagementApiScope,
-  PredefinedScope,
   type Application,
 } from '@logto/schemas';
 import { createMockPool, createMockQueryResult } from '@silverhand/slonik';
@@ -15,7 +14,6 @@ import RequestError from '#src/errors/RequestError/index.js';
 import { createApplicationLibrary } from '#src/libraries/application.js';
 import { ApplicationRoleRelationQueries } from '#src/queries/organization/application-role-relations.js';
 import { UserRoleRelationQueries } from '#src/queries/organization/user-role-relations.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockQueries, MockTenant } from '#src/test-utils/tenant.js';
 
 import {
@@ -149,12 +147,9 @@ describe('Management API organization-role scope isolation', () => {
   });
 });
 
-describe('findResourceScopes Management API flag-off filtering and M2M union', () => {
+describe('findResourceScopes Management API M2M union', () => {
   const managementApiIndicator = getManagementApiResourceIndicator('default');
-  const customerApiIndicator = 'https://api.example.com';
 
-  const allScope = { ...mockScope, id: 'scope-all', name: PredefinedScope.All };
-  const legacyCustomScope = { ...mockScope, id: 'scope-legacy-custom', name: 'custom:legacy' };
   const readUsersScope = {
     ...mockScope,
     id: 'scope-read-users',
@@ -166,44 +161,7 @@ describe('findResourceScopes Management API flag-off filtering and M2M union', (
     name: ManagementApiScope.ReadRoles,
   };
 
-  afterEach(() => {
-    resetDevFeaturesEnabled();
-  });
-
-  it('filters out unreleased built-in Management API scopes when dev features are off while preserving `all`, legacy custom scopes, and customer API scopes', async () => {
-    setDevFeaturesEnabled(false);
-
-    const findApplicationScopesForResourceIndicator = jest
-      .fn()
-      .mockResolvedValue([allScope, legacyCustomScope, readUsersScope, readRolesScope]);
-    const tenant = new MockTenant(undefined, undefined, undefined, {
-      applications: { findApplicationScopesForResourceIndicator },
-    });
-
-    await expect(
-      findResourceScopes({
-        queries: tenant.queries,
-        libraries: tenant.libraries,
-        applicationId: 'm2m-app',
-        indicator: managementApiIndicator,
-        findFromOrganizations: false,
-      })
-    ).resolves.toEqual([allScope, legacyCustomScope]);
-
-    await expect(
-      findResourceScopes({
-        queries: tenant.queries,
-        libraries: tenant.libraries,
-        applicationId: 'm2m-app',
-        indicator: customerApiIndicator,
-        findFromOrganizations: false,
-      })
-    ).resolves.toEqual([allScope, legacyCustomScope, readUsersScope, readRolesScope]);
-  });
-
-  it('returns the union of Management API scopes across multiple M2M roles when dev features are enabled', async () => {
-    setDevFeaturesEnabled(true);
-
+  it('returns the union of Management API scopes across multiple M2M roles', async () => {
     const findApplicationsRolesByApplicationId = jest.fn().mockResolvedValue([
       { tenantId: 'default', id: 'ar-1', applicationId: 'm2m-app', roleId: 'role-1' },
       { tenantId: 'default', id: 'ar-2', applicationId: 'm2m-app', roleId: 'role-2' },

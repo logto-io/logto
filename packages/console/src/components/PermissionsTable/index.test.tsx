@@ -8,7 +8,7 @@ import {
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils, resetMockEnv } from '@/test-utils/env';
 
 import PermissionsTable from '.';
 
@@ -118,8 +118,7 @@ describe('PermissionsTable', () => {
     expect(screen.getByText('admin_console.errors.empty')).toBeTruthy();
   });
 
-  it('keeps Management API scopes non-editable yet removable on rollback', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
+  it('keeps Management API scopes non-editable yet removable', () => {
     const deleteHandler = jest.fn();
     const rolledBackMapiScope: ScopeResponse = {
       tenantId: 'default',

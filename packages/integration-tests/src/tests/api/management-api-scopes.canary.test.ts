@@ -75,13 +75,7 @@ import {
 import { OrganizationApiTest } from '#src/helpers/organization.js';
 import { runAsTenant } from '#src/helpers/tenant-role.js';
 import { UserApiTest } from '#src/helpers/user.js';
-import {
-  devFeatureTest,
-  generateEmail,
-  generatePassword,
-  generateTestName,
-  generateUsername,
-} from '#src/utils.js';
+import { generateEmail, generatePassword, generateTestName, generateUsername } from '#src/utils.js';
 
 const canaryPrefix = `canary_mapi_${generateStandardId(6)}`;
 const makeCanary = (label: string) => `${canaryPrefix}_${label}_${generateStandardId(8)}`;
@@ -188,7 +182,7 @@ const captchaVariants: ReadonlyArray<{ canaryKey: string; config: CaptchaConfig 
   },
 ];
 
-devFeatureTest.describe('Management API dynamic credential canary leak suite', () => {
+describe('Management API dynamic credential canary leak suite', () => {
   const userApi = new UserApiTest();
   const organizationApi = new OrganizationApiTest();
   const ssoConnectorApi = new SsoConnectorApi();

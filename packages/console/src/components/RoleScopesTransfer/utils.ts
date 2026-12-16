@@ -6,8 +6,6 @@ import {
   type ScopeResponse,
 } from '@logto/schemas';
 
-import { isDevFeaturesEnabled } from '@/consts/env';
-
 const readonlyManagementApiScopeNameSet = new Set<string>(readonlyManagementApiScopes);
 
 const builtInManagementApiScopeOrder = new Map<string, number>(
@@ -80,30 +78,20 @@ export const toggleScopesSelection = (
 };
 
 /**
- * Count scopes that count toward `scopesPerRoleLimit`.
- * Fine-grained Management API access: exclude built-in Management API scopes when dev features are enabled.
+ * Count scopes that count toward `scopesPerRoleLimit`, excluding built-in Management API scopes.
  */
-export const countQuotaScopes = (
-  scopes: readonly ScopeResponse[] = [],
-  excludeManagementApiScopes = isDevFeaturesEnabled
-): number =>
-  excludeManagementApiScopes
-    ? scopes.filter(({ resource: { indicator } }) => !isManagementApi(indicator)).length
-    : scopes.length;
+export const countQuotaScopes = (scopes: readonly ScopeResponse[] = []): number =>
+  scopes.filter(({ resource: { indicator } }) => !isManagementApi(indicator)).length;
 
 /**
  * Return the scope description to display in the role permission picker for built-in Management
- * API scopes when dev features are enabled.
+ * API scopes.
  */
 export const getManagementApiScopeDescription = (
   scope: Pick<ScopeResponse, 'description'> & {
     resource?: Pick<ScopeResponse['resource'], 'indicator'>;
   }
 ): string | undefined =>
-  // Fine-grained Management API access: surface built-in scope descriptions in the role permission picker.
-  isDevFeaturesEnabled &&
-  scope.resource &&
-  isManagementApi(scope.resource.indicator) &&
-  scope.description
+  scope.resource && isManagementApi(scope.resource.indicator) && scope.description
     ? scope.description
     : undefined;
