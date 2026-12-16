@@ -5,30 +5,24 @@ import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import PageContext from '@ac/Providers/PageContextProvider/PageContext';
+import { getSessions, revokeSession, getGrants } from '@ac/apis/sessions';
 import AccountPageHeader from '@ac/components/AccountPageHeader';
 import ConfirmModal from '@ac/components/ConfirmModal';
 import PageFooter from '@ac/components/PageFooter';
 import { isDevFeaturesEnabled } from '@ac/constants/env';
 import { layoutClassNames } from '@ac/constants/layout';
+import useApi from '@ac/hooks/use-api';
+import useErrorHandler from '@ac/hooks/use-error-handler';
+import useStepUp, { useIdentityProof } from '@ac/hooks/use-step-up';
 import { isEditableField } from '@ac/utils/security-page';
 import { consumePendingStepUpAction } from '@ac/utils/step-up';
 
-import {
-  getSessions,
-  revokeSession,
-  getGrants,
-  revokeGrant,
-  revokeApplicationAccess,
-  revokeOrganizationAccess,
-} from '../../apis/sessions';
-import useApi from '../../hooks/use-api';
-import useErrorHandler from '../../hooks/use-error-handler';
-import useStepUp, { useIdentityProof } from '../../hooks/use-step-up';
 import homeStyles from '../Home/index.module.scss';
 
 import GrantRow from './GrantRow';
 import SessionRow from './SessionRow';
 import styles from './index.module.scss';
+import useRevokeAccess from './use-revoke-access';
 import {
   normalizeGrantRows,
   removeRevokedAccess,
@@ -60,9 +54,7 @@ const Sessions = () => {
   const getSessionsApi = useApi(getSessions, { silent: true });
   const revokeSessionApi = useApi(revokeSession);
   const getGrantsApi = useApi(getGrants, { silent: true });
-  const revokeGrantApi = useApi(revokeGrant);
-  const revokeApplicationAccessApi = useApi(revokeApplicationAccess);
-  const revokeOrganizationAccessApi = useApi(revokeOrganizationAccess);
+  const revokeAccess = useRevokeAccess();
 
   const sessionControl = accountCenterSettings?.fields.session;
   const isEditable = isEditableField(sessionControl);
@@ -159,24 +151,6 @@ const Sessions = () => {
       setSessions((previous) => previous?.filter((item) => item.payload.uid !== sessionId));
     },
     [fetchData, handleError, requestStepUp, revokeSessionApi]
-  );
-
-  const revokeAccess = useCallback(
-    async (action: RevokeAccessAction) => {
-      switch (action.type) {
-        case 'revoke-organization-access': {
-          return revokeOrganizationAccessApi(action.applicationId, action.organizationId);
-        }
-        case 'revoke-application-access': {
-          return revokeApplicationAccessApi(action.applicationId);
-        }
-        case 'revoke-grant': {
-          const results = await Promise.all(action.grantIds.map(async (id) => revokeGrantApi(id)));
-          return results.find(([error]) => error) ?? [null];
-        }
-      }
-    },
-    [revokeApplicationAccessApi, revokeGrantApi, revokeOrganizationAccessApi]
   );
 
   const handleRevokeAccess = useCallback(

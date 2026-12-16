@@ -32,6 +32,7 @@ export const formatTimestamp = (value?: number, language?: string) => {
 };
 
 export type GrantedAppRow = UserApplicationGrantGroup;
+export type Organization = GrantedAppRow['organizations'][number];
 
 export type RevokeAccessAction = Extract<
   PendingStepUpAction,
