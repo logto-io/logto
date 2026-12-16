@@ -878,8 +878,8 @@
     "/api/my-account/grants": {
       "get": {
         "operationId": "GetGrants",
-        "summary": "Get all active grants",
-        "description": "Retrieve all active application grants for the user. A logto-verification-id in header is required for checking grant details.",
+        "summary": "Get user grants",
+        "description": "Retrieve non-expired application grants for the user, including grants pending cleanup after a failed revocation. A logto-verification-id in header is required for checking grant details.",
         "parameters": [
           {
             "in": "query",
@@ -889,7 +889,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Return a list of active application grants of the user.",
+            "description": "Return a list of non-expired application grants of the user.",
             "content": {
               "application/json": {
                 "schema": {
@@ -931,7 +931,7 @@
             "description": "Permission denied, recent user authentication is required or the access token does not include the `sessions` scope to revoke grants."
           },
           "500": {
-            "description": "On `oidc.failed_to_revoke_grant`, the grant or its tokens may still be active. Retry with the same grant ID before the grant expires, even if it no longer appears in the active grant list."
+            "description": "On `oidc.failed_to_revoke_grant`, the grant or its tokens may still be active. Retry with the same grant ID before the grant expires."
           }
         }
       }

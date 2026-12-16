@@ -239,10 +239,6 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
       oidcModelInstanceAlias,
       OidcModelInstances.fields.expiresAt,
     ]);
-    const oidcModelInstanceConsumedAt = sql.identifier([
-      oidcModelInstanceAlias,
-      OidcModelInstances.fields.consumedAt,
-    ]);
     const oidcModelInstanceModelName = sql.identifier([
       oidcModelInstanceAlias,
       OidcModelInstances.fields.modelName,
@@ -265,7 +261,6 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
         on ${oidcModelInstancePayload}->>'clientId'=${applicationId}
       where ${oidcModelInstanceModelName}='Grant'
         and ${oidcModelInstancePayloadAccountId}=${userId}
-        and ${oidcModelInstanceConsumedAt} is null
         ${
           applicationType
             ? sql`and ${applicationIsThirdParty}=${applicationType === 'thirdParty'}`
@@ -306,12 +301,11 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
         and ${cimdGrantClientSnapshots.fields.grantId}=${fields.id}
       where ${fields.modelName}='Grant'
         and ${fields.payloadAccountId}=${userId}
-        and ${fields.consumedAt} is null
         and ${fields.expiresAt} > ${convertToTimestamp()}
     `);
   };
 
-  /** Include grants pending cleanup so a repeated client-wide revocation can finish them. */
+  /** Include pending grants for cleanup retries without counting them toward the limit. */
   const findUserActiveGrantsByClientId = async (userId: string, clientId: string) => {
     return pool.any<WithConsumed<ActiveGrantInstance>>(sql`
       select ${fields.id}, ${fields.payload}, ${fields.expiresAt}, ${fields.consumedAt} is not null as consumed

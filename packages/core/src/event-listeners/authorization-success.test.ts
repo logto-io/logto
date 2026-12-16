@@ -67,6 +67,19 @@ const createMockProvider = () => {
   };
 };
 
+const createGrant = (id: string, iat: number) => ({
+  id,
+  payload: {
+    exp: Math.ceil(Date.now() / 1000) + 1,
+    iat,
+    jti: id,
+    kind: 'Grant',
+    clientId: 'client-id',
+    accountId: 'user-id',
+  },
+  expiresAt: Date.now() + 1000,
+});
+
 describe('createAuthorizationSuccessListener', () => {
   afterEach(() => {
     jest.restoreAllMocks();
@@ -100,42 +113,9 @@ describe('createAuthorizationSuccessListener', () => {
   it('should revoke oldest grants when active grants exceed maxAllowedGrants', async () => {
     const { provider, revokeByGrantId, destroy } = createMockProvider();
     const findUserActiveGrantsByClientId = jest.fn(async () => [
-      {
-        id: 'grant-3',
-        payload: {
-          exp: 999_999_999,
-          iat: 30,
-          jti: 'grant-jti-3',
-          kind: 'Grant',
-          clientId: 'client-id',
-          accountId: 'user-id',
-        },
-        expiresAt: Date.now() + 1000,
-      },
-      {
-        id: 'grant-1',
-        payload: {
-          exp: 999_999_999,
-          iat: 10,
-          jti: 'grant-jti-1',
-          kind: 'Grant',
-          clientId: 'client-id',
-          accountId: 'user-id',
-        },
-        expiresAt: Date.now() + 1000,
-      },
-      {
-        id: 'grant-2',
-        payload: {
-          exp: 999_999_999,
-          iat: 20,
-          jti: 'grant-jti-2',
-          kind: 'Grant',
-          clientId: 'client-id',
-          accountId: 'user-id',
-        },
-        expiresAt: Date.now() + 1000,
-      },
+      createGrant('grant-3', 30),
+      createGrant('grant-1', 10),
+      createGrant('grant-2', 20),
     ]);
 
     const listener = createAuthorizationSuccessListener(
@@ -174,46 +154,12 @@ describe('createAuthorizationSuccessListener', () => {
     });
   });
 
-  it('excludes grants pending cleanup from the grant limit and webhook', async () => {
-    const { provider } = createMockProvider();
+  it('retries pending cleanup without counting it towards the grant limit or webhook', async () => {
+    const { provider, destroy } = createMockProvider();
     const findUserActiveGrantsByClientId = jest.fn(async () => [
-      {
-        id: 'grant-3',
-        consumed: true,
-        payload: {
-          exp: 999_999_999,
-          iat: 30,
-          jti: 'grant-jti-3',
-          kind: 'Grant',
-          clientId: 'client-id',
-          accountId: 'user-id',
-        },
-        expiresAt: Date.now() + 1000,
-      },
-      {
-        id: 'grant-1',
-        payload: {
-          exp: 999_999_999,
-          iat: 10,
-          jti: 'grant-jti-1',
-          kind: 'Grant',
-          clientId: 'client-id',
-          accountId: 'user-id',
-        },
-        expiresAt: Date.now() + 1000,
-      },
-      {
-        id: 'grant-2',
-        payload: {
-          exp: 999_999_999,
-          iat: 20,
-          jti: 'grant-jti-2',
-          kind: 'Grant',
-          clientId: 'client-id',
-          accountId: 'user-id',
-        },
-        expiresAt: Date.now() + 1000,
-      },
+      { ...createGrant('grant-3', 30), consumed: true },
+      createGrant('grant-1', 10),
+      createGrant('grant-2', 20),
     ]);
 
     const triggerEvent = jest.fn(async () => {
@@ -236,6 +182,9 @@ describe('createAuthorizationSuccessListener', () => {
     // @ts-expect-error Context mock is enough for unit test
     await listener(context);
 
+    expect(destroy).toHaveBeenCalledTimes(2);
+    expect(destroy).toHaveBeenCalledWith('grant-1');
+    expect(destroy).toHaveBeenCalledWith('grant-3');
     expect(triggerEvent).toHaveBeenCalledTimes(1);
     expect(triggerEvent).toHaveBeenCalledWith(
       expect.anything(),
@@ -252,6 +201,43 @@ describe('createAuthorizationSuccessListener', () => {
         userAgent: 'test-agent',
       }
     );
+  });
+
+  it('retries pending cleanup without revoking an active grant at the limit', async () => {
+    const { provider, destroy, revokeByGrantId, findByUid } = createMockProvider();
+    const session = {
+      accountId: 'user-id',
+      authorizations: { 'client-id': { grantId: 'pending' }, other: { grantId: 'other-grant' } },
+      resetIdentifier: jest.fn(),
+      persist: jest.fn(),
+    };
+    findByUid.mockResolvedValueOnce(session);
+    const triggerEvent = jest.fn<Promise<void>, Parameters<TriggerEvent>>();
+    const listener = createAuthorizationSuccessListener(
+      // @ts-expect-error Provider mock is enough for unit test
+      provider,
+      new MockQueries({
+        oidcModelInstances: {
+          findUserActiveGrantsByClientId: async () => [
+            createGrant('active', 10),
+            { ...createGrant('pending', 20), consumed: true },
+          ],
+          findUserActiveSessionUidByGrantId: async () => ({ sessionUid: 'session-1' }),
+        },
+      }),
+      triggerEvent
+    );
+
+    const context = createMockAuthorizationSuccessContext({ maxAllowedGrants: 1 });
+    // @ts-expect-error Context mock is enough for unit test
+    await listener(context);
+
+    expect(revokeByGrantId).toHaveBeenCalledWith('pending');
+    expect(revokeByGrantId).not.toHaveBeenCalledWith('active');
+    expect(destroy.mock.calls).toEqual([['pending']]);
+    expect(session.authorizations).toEqual({ other: { grantId: 'other-grant' } });
+    expect(session.persist).toHaveBeenCalledTimes(1);
+    expect(triggerEvent).not.toHaveBeenCalled();
   });
 
   describe('grant limit webhook payload for a cimd client', () => {

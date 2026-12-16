@@ -45,7 +45,6 @@ describe('findUserActiveCimdGrants', () => {
         and "cimd_grant_client_snapshots"."grant_id"=${fields.id}
       where ${fields.modelName}='Grant'
         and ${fields.payloadAccountId}=${userId}
-        and ${fields.consumedAt} is null
         and ${fields.expiresAt} > to_timestamp($2)
     `;
 

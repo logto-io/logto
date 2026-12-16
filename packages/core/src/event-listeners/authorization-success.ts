@@ -82,10 +82,12 @@ const enforceMaxAllowedGrantsRevocation = async (
   const sessionLibrary = createSessionLibrary(queries);
   const grants = await queries.oidcModelInstances.findUserActiveGrantsByClientId(userId, clientId);
   const activeGrants = grants.filter(({ consumed }) => !consumed);
-  const grantIdsToRevoke = getGrantIdsToRevokeForMaxAllowedGrants({
+  const excessGrantIds = getGrantIdsToRevokeForMaxAllowedGrants({
     activeGrants,
     maxAllowedGrants,
   });
+  const pendingGrantIds = new Set(grants.filter(({ consumed }) => consumed).map(({ id }) => id));
+  const grantIdsToRevoke = [...excessGrantIds, ...pendingGrantIds];
 
   if (grantIdsToRevoke.length === 0) {
     return;
@@ -95,16 +97,17 @@ const enforceMaxAllowedGrantsRevocation = async (
   revokeGrantsLog.append({
     ...extractInteractionContext(ctx),
     revokeGrantIds: grantIdsToRevoke,
-    reason: 'maxAllowedGrants limit reached',
+    reason:
+      excessGrantIds.length > 0 ? 'maxAllowedGrants limit reached' : 'retry pending grant cleanup',
   });
 
   await trySafe(
     async () => {
       const revokeResult = await sessionLibrary.revokeUserGrantsByIds(provider, grantIdsToRevoke);
 
-      // Fire webhook after grants are revoked, even if subsequent session
-      // cleanup or error logging fails. Skip if nothing was actually revoked.
-      if (triggerEvent && revokeResult.succeededNames.length > 0) {
+      // A retry may finish a manual revocation. Only report grants revoked for this limit.
+      const revokedGrantIds = revokeResult.succeededNames.filter((id) => !pendingGrantIds.has(id));
+      if (triggerEvent && revokedGrantIds.length > 0) {
         void trySafe(
           triggerEvent(
             getConsoleLogFromContext(ctx),
@@ -112,7 +115,7 @@ const enforceMaxAllowedGrantsRevocation = async (
             {
               userId,
               ...getClientIdentifierPayload(clientId),
-              revokedGrantIds: revokeResult.succeededNames,
+              revokedGrantIds,
               maxAllowedGrants,
               preRevocationActiveGrantCount: activeGrants.length,
             },

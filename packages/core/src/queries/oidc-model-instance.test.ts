@@ -305,7 +305,6 @@ describe('oidc-model-instance query', () => {
         on "oidc_model_instance"."payload"->>'clientId'="application"."id"
       where "oidc_model_instance"."model_name"='Grant'
         and "oidc_model_instance"."payload_account_id"=${userId}
-        and "oidc_model_instance"."consumed_at" is null
         and "application"."is_third_party"=${true}
         and "oidc_model_instance"."expires_at" > to_timestamp($3)
     `;
@@ -346,7 +345,6 @@ describe('oidc-model-instance query', () => {
         on "oidc_model_instance"."payload"->>'clientId'="application"."id"
       where "oidc_model_instance"."model_name"='Grant'
         and "oidc_model_instance"."payload_account_id"=${userId}
-        and "oidc_model_instance"."consumed_at" is null
         and "application"."is_third_party"=${false}
         and "oidc_model_instance"."expires_at" > to_timestamp($3)
     `;
@@ -374,7 +372,6 @@ describe('oidc-model-instance query', () => {
         on "oidc_model_instance"."payload"->>'clientId'="application"."id"
       where "oidc_model_instance"."model_name"='Grant'
         and "oidc_model_instance"."payload_account_id"=${userId}
-        and "oidc_model_instance"."consumed_at" is null
         and "oidc_model_instance"."expires_at" > to_timestamp($2)
     `;
 
