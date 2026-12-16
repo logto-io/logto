@@ -142,9 +142,7 @@ export const createSessionLibrary = (queries: Queries) => {
       queries.oidcModelInstances.findUserRegisteredApplicationGrants(userId, applicationType),
       // CIMD clients are third-party by definition, so the `firstParty` filter skips their
       // query entirely.
-      applicationType === 'firstParty'
-        ? []
-        : queries.oidcModelInstances.findUserActiveCimdGrants(userId),
+      applicationType === 'firstParty' ? [] : queries.oidcModelInstances.findUserCimdGrants(userId),
       // DEV: Incremental organization consent
       EnvSet.values.isDevFeaturesEnabled && applicationType !== 'firstParty'
         ? queries.applications.userConsentOrganizations.findApplicationConsentsByUserId(userId)

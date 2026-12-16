@@ -280,7 +280,7 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
    * The identifier URL stands in for a missing name: `client_name` is optional in the metadata
    * document, and the snapshot write normalizes an empty one to null.
    */
-  const findUserActiveCimdGrants = async (userId: string) => {
+  const findUserCimdGrants = async (userId: string) => {
     /** The snapshot table also has a `tenant_id` column, so this side of the join must qualify. */
     const oidcModelInstanceTenantId = sql.identifier([
       OidcModelInstances.table,
@@ -306,15 +306,14 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
     `);
   };
 
-  /** Grants pending cleanup must not count toward maxAllowedGrants. */
-  const findUserActiveGrantsByClientId = async (userId: string, clientId: string) => {
-    return pool.any<GrantInstance>(sql`
-      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}
+  /** Return unexpired grants, including those pending cleanup so revocation can be retried. */
+  const findUserGrantsByClientId = async (userId: string, clientId: string) => {
+    return pool.any<GrantInstance & Pick<OidcModelInstance, 'consumedAt'>>(sql`
+      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}, ${fields.consumedAt}
       from ${table}
       where ${fields.modelName}='Grant'
         and ${fields.payloadAccountId}=${userId}
         and ${fields.payload}->>'clientId'=${clientId}
-        and ${fields.consumedAt} is null
         and ${fields.expiresAt} > ${convertToTimestamp()}
     `);
   };
@@ -347,8 +346,8 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
     revokeInstanceByGrantId,
     revokeInstanceByUserId,
     findUserRegisteredApplicationGrants,
-    findUserActiveCimdGrants,
-    findUserActiveGrantsByClientId,
+    findUserCimdGrants,
+    findUserGrantsByClientId,
     findUserActiveSessionUidByGrantId,
   };
 };

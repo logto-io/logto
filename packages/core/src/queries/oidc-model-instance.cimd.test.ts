@@ -17,10 +17,10 @@ const pool = createMockPool({
 });
 
 const { createOidcModelInstanceQueries } = await import('./oidc-model-instance.js');
-const { findUserActiveCimdGrants } = createOidcModelInstanceQueries(pool);
+const { findUserCimdGrants } = createOidcModelInstanceQueries(pool);
 
 /** In its own file because `oidc-model-instance.test.ts` is at the max-lines lint cap. */
-describe('findUserActiveCimdGrants', () => {
+describe('findUserCimdGrants', () => {
   const { table, fields } = convertToIdentifiers(OidcModelInstances);
   const { table: cimdGrantClientSnapshotTable } = convertToIdentifiers(CimdGrantClientSnapshots);
 
@@ -67,6 +67,6 @@ describe('findUserActiveCimdGrants', () => {
       return createMockQueryResult([cimdGrant as never]);
     });
 
-    await expect(findUserActiveCimdGrants(userId)).resolves.toEqual([cimdGrant]);
+    await expect(findUserCimdGrants(userId)).resolves.toEqual([cimdGrant]);
   });
 });

@@ -15,9 +15,7 @@ describe('findUserApplicationGrants', () => {
     Promise<ApplicationGrantInstance[]>,
     [string, ('firstParty' | 'thirdParty')?]
   >(async () => []);
-  const findActiveCimdGrants = jest.fn<Promise<ApplicationGrantInstance[]>, [string]>(
-    async () => []
-  );
+  const findUserCimdGrants = jest.fn<Promise<ApplicationGrantInstance[]>, [string]>(async () => []);
   const findApplicationConsentsByUserId = jest.fn<Promise<UserApplicationConsent[]>, [string]>(
     async () => []
   );
@@ -26,7 +24,7 @@ describe('findUserApplicationGrants', () => {
     applications: { userConsentOrganizations: { findApplicationConsentsByUserId } },
     oidcModelInstances: {
       findUserRegisteredApplicationGrants,
-      findUserActiveCimdGrants: findActiveCimdGrants,
+      findUserCimdGrants,
     },
     oidcSessionExtensions: {
       findUserActiveSessionsWithExtensions: jest.fn(async () => []),
@@ -70,7 +68,7 @@ describe('findUserApplicationGrants', () => {
     ).resolves.toEqual({ grants: [], applicationConsents: [wikiConsent] });
     expect(findApplicationConsentsByUserId).toHaveBeenCalledWith('user-alice');
     expect(findUserRegisteredApplicationGrants).toHaveBeenCalledWith('user-alice', 'thirdParty');
-    expect(findActiveCimdGrants).toHaveBeenCalledWith('user-alice');
+    expect(findUserCimdGrants).toHaveBeenCalledWith('user-alice');
   });
 
   it('should append cimd grants after the registered ones', async () => {
@@ -83,7 +81,7 @@ describe('findUserApplicationGrants', () => {
     };
 
     findUserRegisteredApplicationGrants.mockResolvedValueOnce([registeredGrantRow]);
-    findActiveCimdGrants.mockResolvedValueOnce([cimdGrantRow]);
+    findUserCimdGrants.mockResolvedValueOnce([cimdGrantRow]);
 
     await expect(sessionLibrary.findUserApplicationGrants('user-alice')).resolves.toEqual({
       grants: [registeredGrantRow, cimdGrantRow],
@@ -96,7 +94,7 @@ describe('findUserApplicationGrants', () => {
       sessionLibrary.findUserApplicationGrants('user-alice', 'firstParty')
     ).resolves.toStrictEqual({ grants: [] });
 
-    expect(findActiveCimdGrants).not.toHaveBeenCalled();
+    expect(findUserCimdGrants).not.toHaveBeenCalled();
     expect(findApplicationConsentsByUserId).not.toHaveBeenCalled();
     expect(findUserRegisteredApplicationGrants).toHaveBeenCalledWith('user-alice', 'firstParty');
   });
