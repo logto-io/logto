@@ -148,17 +148,16 @@ describe('createAuthorizationSuccessListener', () => {
       userId: 'user-id',
       sessionId: 'session-jti',
       interactionId: 'interaction-jti',
-      excessGrantIds: ['grant-1', 'grant-2'],
-      pendingGrantIds: [],
+      revokeGrantIds: ['grant-1', 'grant-2'],
       reason: 'maxAllowedGrants limit reached',
       params: undefined,
     });
   });
 
-  it('retries pending cleanup without counting it towards the grant limit or webhook', async () => {
-    const { provider, destroy } = createMockProvider();
+  it('should trigger Grant.LimitExceeded webhook when grants are revoked', async () => {
+    const { provider } = createMockProvider();
     const findUserActiveGrantsByClientId = jest.fn(async () => [
-      { ...createGrant('grant-3', 30), consumed: true },
+      createGrant('grant-3', 30),
       createGrant('grant-1', 10),
       createGrant('grant-2', 20),
     ]);
@@ -183,16 +182,6 @@ describe('createAuthorizationSuccessListener', () => {
     // @ts-expect-error Context mock is enough for unit test
     await listener(context);
 
-    expect(destroy).toHaveBeenCalledTimes(2);
-    expect(destroy).toHaveBeenCalledWith('grant-1');
-    expect(destroy).toHaveBeenCalledWith('grant-3');
-    expect(context.mockAppend).toHaveBeenCalledWith(
-      expect.objectContaining({
-        excessGrantIds: ['grant-1'],
-        pendingGrantIds: ['grant-3'],
-        reason: 'maxAllowedGrants limit reached; retry pending grant cleanup',
-      })
-    );
     expect(triggerEvent).toHaveBeenCalledTimes(1);
     expect(triggerEvent).toHaveBeenCalledWith(
       expect.anything(),
@@ -200,9 +189,9 @@ describe('createAuthorizationSuccessListener', () => {
       expect.objectContaining({
         userId: 'user-id',
         applicationId: 'client-id',
-        revokedGrantIds: ['grant-1'],
+        revokedGrantIds: ['grant-1', 'grant-2'],
         maxAllowedGrants: 1,
-        preRevocationActiveGrantCount: 2,
+        preRevocationActiveGrantCount: 3,
       }),
       {
         ip: '127.0.0.1',
@@ -211,26 +200,17 @@ describe('createAuthorizationSuccessListener', () => {
     );
   });
 
-  it('retries pending cleanup without revoking an active grant at the limit', async () => {
-    const { provider, destroy, revokeByGrantId, findByUid } = createMockProvider();
-    const session = {
-      accountId: 'user-id',
-      authorizations: { 'client-id': { grantId: 'pending' }, other: { grantId: 'other-grant' } },
-      resetIdentifier: jest.fn(),
-      persist: jest.fn(),
-    };
-    findByUid.mockResolvedValueOnce(session);
+  it('does not revoke grants or clean up sessions at the active grant limit', async () => {
+    const { provider, destroy, revokeByGrantId } = createMockProvider();
+    const findUserActiveSessionUidByGrantId = jest.fn(async () => null);
     const triggerEvent = jest.fn<Promise<void>, Parameters<TriggerEvent>>();
     const listener = createAuthorizationSuccessListener(
       // @ts-expect-error Provider mock is enough for unit test
       provider,
       new MockQueries({
         oidcModelInstances: {
-          findUserActiveGrantsByClientId: async () => [
-            createGrant('active', 10),
-            { ...createGrant('pending', 20), consumed: true },
-          ],
-          findUserActiveSessionUidByGrantId: async () => ({ sessionUid: 'session-1' }),
+          findUserActiveGrantsByClientId: async () => [createGrant('active', 10)],
+          findUserActiveSessionUidByGrantId,
         },
       }),
       triggerEvent
@@ -240,18 +220,11 @@ describe('createAuthorizationSuccessListener', () => {
     // @ts-expect-error Context mock is enough for unit test
     await listener(context);
 
-    expect(revokeByGrantId).toHaveBeenCalledWith('pending');
-    expect(revokeByGrantId).not.toHaveBeenCalledWith('active');
-    expect(destroy.mock.calls).toEqual([['pending']]);
-    expect(context.mockAppend).toHaveBeenCalledWith(
-      expect.objectContaining({
-        excessGrantIds: [],
-        pendingGrantIds: ['pending'],
-        reason: 'retry pending grant cleanup',
-      })
-    );
-    expect(session.authorizations).toEqual({ other: { grantId: 'other-grant' } });
-    expect(session.persist).toHaveBeenCalledTimes(1);
+    expect(provider.Grant.adapter.consume).not.toHaveBeenCalled();
+    expect(revokeByGrantId).not.toHaveBeenCalled();
+    expect(destroy).not.toHaveBeenCalled();
+    expect(findUserActiveSessionUidByGrantId).not.toHaveBeenCalled();
+    expect(context.createLog).not.toHaveBeenCalled();
     expect(triggerEvent).not.toHaveBeenCalled();
   });
 

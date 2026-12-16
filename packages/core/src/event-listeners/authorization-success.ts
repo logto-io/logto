@@ -80,14 +80,14 @@ const enforceMaxAllowedGrantsRevocation = async (
   }
 
   const sessionLibrary = createSessionLibrary(queries);
-  const grants = await queries.oidcModelInstances.findUserActiveGrantsByClientId(userId, clientId);
-  const activeGrants = grants.filter(({ consumed }) => !consumed);
-  const excessGrantIds = getGrantIdsToRevokeForMaxAllowedGrants({
+  const activeGrants = await queries.oidcModelInstances.findUserActiveGrantsByClientId(
+    userId,
+    clientId
+  );
+  const grantIdsToRevoke = getGrantIdsToRevokeForMaxAllowedGrants({
     activeGrants,
     maxAllowedGrants,
   });
-  const pendingGrantIds = new Set(grants.filter(({ consumed }) => consumed).map(({ id }) => id));
-  const grantIdsToRevoke = [...excessGrantIds, ...pendingGrantIds];
 
   if (grantIdsToRevoke.length === 0) {
     return;
@@ -96,23 +96,17 @@ const enforceMaxAllowedGrantsRevocation = async (
   const revokeGrantsLog = ctx.createLog('RevokeGrants');
   revokeGrantsLog.append({
     ...extractInteractionContext(ctx),
-    excessGrantIds,
-    pendingGrantIds: [...pendingGrantIds],
-    reason: [
-      excessGrantIds.length > 0 && 'maxAllowedGrants limit reached',
-      pendingGrantIds.size > 0 && 'retry pending grant cleanup',
-    ]
-      .filter(Boolean)
-      .join('; '),
+    revokeGrantIds: grantIdsToRevoke,
+    reason: 'maxAllowedGrants limit reached',
   });
 
   await trySafe(
     async () => {
       const revokeResult = await sessionLibrary.revokeUserGrantsByIds(provider, grantIdsToRevoke);
 
-      // A retry may finish a manual revocation. Only report grants revoked for this limit.
-      const revokedGrantIds = revokeResult.succeededNames.filter((id) => !pendingGrantIds.has(id));
-      if (triggerEvent && revokedGrantIds.length > 0) {
+      // Fire webhook after grants are revoked, even if subsequent session
+      // cleanup or error logging fails. Skip if nothing was actually revoked.
+      if (triggerEvent && revokeResult.succeededNames.length > 0) {
         void trySafe(
           triggerEvent(
             getConsoleLogFromContext(ctx),
@@ -120,7 +114,7 @@ const enforceMaxAllowedGrantsRevocation = async (
             {
               userId,
               ...getClientIdentifierPayload(clientId),
-              revokedGrantIds,
+              revokedGrantIds: revokeResult.succeededNames,
               maxAllowedGrants,
               preRevocationActiveGrantCount: activeGrants.length,
             },

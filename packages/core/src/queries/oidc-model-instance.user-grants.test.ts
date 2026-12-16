@@ -27,13 +27,14 @@ describe('user grant lookups', () => {
     mockQuery.mockReset();
   });
 
-  it('includes grants pending cleanup in the client lookup for revocation retries', async () => {
+  it('excludes grants pending cleanup from grant limit checks', async () => {
     const expectSql = sql`
-      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}, ${fields.consumedAt} is not null as consumed
+      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}
       from ${table}
       where ${fields.modelName}='Grant'
         and ${fields.payloadAccountId}=$1
         and ${fields.payload}->>'clientId'=$2
+        and ${fields.consumedAt} is null
         and ${fields.expiresAt} > to_timestamp($3)
     `;
 

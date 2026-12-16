@@ -306,14 +306,15 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
     `);
   };
 
-  /** Include pending grants for cleanup retries without counting them toward the limit. */
+  /** Grants pending cleanup must not count toward maxAllowedGrants. */
   const findUserActiveGrantsByClientId = async (userId: string, clientId: string) => {
-    return pool.any<WithConsumed<GrantInstance>>(sql`
-      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}, ${fields.consumedAt} is not null as consumed
+    return pool.any<GrantInstance>(sql`
+      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}
       from ${table}
       where ${fields.modelName}='Grant'
         and ${fields.payloadAccountId}=${userId}
         and ${fields.payload}->>'clientId'=${clientId}
+        and ${fields.consumedAt} is null
         and ${fields.expiresAt} > ${convertToTimestamp()}
     `);
   };
