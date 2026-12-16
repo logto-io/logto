@@ -244,7 +244,26 @@ export const buildSortByKeys = (keys) => (a, b) => {
   return found ? autoCompare(a[found], b[found]) : 0;
 };
 
-const queryDatabaseData = async (database, manifests) => {
+// New installs opt in to seconds. Upgrades from older releases must keep the
+// missing rows so existing tenants continue to receive milliseconds.
+export const normalizeLogtoConfigs = (rows, { isFresh }) => {
+  const conformance = rows.filter(({ key }) => key === 'oidcConformance');
+
+  // Once the previous release also seeds this setting, validate both sides.
+  if (isFresh || conformance.length > 0) {
+    assert.deepStrictEqual(
+      conformance.map(({ tenant_id }) => tenant_id).sort(),
+      ['admin', 'default']
+    );
+    for (const { value } of conformance) {
+      assert.strictEqual(value.updatedAtInSeconds, true);
+    }
+  }
+
+  return rows.filter(({ key }) => key !== 'oidcConformance');
+};
+
+const queryDatabaseData = async (database, manifests, { isFresh }) => {
   const pool = new pg.Pool({
     database,
     user: 'postgres',
@@ -259,7 +278,10 @@ const queryDatabaseData = async (database, manifests) => {
 
       // check config rows except the value column
       if (['logto_configs', '_logto_configs', 'systems'].includes(table_name)) {
-        const data = omitArray(rows, 'value');
+        const configs = table_name === 'logto_configs'
+          ? normalizeLogtoConfigs(rows, { isFresh })
+          : rows;
+        const data = omitArray(configs, 'value');
         return [
           table_name,
           data.sort(buildSortByKeys(Object.keys(data[0] ?? {}))),
@@ -306,7 +328,7 @@ if (isMainModule) {
   console.log('Compare database data between', database1, 'and', database2);
 
   tryCompare(
-    await queryDatabaseData(database1, manifests),
-    await queryDatabaseData(database2, manifests)
+    await queryDatabaseData(database1, manifests, { isFresh: true }),
+    await queryDatabaseData(database2, manifests, { isFresh: false })
   );
 }
