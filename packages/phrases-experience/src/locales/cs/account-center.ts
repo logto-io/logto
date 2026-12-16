@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'Stránka nenalezena',
@@ -287,6 +288,24 @@ const account_center = {
     third_party_apps_load_failed:
       'Nepodařilo se načíst aplikace třetích stran. Zkuste to prosím znovu.',
     granted_at: 'Autorizováno {{date}}',
+    no_active_device_authorizations: 'Žádná aktivní oprávnění zařízení',
+    organizations: 'Organizace:',
+    show_more: 'Zobrazit další ({{count}})',
+    show_less: 'Zobrazit méně',
+    revoke_access: 'Zrušit přístup',
+    revoke_access_title: 'Zrušit přístup?',
+    revoke_access_label: 'Zrušit přístup aplikace {{app}} k organizaci {{organization}}',
+    revoke_access_description:
+      'Aplikace {{app}} ztratí přístup k organizaci {{organization}} na všech zařízeních. Vaše členství a oprávnění k osobnímu účtu a dalším organizacím se nezmění.',
+    revoke_all: 'Zrušit veškerý přístup',
+    revoke_all_title: 'Zrušit veškerý přístup?',
+    revoke_all_description:
+      'Aplikace {{app}} ztratí přístup k vašemu účtu na všech zařízeních a budou odstraněny všechny souhlasy s přístupem této aplikace k organizacím. Zůstanete přihlášeni k Logto. Pro obnovení přístupu musíte aplikaci znovu autorizovat.',
+    revoke_personal_description:
+      'Aplikace {{app}} ztratí přístup k vašemu účtu na všech zařízeních. Zůstanete přihlášeni k Logto. Pro obnovení přístupu musíte aplikaci znovu autorizovat.',
+    revoke_organizations_description:
+      'Budou odstraněny všechny vaše souhlasy s přístupem aplikace {{app}} k organizacím: {{organizations}}. Pro obnovení přístupu musíte aplikaci znovu autorizovat.',
+    token_warning: 'Dříve vydané přístupové tokeny mohou zůstat platné až do vypršení platnosti.',
     dynamic_app: 'Dynamická aplikace',
     client_id: 'ID klienta: {{clientId}}',
     revoke_grant: 'Odebrat',
@@ -298,3 +317,4 @@ const account_center = {
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

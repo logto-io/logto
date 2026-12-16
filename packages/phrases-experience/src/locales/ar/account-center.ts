@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'الصفحة غير موجودة',
@@ -279,6 +280,24 @@ const account_center = {
     no_third_party_apps: 'لا توجد تطبيقات طرف ثالث معتمدة.',
     third_party_apps_load_failed: 'فشل تحميل تطبيقات الطرف الثالث. يُرجى المحاولة مرة أخرى.',
     granted_at: 'تم التفويض {{date}}',
+    no_active_device_authorizations: 'لا توجد تفويضات نشطة للأجهزة',
+    organizations: 'المؤسسات:',
+    show_more: 'عرض {{count}} إضافية',
+    show_less: 'عرض أقل',
+    revoke_access: 'إلغاء صلاحية الوصول',
+    revoke_access_title: 'إلغاء صلاحية الوصول؟',
+    revoke_access_label: 'إلغاء صلاحية وصول {{app}} إلى {{organization}}',
+    revoke_access_description:
+      'سيُلغى وصول {{app}} إلى {{organization}} على جميع الأجهزة. لن تتغير عضويتك أو أذونات الوصول إلى حسابك الشخصي أو المؤسسات الأخرى.',
+    revoke_all: 'إلغاء كل صلاحيات الوصول',
+    revoke_all_title: 'إلغاء كل صلاحيات الوصول؟',
+    revoke_all_description:
+      'سيُلغى وصول {{app}} إلى حسابك على جميع الأجهزة وستُحذف كل موافقات الوصول إلى المؤسسات لهذا التطبيق. ستظل مسجلاً للدخول إلى Logto. لاستعادة الوصول، ستحتاج إلى تفويض التطبيق من جديد.',
+    revoke_personal_description:
+      'سيُلغى وصول {{app}} إلى حسابك على جميع الأجهزة. ستظل مسجلاً للدخول إلى Logto. لاستعادة الوصول، ستحتاج إلى تفويض التطبيق من جديد.',
+    revoke_organizations_description:
+      'ستُحذف كل الموافقات التي منحتها لتطبيق {{app}} للوصول إلى المؤسسات التالية: {{organizations}}. لاستعادة الوصول، ستحتاج إلى تفويض التطبيق من جديد.',
+    token_warning: 'قد تظل رموز الوصول الصادرة سابقًا صالحة حتى انتهاء صلاحيتها.',
     dynamic_app: 'تطبيق ديناميكي',
     client_id: 'معرف العميل: {{clientId}}',
     revoke_grant: 'إزالة',
@@ -290,3 +309,4 @@ const account_center = {
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

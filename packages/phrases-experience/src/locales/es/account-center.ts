@@ -294,6 +294,25 @@ const account_center = {
     third_party_apps_load_failed:
       'No se pudieron cargar las aplicaciones de terceros. Inténtalo de nuevo.',
     granted_at: 'Autorizado {{date}}',
+    no_active_device_authorizations: 'No hay autorizaciones de dispositivos activas',
+    organizations: 'Organizaciones:',
+    show_more: 'Mostrar {{count}} más',
+    show_less: 'Mostrar menos',
+    revoke_access: 'Revocar acceso',
+    revoke_access_title: '¿Revocar acceso?',
+    revoke_access_label: 'Revocar el acceso de {{app}} a {{organization}}',
+    revoke_access_description:
+      'Se revocará el acceso de {{app}} a {{organization}} en todos los dispositivos. Tu membresía y los permisos que concediste para tu cuenta personal y otras organizaciones no cambiarán.',
+    revoke_all: 'Revocar todo el acceso',
+    revoke_all_title: '¿Revocar todo el acceso?',
+    revoke_all_description:
+      'Se revocará el acceso de {{app}} a tu cuenta en todos los dispositivos y se eliminarán todas las autorizaciones de organizaciones para esta aplicación. Tu sesión de Logto seguirá abierta. Para recuperar el acceso, tendrás que volver a autorizar la aplicación.',
+    revoke_personal_description:
+      'Se revocará el acceso de {{app}} a tu cuenta en todos los dispositivos. Tu sesión de Logto seguirá abierta. Para recuperar el acceso, tendrás que volver a autorizar la aplicación.',
+    revoke_organizations_description:
+      'Se eliminarán todas las autorizaciones de organizaciones que concediste a {{app}}: {{organizations}}. Para recuperar el acceso, tendrás que volver a autorizar la aplicación.',
+    token_warning:
+      'Los tokens de acceso ya emitidos pueden seguir siendo válidos hasta que caduquen.',
     dynamic_app: 'Aplicación dinámica',
     client_id: 'ID de cliente: {{clientId}}',
     revoke_grant: 'Eliminar',

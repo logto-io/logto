@@ -290,6 +290,24 @@ const account_center = {
     third_party_apps_load_failed:
       'Nie udało się załadować aplikacji firm trzecich. Spróbuj ponownie.',
     granted_at: 'Autoryzowano {{date}}',
+    no_active_device_authorizations: 'Brak aktywnych autoryzacji urządzeń',
+    organizations: 'Organizacje:',
+    show_more: 'Pokaż więcej ({{count}})',
+    show_less: 'Pokaż mniej',
+    revoke_access: 'Cofnij dostęp',
+    revoke_access_title: 'Cofnąć dostęp?',
+    revoke_access_label: 'Cofnij dostęp aplikacji {{app}} do organizacji {{organization}}',
+    revoke_access_description:
+      'Aplikacja {{app}} straci dostęp do organizacji {{organization}} na wszystkich urządzeniach. Twoje członkostwo i uprawnienia dostępu do konta osobistego i innych organizacji nie zmienią się.',
+    revoke_all: 'Cofnij cały dostęp',
+    revoke_all_title: 'Cofnąć cały dostęp?',
+    revoke_all_description:
+      'Aplikacja {{app}} straci dostęp do Twojego konta na wszystkich urządzeniach oraz wszystkie zgody na dostęp do organizacji. Twoja sesja Logto pozostanie aktywna. Aby przywrócić dostęp, musisz ponownie autoryzować aplikację.',
+    revoke_personal_description:
+      'Aplikacja {{app}} straci dostęp do Twojego konta na wszystkich urządzeniach. Twoja sesja Logto pozostanie aktywna. Aby przywrócić dostęp, musisz ponownie autoryzować aplikację.',
+    revoke_organizations_description:
+      'Usuniesz wszystkie zgody na dostęp aplikacji {{app}} do organizacji: {{organizations}}. Aby przywrócić dostęp, musisz ponownie autoryzować aplikację.',
+    token_warning: 'Wydane tokeny dostępu mogą pozostać ważne do czasu wygaśnięcia.',
     dynamic_app: 'Aplikacja dynamiczna',
     client_id: 'ID klienta: {{clientId}}',
     revoke_grant: 'Usuń',

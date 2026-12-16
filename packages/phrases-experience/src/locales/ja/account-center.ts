@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'ページが見つかりません',
@@ -284,6 +285,24 @@ const account_center = {
     third_party_apps_load_failed:
       'サードパーティアプリを読み込めませんでした。もう一度お試しください。',
     granted_at: '{{date}} に認可',
+    no_active_device_authorizations: '有効なデバイス認可はありません',
+    organizations: '認可済みの組織：',
+    show_more: 'さらに {{count}} 件を表示',
+    show_less: '折りたたむ',
+    revoke_access: 'アクセスを取り消す',
+    revoke_access_title: 'アクセスを取り消しますか？',
+    revoke_access_label: '{{app}} の {{organization}} へのアクセスを取り消す',
+    revoke_access_description:
+      'すべてのデバイスで {{app}} の {{organization}} へのアクセスを取り消します。組織への所属や、個人アカウントと他の組織へのアクセス許可は変わりません。',
+    revoke_all: 'すべてのアクセスを取り消す',
+    revoke_all_title: 'すべてのアクセスを取り消しますか？',
+    revoke_all_description:
+      'すべてのデバイスで {{app}} のアカウントへのアクセスを取り消します。このアプリに許可したすべての組織へのアクセスも取り消します。Logto からはサインアウトされません。アクセスを復元するには、アプリを再度認可する必要があります。',
+    revoke_personal_description:
+      'すべてのデバイスで {{app}} のアカウントへのアクセスを取り消します。Logto からはサインアウトされません。アクセスを復元するには、アプリを再度認可する必要があります。',
+    revoke_organizations_description:
+      '{{app}} に許可した次のすべての組織へのアクセスを取り消します：{{organizations}}。アクセスを復元するには、アプリを再度認可する必要があります。',
+    token_warning: '発行済みのアクセストークンは、有効期限まで使用できる場合があります。',
     dynamic_app: 'ダイナミックアプリ',
     client_id: 'クライアント ID: {{clientId}}',
     revoke_grant: '削除',
@@ -295,3 +314,4 @@ const account_center = {
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

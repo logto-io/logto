@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'Страница не найдена',
@@ -286,6 +287,25 @@ const account_center = {
     no_third_party_apps: 'Нет авторизованных сторонних приложений.',
     third_party_apps_load_failed: 'Не удалось загрузить сторонние приложения. Повторите попытку.',
     granted_at: 'Авторизовано {{date}}',
+    no_active_device_authorizations: 'Нет активных авторизаций на устройствах',
+    organizations: 'Организации:',
+    show_more: 'Показать ещё {{count}}',
+    show_less: 'Свернуть',
+    revoke_access: 'Отозвать доступ',
+    revoke_access_title: 'Отозвать доступ?',
+    revoke_access_label: 'Отозвать доступ приложения {{app}} к организации {{organization}}',
+    revoke_access_description:
+      'Приложение {{app}} потеряет доступ к организации {{organization}} на всех устройствах. Ваше членство и разрешения на доступ к личному аккаунту и другим организациям не изменятся.',
+    revoke_all: 'Отозвать весь доступ',
+    revoke_all_title: 'Отозвать весь доступ?',
+    revoke_all_description:
+      'Приложение {{app}} потеряет доступ к вашему аккаунту на всех устройствах и все разрешения на доступ к организациям. Вы останетесь в системе Logto. Чтобы восстановить доступ, потребуется повторно авторизовать приложение.',
+    revoke_personal_description:
+      'Приложение {{app}} потеряет доступ к вашему аккаунту на всех устройствах. Вы останетесь в системе Logto. Чтобы восстановить доступ, потребуется повторно авторизовать приложение.',
+    revoke_organizations_description:
+      'Будут удалены все выданные вами разрешения на доступ приложения {{app}} к организациям: {{organizations}}. Чтобы восстановить доступ, потребуется повторно авторизовать приложение.',
+    token_warning:
+      'Ранее выданные токены доступа могут оставаться действительными до истечения срока действия.',
     dynamic_app: 'Динамическое приложение',
     client_id: 'ID клиента: {{clientId}}',
     revoke_grant: 'Удалить',
@@ -297,3 +317,4 @@ const account_center = {
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

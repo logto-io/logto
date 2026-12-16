@@ -301,6 +301,24 @@ const account_center = {
     third_party_apps_load_failed:
       'Drittanbieter-Apps konnten nicht geladen werden. Bitte versuche es erneut.',
     granted_at: 'Autorisiert {{date}}',
+    no_active_device_authorizations: 'Keine aktiven Geräteautorisierungen',
+    organizations: 'Organisationen:',
+    show_more: '{{count}} weitere anzeigen',
+    show_less: 'Weniger anzeigen',
+    revoke_access: 'Zugriff widerrufen',
+    revoke_access_title: 'Zugriff widerrufen?',
+    revoke_access_label: 'Zugriff von {{app}} auf {{organization}} widerrufen',
+    revoke_access_description:
+      '{{app}} verliert auf allen Geräten den Zugriff auf {{organization}}. Deine Mitgliedschaft und die Freigaben für dein persönliches Konto und andere Organisationen bleiben unverändert.',
+    revoke_all: 'Alle Zugriffe widerrufen',
+    revoke_all_title: 'Alle Zugriffe widerrufen?',
+    revoke_all_description:
+      '{{app}} verliert auf allen Geräten den Zugriff auf dein Konto. Alle Organisationsfreigaben für diese App werden gelöscht. Du bleibst bei Logto angemeldet. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
+    revoke_personal_description:
+      '{{app}} verliert auf allen Geräten den Zugriff auf dein Konto. Du bleibst bei Logto angemeldet. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
+    revoke_organizations_description:
+      'Alle Organisationsfreigaben für {{app}} werden gelöscht: {{organizations}}. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
+    token_warning: 'Bereits ausgestellte Zugriffstoken können bis zum Ablauf gültig bleiben.',
     dynamic_app: 'Dynamische App',
     client_id: 'Client-ID: {{clientId}}',
     revoke_grant: 'Entfernen',

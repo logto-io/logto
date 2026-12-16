@@ -290,6 +290,24 @@ const account_center = {
     no_third_party_apps: 'Yetkilendirilmiş üçüncü taraf uygulama yok.',
     third_party_apps_load_failed: 'Üçüncü taraf uygulamalar yüklenemedi. Lütfen tekrar deneyin.',
     granted_at: '{{date}} tarihinde yetkilendirildi',
+    no_active_device_authorizations: 'Etkin cihaz yetkilendirmesi yok',
+    organizations: 'Kuruluşlar:',
+    show_more: '{{count}} tane daha göster',
+    show_less: 'Daha az göster',
+    revoke_access: 'Erişimi iptal et',
+    revoke_access_title: 'Erişim iptal edilsin mi?',
+    revoke_access_label: '{{app}} uygulamasının {{organization}} erişimini iptal et',
+    revoke_access_description:
+      '{{app}} uygulamasının {{organization}} erişimi tüm cihazlarda iptal edilir. Üyeliğiniz, kişisel hesabınıza ve diğer kuruluşlara erişim izinleri değişmez.',
+    revoke_all: 'Tüm erişimi iptal et',
+    revoke_all_title: 'Tüm erişim iptal edilsin mi?',
+    revoke_all_description:
+      '{{app}} uygulamasının hesabınıza erişimi tüm cihazlarda iptal edilir ve bu uygulamanın tüm kuruluş izinleri kaldırılır. Logto oturumunuz açık kalır. Erişimi geri yüklemek için uygulamaya yeniden izin vermeniz gerekir.',
+    revoke_personal_description:
+      '{{app}} uygulamasının hesabınıza erişimi tüm cihazlarda iptal edilir. Logto oturumunuz açık kalır. Erişimi geri yüklemek için uygulamaya yeniden izin vermeniz gerekir.',
+    revoke_organizations_description:
+      '{{app}} için verdiğiniz tüm kuruluş erişim izinleri kaldırılır: {{organizations}}. Erişimi geri yüklemek için uygulamaya yeniden izin vermeniz gerekir.',
+    token_warning: 'Daha önce verilen erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
     dynamic_app: 'Dinamik uygulama',
     client_id: 'Müşteri kimliği: {{clientId}}',
     revoke_grant: 'Kaldır',

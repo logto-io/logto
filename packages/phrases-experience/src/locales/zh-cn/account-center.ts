@@ -268,6 +268,24 @@ const account_center = {
     no_third_party_apps: '没有已授权的第三方应用。',
     third_party_apps_load_failed: '第三方应用加载失败，请重试。',
     granted_at: '授权于 {{date}}',
+    no_active_device_authorizations: '已无活跃的设备授权',
+    organizations: '已授权组织：',
+    show_more: '另有 {{count}} 个组织',
+    show_less: '收起组织',
+    revoke_access: '撤销授权',
+    revoke_access_title: '撤销授权？',
+    revoke_access_label: '撤销 {{app}} 对 {{organization}} 的访问权限',
+    revoke_access_description:
+      '将撤销 {{app}} 在所有设备上访问 {{organization}} 的权限。你的组织成员身份、个人授权和其他组织的授权不变。',
+    revoke_all: '撤销全部授权',
+    revoke_all_title: '撤销全部授权？',
+    revoke_all_description:
+      '将撤销 {{app}} 在所有设备上访问你账户的权限，并清除该应用的全部组织授权。你不会退出 Logto。如需恢复访问，你需要重新授权。',
+    revoke_personal_description:
+      '将撤销 {{app}} 在所有设备上访问你账户的权限。你不会退出 Logto。如需恢复访问，你需要重新授权。',
+    revoke_organizations_description:
+      '将清除你授予 {{app}} 的全部组织访问权限：{{organizations}}。如需恢复访问，你需要重新授权。',
+    token_warning: '此前已签发的访问令牌可能在过期前仍然有效。',
     dynamic_app: '动态应用',
     client_id: '客户端 ID: {{clientId}}',
     revoke_grant: '移除',

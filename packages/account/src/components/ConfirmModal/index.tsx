@@ -1,5 +1,6 @@
 import Button, { type ButtonType } from '@experience/shared/components/Button';
 import DynamicT from '@experience/shared/components/DynamicT';
+import classNames from 'classnames';
 import type { TFuncKey } from 'i18next';
 import type { ReactNode } from 'react';
 import ReactModal from 'react-modal';
@@ -14,6 +15,7 @@ type Props = {
   readonly confirmButtonType?: ButtonType;
   readonly cancelText?: TFuncKey;
   readonly isLoading?: boolean;
+  readonly isScrollable?: boolean;
   /** Whether Esc or an overlay click closes the modal via `onCancel`. Defaults to `true`. */
   readonly isDismissible?: boolean;
   readonly onConfirm: () => void;
@@ -28,6 +30,7 @@ const ConfirmModal = ({
   confirmButtonType = 'primary',
   cancelText = 'action.cancel',
   isLoading,
+  isScrollable,
   isDismissible = true,
   onConfirm,
   onCancel,
@@ -37,7 +40,7 @@ const ConfirmModal = ({
       shouldCloseOnEsc={isDismissible}
       shouldCloseOnOverlayClick={isDismissible}
       isOpen={isOpen}
-      className={styles.modal}
+      className={classNames(styles.modal, isScrollable && styles.scrollable)}
       overlayClassName={styles.overlay}
       onRequestClose={onCancel}
     >

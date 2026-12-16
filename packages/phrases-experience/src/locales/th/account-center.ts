@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'ไม่พบหน้าเว็บ',
@@ -277,6 +278,24 @@ const account_center = {
     no_third_party_apps: 'ไม่มีแอปพลิเคชันบุคคลที่สามที่ได้รับอนุญาต',
     third_party_apps_load_failed: 'โหลดแอปบุคคลที่สามไม่สำเร็จ โปรดลองอีกครั้ง',
     granted_at: 'อนุญาตเมื่อ {{date}}',
+    no_active_device_authorizations: 'ไม่มีการอนุญาตบนอุปกรณ์ที่ยังใช้งานอยู่',
+    organizations: 'องค์กร:',
+    show_more: 'แสดงอีก {{count}} รายการ',
+    show_less: 'แสดงน้อยลง',
+    revoke_access: 'เพิกถอนการเข้าถึง',
+    revoke_access_title: 'เพิกถอนการเข้าถึงหรือไม่',
+    revoke_access_label: 'เพิกถอนสิทธิ์ของ {{app}} ในการเข้าถึง {{organization}}',
+    revoke_access_description:
+      'ระบบจะเพิกถอนสิทธิ์ของ {{app}} ในการเข้าถึง {{organization}} บนอุปกรณ์ทุกเครื่อง โดยไม่เปลี่ยนแปลงสมาชิกภาพของคุณหรือสิทธิ์เข้าถึงบัญชีส่วนตัวและองค์กรอื่น ๆ',
+    revoke_all: 'เพิกถอนการเข้าถึงทั้งหมด',
+    revoke_all_title: 'เพิกถอนการเข้าถึงทั้งหมดหรือไม่',
+    revoke_all_description:
+      'ระบบจะเพิกถอนสิทธิ์ของ {{app}} ในการเข้าถึงบัญชีของคุณบนอุปกรณ์ทุกเครื่องและลบความยินยอมในการเข้าถึงองค์กรทั้งหมดของแอปนี้ คุณจะยังคงเข้าสู่ระบบ Logto อยู่ คุณต้องอนุญาตแอปอีกครั้งเพื่อคืนสิทธิ์การเข้าถึง',
+    revoke_personal_description:
+      'ระบบจะเพิกถอนสิทธิ์ของ {{app}} ในการเข้าถึงบัญชีของคุณบนอุปกรณ์ทุกเครื่อง คุณจะยังคงเข้าสู่ระบบ Logto อยู่ คุณต้องอนุญาตแอปอีกครั้งเพื่อคืนสิทธิ์การเข้าถึง',
+    revoke_organizations_description:
+      'ระบบจะลบความยินยอมทั้งหมดที่คุณให้ {{app}} เข้าถึงองค์กรต่อไปนี้: {{organizations}} คุณต้องอนุญาตแอปอีกครั้งเพื่อคืนสิทธิ์การเข้าถึง',
+    token_warning: 'โทเค็นการเข้าถึงที่ออกไปแล้วอาจยังใช้ได้จนกว่าจะหมดอายุ',
     dynamic_app: 'แอปแบบไดนามิก',
     client_id: 'Client ID: {{clientId}}',
     revoke_grant: 'ลบ',
@@ -288,3 +307,4 @@ const account_center = {
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */
