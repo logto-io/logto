@@ -1,4 +1,4 @@
-import { ManagementApiScope, oidcConformanceConfigGuard } from '@logto/schemas';
+import { ManagementApiScope, oidcConformanceConfigGuard, PredefinedScope } from '@logto/schemas';
 
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
@@ -10,7 +10,8 @@ const response = oidcConformanceConfigGuard.required();
 export default function oidcConformanceRoutes<T extends ManagementApiRouter>(
   ...[router, tenant]: RouterInitArgs<T>
 ) {
-  const { getOidcConformanceConfig, upsertOidcConformanceConfig } = tenant.queries.logtoConfigs;
+  const { getOidcConformanceConfig } = tenant.logtoConfigs;
+  const { upsertOidcConformanceConfig } = tenant.queries.logtoConfigs;
 
   router.get(
     '/configs/oidc-conformance',
@@ -25,9 +26,17 @@ export default function oidcConformanceRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/configs/oidc-conformance',
+    koaManagementApiPermission(PredefinedScope.All),
     koaGuard({ body: oidcConformanceConfigGuard, response, status: [200] }),
     async (ctx, next) => {
-      ctx.body = await upsertOidcConformanceConfig(ctx.guard.body);
+      const { body } = ctx.guard;
+      if (body.updatedAtInSeconds === undefined) {
+        ctx.body = await getOidcConformanceConfig();
+        return next();
+      }
+
+      await upsertOidcConformanceConfig(body);
+      ctx.body = body;
 
       return next();
     }

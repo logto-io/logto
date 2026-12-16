@@ -170,16 +170,23 @@ describe('configs routes', () => {
     });
   });
 
-  it('GET /configs/oidc-conformance returns the effective default for an existing tenant', async () => {
+  it('GET /configs/oidc-conformance returns the legacy setting for an existing tenant', async () => {
     const response = await routeRequester.get('/configs/oidc-conformance');
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ updatedAtInSeconds: false });
   });
 
+  it('PATCH /configs/oidc-conformance leaves a missing row untouched for an empty patch', async () => {
+    const response = await routeRequester.patch('/configs/oidc-conformance').send({});
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ updatedAtInSeconds: false });
+    expect(logtoConfigQueries.upsertOidcConformanceConfig).not.toHaveBeenCalled();
+  });
+
   it('PATCH /configs/oidc-conformance accepts an explicit false', async () => {
     const config = { updatedAtInSeconds: false };
-    logtoConfigQueries.upsertOidcConformanceConfig.mockResolvedValueOnce(config);
 
     const response = await routeRequester.patch('/configs/oidc-conformance').send(config);
 

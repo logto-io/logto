@@ -335,21 +335,20 @@ describe('connector queries', () => {
   });
 });
 
-it('invalidates cached OIDC conformance defaults after the first update', async () => {
+it('caches a missing OIDC conformance row as null and invalidates it on the first update', async () => {
   const methods = createMockCommonQueryMethods();
   const { getOidcConformanceConfig, upsertOidcConformanceConfig } = createLogtoConfigQueries(
     methods as never,
     new MockWellKnownCache()
   );
   const value = { updatedAtInSeconds: true };
-  methods.query.mockResolvedValueOnce({ rows: [] }).mockResolvedValueOnce({ rows: [{ value }] });
-  methods.one.mockResolvedValueOnce({ value });
 
-  await expect(getOidcConformanceConfig()).resolves.toEqual({ updatedAtInSeconds: false });
-  await expect(getOidcConformanceConfig()).resolves.toEqual({ updatedAtInSeconds: false });
+  await expect(getOidcConformanceConfig()).resolves.toBeNull();
+  await expect(getOidcConformanceConfig()).resolves.toBeNull();
   expect(methods.query).toHaveBeenCalledTimes(1);
 
-  await expect(upsertOidcConformanceConfig(value)).resolves.toEqual(value);
+  await upsertOidcConformanceConfig(value);
+  methods.query.mockResolvedValueOnce({ rows: [{ value }] });
   await expect(getOidcConformanceConfig()).resolves.toEqual(value);
 });
 

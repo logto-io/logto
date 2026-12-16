@@ -186,9 +186,9 @@ export const oidcConformanceConfigGuard = z.object({
 export type OidcConformanceConfig = z.infer<typeof oidcConformanceConfigGuard>;
 
 /** Keep milliseconds for existing tenants when the row or field is absent. */
-export const defaultOidcConformanceConfig = Object.freeze({
+export const legacyOidcConformanceConfig = Object.freeze({
   updatedAtInSeconds: false,
-} satisfies OidcConformanceConfig);
+} satisfies Required<OidcConformanceConfig>);
 
 export const signingKeyRotationStateGuard = z.object({
   tenantCacheExpiresAt: z.number().optional(),

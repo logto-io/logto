@@ -6,6 +6,7 @@ import { createLogtoConfigLibrary } from './logto-config.js';
 const { jest } = import.meta;
 
 const getRowsByKeys = jest.fn();
+const getOidcConformanceConfig = jest.fn();
 const queryUpsertAction = jest.fn(async (key: LogtoActionKey, value: LogtoAction) => ({
   key,
   value,
@@ -17,12 +18,25 @@ const createLibrary = () =>
   createLogtoConfigLibrary({
     logtoConfigs: {
       getRowsByKeys,
+      getOidcConformanceConfig,
       upsertAction: queryUpsertAction,
       getSigningKeyRotationState,
     },
     pool: { transaction: poolTransaction },
     wellKnownCache: {},
   } as unknown as Parameters<typeof createLogtoConfigLibrary>[0]);
+
+it.each([
+  { stored: null, expected: false },
+  { stored: {}, expected: false },
+  { stored: { updatedAtInSeconds: true }, expected: true },
+])('resolves OIDC conformance settings from $stored', async ({ stored, expected }) => {
+  getOidcConformanceConfig.mockResolvedValueOnce(stored);
+
+  await expect(createLibrary().getOidcConformanceConfig()).resolves.toEqual({
+    updatedAtInSeconds: expected,
+  });
+});
 
 const action: LogtoAction = {
   enabled: true,

@@ -15,7 +15,6 @@ import {
   type LogtoJwtTokenKey,
   type OidcConformanceConfig,
   oidcConformanceConfigGuard,
-  defaultOidcConformanceConfig,
   type OidcPrivateKey,
   oidcPrivateKeyGuard,
   idTokenConfigGuard,
@@ -34,11 +33,6 @@ import { convertToIdentifiers } from '#src/utils/sql.js';
 
 const { table, fields } = convertToIdentifiers(LogtoConfigs);
 const qualifiedValueField = sql.identifier([LogtoConfigs.table, LogtoConfigs.fields.value]);
-
-const resolveOidcConformanceConfig = (value: unknown) => ({
-  ...defaultOidcConformanceConfig,
-  ...oidcConformanceConfigGuard.parse(value ?? {}),
-});
 
 export const createLogtoConfigQueries = (
   pool: CommonQueryMethods,
@@ -268,21 +262,17 @@ export const createLogtoConfigQueries = (
   const getOidcConformanceConfig = wellKnownCache.memoize(async () => {
     const { rows } = await getRowsByKeys([LogtoTenantConfigKey.OidcConformance]);
 
-    return resolveOidcConformanceConfig(rows[0]?.value);
+    return rows[0] ? oidcConformanceConfigGuard.parse(rows[0].value) : null;
   }, ['oidc-conformance-config']);
 
   const upsertOidcConformanceConfig = wellKnownCache.mutate(
-    async (patch: OidcConformanceConfig) => {
-      const { value } = await pool.one<{ value: unknown }>(sql`
+    async (patch: OidcConformanceConfig) =>
+      pool.query(sql`
         insert into ${table} (${fields.key}, ${fields.value})
           values (${LogtoTenantConfigKey.OidcConformance}, ${sql.jsonb(patch)})
           on conflict (${fields.tenantId}, ${fields.key}) do update
           set ${fields.value} = ${qualifiedValueField} || excluded.${fields.value}
-          returning ${fields.value}
-      `);
-
-      return resolveOidcConformanceConfig(value);
-    },
+      `),
     ['oidc-conformance-config']
   );
 

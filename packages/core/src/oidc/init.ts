@@ -860,7 +860,7 @@ export default function initOidc(
 
           const [idTokenConfig, { updatedAtInSeconds }] = await Promise.all([
             use === 'id_token' ? queries.logtoConfigs.getIdTokenConfig() : undefined,
-            queries.logtoConfigs.getOidcConformanceConfig(),
+            logtoConfigs.getOidcConformanceConfig(),
           ]);
 
           const acceptedClaims = getAcceptedUserClaims({

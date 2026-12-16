@@ -38,7 +38,7 @@ type WellKnownMap = {
   'is-development-tenant': boolean;
   'account-center': AccountCenter;
   'id-token-config': Nullable<IdTokenConfig>;
-  'oidc-conformance-config': Required<OidcConformanceConfig>;
+  'oidc-conformance-config': Nullable<OidcConformanceConfig>;
   'message-rate-limit-override': Nullable<MessageRateLimitOverride>;
   'captcha-cap-endpoint': Nullable<string>;
   'captcha-provider-type': Nullable<CaptchaType>;
@@ -58,7 +58,7 @@ const valueGuards: { [Key in WellKnownCacheType]: ZodType<WellKnownMap[Key]> } =
   'is-development-tenant': z.boolean(),
   'account-center': AccountCenters.guard,
   'id-token-config': idTokenConfigGuard.nullable(),
-  'oidc-conformance-config': oidcConformanceConfigGuard.required(),
+  'oidc-conformance-config': oidcConformanceConfigGuard.nullable(),
   'message-rate-limit-override': messageRateLimitOverrideGuard.nullable(),
   'captcha-cap-endpoint': z.string().nullable(),
   'captcha-provider-type': z.nativeEnum(CaptchaType).nullable(),
