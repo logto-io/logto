@@ -192,7 +192,7 @@ const user_details = {
     revoke_access_title: 'لغو دسترسی؟',
     revoke_access_description:
       'این کار دسترسی برنامه به حساب این کاربر در همه دستگاه‌ها را لغو می‌کند. کاربر باید دوباره مجاز کند تا دسترسی بازیابی شود. توکن‌های دسترسی صادرشده قبلی ممکن است تا زمان انقضا معتبر بمانند.',
-    organizations: 'سازمان‌ها',
+    organizations: 'سازمان‌ها:',
     show_more: 'نمایش {{count}} مورد دیگر',
     show_less: 'نمایش کمتر',
     revoke_organization_access: 'لغو دسترسی',

@@ -200,7 +200,7 @@ const user_details = {
     revoke_access_title: 'Zugriff widerrufen?',
     revoke_access_description:
       'Dadurch wird der Zugriff der App auf das Konto dieses Benutzers auf allen Geräten widerrufen. Der Benutzer muss die App erneut autorisieren, um den Zugriff wiederherzustellen. Bereits ausgestellte Zugriffstokens können bis zu ihrem Ablauf gültig bleiben.',
-    organizations: 'Organisationen',
+    organizations: 'Organisationen:',
     show_more: '{{count}} weitere anzeigen',
     show_less: 'Weniger anzeigen',
     revoke_organization_access: 'Zugriff widerrufen',

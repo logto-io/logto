@@ -192,7 +192,7 @@ const user_details = {
     revoke_access_title: 'إلغاء الوصول؟',
     revoke_access_description:
       'سيؤدي هذا إلى إلغاء وصول التطبيق إلى حساب هذا المستخدم عبر جميع الأجهزة. يجب على المستخدم إعادة التفويض لاستعادة الوصول. قد تظل رموز الوصول التي أُصدرت سابقًا صالحة حتى انتهاء صلاحيتها.',
-    organizations: 'المؤسسات',
+    organizations: 'المؤسسات:',
     show_more: 'عرض {{count}} إضافية',
     show_less: 'عرض أقل',
     revoke_organization_access: 'إلغاء صلاحية الوصول',

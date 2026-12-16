@@ -201,7 +201,7 @@ const user_details = {
     revoke_access_title: "Révoquer l'accès ?",
     revoke_access_description:
       "Cette action révoquera l'accès de l'application au compte de cet utilisateur sur tous les appareils. L'utilisateur devra la réautoriser pour rétablir l'accès. Les jetons d'accès déjà émis peuvent rester valides jusqu'à leur expiration.",
-    organizations: 'Organisations',
+    organizations: 'Organisations :',
     show_more: 'Afficher {{count}} de plus',
     show_less: 'Afficher moins',
     revoke_organization_access: 'Révoquer l’accès',

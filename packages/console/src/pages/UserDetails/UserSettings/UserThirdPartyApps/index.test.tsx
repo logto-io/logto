@@ -123,7 +123,7 @@ describe('Alice’s authorized third-party apps', () => {
     expect(rows[1]?.textContent).toContain('Wiki');
     expect(rows[1]?.textContent).toContain('No active device authorizations');
     expect(rows[1]?.textContent).not.toContain('Access created at');
-    expect(screen.getAllByText('Organizations')).toHaveLength(2);
+    expect(screen.getAllByText('Organizations:')).toHaveLength(2);
     expect(screen.getAllByText('Marketing')).toHaveLength(2);
   });
 
@@ -334,7 +334,7 @@ describe('Alice’s authorized third-party apps', () => {
     renderApps();
     const link = await screen.findByRole('link', { name: 'Notes' });
     expect(link.getAttribute('href')).toBe(clientId);
-    expect(screen.queryByText('Organizations')).toBeNull();
+    expect(screen.queryByText('Organizations:')).toBeNull();
     await click('Revoke all access for Notes?');
     confirm();
     await waitFor(() => {
