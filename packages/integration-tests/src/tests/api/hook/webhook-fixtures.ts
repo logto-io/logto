@@ -55,6 +55,10 @@ export const createDataHookFixture = (port: number, hookName: string): DataHookF
   const webhookResponseHandler = (response: string) => {
     const result = mockHookResponseGuard.parse(JSON.parse(response));
     const { payload } = result;
+    const expectedHookId = webHookApi.hooks.get(hookName)?.id;
+    if (!expectedHookId || payload.hookId !== expectedHookId) {
+      return;
+    }
     if (payload.matchedRoute) {
       webhookResults.set(`${payload.method} ${payload.matchedRoute}`, result);
     }

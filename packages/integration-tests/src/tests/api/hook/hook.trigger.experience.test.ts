@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Experience hook suites share a single mock webhook server and lifecycle. */
 import {
   ForgotPasswordMethod,
   hookEvents,
@@ -78,6 +79,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
+  await webHookApi.cleanUp();
   await Promise.all([userApi.cleanUp(), webHookMockServer.close()]);
 });
 afterEach(async () => {
@@ -371,6 +373,10 @@ describe('organization jit provisioning hook trigger', () => {
     });
   });
 
+  afterAll(async () => {
+    await webHookApi.cleanUp();
+  });
+
   const assertOrganizationMembershipUpdated = async (organizationId: string) =>
     assertHookLogResult(webHookApi.hooks.get(hookName)!, 'Organization.Membership.Updated', {
       hookPayload: {
@@ -452,6 +458,7 @@ describe('should trigger `Identifier.Lockout` event when user repeatedly fails t
   });
 
   afterAll(async () => {
+    await webHookApi.cleanUp();
     await deleteUser(userId);
     // `sentinelPolicy` is tenant-wide, so leaving it tightened makes unrelated suites fail with
     // spurious lockouts on a reused database. `{}` is the suite baseline.
@@ -479,3 +486,4 @@ describe('should trigger `Identifier.Lockout` event when user repeatedly fails t
     });
   });
 });
+/* eslint-enable max-lines */
