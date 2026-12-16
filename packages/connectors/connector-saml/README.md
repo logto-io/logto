@@ -116,9 +116,13 @@ Logto also provide a `Profile Mapping` field that users can customize the mappin
 
 SAML carries no standard verification state for an email address, so whatever attribute `Profile Mapping` maps to `email` is taken at face value — it is only as trustworthy as the identity provider asserting it.
 
-Logto syncs that address to the user profile, where it serves as a user identifier. This switch stops it from doing so. It is off by default. Turn it on to source the email elsewhere.
+The social SAML factory declares **Disable email sync** checked for new forms. Console hides social SAML from the creation picker. Use enterprise SSO for new SAML integrations. Logto excludes the provider email from the user's primary email and from account matching. Uncheck the switch to allow sync if you trust the provider to verify email ownership. Existing connectors and drafts keep their settings.
 
-Consider turning it on when the identity provider does not verify email ownership, or when users can change their email address at the identity provider without re-verifying it.
+The Management API leaves `disableEmailSync` optional. To disable sync, send `config.disableEmailSync: true` on creation and whenever you replace the config. A PATCH without `config` preserves the saved config. Supplying `config` replaces it in full, so omitting `disableEmailSync` can turn sync back on.
+
+Map `profileMap.id` to a stable, unique user identifier. A transient NameID can change at each sign-in. If you use it as the user ID, a returning user may get a separate account or be unable to sign in when registration is closed.
+
+Keep **Disable email sync** checked when the identity provider does not verify email ownership, or when users can change their email address at the identity provider without re-verifying it.
 
 ### Config types
 
@@ -138,7 +142,7 @@ Consider turning it on when the identity provider does not verify email ownershi
 | Name ID Format                | `urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified` \| `urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress` \| `urn:oasis:names:tc:SAML:1.1:nameid-format:X509SubjectName` \| `urn:oasis:names:tc:SAML:2.0:nameid-format:persistent` \| `urn:oasis:names:tc:SAML:2.0:nameid-format:transient` | false    | `urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified` |
 | Timeout                     | number                                                                                                                                                                                                                                                                                                | false    | 5000                                                    |
 | Profile Mapping                  | ProfileMap                                                                                                                                                                                                                                                                                            | false    |                                                         |
-| Disable Email Sync                     | boolean                                                                                                                                                                                                                                                                                               | false    | false                                                   |
+| Disable Email Sync                     | boolean                                                                                                                                                                                                                                                                                               | false    | `false` at runtime when omitted. The form default is `true`. |
 
 | ProfileMap fields | Type   | Required | Default value |
 | ----------------- | ------ | -------- | ------------- |

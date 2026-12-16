@@ -1,5 +1,10 @@
 import { ConnectorType } from '@logto/connector-kit';
+import { Connectors } from '@logto/schemas';
+import { assert } from '@silverhand/essentials';
+import { type HTTPResponse } from 'puppeteer';
 
+import { emailSyncConnectors } from '#src/__mocks__/connectors-mock.js';
+import { deleteConnectorById, getConnector, postConnector } from '#src/api/connector.js';
 import { logtoConsoleUrl as logtoConsoleUrlString } from '#src/constants.js';
 import {
   expectToClickDetailsPageOption,
@@ -22,6 +27,39 @@ import {
 } from './social-connector-test-cases.js';
 
 await page.setViewport({ width: 1920, height: 1080 });
+
+const expectEmailSwitch = async (checked: boolean) => {
+  const field = await expect(page).toMatchElement('form div[class$=field]', {
+    text: 'Disable Email Sync',
+  });
+  expect(await field.$eval('input[type=checkbox]', (input) => input.matches(':checked'))).toBe(
+    checked
+  );
+  expect(await field.evaluate((element) => element.textContent.includes('Email sync is on.'))).toBe(
+    !checked
+  );
+  return field;
+};
+
+const expectConfigWrite = async (method: 'POST' | 'PATCH', save: () => Promise<void>) => {
+  const [response] = await Promise.all([
+    page.waitForResponse(
+      (response) =>
+        response.request().method() === method &&
+        /^\/api\/connectors(?:\/[^/]+)?$/.test(new URL(response.url()).pathname)
+    ),
+    save(),
+  ]);
+  expect(response.status()).toBe(200);
+  return response;
+};
+
+const readSavedConfigRequest = async (response: HTTPResponse): Promise<unknown> => {
+  await waitForToast(page, { text: 'Saved' });
+  const data = await response.request().fetchPostData();
+  assert(data, new Error('Missing connector request body'));
+  return JSON.parse(data);
+};
 
 describe('social connectors', () => {
   const logtoConsoleUrl = new URL(logtoConsoleUrlString);
@@ -137,4 +175,103 @@ describe('social connectors', () => {
       );
     }
   );
+
+  // Social SAML is intentionally hidden from the creation picker. Its saved configs remain editable.
+  describe.each(emailSyncConnectors.filter(({ connectorId }) => connectorId !== 'saml'))(
+    '$connectorId email sync',
+    ({ connectorId, config, metadata }) => {
+      it.each([true, false])('saves disableEmailSync=%s', async (disableEmailSync) => {
+        await page.goto(new URL('/console/connectors/social', logtoConsoleUrl).href);
+        await expect(page).toClick('div[class$=headline] button[class$=withIcon] span', {
+          text: 'Add Social Connector',
+        });
+        await page.waitForSelector(`.ReactModalPortal input[name=group][value="${connectorId}"]`, {
+          timeout: 5000,
+        });
+        await expectToSelectConnector(page, {
+          factoryId: connectorId,
+          connectorType: ConnectorType.Social,
+        });
+        const field = await expectEmailSwitch(true);
+        if (!disableEmailSync) {
+          await expect(field).toClick('label');
+          await expectEmailSwitch(false);
+        }
+        await expect(page).toFillForm('.ReactModalPortal form', {
+          ...(metadata && { name: metadata.name.en, target: metadata.target }),
+          ...Object.fromEntries(
+            Object.entries(config).map(([key, value]) => [`formConfig.${key}`, value])
+          ),
+        });
+
+        const response = await expectConfigWrite('POST', async () => {
+          await expect(page).toClick('.ReactModalPortal form button[type=submit]', {
+            text: 'Save and Done',
+          });
+        });
+        const { id } = Connectors.guard.pick({ id: true }).parse(await response.json());
+        try {
+          expect(await readSavedConfigRequest(response)).toMatchObject({
+            connectorId,
+            config: { disableEmailSync },
+          });
+          expect(await getConnector(id)).toMatchObject({ config: { disableEmailSync } });
+          await page.reload();
+          const saved = await expectEmailSwitch(disableEmailSync);
+          if (disableEmailSync && connectorId === 'amazon-universal') {
+            await expect(saved).toClick('label');
+            const patch = await expectConfigWrite('PATCH', async () => expectToSaveChanges(page));
+            expect(await readSavedConfigRequest(patch)).toMatchObject({
+              config: { disableEmailSync: false },
+            });
+            expect(await getConnector(id)).toMatchObject({
+              config: { disableEmailSync: false },
+            });
+            await page.reload();
+            await expectEmailSwitch(false);
+          }
+        } finally {
+          await deleteConnectorById(id);
+        }
+      });
+    }
+  );
+
+  it.each([true, false])('loads a saved social SAML choice of %s', async (disableEmailSync) => {
+    const saml = emailSyncConnectors.find(({ connectorId }) => connectorId === 'saml');
+    assert(saml, new Error('Missing SAML fixture'));
+    const { id } = await postConnector({
+      ...saml,
+      config: { ...saml.config, disableEmailSync },
+    });
+    try {
+      await page.goto(new URL(`/console/connectors/social/${id}`, logtoConsoleUrl).href);
+      await expectEmailSwitch(disableEmailSync);
+    } finally {
+      await deleteConnectorById(id);
+    }
+  });
+
+  it('leaves the choice absent when completing an API draft', async () => {
+    const { id } = await postConnector({ connectorId: 'amazon-universal' });
+    try {
+      await page.goto(new URL(`/console/connectors/social/${id}`, logtoConsoleUrl).href);
+      await expectEmailSwitch(false);
+      await expect(page).toFillForm('form', {
+        'formConfig.clientId': 'client-id',
+        'formConfig.clientSecret': 'client-secret',
+      });
+      const patch = await expectConfigWrite('PATCH', async () => expectToSaveChanges(page));
+      for (const result of [await readSavedConfigRequest(patch), await getConnector(id)]) {
+        expect(result).toMatchObject({
+          config: { clientId: 'client-id', clientSecret: 'client-secret' },
+        });
+        expect(result).not.toHaveProperty('config.disableEmailSync');
+      }
+      await page.reload();
+      await expectEmailSwitch(false);
+    } finally {
+      await deleteConnectorById(id);
+    }
+  });
 });

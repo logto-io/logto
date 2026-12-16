@@ -120,9 +120,11 @@ Each social identity provider could have their own variant on OAuth standard pro
 
 The OAuth 2.0 standard carries no verification state for an email address, so whatever the user info endpoint maps to `email` is taken at face value — it is only as trustworthy as the provider returning it.
 
-Logto syncs that address to the user profile, where it serves as a user identifier. This switch stops it from doing so. It is off by default. Turn it on to leave the raw value in `rawData` only and source the email elsewhere.
+When you create a connector in Console, **Disable email sync** starts checked. Logto excludes the provider email from the user's primary email and from account matching. The address remains available in `rawData`. Uncheck the switch to allow sync if you trust the provider to verify email ownership. Existing connectors and drafts keep their settings.
 
-Consider turning it on when the provider does not verify email ownership, or when users can change their email address at the provider without re-verifying it.
+The Management API leaves `disableEmailSync` optional. To disable sync, send `config.disableEmailSync: true` on creation and whenever you replace the config. A PATCH without `config` preserves the saved config. Supplying `config` replaces it in full, so omitting `disableEmailSync` can turn sync back on.
+
+Keep **Disable email sync** checked when the provider does not verify email ownership, or when users can change their email address at the provider without re-verifying it.
 
 ## General settings
 

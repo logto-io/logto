@@ -146,11 +146,11 @@ it('warns read-only members without enabling the switch', () => {
   expect(screen.getByText(warning)).toBeTruthy();
 });
 
-it('hides the warning when dev features are off', () => {
+it('shows the warning when dev features are off', () => {
   mockEnv({ isDevFeaturesEnabled: false });
   renderConnector(createMockConnector({ config: { disableEmailSync: false } }));
   expect(getEmailSyncSwitch().checked).toBe(false);
-  expect(screen.queryByText(warning)).toBeNull();
+  expect(screen.getByText(warning)).toBeTruthy();
 });
 
 it('follows the visibility of a conditional switch', () => {

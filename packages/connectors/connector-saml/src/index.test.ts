@@ -79,6 +79,27 @@ describe('getUserInfo', () => {
     });
   });
 
+  it.each([
+    { id: 'id', expected: ['first', 'second'] },
+    { id: 'employeeId', expected: ['stable', 'stable'] },
+  ])('uses the mapped $id across changing NameIDs', async ({ id, expected }) => {
+    const connector = await createConnector({
+      getConfig: async () => ({ ...mockedConfig, disableEmailSync: true, profileMap: { id } }),
+    });
+    const users = await Promise.all(
+      ['first', 'second'].map(async (nameId) =>
+        connector.getUserInfo(undefined, async () => ({
+          extractedRawProfile: { id: nameId, employeeId: 'stable', email: 'user@example.com' },
+        }))
+      )
+    );
+
+    expect(users.map((user) => user.id)).toEqual(expected);
+    for (const user of users) {
+      expect(user).not.toHaveProperty('email');
+    }
+  });
+
   it('should not return the email when email sync is disabled', async () => {
     getSession.mockResolvedValue({ extractedRawProfile: mockAttributes });
     const connector = await createConnector({

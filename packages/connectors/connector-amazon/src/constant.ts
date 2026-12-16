@@ -56,7 +56,7 @@ export const defaultMetadata: ConnectorMetadata = {
         'Stop syncing the `email` field returned by Amazon to the user profile. Turn this on if you do not want Amazon to supply the email address.',
       tooltip:
         'Amazon reports no verification state for `email`. Turning this on leaves the address in `rawData` only.',
-      defaultValue: false,
+      defaultValue: true,
     },
   ],
 };
