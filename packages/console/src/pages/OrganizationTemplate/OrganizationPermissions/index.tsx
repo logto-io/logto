@@ -24,8 +24,6 @@ import useDocumentationUrl from '@/hooks/use-documentation-url';
 import useSearchParametersWatcher from '@/hooks/use-search-parameters-watcher';
 import { buildUrl, formatSearchKeyword } from '@/utils/url';
 
-import styles from './index.module.scss';
-
 function OrganizationPermissions() {
   const {
     access: { isReadOnly },
@@ -89,8 +87,8 @@ function OrganizationPermissions() {
             ),
           },
         ]}
-        filter={
-          <div className={styles.filter}>
+        toolbar={{
+          start: (
             <Search
               placeholder={t('organization_template.permissions.search_placeholder')}
               defaultValue={keyword}
@@ -102,18 +100,18 @@ function OrganizationPermissions() {
                 updateSearchParameters({ keyword: '' });
               }}
             />
-            {!isReadOnly && (
-              <Button
-                title="organization_template.permissions.create_org_permission"
-                type="primary"
-                icon={<Plus />}
-                onClick={() => {
-                  setPermissionModalData(null);
-                }}
-              />
-            )}
-          </div>
-        }
+          ),
+          end: !isReadOnly && (
+            <Button
+              title="organization_template.permissions.create_org_permission"
+              type="primary"
+              icon={<Plus />}
+              onClick={() => {
+                setPermissionModalData(null);
+              }}
+            />
+          ),
+        }}
         placeholder={
           keyword ? (
             <EmptyDataPlaceholder />

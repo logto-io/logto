@@ -140,8 +140,8 @@ function EmailLogs() {
       rowGroups={[{ key: 'logs', data: logs }]}
       rowIndexKey="id"
       columns={columns}
-      filter={
-        <div className={styles.filter}>
+      toolbar={{
+        start: (
           <Search
             placeholder={t('connector_details.email_logs.recipient_placeholder')}
             defaultValue={recipient}
@@ -153,20 +153,20 @@ function EmailLogs() {
               updateSearchParameters({ recipient: '', page: undefined });
             }}
           />
-          <div className={styles.timeWindow}>
+        ),
+        end: (
+          <>
             <div className={styles.title}>{t('logs.filter_by')}</div>
-            <div className={styles.timeRangePicker}>
-              <TimeRangePicker
-                value={pickerRangeValue}
-                customStartDate={customStartDate}
-                customEndDate={customEndDate}
-                onChange={handleRangeChange}
-                onCustomDatesChange={handleCustomDatesChange}
-              />
-            </div>
-          </div>
-        </div>
-      }
+            <TimeRangePicker
+              value={pickerRangeValue}
+              customStartDate={customStartDate}
+              customEndDate={customEndDate}
+              onChange={handleRangeChange}
+              onCustomDatesChange={handleCustomDatesChange}
+            />
+          </>
+        ),
+      }}
       placeholder={<EmptyDataPlaceholder />}
       pagination={{
         page,

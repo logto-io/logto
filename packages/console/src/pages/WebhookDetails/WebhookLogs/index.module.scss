@@ -10,20 +10,12 @@
   display: inline-flex;
 }
 
+.title {
+  color: var(--color-text-secondary);
+  font: var(--font-body-2);
+}
 
-.filter {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-
-  .title {
-    color: var(--color-text-secondary);
-    font: var(--font-body-2);
-  }
-
-  .eventSelector {
-    width: 300px;
-    margin-inline-start: _.unit(2);
-  }
+.eventSelector {
+  width: 300px;
 }
 

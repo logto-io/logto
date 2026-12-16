@@ -93,17 +93,19 @@ function OrganizationList({ type, data: { id }, placeholder }: Props) {
           ),
         },
       ]}
-      filter={
-        <Search
-          defaultValue={keyword}
-          isClearable={Boolean(keyword)}
-          placeholder={t(`organization_details.search_${type}_placeholder`)}
-          onSearch={setKeyword}
-          onClearSearch={() => {
-            setKeyword('');
-          }}
-        />
-      }
+      toolbar={{
+        start: (
+          <Search
+            defaultValue={keyword}
+            isClearable={Boolean(keyword)}
+            placeholder={t(`organization_details.search_${type}_placeholder`)}
+            onSearch={setKeyword}
+            onClearSearch={() => {
+              setKeyword('');
+            }}
+          />
+        ),
+      }}
     />
   );
 }

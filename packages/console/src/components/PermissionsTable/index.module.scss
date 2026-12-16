@@ -5,14 +5,6 @@
   margin-bottom: _.unit(6);
   color: var(--color-text);
 
-  .filter {
-    display: flex;
-    flex-wrap: wrap;
-    gap: _.unit(2);
-    justify-content: space-between;
-    align-items: center;
-  }
-
   .link {
     display: block;
     @include _.text-ellipsis;
