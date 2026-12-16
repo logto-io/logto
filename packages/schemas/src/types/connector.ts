@@ -36,18 +36,3 @@ export const connectorFactoryResponseGuard = z
   .merge(connectorMetadataGuard);
 
 export type ConnectorFactoryResponse = z.infer<typeof connectorFactoryResponseGuard>;
-
-const socialEmailSyncFactoryIds = new Set([
-  'amazon-universal',
-  'azuread-universal',
-  'dingtalk-web',
-  'facebook-universal',
-  'feishu-web',
-  'naver-universal',
-  'oauth2',
-  'saml',
-  'wecom-universal',
-]);
-
-/** Identifies built-in factories by ID, even when a connector has a custom target. */
-export const supportsSocialEmailSync = (id: string): boolean => socialEmailSyncFactoryIds.has(id);

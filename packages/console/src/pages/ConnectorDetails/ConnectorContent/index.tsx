@@ -1,4 +1,8 @@
-import { ServiceConnector, GoogleConnector } from '@logto/connector-kit';
+import {
+  ServiceConnector,
+  GoogleConnector,
+  ConnectorConfigFormItemType,
+} from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import type { ConnectorResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
@@ -81,14 +85,19 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
     trySubmitSafe(async (data) => {
       const { formItems, isStandard, id } = connectorData;
       const { name, logo, logoDark, target, rawConfig } = data;
-      // Apply the raw config first to avoid losing data updated from other forms that are not
-      // included in the form items.
-      // Keep cleared fields in the parsed config (the last argument of `configParser()` method) so
-      // they override the raw config, then remove them along with other falsy values.
-      const config = removeFalsyValues({
-        ...rawConfig,
-        ...configParser(data, formItems, true),
-      });
+      // Keep settings managed by other forms, with this form's edits taking precedence.
+      const mergedConfig = { ...rawConfig, ...configParser(data, formItems, true) };
+      const config = {
+        ...removeFalsyValues(mergedConfig),
+        ...conditional(
+          isSocialConnector &&
+            mergedConfig.disableEmailSync === false &&
+            formItems?.some(
+              ({ key, type }) =>
+                key === 'disableEmailSync' && type === ConnectorConfigFormItemType.Switch
+            ) && { disableEmailSync: false }
+        ),
+      };
 
       const payload = {
         config,
