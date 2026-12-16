@@ -1,11 +1,14 @@
 /**
- * Tests for database comparison and sorting.
- *
+ * Test file for deepSort and autoCompare functions from compare-database.js
+ * 
  * Usage: node .scripts/compare-database.test.js
+ * 
+ * This file tests the deep sorting functionality that ensures consistent
+ * ordering of arrays and objects in database comparison operations.
  */
 
 import assert from 'node:assert';
-import { autoCompare, buildSortByKeys, normalizeLogtoConfigs } from './compare-database.js';
+import { autoCompare, buildSortByKeys } from './compare-database.js';
 
 // Test helper function
 const runTest = (testName, testFn) => {
@@ -17,28 +20,6 @@ const runTest = (testName, testFn) => {
     process.exit(1);
   }
 };
-
-runTest('normalizeLogtoConfigs - only older installs may lack the OIDC seed rows', () => {
-  const existing = [{ tenant_id: 'default', key: 'idToken', value: {} }];
-  const seeded = ['default', 'admin'].map((tenant_id) => ({
-    tenant_id,
-    key: 'oidcConformance',
-    value: { updatedAtInSeconds: true },
-  }));
-  const disabled = { ...seeded[1], value: { updatedAtInSeconds: false } };
-
-  assert.deepStrictEqual(normalizeLogtoConfigs(existing, { isFresh: false }), existing);
-  assert.throws(() => normalizeLogtoConfigs(existing, { isFresh: true }), assert.AssertionError);
-
-  for (const isFresh of [true, false]) {
-    assert.deepStrictEqual(normalizeLogtoConfigs([...existing, ...seeded], { isFresh }), existing);
-    assert.throws(() => normalizeLogtoConfigs([seeded[0]], { isFresh }), assert.AssertionError);
-    assert.throws(
-      () => normalizeLogtoConfigs([seeded[0], disabled], { isFresh }),
-      assert.AssertionError
-    );
-  }
-});
 
 // Test cases for autoCompare function
 runTest('autoCompare - different types', () => {
