@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: 'Los permisos seleccionados se asignaron correctamente a este rol',
     deletion_description:
       'Si se elimina este permiso, el usuario afectado con este rol perderá el acceso otorgado por este permiso.',
+    m2m_deletion_description:
+      'Si se elimina este permiso, este rol dejará de otorgarlo a las aplicaciones de máquina a máquina asignadas. Las aplicaciones que reciban este permiso de otro rol lo conservarán.',
     permission_deleted: 'El permiso "{{name}}" fue eliminado correctamente de este rol',
     empty: 'No hay permisos disponibles',
     management_api_full_access_group: 'Acceso completo',

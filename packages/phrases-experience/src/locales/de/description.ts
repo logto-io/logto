@@ -103,6 +103,7 @@ const description = {
     underscore: 'Unterstriche',
   },
   use: 'Verwenden',
+  use_single_sign_on: '<a>Single Sign-On</a> verwenden',
   single_sign_on_email_form: 'Gib deine Unternehmens-E-Mail-Adresse ein.',
   single_sign_on_connectors_list:
     'Ihr Unternehmen hat Single Sign-On für das E-Mail-Konto {{email}} aktiviert. Sie können sich weiterhin mit den folgenden SSO-Anbietern anmelden.',

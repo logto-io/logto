@@ -9,7 +9,7 @@
     "/api/organizations/{id}/applications": {
       "get": {
         "summary": "Get organization applications",
-        "description": "Get applications associated with the organization.",
+        "description": "Get applications associated with the organization, sorted by name.",
         "responses": {
           "200": {
             "description": "A list of applications.",
@@ -125,7 +125,7 @@
     "/api/organizations/{id}/applications/{applicationId}/roles": {
       "get": {
         "summary": "Get organization application roles",
-        "description": "Get roles associated with the application in the organization.",
+        "description": "Get roles associated with the application in the organization. Paginated results are sorted by name.",
         "responses": {
           "200": {
             "description": "A list of roles."

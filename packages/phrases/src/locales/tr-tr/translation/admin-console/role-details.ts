@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: 'Seçilen izinler bu role başarıyla atandı',
     deletion_description:
       'Bu izin kaldırılırsa, bu role sahip etkilenen kullanıcı sahip olduğu erişimi kaybeder.',
+    m2m_deletion_description:
+      'Bu izin kaldırılırsa, bu rol artık atanan makineden makineye uygulamalara bu izni vermeyecektir. Bu izni başka bir rolden alan uygulamalar izni korumaya devam eder.',
     permission_deleted: 'İzin "{{name}}" bu rol için başarıyla kaldırıldı',
     empty: 'Mevcut izin yok',
     management_api_full_access_group: 'Tam erişim',

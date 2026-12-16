@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: 'Wybrane uprawnienia zostały pomyślnie przypisane do tej roli',
     deletion_description:
       'Jeśli to uprawnienie zostanie usunięte, dotknięty użytkownik z tą rolą straci dostęp przyznany przez to uprawnienie.',
+    m2m_deletion_description:
+      'Jeśli to uprawnienie zostanie usunięte, ta rola nie będzie go już przyznawać przypisanym aplikacjom machine-to-machine. Aplikacje, które otrzymują to uprawnienie z innej roli, zachowają je.',
     permission_deleted: 'Uprawnienie "{{name}}" zostało pomyślnie usunięte z tej roli',
     empty: 'Brak dostępnych uprawnień',
     management_api_full_access_group: 'Pełny dostęp',

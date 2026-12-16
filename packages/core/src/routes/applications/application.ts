@@ -33,6 +33,7 @@ import applicationAccessControlRoutes from './application-access-control.js';
 import applicationCustomDataRoutes from './application-custom-data.js';
 import applicationOrganizationRoutes from './application-organization.js';
 import applicationProtectedAppMetadataRoutes from './application-protected-app-metadata.js';
+import applicationProviderTokenGrantRoutes from './application-provider-token-grant.js';
 import { omitInternalApplicationSecret } from './application-response.js';
 import applicationRoleRoutes from './application-role.js';
 import applicationSecretRoutes, { generateInternalSecret } from './application-secret.js';
@@ -507,6 +508,7 @@ export default function applicationRoutes<T extends ManagementApiRouter>(
   applicationCustomDataRoutes(router, tenant);
 
   applicationAccessControlRoutes(router, tenant);
+  applicationProviderTokenGrantRoutes(router, tenant);
   applicationRoleRoutes(router, tenant);
   applicationProtectedAppMetadataRoutes(router, tenant);
   applicationOrganizationRoutes(router, tenant);

@@ -13,6 +13,9 @@ import {
   type SocialTokenSetSecret,
 } from '@logto/schemas';
 import { sql, type CommonQueryMethods } from '@silverhand/slonik';
+import { DatabaseError } from 'pg-protocol';
+
+import RequestError from '#src/errors/RequestError/index.js';
 
 import { buildInsertIntoWithPool } from '../database/insert-into.js';
 import SchemaQueries from '../utils/SchemaQueries.js';
@@ -75,7 +78,11 @@ class SecretQueries extends SchemaQueries<SecretKeys, CreateSecret, Secret> {
   /**
    * For user federated token exchange use, we need to find the secret by user id and social target.
    */
-  public async findSocialTokenSetSecretByUserIdAndTarget(userId: string, target: string) {
+  public async findSocialTokenSetSecretByUserIdAndTarget(
+    userId: string,
+    target: string,
+    filters?: Pick<SecretSocialConnectorRelationPayload, 'connectorId' | 'identityId'>
+  ) {
     return this.pool.maybeOne<SocialTokenSetSecret>(sql`
         select ${sql.join(Object.values(secrets.fields), sql`, `)},
           ${secretSocialConnectorRelations.fields.connectorId},
@@ -87,7 +94,31 @@ class SecretQueries extends SchemaQueries<SecretKeys, CreateSecret, Secret> {
         where ${secrets.fields.userId} = ${userId}
           and ${secrets.fields.type} = ${SecretType.FederatedTokenSet}
           and ${secretSocialConnectorRelations.fields.target} = ${target}
+          ${
+            filters
+              ? sql`and ${secretSocialConnectorRelations.fields.identityId} = ${filters.identityId}
+                and ${secretSocialConnectorRelations.fields.connectorId} = ${filters.connectorId}`
+              : sql``
+          }
     `);
+  }
+
+  /** Use on a transaction connection to keep the token set locked through refresh and save. */
+  public async findTokenSetForUpdate(id: string) {
+    // Allow a concurrent refresh to commit without tying up a connection on a slow provider.
+    await this.pool.query(sql`set local lock_timeout = '250ms'`);
+    try {
+      return await this.pool.maybeOne<Secret>(sql`
+        select ${sql.join(Object.values(secrets.fields), sql`, `)}
+        from ${secrets.table} where ${secrets.fields.id} = ${id}
+        for update
+      `);
+    } catch (error: unknown) {
+      if (error instanceof DatabaseError && error.code === '55P03') {
+        throw new RequestError({ code: 'request.rate_limited', status: 429 });
+      }
+      throw error;
+    }
   }
 
   public async upsertEnterpriseSsoTokenSetSecret(

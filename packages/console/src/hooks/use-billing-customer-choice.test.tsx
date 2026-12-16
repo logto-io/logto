@@ -88,6 +88,22 @@ describe('useBillingCustomerChoice', () => {
     expect(mockShow).toHaveBeenCalledTimes(1);
   });
 
+  it('sends the confirmed default explicitly for a wallet top-up', async () => {
+    const { result } = renderHook(() => useBillingCustomerChoice('wallet'));
+    await expect(
+      result.current.chooseBillingCustomer({ hasBillingCustomer: false })
+    ).resolves.toEqual({ customerId: 'cus_default' });
+    expect(mockShow).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not silently pick a payer when the wallet account list cannot be read', async () => {
+    mockGet.mockRejectedValue(new Error('unavailable'));
+    const { result } = renderHook(() => useBillingCustomerChoice('wallet'));
+    await expect(
+      result.current.chooseBillingCustomer({ hasBillingCustomer: false })
+    ).rejects.toThrow('unavailable');
+  });
+
   it('asks for a new Customer when the list has no default', async () => {
     mockGet.mockResolvedValue([customer('cus_other', false)]);
 

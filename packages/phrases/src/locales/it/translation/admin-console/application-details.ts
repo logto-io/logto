@@ -19,6 +19,19 @@ const application_details = {
   refresh_token_settings: 'Token di aggiornamento',
   refresh_token_settings_description:
     'Gestisci le regole dei token di aggiornamento per questa applicazione.',
+  provider_token_access: {
+    token_storage: 'Memorizzazione dei token',
+    storage_unavailable: 'Non disponibile',
+    title: 'Accesso ai token del provider',
+    description:
+      'Scegli i connettori social tramite i quali questa app può recuperare i token di accesso degli utenti. Con i token memorizzati in Secret Vault, l’app può chiamare l’API del provider per conto degli utenti anche dopo che hanno effettuato la disconnessione da Logto.',
+    setup_guide: 'Configura l’accesso ai token del provider',
+    empty: 'Per iniziare, aggiungi un connettore social che supporti la memorizzazione dei token.',
+    confirm_grant:
+      'Consentire a {{app}} di recuperare i token di accesso memorizzati per qualsiasi utente collegato tramite il connettore {{connector}}?',
+    confirm_revoke:
+      'Impedire a {{app}} di recuperare token di accesso tramite il connettore {{connector}}? I token già recuperati possono rimanere validi fino alla scadenza o alla revoca da parte del provider.',
+  },
   machine_logs: 'Log delle macchine',
   application_name: "Nome dell'applicazione",
   application_name_placeholder: 'La mia app',
@@ -231,7 +244,7 @@ const application_details = {
     assign_button: 'Assegna ruoli da macchina a macchina',
     delete_description:
       'Questa azione rimuoverà questo ruolo da questa applicazione tra macchine. Il ruolo stesso esisterà ancora, ma non sarà più associato a questa applicazione tra macchine.',
-    deleted: '{{name}} è stato rimosso con successo da questo utente.',
+    deleted: '{{name}} è stato rimosso con successo da questa applicazione tra macchine.',
     assign_title: 'Assegna ruoli da macchina a macchina a {{name}}',
     assign_subtitle:
       'Le app da macchina a macchina devono avere ruoli di tipo macchina a macchina per accedere alle risorse API correlate.',

@@ -75,7 +75,7 @@ const subscription = {
   },
   billing_customer_modal: {
     title: '選擇一個付款帳戶',
-    description: '選擇支付該訂閱費用的帳戶，或者開始一個新的帳戶。你可以在下一頁更改付款詳情。',
+    description: '選擇現有的付款帳戶或建立新帳戶。你可以在下一頁更改付款詳情。',
     account: '付款帳戶',
     new_account: '新付款帳戶',
     default_account: '默認',

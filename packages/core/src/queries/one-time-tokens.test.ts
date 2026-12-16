@@ -16,7 +16,8 @@ const pool = createMockPool({
 });
 
 const { createOneTimeTokenQueries } = await import('./one-time-tokens.js');
-const { countOneTimeTokens, consumeActiveOneTimeToken } = createOneTimeTokenQueries(pool);
+const { countOneTimeTokens, getOneTimeTokens, consumeActiveOneTimeToken } =
+  createOneTimeTokenQueries(pool);
 
 describe('one-time token query', () => {
   const { table, fields } = convertToIdentifiers(OneTimeTokens);
@@ -55,6 +56,17 @@ describe('one-time token query', () => {
     await expect(countOneTimeTokens({ email, status: OneTimeTokenStatus.Active })).resolves.toEqual(
       { count: 2 }
     );
+  });
+
+  it('orders pages by creation time and id', async () => {
+    mockQuery.mockImplementationOnce(async (sql, values) => {
+      expect(sql).toContain('order by "created_at" desc, "id"');
+      expect(values.slice(-2)).toEqual([20, 40]);
+
+      return createMockQueryResult([]);
+    });
+
+    await expect(getOneTimeTokens({}, { limit: 20, offset: 40 })).resolves.toEqual([]);
   });
 
   it('consumes a token only while it is active', async () => {

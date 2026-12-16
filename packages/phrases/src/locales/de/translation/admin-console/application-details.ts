@@ -20,6 +20,19 @@ const application_details = {
   refresh_token_settings: 'Auffrischungstoken',
   refresh_token_settings_description:
     'Verwalten Sie die Auffrischungstoken-Regeln für diese Anwendung.',
+  provider_token_access: {
+    token_storage: 'Tokenspeicherung',
+    storage_unavailable: 'Nicht verfügbar',
+    title: 'Zugriff auf Anbieter-Tokens',
+    description:
+      'Wählen Sie die Social-Konnektoren aus, über die diese App Zugriffstokens von Benutzern abrufen darf. Mit den in Secret Vault gespeicherten Tokens kann die App die API des Anbieters im Namen der Benutzer aufrufen, auch nachdem sie sich von Logto abgemeldet haben.',
+    setup_guide: 'Zugriff auf Anbieter-Tokens einrichten',
+    empty: 'Fügen Sie zuerst einen Social-Konnektor hinzu, der die Tokenspeicherung unterstützt.',
+    confirm_grant:
+      'Darf {{app}} gespeicherte Zugriffstokens für alle über den Konnektor {{connector}} verknüpften Benutzer abrufen?',
+    confirm_revoke:
+      'Soll {{app}} keine Zugriffstokens mehr über den Konnektor {{connector}} abrufen können? Bereits abgerufene Tokens können gültig bleiben, bis sie ablaufen oder der Anbieter sie widerruft.',
+  },
   machine_logs: 'Maschinenprotokolle',
   application_name: 'Anwendungsname',
   application_name_placeholder: 'Meine App',
@@ -235,7 +248,7 @@ const application_details = {
     assign_button: 'Rollen von Maschine zu Maschine zuweisen',
     delete_description:
       'Diese Aktion entfernt diese Rolle von dieser Maschinen-zu-Maschinen-App. Die Rolle existiert zwar weiterhin, ist jedoch nicht mehr mit dieser Maschinen-zu-Maschinen-App verknüpft.',
-    deleted: '{{name}} wurde erfolgreich von diesem Benutzer entfernt.',
+    deleted: '{{name}} wurde erfolgreich von dieser Maschinen-zu-Maschinen-App entfernt.',
     assign_title: 'Rollen an {{name}} zuweisen',
     assign_subtitle:
       'Machine-to-Machine-Apps müssen Rollen vom Typ Machine-to-Machine haben, um auf verwandte API-Ressourcen zuzugreifen.',

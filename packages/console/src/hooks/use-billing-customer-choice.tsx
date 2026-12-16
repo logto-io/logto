@@ -9,13 +9,7 @@ import { defaultBillingChoice, toCustomerChoice } from '@/components/BillingCust
 
 import { useConfirmModal } from './use-confirm-modal';
 
-/**
- * Lets the user choose which billing Customer pays before Stripe Checkout opens, when the API
- * would honor a choice: a purchase without a tenant (a new tenant or a personal subscription), or
- * a tenant that has never billed. A user with no linked Customer is never asked; an absent choice
- * means their default Customer.
- */
-export const useBillingCustomerChoice = () => {
+export const useBillingCustomerChoice = (checkout: 'subscription' | 'wallet' = 'subscription') => {
   const cloudApi = useCloudApi<typeof userStripeCustomersRouter>({ hideErrorToast: true });
   const { show } = useConfirmModal();
   const selected = useRef('');
@@ -24,28 +18,25 @@ export const useBillingCustomerChoice = () => {
    * Resolves to the Checkout body fields for the choice, or `undefined` when the user cancels.
    * Stable across renders, so callers can list it as a dependency.
    *
-   * @param tenantSubscription The subscription of the tenant being billed; omitted for a purchase
-   * without a tenant.
+   * For top-ups, only a tenant Customer linked to the caller skips the picker.
    */
   const chooseBillingCustomer = useCallback(
     async (
-      tenantSubscription?: Pick<Subscription, 'hasBillingCustomer'>
+      tenant?: Pick<Subscription, 'hasBillingCustomer'>
     ): Promise<CheckoutCustomerChoice | undefined> => {
-      // A tenant that has billed before keeps its Customer; an unknown flag is treated the same.
-      if (tenantSubscription && tenantSubscription.hasBillingCustomer !== false) {
+      if (tenant && tenant.hasBillingCustomer !== false) {
         return {};
       }
 
-      // An unreadable list is not an error: nothing is sent and the default Customer applies.
+      const getCustomers = async () => cloudApi.get('/api/me/stripe-customers');
       const customers =
-        (await trySafe(
-          async () => cloudApi.get('/api/me/stripe-customers'),
-          (error) => {
-            console.warn('Failed to read the billing Customers; the default one applies.', error);
-          }
-        )) ?? [];
+        checkout === 'wallet'
+          ? await getCustomers()
+          : await trySafe(getCustomers, (error) => {
+              console.warn('Failed to read the billing Customers; the default one applies.', error);
+            });
 
-      if (customers.length === 0) {
+      if (!customers?.length) {
         return {};
       }
 
@@ -69,9 +60,12 @@ export const useBillingCustomerChoice = () => {
         confirmButtonType: 'primary',
       });
 
-      return confirmed ? toCustomerChoice(initial, selected.current) : undefined;
+      // Without an explicit choice, top-ups can bill a legacy tenant Customer instead of the default.
+      return confirmed
+        ? toCustomerChoice(checkout === 'wallet' ? undefined : initial, selected.current)
+        : undefined;
     },
-    [cloudApi, show]
+    [checkout, cloudApi, show]
   );
 
   return { chooseBillingCustomer };

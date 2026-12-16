@@ -28,6 +28,10 @@
  *   grant module, which would pull in the whole grant for one string literal.
  * - The explicit `grantId not found` guard before grant validation is a Logto addition kept
  *   from the v8 fork; upstream relies on the grant lookup failing instead.
+ * - Rotate only after request and resource validation so clients can retry a rejected request
+ *   with the original refresh token without triggering grant revocation (backported from
+ *   `panva/node-oidc-provider@5591d2c` in v9.15.1 and `panva/node-oidc-provider@e043f00` in
+ *   v9.16.0; drop this note once synced to v9.16.0+).
  */
 
 import { UserScope } from '@logto/core-kit';
@@ -264,44 +268,6 @@ export const buildHandler: Handler = (envSet, queries, libraries) => async (ctx)
   }
   /* === End RFC 0001 === */
 
-  if (
-    rotateRefreshToken === true ||
-    (typeof rotateRefreshToken === 'function' && (await rotateRefreshToken(ctx)))
-  ) {
-    await refreshToken.consume();
-    ctx.oidc.entity('RotatedRefreshToken', refreshToken);
-
-    refreshToken = new RefreshToken({
-      accountId: refreshToken.accountId,
-      acr: refreshToken.acr,
-      amr: refreshToken.amr,
-      authTime: refreshToken.authTime,
-      claims: refreshToken.claims,
-      client,
-      expiresWithSession: refreshToken.expiresWithSession,
-      iiat: refreshToken.iiat,
-      grantId: refreshToken.grantId,
-      gty: refreshToken.gty!,
-      nonce: refreshToken.nonce,
-      resource: refreshToken.resource,
-      rotations: typeof refreshToken.rotations === 'number' ? refreshToken.rotations + 1 : 1,
-      scope: refreshToken.scope!,
-      sessionUid: refreshToken.sessionUid,
-      sid: refreshToken.sid,
-      rar: refreshToken.rar,
-      'x5t#S256': refreshToken['x5t#S256'],
-      jkt: refreshToken.jkt,
-      attestationJkt: refreshToken.attestationJkt,
-    });
-
-    if (refreshToken.gty && !refreshToken.gty.endsWith(gty)) {
-      refreshToken.gty = `${refreshToken.gty} ${gty}`;
-    }
-
-    ctx.oidc.entity('RefreshToken', refreshToken);
-    refreshTokenValue = await refreshToken.save();
-  }
-
   const at = createAccessToken(
     ctx,
     AccessToken,
@@ -396,6 +362,44 @@ export const buildHandler: Handler = (envSet, queries, libraries) => async (ctx)
   if (richAuthorizationRequests.enabled && at.resourceServer) {
     // eslint-disable-next-line @typescript-eslint/no-unsafe-call -- `@types/oidc-provider` types the members of this experimental feature as `any`
     at.rar = await richAuthorizationRequests.rarForRefreshTokenResponse(ctx, at.resourceServer);
+  }
+
+  if (
+    rotateRefreshToken === true ||
+    (typeof rotateRefreshToken === 'function' && (await rotateRefreshToken(ctx)))
+  ) {
+    await refreshToken.consume();
+    ctx.oidc.entity('RotatedRefreshToken', refreshToken);
+
+    refreshToken = new RefreshToken({
+      accountId: refreshToken.accountId,
+      acr: refreshToken.acr,
+      amr: refreshToken.amr,
+      authTime: refreshToken.authTime,
+      claims: refreshToken.claims,
+      client,
+      expiresWithSession: refreshToken.expiresWithSession,
+      iiat: refreshToken.iiat,
+      grantId: refreshToken.grantId,
+      gty: refreshToken.gty!,
+      nonce: refreshToken.nonce,
+      resource: refreshToken.resource,
+      rotations: typeof refreshToken.rotations === 'number' ? refreshToken.rotations + 1 : 1,
+      scope: refreshToken.scope!,
+      sessionUid: refreshToken.sessionUid,
+      sid: refreshToken.sid,
+      rar: refreshToken.rar,
+      'x5t#S256': refreshToken['x5t#S256'],
+      jkt: refreshToken.jkt,
+      attestationJkt: refreshToken.attestationJkt,
+    });
+
+    if (refreshToken.gty && !refreshToken.gty.endsWith(gty)) {
+      refreshToken.gty = `${refreshToken.gty} ${gty}`;
+    }
+
+    ctx.oidc.entity('RefreshToken', refreshToken);
+    refreshTokenValue = await refreshToken.save();
   }
 
   ctx.oidc.entity('AccessToken', at);

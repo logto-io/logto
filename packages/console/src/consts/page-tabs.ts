@@ -1,6 +1,7 @@
 export enum ApplicationDetailsTabs {
   Settings = 'settings',
   Roles = 'roles',
+  ProviderTokenAccess = 'provider-token-access',
   Logs = 'logs',
   Branding = 'branding',
   Permissions = 'permissions',
@@ -45,6 +46,7 @@ export enum TenantSettingsTabs {
   OidcConfigs = 'oidc-configs',
   Subscription = 'subscription',
   BillingHistory = 'billing-history',
+  Messaging = 'messaging',
   License = 'license',
 }
 

@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: 'As permissões selecionadas foram atribuídas com sucesso a este papel',
     deletion_description:
       'Se esta permissão for removida, o usuário afetado com este papel perderá o acesso concedido por esta permissão.',
+    m2m_deletion_description:
+      'Se esta permissão for removida, este papel deixará de concedê-la aos aplicativos máquina-a-máquina atribuídos. Os aplicativos que recebem esta permissão de outro papel a manterão.',
     permission_deleted: 'A permissão "{{name}}" foi removida com sucesso deste papel',
     empty: 'Nenhuma permissão disponível',
     management_api_full_access_group: 'Acesso total',

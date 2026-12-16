@@ -31,6 +31,7 @@ const { All } = PredefinedScope;
 const expectedRouteScopes: Readonly<
   Record<string, ManagementApiScope | PredefinedScope.All | undefined>
 > = {
+  'GET /users/:userId/social-connectors/:connectorId/access-token': All,
   'GET /users': ReadUsers,
   'POST /users': CreateUsers,
   'GET /users/:userId': ReadUsers,

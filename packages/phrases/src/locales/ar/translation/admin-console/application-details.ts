@@ -18,6 +18,19 @@ const application_details = {
     'استخدم نقاط النهاية وبيانات الاعتماد التالية لإعداد اتصال OIDC في التطبيق الخاص بك.',
   refresh_token_settings: 'رمز التحديث',
   refresh_token_settings_description: 'إدارة قواعد رمز التحديث لهذا التطبيق.',
+  provider_token_access: {
+    token_storage: 'تخزين الرموز',
+    storage_unavailable: 'غير متاح',
+    title: 'الوصول إلى رموز المزوّد',
+    description:
+      'اختر الموصّلات الاجتماعية التي يمكن لهذا التطبيق استرجاع رموز وصول المستخدمين من خلالها. يمكن للتطبيق استخدام الرموز المخزّنة في Secret Vault لاستدعاء واجهة برمجة تطبيقات المزوّد نيابةً عن المستخدم، حتى بعد تسجيل خروجه من Logto.',
+    setup_guide: 'إعداد الوصول إلى رموز المزوّد',
+    empty: 'للبدء، أضف موصّلًا اجتماعيًا يدعم تخزين الرموز.',
+    confirm_grant:
+      'هل تسمح للتطبيق {{app}} باسترجاع رموز الوصول المخزّنة لأي مستخدم مرتبط عبر الموصّل {{connector}}؟',
+    confirm_revoke:
+      'هل تريد منع {{app}} من استرجاع رموز الوصول عبر الموصّل {{connector}}؟ قد تظل الرموز التي سبق استرجاعها صالحة حتى تنتهي صلاحيتها أو يلغيها المزوّد.',
+  },
   machine_logs: 'سجلات الجهاز',
   application_name: 'اسم التطبيق',
   application_name_placeholder: 'تطبيقي',
@@ -224,7 +237,7 @@ const application_details = {
     assign_button: 'Assign roles',
     delete_description:
       'This action will remove this role from this machine-to-machine app. The role itself will still exist, but it will no longer be associated with this machine-to-machine app.',
-    deleted: '{{name}} was successfully removed from this user.',
+    deleted: 'تمت إزالة {{name}} بنجاح من تطبيق الاتصال بين الأجهزة هذا.',
     assign_title: 'Assign roles to {{name}}',
     assign_subtitle:
       'Machine-to-machine apps must have machine-to-machine type of roles to access related API resources.',

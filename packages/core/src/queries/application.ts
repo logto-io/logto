@@ -129,7 +129,7 @@ export const createApplicationQueries = (pool: CommonQueryMethods) => {
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       ${buildApplicationConditions(conditions)}
-      order by ${fields.createdAt} desc
+      order by ${fields.createdAt} desc, ${fields.id}
       ${conditionalSql(pagination, ({ limit, offset }) => sql`limit ${limit} offset ${offset}`)}
     `);
 
@@ -214,6 +214,7 @@ export const createApplicationQueries = (pool: CommonQueryMethods) => {
         sql`${fields.id} in (${sql.join(applicationIds, sql`, `)})`,
         buildApplicationSearchConditions(search),
       ])}
+      order by ${fields.name}, ${fields.id}
       limit ${limit}
       offset ${offset}
     `);

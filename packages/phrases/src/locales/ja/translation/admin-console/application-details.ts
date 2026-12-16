@@ -19,6 +19,19 @@ const application_details = {
   refresh_token_settings: 'リフレッシュトークン',
   refresh_token_settings_description:
     'このアプリケーションのリフレッシュトークン規則を管理します。',
+  provider_token_access: {
+    token_storage: 'トークンの保存',
+    storage_unavailable: '利用不可',
+    title: 'プロバイダーのトークンへのアクセス',
+    description:
+      'このアプリがユーザーのアクセストークンを取得できるソーシャルコネクターを選択してください。ユーザーが Logto からサインアウトした後も、アプリは Secret Vault に保存されたトークンを使って、ユーザーに代わってプロバイダーの API を呼び出せます。',
+    setup_guide: 'プロバイダーのトークンへのアクセスを設定する',
+    empty: 'まず、トークンの保存に対応したソーシャルコネクターを追加してください。',
+    confirm_grant:
+      '{{app}} が、コネクター {{connector}} で連携しているすべてのユーザーの保存済みアクセストークンを取得できるようにしますか？',
+    confirm_revoke:
+      '{{app}} がコネクター {{connector}} 経由でアクセストークンを取得できないようにしますか？ 取得済みのトークンは、有効期限が切れるかプロバイダーが失効させるまで有効な場合があります。',
+  },
   machine_logs: 'マシンログ',
   application_name: 'アプリケーション名',
   application_name_placeholder: '私のアプリ',
@@ -228,7 +241,7 @@ const application_details = {
     assign_button: 'マシン間の役割を割り当てる',
     delete_description:
       'この操作は、このマシン対マシンアプリからこの役割を削除します。役割自体はまだ存在しますが、もはやマシン対マシンアプリに関連付けられていません。',
-    deleted: '{{name}} がこのユーザーから正常に削除されました。',
+    deleted: '{{name}} がこのマシン対マシンアプリから正常に削除されました。',
     assign_title: '{{name}}にマシン間の役割を割り当てる',
     assign_subtitle:
       'マシン対マシンアプリは、関連する API リソースにアクセスするためにマシン対マシンタイプの役割が必要です。',

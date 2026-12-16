@@ -21,15 +21,16 @@ export const makeClient = (
 export const makeEmailContent = ({
   subject,
   content,
-}: Pick<RenderedEmailTemplate, 'subject' | 'content'>): EmailContent => {
+  contentType = 'text/html',
+}: Pick<RenderedEmailTemplate, 'subject' | 'content' | 'contentType'>): EmailContent => {
   return {
     Simple: {
       Subject: { Data: subject, Charset: 'utf8' },
-      Body: {
-        Html: {
-          Data: content,
-        },
-      },
+      Body:
+        contentType === 'text/plain'
+          ? // SES assumes 7-bit ASCII unless a charset is given.
+            { Text: { Data: content, Charset: 'utf8' } }
+          : { Html: { Data: content } },
     },
   };
 };

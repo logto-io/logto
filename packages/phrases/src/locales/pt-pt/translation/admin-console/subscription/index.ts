@@ -80,7 +80,7 @@ const subscription = {
   billing_customer_modal: {
     title: 'Escolher uma conta de faturação',
     description:
-      'Selecione a conta de faturação que paga esta subscrição, ou inicie uma nova. Pode alterar os detalhes de pagamento na próxima página.',
+      'Selecione uma conta de faturação existente ou crie uma nova. Pode alterar os detalhes de pagamento na próxima página.',
     account: 'Conta de faturação',
     new_account: 'Nova conta de faturação',
     default_account: 'Padrão',

@@ -18,6 +18,19 @@ const application_details = {
     '이 어플리케이션에서 OIDC 연결 설정을 위해 다음 엔드포인트 및 자격증명을 사용하세요.',
   refresh_token_settings: 'Refresh 토큰',
   refresh_token_settings_description: '이 어플리케이션을 위한 Refresh 토큰 규칙을 관리하세요.',
+  provider_token_access: {
+    token_storage: '토큰 저장',
+    storage_unavailable: '사용 불가',
+    title: '제공자 토큰 접근',
+    description:
+      '이 앱이 사용자 액세스 토큰을 가져올 수 있는 소셜 커넥터를 선택하세요. 사용자가 Logto에서 로그아웃한 후에도 앱은 Secret Vault에 저장된 토큰을 사용해 사용자를 대신하여 제공자의 API를 호출할 수 있습니다.',
+    setup_guide: '제공자 토큰 접근 설정',
+    empty: '시작하려면 토큰 저장을 지원하는 소셜 커넥터를 추가하세요.',
+    confirm_grant:
+      '{{app}}에서 {{connector}} 커넥터로 연결된 모든 사용자의 저장된 액세스 토큰을 가져오도록 허용할까요?',
+    confirm_revoke:
+      '{{app}}에서 {{connector}} 커넥터를 통해 액세스 토큰을 가져오지 못하게 할까요? 이미 가져온 토큰은 만료되거나 제공자가 취소할 때까지 유효할 수 있습니다.',
+  },
   machine_logs: '기계 로그',
   application_name: '어플리케이션 이름',
   application_name_placeholder: '나의 앱',
@@ -221,7 +234,7 @@ const application_details = {
     assign_button: '머신 간 역할 할당',
     delete_description:
       '이 작업은 이 장치 간 앱에서이 역할을 제거합니다. 역할 자체는 여전히 존재하지만 이 장치 간 앱과 관련이 없어집니다.',
-    deleted: '{{name}} 가 성공적으로 삭제되었습니다.',
+    deleted: '{{name}}이(가) 이 머신 간 앱에서 성공적으로 제거되었어요.',
     assign_title: '{{name}}에게 머신 간 역할 할당',
     assign_subtitle:
       '머신 간 애플리케이션은 관련 API 리소스에 액세스하기 위해 머신 간 유형의 역할을 가져야 합니다.',

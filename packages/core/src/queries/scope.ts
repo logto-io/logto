@@ -62,6 +62,7 @@ export const createScopeQueries = (pool: CommonQueryMethods) => {
       where ${fields.resourceId}=${resourceId}
       ${buildHiddenManagementApiScopeExclusion()}
       ${buildResourceConditions(search)}
+      order by ${fields.name}, ${fields.id}
       ${conditionalSql(limit, (value) => sql`limit ${value}`)}
       ${conditionalSql(offset, (value) => sql`offset ${value}`)}
     `);
@@ -77,6 +78,7 @@ export const createScopeQueries = (pool: CommonQueryMethods) => {
       from ${table}
       where ${fields.id} in (${scopeIds.length > 0 ? sql.join(scopeIds, sql`, `) : sql`null`})
       ${buildResourceConditions(search)}
+      order by ${fields.name}, ${fields.id}
       ${conditionalSql(limit, (value) => sql`limit ${value}`)}
       ${conditionalSql(offset, (value) => sql`offset ${value}`)}
     `);

@@ -37,6 +37,8 @@ const role_details = {
       'Die ausgewählten Berechtigungen wurden dieser Rolle erfolgreich zugewiesen',
     deletion_description:
       'Wenn diese Berechtigung entfernt wird, verliert der betroffene Benutzer mit dieser Rolle den Zugriff, der durch diese Berechtigung gewährt wurde.',
+    m2m_deletion_description:
+      'Wenn diese Berechtigung entfernt wird, gewährt diese Rolle sie zugewiesenen Maschinen-zu-Maschinen-Apps nicht mehr. Apps, die diese Berechtigung über eine andere Rolle erhalten, behalten sie.',
     permission_deleted: 'Die Berechtigung "{{name}}" wurde erfolgreich von dieser Rolle entfernt',
     empty: 'Keine Berechtigung verfügbar',
     management_api_full_access_group: 'Vollzugriff',

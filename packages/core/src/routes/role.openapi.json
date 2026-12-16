@@ -31,7 +31,7 @@
           }
         },
         "summary": "Get roles",
-        "description": "Get roles with filters and pagination."
+        "description": "Get roles with filters and pagination. Roles are sorted by name."
       },
       "post": {
         "requestBody": {
@@ -170,7 +170,7 @@
           }
         },
         "summary": "Get role applications",
-        "description": "Get applications that have the role assigned with pagination."
+        "description": "Get applications that have the role assigned with pagination. Applications are sorted by name."
       },
       "post": {
         "requestBody": {
@@ -210,7 +210,7 @@
       "get": {
         "responses": {
           "200": {
-            "description": "An array of API resource scopes linked with the role."
+            "description": "An array of API resource scopes linked with the role, sorted by name."
           }
         },
         "summary": "Get role scopes",

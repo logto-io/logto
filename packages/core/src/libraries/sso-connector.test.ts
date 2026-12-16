@@ -3,6 +3,8 @@ import { ApplicationType, type SsoConnectorIdpInitiatedAuthConfig } from '@logto
 
 import { mockSsoConnector, wellConfiguredSsoConnector } from '#src/__mocks__/sso.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import OidcConnector from '#src/sso/OidcConnector/index.js';
+import { SsoConnectorError, SsoConnectorErrorCodes } from '#src/sso/types/error.js';
 import { MockQueries } from '#src/test-utils/tenant.js';
 
 import { createSsoConnectorLibrary } from './sso-connector.js';
@@ -111,6 +113,44 @@ describe('SsoConnectorLibrary', () => {
     const connector = await getSsoConnectorById('id');
 
     expect(connector).toEqual(mockSsoConnector);
+  });
+
+  describe('getTokenSetRefresher()', () => {
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it('rejects disabled token storage before refresh', async () => {
+      getConnectorById.mockResolvedValueOnce(wellConfiguredSsoConnector);
+      await expect(
+        ssoConnectorLibrary.getTokenSetRefresher(wellConfiguredSsoConnector.id)
+      ).rejects.toMatchObject({ code: 'connector.token_storage_not_supported', status: 422 });
+    });
+
+    it('validates OIDC responses and preserves SSO errors', async () => {
+      getConnectorById.mockResolvedValueOnce({
+        ...wellConfiguredSsoConnector,
+        enableTokenStorage: true,
+      });
+      const error = new SsoConnectorError(SsoConnectorErrorCodes.AuthorizationFailed, {
+        message: 'Refresh rejected',
+      });
+      const response = { access_token: 'access', refresh_token: 'rotated', expires_in: 3600 };
+      const exchange = jest
+        .spyOn(OidcConnector.prototype, 'getTokenByRefreshToken')
+        .mockResolvedValueOnce(response)
+        .mockResolvedValueOnce({})
+        .mockRejectedValueOnce(error);
+      const refresh = await ssoConnectorLibrary.getTokenSetRefresher(wellConfiguredSsoConnector.id);
+
+      expect(exchange).not.toHaveBeenCalled();
+      await expect(refresh('original')).resolves.toEqual(response);
+      expect(exchange).toHaveBeenCalledWith('original');
+      await expect(refresh('invalid')).rejects.toMatchObject({
+        code: 'connector.invalid_response',
+      });
+      await expect(refresh('rejected')).rejects.toBe(error);
+    });
   });
 
   describe('createSsoConnectorIdpInitiatedAuthConfig()', () => {

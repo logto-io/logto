@@ -19,6 +19,19 @@ const application_details = {
   refresh_token_settings: 'Token de atualização',
   refresh_token_settings_description:
     'Gerir as regras de token de atualização para esta aplicação.',
+  provider_token_access: {
+    token_storage: 'Armazenamento de tokens',
+    storage_unavailable: 'Indisponível',
+    title: 'Acesso aos tokens do fornecedor',
+    description:
+      'Escolha os conectores sociais através dos quais esta aplicação pode obter tokens de acesso dos utilizadores. Com os tokens armazenados no Secret Vault, a aplicação pode chamar a API do fornecedor em nome dos utilizadores, mesmo depois de estes terminarem a sessão no Logto.',
+    setup_guide: 'Configurar o acesso aos tokens do fornecedor',
+    empty: 'Para começar, adicione um conector social que suporte o armazenamento de tokens.',
+    confirm_grant:
+      'Permitir que {{app}} obtenha os tokens de acesso armazenados de qualquer utilizador associado através do conector {{connector}}?',
+    confirm_revoke:
+      'Impedir que {{app}} obtenha tokens de acesso através do conector {{connector}}? Os tokens já obtidos podem permanecer válidos até expirarem ou serem revogados pelo fornecedor.',
+  },
   machine_logs: 'Registos da máquina',
   application_name: 'Nome da aplicação',
   application_name_placeholder: 'Ex: Site da Empresa',
@@ -229,7 +242,7 @@ const application_details = {
     assign_button: 'Atribuir funções de máquina a máquina',
     delete_description:
       'Esta ação irá remover esta função desta aplicação entre máquinas. A função em si ainda existirá, mas não será mais associada a esta aplicação entre as máquinas.',
-    deleted: '{{name}} foi removido com sucesso deste utilizador.',
+    deleted: '{{name}} foi removido com sucesso desta aplicação entre máquinas.',
     assign_title: 'Atribuir funções de máquina a máquina a {{name}}',
     assign_subtitle:
       'Aplicações de máquina a máquina devem ter funções do tipo máquina a máquina para aceder a recursos de API relacionados.',

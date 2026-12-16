@@ -19,6 +19,19 @@ const application_details = {
   refresh_token_settings: 'Token de actualización',
   refresh_token_settings_description:
     'Gestiona las reglas del token de actualización para esta aplicación.',
+  provider_token_access: {
+    token_storage: 'Almacenamiento de tokens',
+    storage_unavailable: 'No disponible',
+    title: 'Acceso a tokens del proveedor',
+    description:
+      'Elige los conectores sociales a través de los cuales esta aplicación puede obtener tokens de acceso de los usuarios. Con los tokens almacenados en Secret Vault, la aplicación puede llamar a la API del proveedor en nombre de los usuarios incluso después de que cierren sesión en Logto.',
+    setup_guide: 'Configurar el acceso a los tokens del proveedor',
+    empty: 'Para empezar, añade un conector social que admita el almacenamiento de tokens.',
+    confirm_grant:
+      '¿Permitir que {{app}} recupere tokens de acceso almacenados de cualquier usuario vinculado mediante el conector {{connector}}?',
+    confirm_revoke:
+      '¿Impedir que {{app}} obtenga tokens de acceso a través del conector {{connector}}? Los tokens ya obtenidos pueden seguir siendo válidos hasta que caduquen o el proveedor los revoque.',
+  },
   machine_logs: 'Registros de Máquina',
   application_name: 'Nombre de Aplicación',
   application_name_placeholder: 'Mi App',
@@ -231,7 +244,7 @@ const application_details = {
     assign_button: 'Asignar roles de máquina a máquina',
     delete_description:
       'Esta acción eliminará este rol de esta aplicación de máquina a máquina. El rol seguirá existiendo, pero ya no estará asociado con esta aplicación de máquina a máquina.',
-    deleted: 'Se ha eliminado correctamente {{name}} de este usuario.',
+    deleted: 'Se ha eliminado correctamente {{name}} de esta aplicación de máquina a máquina.',
     assign_title: 'Asignar roles de máquina a máquina a {{name}}',
     assign_subtitle:
       'Las aplicaciones de máquina a máquina deben tener roles de tipo máquina a máquina para acceder a los recursos relacionados con la API.',

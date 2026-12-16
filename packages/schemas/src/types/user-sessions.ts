@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import { Applications, Organizations } from '../db-entries/index.js';
 import { oidcSessionInstancePayloadGuard } from '../foundations/index.js';
 
 import { jwtCustomizerUserInteractionContextGuard } from './logto-config/jwt-customizer.js';
@@ -109,8 +110,17 @@ export const userApplicationGrantGuard = z.object({
 
 export type UserApplicationGrant = z.infer<typeof userApplicationGrantGuard>;
 
+const userApplicationConsentGuard = z.object({
+  application: Applications.guard.pick({ id: true, name: true }),
+  organizations: Organizations.guard.pick({ id: true, name: true }).array(),
+});
+
+export type UserApplicationConsent = z.infer<typeof userApplicationConsentGuard>;
+
 export const getUserApplicationGrantsResponseGuard = z.object({
   grants: z.array(userApplicationGrantGuard),
+  // DEV: Incremental organization consent
+  applicationConsents: userApplicationConsentGuard.array().optional(),
 });
 
 export type GetUserApplicationGrantsResponse = z.infer<

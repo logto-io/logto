@@ -2,6 +2,7 @@ import type { UserWithOrganizationRoles } from '@logto/schemas';
 import { pickDefault } from '@logto/shared/esm';
 
 import { mockUserResponse } from '#src/__mocks__/user.js';
+import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
 const { jest } = import.meta;
@@ -17,19 +18,36 @@ const getUsersByOrganizationId = jest.fn(
   async (): Promise<[number, UserWithOrganizationRoles[]]> => [4, users]
 );
 
-const tenantContext = new MockTenant();
+const getSelfComputedUsageByKey = jest.fn(async () => 0);
+const replaceWithDelta = jest.fn(async () => ({ added: [], removed: [] }));
+const quota = createMockQuotaLibrary();
+
+const tenantContext = new MockTenant(undefined, undefined, undefined, { quota });
 const { createRequester } = await import('#src/utils/test-utils.js');
 const organizationRoutes = await pickDefault(import('../index.js'));
 
-// eslint-disable-next-line @silverhand/fp/no-mutation
+/* eslint-disable @silverhand/fp/no-mutation -- stub query methods for route tests */
 tenantContext.queries.organizations.relations.users.getUsersByOrganizationId =
   getUsersByOrganizationId;
+tenantContext.queries.organizations.relations.users.replaceWithDelta = replaceWithDelta;
+quota.queries.tenantUsage.getSelfComputedUsageByKey = getSelfComputedUsageByKey;
+/* eslint-enable @silverhand/fp/no-mutation */
+const getEntities = jest.spyOn(tenantContext.queries.organizations.relations.users, 'getEntities');
 
-const organizationRequest = createRequester({ authedRoutes: organizationRoutes, tenantContext });
+const organizationRequest = createRequester({
+  authedRoutes: (router, tenant) => {
+    router.use(async (ctx, next) => {
+      ctx.appendDataHookContext = jest.fn();
+      return next();
+    });
+    organizationRoutes(router, tenant);
+  },
+  tenantContext,
+});
 
 describe('organization user routes', () => {
   afterEach(() => {
-    getUsersByOrganizationId.mockClear();
+    jest.clearAllMocks();
   });
 
   it('GET /organizations/:id/users should return paginated organization users', async () => {
@@ -76,4 +94,56 @@ describe('organization user routes', () => {
     expect(response.status).toEqual(400);
     expect(getUsersByOrganizationId).not.toHaveBeenCalled();
   });
+
+  it('PUT /organizations/:id/users should count the current members without reading them', async () => {
+    const response = await organizationRequest
+      .put('/organizations/organization-id/users')
+      .send({ userIds: ['user-1'] });
+
+    expect(response.status).toEqual(204);
+    expect(getSelfComputedUsageByKey).toHaveBeenCalledWith(
+      quota.tenantId,
+      'usersPerOrganizationLimit',
+      'organization-id'
+    );
+    expect(getEntities).not.toHaveBeenCalled();
+  });
+
+  it('PUT /organizations/:id/users should consume quota for the net member increase', async () => {
+    getSelfComputedUsageByKey.mockResolvedValueOnce(2);
+
+    const response = await organizationRequest
+      .put('/organizations/organization-id/users')
+      .send({ userIds: ['user-1', 'user-2', 'user-3', 'user-3'] });
+
+    expect(response.status).toEqual(204);
+    expect(quota.guardTenantUsageByKey).toHaveBeenCalledTimes(1);
+    expect(quota.guardTenantUsageByKey).toHaveBeenCalledWith('usersPerOrganizationLimit', {
+      entityId: 'organization-id',
+      consumeUsageCount: 1,
+    });
+    expect(replaceWithDelta).toHaveBeenCalledWith('organization-id', [
+      'user-1',
+      'user-2',
+      'user-3',
+    ]);
+  });
+
+  it.each([
+    { change: 'unchanged', currentCount: 2 },
+    { change: 'reduced', currentCount: 3 },
+  ])(
+    'PUT /organizations/:id/users should not check quota when the member count is $change',
+    async ({ currentCount }) => {
+      getSelfComputedUsageByKey.mockResolvedValueOnce(currentCount);
+
+      const response = await organizationRequest
+        .put('/organizations/organization-id/users')
+        .send({ userIds: ['user-1', 'user-2'] });
+
+      expect(response.status).toEqual(204);
+      expect(quota.guardTenantUsageByKey).not.toHaveBeenCalled();
+      expect(replaceWithDelta).toHaveBeenCalledWith('organization-id', ['user-1', 'user-2']);
+    }
+  );
 });

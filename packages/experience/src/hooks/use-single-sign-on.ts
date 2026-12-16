@@ -11,7 +11,7 @@ import { getLogtoNativeSdk, isNativeWebview } from '@/utils/native-sdk';
 import { buildSocialLandingUri, generateState, storeState } from '@/utils/social-connectors';
 import { storeRedirectContext } from '@/utils/social-redirect-fallback-context';
 
-import useGlobalRedirectTo from './use-global-redirect-to';
+import useExternalRedirect from './use-external-redirect';
 import useStepUpContext from './use-step-up-context';
 import { usePureStepUpErrorHandler } from './use-step-up-error-handler';
 
@@ -31,10 +31,7 @@ const useSingleSignOn = () => {
     [isPureStepUp]
   );
   const asyncInvokeSingleSignOn = useApi(getAuthorizationUrl);
-  const redirectTo = useGlobalRedirectTo({
-    shouldClearInteractionContextSession: false,
-    isReplace: false,
-  });
+  const redirectTo = useExternalRedirect();
   const { setVerificationId } = useContext(UserInteractionContext);
 
   /**

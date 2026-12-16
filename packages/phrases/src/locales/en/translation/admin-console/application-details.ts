@@ -18,6 +18,19 @@ const application_details = {
     'Use the following endpoints and credentials to set up the OIDC connection in your application.',
   refresh_token_settings: 'Refresh token',
   refresh_token_settings_description: 'Manage the refresh token rules for this application.',
+  provider_token_access: {
+    token_storage: 'Token storage',
+    storage_unavailable: 'Unavailable',
+    title: 'Provider token access',
+    description:
+      'Choose which social connectors this app can retrieve user access tokens from. The app can use tokens stored in Secret Vault to call the provider’s API on a user’s behalf, even after they sign out of Logto.',
+    setup_guide: 'Set up provider token access',
+    empty: 'Add a social connector that supports token storage to get started.',
+    confirm_grant:
+      'Allow {{app}} to retrieve stored access tokens for any user linked through connector {{connector}}?',
+    confirm_revoke:
+      'Stop {{app}} from retrieving access tokens through connector {{connector}}? Tokens already retrieved may remain valid until they expire or the provider revokes them.',
+  },
   machine_logs: 'Machine logs',
   application_name: 'Application name',
   application_name_placeholder: 'My App',
@@ -224,7 +237,7 @@ const application_details = {
     assign_button: 'Assign roles',
     delete_description:
       'This action will remove this role from this machine-to-machine app. The role itself will still exist, but it will no longer be associated with this machine-to-machine app.',
-    deleted: '{{name}} was successfully removed from this user.',
+    deleted: '{{name}} was successfully removed from this machine-to-machine app.',
     assign_title: 'Assign roles to {{name}}',
     assign_subtitle:
       'Machine-to-machine apps must have machine-to-machine type of roles to access related API resources.',
