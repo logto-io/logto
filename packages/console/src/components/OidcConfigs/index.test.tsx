@@ -1,7 +1,11 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { runInThisContext } from 'node:vm';
+
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { TimeoutError } from 'ky';
 import { toast } from 'react-hot-toast';
-import { SWRConfig } from 'swr';
+import ReactModal from 'react-modal';
+import { createMemoryRouter, RouterProvider } from 'react-router-dom';
+import { SWRConfig, type SWRConfiguration } from 'swr';
 
 import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
 
@@ -38,20 +42,28 @@ const fetchConfig = async (path: string) =>
 const fetchUpdatedConfig = async (path: string) =>
   path === sessionPath ? { ttl: 604_800 } : { updatedAtInSeconds: false };
 
-const renderConfigs = (ttl = 1_209_637, fetcher?: typeof fetchConfig) => {
-  render(
-    <SWRConfig
-      value={{
-        provider: () => new Map(),
-        fetcher,
-        fallback: { [sessionPath]: { ttl }, [conformancePath]: { updatedAtInSeconds: true } },
-      }}
-    >
-      <OidcConfigs />
+const renderPage = (config: SWRConfiguration) => {
+  const router = createMemoryRouter([
+    { path: '/', element: <OidcConfigs /> },
+    { path: '/members', element: <div>Members</div> },
+  ]);
+  const { container } = render(
+    <SWRConfig value={{ provider: () => new Map(), ...config }}>
+      <RouterProvider router={router} />
     </SWRConfig>
   );
+  ReactModal.setAppElement(container);
+  return router;
+};
+
+const renderConfigs = (ttl = 1_209_637, fetcher?: typeof fetchConfig) => {
+  const router = renderPage({
+    fetcher,
+    fallback: { [sessionPath]: { ttl }, [conformancePath]: { updatedAtInSeconds: true } },
+  });
 
   return {
+    router,
     toggle: screen.getByRole<HTMLInputElement>('checkbox'),
     ttlInput: screen.getByRole<HTMLInputElement>('textbox'),
     save: screen.getByRole('button', { name: 'admin_console.general.save_changes' }),
@@ -59,6 +71,17 @@ const renderConfigs = (ttl = 1_209_637, fetcher?: typeof fetchConfig) => {
 };
 
 describe('OIDC configs', () => {
+  const originalRequest = globalThis.Request;
+
+  beforeAll(() => {
+    // JSDOM does not expose Request; use Node's native implementation for the data router.
+    Reflect.set(globalThis, 'Request', runInThisContext('Request'));
+  });
+
+  afterAll(() => {
+    Reflect.set(globalThis, 'Request', originalRequest);
+  });
+
   beforeEach(() => {
     jest.clearAllMocks();
     mockEnv({ isDevFeaturesEnabled: true });
@@ -101,11 +124,7 @@ describe('OIDC configs', () => {
   it('loads and saves sessions without requesting conformance when dev features are off', async () => {
     mockEnv({ isDevFeaturesEnabled: false });
     const fetcher = jest.fn(fetchConfig);
-    render(
-      <SWRConfig value={{ provider: () => new Map(), fetcher }}>
-        <OidcConfigs />
-      </SWRConfig>
-    );
+    renderPage({ fetcher });
 
     const ttlInput = await screen.findByRole<HTMLInputElement>('textbox');
     expect(ttlInput.value).toBe('7');
@@ -128,18 +147,11 @@ describe('OIDC configs', () => {
       const failedRequest = jest
         .fn(fetchConfig)
         .mockRejectedValueOnce(new Error('Failed to fetch'));
-      render(
-        <SWRConfig
-          value={{
-            provider: () => new Map(),
-            shouldRetryOnError: false,
-            fetcher: async (path: string) =>
-              path === failedPath ? failedRequest(path) : fetchConfig(path),
-          }}
-        >
-          <OidcConfigs />
-        </SWRConfig>
-      );
+      renderPage({
+        shouldRetryOnError: false,
+        fetcher: async (path: string) =>
+          path === failedPath ? failedRequest(path) : fetchConfig(path),
+      });
 
       expect(screen.queryByRole('checkbox')).toBeNull();
       await screen.findByText('Failed to fetch');
@@ -192,13 +204,13 @@ describe('OIDC configs', () => {
     expect(mockPatch.mock.calls).toEqual([[sessionPath, { json: { ttl: 604_800 } }]]);
   });
 
-  it('only retries conformance when the session TTL was saved successfully', async () => {
+  it('warns before leaving after a partial save and retries only conformance', async () => {
     // eslint-disable-next-line no-use-extend-native/no-use-extend-native -- Supported by the required Node.js test runtime.
     const pending = Promise.withResolvers<never>();
     mockPatch
       .mockReturnValueOnce({ json: async () => ({ ttl: 172_800 }) })
       .mockReturnValueOnce({ json: async () => pending.promise });
-    const { toggle, ttlInput, save } = renderConfigs();
+    const { router, toggle, ttlInput, save } = renderConfigs();
     fireEvent.change(ttlInput, { target: { value: '2' } });
     fireEvent.click(toggle);
     fireEvent.click(save);
@@ -215,6 +227,10 @@ describe('OIDC configs', () => {
       expect(toggle.disabled).toBe(false);
     });
     expect(toast.success).not.toHaveBeenCalled();
+
+    await act(async () => router.navigate('/members'));
+    expect(router.state.location.pathname).toBe('/');
+    fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.stay_on_page' }));
     expect(toggle.checked).toBe(false);
     fireEvent.click(save);
 
@@ -226,6 +242,9 @@ describe('OIDC configs', () => {
       [conformancePath, { json: { updatedAtInSeconds: false } }],
       [conformancePath, { json: { updatedAtInSeconds: false } }],
     ]);
+
+    await act(async () => router.navigate('/members'));
+    expect(router.state.location.pathname).toBe('/members');
   });
 
   it('saves both changes together and discards subsequent edits to the saved values', async () => {
