@@ -1,3 +1,4 @@
+import { type AdminConsoleKey } from '@logto/phrases';
 import { AgreeToTermsPolicy } from '@logto/schemas';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -8,17 +9,17 @@ import Select, { type Option } from '@/ds-components/Select';
 import TextInput from '@/ds-components/TextInput';
 import { uriValidator } from '@/utils/validator';
 
-import { type ApplicationSignInExperienceForm } from './utils';
+type TermsAndPrivacyForm = {
+  termsOfUseUrl?: string | undefined;
+  privacyPolicyUrl?: string | undefined;
+  agreeToTermsPolicy?: AgreeToTermsPolicy | undefined;
+};
 
 const useOmniSignInExperienceValue = 'use-omni-sign-in-experience';
 
 const agreeToTermsPolicyOptions: Array<
   Option<AgreeToTermsPolicy | typeof useOmniSignInExperienceValue>
 > = [
-  {
-    value: useOmniSignInExperienceValue,
-    title: <DynamicT forKey="application_details.branding.use_omni_agree_to_terms_policy" />,
-  },
   {
     value: AgreeToTermsPolicy.Automatic,
     title: <DynamicT forKey="sign_in_exp.content.terms_of_use.agree_policies.automatic" />,
@@ -35,36 +36,56 @@ const agreeToTermsPolicyOptions: Array<
   },
 ];
 
+const inheritAgreeToTermsPolicyOptions: Array<
+  Option<AgreeToTermsPolicy | typeof useOmniSignInExperienceValue>
+> = [
+  {
+    value: useOmniSignInExperienceValue,
+    title: <DynamicT forKey="application_details.branding.use_omni_agree_to_terms_policy" />,
+  },
+  ...agreeToTermsPolicyOptions,
+];
+
 type Props = {
+  readonly termsOfUseTitle?: AdminConsoleKey;
+  readonly privacyPolicyTitle?: AdminConsoleKey;
   readonly isAgreeToTermsPolicyEnabled?: boolean;
+  readonly isAgreeToTermsPolicyRequired?: boolean;
+  readonly isInheritOptionEnabled?: boolean;
 };
 
-function TermsLinksFields({ isAgreeToTermsPolicyEnabled }: Props) {
+function TermsAndPrivacyFields({
+  termsOfUseTitle = 'sign_in_exp.content.terms_of_use.terms_of_use',
+  privacyPolicyTitle = 'sign_in_exp.content.terms_of_use.privacy_policy',
+  isAgreeToTermsPolicyEnabled = false,
+  isAgreeToTermsPolicyRequired = false,
+  isInheritOptionEnabled = false,
+}: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const {
     register,
     control,
     formState: { errors },
-  } = useFormContext<ApplicationSignInExperienceForm>();
+  } = useFormContext<TermsAndPrivacyForm>();
 
   return (
     <>
-      <FormField title="application_details.branding.terms_of_use_url">
+      <FormField title={termsOfUseTitle}>
         <TextInput
           {...register('termsOfUseUrl', {
             validate: (value) => !value || uriValidator(value) || t('errors.invalid_uri_format'),
           })}
           error={errors.termsOfUseUrl?.message}
-          placeholder="https://"
+          placeholder={t('sign_in_exp.content.terms_of_use.terms_of_use_placeholder')}
         />
       </FormField>
-      <FormField title="application_details.branding.privacy_policy_url">
+      <FormField title={privacyPolicyTitle}>
         <TextInput
           {...register('privacyPolicyUrl', {
             validate: (value) => !value || uriValidator(value) || t('errors.invalid_uri_format'),
           })}
           error={errors.privacyPolicyUrl?.message}
-          placeholder="https://"
+          placeholder={t('sign_in_exp.content.terms_of_use.privacy_policy_placeholder')}
         />
       </FormField>
       {isAgreeToTermsPolicyEnabled && (
@@ -72,14 +93,24 @@ function TermsLinksFields({ isAgreeToTermsPolicyEnabled }: Props) {
           <Controller
             name="agreeToTermsPolicy"
             control={control}
+            rules={isAgreeToTermsPolicyRequired ? { required: true } : undefined}
             render={({ field: { onChange, value } }) => (
               <Select
-                options={agreeToTermsPolicyOptions}
-                value={value ?? useOmniSignInExperienceValue}
+                options={
+                  isInheritOptionEnabled
+                    ? inheritAgreeToTermsPolicyOptions
+                    : agreeToTermsPolicyOptions
+                }
+                value={value ?? (isInheritOptionEnabled ? useOmniSignInExperienceValue : undefined)}
                 onChange={(value) => {
-                  onChange(
-                    value === undefined || value === useOmniSignInExperienceValue ? null : value
-                  );
+                  if (isInheritOptionEnabled) {
+                    onChange(
+                      value === undefined || value === useOmniSignInExperienceValue ? null : value
+                    );
+                    return;
+                  }
+
+                  onChange(value);
                 }}
               />
             )}
@@ -90,4 +121,4 @@ function TermsLinksFields({ isAgreeToTermsPolicyEnabled }: Props) {
   );
 }
 
-export default TermsLinksFields;
+export default TermsAndPrivacyFields;

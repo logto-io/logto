@@ -14,6 +14,7 @@ import DetailsForm from '@/components/DetailsForm';
 import FormCard, { FormCardSkeleton } from '@/components/FormCard';
 import ImageInputs, { type ImageField, themeToLogoName } from '@/components/ImageInputs';
 import RequestDataError from '@/components/RequestDataError';
+import TermsAndPrivacyFields from '@/components/TermsAndPrivacyFields';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { appSpecificBrandingLink, logtoThirdPartyAppBrandingLink } from '@/consts';
 import { isDevFeaturesEnabled } from '@/consts/env';
@@ -26,7 +27,6 @@ import { emptyBranding } from '@/types/sign-in-experience';
 import { trySubmitSafe } from '@/utils/form';
 
 import NonThirdPartyBrandingForm from './NonThirdPartyBrandingForm';
-import TermsLinksFields from './TermsLinksFields';
 import useApplicationSignInExperienceSWR from './use-application-sign-in-experience-swr';
 import useSignInExperienceSWR from './use-sign-in-experience-swr';
 import { type ApplicationSignInExperienceForm, formatFormToSubmitData } from './utils';
@@ -192,7 +192,10 @@ function Branding({ application, isActive }: Props) {
               title="application_details.branding.more_info"
               description="application_details.branding.more_info_description"
             >
-              <TermsLinksFields />
+              <TermsAndPrivacyFields
+                termsOfUseTitle="application_details.branding.terms_of_use_url"
+                privacyPolicyTitle="application_details.branding.privacy_policy_url"
+              />
             </FormCard>
           )}
           {!application.isThirdParty && isDevFeaturesEnabled && isAppLevelSieEnabled && (
@@ -200,7 +203,12 @@ function Branding({ application, isActive }: Props) {
               title="application_details.branding.terms_and_privacy"
               description="application_details.branding.terms_and_privacy_description"
             >
-              <TermsLinksFields isAgreeToTermsPolicyEnabled />
+              <TermsAndPrivacyFields
+                isAgreeToTermsPolicyEnabled
+                isInheritOptionEnabled
+                termsOfUseTitle="application_details.branding.terms_of_use_url"
+                privacyPolicyTitle="application_details.branding.privacy_policy_url"
+              />
             </FormCard>
           )}
         </DetailsForm>

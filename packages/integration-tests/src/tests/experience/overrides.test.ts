@@ -504,7 +504,7 @@ describe('overrides', () => {
     await experience.page.close();
   });
 
-  devFeatureTest.describe('app-level terms links', () => {
+  devFeatureTest.describe('app-level terms configuration', () => {
     const tenantTermsOfUseUrl = 'https://tenant.example.com/terms';
     const tenantPrivacyPolicyUrl = 'https://tenant.example.com/privacy';
     const appTermsOfUseUrl = 'https://app.example.com/terms';
@@ -526,7 +526,7 @@ describe('overrides', () => {
       });
     });
 
-    it('should override the tenant terms links with app-level terms links', async () => {
+    it('should override the tenant terms configuration with app-level terms configuration', async () => {
       const application = await createApplication('app-level-terms-links', ApplicationType.SPA, {
         oidcClientMetadata: {
           redirectUris: [demoAppRedirectUri],
@@ -539,6 +539,7 @@ describe('overrides', () => {
         agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
       });
 
+      // The experience uses this endpoint when the sign-in URL contains the `app_id` query parameter.
       const experience = await api
         .get(appendPath(new URL(logtoUrl), 'api/.well-known/sign-in-exp'), {
           searchParams: { appId: application.id },
@@ -552,7 +553,7 @@ describe('overrides', () => {
       await deleteApplication(application.id);
     });
 
-    it('should fall back to the tenant terms links if the app-level value is empty', async () => {
+    it('should fall back to the tenant terms configuration if the app-level value is empty', async () => {
       const application = await createApplication(
         'empty-app-level-terms-links',
         ApplicationType.SPA,
