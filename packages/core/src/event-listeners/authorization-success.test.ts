@@ -58,7 +58,7 @@ const createMockProvider = () => {
       AuthorizationCode: { revokeByGrantId },
       DeviceCode: { revokeByGrantId },
       BackchannelAuthenticationRequest: { revokeByGrantId },
-      Grant: { adapter: { destroy } },
+      Grant: { adapter: { consume: jest.fn(), destroy } },
       Session: { findByUid },
     },
     revokeByGrantId,
@@ -174,11 +174,12 @@ describe('createAuthorizationSuccessListener', () => {
     });
   });
 
-  it('should trigger Grant.LimitExceeded webhook when grants are revoked', async () => {
-    const { provider, revokeByGrantId, destroy } = createMockProvider();
+  it('excludes grants pending cleanup from the grant limit and webhook', async () => {
+    const { provider } = createMockProvider();
     const findUserActiveGrantsByClientId = jest.fn(async () => [
       {
         id: 'grant-3',
+        consumed: true,
         payload: {
           exp: 999_999_999,
           iat: 30,
@@ -242,9 +243,9 @@ describe('createAuthorizationSuccessListener', () => {
       expect.objectContaining({
         userId: 'user-id',
         applicationId: 'client-id',
-        revokedGrantIds: ['grant-1', 'grant-2'],
+        revokedGrantIds: ['grant-1'],
         maxAllowedGrants: 1,
-        preRevocationActiveGrantCount: 3,
+        preRevocationActiveGrantCount: 2,
       }),
       {
         ip: '127.0.0.1',

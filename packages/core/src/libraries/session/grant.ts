@@ -1,4 +1,4 @@
-import { deduplicate } from '@silverhand/essentials';
+import { deduplicate, trySafe } from '@silverhand/essentials';
 import type { Provider } from 'oidc-provider';
 
 import RequestError from '#src/errors/RequestError/index.js';
@@ -16,14 +16,21 @@ type GrantRevocationModelName =
 /**
  * Revokes all OIDC model records associated with a grant ID.
  *
- * This method intentionally attempts every model revoke handler and aggregates
- * failures, so callers get a complete error summary instead of a fail-fast error.
+ * Mark the grant consumed before cleaning up credentials. The OIDC adapter then refuses
+ * to load it, but revocation can still find the row and retry failed handlers.
+ * If marking fails, fall back to the original parallel delete so that a failed refresh
+ * token cleanup does not leave the grant usable.
  *
  * Throws `oidc.failed_to_revoke_grant` with:
  * - `details.succeededModels`: model names successfully revoked.
  * - `details.failedModels`: failed model entries with `{ name, cause }`.
  */
 export const revokeGrantChain = async (provider: Provider, grantId: string) => {
+  const marked = await trySafe(async () => {
+    await provider.Grant.adapter.consume(grantId);
+    return true;
+  });
+  const destroyGrant = async () => provider.Grant.adapter.destroy(grantId);
   const revokeHandlers: Array<{
     name: GrantRevocationModelName;
     handler: () => Promise<unknown>;
@@ -39,51 +46,34 @@ export const revokeGrantChain = async (provider: Provider, grantId: string) => {
       name: 'BackchannelAuthenticationRequest',
       handler: async () => provider.BackchannelAuthenticationRequest.revokeByGrantId(grantId),
     },
-    { name: 'Grant', handler: async () => provider.Grant.adapter.destroy(grantId) },
+    ...(marked ? [] : [{ name: 'Grant' as const, handler: destroyGrant }]),
   ];
 
-  const { succeededNames: succeededModels, failedTasks: failedModels } =
-    await runNamedTasksWithSummary({
-      items: revokeHandlers,
-      getName: ({ name }) => name,
-      runner: async ({ handler }) => {
-        await handler();
-      },
-      normalizeCause: serializeErrorCause,
-    });
+  const { succeededNames: succeededModels, failedTasks } = await runNamedTasksWithSummary({
+    items: revokeHandlers,
+    getName: ({ name }) => name,
+    runner: async ({ handler }) => {
+      await handler();
+    },
+    normalizeCause: serializeErrorCause,
+  });
 
-  if (failedModels.length > 0) {
-    throw new RequestError(
+  const revocationError = (failedModels: typeof failedTasks) =>
+    new RequestError(
       { code: 'oidc.failed_to_revoke_grant', status: 500 },
-      {
-        details: {
-          succeededModels,
-          failedModels,
-        },
-      }
+      { details: { succeededModels, failedModels } }
     );
-  }
-};
 
-const isGrantExpired = (grant: { exp?: number }) =>
-  typeof grant.exp === 'number' && grant.exp <= Date.now() / 1000;
-
-export const revokeUserGrantById = async (provider: Provider, userId: string, grantId: string) => {
-  // eslint-disable-next-line unicorn/no-array-method-this-argument
-  const grant = await provider.Grant.find(grantId, { ignoreExpiration: true });
-
-  if (!grant) {
-    throw new RequestError({ code: 'oidc.invalid_grant', status: 404 });
+  if (failedTasks.length > 0) {
+    throw revocationError(failedTasks);
   }
 
-  if (grant.accountId !== userId) {
-    throw new RequestError({ code: 'oidc.invalid_grant', status: 404 });
-  }
-
-  if (!isGrantExpired(grant)) {
-    await revokeGrantChain(provider, grantId);
-    // Note: Same as session revoke in management API.
-    // No OIDC route context is available here, so `grant.revoked` cannot be emitted safely.
+  if (marked) {
+    try {
+      await destroyGrant();
+    } catch (error: unknown) {
+      throw revocationError([{ name: 'Grant', cause: serializeErrorCause(error) }]);
+    }
   }
 };
 

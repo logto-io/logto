@@ -80,10 +80,8 @@ const enforceMaxAllowedGrantsRevocation = async (
   }
 
   const sessionLibrary = createSessionLibrary(queries);
-  const activeGrants = await queries.oidcModelInstances.findUserActiveGrantsByClientId(
-    userId,
-    clientId
-  );
+  const grants = await queries.oidcModelInstances.findUserActiveGrantsByClientId(userId, clientId);
+  const activeGrants = grants.filter(({ consumed }) => !consumed);
   const grantIdsToRevoke = getGrantIdsToRevokeForMaxAllowedGrants({
     activeGrants,
     maxAllowedGrants,

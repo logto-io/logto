@@ -142,7 +142,7 @@ describe('revokeSessionAssociatedGrants', () => {
     BackchannelAuthenticationRequest: {
       revokeByGrantId: revokeBackchannelAuthenticationRequestByGrantId,
     },
-    Grant: { adapter: { destroy: destroyGrant } },
+    Grant: { adapter: { consume: jest.fn(), destroy: destroyGrant } },
   } as unknown as Provider;
 
   const findApplicationsByIds = jest.fn<
@@ -182,6 +182,24 @@ describe('revokeSessionAssociatedGrants', () => {
     expect(revokeDeviceCodeByGrantId).toHaveBeenCalledTimes(2);
     expect(revokeBackchannelAuthenticationRequestByGrantId).toHaveBeenCalledTimes(2);
     expect(destroyGrant).toHaveBeenCalledTimes(2);
+  });
+
+  it('retries a failed grant cleanup from the session authorizations', async () => {
+    const request = {
+      provider,
+      authorizations: { app1: { grantId: 'grant-1' } },
+      target: SessionGrantRevokeTarget.All,
+    };
+    revokeRefreshTokenByGrantId.mockRejectedValueOnce(new Error('refresh revoke failed'));
+
+    await expect(sessionLibrary.revokeSessionAssociatedGrants(request)).rejects.toMatchObject({
+      code: 'oidc.failed_to_revoke_grant',
+    });
+    expect(destroyGrant).not.toHaveBeenCalled();
+
+    await sessionLibrary.revokeSessionAssociatedGrants(request);
+    expect(revokeRefreshTokenByGrantId).toHaveBeenCalledTimes(2);
+    expect(destroyGrant).toHaveBeenCalledWith('grant-1');
   });
 
   it('should revoke first-party grants only when revokeFirstPartyAppGrants is true', async () => {

@@ -248,11 +248,17 @@ export default function postgresAdapter(
         payload,
         expiresAt: addSeconds(Date.now(), expiresIn).valueOf(),
       }),
-    find: async (id) => findPayloadById(modelName, id),
+    find: async (id) => {
+      const payload = await findPayloadById(modelName, id);
+      // The provider does not check `consumed` on grants, even during a refresh token exchange.
+      // Hide grants pending cleanup from every provider lookup, including `ignoreExpiration`.
+      return modelName === 'Grant' && payload?.consumed ? undefined : payload;
+    },
     findByUserCode: async (userCode) => findPayloadByUserCode(modelName, userCode),
     findByUid: async (uid) => findPayloadByUid(modelName, uid),
     consume: async (id) => {
-      if (await consumeInstanceById(modelName, id)) {
+      // Grant invalidation is idempotent: a retry may see a marked or already deleted grant.
+      if ((await consumeInstanceById(modelName, id)) || modelName === 'Grant') {
         return;
       }
 

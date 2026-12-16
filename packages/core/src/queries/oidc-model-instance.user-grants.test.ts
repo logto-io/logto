@@ -27,9 +27,9 @@ describe('user grant lookups', () => {
     mockQuery.mockReset();
   });
 
-  it('finds active grants by the account id column', async () => {
+  it('includes grants pending cleanup in the client lookup for revocation retries', async () => {
     const expectSql = sql`
-      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}
+      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}, ${fields.consumedAt} is not null as consumed
       from ${table}
       where ${fields.modelName}='Grant'
         and ${fields.payloadAccountId}=$1

@@ -39,6 +39,9 @@
           },
           "404": {
             "description": "Grant not found. This can occur if the grant ID is invalid, or the grant does not belong to the user."
+          },
+          "500": {
+            "description": "If token cleanup fails with `oidc.failed_to_revoke_grant`, retry with the same grant ID before the grant expires, even if it no longer appears in the active grant list."
           }
         },
         "summary": "Revoke a user grant",

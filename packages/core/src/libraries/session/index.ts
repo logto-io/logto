@@ -13,7 +13,7 @@ import RequestError from '#src/errors/RequestError/index.js';
 import { type SessionInstanceWithExtension } from '#src/queries/oidc-session-extensions.js';
 import type Queries from '#src/tenants/Queries.js';
 
-import { revokeGrantChain, revokeUserGrantById, revokeUserGrantsByIds } from './grant.js';
+import { revokeGrantChain, revokeUserGrantsByIds } from './grant.js';
 import { runNamedTasksWithSummary, serializeErrorCause } from './utils.js';
 
 export { consent, getMissingScopes } from './consent.js';
@@ -158,6 +158,21 @@ export const createSessionLibrary = (queries: Queries) => {
       grants: [...applicationGrants, ...cimdGrants].map((grant) => formatApplicationGrant(grant)),
       ...(applicationConsents && { applicationConsents }),
     };
+  };
+
+  const revokeUserGrantById = async (provider: Provider, userId: string, grantId: string) => {
+    // Grant.find hides grants pending cleanup. Read the stored payload to check ownership on retry.
+    const grant = await queries.oidcModelInstances.findPayloadById('Grant', grantId);
+
+    if (grant?.accountId !== userId) {
+      throw new RequestError({ code: 'oidc.invalid_grant', status: 404 });
+    }
+
+    if (typeof grant.exp === 'number' && grant.exp <= Date.now() / 1000) {
+      return;
+    }
+
+    await revokeGrantChain(provider, grantId);
   };
 
   const revokeSessionAssociatedGrants = async ({
