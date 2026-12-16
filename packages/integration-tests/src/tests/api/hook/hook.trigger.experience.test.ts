@@ -78,7 +78,7 @@ beforeAll(async () => {
 });
 
 afterAll(async () => {
-  await Promise.all([userApi.cleanUp(), webHookMockServer.close()]);
+  await Promise.all([webHookApi.cleanUp(), userApi.cleanUp(), webHookMockServer.close()]);
 });
 afterEach(async () => {
   await Promise.all([organizationApi.cleanUp(), ssoConnectorApi.cleanUp()]);

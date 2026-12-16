@@ -45,8 +45,10 @@ export type DataHookFixture = {
 
 /**
  * Webhook fixture for data-hook integration tests. Org and non-org test files share
- * port 9999 — safe because integration tests run with `jest --runInBand`. Use a
- * distinct port if running in parallel workers.
+ * port 9999 because integration tests run with `jest --runInBand`, though queued
+ * retries from other suites can still reach this port — incoming deliveries are
+ * filtered by `hookId` to ignore them. Use a distinct port if running in parallel
+ * workers.
  */
 export const createDataHookFixture = (port: number, hookName: string): DataHookFixture => {
   const webhookResults = new Map<string, MockHookResponse>();
@@ -55,6 +57,9 @@ export const createDataHookFixture = (port: number, hookName: string): DataHookF
   const webhookResponseHandler = (response: string) => {
     const result = mockHookResponseGuard.parse(JSON.parse(response));
     const { payload } = result;
+    if (payload.hookId !== webHookApi.hooks.get(hookName)?.id) {
+      return;
+    }
     if (payload.matchedRoute) {
       webhookResults.set(`${payload.method} ${payload.matchedRoute}`, result);
     }
