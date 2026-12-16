@@ -60,7 +60,7 @@ import {
 import { createOneTimeToken, deleteOneTimeTokenById } from '#src/api/one-time-token.js';
 import { createRole, deleteRole } from '#src/api/role.js';
 import { SsoConnectorApi } from '#src/api/sso-connector.js';
-import { logtoUrl } from '#src/constants.js';
+import { isDevFeaturesEnabled, logtoUrl } from '#src/constants.js';
 import { expectRejects } from '#src/helpers/index.js';
 import {
   allReadOnlyManagementApiScopes,
@@ -591,7 +591,10 @@ describe('Management API dynamic credential canary leak suite', () => {
         { path: `applications/${canaryApp.id}/roles` },
         { path: `applications/${canaryApp.id}/organizations` },
         { path: `applications/${canaryApp.id}/access-control` },
-        { path: `applications/${canaryApp.id}/provider-token-grants` },
+        // Provider token grants are guarded behind dev features separately.
+        ...(isDevFeaturesEnabled
+          ? [{ path: `applications/${canaryApp.id}/provider-token-grants` }]
+          : []),
         { path: `roles/${canaryRole.id}/applications` },
         { path: `organizations/${canaryOrgId}/applications` },
         // Users, PATs & handler-suppressed query switches
