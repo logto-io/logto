@@ -1,19 +1,20 @@
 import { FormProvider, useForm } from 'react-hook-form';
+import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
 import DetailsForm from '@/components/DetailsForm';
 import { isCloud } from '@/consts/env';
 import InlineNotification from '@/ds-components/InlineNotification';
 import useUserPreferences from '@/hooks/use-user-preferences';
+import { trySubmitSafe } from '@/utils/form';
 
+import ConformanceFormCard from './ConformanceFormCard';
 import SessionsFormCard from './SessionsFormCard';
 import SigningKeysFormCard from './SigningKeysFormCard';
 import styles from './index.module.scss';
-import useSessionConfigForm, { type SessionConfigFormData } from './use-session-config-form';
-
-type OidcConfigFormData = {
-  session: SessionConfigFormData;
-};
+import { type OidcConfigFormData } from './types';
+import useConformanceConfigForm from './use-conformance-config-form';
+import useSessionConfigForm from './use-session-config-form';
 
 function OidcConfigs() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
@@ -26,12 +27,30 @@ function OidcConfigs() {
     userPreferences.cloudOidcPrivateKeyRotationNoticeAcknowledged
   );
   const formMethods = useForm<OidcConfigFormData>();
-  const { errorMessage, onSubmit } = useSessionConfigForm(formMethods);
+  const session = useSessionConfigForm(formMethods);
+  const conformance = useConformanceConfigForm(formMethods);
 
   const {
+    handleSubmit,
     reset,
-    formState: { isDirty, isSubmitting },
+    formState: { isSubmitting },
   } = formMethods;
+
+  const onSubmit = handleSubmit(
+    trySubmitSafe(async (formData) => {
+      if (isSubmitting) {
+        return;
+      }
+
+      if (session.isDirty) {
+        await session.save(formData.session);
+      }
+      if (conformance.isDirty) {
+        await conformance.save(formData.oidcConformance);
+      }
+      toast.success(t('general.saved'));
+    })
+  );
 
   return (
     <div className={styles.container}>
@@ -47,13 +66,17 @@ function OidcConfigs() {
       )}
       <FormProvider {...formMethods}>
         <DetailsForm
-          isDirty={isDirty}
+          isDirty={session.isDirty || conformance.isDirty}
           isSubmitting={isSubmitting}
           onSubmit={onSubmit}
           onDiscard={reset}
         >
-          <SessionsFormCard errorMessage={errorMessage} />
+          <SessionsFormCard errorMessage={session.errorMessage} />
           <SigningKeysFormCard />
+          <ConformanceFormCard
+            isDisabled={conformance.isLoading || isSubmitting}
+            errorMessage={conformance.errorMessage}
+          />
         </DetailsForm>
       </FormProvider>
     </div>

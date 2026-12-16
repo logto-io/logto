@@ -1,0 +1,114 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { toast } from 'react-hot-toast';
+import { SWRConfig } from 'swr';
+
+import OidcConfigs from '.';
+
+const mockPatch = jest.fn((_path: string, { json }: { json: unknown }) => ({
+  json: async () => json,
+}));
+
+jest.mock('@/hooks/use-api', () => ({ __esModule: true, default: () => ({ patch: mockPatch }) }));
+jest.mock('@/hooks/use-user-preferences', () => ({
+  __esModule: true,
+  default: () => ({ data: {} }),
+}));
+jest.mock('@/hooks/use-current-tenant-scopes', () => ({
+  __esModule: true,
+  default: () => ({ access: { isReadOnly: false } }),
+}));
+jest.mock('@/hooks/use-tenant-pathname', () => jest.fn());
+jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
+jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
+jest.mock('@/scss/modal.module.scss', () => ({}));
+jest.mock('@/consts/env', () => ({ isCloud: false }));
+jest.mock('./SigningKeysFormCard', () => ({ __esModule: true, default: () => null }));
+jest.mock('react-hot-toast', () => ({ toast: { success: jest.fn() } }));
+
+const sessionPath = 'api/configs/oidc/session';
+const conformancePath = 'api/configs/oidc-conformance';
+
+const renderConfigs = (ttl = 1_209_637) => {
+  render(
+    <SWRConfig
+      value={{
+        provider: () => new Map(),
+        fallback: { [sessionPath]: { ttl }, [conformancePath]: { updatedAtInSeconds: true } },
+      }}
+    >
+      <OidcConfigs />
+    </SWRConfig>
+  );
+
+  return {
+    toggle: screen.getByRole<HTMLInputElement>('checkbox'),
+    ttlInput: screen.getByRole<HTMLInputElement>('textbox'),
+    save: screen.getByRole('button', { name: 'admin_console.general.save_changes' }),
+  };
+};
+
+describe('OIDC configs', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('saves an explicit false without rewriting a sub-day session TTL', async () => {
+    const { toggle, save } = renderConfigs(3600);
+    expect(toggle.checked).toBe(true);
+    fireEvent.click(toggle);
+    fireEvent.click(save);
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledTimes(1);
+    });
+    expect(mockPatch.mock.calls).toEqual([
+      [conformancePath, { json: { updatedAtInSeconds: false } }],
+    ]);
+    expect(toggle.checked).toBe(false);
+  });
+
+  it('blocks saving both settings when the edited TTL is out of range', async () => {
+    const { toggle, ttlInput, save } = renderConfigs();
+    fireEvent.change(ttlInput, { target: { value: '0' } });
+    fireEvent.click(toggle);
+    fireEvent.click(save);
+
+    await screen.findByText('admin_console.errors.number_should_be_between_inclusive');
+    expect(mockPatch).not.toHaveBeenCalled();
+  });
+
+  it('only saves the TTL if the switch was changed back', async () => {
+    const { toggle, ttlInput, save } = renderConfigs();
+    fireEvent.click(toggle);
+    fireEvent.change(ttlInput, { target: { value: '7' } });
+    fireEvent.click(toggle);
+    fireEvent.click(save);
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledTimes(1);
+    });
+    expect(mockPatch.mock.calls).toEqual([[sessionPath, { json: { ttl: 604_800 } }]]);
+  });
+
+  it('saves both changes together and discards subsequent edits to the saved values', async () => {
+    const { toggle, ttlInput, save } = renderConfigs();
+    fireEvent.change(ttlInput, { target: { value: '2' } });
+    fireEvent.click(toggle);
+    fireEvent.click(save);
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledTimes(1);
+    });
+    expect(mockPatch).toHaveBeenCalledWith(sessionPath, { json: { ttl: 172_800 } });
+    expect(mockPatch).toHaveBeenCalledWith(conformancePath, {
+      json: { updatedAtInSeconds: false },
+    });
+
+    fireEvent.click(toggle);
+    fireEvent.change(ttlInput, { target: { value: '5' } });
+    fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.discard' }));
+    expect(toggle.checked).toBe(false);
+    expect(ttlInput.value).toBe('2');
+    expect(mockPatch).toHaveBeenCalledTimes(2);
+  });
+});

@@ -5,11 +5,8 @@ import FormCard from '@/components/FormCard';
 import FormField from '@/ds-components/FormField';
 import TextInput from '@/ds-components/TextInput';
 
-import {
-  maxSessionTtlInDays,
-  minSessionTtlInDays,
-  type SessionConfigFormData,
-} from './use-session-config-form';
+import { type OidcConfigFormData } from './types';
+import { maxSessionTtlInDays, minSessionTtlInDays } from './use-session-config-form';
 
 type Props = {
   readonly errorMessage?: string;
@@ -19,8 +16,9 @@ function SessionsFormCard({ errorMessage }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const {
     register,
-    formState: { errors },
-  } = useFormContext<{ session: SessionConfigFormData }>();
+    getFieldState,
+    formState: { errors, isSubmitting },
+  } = useFormContext<OidcConfigFormData>();
 
   const ttlErrorMessage = t('errors.number_should_be_between_inclusive', {
     min: minSessionTtlInDays,
@@ -38,18 +36,23 @@ function SessionsFormCard({ errorMessage }: Props) {
       >
         <TextInput
           {...register('session.ttlInDays', {
-            min: {
-              value: minSessionTtlInDays,
-              message: ttlErrorMessage,
-            },
-            max: {
-              value: maxSessionTtlInDays,
-              message: ttlErrorMessage,
-            },
             valueAsNumber: true,
-            validate: (value) =>
-              value === undefined || Number.isInteger(value) || t('errors.should_be_an_integer'),
+            validate: (value) => {
+              // A valid sub-day TTL displays as zero and must not block saving other settings.
+              if (!getFieldState('session.ttlInDays').isDirty) {
+                return true;
+              }
+
+              if (!Number.isInteger(value)) {
+                return t('errors.should_be_an_integer');
+              }
+
+              return (
+                (value >= minSessionTtlInDays && value <= maxSessionTtlInDays) || ttlErrorMessage
+              );
+            },
           })}
+          disabled={isSubmitting}
           placeholder="14"
           error={errors.session?.ttlInDays?.message ?? errorMessage}
         />
