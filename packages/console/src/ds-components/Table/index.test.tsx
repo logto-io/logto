@@ -78,4 +78,58 @@ describe('<Table />', () => {
     expect(value.tagName).toBe('TD');
     expect(value.getAttribute('scope')).toBeNull();
   });
+
+  it('renders structured toolbar start and end slots above the header table', () => {
+    const { container } = render(
+      <Table
+        rowGroups={[{ key: 'details', data }]}
+        rowIndexKey="id"
+        columns={[
+          { title: 'Label', dataIndex: 'label', render: ({ label }) => label },
+          { title: 'Value', dataIndex: 'value', render: ({ value }) => value },
+        ]}
+        toolbar={{
+          start: <input placeholder="Search items" />,
+          end: <button type="button">Create item</button>,
+        }}
+      />
+    );
+
+    expect(screen.getByPlaceholderText('Search items')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Create item' })).toBeTruthy();
+    expect(container.querySelector('table.headerTable')?.className).toContain(
+      'hideTopBorderRadius'
+    );
+  });
+
+  it('omits the toolbar shell when both toolbar slots are empty', () => {
+    const { container } = render(
+      <Table
+        rowGroups={[{ key: 'details', data }]}
+        rowIndexKey="id"
+        columns={[{ title: 'Label', dataIndex: 'label', render: ({ label }) => label }]}
+        toolbar={{ end: false }}
+      />
+    );
+
+    expect(container.querySelector('table.headerTable')?.className).not.toContain(
+      'hideTopBorderRadius'
+    );
+  });
+
+  it('still supports the deprecated filter prop', () => {
+    const { container } = render(
+      <Table
+        rowGroups={[{ key: 'details', data }]}
+        rowIndexKey="id"
+        columns={[{ title: 'Label', dataIndex: 'label', render: ({ label }) => label }]}
+        filter={<div>Legacy filter</div>}
+      />
+    );
+
+    expect(screen.getByText('Legacy filter')).toBeTruthy();
+    expect(container.querySelector('table.headerTable')?.className).toContain(
+      'hideTopBorderRadius'
+    );
+  });
 });

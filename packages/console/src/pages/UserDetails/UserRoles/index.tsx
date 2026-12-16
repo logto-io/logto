@@ -7,19 +7,16 @@ import { useTranslation } from 'react-i18next';
 import { useOutletContext } from 'react-router-dom';
 import useSWR from 'swr';
 
-import Delete from '@/assets/icons/delete.svg?react';
 import Plus from '@/assets/icons/plus.svg?react';
+import ActionsButton from '@/components/ActionsButton';
 import EmptyDataPlaceholder from '@/components/EmptyDataPlaceholder';
 import ItemPreview from '@/components/ItemPreview';
 import RoleAssignmentModal from '@/components/RoleAssignmentModal';
 import RoleIcon from '@/components/RoleIcon';
 import { defaultPageSize } from '@/consts';
 import Button from '@/ds-components/Button';
-import ConfirmModal from '@/ds-components/ConfirmModal';
-import IconButton from '@/ds-components/IconButton';
 import Search from '@/ds-components/Search';
 import Table from '@/ds-components/Table';
-import { Tooltip } from '@/ds-components/Tip';
 import type { RequestError } from '@/hooks/use-api';
 import useApi from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
@@ -61,25 +58,13 @@ function UserRoles() {
   const [roles, totalCount] = data ?? [];
 
   const [isAssignRolesModalOpen, setIsAssignRolesModalOpen] = useState(false);
-  const [roleToBeDeleted, setRoleToBeDeleted] = useState<Role>();
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const api = useApi();
 
-  const handleDelete = async () => {
-    if (!roleToBeDeleted || isDeleting) {
-      return;
-    }
-    setIsDeleting(true);
-
-    try {
-      await api.delete(`api/users/${userId}/roles/${roleToBeDeleted.id}`);
-      toast.success(t('user_details.roles.deleted', { name: roleToBeDeleted.name }));
-      await mutate();
-      setRoleToBeDeleted(undefined);
-    } finally {
-      setIsDeleting(false);
-    }
+  const handleDelete = async (role: Role) => {
+    await api.delete(`api/users/${userId}/roles/${role.id}`);
+    toast.success(t('user_details.roles.deleted', { name: role.name }));
+    await mutate();
   };
 
   return (
@@ -106,24 +91,25 @@ function UserRoles() {
           },
           {
             title: null,
-            dataIndex: 'delete',
+            dataIndex: 'actions',
             colSpan: 1,
-            render: (role) =>
-              isReadOnly ? null : (
-                <Tooltip content={t('general.remove')}>
-                  <IconButton
-                    onClick={() => {
-                      setRoleToBeDeleted(role);
-                    }}
-                  >
-                    <Delete />
-                  </IconButton>
-                </Tooltip>
-              ),
+            render: (role) => (
+              <ActionsButton
+                fieldName="user_details.roles.name_column"
+                deleteConfirmation="user_details.roles.delete_description"
+                textOverrides={{
+                  delete: 'general.remove',
+                  deleteConfirmation: 'general.remove',
+                }}
+                onDelete={async () => {
+                  await handleDelete(role);
+                }}
+              />
+            ),
           },
         ]}
-        filter={
-          <div className={styles.filter}>
+        toolbar={{
+          start: (
             <Search
               defaultValue={keyword}
               isClearable={Boolean(keyword)}
@@ -135,19 +121,19 @@ function UserRoles() {
                 updateSearchParameters({ keyword: '', page: 1 });
               }}
             />
-            {!isReadOnly && (
-              <Button
-                title="user_details.roles.assign_button"
-                type="primary"
-                size="large"
-                icon={<Plus />}
-                onClick={() => {
-                  setIsAssignRolesModalOpen(true);
-                }}
-              />
-            )}
-          </div>
-        }
+          ),
+          end: !isReadOnly && (
+            <Button
+              title="user_details.roles.assign_button"
+              type="primary"
+              size="large"
+              icon={<Plus />}
+              onClick={() => {
+                setIsAssignRolesModalOpen(true);
+              }}
+            />
+          ),
+        }}
         pagination={{
           page,
           pageSize,
@@ -160,19 +146,6 @@ function UserRoles() {
         errorMessage={error?.body?.message ?? error?.message}
         onRetry={async () => mutate(undefined, true)}
       />
-      {roleToBeDeleted && (
-        <ConfirmModal
-          isOpen
-          isLoading={isDeleting}
-          confirmButtonText="general.remove"
-          onCancel={() => {
-            setRoleToBeDeleted(undefined);
-          }}
-          onConfirm={handleDelete}
-        >
-          {t('user_details.roles.delete_description')}
-        </ConfirmModal>
-      )}
       {isAssignRolesModalOpen && (
         <RoleAssignmentModal
           entity={user}

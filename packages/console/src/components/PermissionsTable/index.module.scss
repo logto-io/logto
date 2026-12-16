@@ -5,16 +5,6 @@
   margin-bottom: _.unit(6);
   color: var(--color-text);
 
-  .filter {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    .createButton {
-      margin-inline-start: _.unit(2);
-    }
-  }
-
   .link {
     display: block;
     @include _.text-ellipsis;

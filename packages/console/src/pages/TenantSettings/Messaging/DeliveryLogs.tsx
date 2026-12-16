@@ -46,36 +46,38 @@ function DeliveryLogs() {
         className={data?.logs.length ? undefined : styles.table}
         rowGroups={[{ key: 'logs', data: data?.logs }]}
         rowIndexKey="id"
-        filter={
-          <div className={styles.filter}>
-            <Search
-              placeholder={t('connector_details.email_logs.recipient')}
-              defaultValue={recipient}
-              isClearable={Boolean(recipient)}
-              onSearch={(value) => {
-                setRecipient(value.trim());
-                setPage(1);
-              }}
-              onClearSearch={() => {
-                setRecipient('');
-                setPage(1);
-              }}
-            />
-            <Select
-              isClearable
-              value={status}
-              placeholder={t('connector_details.email_logs.status')}
-              options={(['sent', 'failed'] as const).map((value) => ({
-                value,
-                title: t(`connector_details.email_logs.status_${value}`),
-              }))}
-              onChange={(value) => {
-                setStatus(value);
-                setPage(1);
-              }}
-            />
-          </div>
-        }
+        toolbar={{
+          start: (
+            <>
+              <Search
+                placeholder={t('connector_details.email_logs.recipient')}
+                defaultValue={recipient}
+                isClearable={Boolean(recipient)}
+                onSearch={(value) => {
+                  setRecipient(value.trim());
+                  setPage(1);
+                }}
+                onClearSearch={() => {
+                  setRecipient('');
+                  setPage(1);
+                }}
+              />
+              <Select
+                isClearable
+                value={status}
+                placeholder={t('connector_details.email_logs.status')}
+                options={(['sent', 'failed'] as const).map((value) => ({
+                  value,
+                  title: t(`connector_details.email_logs.status_${value}`),
+                }))}
+                onChange={(value) => {
+                  setStatus(value);
+                  setPage(1);
+                }}
+              />
+            </>
+          ),
+        }}
         columns={[
           {
             title: t('connector_details.email_logs.time'),

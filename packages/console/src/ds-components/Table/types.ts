@@ -70,3 +70,19 @@ export type RowGroup<TFieldValues extends FieldValues = FieldValues> = {
   labelClassName?: string;
   data?: TFieldValues[];
 };
+
+/**
+ * Structured toolbar rendered above the table header.
+ *
+ * Uses explicit `start` and `end` slots so standard search/filter controls and primary CTA
+ * buttons align consistently across views, and so future bulk-selection mode can cleanly swap
+ * into the same toolbar frame.
+ */
+export type TableToolbarConfig = {
+  /** Leading toolbar content such as a search input or filter controls. */
+  readonly start?: ReactNode;
+  /** Trailing toolbar content such as primary action buttons or right-aligned filters. */
+  readonly end?: ReactNode;
+  /** Optional CSS className for the inner toolbar row. */
+  readonly className?: string;
+};
