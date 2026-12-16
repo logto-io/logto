@@ -1,4 +1,4 @@
-import { ManagementApiScope, oidcConformanceConfigGuard, PredefinedScope } from '@logto/schemas';
+import { ManagementApiScope, oidcConformanceConfigGuard } from '@logto/schemas';
 
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
@@ -26,7 +26,6 @@ export default function oidcConformanceRoutes<T extends ManagementApiRouter>(
 
   router.patch(
     '/configs/oidc-conformance',
-    koaManagementApiPermission(PredefinedScope.All),
     koaGuard({ body: oidcConformanceConfigGuard, response, status: [200] }),
     async (ctx, next) => {
       const { body } = ctx.guard;
