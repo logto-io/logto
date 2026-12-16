@@ -245,7 +245,11 @@ export const createLogtoConfigQueries = (
   const getIdTokenConfig = wellKnownCache.memoize(async () => {
     const { rows } = await getRowsByKeys([LogtoTenantConfigKey.IdToken]);
 
-    return rows[0] ? idTokenConfigGuard.parse(rows[0].value) : null;
+    if (rows.length === 0) {
+      return null;
+    }
+
+    return idTokenConfigGuard.parse(rows[0]?.value);
   }, ['id-token-config']);
 
   const upsertIdTokenConfig = wellKnownCache.mutate(

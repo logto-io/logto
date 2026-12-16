@@ -858,10 +858,9 @@ export default function initOidc(
             'use should be either `id_token` or `userinfo`'
           );
 
-          const [idTokenConfig, { updatedAtInSeconds }] = await Promise.all([
-            use === 'id_token' ? queries.logtoConfigs.getIdTokenConfig() : undefined,
-            logtoConfigs.getOidcConformanceConfig(),
-          ]);
+          // Get the ID token config to determine which extended claims are enabled
+          const idTokenConfig =
+            use === 'id_token' ? await queries.logtoConfigs.getIdTokenConfig() : undefined;
 
           const acceptedClaims = getAcceptedUserClaims({
             use,
@@ -869,6 +868,12 @@ export default function initOidc(
             rejected,
             enabledExtendedIdTokenClaims: idTokenConfig?.enabledExtendedClaims,
           });
+
+          const oidcConformanceConfig =
+            // DEV: OIDC conformance
+            EnvSet.values.isDevFeaturesEnabled && acceptedClaims.includes('updated_at')
+              ? await logtoConfigs.getOidcConformanceConfig()
+              : undefined;
 
           return snakecaseKeys(
             {
@@ -882,8 +887,7 @@ export default function initOidc(
                 await getUserClaimsData(user, acceptedClaims, {
                   userLibrary: libraries.users,
                   organizationQueries: organizations,
-                  // DEV: OIDC conformance
-                  updatedAtInSeconds: EnvSet.values.isDevFeaturesEnabled && updatedAtInSeconds,
+                  updatedAtInSeconds: oidcConformanceConfig?.updatedAtInSeconds ?? false,
                 })
               ),
             },

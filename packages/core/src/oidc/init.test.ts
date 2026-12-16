@@ -1093,7 +1093,7 @@ describe('findAccount', () => {
   });
 
   it.each(['id_token', 'userinfo'])(
-    'keeps milliseconds in %s without a conformance config row',
+    'keeps milliseconds in %s when the setting is off',
     async (use) => {
       const account = await findAccount(async () => mockUser);
       assert(account);
@@ -1101,6 +1101,20 @@ describe('findAccount', () => {
       expect(await account.claims(use, 'openid profile', {}, [])).toMatchObject({
         updated_at: mockUser.updatedAt,
       });
+    }
+  );
+
+  it.each(['id_token', 'userinfo'])(
+    'skips the conformance config read when updated_at is not accepted in %s',
+    async (use) => {
+      const tenant = new MockTenant();
+      const getConfig = jest.spyOn(tenant.logtoConfigs, 'getOidcConformanceConfig');
+      const account = await findAccount(async () => mockUser, tenant);
+      assert(account);
+
+      await account.claims(use, 'openid', {}, []);
+      await account.claims(use, 'openid profile', {}, ['updated_at']);
+      expect(getConfig).not.toHaveBeenCalled();
     }
   );
 
@@ -1113,9 +1127,11 @@ describe('findAccount', () => {
     async ({ enabled, expected }) => {
       setDevFeaturesEnabled(enabled);
       const tenant = new MockTenant();
-      jest.spyOn(tenant.logtoConfigs, 'getOidcConformanceConfig').mockResolvedValue({
-        updatedAtInSeconds: true,
-      });
+      const getConfig = jest
+        .spyOn(tenant.logtoConfigs, 'getOidcConformanceConfig')
+        .mockResolvedValue({
+          updatedAtInSeconds: true,
+        });
       const account = await findAccount(
         async () => ({ ...mockUser, updatedAt: 1_765_785_600_999 }),
         tenant
@@ -1129,6 +1145,7 @@ describe('findAccount', () => {
       await expect(account.claims('userinfo', 'openid profile', {}, [])).resolves.toMatchObject(
         claims
       );
+      expect(getConfig).toHaveBeenCalledTimes(enabled ? 2 : 0);
     }
   );
 
