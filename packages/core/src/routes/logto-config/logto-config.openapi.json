@@ -556,7 +556,6 @@
     },
     "/api/configs/oidc-conformance": {
       "get": {
-        "tags": ["Dev feature"],
         "summary": "Get OIDC conformance configuration",
         "description": "Get the tenant's OIDC conformance settings for ID tokens and userinfo responses. If the tenant has no configuration, `updatedAtInSeconds` is `false`.",
         "responses": {
@@ -577,7 +576,6 @@
         }
       },
       "patch": {
-        "tags": ["Dev feature"],
         "summary": "Update OIDC conformance configuration",
         "description": "Update the tenant's OIDC conformance settings for newly issued ID tokens and subsequent userinfo responses. Changes also affect SAML applications that map `updated_at`. The `created_at` claim stays in milliseconds.",
         "requestBody": {

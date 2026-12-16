@@ -6,7 +6,6 @@ import {
 import { useMemo } from 'react';
 import useSWR from 'swr';
 
-import { isDevFeaturesEnabled } from '@/consts/env';
 import useApi, { type RequestError } from '@/hooks/use-api';
 
 import { type OidcConfigFormData } from './types';
@@ -32,22 +31,20 @@ const useOidcConfigs = () => {
     error: sessionError,
     mutate: mutateSession,
   } = useSWR<SessionConfigResponse, RequestError>(sessionEndpoint);
-  // DEV: OIDC conformance
   const {
     data: conformance,
     error: conformanceError,
     mutate: mutateConformance,
-  } = useSWR<OidcConformanceConfig, RequestError>(isDevFeaturesEnabled && conformanceEndpoint);
+  } = useSWR<OidcConformanceConfig, RequestError>(conformanceEndpoint);
 
   const data = useMemo<OidcConfigFormData | undefined>(() => {
-    // DEV: OIDC conformance
-    if (!session || (isDevFeaturesEnabled && !conformance)) {
+    if (!session || !conformance) {
       return;
     }
 
     return {
       session: { ttlInDays: Math.floor(session.ttl / secondsPerDay) },
-      oidcConformance: { updatedAtInSeconds: conformance?.updatedAtInSeconds ?? false },
+      oidcConformance: { updatedAtInSeconds: conformance.updatedAtInSeconds ?? false },
     };
   }, [session, conformance]);
 
