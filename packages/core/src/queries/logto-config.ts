@@ -266,12 +266,11 @@ export const createLogtoConfigQueries = (
   }, ['oidc-conformance-config']);
 
   const upsertOidcConformanceConfig = wellKnownCache.mutate(
-    async (patch: OidcConformanceConfig) =>
+    async (value: OidcConformanceConfig) =>
       pool.query(sql`
         insert into ${table} (${fields.key}, ${fields.value})
-          values (${LogtoTenantConfigKey.OidcConformance}, ${sql.jsonb(patch)})
-          on conflict (${fields.tenantId}, ${fields.key}) do update
-          set ${fields.value} = ${qualifiedValueField} || excluded.${fields.value}
+          values (${LogtoTenantConfigKey.OidcConformance}, ${sql.jsonb(value)})
+          on conflict (${fields.tenantId}, ${fields.key}) do update set ${fields.value} = ${sql.jsonb(value)}
       `),
     ['oidc-conformance-config']
   );
