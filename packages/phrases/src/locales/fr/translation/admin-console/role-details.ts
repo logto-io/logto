@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: 'Les autorisations sélectionnées ont été attribuées avec succès à ce rôle',
     deletion_description:
       "Si cette autorisation est supprimée, l'utilisateur concerné ayant ce rôle perdra l'accès accordé par cette autorisation.",
+    m2m_deletion_description:
+      "Si cette autorisation est supprimée, ce rôle ne l'accordera plus aux applications machine-to-machine attribuées. Les applications qui reçoivent cette autorisation d'un autre rôle la conserveront.",
     permission_deleted: 'L\'autorisation "{{name}}" a été supprimée avec succès de ce rôle',
     empty: 'Aucune autorisation disponible',
     management_api_full_access_group: 'Accès complet',

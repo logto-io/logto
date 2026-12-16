@@ -240,7 +240,7 @@ const application_details = {
     assign_button: 'Makineden makineye rolleri atayın',
     delete_description:
       'Bu işlem bu rolü bu makine günlüğünden kaldıracaktır. Rol kendisi hala var olacak, ancak artık makine-makine uygulamasıyla ilişkilendirilmeyecektir.',
-    deleted: '{{name}}, bu kullanıcıdan başarıyla kaldırıldı.',
+    deleted: '{{name}}, bu makineden makineye uygulamadan başarıyla kaldırıldı.',
     assign_title: '{{name}} için makineden makineye rolleri atayın',
     assign_subtitle:
       'Makine-makine uygulamalarının ilgili API kaynaklarına erişmek için makine-makine türünde rolleri olması gerekir.',

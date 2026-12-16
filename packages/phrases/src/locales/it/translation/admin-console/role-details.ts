@@ -37,6 +37,8 @@ const role_details = {
       'Le autorizzazioni selezionate sono state assegnate con successo a questo ruolo',
     deletion_description:
       "Se questa autorizzazione viene rimossa, l'utente interessato con questo ruolo perderà l'accesso garantito da questa autorizzazione.",
+    m2m_deletion_description:
+      'Se questa autorizzazione viene rimossa, questo ruolo non la concederà più alle applicazioni tra macchine assegnate. Le applicazioni che ricevono questa autorizzazione da un altro ruolo la manterranno.',
     permission_deleted: 'La permissione "{{name}}" è stata rimossa con successo da questo ruolo',
     empty: 'Nessuna autorizzazione disponibile',
     management_api_full_access_group: 'Accesso completo',
