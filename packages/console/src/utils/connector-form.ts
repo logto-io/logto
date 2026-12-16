@@ -56,7 +56,7 @@ export const parseFormConfig = (
            * to number value, it will return NaN instead.
            */
           // The number input my return string value.
-          return Number.isNaN(value) ? null : [key, Number(value)];
+          return !skipFalsyValuesRemoval && Number.isNaN(value) ? null : [key, Number(value)];
         }
 
         if (formItem.type === ConnectorConfigFormItemType.Json) {
