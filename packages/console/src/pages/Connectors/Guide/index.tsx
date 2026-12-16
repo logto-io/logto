@@ -46,7 +46,6 @@ function Guide({ connector, onClose }: Props) {
   const { createConnector } = useConnectorApi();
   const { navigate } = useTenantPathname();
   const callbackConnectorId = useRef(generateStandardId());
-  const [initializedConnector, setInitializedConnector] = useState<ConnectorFactoryResponse>();
   const [conflictConnectorName, setConflictConnectorName] = useState<Record<string, string>>();
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const {
@@ -79,10 +78,10 @@ function Guide({ connector, onClose }: Props) {
   } = methods;
 
   useEffect(() => {
-    if (connector) {
-      reset(convertFactoryResponseToForm(connector));
+    if (!connector) {
+      return;
     }
-    setInitializedConnector(connector);
+    reset(convertFactoryResponseToForm(connector));
   }, [reset, connector]);
 
   const configParser = useConnectorFormConfigParser();
@@ -214,7 +213,6 @@ function Guide({ connector, onClose }: Props) {
                     connectorFactoryId={connectorFactoryId}
                     connectorType={connectorType}
                     formItems={formItems}
-                    isFormReady={initializedConnector === connector}
                   />
                 </div>
                 {!isSocialConnector && (

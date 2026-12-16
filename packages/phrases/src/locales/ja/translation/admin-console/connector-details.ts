@@ -10,7 +10,7 @@ const connector_details = {
   email_connector_settings_description:
     'メール配信プロバイダーと統合して、エンドユーザー向けにパスワードレスメール登録とサインインを有効にします。',
   email_sync_warning:
-    'メールアドレスの同期がオンになっています。Logto はメールアドレスを基にアカウントを連携することがあります。プロバイダーがメールアドレスの所有者とユーザーが一致することを確認しているか、ご確認ください。',
+    'メール同期がオンになっています。Logto はメールアドレスを基にアカウントを連携することがあります。プロバイダーがメールアドレスの所有者とユーザーが一致することを確認しているか、ご確認ください。',
   parameter_configuration: 'パラメーター設定',
   test_connection: 'テスト',
   save_error_empty_config: '設定を入力してください',

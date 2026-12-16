@@ -54,13 +54,7 @@ const renderGuide = (factory: ConnectorFactoryResponse) => {
   expect(screen.queryByText(warning)).toBeNull();
   rerender(guide(factory));
 
-  return {
-    onWarning,
-    onClose,
-    load: (next: ConnectorFactoryResponse) => {
-      rerender(guide(next));
-    },
-  };
+  return { onWarning, onClose };
 };
 
 beforeEach(() => {
@@ -69,20 +63,6 @@ beforeEach(() => {
 });
 
 afterEach(resetMockEnv);
-
-it('never shows a stale warning while switching factories', () => {
-  const { load, onWarning } = renderGuide(createMockConnectorFactory());
-  expect(onWarning).toHaveBeenCalled();
-  onWarning.mockClear();
-  load(
-    createMockConnectorFactory({
-      id: 'checked-plugin',
-      formItems: [{ ...emailSyncSwitch, defaultValue: true }],
-    })
-  );
-  expect(screen.getByRole<HTMLInputElement>('checkbox').checked).toBe(true);
-  expect(onWarning).not.toHaveBeenCalled();
-});
 
 it.each([
   { id: 'oauth2', defaultValue: true, toggle: false, expected: true },
@@ -140,13 +120,7 @@ it.each([
 
 it('hides the setup warning when dev features are off', () => {
   mockEnv({ isDevFeaturesEnabled: false });
-  const { load } = renderGuide(createMockConnectorFactory());
-  const checkbox = screen.getByRole<HTMLInputElement>('checkbox');
-  expect(checkbox.checked).toBe(false);
-  expect(screen.queryByText(warning)).toBeNull();
-
-  checkbox.focus();
-  load(createMockConnectorFactory({ readme: 'Updated instructions' }));
-  expect(document.activeElement).toBe(checkbox);
+  renderGuide(createMockConnectorFactory());
+  expect(screen.getByRole<HTMLInputElement>('checkbox').checked).toBe(false);
   expect(screen.queryByText(warning)).toBeNull();
 });

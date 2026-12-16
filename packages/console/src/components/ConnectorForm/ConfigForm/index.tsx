@@ -27,7 +27,6 @@ type Props = {
   readonly connectorId: string;
   readonly connectorFactoryId?: string;
   readonly connectorType?: ConnectorType;
-  readonly isFormReady?: boolean;
 };
 
 function ConfigForm({
@@ -36,7 +35,6 @@ function ConfigForm({
   connectorId,
   connectorFactoryId,
   connectorType,
-  isFormReady = true,
 }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const {
@@ -108,9 +106,7 @@ function ConfigForm({
         <ConfigFormFields
           formItems={formItems}
           // Social connector email sync
-          isEmailSyncWarningEnabled={
-            isDevFeaturesEnabled && isFormReady && connectorType === ConnectorType.Social
-          }
+          isEmailSyncWarningEnabled={isDevFeaturesEnabled && connectorType === ConnectorType.Social}
         />
       ) : (
         <FormField title="connectors.guide.config">
