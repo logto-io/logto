@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { FormCardSkeleton } from '@/components/FormCard';
 import RequestDataError from '@/components/RequestDataError';
-import { isCloud } from '@/consts/env';
+import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
 import InlineNotification from '@/ds-components/InlineNotification';
 import useUserPreferences from '@/hooks/use-user-preferences';
 
@@ -43,7 +43,8 @@ function OidcConfigs() {
       <div className={styles.container}>
         <FormCardSkeleton formFieldCount={1} />
         <FormCardSkeleton formFieldCount={2} />
-        <FormCardSkeleton formFieldCount={1} />
+        {/* DEV: OIDC conformance */}
+        {isDevFeaturesEnabled && <FormCardSkeleton formFieldCount={1} />}
       </div>
     );
   }
