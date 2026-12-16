@@ -32,9 +32,15 @@ it.each([false, true])(
         [application]: { delete: { operationId: 'RevokeApplicationConsent' } },
         [organization]: { delete: { operationId: 'RevokeApplicationOrganizationConsent' } },
       });
+      expect(response.body.components.parameters).toMatchObject({
+        applicationId: { name: 'applicationId', in: 'path', required: true },
+        organizationId: { name: 'organizationId', in: 'path', required: true },
+      });
     } else {
       expect(response.body.paths).not.toHaveProperty(application);
       expect(response.body.paths).not.toHaveProperty(organization);
+      expect(response.body.components.parameters).not.toHaveProperty('applicationId');
+      expect(response.body.components.parameters).not.toHaveProperty('organizationId');
     }
   }
 );
