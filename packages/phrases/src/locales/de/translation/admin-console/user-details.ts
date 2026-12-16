@@ -196,10 +196,11 @@ const user_details = {
     name_column: 'Name',
     app_id_column: 'App-ID',
     access_created_at_column: 'Zugriff erstellt am',
+    no_active_device_authorizations: 'Keine aktiven Geräteautorisierungen',
     revoke_access_title: 'Zugriff widerrufen?',
     revoke_access_description:
       'Dadurch wird der Zugriff der App auf das Konto dieses Benutzers auf allen Geräten widerrufen. Der Benutzer muss die App erneut autorisieren, um den Zugriff wiederherzustellen. Bereits ausgestellte Zugriffstokens können bis zu ihrem Ablauf gültig bleiben.',
-    organizations: 'Organisationen',
+    organizations: 'Organisationen:',
     show_more: '{{count}} weitere anzeigen',
     show_less: 'Weniger anzeigen',
     revoke_organization_access: 'Zugriff widerrufen',

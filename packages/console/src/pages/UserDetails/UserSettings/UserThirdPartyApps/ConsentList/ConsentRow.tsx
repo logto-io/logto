@@ -116,11 +116,11 @@ function ConsentRow({ app, userName, isReadOnly, onRevoke }: Props) {
           />
         )}
       </div>
-      {createdAt && (
-        <div className={styles.date}>
-          {t('access_created_at_column')}: {createdAt}
-        </div>
-      )}
+      <div className={styles.date}>
+        {createdAt === undefined
+          ? t('no_active_device_authorizations')
+          : `${t('access_created_at_column')}: ${createdAt}`}
+      </div>
       {organizations.length > 0 && (
         <div className={styles.organizations}>
           <span>{t('organizations')}</span>

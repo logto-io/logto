@@ -107,7 +107,7 @@ describe('Alice’s authorized third-party apps', () => {
     fetchGrants.mockResolvedValue({ grants, applicationConsents });
   });
 
-  it('groups devices, shows the earliest active grant and lists Wiki without a time', async () => {
+  it('shows TaskBoard’s earliest active grant and explains why Wiki has no date', async () => {
     renderApps();
     const rows = await screen.findAllByRole('listitem');
     expect(fetchGrants).toHaveBeenCalledWith(`${grantsPath}?appType=thirdParty`);
@@ -119,9 +119,11 @@ describe('Alice’s authorized third-party apps', () => {
     expect(rows[0]?.textContent).toContain(
       `Access created at: ${new Date(1_700_000_000_000).toLocaleString('en')}`
     );
+    expect(rows[0]?.textContent).not.toContain('No active device authorizations');
     expect(rows[1]?.textContent).toContain('Wiki');
-    expect(screen.getAllByText('Organizations')).toHaveLength(2);
+    expect(rows[1]?.textContent).toContain('No active device authorizations');
     expect(rows[1]?.textContent).not.toContain('Access created at');
+    expect(screen.getAllByText('Organizations:')).toHaveLength(2);
     expect(screen.getAllByText('Marketing')).toHaveLength(2);
   });
 
@@ -332,7 +334,7 @@ describe('Alice’s authorized third-party apps', () => {
     renderApps();
     const link = await screen.findByRole('link', { name: 'Notes' });
     expect(link.getAttribute('href')).toBe(clientId);
-    expect(screen.queryByText('Organizations')).toBeNull();
+    expect(screen.queryByText('Organizations:')).toBeNull();
     await click('Revoke all access for Notes?');
     confirm();
     await waitFor(() => {

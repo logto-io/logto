@@ -186,10 +186,11 @@ const user_details = {
     name_column: '이름',
     app_id_column: '앱 ID',
     access_created_at_column: '접근 권한 부여 시각',
+    no_active_device_authorizations: '활성 기기 승인이 없습니다',
     revoke_access_title: '접근 권한을 취소하시겠습니까?',
     revoke_access_description:
       '이 작업은 모든 기기에서 이 사용자의 계정에 대한 앱 접근 권한을 취소합니다. 접근 권한을 복구하려면 사용자가 다시 승인해야 합니다. 이미 발급된 액세스 토큰은 만료될 때까지 유효할 수 있습니다.',
-    organizations: '승인된 조직',
+    organizations: '승인된 조직:',
     show_more: '{{count}}개 더 보기',
     show_less: '접기',
     revoke_organization_access: '접근 권한 취소',

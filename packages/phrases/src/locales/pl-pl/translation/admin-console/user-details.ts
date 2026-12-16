@@ -192,10 +192,11 @@ const user_details = {
     name_column: 'Nazwa',
     app_id_column: 'ID aplikacji',
     access_created_at_column: 'Dostęp utworzono',
+    no_active_device_authorizations: 'Brak aktywnych autoryzacji urządzeń',
     revoke_access_title: 'Cofnąć dostęp?',
     revoke_access_description:
       'Ta operacja cofnie dostęp aplikacji do konta tego użytkownika na wszystkich urządzeniach. Użytkownik musi ponownie udzielić autoryzacji, aby przywrócić dostęp. Wcześniej wydane tokeny dostępu mogą pozostać ważne do czasu ich wygaśnięcia.',
-    organizations: 'Organizacje',
+    organizations: 'Organizacje:',
     show_more: 'Pokaż więcej ({{count}})',
     show_less: 'Pokaż mniej',
     revoke_organization_access: 'Cofnij dostęp',

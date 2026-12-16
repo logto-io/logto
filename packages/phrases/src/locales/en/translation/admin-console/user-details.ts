@@ -191,10 +191,11 @@ const user_details = {
     name_column: 'Name',
     app_id_column: 'App ID',
     access_created_at_column: 'Access created at',
+    no_active_device_authorizations: 'No active device authorizations',
     revoke_access_title: 'Revoke access?',
     revoke_access_description:
       "This will revoke the app's access to this user's account across devices. The user must reauthorize to restore access. Previously issued access tokens may remain valid until they expire.",
-    organizations: 'Organizations',
+    organizations: 'Organizations:',
     show_more: 'Show {{count}} more',
     show_less: 'Show less',
     revoke_organization_access: 'Revoke access',

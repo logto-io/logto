@@ -188,10 +188,11 @@ const user_details = {
     name_column: 'ชื่อ',
     app_id_column: 'รหัสแอป',
     access_created_at_column: 'ให้สิทธิ์เข้าถึงเมื่อ',
+    no_active_device_authorizations: 'ไม่มีการอนุญาตบนอุปกรณ์ที่ยังใช้งานอยู่',
     revoke_access_title: 'เพิกถอนการเข้าถึง?',
     revoke_access_description:
       'การดำเนินการนี้จะเพิกถอนสิทธิ์เข้าถึงบัญชีของผู้ใช้นี้จากแอปในทุกอุปกรณ์ ผู้ใช้ต้องอนุญาตใหม่อีกครั้งเพื่อกู้คืนการเข้าถึง โทเค็นการเข้าถึงที่ออกไปก่อนหน้านี้อาจยังใช้งานได้จนกว่าจะหมดอายุ',
-    organizations: 'องค์กร',
+    organizations: 'องค์กร:',
     show_more: 'แสดงอีก {{count}} รายการ',
     show_less: 'แสดงน้อยลง',
     revoke_organization_access: 'เพิกถอนการเข้าถึง',

@@ -193,10 +193,11 @@ const user_details = {
     name_column: 'Название',
     app_id_column: 'ID приложения',
     access_created_at_column: 'Доступ создан',
+    no_active_device_authorizations: 'Нет активных авторизаций на устройствах',
     revoke_access_title: 'Отозвать доступ?',
     revoke_access_description:
       'Это отзовет доступ приложения к учетной записи пользователя на всех устройствах. Пользователю потребуется повторно авторизовать приложение, чтобы восстановить доступ. Ранее выданные токены доступа могут оставаться действительными до истечения срока их действия.',
-    organizations: 'Организации',
+    organizations: 'Организации:',
     show_more: 'Показать ещё {{count}}',
     show_less: 'Свернуть',
     revoke_organization_access: 'Отозвать доступ',

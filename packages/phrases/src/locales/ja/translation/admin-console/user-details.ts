@@ -188,10 +188,11 @@ const user_details = {
     name_column: '名前',
     app_id_column: 'アプリ ID',
     access_created_at_column: 'アクセス作成日時',
+    no_active_device_authorizations: '有効なデバイス認可はありません',
     revoke_access_title: 'アクセスを取り消しますか？',
     revoke_access_description:
       'この操作により、すべてのデバイスでこのユーザーのアカウントに対するアプリのアクセスが取り消されます。アクセスを復元するには、ユーザーによる再認可が必要です。すでに発行されたアクセストークンは、有効期限が切れるまで有効なままの場合があります。',
-    organizations: '許可済みの組織',
+    organizations: '許可済みの組織：',
     show_more: 'さらに {{count}} 件を表示',
     show_less: '折りたたむ',
     revoke_organization_access: 'アクセスを取り消す',

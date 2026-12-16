@@ -188,10 +188,11 @@ const user_details = {
     name_column: 'نام',
     app_id_column: 'شناسه برنامه',
     access_created_at_column: 'دسترسی ایجاد شده در',
+    no_active_device_authorizations: 'هیچ مجوز فعالی برای دستگاه‌ها وجود ندارد',
     revoke_access_title: 'لغو دسترسی؟',
     revoke_access_description:
       'این کار دسترسی برنامه به حساب این کاربر در همه دستگاه‌ها را لغو می‌کند. کاربر باید دوباره مجاز کند تا دسترسی بازیابی شود. توکن‌های دسترسی صادرشده قبلی ممکن است تا زمان انقضا معتبر بمانند.',
-    organizations: 'سازمان‌ها',
+    organizations: 'سازمان‌ها:',
     show_more: 'نمایش {{count}} مورد دیگر',
     show_less: 'نمایش کمتر',
     revoke_organization_access: 'لغو دسترسی',
