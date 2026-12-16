@@ -1,5 +1,6 @@
 import { type AdminConsoleKey } from '@logto/phrases';
 import { AgreeToTermsPolicy } from '@logto/schemas';
+import { type Optional } from '@silverhand/essentials';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -10,9 +11,9 @@ import TextInput from '@/ds-components/TextInput';
 import { uriValidator } from '@/utils/validator';
 
 type TermsAndPrivacyForm = {
-  termsOfUseUrl?: string | undefined;
-  privacyPolicyUrl?: string | undefined;
-  agreeToTermsPolicy?: AgreeToTermsPolicy | undefined;
+  termsOfUseUrl?: Optional<string>;
+  privacyPolicyUrl?: Optional<string>;
+  agreeToTermsPolicy?: Optional<AgreeToTermsPolicy>;
 };
 
 const useOmniSignInExperienceValue = 'use-omni-sign-in-experience';
