@@ -102,7 +102,6 @@ export const revokeUserGrantsByIds = async (provider: Provider, grantIds: string
   });
 };
 
-// DEV: Incremental organization consent
 export const revokeUserApplication = async ({
   provider,
   queries: { oidcModelInstances, applications },
@@ -146,10 +145,7 @@ export const revokeUserApplication = async ({
   const [grants, sessions, consents] = await Promise.allSettled([
     revokeGrants(),
     removeSessionAuthorizations(),
-    applications.userConsentOrganizations.replace(applicationId, userId, [], {
-      organizationScopes: [],
-      resourceScopes: {},
-    }),
+    applications.userConsentOrganizations.deleteAllByApplicationAndUser(applicationId, userId),
   ]);
 
   // Report lookup failures separately: there are no item IDs to report in that case.

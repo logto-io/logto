@@ -318,7 +318,6 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
     `);
   };
 
-  // DEV: Incremental organization consent
   const findUserActiveSessionAuthorizations = async (userId: string, clientId: string) =>
     pool.any<{ sessionUid: string; grantId: Nullable<string> }>(sql`
       select ${fields.payload} ->> 'uid' as "sessionUid",

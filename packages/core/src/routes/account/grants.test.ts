@@ -39,8 +39,8 @@ const { applications, oidcModelInstances } = tenantContext.queries;
 const deleteConsent = jest
   .spyOn(applications.userConsentOrganizations, 'delete')
   .mockResolvedValue();
-const replaceConsents = jest
-  .spyOn(applications.userConsentOrganizations, 'replace')
+const deleteAllConsents = jest
+  .spyOn(applications.userConsentOrganizations, 'deleteAllByApplicationAndUser')
   .mockResolvedValue();
 const findGrants = jest
   .spyOn(oidcModelInstances, 'findUserActiveGrantsByClientId')
@@ -118,7 +118,7 @@ describe.each([organizationPath, applicationPath])('DELETE %s', (path) => {
     const response = await buildRequester(options).delete(path).expect(status);
     expect(response.body).toHaveProperty('code', code);
     expect(deleteConsent).not.toHaveBeenCalled();
-    expect(replaceConsents).not.toHaveBeenCalled();
+    expect(deleteAllConsents).not.toHaveBeenCalled();
     expect(findGrants).not.toHaveBeenCalled();
     expect(findAuthorizations).not.toHaveBeenCalled();
   });
@@ -133,7 +133,7 @@ describe.each([organizationPath, applicationPath])('DELETE %s', (path) => {
       )
       .expect(404);
     expect(deleteConsent).not.toHaveBeenCalled();
-    expect(replaceConsents).not.toHaveBeenCalled();
+    expect(deleteAllConsents).not.toHaveBeenCalled();
     expect(findGrants).not.toHaveBeenCalled();
     expect(findAuthorizations).not.toHaveBeenCalled();
   });
@@ -146,7 +146,7 @@ it('disconnects only Engineering without looking up grants or sessions', async (
     applicationId: taskBoard,
     organizationId: 'org-engineering',
   });
-  expect(replaceConsents).not.toHaveBeenCalled();
+  expect(deleteAllConsents).not.toHaveBeenCalled();
   expect(findGrants).not.toHaveBeenCalled();
   expect(findAuthorizations).not.toHaveBeenCalled();
 });
@@ -171,7 +171,7 @@ it('reports failed grants, sessions and consent cleanup while attempting every i
   findAuthorizations.mockResolvedValueOnce([laptop, phone]);
   destroyGrant.mockRejectedValueOnce(new Error('Laptop grant unavailable'));
   removeAuthorization.mockResolvedValueOnce().mockRejectedValueOnce(new Error('Phone unavailable'));
-  replaceConsents.mockRejectedValueOnce(new Error('Consent storage unavailable'));
+  deleteAllConsents.mockRejectedValueOnce(new Error('Consent storage unavailable'));
 
   const response = await buildRequester().delete(applicationPath).expect(500);
   expect(response.body).toMatchObject({
@@ -197,10 +197,7 @@ it('reports failed grants, sessions and consent cleanup while attempting every i
   }
   expect(findGrants).toHaveBeenCalledWith(alice, taskBoard);
   expect(findAuthorizations).toHaveBeenCalledWith(alice, taskBoard);
-  expect(replaceConsents).toHaveBeenCalledWith(taskBoard, alice, [], {
-    organizationScopes: [],
-    resourceScopes: {},
-  });
+  expect(deleteAllConsents).toHaveBeenCalledWith(taskBoard, alice);
   for (const { grantId, sessionUid } of [laptop, phone]) {
     expect(destroyGrant).toHaveBeenCalledWith(grantId);
     expect(removeAuthorization).toHaveBeenCalledWith(alice, sessionUid, taskBoard);
@@ -228,7 +225,7 @@ it('rescans sessions after a failed write even when the last grant is gone', asy
   await request.delete(applicationPath).expect(204);
   expect(destroyGrant).toHaveBeenCalledTimes(1);
   expect(removeAuthorization).toHaveBeenCalledTimes(2);
-  expect(replaceConsents).toHaveBeenCalledTimes(2);
+  expect(deleteAllConsents).toHaveBeenCalledTimes(2);
 });
 
 it('still clears consent if grant and session lookups fail', async () => {
@@ -236,5 +233,5 @@ it('still clears consent if grant and session lookups fail', async () => {
   findAuthorizations.mockRejectedValueOnce(new Error('Session lookup failed'));
   const response = await buildRequester().delete(applicationPath).expect(500);
   expect(response.body).toHaveProperty('data.details.failedSteps', ['grants', 'sessions']);
-  expect(replaceConsents).toHaveBeenCalledTimes(1);
+  expect(deleteAllConsents).toHaveBeenCalledTimes(1);
 });

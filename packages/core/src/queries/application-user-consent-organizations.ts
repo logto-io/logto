@@ -17,6 +17,13 @@ import { conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
 const { table, fields } = convertToIdentifiers(ApplicationUserConsentOrganizations);
 const users = convertToIdentifiers(Users);
 
+const lockUserQuery = (userId: string) => sql`
+  select id
+  from ${users.table}
+  where ${users.fields.id} = ${userId}
+  for update
+`;
+
 export type ApplicationUserConsentOrganizationScopes = {
   resourceScopes: ConsentedResourceScopes;
   organizationScopes: ConsentedOrganizationScopes;
@@ -177,13 +184,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     const { applicationId, userId, organizationId } = data;
 
     return this.pool.transaction(async (transaction) => {
-      // Lock user
-      await transaction.query(sql`
-        select id
-        from ${users.table}
-        where ${users.fields.id} = ${userId}
-        for update
-      `);
+      await transaction.query(lockUserQuery(userId));
 
       const existing = await transaction.maybeOne<ExistingConsentedScopes>(sql`
         select ${fields.resourceScopes}, ${fields.organizationScopes}
@@ -239,13 +240,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     { resourceScopes, organizationScopes }: ApplicationUserConsentOrganizationScopes
   ) {
     return this.pool.transaction(async (transaction) => {
-      // Lock user
-      await transaction.query(sql`
-        select id
-        from ${users.table}
-        where ${users.fields.id} = ${userId}
-        for update
-      `);
+      await transaction.query(lockUserQuery(userId));
 
       // Delete removed relations while keeping retained rows and their consented scopes intact
       await transaction.query(sql`
@@ -277,6 +272,17 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
           sql`, `
         )}
         on conflict do nothing
+      `);
+    });
+  }
+
+  async deleteAllByApplicationAndUser(applicationId: string, userId: string) {
+    return this.pool.transaction(async (transaction) => {
+      await transaction.query(lockUserQuery(userId));
+      await transaction.query(sql`
+        delete from ${table}
+        where ${fields.applicationId} = ${applicationId}
+        and ${fields.userId} = ${userId}
       `);
     });
   }

@@ -109,7 +109,7 @@ export default function accountGrantRoutes<T extends UserRouter>(
       `${path}/consent-organizations/:organizationId`,
       koaGuard({
         params: params.extend({ organizationId: z.string().min(1) }),
-        status: [204, 400, 401, 403, 404, 422, 500],
+        status: [204, 400, 401, 403, 404, 422],
       }),
       async (ctx, next) => {
         const { applicationId, organizationId } = ctx.guard.params;
