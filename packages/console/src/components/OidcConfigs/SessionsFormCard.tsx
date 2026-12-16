@@ -8,11 +8,7 @@ import TextInput from '@/ds-components/TextInput';
 import { type OidcConfigFormData } from './types';
 import { maxSessionTtlInDays, minSessionTtlInDays } from './use-session-config-form';
 
-type Props = {
-  readonly errorMessage?: string;
-};
-
-function SessionsFormCard({ errorMessage }: Props) {
+function SessionsFormCard() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const {
     register,
@@ -54,7 +50,7 @@ function SessionsFormCard({ errorMessage }: Props) {
           })}
           disabled={isSubmitting}
           placeholder="14"
-          error={errors.session?.ttlInDays?.message ?? errorMessage}
+          error={errors.session?.ttlInDays?.message}
         />
       </FormField>
     </FormCard>

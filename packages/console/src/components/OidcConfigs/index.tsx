@@ -1,18 +1,13 @@
-import { FormProvider, useForm } from 'react-hook-form';
-import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
-import DetailsForm from '@/components/DetailsForm';
+import { FormCardSkeleton } from '@/components/FormCard';
+import RequestDataError from '@/components/RequestDataError';
 import { isCloud } from '@/consts/env';
 import InlineNotification from '@/ds-components/InlineNotification';
 import useUserPreferences from '@/hooks/use-user-preferences';
-import { trySubmitSafe } from '@/utils/form';
 
-import ConformanceFormCard from './ConformanceFormCard';
-import SessionsFormCard from './SessionsFormCard';
-import SigningKeysFormCard from './SigningKeysFormCard';
+import OidcConfigsForm from './OidcConfigsForm';
 import styles from './index.module.scss';
-import { type OidcConfigFormData } from './types';
 import useConformanceConfigForm from './use-conformance-config-form';
 import useSessionConfigForm from './use-session-config-form';
 
@@ -26,31 +21,32 @@ function OidcConfigs() {
   const cloudOidcPrivateKeyRotationNoticeAcknowledged = Boolean(
     userPreferences.cloudOidcPrivateKeyRotationNoticeAcknowledged
   );
-  const formMethods = useForm<OidcConfigFormData>();
-  const session = useSessionConfigForm(formMethods);
-  const conformance = useConformanceConfigForm(formMethods);
+  const session = useSessionConfigForm();
+  const conformance = useConformanceConfigForm();
 
-  const {
-    handleSubmit,
-    reset,
-    formState: { isSubmitting },
-  } = formMethods;
+  if (!session.data || !conformance.data) {
+    const error = session.error ?? conformance.error;
 
-  const onSubmit = handleSubmit(
-    trySubmitSafe(async (formData) => {
-      if (isSubmitting) {
-        return;
-      }
+    if (error) {
+      return (
+        <RequestDataError
+          error={error}
+          onRetry={() => {
+            void session.mutate();
+            void conformance.mutate();
+          }}
+        />
+      );
+    }
 
-      if (session.isDirty) {
-        await session.save(formData.session);
-      }
-      if (conformance.isDirty) {
-        await conformance.save(formData.oidcConformance);
-      }
-      toast.success(t('general.saved'));
-    })
-  );
+    return (
+      <div className={styles.container}>
+        <FormCardSkeleton formFieldCount={1} />
+        <FormCardSkeleton formFieldCount={2} />
+        <FormCardSkeleton formFieldCount={1} />
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>
@@ -64,21 +60,11 @@ function OidcConfigs() {
           {t('oidc_configs.cloud_private_key_rotation_notice')}
         </InlineNotification>
       )}
-      <FormProvider {...formMethods}>
-        <DetailsForm
-          isDirty={session.isDirty || conformance.isDirty}
-          isSubmitting={isSubmitting}
-          onSubmit={onSubmit}
-          onDiscard={reset}
-        >
-          <SessionsFormCard errorMessage={session.errorMessage} />
-          <SigningKeysFormCard />
-          <ConformanceFormCard
-            isDisabled={conformance.isLoading || isSubmitting}
-            errorMessage={conformance.errorMessage}
-          />
-        </DetailsForm>
-      </FormProvider>
+      <OidcConfigsForm
+        data={{ session: session.data, oidcConformance: conformance.data }}
+        onSaveSession={session.save}
+        onSaveConformance={conformance.save}
+      />
     </div>
   );
 }

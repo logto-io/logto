@@ -12,7 +12,7 @@ const oidc_configs = {
     'اختر ما إذا كانت رموز الهوية واستجابات userinfo تلتزم بمعيار OIDC بدقة.',
   updated_at_in_seconds: 'إرجاع `updated_at` بالثواني',
   updated_at_in_seconds_description:
-    'إرجاع `updated_at` بعدد الثواني المنقضية منذ بداية حقبة Unix وفقًا لمتطلبات OIDC، بدلًا من الملّي ثانية. يؤثر تغيير هذا الإعداد أيضًا في تطبيقات SAML التي تربط `updated_at` بإحدى السمات.',
+    'إرجاع `updated_at` بعدد الثواني المنقضية منذ بداية حقبة Unix وفقًا لمتطلبات OIDC. عندما يكون هذا الإعداد معطّلًا، يستخدم Logto تنسيقه السابق بالملّي ثانية. يؤثر تغيير هذا الإعداد أيضًا في تطبيقات SAML التي تربط `updated_at` بإحدى السمات.',
 };
 
 export default Object.freeze(oidc_configs);

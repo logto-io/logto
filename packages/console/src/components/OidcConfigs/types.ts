@@ -2,5 +2,5 @@ import { type OidcConformanceConfig } from '@logto/schemas';
 
 export type OidcConfigFormData = {
   session: { ttlInDays: number };
-  oidcConformance: OidcConformanceConfig;
+  oidcConformance: Required<OidcConformanceConfig>;
 };

@@ -3,19 +3,16 @@ import { useTranslation } from 'react-i18next';
 
 import FormCard from '@/components/FormCard';
 import FormField from '@/ds-components/FormField';
-import InlineNotification from '@/ds-components/InlineNotification';
 import Switch from '@/ds-components/Switch';
 
 import { type OidcConfigFormData } from './types';
 
-type Props = {
-  readonly isDisabled: boolean;
-  readonly errorMessage?: string;
-};
-
-function ConformanceFormCard({ isDisabled, errorMessage }: Props) {
+function ConformanceFormCard() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console.oidc_configs' });
-  const { register } = useFormContext<OidcConfigFormData>();
+  const {
+    register,
+    formState: { isSubmitting },
+  } = useFormContext<OidcConfigFormData>();
 
   return (
     <FormCard
@@ -27,9 +24,8 @@ function ConformanceFormCard({ isDisabled, errorMessage }: Props) {
           {...register('oidcConformance.updatedAtInSeconds')}
           aria-label={t('updated_at_in_seconds')}
           description="oidc_configs.updated_at_in_seconds_description"
-          disabled={isDisabled}
+          disabled={isSubmitting}
         />
-        {errorMessage && <InlineNotification severity="error">{errorMessage}</InlineNotification>}
       </FormField>
     </FormCard>
   );

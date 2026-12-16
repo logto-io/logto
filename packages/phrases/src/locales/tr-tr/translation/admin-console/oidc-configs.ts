@@ -12,7 +12,7 @@ const oidc_configs = {
     'Kimlik belirteçlerinin ve userinfo yanıtlarının OIDC standardına tam olarak uyup uymayacağını seçin.',
   updated_at_in_seconds: '`updated_at` değerini saniye cinsinden döndür',
   updated_at_in_seconds_description:
-    '`updated_at` değerini OIDC gereği Unix zamanının başlangıcından bu yana geçen milisaniye yerine saniye sayısı olarak döndürün. Bu ayarın değiştirilmesi, `updated_at` değerini bir öznitelikle eşleyen SAML uygulamalarını da etkiler.',
+    '`updated_at` değerini OIDC gereği Unix zamanının başlangıcından bu yana geçen saniye sayısı olarak döndürün. Bu ayar kapalıyken Logto, milisaniye cinsinden değer döndüren eski biçimini kullanır. Bu ayarın değiştirilmesi, `updated_at` değerini bir öznitelikle eşleyen SAML uygulamalarını da etkiler.',
 };
 
 export default Object.freeze(oidc_configs);

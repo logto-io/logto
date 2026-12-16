@@ -12,7 +12,7 @@ const oidc_configs = {
     'Choisissez si les jetons ID et les réponses userinfo doivent respecter strictement la norme OIDC.',
   updated_at_in_seconds: 'Renvoyer `updated_at` en secondes',
   updated_at_in_seconds_description:
-    'Renvoyer `updated_at` en secondes depuis le début de l’époque Unix, comme l’exige OIDC, plutôt qu’en millisecondes. La modification de ce paramètre affecte également les applications SAML qui associent `updated_at` à un attribut.',
+    'Renvoyer `updated_at` en secondes depuis le début de l’époque Unix, comme l’exige OIDC. Si ce paramètre est désactivé, Logto utilise son ancien format en millisecondes. La modification de ce paramètre affecte également les applications SAML qui associent `updated_at` à un attribut.',
 };
 
 export default Object.freeze(oidc_configs);

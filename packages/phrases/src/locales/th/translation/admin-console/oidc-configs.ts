@@ -12,7 +12,7 @@ const oidc_configs = {
     'เลือกว่าจะให้โทเค็น ID และการตอบกลับ userinfo เป็นไปตามมาตรฐาน OIDC อย่างเคร่งครัดหรือไม่',
   updated_at_in_seconds: 'ส่งคืน `updated_at` ในหน่วยวินาที',
   updated_at_in_seconds_description:
-    'ส่งคืน `updated_at` เป็นจำนวนวินาทีที่ผ่านไปนับจาก Unix epoch ตามข้อกำหนดของ OIDC แทนที่จะเป็นมิลลิวินาที การเปลี่ยนการตั้งค่านี้ยังส่งผลต่อแอป SAML ที่แมป `updated_at` ด้วย',
+    'ส่งคืน `updated_at` เป็นจำนวนวินาทีที่ผ่านไปนับจาก Unix epoch ตามข้อกำหนดของ OIDC เมื่อการตั้งค่านี้ปิดอยู่ Logto จะใช้รูปแบบเดิมที่มีหน่วยเป็นมิลลิวินาที การเปลี่ยนการตั้งค่านี้ยังส่งผลต่อแอป SAML ที่แมป `updated_at` ด้วย',
 };
 
 export default Object.freeze(oidc_configs);

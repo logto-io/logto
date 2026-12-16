@@ -12,7 +12,7 @@ const oidc_configs = {
     'ID トークンと userinfo レスポンスが OIDC 標準に厳密に準拠するかどうかを選択します。',
   updated_at_in_seconds: '`updated_at` を秒単位で返す',
   updated_at_in_seconds_description:
-    'OIDC の要件に従い、`updated_at` を Unix エポックからの経過時間として、ミリ秒ではなく秒単位で返します。この設定の変更は、`updated_at` をマッピングしている SAML アプリにも影響します。',
+    'OIDC の要件に従い、`updated_at` を Unix エポックからの経過秒数で返します。この設定がオフの場合、Logto は従来のミリ秒形式を使用します。この設定の変更は、`updated_at` をマッピングしている SAML アプリにも影響します。',
 };
 
 export default Object.freeze(oidc_configs);

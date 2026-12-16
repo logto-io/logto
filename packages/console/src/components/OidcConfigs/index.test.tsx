@@ -1,4 +1,5 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { TimeoutError } from 'ky';
 import { toast } from 'react-hot-toast';
 import { SWRConfig } from 'swr';
 
@@ -17,16 +18,20 @@ jest.mock('@/hooks/use-current-tenant-scopes', () => ({
   __esModule: true,
   default: () => ({ access: { isReadOnly: false } }),
 }));
+jest.mock('@/hooks/use-theme', () => jest.fn());
 jest.mock('@/hooks/use-tenant-pathname', () => jest.fn());
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
 jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('@/consts/env', () => ({ isCloud: false }));
 jest.mock('./SigningKeysFormCard', () => ({ __esModule: true, default: () => null }));
-jest.mock('react-hot-toast', () => ({ toast: { success: jest.fn() } }));
+jest.mock('react-hot-toast', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 
 const sessionPath = 'api/configs/oidc/session';
 const conformancePath = 'api/configs/oidc-conformance';
+
+const fetchConfig = async (path: string) =>
+  path === sessionPath ? { ttl: 604_800 } : { updatedAtInSeconds: true };
 
 const renderConfigs = (ttl = 1_209_637) => {
   render(
@@ -51,6 +56,38 @@ describe('OIDC configs', () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
+
+  it.each([sessionPath, conformancePath])(
+    'retries a failed %s request before showing the form',
+    async (failedPath) => {
+      const failedRequest = jest
+        .fn(fetchConfig)
+        .mockRejectedValueOnce(new Error('Failed to fetch'));
+      render(
+        <SWRConfig
+          value={{
+            provider: () => new Map(),
+            shouldRetryOnError: false,
+            fetcher: async (path: string) =>
+              path === failedPath ? failedRequest(path) : fetchConfig(path),
+          }}
+        >
+          <OidcConfigs />
+        </SWRConfig>
+      );
+
+      expect(screen.queryByRole('checkbox')).toBeNull();
+      await screen.findByText('Failed to fetch');
+      expect(screen.queryByRole('textbox')).toBeNull();
+      expect(screen.queryByRole('checkbox')).toBeNull();
+      fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.retry' }));
+
+      const toggle = await screen.findByRole<HTMLInputElement>('checkbox');
+      expect(toggle.checked).toBe(true);
+      expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('7');
+      expect(screen.queryByText('Failed to fetch')).toBeNull();
+    }
+  );
 
   it('saves an explicit false without rewriting a sub-day session TTL', async () => {
     const { toggle, save } = renderConfigs(3600);
@@ -88,6 +125,33 @@ describe('OIDC configs', () => {
       expect(toast.success).toHaveBeenCalledTimes(1);
     });
     expect(mockPatch.mock.calls).toEqual([[sessionPath, { json: { ttl: 604_800 } }]]);
+  });
+
+  it('only retries conformance when the session TTL was saved successfully', async () => {
+    mockPatch
+      .mockReturnValueOnce({ json: async () => ({ ttl: 172_800 }) })
+      .mockReturnValueOnce({ json: jest.fn().mockRejectedValue(new TimeoutError({} as Request)) });
+    const { toggle, ttlInput, save } = renderConfigs();
+    fireEvent.change(ttlInput, { target: { value: '2' } });
+    fireEvent.click(toggle);
+    fireEvent.click(save);
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledTimes(1);
+      expect(toggle.disabled).toBe(false);
+    });
+    expect(toast.success).not.toHaveBeenCalled();
+    expect(toggle.checked).toBe(false);
+    fireEvent.click(save);
+
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledTimes(1);
+    });
+    expect(mockPatch.mock.calls).toEqual([
+      [sessionPath, { json: { ttl: 172_800 } }],
+      [conformancePath, { json: { updatedAtInSeconds: false } }],
+      [conformancePath, { json: { updatedAtInSeconds: false } }],
+    ]);
   });
 
   it('saves both changes together and discards subsequent edits to the saved values', async () => {

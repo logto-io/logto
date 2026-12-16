@@ -10,7 +10,7 @@ const oidc_configs = {
   conformance_card_description: '選擇 ID 權杖和 userinfo 回應是否嚴格遵循 OIDC 標準。',
   updated_at_in_seconds: '以秒為單位傳回 `updated_at`',
   updated_at_in_seconds_description:
-    '依照 OIDC 的要求，以自 Unix 紀元起算的秒數傳回 `updated_at`，而非毫秒數。變更此設定也會影響對應了 `updated_at` 的 SAML 應用程式。',
+    '依照 OIDC 的要求，以自 Unix 紀元起算的秒數傳回 `updated_at`。此設定關閉時，Logto 沿用舊版的毫秒格式。變更此設定也會影響對應了 `updated_at` 的 SAML 應用程式。',
 };
 
 export default Object.freeze(oidc_configs);

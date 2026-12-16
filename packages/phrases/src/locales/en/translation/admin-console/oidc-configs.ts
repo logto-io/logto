@@ -12,7 +12,7 @@ const oidc_configs = {
     'Choose whether ID tokens and userinfo responses follow the OIDC standard exactly.',
   updated_at_in_seconds: 'Return `updated_at` in seconds',
   updated_at_in_seconds_description:
-    'Return `updated_at` in seconds since the Unix epoch as OIDC requires, instead of milliseconds. Changing this setting also affects SAML apps that map `updated_at`.',
+    'Return `updated_at` in seconds since the Unix epoch, as OIDC requires. When this setting is off, Logto uses its legacy millisecond format. Changing this setting also affects SAML apps that map `updated_at`.',
 };
 
 export default Object.freeze(oidc_configs);

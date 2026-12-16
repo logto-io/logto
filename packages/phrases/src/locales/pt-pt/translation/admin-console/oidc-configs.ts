@@ -12,7 +12,7 @@ const oidc_configs = {
     'Escolha se os tokens de ID e as respostas de userinfo devem seguir rigorosamente a norma OIDC.',
   updated_at_in_seconds: 'Devolver `updated_at` em segundos',
   updated_at_in_seconds_description:
-    'Devolva `updated_at` em segundos desde o início da época Unix, conforme exigido pelo OIDC, em vez de milissegundos. A alteração desta definição também afeta as aplicações SAML que mapeiam `updated_at`.',
+    'Devolva `updated_at` em segundos desde o início da época Unix, conforme exigido pelo OIDC. Quando esta definição está desativada, o Logto utiliza o formato anterior em milissegundos. A alteração desta definição também afeta as aplicações SAML que mapeiam `updated_at`.',
 };
 
 export default Object.freeze(oidc_configs);
