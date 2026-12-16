@@ -122,6 +122,23 @@ it('restores the warning state on discard', () => {
   expect(document.querySelector('[data-submit-action-bar-active]')).toBeNull();
 });
 
+it('restores a missing email sync choice on discard and keeps it absent on save', async () => {
+  const saveAndReload = renderConnector(createMockConnector({ config: { clientId: 'original' } }));
+  expect(screen.getByText(warning)).toBeTruthy();
+  fireEvent.click(getEmailSyncSwitch());
+  expect(getEmailSyncSwitch().checked).toBe(true);
+  expect(screen.queryByText(warning)).toBeNull();
+
+  fireEvent.click(screen.getByRole('button', { name: /discard/ }));
+  expect(getEmailSyncSwitch().checked).toBe(false);
+  expect(screen.getByText(warning)).toBeTruthy();
+  expect(document.querySelector('[data-submit-action-bar-active]')).toBeNull();
+
+  changeClientId();
+  const body = await saveAndReload();
+  expect(body.config).toStrictEqual({ clientId: 'new-id' });
+});
+
 it('warns read-only members without enabling the switch', () => {
   mockIsReadOnly.mockReturnValue(true);
   renderConnector(createMockConnector({ config: { disableEmailSync: false } }));

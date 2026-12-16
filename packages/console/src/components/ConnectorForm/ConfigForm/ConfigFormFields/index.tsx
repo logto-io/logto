@@ -115,7 +115,7 @@ function ConfigFormFields({ formItems, isEmailSyncWarningEnabled }: Props) {
         }}
         render={({ field: { onChange, value } }) => {
           if (item.type === ConnectorConfigFormItemType.Switch) {
-            const checked = value === true;
+            const checked = values[item.key] === true;
 
             return (
               <>
