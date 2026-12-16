@@ -35,11 +35,15 @@ const conformancePath = 'api/configs/oidc-conformance';
 const fetchConfig = async (path: string) =>
   path === sessionPath ? { ttl: 604_800 } : { updatedAtInSeconds: true };
 
-const renderConfigs = (ttl = 1_209_637) => {
+const fetchUpdatedConfig = async (path: string) =>
+  path === sessionPath ? { ttl: 604_800 } : { updatedAtInSeconds: false };
+
+const renderConfigs = (ttl = 1_209_637, fetcher?: typeof fetchConfig) => {
   render(
     <SWRConfig
       value={{
         provider: () => new Map(),
+        fetcher,
         fallback: { [sessionPath]: { ttl }, [conformancePath]: { updatedAtInSeconds: true } },
       }}
     >
@@ -61,6 +65,37 @@ describe('OIDC configs', () => {
   });
 
   afterEach(resetMockEnv);
+
+  it('refreshes cached settings without opening the save bar', async () => {
+    const { ttlInput, toggle, save } = renderConfigs(1_209_600, fetchUpdatedConfig);
+    expect(ttlInput.value).toBe('14');
+    expect(toggle.checked).toBe(true);
+
+    await waitFor(() => {
+      expect(ttlInput.value).toBe('7');
+      expect(toggle.checked).toBe(false);
+    });
+    expect(save.closest('[data-submit-action-bar-active]')).toBeNull();
+  });
+
+  it('defers both revalidated settings until the user discards their edits', async () => {
+    const fetcher = jest.fn(fetchUpdatedConfig);
+    const { ttlInput, toggle, save } = renderConfigs(1_209_600, fetcher);
+    fireEvent.change(ttlInput, { target: { value: '21' } });
+
+    await waitFor(() => {
+      expect(fetcher).toHaveBeenCalledWith(sessionPath);
+      expect(fetcher).toHaveBeenCalledWith(conformancePath);
+    });
+    expect(ttlInput.value).toBe('21');
+    expect(toggle.checked).toBe(true);
+    expect(save.closest('[data-submit-action-bar-active]')).not.toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.discard' }));
+    expect(ttlInput.value).toBe('7');
+    expect(toggle.checked).toBe(false);
+    expect(save.closest('[data-submit-action-bar-active]')).toBeNull();
+  });
 
   // DEV: OIDC conformance
   it('loads and saves sessions without requesting conformance when dev features are off', async () => {
@@ -158,13 +193,22 @@ describe('OIDC configs', () => {
   });
 
   it('only retries conformance when the session TTL was saved successfully', async () => {
+    // eslint-disable-next-line no-use-extend-native/no-use-extend-native -- Supported by the required Node.js test runtime.
+    const pending = Promise.withResolvers<never>();
     mockPatch
       .mockReturnValueOnce({ json: async () => ({ ttl: 172_800 }) })
-      .mockReturnValueOnce({ json: jest.fn().mockRejectedValue(new TimeoutError({} as Request)) });
+      .mockReturnValueOnce({ json: async () => pending.promise });
     const { toggle, ttlInput, save } = renderConfigs();
     fireEvent.change(ttlInput, { target: { value: '2' } });
     fireEvent.click(toggle);
     fireEvent.click(save);
+
+    await waitFor(() => {
+      expect(mockPatch).toHaveBeenCalledTimes(2);
+    });
+    expect(toggle.disabled).toBe(true);
+    expect(ttlInput.disabled).toBe(true);
+    pending.reject(new TimeoutError({} as Request));
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledTimes(1);

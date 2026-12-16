@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -26,6 +27,12 @@ function OidcConfigsForm({ data, onSaveSession, onSaveConformance }: Props) {
     resetField,
     formState: { dirtyFields, isDirty, isSubmitting },
   } = formMethods;
+
+  useEffect(() => {
+    if (!isDirty && !isSubmitting) {
+      reset(data);
+    }
+  }, [data, isDirty, isSubmitting, reset]);
 
   const onSubmit = handleSubmit(
     trySubmitSafe(async (formData) => {

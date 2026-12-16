@@ -6,7 +6,7 @@ import FormField from '@/ds-components/FormField';
 import TextInput from '@/ds-components/TextInput';
 
 import { type OidcConfigFormData } from './types';
-import { maxSessionTtlInDays, minSessionTtlInDays } from './use-session-config-form';
+import { maxSessionTtlInDays, minSessionTtlInDays } from './use-oidc-configs';
 
 function SessionsFormCard() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });

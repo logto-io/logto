@@ -8,8 +8,7 @@ import useUserPreferences from '@/hooks/use-user-preferences';
 
 import OidcConfigsForm from './OidcConfigsForm';
 import styles from './index.module.scss';
-import useConformanceConfigForm from './use-conformance-config-form';
-import useSessionConfigForm from './use-session-config-form';
+import useOidcConfigs from './use-oidc-configs';
 
 function OidcConfigs() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
@@ -21,22 +20,11 @@ function OidcConfigs() {
   const cloudOidcPrivateKeyRotationNoticeAcknowledged = Boolean(
     userPreferences.cloudOidcPrivateKeyRotationNoticeAcknowledged
   );
-  const session = useSessionConfigForm();
-  const conformance = useConformanceConfigForm();
+  const { data, error, mutate, saveSession, saveConformance } = useOidcConfigs();
 
-  if (!session.data || !conformance.data) {
-    const error = session.error ?? conformance.error;
-
+  if (!data) {
     if (error) {
-      return (
-        <RequestDataError
-          error={error}
-          onRetry={() => {
-            void session.mutate();
-            void conformance.mutate();
-          }}
-        />
-      );
+      return <RequestDataError error={error} onRetry={mutate} />;
     }
 
     return (
@@ -62,9 +50,9 @@ function OidcConfigs() {
         </InlineNotification>
       )}
       <OidcConfigsForm
-        data={{ session: session.data, oidcConformance: conformance.data }}
-        onSaveSession={session.save}
-        onSaveConformance={conformance.save}
+        data={data}
+        onSaveSession={saveSession}
+        onSaveConformance={saveConformance}
       />
     </div>
   );
