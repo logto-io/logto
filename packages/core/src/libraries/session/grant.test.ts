@@ -62,6 +62,31 @@ describe('grant revocation', () => {
   });
 
   describe('revokeUserGrantById', () => {
+    it('stops before deleting anything if marking fails and lets the owner retry', async () => {
+      const grant = { accountId: 'user-id', exp: Math.ceil(Date.now() / 1000) + 3600 };
+      findGrant.mockResolvedValueOnce(grant).mockResolvedValueOnce(grant);
+      consumeGrant.mockRejectedValueOnce(new Error('invalidation failed'));
+
+      await expect(
+        sessionLibrary.revokeUserGrantById(provider, 'user-id', 'grant-id')
+      ).rejects.toMatchObject({
+        status: 500,
+        code: 'oidc.failed_to_revoke_grant',
+        data: { details: { succeededModels: [], failedModels: [{ name: 'Grant' }] } },
+      });
+      expect(revokeAccessTokenByGrantId).not.toHaveBeenCalled();
+      expect(revokeRefreshTokenByGrantId).not.toHaveBeenCalled();
+      expect(revokeAuthorizationCodeByGrantId).not.toHaveBeenCalled();
+      expect(revokeDeviceCodeByGrantId).not.toHaveBeenCalled();
+      expect(revokeBackchannelAuthenticationRequestByGrantId).not.toHaveBeenCalled();
+      expect(destroyGrant).not.toHaveBeenCalled();
+
+      await sessionLibrary.revokeUserGrantById(provider, 'user-id', 'grant-id');
+      expect(consumeGrant).toHaveBeenCalledTimes(2);
+      expect(revokeRefreshTokenByGrantId).toHaveBeenCalledWith('grant-id');
+      expect(destroyGrant).toHaveBeenCalledWith('grant-id');
+    });
+
     it.each(['AccessToken', 'RefreshToken'] as const)(
       'invalidates the grant but lets its owner retry failed %s cleanup',
       async (model) => {
@@ -104,7 +129,6 @@ describe('grant revocation', () => {
           library.revokeUserGrantById(grantProvider, 'other-user', 'grant-id')
         ).rejects.toMatchObject({ status: 404 });
 
-        // Marking an already consumed grant must not trigger the hard-delete fallback.
         revoke.mockRejectedValueOnce(new Error('cleanup still failing'));
         await expect(
           library.revokeUserGrantById(grantProvider, 'user-id', 'grant-id')
@@ -203,15 +227,17 @@ describe('grant revocation', () => {
   });
 
   describe('revokeUserGrantsByIds', () => {
-    it('still destroys the grant if invalidation and refresh token cleanup both fail', async () => {
+    it('continues revoking other grants when one cannot be marked', async () => {
       consumeGrant.mockRejectedValueOnce(new Error('invalidation failed'));
-      revokeRefreshTokenByGrantId.mockRejectedValueOnce(new Error('refresh revoke failed'));
 
-      const result = await sessionLibrary.revokeUserGrantsByIds(provider, ['grant-id']);
+      const result = await sessionLibrary.revokeUserGrantsByIds(provider, ['grant-1', 'grant-2']);
 
-      expect(result.failedTasks).toHaveLength(1);
-      expect(destroyGrant).toHaveBeenCalledWith('grant-id');
-      expect(revokeAccessTokenByGrantId).toHaveBeenCalledWith('grant-id');
+      expect(result.succeededNames).toEqual(['grant-2']);
+      expect(result.failedTasks).toMatchObject([
+        { name: 'grant-1', cause: { code: 'oidc.failed_to_revoke_grant' } },
+      ]);
+      expect(revokeRefreshTokenByGrantId.mock.calls).toEqual([['grant-2']]);
+      expect(destroyGrant.mock.calls).toEqual([['grant-2']]);
     });
 
     it('reports a final grant deletion failure in the batch summary', async () => {

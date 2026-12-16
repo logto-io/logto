@@ -931,7 +931,7 @@
             "description": "Permission denied, recent user authentication is required or the access token does not include the `sessions` scope to revoke grants."
           },
           "500": {
-            "description": "If token cleanup fails with `oidc.failed_to_revoke_grant`, retry with the same grant ID before the grant expires, even if it no longer appears in the active grant list."
+            "description": "On `oidc.failed_to_revoke_grant`, the grant or its tokens may still be active. Retry with the same grant ID before the grant expires, even if it no longer appears in the active grant list."
           }
         }
       }
@@ -960,6 +960,9 @@
           },
           "401": {
             "description": "Permission denied, recent user authentication is required or the access token does not include the `sessions` scope to revoke sessions."
+          },
+          "500": {
+            "description": "On `oidc.failed_to_revoke_grant`, retry with the same session ID and `revokeGrantsTarget` to finish revoking the associated grants and tokens."
           }
         }
       }

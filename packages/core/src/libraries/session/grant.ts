@@ -1,4 +1,4 @@
-import { deduplicate, trySafe } from '@silverhand/essentials';
+import { deduplicate } from '@silverhand/essentials';
 import type { Provider } from 'oidc-provider';
 
 import RequestError from '#src/errors/RequestError/index.js';
@@ -13,24 +13,33 @@ type GrantRevocationModelName =
   | 'BackchannelAuthenticationRequest'
   | 'Grant';
 
+const revocationError = (
+  succeededModels: GrantRevocationModelName[],
+  failedModels: Array<{ name: GrantRevocationModelName; cause: unknown }>
+) =>
+  new RequestError(
+    { code: 'oidc.failed_to_revoke_grant', status: 500 },
+    { details: { succeededModels, failedModels } }
+  );
+
 /**
  * Revokes all OIDC model records associated with a grant ID.
  *
  * Mark the grant consumed before cleaning up credentials. The OIDC adapter then refuses
  * to load it, but revocation can still find the row and retry failed handlers.
- * If marking fails, fall back to the original parallel delete so that a failed refresh
- * token cleanup does not leave the grant usable.
+ * If marking fails, stop before deleting anything so the caller can retry the whole chain.
  *
  * Throws `oidc.failed_to_revoke_grant` with:
  * - `details.succeededModels`: model names successfully revoked.
  * - `details.failedModels`: failed model entries with `{ name, cause }`.
  */
 export const revokeGrantChain = async (provider: Provider, grantId: string) => {
-  const marked = await trySafe(async () => {
+  try {
     await provider.Grant.adapter.consume(grantId);
-    return true;
-  });
-  const destroyGrant = async () => provider.Grant.adapter.destroy(grantId);
+  } catch (error: unknown) {
+    throw revocationError([], [{ name: 'Grant', cause: serializeErrorCause(error) }]);
+  }
+
   const revokeHandlers: Array<{
     name: GrantRevocationModelName;
     handler: () => Promise<unknown>;
@@ -46,7 +55,6 @@ export const revokeGrantChain = async (provider: Provider, grantId: string) => {
       name: 'BackchannelAuthenticationRequest',
       handler: async () => provider.BackchannelAuthenticationRequest.revokeByGrantId(grantId),
     },
-    ...(marked ? [] : [{ name: 'Grant' as const, handler: destroyGrant }]),
   ];
 
   const { succeededNames: succeededModels, failedTasks } = await runNamedTasksWithSummary({
@@ -58,22 +66,14 @@ export const revokeGrantChain = async (provider: Provider, grantId: string) => {
     normalizeCause: serializeErrorCause,
   });
 
-  const revocationError = (failedModels: typeof failedTasks) =>
-    new RequestError(
-      { code: 'oidc.failed_to_revoke_grant', status: 500 },
-      { details: { succeededModels, failedModels } }
-    );
-
   if (failedTasks.length > 0) {
-    throw revocationError(failedTasks);
+    throw revocationError(succeededModels, failedTasks);
   }
 
-  if (marked) {
-    try {
-      await destroyGrant();
-    } catch (error: unknown) {
-      throw revocationError([{ name: 'Grant', cause: serializeErrorCause(error) }]);
-    }
+  try {
+    await provider.Grant.adapter.destroy(grantId);
+  } catch (error: unknown) {
+    throw revocationError(succeededModels, [{ name: 'Grant', cause: serializeErrorCause(error) }]);
   }
 };
 
