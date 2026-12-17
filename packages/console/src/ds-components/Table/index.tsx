@@ -1,7 +1,7 @@
 import { conditional } from '@silverhand/essentials';
 import classNames from 'classnames';
 import type { ReactNode } from 'react';
-import { Fragment } from 'react';
+import { Fragment, useRef } from 'react';
 import type { FieldPath, FieldValues } from 'react-hook-form';
 
 import type { Props as PaginationProps } from '@/ds-components/Pagination';
@@ -40,9 +40,9 @@ type Props<
   readonly rowClassName?: (row: TFieldValues, index: number) => string | undefined;
   /** The CSS className for the table container. */
   readonly className?: string;
-  /** The CSS className for the header table. */
+  /** The CSS className for the table header. */
   readonly headerTableClassName?: string;
-  /** The CSS className for the body table wrapper. */
+  /** The CSS className for the scrollable table wrapper. */
   readonly bodyTableWrapperClassName?: string;
   /**
    * Determines whether the table is in the loading state or not.
@@ -98,6 +98,7 @@ function Table<
   onRetry,
   footer,
 }: Props<TFieldValues, TName>) {
+  const headerRef = useRef<HTMLTableSectionElement>(null);
   const totalColspan = columns.reduce((result, { colSpan }) => {
     return result + (colSpan ?? 1);
   }, 0);
@@ -116,34 +117,35 @@ function Table<
             <div className={styles.filter}>{filter}</div>
           </div>
         )}
-        {hasTableHeader && (
-          <table
-            className={classNames(
-              styles.headerTable,
-              filter && styles.hideTopBorderRadius,
-              headerTableClassName
-            )}
-          >
-            <thead>
-              <tr>
-                {columns.map(({ title, colSpan, dataIndex }) => (
-                  <th key={dataIndex} colSpan={colSpan}>
-                    {title}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-          </table>
-        )}
         <OverlayScrollbar
           className={classNames(
-            styles.bodyTable,
-            !hasTableHeader && styles.roundedTopCorners,
+            styles.tableWrapper,
             isEmpty && styles.empty,
             bodyTableWrapperClassName
           )}
+          events={{
+            updated: (instance) => {
+              // Keep focused controls below the sticky header when tabbing backwards.
+              const { viewport } = instance.elements();
+              viewport.style.setProperty(
+                'scroll-padding-top',
+                `${headerRef.current?.offsetHeight ?? 0}px`
+              );
+            },
+          }}
         >
           <table>
+            {hasTableHeader && (
+              <thead ref={headerRef} className={classNames(styles.header, headerTableClassName)}>
+                <tr>
+                  {columns.map(({ title, colSpan, dataIndex }) => (
+                    <th key={dataIndex} scope="col" colSpan={colSpan}>
+                      {title}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+            )}
             <tbody>
               {isLoading &&
                 (loadingSkeleton ?? (
@@ -153,10 +155,10 @@ function Table<
                   />
                 ))}
               {hasError && (
-                <TableError columns={columns.length} content={errorMessage} onRetry={onRetry} />
+                <TableError columns={totalColspan} content={errorMessage} onRetry={onRetry} />
               )}
               {isEmpty && (
-                <TableEmptyWrapper columns={columns.length}>{placeholder}</TableEmptyWrapper>
+                <TableEmptyWrapper columns={totalColspan}>{placeholder}</TableEmptyWrapper>
               )}
               {isLoaded &&
                 rowGroups.map(({ key, label, labelRowClassName, labelClassName, data }) => (

@@ -31,37 +31,26 @@
     width: 100%;
   }
 
-  .headerTable {
+  .header {
+    @include _.z-index(front);
+    position: sticky;
+    top: 0;
     background-color: var(--color-layer-1);
-    border-radius: 12px 12px 0 0;
-    padding: 0 _.unit(3);
 
-    thead {
-      tr {
-        th {
-          font: var(--font-label-2);
-          color: var(--color-text);
-          border-bottom: unset;
-          padding: _.unit(3);
-          text-align: start;
-        }
-      }
-    }
-
-    &.hideTopBorderRadius {
-      border-radius: 0;
+    th {
+      font: var(--font-label-2);
+      color: var(--color-text);
+      border-bottom: unset;
+      padding: _.unit(3);
+      text-align: start;
     }
   }
 
-  .bodyTable {
+  .tableWrapper {
     overflow-y: auto;
     padding: 0 _.unit(3) _.unit(3);
     background-color: var(--color-layer-1);
-    border-radius: 0 0 12px 12px;
-
-    &.roundedTopCorners {
-      border-radius: 12px;
-    }
+    border-radius: 12px;
 
     tbody {
       tr {
@@ -89,12 +78,12 @@
 
       table {
         height: 100%;
-
-        tbody {
-          height: 100%;
-        }
       }
     }
+  }
+
+  .filterContainer + .tableWrapper {
+    border-radius: 0 0 12px 12px;
   }
 
   &.hasBorder {
@@ -107,29 +96,19 @@
       }
     }
 
-    .headerTable {
+    .tableWrapper {
       padding: 0;
       border: 1px solid var(--color-divider);
 
-      tr th:first-child {
-        padding-inline-start: _.unit(7);
+      thead th {
+        border-bottom: 1px solid var(--color-divider);
       }
 
-      tr th:last-child {
-        padding-inline-end: _.unit(7);
-      }
-    }
-
-    .bodyTable {
-      padding: 0;
-      border: 1px solid var(--color-divider);
-      border-top: unset;
-
-      tr {
+      tbody tr {
         height: 56px;
       }
 
-      tr:first-child :is(td, th) {
+      tbody tr:first-child :is(td, th) {
         border-top: 1px solid transparent;
       }
 
@@ -143,7 +122,7 @@
     }
   }
 
-  .bodyTable tr.hoverEffect:hover {
+  .tableWrapper tr.hoverEffect:hover {
     background: var(--color-hover);
 
     :is(td, th) {
@@ -171,26 +150,10 @@
     }
   }
 
-  &.hasBorder .bodyTable tr.hoverEffect:hover {
+  &.hasBorder .tableWrapper tr.hoverEffect:hover {
     :is(td, th):first-child,
     :is(td, th):last-child {
       border-radius: 0;
-    }
-  }
-
-  &.hasBorder .bodyTable.roundedTopCorners {
-    tr:first-child {
-      :is(td, th) {
-        border-top: 1px solid var(--color-divider);
-      }
-
-      :is(td, th):first-child {
-        border-top-left-radius: 12px;
-      }
-
-      :is(td, th):last-child {
-        border-top-right-radius: 12px;
-      }
     }
   }
 }
