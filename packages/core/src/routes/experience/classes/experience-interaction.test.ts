@@ -610,11 +610,13 @@ describe('ExperienceInteraction class', () => {
     it.each([
       {
         name: 'remembers username when registering via the profile',
+        identifier: SignInIdentifier.Username,
         user: { ...mockUser, username: 'new-user' },
         expected: { type: 'identifier', identifier: SignInIdentifier.Username },
       },
       {
         name: 'clears an old hint when the registered user has no password',
+        identifier: SignInIdentifier.Username,
         user: {
           ...mockUser,
           username: 'new-user',
@@ -625,13 +627,17 @@ describe('ExperienceInteraction class', () => {
       },
       {
         name: 'clears an old hint when the registered user has no username',
+        identifier: SignInIdentifier.Email,
         user: { ...mockUser, username: null },
         expected: null,
       },
-    ])('$name without an identify or create proof', async ({ user, expected }) => {
+    ])('$name without an identify or create proof', async ({ identifier, user, expected }) => {
       const { experienceInteraction, signInContext } = createSignInInteraction({
         interactionEvent: InteractionEvent.Register,
-        signInExperienceOverrides: { showLastSignInMethod: true },
+        signInExperienceOverrides: {
+          showLastSignInMethod: true,
+          signUp: { identifiers: [identifier], password: false, verify: false },
+        },
         interactionResult: { authenticationProofs: [passwordProof(AuthenticationProofRole.Bind)] },
         user,
       });
