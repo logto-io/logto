@@ -38,10 +38,6 @@ export type RevokeAccessAction = Extract<
   PendingStepUpAction,
   { type: 'revoke-grant' | 'revoke-application-access' | 'revoke-organization-access' }
 >;
-export type ApplicationRevocation = Extract<
-  RevokeAccessAction,
-  { type: 'revoke-application-access' }
->;
 export type RevokeAction =
   | RevokeAccessAction
   | Extract<PendingStepUpAction, { type: 'revoke-session' }>;

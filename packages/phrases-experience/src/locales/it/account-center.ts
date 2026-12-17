@@ -304,7 +304,6 @@ const account_center = {
       '{{app}} perderà l’accesso a {{organization}} su tutti i dispositivi. La tua appartenenza e le autorizzazioni per il tuo account personale o altre organizzazioni non cambieranno.',
     revoke_all: 'Revoca tutti gli accessi',
     revoke_all_title: 'Revocare tutti gli accessi?',
-    revocation_incomplete: 'Revoca incompleta. Riprova.',
     revoke_all_description:
       '{{app}} perderà l’accesso al tuo account su tutti i dispositivi e tutti i consensi per le organizzazioni verranno rimossi per questa app. La tua sessione resterà attiva. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
     revoke_personal_description:

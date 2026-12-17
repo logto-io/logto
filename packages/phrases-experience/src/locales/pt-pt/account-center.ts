@@ -302,7 +302,6 @@ const account_center = {
       'O acesso de {{app}} a {{organization}} será revogado em todos os dispositivos. A sua adesão e as permissões concedidas para a sua conta pessoal e outras organizações mantêm-se.',
     revoke_all: 'Revogar todo o acesso',
     revoke_all_title: 'Revogar todo o acesso?',
-    revocation_incomplete: 'A revogação não foi concluída. Tente novamente.',
     revoke_all_description:
       'O acesso de {{app}} à sua conta será revogado em todos os dispositivos e serão removidos todos os consentimentos de organizações para esta aplicação. A sua sessão continuará ativa. Para restaurar o acesso, terá de autorizar novamente a aplicação.',
     revoke_personal_description:

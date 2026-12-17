@@ -301,7 +301,6 @@ const account_center = {
       '{{app}} uygulamasının {{organization}} erişimi tüm cihazlarda iptal edilir. Üyeliğiniz, kişisel hesabınıza ve diğer kuruluşlara erişim izinleri değişmez.',
     revoke_all: 'Tüm erişimi iptal et',
     revoke_all_title: 'Tüm erişim iptal edilsin mi?',
-    revocation_incomplete: 'Erişim tamamen iptal edilemedi. Lütfen tekrar deneyin.',
     revoke_all_description:
       '{{app}} uygulamasının hesabınıza erişimi tüm cihazlarda iptal edilir ve bu uygulamanın tüm kuruluş izinleri kaldırılır. Oturumunuz açık kalır. Erişimi geri yüklemek için uygulamaya yeniden izin vermeniz gerekir.',
     revoke_personal_description:

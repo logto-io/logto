@@ -301,7 +301,6 @@ const account_center = {
       'Aplikacja {{app}} straci dostęp do organizacji {{organization}} na wszystkich urządzeniach. Twoje członkostwo i uprawnienia dostępu do konta osobistego i innych organizacji nie zmienią się.',
     revoke_all: 'Cofnij cały dostęp',
     revoke_all_title: 'Cofnąć cały dostęp?',
-    revocation_incomplete: 'Nie udało się w pełni cofnąć dostępu. Spróbuj ponownie.',
     revoke_all_description:
       'Aplikacja {{app}} straci dostęp do Twojego konta na wszystkich urządzeniach oraz wszystkie zgody na dostęp do organizacji. Twoja sesja pozostanie aktywna. Aby przywrócić dostęp, musisz ponownie autoryzować aplikację.',
     revoke_personal_description:

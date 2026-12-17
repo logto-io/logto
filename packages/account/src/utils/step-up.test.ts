@@ -297,14 +297,8 @@ describe('pending step-up', () => {
   it.each([
     { type: 'revoke-organization-access', applicationId: 'taskboard' },
     { type: 'revoke-organization-access', applicationId: 'taskboard', organizationId: '' },
-    { type: 'revoke-application-access', applicationId: '', applicationName: 'TaskBoard' },
-    { type: 'revoke-application-access', applicationId: 'taskboard' },
-    {
-      type: 'revoke-application-access',
-      applicationId: 'taskboard',
-      applicationName: 'TaskBoard',
-      organizationId: 'marketing',
-    },
+    { type: 'revoke-application-access', applicationId: '' },
+    { type: 'revoke-application-access', applicationId: 'taskboard', organizationId: 'marketing' },
   ])('discards invalid revocation input: %j', (action) => {
     sessionStorage.setItem(
       'logto:account-center:pending-step-up',

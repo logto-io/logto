@@ -308,7 +308,6 @@ const account_center = {
       '{{app}} perdra l’accès à {{organization}} sur tous les appareils. Votre adhésion et les accès accordés à votre compte personnel ou à d’autres organisations ne changeront pas.',
     revoke_all: 'Révoquer tous les accès',
     revoke_all_title: 'Révoquer tous les accès ?',
-    revocation_incomplete: 'La révocation est incomplète. Veuillez réessayer.',
     revoke_all_description:
       '{{app}} perdra l’accès à votre compte sur tous les appareils et toutes les autorisations d’organisation de cette application seront supprimées. Votre session restera ouverte. Pour rétablir l’accès, vous devrez à nouveau autoriser l’application.',
     revoke_personal_description:

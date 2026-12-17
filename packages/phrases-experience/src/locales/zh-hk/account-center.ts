@@ -279,7 +279,6 @@ const account_center = {
       '將撤銷 {{app}} 在所有裝置上存取 {{organization}} 的權限。你的組織成員資格、個人授權及其他組織的授權不變。',
     revoke_all: '撤銷全部授權',
     revoke_all_title: '撤銷全部授權？',
-    revocation_incomplete: '授權尚未完全撤銷，請重試。',
     revoke_all_description:
       '將撤銷 {{app}} 在所有裝置上存取你帳戶的權限，並清除這個應用程式的所有組織授權。你將保持登入狀態。如需恢復存取權限，你必須重新授權。',
     revoke_personal_description:

@@ -27,7 +27,6 @@ import {
   normalizeGrantRows,
   removeRevokedAccess,
   type AccountSession,
-  type ApplicationRevocation,
   type GrantedAppRow,
   type RevokeAction,
 } from './utils';
@@ -48,7 +47,6 @@ const Sessions = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<AccountSession>();
   const [revoking, setRevoking] = useState<RevokeAction>();
-  const [incompleteRevocations, setIncompleteRevocations] = useState<ApplicationRevocation[]>([]);
   const handleError = useErrorHandler();
   const isFetchingRef = useRef(false);
   const hasAutoLoadedRef = useRef(false);
@@ -128,18 +126,6 @@ const Sessions = () => {
 
   const syncAfterRevoke = useCallback(
     async (action: RevokeAction, error: unknown, isResumed: boolean) => {
-      const status = error instanceof HTTPError ? error.response.status : undefined;
-      const possiblyIncomplete = Boolean(error) && (status === undefined || status >= 500);
-      if (action.type === 'revoke-application-access') {
-        // Session cleanup can fail after the last grant and consent disappear from the list.
-        setIncompleteRevocations((previous) => {
-          const others = previous.filter(
-            ({ applicationId }) => applicationId !== action.applicationId
-          );
-          return possiblyIncomplete ? [...others, action] : others;
-        });
-      }
-
       if (!error && !isResumed) {
         if (action.type === 'revoke-session') {
           setSessions((previous) =>
@@ -151,6 +137,8 @@ const Sessions = () => {
       }
 
       // Signing out a device also revokes its grants. A failed DELETE may have changed access.
+      const status = error instanceof HTTPError ? error.response.status : undefined;
+      const possiblyIncomplete = Boolean(error) && (status === undefined || status >= 500);
       const refresh =
         showConsents &&
         action.type !== 'revoke-grant' &&
@@ -259,11 +247,7 @@ const Sessions = () => {
 
   const currentSession = sessions?.find((item) => item.isCurrent);
   const otherSessions = sessions?.filter((item) => !item.isCurrent) ?? [];
-  const apps = hasGrantLoadingError ? [] : grantRows;
-  const retryRows = incompleteRevocations.filter(
-    ({ applicationId }) => !apps.some((app) => app.applicationId === applicationId)
-  );
-  const rows = [...apps, ...retryRows];
+  const rows = hasGrantLoadingError ? [] : grantRows;
 
   return (
     <>

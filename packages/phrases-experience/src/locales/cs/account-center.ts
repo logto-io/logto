@@ -299,7 +299,6 @@ const account_center = {
       'Aplikace {{app}} ztratí přístup k organizaci {{organization}} na všech zařízeních. Vaše členství a oprávnění k osobnímu účtu a dalším organizacím se nezmění.',
     revoke_all: 'Zrušit veškerý přístup',
     revoke_all_title: 'Zrušit veškerý přístup?',
-    revocation_incomplete: 'Zrušení přístupu nebylo dokončeno. Zkuste to prosím znovu.',
     revoke_all_description:
       'Aplikace {{app}} ztratí přístup k vašemu účtu na všech zařízeních a budou odstraněny všechny souhlasy s přístupem této aplikace k organizacím. Zůstanete přihlášeni. Pro obnovení přístupu musíte aplikaci znovu autorizovat.',
     revoke_personal_description:

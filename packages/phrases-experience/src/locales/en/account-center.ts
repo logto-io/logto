@@ -301,7 +301,6 @@ const account_center = {
       'This revokes {{app}}’s access to {{organization}} on all devices. Your membership and any access you’ve granted to your personal account or other organizations won’t change.',
     revoke_all: 'Revoke all access',
     revoke_all_title: 'Revoke all access?',
-    revocation_incomplete: 'Revocation incomplete. Please try again.',
     revoke_all_description:
       'This revokes {{app}}’s access to your account on all devices and clears all your organization consents for this app. You’ll stay signed in. You’ll need to authorize the app again to restore access.',
     revoke_personal_description:
