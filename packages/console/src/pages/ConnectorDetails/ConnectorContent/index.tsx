@@ -84,10 +84,11 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
       const { syncProfile, name, logo, logoDark, target, rawConfig, enableTokenStorage } = data;
       // Apply the raw config first to avoid losing data updated from other forms that are not
       // included in the form items.
-      // Explicitly SKIP falsy values removal logic (the last argument of `configParser()` method) for social connectors.
+      // Keep cleared fields in the parsed config (the last argument of `configParser()` method) so
+      // they override the raw config, then remove them along with other falsy values.
       const config = removeFalsyValues({
         ...rawConfig,
-        ...configParser(data, formItems, isSocialConnector),
+        ...configParser(data, formItems, true),
       });
 
       const payload = isSocialConnector
