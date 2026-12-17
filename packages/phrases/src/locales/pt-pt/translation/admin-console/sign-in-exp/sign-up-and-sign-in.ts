@@ -103,6 +103,9 @@ const sign_up_and_sign_in = {
       link: '"SSO Empresarial"',
       suffix: 'seção para configurar mais conectores empresariais.',
     },
+    show_last_sign_in_method: 'Mostrar o último método de início de sessão',
+    show_last_sign_in_method_description:
+      'Assinale o último método de início de sessão utilizado neste navegador em cada aplicação.',
     show_sso_branding_before_email_match:
       'Mostrar nomes e logótipos dos conectores SSO antes da correspondência do domínio de email',
     show_sso_branding_before_email_match_description:

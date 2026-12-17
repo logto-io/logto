@@ -61,6 +61,7 @@ const description = {
     "Per maggiore sicurezza, completa i dettagli dell'account qui sotto.",
   create_your_account: 'Crea il tuo account',
   sign_in_to_your_account: 'Accedi al tuo account',
+  last_used: 'Ultimo accesso',
   last_sign_in_method: 'Ultimo accesso con {{method}}',
   device_activation: 'Attivazione dispositivo',
   device_activation_description:

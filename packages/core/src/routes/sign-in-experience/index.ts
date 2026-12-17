@@ -184,6 +184,7 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
           signUpProfileFields,
           customUiCsp,
           usernamePolicy,
+          showLastSignInMethod,
           ...rest
         },
       } = ctx.guard;
@@ -478,6 +479,11 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
 
       const payload = {
         ...rest,
+        // Last sign-in method
+        ...conditional(
+          EnvSet.values.isDevFeaturesEnabled &&
+            showLastSignInMethod !== undefined && { showLastSignInMethod }
+        ),
         ...conditional(normalizedAdaptiveMfa && { adaptiveMfa: normalizedAdaptiveMfa }),
         ...conditional(
           filteredSocialSignInConnectorTargets && {
@@ -503,6 +509,12 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
         ...conditional(usernamePolicy && { usernamePolicy }),
         ...conditional(verificationCodePolicy && { verificationCodePolicy }),
       };
+
+      // A request can contain only settings that are unavailable on this instance.
+      if (Object.keys(payload).length === 0) {
+        ctx.body = currentSettings;
+        return next();
+      }
 
       ctx.body = await updateDefaultSignInExperience(payload);
 

@@ -60,11 +60,11 @@ export const identifierInputPlaceholderMap: { [K in IdentifierInputType]: TFuncK
   [SignInIdentifier.Username]: 'input.username',
 };
 
-export const identifierInputDescriptionMap: { [K in IdentifierInputType]: TFuncKey } = {
+export const identifierInputDescriptionMap = {
   [SignInIdentifier.Phone]: 'description.phone_number',
   [SignInIdentifier.Email]: 'description.email',
   [SignInIdentifier.Username]: 'description.username',
-};
+} as const satisfies Record<IdentifierInputType, TFuncKey>;
 
 export const getGeneralIdentifierErrorMessage = (
   enabledFields: IdentifierInputType[],

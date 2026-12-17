@@ -64,6 +64,7 @@ const description = {
     'Para mayor seguridad, por favor complete los detalles de su cuenta a continuación.',
   create_your_account: 'Cree su cuenta',
   sign_in_to_your_account: 'Inicie sesión en su cuenta',
+  last_used: 'Último acceso',
   last_sign_in_method: 'Último método de inicio de sesión: {{method}}',
   device_activation: 'Activación de dispositivo',
   device_activation_description:

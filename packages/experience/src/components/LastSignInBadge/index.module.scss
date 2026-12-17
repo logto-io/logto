@@ -1,0 +1,54 @@
+@use '@/shared/scss/underscore' as _;
+
+.badge {
+  display: inline-block;
+  padding: 3px _.unit(2);
+  border-radius: 99px;
+  background: var(--color-overlay-brand-hover);
+  color: var(--color-type-link);
+  font: var(--font-label-3);
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.buttonLabel {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  margin-inline: _.unit(-6) _.unit(-1);
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+
+  .title,
+  .hint {
+    max-width: calc(100% - 64px);
+    overflow-wrap: anywhere;
+  }
+
+  .title {
+    margin-inline-end: _.unit(1);
+  }
+
+  .hint {
+    position: absolute;
+    inset-inline-end: 0;
+    line-height: 0;
+  }
+
+  &.stacked {
+    min-height: _.unit(12);
+
+    .hint {
+      position: static;
+      margin-inline-end: _.unit(1);
+    }
+
+    .badge {
+      background: none;
+      padding-block: 0;
+    }
+  }
+}

@@ -1,10 +1,17 @@
 @use '@/shared/scss/underscore' as _;
 
-.lastSignInMethod {
-  @include _.text-hint;
-  margin: _.unit(-3) 0 _.unit(4);
-  text-align: center;
-  overflow-wrap: anywhere;
+.identifierHint {
+  text-align: end;
+  margin-bottom: _.unit(2);
+}
+
+.singleSignOnOptions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: _.unit(2);
+  margin-bottom: _.unit(4);
 }
 
 .main,
@@ -25,11 +32,16 @@
 }
 
 .checkboxForSsoOnly {
+  width: 100%;
+  margin-top: _.unit(4);
   justify-content: center;
 }
 
-.createAccount,
 .singleSignOn {
+  text-align: center;
+}
+
+.createAccount {
   text-align: center;
   margin-bottom: _.unit(4);
 }

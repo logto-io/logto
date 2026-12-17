@@ -63,6 +63,7 @@ const description = {
     'Для додаткової безпеки, будь ласка, заповніть наведені нижче дані облікового запису.',
   create_your_account: 'Створіть свій обліковий запис',
   sign_in_to_your_account: 'Увійдіть до свого облікового запису',
+  last_used: 'Останній вхід',
   last_sign_in_method: 'Останній спосіб входу: {{method}}',
   device_activation: 'Активація пристрою',
   device_activation_description:

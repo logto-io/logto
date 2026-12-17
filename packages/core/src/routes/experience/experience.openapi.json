@@ -158,7 +158,7 @@
                   "properties": {
                     "signInMethod": {
                       "x-logto-dev-feature": true,
-                      "description": "The method used to sign in, for display on the next visit. A null value clears the previous hint. Omitted when the interaction did not complete a sign-in."
+                      "description": "When enabled, the method used to sign in or register, for display on the next visit. A null value clears the previous hint. Omitted when disabled or when neither sign-in nor registration completed."
                     }
                   }
                 }

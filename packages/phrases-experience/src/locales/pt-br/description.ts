@@ -60,6 +60,7 @@ const description = {
   continue_with_more_information: 'Para maior segurança, preencha os detalhes da conta abaixo.',
   create_your_account: 'Crie sua conta',
   sign_in_to_your_account: 'Faça login na sua conta',
+  last_used: 'Último acesso',
   last_sign_in_method: 'Último método de login: {{method}}',
   device_activation: 'Ativação do dispositivo',
   device_activation_description:

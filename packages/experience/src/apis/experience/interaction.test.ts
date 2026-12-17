@@ -39,7 +39,7 @@ describe('interaction experience APIs', () => {
     });
 
     it('remembers only the method for the current application', async () => {
-      const signInMethod = { socialConnectorId: 'github' };
+      const signInMethod = { type: 'social', connectorId: 'github' };
       mockSubmit({ redirectTo: '/callback', signInMethod });
       await submitInteraction();
 
@@ -49,15 +49,16 @@ describe('interaction experience APIs', () => {
     });
 
     it('preserves the hint on failure or an unrelated redirect and clears it on null', async () => {
-      saveLastSignInMethod(SignInIdentifier.Email);
+      const method = { type: 'identifier', identifier: SignInIdentifier.Email } as const;
+      saveLastSignInMethod(method);
       const json = jest.fn().mockRejectedValue(new Error('MFA required'));
       mockedApiPost.mockReturnValueOnce({ json } as unknown as ReturnType<typeof api.post>);
       await expect(submitInteraction()).rejects.toThrow('MFA required');
-      expect(getLastSignInMethod()).toBe(SignInIdentifier.Email);
+      expect(getLastSignInMethod()).toEqual(method);
 
       mockSubmit({ redirectTo: '/callback' });
       await submitInteraction();
-      expect(getLastSignInMethod()).toBe(SignInIdentifier.Email);
+      expect(getLastSignInMethod()).toEqual(method);
 
       mockSubmit({ redirectTo: '/callback', signInMethod: null });
       await submitInteraction();
@@ -68,7 +69,10 @@ describe('interaction experience APIs', () => {
       jest.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
         throw new Error('Storage unavailable');
       });
-      const response = { redirectTo: '/callback', signInMethod: SignInIdentifier.Email };
+      const response = {
+        redirectTo: '/callback',
+        signInMethod: { type: 'identifier', identifier: SignInIdentifier.Email },
+      };
       mockSubmit(response);
       await expect(submitInteraction()).resolves.toEqual(response);
     });

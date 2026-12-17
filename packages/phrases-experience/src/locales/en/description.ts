@@ -61,6 +61,7 @@ const description = {
   continue_with_more_information: 'For added security, please complete below account details.',
   create_your_account: 'Create your account',
   sign_in_to_your_account: 'Sign in to your account',
+  last_used: 'Last used',
   last_sign_in_method: 'Last signed in with {{method}}',
   device_activation: 'Device activation',
   device_activation_description:

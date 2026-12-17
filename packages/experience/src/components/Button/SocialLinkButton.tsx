@@ -2,12 +2,14 @@ import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedLoader } from 'use-debounced-loader';
 
+import { LastSignInButtonLabel } from '@/components/LastSignInBadge';
 import RotatingRingIcon from '@/shared/components/Button/RotatingRingIcon';
 import styles from '@/shared/components/Button/index.module.scss';
 
 import socialLinkButtonStyles from './SocialLinkButton.module.scss';
 
 export type Props = {
+  readonly isLastUsed?: boolean;
   readonly isDisabled?: boolean;
   readonly isLoading?: boolean;
   readonly className?: string;
@@ -18,6 +20,7 @@ export type Props = {
 };
 
 const SocialLinkButton = ({
+  isLastUsed,
   isDisabled,
   isLoading = false,
   className,
@@ -31,9 +34,10 @@ const SocialLinkButton = ({
     i18n: { language },
   } = useTranslation();
 
-  const localName = name[language] ?? name.en;
+  const localName = name[language]?.trim() ? name[language] : name.en;
 
   const isLoadingActive = useDebouncedLoader(isLoading, 300);
+  const title = t('action.sign_in_with', { name: localName });
 
   return (
     <button
@@ -57,11 +61,15 @@ const SocialLinkButton = ({
           <RotatingRingIcon />
         </span>
       )}
-      <div className={socialLinkButtonStyles.name}>
-        <div className={socialLinkButtonStyles.placeHolder} />
-        <span>{t('action.sign_in_with', { name: localName })}</span>
-        <div className={socialLinkButtonStyles.placeHolder} />
-      </div>
+      {isLastUsed ? (
+        <LastSignInButtonLabel title={title} />
+      ) : (
+        <div className={socialLinkButtonStyles.name}>
+          <div className={socialLinkButtonStyles.placeHolder} />
+          <span>{title}</span>
+          <div className={socialLinkButtonStyles.placeHolder} />
+        </div>
+      )}
     </button>
   );
 };

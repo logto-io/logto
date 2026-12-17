@@ -58,6 +58,7 @@ const description = {
   continue_with_more_information: 'لزيادة الأمان، يرجى استكمال تفاصيل الحساب أدناه.',
   create_your_account: 'إنشاء حسابك',
   sign_in_to_your_account: 'تسجيل الدخول إلى حسابك',
+  last_used: 'آخر تسجيل دخول',
   last_sign_in_method: 'آخر مرة سجّلت فيها الدخول باستخدام {{method}}',
   device_activation: 'تفعيل الجهاز',
   device_activation_description:

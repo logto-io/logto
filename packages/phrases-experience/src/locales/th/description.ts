@@ -60,6 +60,7 @@ const description = {
   continue_with_more_information: 'เพื่อความปลอดภัย กรุณากรอกรายละเอียดบัญชีด้านล่างให้ครบถ้วน',
   create_your_account: 'สร้างบัญชีของคุณ',
   sign_in_to_your_account: 'เข้าสู่บัญชีของคุณ',
+  last_used: 'ใช้ล่าสุด',
   last_sign_in_method: 'เข้าสู่ระบบครั้งล่าสุดด้วย {{method}}',
   device_activation: 'เปิดใช้งานอุปกรณ์',
   device_activation_description:

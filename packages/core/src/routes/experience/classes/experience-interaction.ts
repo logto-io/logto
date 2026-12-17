@@ -2,7 +2,6 @@
 
 import { appInsights } from '@logto/app-insights/node';
 import {
-  AdditionalIdentifier,
   AuthenticationContextMode,
   AuthenticationFactor,
   AuthenticationFactorClass,
@@ -106,7 +105,7 @@ import { UserUpdateLibrary } from './libraries/user-update-library.js';
 import { Mfa } from './mfa.js';
 import { Profile } from './profile.js';
 import { TrustedDevice } from './trusted-device.js';
-import { toUserSocialIdentityData } from './utils.js';
+import { toSignInMethodHint, toUserSocialIdentityData } from './utils.js';
 import {
   buildVerificationRecord,
   type VerificationRecord,
@@ -1171,6 +1170,13 @@ export default class ExperienceInteraction {
       aggregateAuthenticationContext(this.countedAuthenticationProofs)
     );
 
+    // Last sign-in method
+    const { showLastSignInMethod } = await this.signInExperienceValidator.getSignInExperienceData();
+    const signInMethod =
+      EnvSet.values.isDevFeaturesEnabled && showLastSignInMethod
+        ? this.getSignInMethodHint()
+        : undefined;
+
     // Revalidate the new profile data if any
     await this.profile.validateAvailability();
 
@@ -1371,7 +1377,7 @@ export default class ExperienceInteraction {
       }
     );
 
-    this.ctx.body = removeUndefinedKeys({ redirectTo, signInMethod: this.signInMethodHint });
+    this.ctx.body = removeUndefinedKeys({ redirectTo, signInMethod });
 
     this.ctx.assignReleaseOnSuccessInteractionHookResult({ userId: user.id });
 
@@ -2317,38 +2323,30 @@ export default class ExperienceInteraction {
     );
   }
 
-  private get signInMethodHint(): Nullable<SignInMethodHint> | undefined {
-    // Last sign-in method
-    if (!EnvSet.values.isDevFeaturesEnabled || this.interactionEvent !== InteractionEvent.SignIn) {
-      return undefined;
-    }
-
-    // Keep the original identification even if an additional factor was required later.
+  private getSignInMethodHint(): Nullable<SignInMethodHint> {
     const proof = this.authenticationProofs.proofs.find(
-      ({ role }) => role === AuthenticationProofRole.Identify
+      ({ role }) =>
+        role === AuthenticationProofRole.Identify || role === AuthenticationProofRole.Create
     );
-    const record = this.verificationRecordsArray.find(({ id }) => id === proof?.id);
-
-    switch (record?.type) {
-      case VerificationType.Password:
-      case VerificationType.EmailVerificationCode:
-      case VerificationType.PhoneVerificationCode: {
-        return record.identifier.type === AdditionalIdentifier.UserId
-          ? null
-          : record.identifier.type;
-      }
-      case VerificationType.Social: {
-        return { socialConnectorId: record.connectorId };
-      }
-      case VerificationType.EnterpriseSso:
-      case VerificationType.SignInPasskey: {
-        return record.type;
-      }
-      default: {
-        // Clear a previous hint if the new method has no reusable sign-in option.
-        return null;
-      }
+    if (!proof) {
+      return null;
     }
+
+    const record = this.verificationRecordsArray.find(({ id }) => id === proof.id);
+
+    if (record) {
+      return toSignInMethodHint(record);
+    }
+
+    // Enrollment can replace the original code record. A one-time token also proves
+    // email, so only fall back to the factor when the original record is missing.
+    if (proof.factor === AuthenticationFactor.Email) {
+      return { type: 'identifier', identifier: SignInIdentifier.Email };
+    }
+    if (proof.factor === AuthenticationFactor.Phone) {
+      return { type: 'identifier', identifier: SignInIdentifier.Phone };
+    }
+    return null;
   }
 
   private get hasVerifiedSsoIdentity() {
