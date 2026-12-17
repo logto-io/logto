@@ -122,7 +122,7 @@ export const fCaptchaEndpointGuard = z
     return value;
   });
 
-const fCaptchaKeyGuard = z.string().min(1).regex(/\S/);
+const fCaptchaKeyGuard = z.string().regex(/\S/);
 
 export const fCaptchaConfigGuard = z.object({
   type: z.literal(CaptchaType.FCaptcha),

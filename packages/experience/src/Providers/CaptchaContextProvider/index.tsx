@@ -1,7 +1,6 @@
 import { CaptchaType, RecaptchaEnterpriseMode, Theme } from '@logto/schemas';
 import { useMemo, useContext, useCallback, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useLocation } from 'react-router-dom';
 
 import useToast from '@/hooks/use-toast';
 
@@ -10,7 +9,7 @@ import PageContext from '../PageContextProvider/PageContext';
 import CaptchaContext, { type CaptchaContextType } from './CaptchaContext';
 import { loadCapWidget, solveCapWidget } from './cap';
 import { scriptId } from './constant';
-import { FCaptchaSession } from './fcaptcha';
+import { type FCaptchaSession } from './fcaptcha';
 import { loadFriendlyCaptchaSdk, solveFriendlyCaptchaWidget } from './friendly-captcha';
 import { executeGeetest, loadGeetest } from './geetest';
 import { getScript } from './utils';
@@ -22,8 +21,7 @@ type Props = {
 const CaptchaContextProvider = ({ children }: Props) => {
   const { experienceSettings, theme } = useContext(PageContext);
   const widgetRef = useRef<HTMLDivElement>(null);
-  const fCaptcha = useRef<FCaptchaSession>();
-  const { key } = useLocation();
+  const fCaptchaRef = useRef<FCaptchaSession>();
   const { setToast } = useToast();
   const { t, i18n } = useTranslation();
 
@@ -31,24 +29,6 @@ const CaptchaContextProvider = ({ children }: Props) => {
   const captchaConfig = experienceSettings?.captchaConfig;
 
   const isCaptchaRequired = Boolean(captchaPolicy?.enabled);
-
-  useEffect(() => {
-    if (
-      isCaptchaRequired &&
-      captchaConfig?.type === CaptchaType.FCaptcha &&
-      captchaConfig.endpoint
-    ) {
-      const session = new FCaptchaSession(captchaConfig.siteKey, captchaConfig.endpoint);
-      // eslint-disable-next-line @silverhand/fp/no-mutation -- Keep the current route's session outside render state.
-      fCaptcha.current = session;
-
-      return () => {
-        // eslint-disable-next-line @silverhand/fp/no-mutation -- Drop the session before the next route submits.
-        fCaptcha.current = undefined;
-        session.destroy();
-      };
-    }
-  }, [captchaConfig, isCaptchaRequired, key]);
 
   const initCaptcha = useCallback(() => {
     if (!isCaptchaRequired || !captchaConfig || captchaConfig.type === CaptchaType.FCaptcha) {
@@ -105,11 +85,7 @@ const CaptchaContextProvider = ({ children }: Props) => {
 
     if (captchaConfig.type === CaptchaType.FCaptcha) {
       try {
-        if (!fCaptcha.current) {
-          throw new Error('FCaptcha is not initialized');
-        }
-
-        return await fCaptcha.current.execute();
+        return await fCaptchaRef.current?.execute();
       } catch (error: unknown) {
         if (!(error instanceof DOMException && error.name === 'AbortError')) {
           setToast(t('error.captcha_verification_failed'));
@@ -224,6 +200,7 @@ const CaptchaContextProvider = ({ children }: Props) => {
       isCaptchaRequired,
       executeCaptcha,
       captchaConfig,
+      fCaptchaRef,
       widgetRef,
     }),
     [isCaptchaRequired, executeCaptcha, captchaConfig, widgetRef]

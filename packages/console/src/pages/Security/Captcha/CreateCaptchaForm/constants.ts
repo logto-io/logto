@@ -211,6 +211,8 @@ const fCaptchaReadme = `
 - **Site key**: The site key you set above.
 - **Secret key**: The value of \`FCAPTCHA_VERIFY_SECRET\`, not the signing key.
 
+If you use Bring your UI, call \`execute('interaction')\` on your FCaptcha instance. Logto rejects tokens with any other action.
+
 ${enableCaptchaReadme}
 `;
 

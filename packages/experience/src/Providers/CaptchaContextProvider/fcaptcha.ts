@@ -15,11 +15,15 @@ export class FCaptchaSession {
     const attempt = new AbortController();
     this.pending = attempt;
 
+    if (!(await this.session)) {
+      this.ensureActive(attempt);
+      this.session = this.initialize();
+    }
+
     const session = await this.session;
     this.ensureActive(attempt);
 
     if (!session) {
-      this.session = this.initialize();
       throw new Error('FCaptcha failed to initialize');
     }
 

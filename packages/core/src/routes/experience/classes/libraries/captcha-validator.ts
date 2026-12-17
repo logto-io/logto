@@ -18,6 +18,8 @@ import { z } from 'zod';
 import { type LogEntry } from '#src/middleware/koa-audit-log.js';
 import { ssrfProtectedFetch } from '#src/utils/outbound-request.js';
 
+import { getFCaptchaError } from './fcaptcha-response.js';
+
 const DEFAULT_SCORE_THRESHOLD = 0.5;
 
 /**
@@ -232,21 +234,13 @@ export class CaptchaValidator {
       );
 
       if (response.status !== 200) {
+        await response.body?.cancel();
         throw new Error('Unexpected FCaptcha response status');
       }
 
-      // Hosted observe mode can report success even for a rejected submission.
-      const result = z
-        .object({
-          success: z.literal(true),
-          hostname: z.string().min(1),
-          action: z.literal('interaction'),
-          'error-codes': z.array(z.string()).max(0).optional(),
-          would_reject: z.literal(false).optional(),
-        })
-        .safeParse(await response.json());
-      const success = result.success && result.data.hostname === hostname;
-      this.log.append({ success });
+      const errorMessage = getFCaptchaError(await response.json(), hostname);
+      const success = errorMessage === undefined;
+      this.log.append({ success, errorMessage });
 
       return success;
     } catch {

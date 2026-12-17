@@ -143,24 +143,27 @@ describe('CaptchaValidator - FCaptcha', () => {
         redirect: 'error',
       }
     );
-    expect(append).toHaveBeenCalledWith({ success: true });
+    expect(append).toHaveBeenCalledWith({ success: true, errorMessage: undefined });
   });
 
   it.each([
-    { success: false, 'error-codes': ['invalid-input-response'] },
-    { success: false, 'error-codes': ['timeout-or-duplicate'] },
-    { ...accepted, hostname: 'other.example.com' },
-    { ...accepted, action: 'checkout' },
-    { ...accepted, would_reject: true },
-    { ...accepted, 'error-codes': ['invalid-input-response'] },
-    { ...accepted, success: 'true' },
-    { success: true },
-  ])('rejects an invalid verification result: %j', async (result) => {
+    [{ success: false, 'error-codes': ['invalid-input-secret'] }, 'invalid-input-secret'],
+    [{ success: false, 'error-codes': ['timeout-or-duplicate'] }, 'timeout-or-duplicate'],
+    [{ success: false, 'error-codes': ['secret_key'] }, 'Invalid FCaptcha response'],
+    [{ success: false }, 'FCaptcha rejected the token'],
+    [{ ...accepted, hostname: 'other.example.com' }, 'FCaptcha hostname mismatch'],
+    [{ ...accepted, action: 'checkout' }, 'FCaptcha action mismatch'],
+    [{ ...accepted, would_reject: true }, 'FCaptcha flagged the token in observe mode'],
+    [{ ...accepted, 'error-codes': ['invalid-input-response'] }, 'invalid-input-response'],
+    [{ ...accepted, success: 'true' }, 'Invalid FCaptcha response'],
+    [{ success: true }, 'FCaptcha hostname mismatch'],
+  ])('rejects and logs the reason for %j', async (result, errorMessage) => {
     ssrfProtectedFetch.mockResolvedValueOnce(Response.json(result));
-    const { log } = createLog();
+    const { log, append } = createLog();
     await expect(
       new CaptchaValidator(provider, log).verifyCaptcha('token', hostname)
     ).resolves.toBe(false);
+    expect(append).toHaveBeenCalledWith({ success: false, errorMessage });
   });
 
   it.each([new Response('invalid'), Response.json(accepted, { status: 503 })])(
@@ -171,6 +174,7 @@ describe('CaptchaValidator - FCaptcha', () => {
       await expect(
         new CaptchaValidator(provider, log).verifyCaptcha('token', hostname)
       ).resolves.toBe(false);
+      expect(response.bodyUsed).toBe(true);
     }
   );
 

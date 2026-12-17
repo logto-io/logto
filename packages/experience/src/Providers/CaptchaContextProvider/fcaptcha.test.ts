@@ -29,6 +29,19 @@ it('starts invisible collection without intercepting forms and executes afresh o
   expect(destroy).toHaveBeenCalledTimes(1);
 });
 
+it('retries a failed initialization on the first submission', async () => {
+  invisible.mockImplementationOnce(() => {
+    throw new Error('Failed to initialize');
+  });
+  const session = new FCaptchaSession('logto', 'https://captcha.example.com');
+  execute.mockResolvedValueOnce({ success: true, token: 'fresh' });
+
+  await expect(session.execute()).resolves.toBe('fresh');
+  expect(invisible).toHaveBeenCalledTimes(2);
+  expect(execute).toHaveBeenCalledTimes(1);
+  session.destroy();
+});
+
 it.each([{ success: false, token: 'invalid' }, { success: true, token: '' }, { success: true }])(
   'rejects an unsuccessful or incomplete score: %j',
   async (result) => {
