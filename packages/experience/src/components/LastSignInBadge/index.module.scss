@@ -11,44 +11,26 @@
   vertical-align: middle;
 }
 
-.buttonLabel {
+.fieldBadge,
+button.withBadge > .badge {
+  border: 1px solid var(--color-overlay-brand-focused);
+  padding: 1px 8px;
+  background:
+    linear-gradient(var(--color-overlay-brand-hover), var(--color-overlay-brand-hover)),
+    var(--color-bg-body);
+}
+
+button.withBadge {
   position: relative;
-  flex: 1;
-  min-width: 0;
-  margin-inline: _.unit(-6) _.unit(-1);
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  justify-content: center;
-  text-align: center;
+  overflow: visible;
 
-  .title,
-  .hint {
-    max-width: calc(100% - 64px);
-    overflow-wrap: anywhere;
-  }
-
-  .title {
-    margin-inline-end: _.unit(1);
-  }
-
-  .hint {
+  > .badge {
     position: absolute;
-    inset-inline-end: 0;
-    line-height: 0;
-  }
-
-  &.stacked {
-    min-height: _.unit(12);
-
-    .hint {
-      position: static;
-      margin-inline-end: _.unit(1);
-    }
-
-    .badge {
-      background: none;
-      padding-block: 0;
-    }
+    inset-block-start: -11px;
+    inset-inline-end: 9px;
+    max-width: calc(100% - 20px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 }

@@ -41,6 +41,7 @@ const action = {
   back_to_current_account: "Torna all'account attuale",
   done: 'Fatto',
   close: 'Chiudi',
+  forget_sign_in_method: 'Dimentica il mio ultimo metodo di accesso',
   clear: 'Cancella',
 };
 

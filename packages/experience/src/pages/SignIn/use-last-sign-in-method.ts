@@ -1,10 +1,10 @@
 import { browserSupportsWebAuthn } from '@simplewebauthn/browser';
-import { useContext, useMemo } from 'react';
+import { useContext, useMemo, useState } from 'react';
 
 import PageContext from '@/Providers/PageContextProvider/PageContext';
 import { isDevFeaturesEnabled } from '@/constants/env';
 import type { useSieMethods } from '@/hooks/use-sie';
-import { getLastSignInMethod } from '@/utils/last-sign-in-method';
+import { getLastSignInMethod, saveLastSignInMethod } from '@/utils/last-sign-in-method';
 
 const useLastSignInMethod = ({
   signInMethods,
@@ -28,20 +28,31 @@ const useLastSignInMethod = ({
     experienceSettings?.showLastSignInMethod &&
     !isPreview &&
     optionCount > 1;
+  const [forgotten, setForgotten] = useState(false);
   const method = useMemo(() => (enabled ? getLastSignInMethod() : undefined), [enabled]);
 
-  if (method?.type === 'passkey' && !supportsPasskey) {
+  if (!method || forgotten) {
     return;
   }
 
   if (
-    method?.type === 'identifier' &&
-    !signInMethods.some(({ identifier }) => identifier === method.identifier)
+    (method.type === 'passkey' &&
+      (!supportsPasskey || (!passkeySignIn?.showPasskeyButton && signInMethods.length === 0))) ||
+    (method.type === 'identifier' &&
+      !signInMethods.some(({ identifier }) => identifier === method.identifier)) ||
+    (method.type === 'social' && !socialConnectors.some(({ id }) => id === method.connectorId)) ||
+    (method.type === 'sso' && !singleSignOnEnabled)
   ) {
     return;
   }
 
-  return method;
+  return {
+    method,
+    forget: () => {
+      saveLastSignInMethod(null);
+      setForgotten(true);
+    },
+  };
 };
 
 export default useLastSignInMethod;

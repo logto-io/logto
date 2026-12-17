@@ -41,6 +41,7 @@ const action = {
   back_to_current_account: 'Повернутися до поточного облікового запису',
   done: 'Готово',
   close: 'Закрити',
+  forget_sign_in_method: 'Забути останній спосіб входу',
   clear: 'Очистити',
 };
 

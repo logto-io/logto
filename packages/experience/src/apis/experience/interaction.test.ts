@@ -43,6 +43,11 @@ describe('interaction experience APIs', () => {
       mockSubmit({ redirectTo: '/callback', signInMethod });
       await submitInteraction();
 
+      expect(JSON.parse(localStorage.getItem('logto:last-sign-in-method:app-a') ?? 'null')).toEqual(
+        signInMethod
+      );
+      const later = Date.now() + 365 * 24 * 60 * 60 * 1000;
+      jest.spyOn(Date, 'now').mockReturnValue(later);
       expect(getLastSignInMethod()).toEqual(signInMethod);
       sessionStorage.setItem(searchKeys.appId, 'app-b');
       expect(getLastSignInMethod()).toBeUndefined();

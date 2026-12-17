@@ -2,7 +2,8 @@ import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { useDebouncedLoader } from 'use-debounced-loader';
 
-import { LastSignInButtonLabel } from '@/components/LastSignInBadge';
+import LastSignInBadge from '@/components/LastSignInBadge';
+import badgeStyles from '@/components/LastSignInBadge/index.module.scss';
 import RotatingRingIcon from '@/shared/components/Button/RotatingRingIcon';
 import styles from '@/shared/components/Button/index.module.scss';
 
@@ -47,6 +48,7 @@ const SocialLinkButton = ({
         styles.secondary,
         styles.large,
         socialLinkButtonStyles.socialButton,
+        isLastUsed && badgeStyles.withBadge,
         (isDisabled ?? isLoadingActive) && styles.disabled,
         className
       )}
@@ -61,15 +63,12 @@ const SocialLinkButton = ({
           <RotatingRingIcon />
         </span>
       )}
-      {isLastUsed ? (
-        <LastSignInButtonLabel title={title} />
-      ) : (
-        <div className={socialLinkButtonStyles.name}>
-          <div className={socialLinkButtonStyles.placeHolder} />
-          <span>{title}</span>
-          <div className={socialLinkButtonStyles.placeHolder} />
-        </div>
-      )}
+      <div className={socialLinkButtonStyles.name}>
+        <div className={socialLinkButtonStyles.placeHolder} />
+        <span>{title}</span>
+        <div className={socialLinkButtonStyles.placeHolder} />
+      </div>
+      {isLastUsed && <LastSignInBadge />}
     </button>
   );
 };

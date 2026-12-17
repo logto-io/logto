@@ -1,5 +1,6 @@
 import resource from '@logto/phrases-experience';
 import { SignInIdentifier, SignInMode } from '@logto/schemas';
+import { fireEvent } from '@testing-library/react';
 import { Route, Routes } from 'react-router-dom';
 
 import renderWithPageContext from '@/__mocks__/RenderWithPageContext';
@@ -12,7 +13,7 @@ import {
 import { setupI18nForTesting } from '@/jest.setup';
 import SignIn from '@/pages/SignIn';
 import { searchKeys } from '@/shared/utils/search-parameters';
-import { saveLastSignInMethod } from '@/utils/last-sign-in-method';
+import { getLastSignInMethod, saveLastSignInMethod } from '@/utils/last-sign-in-method';
 
 jest.mock('i18next', () => ({
   ...jest.requireActual('i18next'),
@@ -182,10 +183,56 @@ describe('<SignIn />', () => {
       socialConnectors: [],
     };
 
+    it('does not add a control to the first visit', () => {
+      const first = renderSignIn();
+      const initialControls = first
+        .queryAllByRole('checkbox')
+        .map((control) => control.getAttribute('name'));
+      first.unmount();
+
+      const { queryByText, queryAllByRole } = renderSignIn(enabled);
+      expect(queryByText(action.forget_sign_in_method)).toBeNull();
+      expect(queryAllByRole('checkbox').map((control) => control.getAttribute('name'))).toEqual(
+        initialControls
+      );
+    });
+
+    it('forgets only the current application without submitting or disabling later hints', () => {
+      sessionStorage.setItem(searchKeys.appId, 'app-b');
+      saveLastSignInMethod({ type: 'sso' });
+      sessionStorage.setItem(searchKeys.appId, 'app-a');
+      saveLastSignInMethod(socialMethod);
+      const { getByRole, queryByText, unmount } = renderSignIn(enabled);
+      expect(queryByText(description.last_used)).toBeTruthy();
+      const forget = getByRole('button', { name: action.forget_sign_in_method });
+      expect(forget.closest('form')).toBeNull();
+      fireEvent.click(forget);
+      expect(queryByText(description.last_used)).toBeNull();
+      expect(queryByText(action.forget_sign_in_method)).toBeNull();
+      expect(getLastSignInMethod()).toBeUndefined();
+      unmount();
+
+      saveLastSignInMethod(socialMethod);
+      const next = renderSignIn(enabled);
+      expect(next.queryByText(description.last_used)).toBeTruthy();
+      sessionStorage.setItem(searchKeys.appId, 'app-b');
+      expect(getLastSignInMethod()).toEqual({ type: 'sso' });
+    });
+
+    it('uses a short hint for a dedicated username field alongside social sign-in', () => {
+      saveLastSignInMethod({ type: 'identifier', identifier: SignInIdentifier.Username });
+      const { getByText } = renderSignIn({ ...enabled, signIn: identifierOnly.signIn });
+      const badge = getByText(description.last_used);
+      expect(
+        badge.parentElement?.nextElementSibling?.querySelector('input[name="identifier"]')
+      ).toBeTruthy();
+    });
+
     it('hides a saved method by default', () => {
       saveLastSignInMethod(socialMethod);
       const { queryByText } = renderSignIn();
       expect(queryByText(description.last_used)).toBeNull();
+      expect(queryByText(action.forget_sign_in_method)).toBeNull();
     });
 
     it.each([
@@ -256,6 +303,8 @@ describe('<SignIn />', () => {
       saveLastSignInMethod({ type: 'identifier', identifier: SignInIdentifier.Username });
       const first = renderSignIn({ ...enabled, ...identifierOnly });
       expect(first.queryByText(/Last signed in with/)).toBeNull();
+      expect(first.queryByText(description.last_used)).toBeNull();
+      expect(first.queryByText(action.forget_sign_in_method)).toBeNull();
       first.unmount();
 
       saveLastSignInMethod(socialMethod);
@@ -266,12 +315,14 @@ describe('<SignIn />', () => {
         singleSignOnEnabled: false,
       });
       expect(queryByText(description.last_used)).toBeNull();
+      expect(queryByText(action.forget_sign_in_method)).toBeNull();
     });
 
     it('hides the hint for a removed connector or a disabled identifier', () => {
       saveLastSignInMethod({ type: 'social', connectorId: 'removed' });
       const first = renderSignIn(enabled);
       expect(first.queryByText(description.last_used)).toBeNull();
+      expect(first.queryByText(action.forget_sign_in_method)).toBeNull();
       first.unmount();
 
       saveLastSignInMethod({ type: 'identifier', identifier: SignInIdentifier.Email });

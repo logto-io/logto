@@ -46,5 +46,11 @@ export const hiddenLocalePhrases: readonly LocalePhraseKey[] = [
   // Deprecated phrase kept in built-in locales for existing custom phrases compatibility.
   'description.use',
   // Last sign-in method
-  ...(isDevFeaturesEnabled ? [] : (['description.last_sign_in_method', 'description.last_used'] as const)),
+  ...(isDevFeaturesEnabled
+    ? []
+    : ([
+        'description.last_sign_in_method',
+        'description.last_used',
+        'action.forget_sign_in_method',
+      ] as const)),
 ];

@@ -41,6 +41,7 @@ const action = {
   back_to_current_account: '返回當前帳戶',
   done: '完成',
   close: '關閉',
+  forget_sign_in_method: '忘記上次登入方式',
   clear: '清除',
 };
 

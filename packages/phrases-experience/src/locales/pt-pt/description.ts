@@ -62,7 +62,7 @@ const description = {
   create_your_account: 'Crie a sua conta',
   sign_in_to_your_account: 'Inicie sessão na sua conta',
   last_used: 'Último acesso',
-  last_sign_in_method: 'Último método de início de sessão: {{method}}',
+  last_sign_in_method: 'Último acesso com {{method}}',
   device_activation: 'Ativação do dispositivo',
   device_activation_description:
     'Introduza o código apresentado no seu dispositivo. Certifique-se de que corresponde e, em seguida, continue para iniciar sessão neste dispositivo.',

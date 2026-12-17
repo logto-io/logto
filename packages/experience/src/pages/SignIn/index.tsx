@@ -1,10 +1,4 @@
-import {
-  AgreeToTermsPolicy,
-  experience,
-  ExtraParamsKey,
-  SignInMode,
-  type SignInMethodHint,
-} from '@logto/schemas';
+import { AgreeToTermsPolicy, experience, ExtraParamsKey, SignInMode } from '@logto/schemas';
 import { useCallback, useContext } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Navigate, useSearchParams } from 'react-router-dom';
@@ -32,10 +26,11 @@ import styles from './index.module.scss';
 import useLastSignInMethod from './use-last-sign-in-method';
 
 type FooterProps = {
-  readonly lastSignInMethod?: SignInMethodHint;
+  readonly preference: ReturnType<typeof useLastSignInMethod>;
 };
 
-const SignInFooters = ({ lastSignInMethod }: FooterProps) => {
+const SignInFooters = ({ preference }: FooterProps) => {
+  const lastSignInMethod = preference?.method;
   const { t } = useTranslation();
   const { termsValidation, agreeToTermsPolicy } = useTerms();
   const navigate = useNavigateWithPreservedSearchParams();
@@ -121,6 +116,11 @@ const SignInFooters = ({ lastSignInMethod }: FooterProps) => {
       {passkeySignIn?.enabled && passkeySignIn.showPasskeyButton && (
         <PasskeySignInButton isLastUsed={lastSignInMethod?.type === 'passkey'} />
       )}
+      {preference && (
+        <button className={styles.forget} type="button" onClick={preference.forget}>
+          {t('action.forget_sign_in_method')}
+        </button>
+      )}
     </>
   );
 };
@@ -130,7 +130,7 @@ const SignIn = () => {
   const { signInMode } = methods;
   const { agreeToTermsPolicy } = useTerms();
   const [params] = useSearchParams();
-  const lastSignInMethod = useLastSignInMethod(methods);
+  const preference = useLastSignInMethod(methods);
 
   if (!signInMode) {
     return <ErrorPage />;
@@ -154,8 +154,8 @@ const SignIn = () => {
       <GoogleOneTap context="signin" />
       <WebAuthnContextProvider>
         <SingleSignOnFormModeContextProvider>
-          <Main lastSignInMethod={lastSignInMethod} />
-          <SignInFooters lastSignInMethod={lastSignInMethod} />
+          <Main lastSignInMethod={preference?.method} />
+          <SignInFooters preference={preference} />
         </SingleSignOnFormModeContextProvider>
       </WebAuthnContextProvider>
       {

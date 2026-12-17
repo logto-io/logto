@@ -8,7 +8,8 @@ import { useDebouncedLoader } from 'use-debounced-loader';
 import PageContext from '@/Providers/PageContextProvider/PageContext';
 import WebAuthnContext from '@/Providers/WebAuthnContextProvider/WebAuthnContext';
 import PasskeyIcon from '@/assets/icons/passkey-icon.svg?react';
-import { LastSignInButtonLabel } from '@/components/LastSignInBadge';
+import LastSignInBadge from '@/components/LastSignInBadge';
+import badgeStyles from '@/components/LastSignInBadge/index.module.scss';
 import usePasskeySignIn from '@/hooks/use-passkey-sign-in';
 import useSubmitInteractionErrorHandler from '@/hooks/use-submit-interaction-error-handler';
 import RotatingRingIcon from '@/shared/components/Button/RotatingRingIcon';
@@ -79,6 +80,7 @@ const PasskeySignInButton = ({ isLastUsed }: Props) => {
         buttonStyles.secondary,
         buttonStyles.large,
         styles.button,
+        isLastUsed && badgeStyles.withBadge,
         isDisabled && !isPreview && buttonStyles.disabled
       )}
       type="button"
@@ -90,15 +92,12 @@ const PasskeySignInButton = ({ isLastUsed }: Props) => {
           <RotatingRingIcon />
         </span>
       )}
-      {isLastUsed ? (
-        <LastSignInButtonLabel title={title} />
-      ) : (
-        <div className={styles.name}>
-          <div className={styles.placeHolder} />
-          <span>{title}</span>
-          <div className={styles.placeHolder} />
-        </div>
-      )}
+      <div className={styles.name}>
+        <div className={styles.placeHolder} />
+        <span>{title}</span>
+        <div className={styles.placeHolder} />
+      </div>
+      {isLastUsed && <LastSignInBadge />}
     </button>
   );
 };

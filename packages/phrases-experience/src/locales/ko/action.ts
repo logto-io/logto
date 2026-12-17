@@ -41,6 +41,7 @@ const action = {
   back_to_current_account: '현재 계정으로 돌아가기',
   done: '완료',
   close: '닫기',
+  forget_sign_in_method: '마지막 로그인 방법 삭제',
   clear: '지우기',
 };
 

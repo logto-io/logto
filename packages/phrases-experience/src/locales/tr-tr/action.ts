@@ -41,6 +41,7 @@ const action = {
   back_to_current_account: 'Mevcut hesaba geri dön',
   done: 'Bitti',
   close: 'Kapat',
+  forget_sign_in_method: 'Son oturum açma yöntemimi unut',
   clear: 'Temizle',
 };
 

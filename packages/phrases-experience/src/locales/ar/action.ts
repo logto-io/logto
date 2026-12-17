@@ -41,6 +41,7 @@ const action = {
   back_to_current_account: 'الرجوع إلى الحساب الحالي',
   done: 'تم',
   close: 'إغلاق',
+  forget_sign_in_method: 'نسيان آخر طريقة لتسجيل الدخول',
   clear: 'مسح',
 };
 
