@@ -11,6 +11,7 @@ import PasskeySignInButton from '@/components/Button/PasskeySignInButton';
 import Divider from '@/components/Divider';
 import GoogleOneTap from '@/components/GoogleOneTap';
 import TextLink from '@/components/TextLink';
+import { isDevFeaturesEnabled } from '@/constants/env';
 import SocialSignInList from '@/containers/SocialSignInList';
 import TermsAndPrivacyCheckbox from '@/containers/TermsAndPrivacyCheckbox';
 import TermsAndPrivacyLinks from '@/containers/TermsAndPrivacyLinks';
@@ -20,6 +21,7 @@ import useTerms from '@/hooks/use-terms';
 
 import ErrorPage from '../ErrorPage';
 
+import LastSignInMethod from './LastSignInMethod';
 import Main from './Main';
 import styles from './index.module.scss';
 
@@ -131,6 +133,8 @@ const SignIn = () => {
       <GoogleOneTap context="signin" />
       <WebAuthnContextProvider>
         <SingleSignOnFormModeContextProvider>
+          {/* Last sign-in method */}
+          {isDevFeaturesEnabled && <LastSignInMethod />}
           <Main signInMethods={signInMethods} socialConnectors={socialConnectors} />
           <SignInFooters />
         </SingleSignOnFormModeContextProvider>

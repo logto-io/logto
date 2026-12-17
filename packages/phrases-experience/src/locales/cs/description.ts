@@ -61,6 +61,7 @@ const description = {
   continue_with_more_information: 'Pro zvýšení bezpečnosti, prosím, vyplň níže údaje k účtu.',
   create_your_account: 'Vytvoř si účet',
   sign_in_to_your_account: 'Přihlas se ke svému účtu',
+  last_sign_in_method: 'Poslední způsob přihlášení: {{method}}',
   device_activation: 'Aktivace zařízení',
   device_activation_description:
     'Zadej kód zobrazený na tvém zařízení. Ujisti se, že se shoduje, a poté pokračuj v přihlášení k tomuto zařízení.',

@@ -151,7 +151,19 @@
         "description": "Submit the current interaction. <br/>- Submit the verified user identity to the OIDC provider for further authentication (SignIn and Register). <br/>- Update the user's profile data if any (SignIn and Register). <br/>- Reset the password and clear all the interaction records (ForgotPassword).",
         "responses": {
           "200": {
-            "description": "The interaction has been successfully submitted."
+            "description": "The interaction has been successfully submitted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "signInMethod": {
+                      "x-logto-dev-feature": true,
+                      "description": "The method used to sign in, for display on the next visit. A null value clears the previous hint. Omitted when the interaction did not complete a sign-in."
+                    }
+                  }
+                }
+              }
+            }
           },
           "403": {
             "description": "Multi-Factor Authentication (MFA) is enabled for the user but has not been verified."

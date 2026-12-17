@@ -2,6 +2,7 @@
 
 import { appInsights } from '@logto/app-insights/node';
 import {
+  AdditionalIdentifier,
   AuthenticationContextMode,
   AuthenticationFactor,
   AuthenticationFactorClass,
@@ -25,15 +26,23 @@ import {
   type PreRegisterEvent,
   type RequestedAuthenticationContext,
   type SignInExperience,
+  type SignInMethodHint,
   type SubjectProofConnector,
   requestedAuthenticationContextGuard,
   VerificationType,
   type User,
 } from '@logto/schemas';
 import { maskEmail, maskPhone } from '@logto/shared';
-import { conditional, pick, removeUndefinedKeys, trySafe } from '@silverhand/essentials';
+import {
+  conditional,
+  type Nullable,
+  pick,
+  removeUndefinedKeys,
+  trySafe,
+} from '@silverhand/essentials';
 import { z } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { isMfaRequiredByUser } from '#src/libraries/sign-in-experience/mfa-policy.js';
 import { buildUserPasswordPayload } from '#src/libraries/user.utils.js';
@@ -1362,7 +1371,7 @@ export default class ExperienceInteraction {
       }
     );
 
-    this.ctx.body = { redirectTo };
+    this.ctx.body = removeUndefinedKeys({ redirectTo, signInMethod: this.signInMethodHint });
 
     this.ctx.assignReleaseOnSuccessInteractionHookResult({ userId: user.id });
 
@@ -2306,6 +2315,40 @@ export default class ExperienceInteraction {
     return this.authenticationProofs.proofs.some(
       ({ id, role }) => id === recordId && roles.includes(role)
     );
+  }
+
+  private get signInMethodHint(): Nullable<SignInMethodHint> | undefined {
+    // Last sign-in method
+    if (!EnvSet.values.isDevFeaturesEnabled || this.interactionEvent !== InteractionEvent.SignIn) {
+      return undefined;
+    }
+
+    // Keep the original identification even if an additional factor was required later.
+    const proof = this.authenticationProofs.proofs.find(
+      ({ role }) => role === AuthenticationProofRole.Identify
+    );
+    const record = this.verificationRecordsArray.find(({ id }) => id === proof?.id);
+
+    switch (record?.type) {
+      case VerificationType.Password:
+      case VerificationType.EmailVerificationCode:
+      case VerificationType.PhoneVerificationCode: {
+        return record.identifier.type === AdditionalIdentifier.UserId
+          ? null
+          : record.identifier.type;
+      }
+      case VerificationType.Social: {
+        return { socialConnectorId: record.connectorId };
+      }
+      case VerificationType.EnterpriseSso:
+      case VerificationType.SignInPasskey: {
+        return record.type;
+      }
+      default: {
+        // Clear a previous hint if the new method has no reusable sign-in option.
+        return null;
+      }
+    }
   }
 
   private get hasVerifiedSsoIdentity() {

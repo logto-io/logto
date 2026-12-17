@@ -424,6 +424,62 @@ describe('ExperienceInteraction class', () => {
   });
 
   describe('sign-in submission', () => {
+    it('returns only the original social connector when a second proof was required', async () => {
+      const { experienceInteraction, signInContext } = createSignInInteraction({
+        interactionResult: {
+          authenticationProofs: [
+            federatedProof(AuthenticationProofRole.Identify),
+            passwordProof(AuthenticationProofRole.Identify),
+          ],
+          verificationRecords: [
+            {
+              id: 'password',
+              type: VerificationType.Password,
+              identifier: { type: SignInIdentifier.Email, value: mockEmail },
+              verified: true,
+            },
+            {
+              id: 'social',
+              type: VerificationType.Social,
+              connectorId: 'github',
+              socialUserInfo: { id: 'social-user-id' },
+            },
+          ],
+        },
+      });
+
+      await experienceInteraction.submit();
+
+      expect(signInContext.body).toEqual({
+        redirectTo: 'redirectTo',
+        signInMethod: { socialConnectorId: 'github' },
+      });
+    });
+
+    it.each([true, false])('returns an identifier hint only when enabled (%s)', async (enabled) => {
+      setDevFeaturesEnabled(enabled);
+      const { experienceInteraction, signInContext } = createSignInInteraction({
+        interactionResult: {
+          authenticationProofs: [passwordProof(AuthenticationProofRole.Identify)],
+          verificationRecords: [
+            {
+              id: 'password',
+              type: VerificationType.Password,
+              identifier: { type: SignInIdentifier.Email, value: mockEmail },
+              verified: true,
+            },
+          ],
+        },
+      });
+
+      await experienceInteraction.submit();
+
+      expect(signInContext.body).toEqual({
+        redirectTo: 'redirectTo',
+        ...(enabled && { signInMethod: SignInIdentifier.Email }),
+      });
+    });
+
     it('runs PostSignIn action before provider interaction result', async () => {
       const { experienceInteraction, provider, runAction, runActionHandler, getUserContext } =
         createSignInInteraction();
@@ -498,7 +554,7 @@ describe('ExperienceInteraction class', () => {
     it('seeds the context a registration established into the login result', async () => {
       // An email + password registration: `createUser()` consumed the email code and the profile
       // established the password.
-      const { experienceInteraction, provider } = createSignInInteraction({
+      const { experienceInteraction, provider, signInContext } = createSignInInteraction({
         interactionEvent: InteractionEvent.Register,
         interactionResult: {
           authenticationProofs: [
@@ -516,6 +572,7 @@ describe('ExperienceInteraction class', () => {
 
       await experienceInteraction.submit();
 
+      expect(signInContext.body).not.toHaveProperty('signInMethod');
       expect(provider.interactionResult).toHaveBeenCalledWith(
         expect.anything(),
         expect.anything(),

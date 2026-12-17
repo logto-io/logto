@@ -53,6 +53,7 @@ const description = {
   continue_with_more_information: '為保障你的帳號安全，需要你補充以下信息。',
   create_your_account: '註冊你的帳號',
   sign_in_to_your_account: '登錄你的帳號',
+  last_sign_in_method: '上次使用{{method}}登入',
   device_activation: '裝置啟用',
   device_activation_description: '輸入你裝置上顯示的代碼。確認代碼匹配後，繼續在此裝置上登錄。',
   device_activation_error_description: '輸入你裝置上顯示的代碼。',

@@ -1,5 +1,12 @@
 @use '@/shared/scss/underscore' as _;
 
+.lastSignInMethod {
+  @include _.text-hint;
+  margin: _.unit(-3) 0 _.unit(4);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
 .main,
 .otherMethods,
 .divider {

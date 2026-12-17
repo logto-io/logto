@@ -57,6 +57,7 @@ const description = {
   continue_with_more_information: '더 나은 보안을 위해 아래 자세한 내용을 따라 주세요.',
   create_your_account: '계정 생성하기',
   sign_in_to_your_account: '계정에 로그인하세요',
+  last_sign_in_method: '마지막 로그인 방법: {{method}}',
   device_activation: '기기 활성화',
   device_activation_description:
     '기기에 표시된 코드를 입력하세요. 코드가 일치하는지 확인한 후 이 기기에 로그인을 계속하세요.',

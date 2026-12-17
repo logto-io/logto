@@ -64,6 +64,7 @@ const description = {
     'Für zusätzliche Sicherheit, vervollständige bitte deine Informationen.',
   create_your_account: 'Erstelle dein Konto',
   sign_in_to_your_account: 'Melde dich in deinem Konto an',
+  last_sign_in_method: 'Zuletzt angemeldet mit {{method}}',
   device_activation: 'Geräteaktivierung',
   device_activation_description:
     'Gib den auf deinem Gerät angezeigten Code ein. Stelle sicher, dass er übereinstimmt, und fahre dann fort, um dich auf diesem Gerät anzumelden.',

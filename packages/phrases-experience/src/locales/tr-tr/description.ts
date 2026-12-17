@@ -61,6 +61,7 @@ const description = {
     'Daha fazla güvenlik için lütfen aşağıdaki hesap ayrıntılarını tamamlayın.',
   create_your_account: 'Hesabını oluştur',
   sign_in_to_your_account: 'Hesabına giriş yap',
+  last_sign_in_method: 'Son giriş yöntemi: {{method}}',
   device_activation: 'Cihaz etkinleştirme',
   device_activation_description:
     'Cihazınızda gösterilen kodu girin. Eşleştiğinden emin olun ve bu cihazda oturum açmaya devam edin.',

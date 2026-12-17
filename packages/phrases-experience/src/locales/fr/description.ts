@@ -64,6 +64,7 @@ const description = {
     'Pour une sécurité accrue, veuillez compléter les détails du compte ci-dessous.',
   create_your_account: 'Créer votre compte',
   sign_in_to_your_account: 'Connectez-vous à votre compte',
+  last_sign_in_method: 'Dernière connexion avec {{method}}',
   device_activation: "Activation de l'appareil",
   device_activation_description:
     "Entrez le code affiché sur votre appareil. Assurez-vous qu'il correspond, puis continuez pour vous connecter à cet appareil.",

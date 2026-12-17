@@ -1,5 +1,5 @@
 import resource from '@logto/phrases-experience';
-import { SignInIdentifier, SignInMode } from '@logto/schemas';
+import { SignInIdentifier, SignInMode, VerificationType } from '@logto/schemas';
 import { Route, Routes } from 'react-router-dom';
 
 import renderWithPageContext from '@/__mocks__/RenderWithPageContext';
@@ -11,6 +11,8 @@ import {
 } from '@/__mocks__/logto';
 import { setupI18nForTesting } from '@/jest.setup';
 import SignIn from '@/pages/SignIn';
+import { searchKeys } from '@/shared/utils/search-parameters';
+import { saveLastSignInMethod } from '@/utils/last-sign-in-method';
 
 jest.mock('i18next', () => ({
   ...jest.requireActual('i18next'),
@@ -37,6 +39,61 @@ describe('<SignIn />', () => {
         <SignIn />
       </SettingsProvider>
     );
+
+  describe('last sign-in method', () => {
+    const { description, input, action, mfa } = resource.en.translation;
+
+    beforeAll(async () => {
+      await setupI18nForTesting({ translation: { description, input, action, mfa } });
+    });
+
+    afterAll(async () => {
+      await setupI18nForTesting();
+    });
+
+    beforeEach(() => {
+      sessionStorage.setItem(searchKeys.appId, 'app-a');
+    });
+
+    afterEach(() => {
+      sessionStorage.clear();
+      localStorage.clear();
+    });
+
+    it.each([
+      [SignInIdentifier.Email, input.email],
+      [SignInIdentifier.Phone, input.phone_number],
+      [SignInIdentifier.Username, input.username],
+      [VerificationType.EnterpriseSso, action.single_sign_on],
+      [VerificationType.SignInPasskey, mfa.webauthn],
+    ] as const)('shows the available %s option', (method, label) => {
+      saveLastSignInMethod(method);
+      const { getByText } = renderSignIn({
+        passkeySignIn: { enabled: true, showPasskeyButton: true },
+      });
+      expect(getByText(`Last signed in with ${label}`)).not.toBeNull();
+    });
+
+    it('uses the current display name of the matching social connector', () => {
+      const connector = mockSignInExperienceSettings.socialConnectors[0]!;
+      saveLastSignInMethod({ socialConnectorId: connector.id });
+      const { getByText } = renderSignIn({
+        socialConnectors: [{ ...connector, name: { en: 'GitHub' } }],
+      });
+      expect(getByText('Last signed in with GitHub')).not.toBeNull();
+    });
+
+    it('hides the hint for a removed connector or a disabled identifier', () => {
+      saveLastSignInMethod({ socialConnectorId: 'removed' });
+      const first = renderSignIn();
+      expect(first.queryByText(/Last signed in with/)).toBeNull();
+      first.unmount();
+
+      saveLastSignInMethod(SignInIdentifier.Email);
+      const { queryByText } = renderSignIn({ signIn: { methods: [] } });
+      expect(queryByText(/Last signed in with/)).toBeNull();
+    });
+  });
 
   describe('renders with password only SignIn method settings', () => {
     test.each([
