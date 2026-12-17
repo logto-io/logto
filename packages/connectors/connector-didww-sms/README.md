@@ -2,7 +2,7 @@
 
 Use a DIDWW HTTP OUT trunk to send verification codes from Logto. Logto generates and verifies the codes. DIDWW sends the SMS. This connector does not handle replies, delivery callbacks or voice calls.
 
-This connector is in development. You need a Logto deployment that includes the connector and has development features enabled.
+Make sure your Logto deployment includes the DIDWW SMS connector. Once installed, it appears in the Console by default.
 
 ## Prepare DIDWW
 

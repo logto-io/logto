@@ -144,8 +144,7 @@ export const loadConnectorFactories = async () => {
 
   return connectorFactories.filter(
     ({ metadata }) =>
-      EnvSet.values.isDevFeaturesEnabled ||
-      // Built-in SMS service and DIDWW SMS connector
-      (metadata.id !== ServiceConnector.Sms && metadata.id !== 'didww-short-message-service')
+      // Built-in SMS service
+      EnvSet.values.isDevFeaturesEnabled || metadata.id !== ServiceConnector.Sms
   );
 };
