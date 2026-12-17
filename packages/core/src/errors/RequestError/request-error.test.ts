@@ -3,7 +3,7 @@ import type { LogtoErrorI18nKey } from '@logto/phrases';
 import initI18n from '#src/i18n/init.js';
 import { i18next } from '#src/utils/i18n.js';
 
-import RequestError from './index.js';
+import RequestError, { RateLimitRequestError } from './index.js';
 
 describe('RequestError', () => {
   beforeAll(async () => {
@@ -72,5 +72,21 @@ describe('RequestError', () => {
     expect(newRequestError.expose).toEqual(false);
     expect(newRequestError.message).toEqual(expectMessage);
     expect(newRequestError.message).toContain('mockEntity');
+  });
+
+  it('RateLimitRequestError is a RequestError with status 429', () => {
+    const error = new RateLimitRequestError('request.rate_limited');
+
+    expect(error).toBeInstanceOf(RequestError);
+    expect(error.status).toEqual(429);
+    expect(error.code).toEqual('request.rate_limited');
+    expect(error.retryAfter).toBeUndefined();
+  });
+
+  it('RateLimitRequestError carries a known retry delay', () => {
+    const error = new RateLimitRequestError('request.message_rate_limited', 30);
+
+    expect(error.status).toEqual(429);
+    expect(error.retryAfter).toEqual(30);
   });
 });

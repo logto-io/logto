@@ -4,7 +4,7 @@ import { createMockUtils } from '@logto/shared/esm';
 import { Options, RequestError as GotRequestError } from 'got';
 import createError from 'http-errors';
 
-import RequestError from '#src/errors/RequestError/index.js';
+import RequestError, { RateLimitRequestError } from '#src/errors/RequestError/index.js';
 
 import { createContextWithRouteParameters } from '../utils/test-utils.js';
 
@@ -68,6 +68,20 @@ describe('koaErrorHandler middleware', () => {
     await koaErrorHandler()(ctx, next);
     expect(ctx.status).toEqual(error.status);
     expect(ctx.body).toEqual(error.toBody(ctx.i18n));
+  });
+
+  it('expect to set Retry-After only when the rate limit error knows a retry delay', async () => {
+    const knownDelay = createContext();
+    next.mockRejectedValueOnce(new RateLimitRequestError('request.rate_limited', 30));
+    await koaErrorHandler()(knownDelay.ctx, next);
+    expect(knownDelay.ctx.status).toEqual(429);
+    expect(knownDelay.ctx.response.get('Retry-After')).toEqual('30');
+
+    const unknownDelay = createContext();
+    next.mockRejectedValueOnce(new RateLimitRequestError('request.message_rate_limited'));
+    await koaErrorHandler()(unknownDelay.ctx, next);
+    expect(unknownDelay.ctx.status).toEqual(429);
+    expect(unknownDelay.ctx.response.get('Retry-After')).toBeUndefined();
   });
 
   // Koa will handle `HttpError` with a built-in manner. Hence it needs to return 200 here.

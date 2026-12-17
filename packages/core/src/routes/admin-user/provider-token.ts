@@ -14,7 +14,6 @@ import { assertNotReadOnly } from '#src/middleware/koa-read-only-access.js';
 import assertThat from '#src/utils/assert-that.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
-import { getProviderAccessToken } from '../utils/get-provider-access-token.js';
 
 export default function providerTokenRoutes<T extends ManagementApiRouter>(
   ...[router, { queries, libraries }]: RouterInitArgs<T>
@@ -66,7 +65,7 @@ export default function providerTokenRoutes<T extends ManagementApiRouter>(
         { connectorId, identityId: identity.userId }
       );
       assertThat(secret, 'secrets.third_party_token_set.token_not_found', 404);
-      ctx.body = await getProviderAccessToken(ctx, libraries.providerTokens, secret);
+      ctx.body = await libraries.providerTokens.retrieveAccessToken(secret);
       return next();
     }
   );

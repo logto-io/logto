@@ -10,7 +10,7 @@ import { generateStandardId, parsePhoneNumber } from '@logto/shared';
 import { trySafe } from '@silverhand/essentials';
 import { sha256 } from 'hash-wasm';
 
-import RequestError from '#src/errors/RequestError/index.js';
+import RequestError, { RateLimitRequestError } from '#src/errors/RequestError/index.js';
 import { type createLogtoConfigQueries } from '#src/queries/logto-config.js';
 import { type createSentinelActivitiesQueries } from '#src/queries/sentinel-activities.js';
 
@@ -73,7 +73,7 @@ export class MessageRateGuard {
       // Dedicated code (not the generic `request.rate_limited`) so a send throttle is distinctly
       // identifiable in the audit log and to API consumers, mirroring the verify-time lockout's
       // own `session.verification_blocked_too_many_attempts`.
-      throw new RequestError({ code: 'request.message_rate_limited', status: 429 });
+      throw new RateLimitRequestError('request.message_rate_limited');
     }
   }
 
