@@ -49,7 +49,7 @@ export const assertOrganizationMembership = async (
 
 /** Split and deduplicate a whitespace-separated OAuth `scope` parameter string. */
 export const parseRequestedScopes = (scope?: unknown): string[] =>
-  typeof scope === 'string' ? deduplicate(splitScope(scope, { separator: /\s+/ })) : [];
+  typeof scope === 'string' ? deduplicate(splitScope(scope, /\s+/)) : [];
 
 /**
  * Collect all resource indicators requested by the current authorization interaction.

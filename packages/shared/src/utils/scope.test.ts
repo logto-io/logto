@@ -11,8 +11,13 @@ describe('splitScope', () => {
     ]);
   });
 
-  it('distinguishes an empty scope from a missing scope when keeping empty entries', () => {
-    expect(splitScope('', { keepEmpty: true })).toEqual(['']);
-    expect(splitScope(undefined, { keepEmpty: true })).toEqual([]);
+  it('returns an empty list for missing, empty, or space-only scopes', () => {
+    expect(splitScope()).toEqual([]);
+    expect(splitScope('')).toEqual([]);
+    expect(splitScope('   ')).toEqual([]);
+  });
+
+  it('splits on other whitespace only when requested', () => {
+    expect(splitScope('\topenid\nprofile  email ', /\s+/)).toEqual(['openid', 'profile', 'email']);
   });
 });

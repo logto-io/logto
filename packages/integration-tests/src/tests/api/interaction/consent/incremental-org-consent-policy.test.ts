@@ -113,8 +113,7 @@ const findGrants = async (applicationId: string, userId: string) => {
   return grants.filter(({ payload }) => payload.clientId === applicationId);
 };
 
-const toScopeList = (scope: unknown) =>
-  typeof scope === 'string' ? splitScope(scope, { keepEmpty: true }) : [];
+const toScopeList = (scope: unknown) => (typeof scope === 'string' ? splitScope(scope) : []);
 
 beforeAll(async () => {
   await enableAllPasswordSignInMethods();
