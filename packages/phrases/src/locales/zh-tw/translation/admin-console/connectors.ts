@@ -50,8 +50,8 @@ const connectors = {
     config: '貼上你的 JSON 代碼',
     sync_profile: '開啟用戶資料同步',
     sync_profile_only_at_sign_up: '首次註冊時同步',
-    sync_profile_each_sign_in: '每次登入時同步',
-    sync_profile_tip: '同步用戶的用戶名、頭像等個人資料資訊',
+    sync_profile_each_sign_in: '每次登錄時同步',
+    sync_profile_tip: '同步用戶的用戶名、頭像等個人資料信息',
     skip_mfa: {
       title: '略過 MFA',
       description:
