@@ -1174,7 +1174,7 @@ export default class ExperienceInteraction {
     const { showLastSignInMethod } = await this.signInExperienceValidator.getSignInExperienceData();
     const signInMethod =
       EnvSet.values.isDevFeaturesEnabled && showLastSignInMethod
-        ? this.getSignInMethodHint()
+        ? this.getSignInMethodHint(user)
         : undefined;
 
     // Revalidate the new profile data if any
@@ -2323,12 +2323,22 @@ export default class ExperienceInteraction {
     );
   }
 
-  private getSignInMethodHint(): Nullable<SignInMethodHint> {
+  private getSignInMethodHint(user: User): Nullable<SignInMethodHint> {
     const proof = this.authenticationProofs.proofs.find(
       ({ role }) =>
         role === AuthenticationProofRole.Identify || role === AuthenticationProofRole.Create
     );
     if (!proof) {
+      // Hosted username/password registration creates the user from the submitted profile
+      // without an identify or create proof.
+      if (
+        this.interactionEvent === InteractionEvent.Register &&
+        user.username &&
+        user.passwordEncrypted &&
+        user.passwordEncryptionMethod
+      ) {
+        return { type: 'identifier', identifier: SignInIdentifier.Username };
+      }
       return null;
     }
 

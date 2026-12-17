@@ -55,7 +55,7 @@ describe('register new user with username and password', () => {
   });
 
   devFeatureTest.it.each([true, false])(
-    'returns a username hint only for registration with a new password identity (verified: %s)',
+    'returns a username hint on registration with or without a verification record (verified: %s)',
     async (withVerificationRecord) => {
       await updateSignInExperience({ showLastSignInMethod: true });
 
@@ -81,12 +81,10 @@ describe('register new user with username and password', () => {
         await logoutClient(client);
         await deleteUser(userId);
 
-        expect(response).toHaveProperty(
-          'signInMethod',
-          withVerificationRecord
-            ? { type: 'identifier', identifier: SignInIdentifier.Username }
-            : null
-        );
+        expect(response).toHaveProperty('signInMethod', {
+          type: 'identifier',
+          identifier: SignInIdentifier.Username,
+        });
       } finally {
         await updateSignInExperience({ showLastSignInMethod: false });
       }

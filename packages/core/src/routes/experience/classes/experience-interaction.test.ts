@@ -607,15 +607,37 @@ describe('ExperienceInteraction class', () => {
       );
     });
 
-    it('clears an old hint on username registration without a verification record', async () => {
+    it.each([
+      {
+        name: 'remembers username when registering via the profile',
+        user: { ...mockUser, username: 'new-user' },
+        expected: { type: 'identifier', identifier: SignInIdentifier.Username },
+      },
+      {
+        name: 'clears an old hint when the registered user has no password',
+        user: {
+          ...mockUser,
+          username: 'new-user',
+          passwordEncrypted: null,
+          passwordEncryptionMethod: null,
+        },
+        expected: null,
+      },
+      {
+        name: 'clears an old hint when the registered user has no username',
+        user: { ...mockUser, username: null },
+        expected: null,
+      },
+    ])('$name without an identify or create proof', async ({ user, expected }) => {
       const { experienceInteraction, signInContext } = createSignInInteraction({
         interactionEvent: InteractionEvent.Register,
         signInExperienceOverrides: { showLastSignInMethod: true },
         interactionResult: { authenticationProofs: [passwordProof(AuthenticationProofRole.Bind)] },
+        user,
       });
 
       await experienceInteraction.submit();
-      expect(signInContext.body).toEqual({ redirectTo: 'redirectTo', signInMethod: null });
+      expect(signInContext.body).toEqual({ redirectTo: 'redirectTo', signInMethod: expected });
     });
 
     it('runs PostSignIn action before provider interaction result', async () => {
