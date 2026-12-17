@@ -41,25 +41,45 @@ const serviceEmailFactory = {
   metadata: { ...mockMetadata, id: ServiceConnector.Email },
 };
 
+const didwwSmsFactory = {
+  ...serviceSmsFactory,
+  metadata: { ...mockMetadata, id: 'didww-short-message-service' },
+};
+
+const otherSmsFactory = {
+  ...serviceSmsFactory,
+  metadata: { ...mockMetadata, id: 'other-sms' },
+};
+
 await mockEsmWithActual('@logto/cli/lib/connector/index.js', () => ({
-  loadConnectorFactories: jest.fn(async () => [serviceEmailFactory, serviceSmsFactory]),
+  loadConnectorFactories: jest.fn(async () => [
+    serviceEmailFactory,
+    serviceSmsFactory,
+    didwwSmsFactory,
+    otherSmsFactory,
+  ]),
 }));
 
 const { loadConnectorFactories } = await import('./index.js');
 
 describe('loadConnectorFactories()', () => {
-  it('filters out ServiceConnector.Sms when isDevFeaturesEnabled is false', async () => {
+  it('filters out only built-in SMS and DIDWW when isDevFeaturesEnabled is false', async () => {
     getIsDevFeaturesEnabled.mockReturnValue(false);
     const factories = await loadConnectorFactories();
-    expect(factories.map(({ metadata }) => metadata.id)).toEqual([ServiceConnector.Email]);
+    expect(factories.map(({ metadata }) => metadata.id)).toEqual([
+      ServiceConnector.Email,
+      'other-sms',
+    ]);
   });
 
-  it('includes ServiceConnector.Sms when isDevFeaturesEnabled is true', async () => {
+  it('includes all factories in order when isDevFeaturesEnabled is true', async () => {
     getIsDevFeaturesEnabled.mockReturnValue(true);
     const factories = await loadConnectorFactories();
     expect(factories.map(({ metadata }) => metadata.id)).toEqual([
       ServiceConnector.Email,
       ServiceConnector.Sms,
+      'didww-short-message-service',
+      'other-sms',
     ]);
   });
 });
