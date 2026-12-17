@@ -22,9 +22,8 @@ import { TenantsContext } from '@/contexts/TenantsProvider';
 import useApi from '@/hooks/use-api';
 import { useConnectorFormConfigParser } from '@/hooks/use-connector-form-config-parser';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
-import { SyncProfileMode } from '@/types/connector';
 import type { ConnectorFormType } from '@/types/connector';
-import { convertResponseToForm } from '@/utils/connector-form';
+import { convertResponseToForm, getSocialConnectorSettings } from '@/utils/connector-form';
 import { trySubmitSafe } from '@/utils/form';
 import { removeFalsyValues } from '@/utils/object';
 
@@ -81,7 +80,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
   const onSubmit = handleSubmit(
     trySubmitSafe(async (data) => {
       const { formItems, isStandard, id } = connectorData;
-      const { syncProfile, name, logo, logoDark, target, rawConfig, enableTokenStorage } = data;
+      const { name, logo, logoDark, target, rawConfig } = data;
       // Apply the raw config first to avoid losing data updated from other forms that are not
       // included in the form items.
       // Keep cleared fields in the parsed config (the last argument of `configParser()` method) so
@@ -91,13 +90,10 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
         ...configParser(data, formItems, true),
       });
 
-      const payload = isSocialConnector
-        ? {
-            config,
-            syncProfile: syncProfile === SyncProfileMode.EachSignIn,
-            enableTokenStorage,
-          }
-        : { config };
+      const payload = {
+        config,
+        ...conditional(isSocialConnector && getSocialConnectorSettings(data)),
+      };
       const standardConnectorPayload = {
         ...payload,
         metadata: { name: { en: name }, target, ...removeFalsyValues({ logo, logoDark }) },

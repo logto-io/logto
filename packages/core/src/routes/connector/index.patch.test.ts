@@ -78,6 +78,29 @@ describe('connector data routes', () => {
       jest.clearAllMocks();
     });
 
+    it.each([true, false])('sets skipMfa to %s on a social connector', async (skipMfa) => {
+      const social = {
+        ...mockLogtoConnector,
+        metadata: mockMetadata,
+        type: ConnectorType.Social as const,
+      };
+      getLogtoConnectors
+        .mockResolvedValueOnce([{ ...social, dbEntry: { ...mockConnector, skipMfa: !skipMfa } }])
+        .mockResolvedValueOnce([{ ...social, dbEntry: { ...mockConnector, skipMfa } }]);
+
+      const response = await connectorRequest.patch('/connectors/id').send({ skipMfa });
+      expect(response.statusCode).toBe(200);
+      expect(updateConnector.mock.calls[0]).toMatchObject([{ set: { skipMfa } }]);
+      expect(response.body).toHaveProperty('skipMfa', skipMfa);
+    });
+
+    it.each([true, false])('rejects skipMfa=%s for SMS connectors', async (skipMfa) => {
+      getLogtoConnectors.mockResolvedValueOnce(mockLogtoConnectorList);
+      const response = await connectorRequest.patch('/connectors/id1').send({ skipMfa });
+      expect(response.statusCode).toBe(422);
+      expect(updateConnector).not.toHaveBeenCalled();
+    });
+
     it('throws when connector can not be found by given connectorId (locally)', async () => {
       getLogtoConnectors.mockResolvedValueOnce(mockLogtoConnectorList.slice(0, 1));
       const response = await connectorRequest.patch('/connectors/findConnector').send({});

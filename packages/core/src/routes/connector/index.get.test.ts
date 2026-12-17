@@ -65,6 +65,23 @@ describe('connector data route', () => {
       jest.clearAllMocks();
     });
 
+    it('exposes skipMfa only for social connectors', async () => {
+      const connectors = mockLogtoConnectorList.slice(0, 2).map((connector) => ({
+        ...connector,
+        dbEntry: { ...connector.dbEntry, skipMfa: true },
+      }));
+      getLogtoConnectors.mockResolvedValueOnce(connectors).mockResolvedValueOnce(connectors);
+
+      const list = await connectorRequest.get('/connectors');
+      const detail = await connectorRequest.get('/connectors/id0');
+      expect(list.statusCode).toBe(200);
+      expect(detail.statusCode).toBe(200);
+      expect(list.body).toHaveLength(2);
+      expect(list.body).not.toHaveProperty('1.skipMfa');
+      expect(list.body).toHaveProperty('0.skipMfa', true);
+      expect(detail.body).toHaveProperty('skipMfa', true);
+    });
+
     it('throws if more than one email connector exists', async () => {
       getLogtoConnectors.mockResolvedValueOnce(mockLogtoConnectorList);
       const response = await connectorRequest.get('/connectors').send({});

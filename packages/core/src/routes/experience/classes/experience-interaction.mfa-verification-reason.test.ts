@@ -15,6 +15,7 @@ import {
 } from '@logto/schemas';
 import { createMockUtils, pickDefault } from '@logto/shared/esm';
 
+import { mockSocialConnectors } from '#src/__mocks__/connector.js';
 import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
 import { createMockTrustedDevice } from '#src/__mocks__/trusted-device.js';
 import { mockUser, mockUserWithMfaVerifications } from '#src/__mocks__/user.js';
@@ -49,6 +50,7 @@ const createInteraction = ({
   interactionResult = {},
   headers,
   trustedDeviceValid = false,
+  socialConnectorSkipMfa = false,
 }: {
   user?: User;
   mfa?: Mfa;
@@ -56,6 +58,7 @@ const createInteraction = ({
   interactionResult?: Record<string, unknown>;
   headers?: Record<string, string>;
   trustedDeviceValid?: boolean;
+  socialConnectorSkipMfa?: boolean;
 } = {}) => {
   const findDefaultSignInExperience = jest.fn().mockResolvedValue({
     ...mockSignInExperience,
@@ -90,6 +93,11 @@ const createInteraction = ({
   jest
     .spyOn(tenant.queries.organizations.relations.users, 'getOrganizationsByUserId')
     .mockResolvedValue([]);
+  const socialConnector = mockSocialConnectors[0]!;
+  jest.spyOn(tenant.libraries.socials, 'getConnector').mockResolvedValue({
+    ...socialConnector,
+    dbEntry: { ...socialConnector.dbEntry, skipMfa: socialConnectorSkipMfa },
+  });
 
   const interactionDetails = {
     jti: 'interaction-id',
@@ -154,6 +162,42 @@ describe('ExperienceInteraction MFA verification audit log and binding agreement
       expectedReason: MfaVerificationReason.SsoExempt,
       expectVerificationError: false,
       expectBindingError: false,
+    },
+    {
+      name: 'socialExempt: passes verification, blocks binding',
+      setup: () => {
+        const connector = mockSocialConnectors[0]!;
+
+        return createInteraction({
+          user: {
+            ...mockUserWithMfaVerifications,
+            identities: { [connector.metadata.target]: { userId: 'social-user-id', details: {} } },
+          },
+          socialConnectorSkipMfa: true,
+          interactionResult: {
+            authenticationProofs: [
+              {
+                id: 'social-id',
+                factor: AuthenticationFactor.Federated,
+                class: AuthenticationFactorClass.FirstFactor,
+                amr: [AuthenticationMethodReference.Federated],
+                role: AuthenticationProofRole.Identify,
+              },
+            ],
+            verificationRecords: [
+              {
+                id: 'social-id',
+                type: VerificationType.Social,
+                connectorId: connector.dbEntry.id,
+                socialUserInfo: { id: 'social-user-id' },
+              },
+            ],
+          },
+        });
+      },
+      expectedReason: MfaVerificationReason.SocialExempt,
+      expectVerificationError: false,
+      expectBindingError: true,
     },
     {
       name: 'passkeyExempt: passes both verification and binding',
@@ -286,7 +330,9 @@ describe('ExperienceInteraction MFA verification audit log and binding agreement
           code: 'session.mfa.require_mfa_verification',
           status: 403,
         })
-      : expect(experienceInteraction.guardMfaVerificationStatus(log)).resolves.toBeUndefined());
+      : expect(experienceInteraction.guardMfaVerificationStatus(log)).resolves.toBe(
+          expectedReason
+        ));
 
     expect(mockAppend).toHaveBeenCalledWith({ mfaVerificationReason: expectedReason });
 

@@ -58,6 +58,11 @@ const connectors = {
     sync_profile_each_sign_in: 'Zawsze wykonaj synchronizację przy każdym logowaniu',
     sync_profile_tip:
       'Synchronizuje podstawowy profil z dostawcy usług społecznościowych, takie jak nazwy użytkowników i ich awatary.',
+    skip_mfa: {
+      title: 'Pomiń MFA',
+      description:
+        'Pomiń standardową weryfikację i rejestrację MFA dla tego łącznika. Nadal obowiązują wymagania określone wprost dla użytkownika lub organizacji, Adaptacyjne MFA oraz MFA wymagane przez aplikację.',
+    },
     enable_token_storage: {
       title: 'Przechowuj tokeny do trwałego dostępu do API',
       description:

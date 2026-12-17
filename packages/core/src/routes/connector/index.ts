@@ -44,6 +44,13 @@ const guardConnectorsQuota = async (
 
 const passwordlessConnector = new Set([ConnectorType.Email, ConnectorType.Sms]);
 
+const validateSkipMfa = (type: ConnectorType, skipMfa?: boolean) => {
+  assertThat(
+    skipMfa === undefined || type === ConnectorType.Social,
+    new RequestError({ code: 'connector.unexpected_type', status: 422 })
+  );
+};
+
 const prepareConnectorConfig = (
   config: JsonObject | undefined,
   validate: (value: unknown) => void
@@ -96,6 +103,7 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
           metadata: true,
           syncProfile: true,
           enableTokenStorage: true,
+          skipMfa: true,
         })
         /* 
           Currently the id can not be locked until the connector is successfully created.
@@ -109,7 +117,15 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
     }),
     async (ctx, next) => {
       const {
-        body: { id: proposedId, connectorId, metadata, config, syncProfile, enableTokenStorage },
+        body: {
+          id: proposedId,
+          connectorId,
+          metadata,
+          config,
+          syncProfile,
+          enableTokenStorage,
+          skipMfa,
+        },
       } = ctx.guard;
 
       const connectorFactories = await loadConnectorFactories();
@@ -125,6 +141,7 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
         });
       }
 
+      validateSkipMfa(connectorFactory.type, skipMfa);
       await guardConnectorsQuota(connectorFactory, quota);
 
       if (connectorFactory.type === ConnectorType.Social) {
@@ -194,7 +211,7 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
       const newConnector = {
         id: insertConnectorId,
         connectorId,
-        ...cleanDeep({ syncProfile, metadata, enableTokenStorage }),
+        ...cleanDeep({ syncProfile, metadata, enableTokenStorage, skipMfa }),
         ...preparedConfig,
       };
 
@@ -298,7 +315,13 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
     koaGuard({
       params: object({ id: string().min(1) }),
       body: Connectors.createGuard
-        .pick({ config: true, metadata: true, syncProfile: true, enableTokenStorage: true })
+        .pick({
+          config: true,
+          metadata: true,
+          syncProfile: true,
+          enableTokenStorage: true,
+          skipMfa: true,
+        })
         .partial(),
       response: connectorResponseGuard,
       status: [200, 400, 404, 422],
@@ -306,13 +329,14 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
     async (ctx, next) => {
       const {
         params: { id },
-        body: { config, metadata, syncProfile, enableTokenStorage },
+        body: { config, metadata, syncProfile, enableTokenStorage, skipMfa },
       } = ctx.guard;
 
       const { type, validateConfig, metadata: originalMetadata } = await getLogtoConnectorById(id);
 
       // Cannot modify demo connector
       assertThat(!demoConnectorIds.includes(originalMetadata.id), 'connector.not_found');
+      validateSkipMfa(type, skipMfa);
 
       assertThat(
         originalMetadata.isStandard !== true ||
@@ -368,6 +392,7 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
           metadata: conditional(metadata && cleanDeep(metadata)),
           syncProfile,
           enableTokenStorage,
+          skipMfa,
         },
         where: { id },
         jsonbMode: 'replace',

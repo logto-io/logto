@@ -55,6 +55,11 @@ const connectors = {
     sync_profile_only_at_sign_up: '회원가입할 때 동기화',
     sync_profile_each_sign_in: '로그인할 때마다 동기화',
     sync_profile_tip: '이름과 아바타와 같은 기본적인 사용자 프로필을 동기화해요.',
+    skip_mfa: {
+      title: 'MFA 건너뛰기',
+      description:
+        '이 커넥터에서 기본 MFA 인증 및 등록을 건너뜁니다. 사용자 또는 조직에 명시적으로 설정된 요구 사항, 적응형 MFA 및 앱에서 요청한 MFA는 계속 적용됩니다.',
+    },
     enable_token_storage: {
       title: '지속적인 API 액세스를 위한 토큰 저장',
       description:

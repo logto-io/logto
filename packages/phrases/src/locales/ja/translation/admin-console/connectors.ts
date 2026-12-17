@@ -57,6 +57,11 @@ const connectors = {
     sync_profile_each_sign_in: 'サインインごとに同期する',
     sync_profile_tip:
       '基本プロファイル（ユーザーの名前やアバターなど）をソーシャルプロバイダから同期します。',
+    skip_mfa: {
+      title: 'MFA をスキップ',
+      description:
+        'このコネクターで通常の MFA 検証と登録をスキップします。ユーザーまたは組織に明示的に設定された要件、アダプティブ MFA、アプリが要求する MFA は引き続き適用されます。',
+    },
     enable_token_storage: {
       title: '持続的な API アクセスのためにトークンを保存',
       description:

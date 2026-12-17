@@ -59,6 +59,11 @@ const connectors = {
     sync_profile_each_sign_in: 'Her oturum açmada her zaman senkronize et',
     sync_profile_tip:
       'Sosyal sağlayıcıdan temel profil (kullanıcıların adları ve avatarları gibi) senkronize edilsin.',
+    skip_mfa: {
+      title: 'MFA’yı atla',
+      description:
+        'Bu bağlayıcı için standart MFA doğrulama ve kayıt adımlarını atlayın. Kullanıcı veya kuruluş için açıkça belirtilen gereksinimler, Uyarlanabilir MFA ve uygulamanın istediği MFA geçerli olmaya devam eder.',
+    },
     enable_token_storage: {
       title: 'Kalıcı API erişimi için belirteçleri saklayın',
       description:

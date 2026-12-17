@@ -58,6 +58,11 @@ const connectors = {
     sync_profile_each_sign_in: 'Sempre sincronizar a cada login',
     sync_profile_tip:
       'Sincronize o perfil básico do provedor social, como os nomes dos usuários e seus avatares.',
+    skip_mfa: {
+      title: 'Pular MFA',
+      description:
+        'Pule a verificação e o cadastro padrão da MFA neste conector. Os requisitos explícitos do usuário ou da organização, o MFA adaptativo e a MFA solicitada pelo aplicativo continuam valendo.',
+    },
     enable_token_storage: {
       title: 'Armazenar tokens para acesso persistente a APIs',
       description:

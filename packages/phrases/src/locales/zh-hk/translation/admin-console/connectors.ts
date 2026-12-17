@@ -52,6 +52,11 @@ const connectors = {
     sync_profile_only_at_sign_up: '首次註冊時同步',
     sync_profile_each_sign_in: '每次登錄時同步',
     sync_profile_tip: '同步用戶的用戶名、頭像等個人資料信息',
+    skip_mfa: {
+      title: '略過 MFA',
+      description:
+        '使用此連接器時，略過一般 MFA 驗證及綁定。用戶或組織明確設定的 MFA 要求、自適應 MFA 及應用程式要求的 MFA 仍然生效。',
+    },
     enable_token_storage: {
       title: '存儲令牌以持續訪問 API',
       description:

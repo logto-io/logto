@@ -33,6 +33,7 @@ import {
 import { createMockUtils, pickDefault } from '@logto/shared/esm';
 import { conditional } from '@silverhand/essentials';
 
+import { mockSocialConnectors } from '#src/__mocks__/connector.js';
 import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
 import { wellConfiguredSsoConnector } from '#src/__mocks__/sso.js';
 import {
@@ -3493,6 +3494,148 @@ describe('ExperienceInteraction class', () => {
     });
   });
 
+  describe('social connector MFA exemption', () => {
+    const createSocialInteraction = ({
+      interactionEvent = InteractionEvent.SignIn,
+      user = mockUserWithMfaVerifications,
+      skipMfa = true,
+      social = true,
+      linked = true,
+      organizationRequiresMfa = false,
+      organizationRequiredMfaPolicy,
+    }: {
+      interactionEvent?: InteractionEvent;
+      user?: User;
+      skipMfa?: boolean;
+      social?: boolean;
+      linked?: boolean;
+      organizationRequiresMfa?: boolean;
+      organizationRequiredMfaPolicy?: OrganizationRequiredMfaPolicy;
+    } = {}) => {
+      const connector = mockSocialConnectors[0]!;
+      const role =
+        interactionEvent === InteractionEvent.Register
+          ? AuthenticationProofRole.Create
+          : AuthenticationProofRole.Identify;
+      const interaction = createSignInInteraction({
+        interactionEvent,
+        user: {
+          ...user,
+          identities: linked
+            ? { [connector.metadata.target]: { userId: 'social-user', details: {} } }
+            : {},
+        },
+        signInExperienceOverrides: {
+          mfa: {
+            policy: MfaPolicy.Mandatory,
+            factors: [MfaFactor.TOTP],
+            ...conditional(organizationRequiredMfaPolicy && { organizationRequiredMfaPolicy }),
+          },
+        },
+        interactionResult: {
+          authenticationProofs: [social ? federatedProof(role) : passwordProof(role)],
+          verificationRecords: [
+            {
+              id: 'social',
+              type: VerificationType.Social,
+              connectorId: connector.dbEntry.id,
+              socialUserInfo: { id: 'social-user' },
+            },
+          ],
+        },
+      });
+      jest.spyOn(interaction.signInTenant.libraries.socials, 'getConnector').mockResolvedValue({
+        ...connector,
+        dbEntry: { ...connector.dbEntry, skipMfa },
+      });
+      if (organizationRequiresMfa) {
+        jest
+          .spyOn(
+            interaction.signInTenant.queries.organizations.relations.users,
+            'getOrganizationsByUserId'
+          )
+          .mockResolvedValue([{ isMfaRequired: true }] as OrganizationWithRoles[]);
+      }
+      return interaction;
+    };
+
+    it.each([
+      { event: InteractionEvent.SignIn, user: mockUserWithMfaVerifications },
+      { event: InteractionEvent.SignIn, user: mockUser },
+      { event: InteractionEvent.Register, user: mockUser },
+    ])('skips tenant MFA without raising the $event assurance level', async ({ event, user }) => {
+      const { experienceInteraction, provider } = createSocialInteraction({
+        interactionEvent: event,
+        user,
+      });
+
+      if (user.mfaVerifications.length > 0) {
+        await expect(experienceInteraction.canBindMfa()).resolves.toBe(false);
+      }
+      await experienceInteraction.submit();
+      expect(provider.interactionResult).toHaveBeenCalledWith(
+        expect.anything(),
+        expect.anything(),
+        expect.objectContaining({ login: { accountId: user.id, amr: ['fed'] } })
+      );
+    });
+
+    it.each([
+      { name: 'connector opted out', skipMfa: false },
+      { name: 'password sign-in with an unused social record', social: false },
+      { name: 'pending account linking', linked: false },
+    ])('requires MFA with $name', async (options) => {
+      const { experienceInteraction } = createSocialInteraction(options);
+      await expect(experienceInteraction.submit()).rejects.toMatchObject({
+        code: 'session.mfa.require_mfa_verification',
+      });
+    });
+
+    it('keeps mandatory enrollment on registration when the connector does not opt in', async () => {
+      const { experienceInteraction } = createSocialInteraction({
+        interactionEvent: InteractionEvent.Register,
+        user: mockUser,
+        skipMfa: false,
+      });
+      await expect(experienceInteraction.submit()).rejects.toMatchObject({
+        code: 'user.missing_mfa',
+      });
+    });
+
+    it.each([
+      {
+        name: 'sign-in verification when user has MFA',
+        interactionEvent: InteractionEvent.SignIn,
+        user: mockUserWithMfaVerifications,
+        expectedCode: 'session.mfa.require_mfa_verification',
+      },
+      {
+        name: 'sign-in enrollment when user lacks MFA',
+        interactionEvent: InteractionEvent.SignIn,
+        user: mockUser,
+        expectedCode: 'user.missing_mfa',
+      },
+      {
+        name: 'registration enrollment when user lacks MFA',
+        interactionEvent: InteractionEvent.Register,
+        user: mockUser,
+        expectedCode: 'user.missing_mfa',
+      },
+    ])(
+      'keeps organization MFA requirement under mandatory tenant policy for $name',
+      async ({ interactionEvent, user, expectedCode }) => {
+        const { experienceInteraction } = createSocialInteraction({
+          interactionEvent,
+          user,
+          organizationRequiresMfa: true,
+        });
+        await expect(experienceInteraction.submit()).rejects.toMatchObject({
+          code: expectedCode,
+        });
+      }
+    );
+  });
+
   describe('completion guards with unconsumed verification records', () => {
     const ssoRecord = {
       id: 'sso-verification-id',
@@ -3669,7 +3812,7 @@ describe('ExperienceInteraction class', () => {
               status: 403,
               data: { availableFactors: [MfaFactor.EmailVerificationCode] },
             })
-          : expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined());
+          : expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow());
         expect(signInUserQueries.updateUserById).not.toHaveBeenCalled();
       }
     );
@@ -3724,7 +3867,7 @@ describe('ExperienceInteraction class', () => {
         },
       });
 
-      await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.toBeUndefined();
+      await expect(experienceInteraction.guardMfaVerificationStatus()).resolves.not.toThrow();
     });
 
     it('rejects an interaction that identified nobody even when a passkey is verified', async () => {

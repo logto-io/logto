@@ -31,7 +31,10 @@ export default function socialRoutes<T extends AuthedMeRouter>(
 
   router.get(
     '/social/connectors',
-    koaGuard({ response: connectorResponseGuard.omit({ config: true }).array(), status: 200 }),
+    koaGuard({
+      response: connectorResponseGuard.omit({ config: true, skipMfa: true }).array(),
+      status: 200,
+    }),
     async (ctx, next) => {
       const connectors = await getLogtoConnectors();
       const { socialSignInConnectorTargets } = await findDefaultSignInExperience();

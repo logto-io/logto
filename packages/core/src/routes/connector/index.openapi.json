@@ -21,6 +21,10 @@
                   "connectorId": {
                     "description": "The connector factory ID for creating the connector."
                   },
+                  "skipMfa": {
+                    "default": false,
+                    "description": "Whether to skip standard MFA verification and enrollment for this social connector. Explicit user or organization requirements, Adaptive MFA, and MFA requested by the app still apply."
+                  },
                   "syncProfile": {
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
                   },
@@ -37,7 +41,18 @@
         },
         "responses": {
           "200": {
-            "description": "The created connector."
+            "description": "The created connector.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "skipMfa": {
+                      "description": "Whether this social connector skips standard MFA verification and enrollment."
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request body or connector configuration."
@@ -62,7 +77,20 @@
         ],
         "responses": {
           "200": {
-            "description": "An array of connectors."
+            "description": "An array of connectors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "properties": {
+                      "skipMfa": {
+                        "description": "Whether this social connector skips standard MFA verification and enrollment."
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "The target only allows one connector to exist, but there are multiple connectors with this target."
@@ -76,7 +104,18 @@
         "description": "Get connector data by ID",
         "responses": {
           "200": {
-            "description": "The connector data."
+            "description": "The connector data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "skipMfa": {
+                      "description": "Whether this social connector skips standard MFA verification and enrollment."
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "Connector not found."
@@ -91,6 +130,9 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "skipMfa": {
+                    "description": "Whether to skip standard MFA verification and enrollment for this social connector. Explicit user or organization requirements, Adaptive MFA, and MFA requested by the app still apply."
+                  },
                   "syncProfile": {
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
                   },
@@ -107,7 +149,18 @@
         },
         "responses": {
           "200": {
-            "description": "The updated connector."
+            "description": "The updated connector.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "skipMfa": {
+                      "description": "Whether this social connector skips standard MFA verification and enrollment."
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request body."

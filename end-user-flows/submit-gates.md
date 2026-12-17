@@ -47,7 +47,9 @@ flowchart TD
 | 6. Trusted device opt-in | Runs (if eligible MFA proof) | Runs (if eligible MFA proof) | Runs (if eligible MFA proof) | Runs (if eligible MFA proof) | Skipped (exited) |
 | 7. Final requested ACR | Runs | Runs | Runs | Runs | Skipped (exited) |
 
-Note: Social sign-in and register also skip Gate 3 (`Mandatory profile`) when `skipRequiredIdentifiers` is enabled in the social sign-in settings. Entry flows: [sign-in-flow.md](./sign-in-flow.md), [register-flow.md](./register-flow.md), [forgot-password-flow.md](./forgot-password-flow.md).
+Social connectors with `skipMfa` enabled exempt Gates 2 and 5 only when the verified social record identified or created the user. Explicit user or organization requirements, triggered adaptive MFA, and requested MFA or enrollment still apply. The exemption does not authorize binding a new factor, issue a trusted-device credential, or raise the ACR. Linking a social identity does not grant the exemption.
+
+Social sign-in and registration also skip Gate 3 (`Mandatory profile`) when `skipRequiredIdentifiers` is enabled in the social sign-in settings. Entry flows: [sign-in-flow.md](./sign-in-flow.md), [register-flow.md](./register-flow.md), [forgot-password-flow.md](./forgot-password-flow.md).
 
 ## Implementation & matrix test links
 

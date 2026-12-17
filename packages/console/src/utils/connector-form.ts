@@ -90,6 +90,7 @@ export const convertResponseToForm = (connector: ConnectorResponse): ConnectorFo
     formConfig,
     rawConfig: config,
     enableTokenStorage,
+    skipMfa: connector.skipMfa ?? false,
   };
 };
 
@@ -107,8 +108,19 @@ export const convertFactoryResponseToForm = (
     formConfig,
     rawConfig: {},
     enableTokenStorage: false,
+    skipMfa: false,
   };
 };
+
+export const getSocialConnectorSettings = ({
+  syncProfile,
+  enableTokenStorage,
+  skipMfa,
+}: ConnectorFormType) => ({
+  syncProfile: syncProfile === SyncProfileMode.EachSignIn,
+  enableTokenStorage,
+  skipMfa,
+});
 
 /**
  * `scope` should be stored as a string with space-separated values.

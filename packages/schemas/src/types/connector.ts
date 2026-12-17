@@ -19,6 +19,7 @@ export const connectorResponseGuard = Connectors.guard
   .merge(
     z.object({
       type: z.nativeEnum(ConnectorType),
+      skipMfa: Connectors.guard.shape.skipMfa.optional(),
       isDemo: z.boolean().optional(),
       extraInfo: z.record(z.unknown()).optional(),
       usage: z.number().optional(),

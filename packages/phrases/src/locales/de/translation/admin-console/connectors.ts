@@ -59,6 +59,11 @@ const connectors = {
     sync_profile_each_sign_in: 'Bei jeder Anmeldung immer synchronisieren',
     sync_profile_tip:
       'Synchronisieren Sie das Grundprofil vom Social-Provider, z. B. die Namen der Benutzer und ihre Avatare.',
+    skip_mfa: {
+      title: 'MFA überspringen',
+      description:
+        'Die standardmäßige MFA-Prüfung und -Einrichtung für diesen Konnektor überspringen. Explizite Benutzer- oder Organisationsvorgaben, Adaptive MFA und von der App angeforderte MFA gelten weiterhin.',
+    },
     enable_token_storage: {
       title: 'Speicher Tokens für dauerhaften API-Zugriff',
       description:

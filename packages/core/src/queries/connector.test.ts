@@ -173,8 +173,8 @@ describe('connector queries', () => {
     };
 
     const expectSql = `
-      insert into "connectors" ("id", "sync_profile", "enable_token_storage", "connector_id", "config", "metadata")
-      values ($1, $2, $3, $4, $5, $6)
+      insert into "connectors" ("id", "sync_profile", "enable_token_storage", "skip_mfa", "connector_id", "config", "metadata")
+      values ($1, $2, $3, $4, $5, $6, $7)
       returning *
     `;
 
@@ -185,6 +185,7 @@ describe('connector queries', () => {
         connector.id,
         connector.syncProfile,
         connector.enableTokenStorage,
+        connector.skipMfa,
         connector.connectorId,
         connector.config,
         connector.metadata,

@@ -94,6 +94,18 @@ describe('connector data route', () => {
       jest.clearAllMocks();
     });
 
+    it.each([true, false])('rejects skipMfa=%s for email connectors', async (skipMfa) => {
+      loadConnectorFactories.mockResolvedValueOnce([
+        { ...mockConnectorFactory, type: ConnectorType.Email },
+      ]);
+      const response = await connectorRequest
+        .post('/connectors')
+        .send({ connectorId: mockMetadata.id, skipMfa });
+      expect(response.statusCode).toBe(422);
+      expect(insertConnector).not.toHaveBeenCalled();
+      expect(replaceConnectorsByType).not.toHaveBeenCalled();
+    });
+
     it('should post a new connector record', async () => {
       loadConnectorFactories.mockResolvedValueOnce([
         {
@@ -124,35 +136,29 @@ describe('connector data route', () => {
       );
     });
 
-    it('preserves top-level empty config when creating a connector', async () => {
+    it('preserves empty config and skipMfa when creating a social connector', async () => {
+      const payload = {
+        id: mockConnector.id,
+        connectorId: mockMetadata.id,
+        config: {},
+        skipMfa: true,
+      };
       loadConnectorFactories.mockResolvedValueOnce([
-        {
-          ...mockConnectorFactory,
-          metadata: { ...mockConnectorFactory.metadata, id: 'connectorId' },
-          configGuard: object({ endpoint: string().optional() }),
-        },
+        { ...mockConnectorFactory, configGuard: object({ endpoint: string().optional() }) },
       ]);
       countConnectorByConnectorId.mockResolvedValueOnce({ count: 0 });
       getLogtoConnectors.mockResolvedValueOnce([]).mockResolvedValueOnce([
         {
-          dbEntry: { ...mockConnector, connectorId: 'connectorId' },
-          metadata: { ...mockMetadata, id: 'connectorId' },
+          dbEntry: { ...mockConnector, ...payload },
+          metadata: mockMetadata,
           type: ConnectorType.Social,
           ...mockLogtoConnector,
         },
       ]);
-      const response = await connectorRequest.post('/connectors').send({
-        id: mockConnector.id,
-        connectorId: 'connectorId',
-        config: {},
-      });
+      const response = await connectorRequest.post('/connectors').send(payload);
       expect(response.statusCode).toBe(200);
-      expect(insertConnector).toHaveBeenCalledWith(
-        expect.objectContaining({
-          connectorId: 'connectorId',
-          config: {},
-        })
-      );
+      expect(insertConnector).toHaveBeenCalledWith(expect.objectContaining(payload));
+      expect(response.body).toHaveProperty('skipMfa', true);
     });
 
     it('drops emptied nested objects and blank template rows when creating a connector', async () => {
