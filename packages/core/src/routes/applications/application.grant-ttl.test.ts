@@ -14,6 +14,13 @@ const { jest } = import.meta;
 
 await mockIdGenerators();
 
+const updateApplicationById = jest.fn(
+  async (_, data: Partial<CreateApplication>): Promise<Application> => ({
+    ...mockApplication,
+    ...data,
+  })
+);
+
 const tenantContext = new MockTenant(
   undefined,
   {
@@ -33,12 +40,7 @@ const tenantContext = new MockTenant(
           },
         })
       ),
-      updateApplicationById: jest.fn(
-        async (_, data: Partial<CreateApplication>): Promise<Application> => ({
-          ...mockApplication,
-          ...data,
-        })
-      ),
+      updateApplicationById,
     },
     applicationSecrets: { insert: jest.fn() },
   },
@@ -58,7 +60,10 @@ describe('application route grantTtlInDays', () => {
     middlewares: [koaI18next(), koaErrorHandler()],
   });
 
-  afterEach(resetDevFeaturesEnabled);
+  afterEach(() => {
+    resetDevFeaturesEnabled();
+    updateApplicationById.mockClear();
+  });
 
   it('POST /applications accepts grantTtlInDays independently of refreshTokenTtlInDays', async () => {
     setDevFeaturesEnabled(true);
@@ -99,6 +104,11 @@ describe('application route grantTtlInDays', () => {
 
     expect(clearResponse.status).toEqual(200);
     expect(clearResponse.body.customClientMetadata).toEqual({ refreshTokenTtlInDays: 14 });
+    expect(updateApplicationById).toHaveBeenLastCalledWith(
+      'foo',
+      { customClientMetadata: { refreshTokenTtlInDays: 14 } },
+      'replace'
+    );
   });
 
   it.each([0, 366, 1.5, '30'])('rejects invalid grantTtlInDays %p with 400', async (value) => {

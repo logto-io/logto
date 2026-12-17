@@ -101,6 +101,17 @@ describe('application grantTtlInDays OpenAPI', () => {
       expect(getCustomClientMetadataProperties(schema)).toHaveProperty('grantTtlInDays');
     }
 
+    for (const container of [
+      paths['/api/applications']?.post?.requestBody,
+      paths['/api/applications/{id}']?.patch?.requestBody,
+    ]) {
+      const property = getCustomClientMetadataProperties(getJsonSchema(container)).grantTtlInDays;
+      expect(property).toMatchObject({ type: 'number' });
+      const description =
+        isObject(property) && 'description' in property ? property.description : undefined;
+      expect(typeof description === 'string' && description.includes('180')).toBe(true);
+    }
+
     expect(JSON.stringify(document)).not.toContain(devFeatureSchemaExtension);
   });
 });
