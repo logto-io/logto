@@ -12,6 +12,17 @@
   margin-top: _.unit(4);
 }
 
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: _.unit(3);
+  align-items: center;
+
+  .typeFilter {
+    width: 280px;
+  }
+}
+
 .notice {
   margin-top: _.unit(4);
 }

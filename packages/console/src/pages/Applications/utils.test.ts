@@ -1,9 +1,85 @@
-import { ossDefaultQuota } from '@logto/schemas';
+import { ApplicationType, ossDefaultQuota } from '@logto/schemas';
 
-import { shouldListDynamicApp, shouldShowSamlAppLimitNotice } from './utils';
+import {
+  getApplicationFilters,
+  getApplicationTypes,
+  getApplicationTabParameters,
+  shouldListDynamicApp,
+  shouldShowSamlAppLimitNotice,
+} from './utils';
 
 const ossSamlApplicationsLimit = ossDefaultQuota.samlApplicationsLimit;
 const belowSamlLimit = ossSamlApplicationsLimit - 1;
+
+describe('getApplicationTypes', () => {
+  it.each([true, false])('only lists OIDC types for third-party apps (cloud: %s)', (isCloud) => {
+    expect(getApplicationTypes({ isCloud, isThirdPartyTab: true })).toEqual([
+      ApplicationType.Native,
+      ApplicationType.SPA,
+      ApplicationType.Traditional,
+    ]);
+  });
+
+  it('only includes protected apps on Cloud and keeps M2M and SAML on OSS', () => {
+    const oss = getApplicationTypes({ isCloud: false, isThirdPartyTab: false });
+    expect(oss).not.toContain(ApplicationType.Protected);
+    expect(oss).toEqual(
+      expect.arrayContaining([ApplicationType.MachineToMachine, ApplicationType.SAML])
+    );
+    expect(getApplicationTypes({ isCloud: true, isThirdPartyTab: false })).toContain(
+      ApplicationType.Protected
+    );
+  });
+});
+
+describe('getApplicationTabParameters', () => {
+  const target = { isThirdPartyTab: true, isCloud: true, page: 5, keyword: '' };
+
+  it('restores the previous page only when switching without filters', () => {
+    expect(getApplicationTabParameters(target)).toEqual({ page: '5' });
+    expect(
+      getApplicationTabParameters({ ...target, type: ApplicationType.MachineToMachine })
+    ).toEqual({});
+  });
+
+  it('preserves the keyword and only compatible types on the destination tab', () => {
+    const keyword = 'client';
+    expect(getApplicationTabParameters({ ...target, keyword, type: ApplicationType.SAML })).toEqual(
+      { keyword }
+    );
+    expect(getApplicationTabParameters({ ...target, keyword, type: ApplicationType.SPA })).toEqual({
+      keyword,
+      type: ApplicationType.SPA,
+    });
+  });
+});
+
+describe('getApplicationFilters', () => {
+  const types = getApplicationTypes({ isCloud: false, isThirdPartyTab: false });
+
+  it('keeps the keyword when the requested type is unavailable', () => {
+    const thirdParty = getApplicationTypes({ isCloud: true, isThirdPartyTab: true });
+    expect(getApplicationFilters('demo', ApplicationType.MachineToMachine, thirdParty)).toEqual({
+      search: '%demo%',
+    });
+    expect(getApplicationFilters('', ApplicationType.Protected, types)).toEqual({});
+  });
+
+  it('combines a partial search with an application type', () => {
+    expect(getApplicationFilters('  client-42 ', ApplicationType.MachineToMachine, types)).toEqual({
+      search: '%client-42%',
+      types: ApplicationType.MachineToMachine,
+    });
+  });
+
+  it('ignores blank searches and invalid types from the URL', () => {
+    expect(getApplicationFilters(' ', 'unknown', types)).toEqual({});
+    expect(getApplicationFilters('demo', '', types)).toEqual({ search: '%demo%' });
+    expect(getApplicationFilters('', ApplicationType.Native, types)).toEqual({
+      types: ApplicationType.Native,
+    });
+  });
+});
 
 describe('shouldShowSamlAppLimitNotice', () => {
   it('returns true for OSS my apps when the SAML app limit is reached', () => {
