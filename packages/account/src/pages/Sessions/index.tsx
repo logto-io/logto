@@ -5,7 +5,7 @@ import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import PageContext from '@ac/Providers/PageContextProvider/PageContext';
-import { getSessions, revokeSession, getGrants } from '@ac/apis/sessions';
+import { getSessions, getGrants } from '@ac/apis/sessions';
 import AccountPageHeader from '@ac/components/AccountPageHeader';
 import ConfirmModal from '@ac/components/ConfirmModal';
 import PageFooter from '@ac/components/PageFooter';
@@ -15,7 +15,7 @@ import useApi from '@ac/hooks/use-api';
 import useErrorHandler from '@ac/hooks/use-error-handler';
 import useStepUp, { useIdentityProof } from '@ac/hooks/use-step-up';
 import { isEditableField } from '@ac/utils/security-page';
-import { consumePendingStepUpAction } from '@ac/utils/step-up';
+import { consumePendingStepUpAction, discardPendingStepUp } from '@ac/utils/step-up';
 
 import homeStyles from '../Home/index.module.scss';
 
@@ -27,8 +27,9 @@ import {
   normalizeGrantRows,
   removeRevokedAccess,
   type AccountSession,
+  type ApplicationRevocation,
   type GrantedAppRow,
-  type RevokeAccessAction,
+  type RevokeAction,
 } from './utils';
 
 const Sessions = () => {
@@ -41,23 +42,26 @@ const Sessions = () => {
   } = useIdentityProof();
   const { requestStepUp, startStepUp } = useStepUp();
   const [sessions, setSessions] = useState<AccountSession[]>();
-  const [grantRows, setGrantRows] = useState<GrantedAppRow[]>();
+  const [grantRows, setGrantRows] = useState<GrantedAppRow[]>([]);
   const [hasGrantLoadingError, setHasGrantLoadingError] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [revokeTarget, setRevokeTarget] = useState<AccountSession>();
-  const [removingAppId, setRemovingAppId] = useState<string>();
+  const [revoking, setRevoking] = useState<RevokeAction>();
+  const [incompleteRevocations, setIncompleteRevocations] = useState<ApplicationRevocation[]>([]);
   const handleError = useErrorHandler();
   const isFetchingRef = useRef(false);
   const hasAutoLoadedRef = useRef(false);
 
   const getSessionsApi = useApi(getSessions, { silent: true });
-  const revokeSessionApi = useApi(revokeSession);
   const getGrantsApi = useApi(getGrants, { silent: true });
   const revokeAccess = useRevokeAccess();
 
   const sessionControl = accountCenterSettings?.fields.session;
   const isEditable = isEditableField(sessionControl);
+  // DEV: Incremental organization consent
+  const showConsents = isDevFeaturesEnabled;
+  const lockRevocations = showConsents && Boolean(revoking);
 
   const fetchData = useCallback(
     async (isResumed = false) => {
@@ -122,48 +126,55 @@ const Sessions = () => {
     await startStepUp({ type: 'load-sessions' });
   }, [checkIdentityProof, fetchData, startStepUp]);
 
-  const handleRevokeSession = useCallback(
-    async (sessionId: string, isResumed = false) => {
-      const [error] = await revokeSessionApi(sessionId);
-
-      if (error) {
-        if (await requestStepUp(error, { type: 'revoke-session', sessionId }, { isResumed })) {
-          return;
-        }
-
-        await handleError(error);
-
-        if (isResumed) {
-          // The resumed action owns this page load; reload the list so a failed replay does not
-          // leave the page in its Manage state.
-          await fetchData(true);
-        }
-        return;
+  const syncAfterRevoke = useCallback(
+    async (action: RevokeAction, error: unknown, isResumed: boolean) => {
+      const status = error instanceof HTTPError ? error.response.status : undefined;
+      const possiblyIncomplete = Boolean(error) && (status === undefined || status >= 500);
+      if (action.type === 'revoke-application-access') {
+        // Session cleanup can fail after the last grant and consent disappear from the list.
+        setIncompleteRevocations((previous) => {
+          const others = previous.filter(
+            ({ applicationId }) => applicationId !== action.applicationId
+          );
+          return possiblyIncomplete ? [...others, action] : others;
+        });
       }
 
-      if (isResumed) {
-        // The confirmed revocation runs once after the step-up, then the list reloads with the
-        // elevated token.
+      if (!error && !isResumed) {
+        if (action.type === 'revoke-session') {
+          setSessions((previous) =>
+            previous?.filter((item) => item.payload.uid !== action.sessionId)
+          );
+        } else {
+          setGrantRows((previous) => removeRevokedAccess(previous, action));
+        }
+      }
+
+      // Signing out a device also revokes its grants. A failed DELETE may have changed access.
+      const refresh =
+        showConsents &&
+        action.type !== 'revoke-grant' &&
+        (action.type === 'revoke-session' || possiblyIncomplete || status === 404);
+      if (isResumed || refresh) {
         await fetchData(true);
-        return;
       }
-
-      setSessions((previous) => previous?.filter((item) => item.payload.uid !== sessionId));
     },
-    [fetchData, handleError, requestStepUp, revokeSessionApi]
+    [fetchData, showConsents]
   );
 
-  const handleRevokeAccess = useCallback(
-    async (action: RevokeAccessAction, isResumed = false) => {
-      // DEV: Incremental organization consent
-      if (!isEditable || (!isDevFeaturesEnabled && action.type !== 'revoke-grant')) {
+  const handleRevoke = useCallback(
+    async (action: RevokeAction, isResumed = false) => {
+      // A redirect can restore an action after the feature or edit permission was disabled.
+      const isConsent =
+        action.type === 'revoke-application-access' || action.type === 'revoke-organization-access';
+      if (!isEditable || (isConsent && !showConsents)) {
         if (isResumed) {
           await fetchData(true);
         }
         return;
       }
 
-      setRemovingAppId(action.applicationId);
+      setRevoking(action);
       try {
         if (!isResumed && !(await checkIdentityProof())) {
           await startStepUp(action);
@@ -171,25 +182,25 @@ const Sessions = () => {
         }
 
         const [error] = await revokeAccess(action);
-        if (error) {
-          if (await requestStepUp(error, action, { isResumed })) {
-            return;
-          }
+        if (error && (await requestStepUp(error, action, { isResumed }))) {
+          return;
+        }
 
-          if (error instanceof HTTPError) {
-            await handleError(error);
-          } else {
+        if (error) {
+          if (action.type === 'revoke-grant' && !(error instanceof HTTPError)) {
             setToast(t('account_center.sessions.revoke_grant_failed'));
+          } else {
+            await handleError(error);
           }
-        } else if (!isResumed) {
-          setGrantRows((previous) => previous && removeRevokedAccess(previous, action));
         }
-      } finally {
-        setRemovingAppId(undefined);
-        if (isResumed) {
-          await fetchData(true);
-        }
+
+        await syncAfterRevoke(action, error, isResumed);
+      } catch (error: unknown) {
+        // A failed redirect must not leave a pending action or lock the page.
+        discardPendingStepUp();
+        await handleError(error);
       }
+      setRevoking(undefined);
     },
     [
       checkIdentityProof,
@@ -199,32 +210,12 @@ const Sessions = () => {
       requestStepUp,
       revokeAccess,
       setToast,
+      showConsents,
       startStepUp,
+      syncAfterRevoke,
       t,
     ]
   );
-
-  const handleRevoke = useCallback(
-    async (session: AccountSession) => {
-      const { uid } = session.payload;
-
-      if (await checkIdentityProof()) {
-        await handleRevokeSession(uid);
-        return;
-      }
-
-      await startStepUp({ type: 'revoke-session', sessionId: uid });
-    },
-    [checkIdentityProof, handleRevokeSession, startStepUp]
-  );
-
-  const handleConfirmRevoke = useCallback(async () => {
-    if (!revokeTarget) {
-      return;
-    }
-    setRevokeTarget(undefined);
-    await handleRevoke(revokeTarget);
-  }, [revokeTarget, handleRevoke]);
 
   useEffect(() => {
     const action = consumePendingStepUpAction([
@@ -243,23 +234,12 @@ const Sessions = () => {
     // eslint-disable-next-line @silverhand/fp/no-mutation -- Claim the initial load before the auto-load effect.
     hasAutoLoadedRef.current = true;
 
-    switch (action.type) {
-      case 'load-sessions': {
-        void fetchData(true);
-        break;
-      }
-      case 'revoke-session': {
-        void handleRevokeSession(action.sessionId, true);
-        break;
-      }
-      case 'revoke-grant':
-      case 'revoke-organization-access':
-      case 'revoke-application-access': {
-        void handleRevokeAccess(action, true);
-        break;
-      }
+    if (action.type === 'load-sessions') {
+      void fetchData(true);
+    } else {
+      void handleRevoke(action, true);
     }
-  }, [fetchData, handleRevokeAccess, handleRevokeSession]);
+  }, [fetchData, handleRevoke]);
 
   useEffect(() => {
     if (
@@ -279,6 +259,11 @@ const Sessions = () => {
 
   const currentSession = sessions?.find((item) => item.isCurrent);
   const otherSessions = sessions?.filter((item) => !item.isCurrent) ?? [];
+  const apps = hasGrantLoadingError ? [] : grantRows;
+  const retryRows = incompleteRevocations.filter(
+    ({ applicationId }) => !apps.some((app) => app.applicationId === applicationId)
+  );
+  const rows = [...apps, ...retryRows];
 
   return (
     <>
@@ -303,6 +288,7 @@ const Sessions = () => {
                       key={session.payload.uid}
                       session={session}
                       isEditable={isEditable}
+                      isRemoving={lockRevocations}
                       onRevoke={() => {
                         setRevokeTarget(session);
                       }}
@@ -317,7 +303,7 @@ const Sessions = () => {
               ) : (
                 <div className={classNames(styles.row, layoutClassNames.row)}>
                   <div className={styles.sessionInfo}>
-                    {isLoading || isCheckingIdentityProof || removingAppId ? (
+                    {isLoading || isCheckingIdentityProof || revoking ? (
                       <div className={styles.meta}>{t('account_center.sessions.loading')}</div>
                     ) : (
                       <button
@@ -336,29 +322,33 @@ const Sessions = () => {
             </div>
           </div>
 
-          {hasLoaded && (grantRows !== undefined || hasGrantLoadingError) && (
+          {hasLoaded && (
             <div className={classNames(styles.section, layoutClassNames.section)}>
               <div className={classNames(styles.sectionTitle, layoutClassNames.sectionTitle)}>
                 {t('account_center.sessions.third_party_apps_title')}
               </div>
               <div className={classNames(styles.card, layoutClassNames.card)}>
-                {hasGrantLoadingError ? (
+                {hasGrantLoadingError && (
                   <div className={styles.emptyState}>
                     {t('account_center.sessions.third_party_apps_load_failed')}
                   </div>
-                ) : grantRows && grantRows.length > 0 ? (
-                  grantRows.map((app) => (
-                    <GrantRow
-                      key={app.applicationId}
-                      app={app}
-                      isEditable={isEditable}
-                      isRemoving={removingAppId === app.applicationId}
-                      onRevoke={(action) => {
-                        void handleRevokeAccess(action);
-                      }}
-                    />
-                  ))
-                ) : (
+                )}
+                {rows.map((app) => (
+                  <GrantRow
+                    key={app.applicationId}
+                    app={app}
+                    isEditable={isEditable}
+                    isRemoving={
+                      lockRevocations ||
+                      (revoking?.type === 'revoke-grant' &&
+                        revoking.applicationId === app.applicationId)
+                    }
+                    onRevoke={(action) => {
+                      void handleRevoke(action);
+                    }}
+                  />
+                ))}
+                {!hasGrantLoadingError && rows.length === 0 && (
                   <div className={styles.emptyState}>
                     {t('account_center.sessions.no_third_party_apps')}
                   </div>
@@ -377,7 +367,10 @@ const Sessions = () => {
         confirmButtonType="danger"
         cancelText="action.cancel"
         onConfirm={() => {
-          void handleConfirmRevoke();
+          if (revokeTarget) {
+            setRevokeTarget(undefined);
+            void handleRevoke({ type: 'revoke-session', sessionId: revokeTarget.payload.uid });
+          }
         }}
         onCancel={() => {
           setRevokeTarget(undefined);

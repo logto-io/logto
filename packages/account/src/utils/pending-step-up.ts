@@ -33,7 +33,7 @@ export type PendingStepUpAction =
   | { type: 'revoke-personal-access-token'; name: string }
   | { type: 'revoke-session'; sessionId: string }
   | { type: 'revoke-grant'; applicationId: string; grantIds: string[] }
-  | { type: 'revoke-application-access'; applicationId: string }
+  | { type: 'revoke-application-access'; applicationId: string; applicationName: string }
   | { type: 'revoke-organization-access'; applicationId: string; organizationId: string }
   | { type: 'remove-trusted-device'; trustedDeviceId: string }
   | { type: 'rename-passkey'; id: string; name: string }
@@ -76,7 +76,11 @@ const pendingStepUpActionGuard = s.union([
     applicationId: s.string(),
     grantIds: s.array(s.string()),
   }),
-  s.object({ type: s.literal('revoke-application-access'), applicationId: s.nonempty(s.string()) }),
+  s.object({
+    type: s.literal('revoke-application-access'),
+    applicationId: s.nonempty(s.string()),
+    applicationName: s.string(),
+  }),
   s.object({
     type: s.literal('revoke-organization-access'),
     applicationId: s.nonempty(s.string()),

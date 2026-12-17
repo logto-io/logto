@@ -302,10 +302,11 @@ const account_center = {
       'O acesso de {{app}} a {{organization}} será revogado em todos os dispositivos. A sua adesão e as permissões concedidas para a sua conta pessoal e outras organizações mantêm-se.',
     revoke_all: 'Revogar todo o acesso',
     revoke_all_title: 'Revogar todo o acesso?',
+    revocation_incomplete: 'A revogação não foi concluída. Tente novamente.',
     revoke_all_description:
-      'O acesso de {{app}} à sua conta será revogado em todos os dispositivos e serão removidos todos os consentimentos de organizações para esta aplicação. A sua sessão no Logto continuará ativa. Para restaurar o acesso, terá de autorizar novamente a aplicação.',
+      'O acesso de {{app}} à sua conta será revogado em todos os dispositivos e serão removidos todos os consentimentos de organizações para esta aplicação. A sua sessão continuará ativa. Para restaurar o acesso, terá de autorizar novamente a aplicação.',
     revoke_personal_description:
-      'O acesso de {{app}} à sua conta será revogado em todos os dispositivos. A sua sessão no Logto continuará ativa. Para restaurar o acesso, terá de autorizar novamente a aplicação.',
+      'O acesso de {{app}} à sua conta será revogado em todos os dispositivos. A sua sessão continuará ativa. Para restaurar o acesso, terá de autorizar novamente a aplicação.',
     revoke_organizations_description:
       'Serão removidos todos os consentimentos que concedeu a {{app}} para aceder a organizações: {{organizations}}. Para restaurar o acesso, terá de autorizar novamente a aplicação.',
     token_warning: 'Os tokens de acesso já emitidos podem manter-se válidos até expirarem.',

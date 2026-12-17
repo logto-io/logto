@@ -1,7 +1,7 @@
 import resource from '@logto/phrases-experience';
 import { AccountCenterControlValue, LogtoAcr } from '@logto/schemas';
 import { fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { HTTPError, type NormalizedOptions } from 'ky';
+import { HTTPError, type NormalizedOptions, TimeoutError } from 'ky';
 import ReactModal from 'react-modal';
 
 import renderWithPageContext, {
@@ -47,14 +47,15 @@ const grant = (id: string, iat: number, application = taskBoard) => ({
   application,
   payload: { clientId: application.id, iat },
 });
-const grants = [grant('phone', 1_800_000_000), grant('laptop', 1_700_000_000)];
+const phoneGrant = grant('phone', 1_800_000_000);
+const grants = [phoneGrant, grant('laptop', 1_700_000_000)];
 const applicationConsents = [
   { application: taskBoard, organizations: [engineering, marketing] },
   { application: wiki, organizations: [marketing] },
 ];
-const respondWith = (data: unknown) => {
+const respondWith = (data: unknown, sessions: unknown[] = []) => {
   mockGet.mockImplementation((path: string) => ({
-    json: async () => (path === '/api/my-account/sessions' ? { sessions: [] } : data),
+    json: async () => (path === '/api/my-account/sessions' ? { sessions } : data),
   }));
 };
 
@@ -83,6 +84,10 @@ const click = (name: string) => {
 const confirm = (name: string) => {
   fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name }));
 };
+const revoke = (label: string, confirmText: string) => {
+  click(label);
+  confirm(confirmText);
+};
 const organization = {
   label: 'Revoke TaskBoard’s access to Engineering',
   confirmText: 'Revoke access',
@@ -97,7 +102,11 @@ const application = {
   label: 'Revoke all access · TaskBoard',
   confirmText: 'Revoke all access',
   path: '/api/my-account/applications/task%2Fboard%3F',
-  action: { type: 'revoke-application-access', applicationId: taskBoard.id },
+  action: {
+    type: 'revoke-application-access',
+    applicationId: taskBoard.id,
+    applicationName: taskBoard.name,
+  },
 };
 
 const apiError = (status: number, code: string, message: string) =>
@@ -117,16 +126,18 @@ const apiError = (status: number, code: string, message: string) =>
   );
 const challenge = apiError(401, 'verification_record.permission_denied', 'Verify again.');
 const cleanupError = apiError(500, 'oidc.failed_to_revoke_grant', 'Failed to revoke grant.');
-const completeStepUp = () => {
+const completeStepUp = async (unmount: () => void) => {
+  await waitFor(() => {
+    expect(mockSignIn).toHaveBeenCalledTimes(1);
+  });
+  unmount();
   handlePendingStepUpOnPageLoad({ pathname: '/account', search: '?code=code&state=state' });
   completePendingStepUp();
   handlePendingStepUpOnPageLoad({ pathname: '/account', search: '' });
 };
 
 describe('Sessions third-party access', () => {
-  beforeAll(async () => {
-    await setupI18nForTesting(resource.en);
-  });
+  beforeAll(async () => setupI18nForTesting(resource.en));
   beforeEach(() => {
     jest.resetAllMocks();
     mockDevFeaturesEnabled.mockReturnValue(true);
@@ -146,20 +157,17 @@ describe('Sessions third-party access', () => {
     });
     const time = screen.getByText(/^Authorized .*2023/);
     expect(screen.getByText('No active device authorizations')).not.toBeNull();
-    click(organization.label);
-    confirm(organization.confirmText);
+    revoke(organization.label, organization.confirmText);
     await waitFor(() => {
       expect(screen.queryByText('Engineering')).toBeNull();
     });
     expect(mockDelete).toHaveBeenCalledWith(organization.path, { retry: 0 });
-    click('Revoke TaskBoard’s access to Marketing');
-    confirm(organization.confirmText);
+    revoke('Revoke TaskBoard’s access to Marketing', organization.confirmText);
     await waitFor(() => {
       expect(screen.getAllByText('Marketing')).toHaveLength(1);
     });
     expect(time.isConnected).toBe(true);
-    click('Revoke Wiki’s access to Marketing');
-    confirm(organization.confirmText);
+    revoke('Revoke Wiki’s access to Marketing', organization.confirmText);
     await waitFor(() => {
       expect(screen.queryByText('Wiki')).toBeNull();
     });
@@ -169,20 +177,23 @@ describe('Sessions third-party access', () => {
   });
 
   it.each([
-    [taskBoard, application.path],
-    [wiki, '/api/my-account/applications/wiki'],
-  ] as const)('removes only %s with one request regardless of grant count', async (app, path) => {
-    renderSessions();
-    await screen.findByText(app.name);
-    click(`Revoke all access · ${app.name}`);
-    confirm(application.confirmText);
-    await waitFor(() => {
-      expect(screen.queryByText(app.name)).toBeNull();
-    });
-    expect(mockDelete).toHaveBeenCalledTimes(1);
-    expect(mockDelete).toHaveBeenCalledWith(path, { retry: 0 });
-    expect(mockGet).toHaveBeenCalledTimes(2);
-  });
+    { app: taskBoard, remaining: wiki, path: application.path },
+    { app: wiki, remaining: taskBoard, path: '/api/my-account/applications/wiki' },
+  ])(
+    'removes only $app.name with one request regardless of grant count',
+    async ({ app, remaining, path }) => {
+      renderSessions();
+      await screen.findByText(app.name);
+      revoke(`Revoke all access · ${app.name}`, application.confirmText);
+      await waitFor(() => {
+        expect(screen.queryByText(app.name)).toBeNull();
+      });
+      expect(screen.getByText(remaining.name)).not.toBeNull();
+      expect(mockDelete).toHaveBeenCalledTimes(1);
+      expect(mockDelete).toHaveBeenCalledWith(path, { retry: 0 });
+      expect(mockGet).toHaveBeenCalledTimes(2);
+    }
+  );
 
   it('disambiguates collapsed names and cancels without checking identity or revoking', async () => {
     respondWith({
@@ -224,43 +235,119 @@ describe('Sessions third-party access', () => {
     });
   });
 
-  it('locks both actions on the app while checking identity', async () => {
+  it('locks all revocations while checking identity', async () => {
+    respondWith({ grants, applicationConsents }, [{ payload: { uid: 'phone' } }]);
     renderSessions();
     await screen.findByText('TaskBoard');
-    click(organization.label);
-    confirm(organization.confirmText);
+    revoke(organization.label, organization.confirmText);
     expect(button(organization.label).hasAttribute('disabled')).toBe(true);
     expect(button(application.label).hasAttribute('disabled')).toBe(true);
+    expect(button('Revoke all access · Wiki').hasAttribute('disabled')).toBe(true);
+    expect(button('Sign out').hasAttribute('disabled')).toBe(true);
     await waitFor(() => {
       expect(button(application.label).hasAttribute('disabled')).toBe(false);
     });
   });
 
-  it.each([
-    {
-      target: organization,
-      error: apiError(404, 'entity.not_found', 'Organization not found.'),
-      message: 'Organization not found.',
-    },
-    { target: application, error: cleanupError, message: 'Failed to revoke grant.' },
-  ])(
-    'keeps the list and reports the server message after $target.label fails',
-    async ({ target, error, message }) => {
-      mockDelete.mockRejectedValueOnce(error);
-      renderSessions();
-      await screen.findByText('TaskBoard');
-      click(target.label);
-      confirm(target.confirmText);
-      await waitFor(() => {
-        expect(setToast).toHaveBeenCalledWith(message);
-      });
-      expect(button(organization.label).hasAttribute('disabled')).toBe(false);
-      expect(mockGet).toHaveBeenCalledTimes(2);
-      expect(mockSignIn).not.toHaveBeenCalled();
-    }
-  );
+  it('unlocks revocation and discards the pending action if verification cannot start', async () => {
+    renderSessions();
+    await screen.findByText('TaskBoard');
+    mockGetIdTokenClaims.mockResolvedValueOnce({});
+    mockSignIn.mockRejectedValueOnce(new TimeoutError({} as Request));
+    revoke(application.label, application.confirmText);
+    await waitFor(() => {
+      expect(setToast).toHaveBeenCalledWith('Request timeout.');
+    });
+    expect(accountStorage.pendingStepUp.get()).toBeUndefined();
+    expect(button(application.label).hasAttribute('disabled')).toBe(false);
+    expect(mockDelete).not.toHaveBeenCalled();
+  });
+
+  it('refreshes grants when signing out the last device before revoking the last organization', async () => {
+    const consent = { application: taskBoard, organizations: [engineering] };
+    respondWith({ grants: [phoneGrant], applicationConsents: [consent] }, [
+      { payload: { uid: 'phone' } },
+    ]);
+    renderSessions();
+    await screen.findByText('TaskBoard');
+    respondWith({ grants: [], applicationConsents: [consent] });
+    revoke('Sign out', 'Sign out');
+    expect(button(application.label).hasAttribute('disabled')).toBe(true);
+    await screen.findByText('No active device authorizations');
+    expect(screen.queryByText('Sign out')).toBeNull();
+    revoke(organization.label, organization.confirmText);
+    await screen.findByText('No authorized third-party applications.');
+    expect(screen.queryByText('TaskBoard')).toBeNull();
+  });
+
+  it('refreshes stale organizations and reports the server message on a 404', async () => {
+    mockDelete.mockRejectedValueOnce(apiError(404, 'entity.not_found', 'Organization not found.'));
+    renderSessions();
+    await screen.findByText('TaskBoard');
+    respondWith({ grants });
+    revoke(organization.label, organization.confirmText);
+    await waitFor(() => {
+      expect(screen.queryByText('Engineering')).toBeNull();
+    });
+    expect(setToast).toHaveBeenCalledWith('Organization not found.');
+    expect(button(application.label).hasAttribute('disabled')).toBe(false);
+    expect(mockGet).toHaveBeenCalledTimes(4);
+    expect(mockSignIn).not.toHaveBeenCalled();
+  });
+
+  describe.each(['direct', 'after step-up'])('retry TaskBoard revocation: %s', (scenario) => {
+    const incomplete = 'Revocation incomplete. Please try again.';
+    it.each([
+      { left: 'one grant', grants: [phoneGrant], shown: /^Authorized .*2027/, hidden: incomplete },
+      { left: 'only session cleanup', grants: [], shown: incomplete, hidden: /^Authorized / },
+    ])(
+      'requires confirmation with $left left',
+      async ({ grants: remainingGrants, shown, hidden }) => {
+        const { unmount } = renderSessions();
+        await screen.findByText(/^Authorized .*2023/);
+        mockDelete.mockRejectedValueOnce(cleanupError);
+        if (scenario === 'after step-up') {
+          mockGetIdTokenClaims.mockResolvedValueOnce({});
+        }
+        respondWith({ grants: remainingGrants, applicationConsents: [applicationConsents[1]] });
+        revoke(application.label, application.confirmText);
+        if (scenario === 'after step-up') {
+          await completeStepUp(unmount);
+          renderSessions();
+        }
+        await screen.findByText(shown);
+        expect(screen.queryByText(hidden)).toBeNull();
+        expect(setToast).toHaveBeenCalledWith('Failed to revoke grant.');
+        expect(screen.queryByText('Engineering')).toBeNull();
+        expect(screen.queryByRole('button', { name: /Revoke TaskBoard’s access to/ })).toBeNull();
+        expect(mockGet).toHaveBeenCalledTimes(4);
+        click(application.label);
+        expect(screen.getByRole('dialog').textContent).toContain('TaskBoard');
+        expect(mockDelete).toHaveBeenCalledTimes(1);
+        expect(mockDelete).toHaveBeenCalledWith(application.path, { retry: 0 });
+        confirm(application.confirmText);
+        await waitFor(() => {
+          expect(screen.queryByText('TaskBoard')).toBeNull();
+        });
+        expect(mockDelete).toHaveBeenCalledTimes(2);
+        expect(mockDelete).toHaveBeenLastCalledWith(application.path, { retry: 0 });
+        expect(screen.getByText('Wiki')).not.toBeNull();
+        expect(button('Revoke Wiki’s access to Marketing')).not.toBeNull();
+      }
+    );
+  });
 
   describe.each([organization, application])('$label', ({ action, label, confirmText, path }) => {
+    it('reports a timeout instead of a grant failure', async () => {
+      mockDelete.mockRejectedValueOnce(new TimeoutError({} as Request));
+      renderSessions();
+      await screen.findByText('TaskBoard');
+      revoke(label, confirmText);
+      await waitFor(() => {
+        expect(setToast).toHaveBeenCalledWith('Request timeout.');
+      });
+    });
+
     it.each(['stale', 'challenged'])(
       'resumes only once after a %s proof and reloads after success',
       async (scenario) => {
@@ -272,20 +359,20 @@ describe('Sessions third-party access', () => {
         } else {
           mockDelete.mockRejectedValueOnce(challenge);
         }
-        click(label);
-        confirm(confirmText);
+        revoke(label, confirmText);
         await waitFor(() => {
           expect(mockSignIn).toHaveBeenCalledTimes(1);
         });
         expect(mockDelete).toHaveBeenCalledTimes(stale ? 0 : 1);
+        expect(button(label).hasAttribute('disabled')).toBe(true);
+        expect(button('Revoke all access · Wiki').hasAttribute('disabled')).toBe(true);
         expect(mockSignIn).toHaveBeenCalledWith(
           expect.objectContaining({
             extraParams: { acr_values: LogtoAcr.FirstFactor, max_age: stale ? '540' : '120' },
           })
         );
         expect(accountStorage.pendingStepUp.get()?.action).toEqual(action);
-        unmount();
-        completeStepUp();
+        await completeStepUp(unmount);
         mockDelete.mockClear();
         respondWith({ grants: [], applicationConsents: [applicationConsents[1]] });
         const resumed = renderSessions();
@@ -305,13 +392,8 @@ describe('Sessions third-party access', () => {
         const { unmount } = renderSessions();
         await screen.findByText('TaskBoard');
         mockGetIdTokenClaims.mockResolvedValueOnce({});
-        click(label);
-        confirm(confirmText);
-        await waitFor(() => {
-          expect(mockSignIn).toHaveBeenCalledTimes(1);
-        });
-        unmount();
-        completeStepUp();
+        revoke(label, confirmText);
+        await completeStepUp(unmount);
         const readOnly = scenario === 'read-only';
         const disabled = scenario === 'disabled';
         mockDevFeaturesEnabled.mockReturnValue(!disabled);

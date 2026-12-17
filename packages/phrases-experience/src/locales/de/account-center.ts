@@ -312,10 +312,12 @@ const account_center = {
       '{{app}} verliert auf allen Geräten den Zugriff auf {{organization}}. Deine Mitgliedschaft und die Freigaben für dein persönliches Konto und andere Organisationen bleiben unverändert.',
     revoke_all: 'Alle Zugriffe widerrufen',
     revoke_all_title: 'Alle Zugriffe widerrufen?',
+    revocation_incomplete:
+      'Der Zugriff wurde nicht vollständig widerrufen. Bitte versuche es erneut.',
     revoke_all_description:
-      '{{app}} verliert auf allen Geräten den Zugriff auf dein Konto. Alle Organisationsfreigaben für diese App werden gelöscht. Du bleibst bei Logto angemeldet. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
+      '{{app}} verliert auf allen Geräten den Zugriff auf dein Konto. Alle Organisationsfreigaben für diese App werden gelöscht. Du bleibst angemeldet. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
     revoke_personal_description:
-      '{{app}} verliert auf allen Geräten den Zugriff auf dein Konto. Du bleibst bei Logto angemeldet. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
+      '{{app}} verliert auf allen Geräten den Zugriff auf dein Konto. Du bleibst angemeldet. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
     revoke_organizations_description:
       'Alle Organisationsfreigaben für {{app}} werden gelöscht: {{organizations}}. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
     token_warning: 'Bereits ausgestellte Zugriffstoken können bis zum Ablauf gültig bleiben.',

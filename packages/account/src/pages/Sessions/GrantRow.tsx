@@ -12,6 +12,7 @@ import styles from './index.module.scss';
 import {
   formatTimestamp,
   getDynamicAppDisplayName,
+  type ApplicationRevocation,
   type GrantedAppRow,
   type Organization,
   type RevokeAccessAction,
@@ -30,7 +31,7 @@ const getOrganizationLabels = (organizations: readonly Organization[]) => {
 };
 
 type Props = {
-  readonly app: GrantedAppRow;
+  readonly app: GrantedAppRow | ApplicationRevocation;
   readonly isEditable: boolean;
   readonly isRemoving: boolean;
   readonly onRevoke: (action: RevokeAccessAction) => void;
@@ -39,7 +40,8 @@ type Props = {
 const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
   const { t, i18n } = useTranslation(undefined, { keyPrefix: 'account_center.sessions' });
   const [target, setTarget] = useState<{ organization?: Organization }>();
-  const { applicationId, applicationName, grantIds, iat } = app;
+  const { applicationId, applicationName } = app;
+  const isRetry = 'type' in app;
   const isDynamicApp = isCimdClientId(applicationId);
   const name = isDynamicApp
     ? getDynamicAppDisplayName(applicationId, applicationName)
@@ -47,7 +49,7 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
   // DEV: Incremental organization consent
   const showConsents = isDevFeaturesEnabled;
   const organizations =
-    showConsents && !isDynamicApp ? getOrganizationLabels(app.organizations) : [];
+    showConsents && !isDynamicApp && !isRetry ? getOrganizationLabels(app.organizations) : [];
   const revokeKey = showConsents ? 'revoke_all' : 'revoke_grant';
   const confirmKey = target?.organization ? 'revoke_access' : revokeKey;
 
@@ -59,10 +61,12 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
         applicationId,
         organizationId: target.organization.id,
       });
+    } else if (isRetry) {
+      onRevoke(app);
     } else if (showConsents && !isDynamicApp) {
-      onRevoke({ type: 'revoke-application-access', applicationId });
+      onRevoke({ type: 'revoke-application-access', applicationId, applicationName });
     } else {
-      onRevoke({ type: 'revoke-grant', applicationId, grantIds });
+      onRevoke({ type: 'revoke-grant', applicationId, grantIds: app.grantIds });
     }
   };
 
@@ -73,7 +77,10 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
         organization: target.organization.name,
       });
     }
-    if (grantIds.length === 0) {
+    if (isRetry) {
+      return t('revoke_all_description', { app: name });
+    }
+    if (app.grantIds.length === 0) {
       return t('revoke_organizations_description', {
         app: name,
         organizations: new Intl.ListFormat(i18n.language).format(
@@ -86,11 +93,13 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
     });
   };
 
-  const authorizationTime = (
+  const authorizationStatus = (
     <div className={styles.meta}>
-      {iat === undefined
-        ? t('no_active_device_authorizations')
-        : t('granted_at', { date: formatTimestamp(iat, i18n.language) })}
+      {isRetry
+        ? t('revocation_incomplete')
+        : app.iat === undefined
+          ? t('no_active_device_authorizations')
+          : t('granted_at', { date: formatTimestamp(app.iat, i18n.language) })}
     </div>
   );
 
@@ -110,7 +119,7 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
         {isDynamicApp && (
           <div className={styles.meta}>{t('client_id', { clientId: applicationId })}</div>
         )}
-        {!showConsents && authorizationTime}
+        {!showConsents && authorizationStatus}
       </div>
       <div className={styles.actions}>
         {isEditable && (
@@ -127,7 +136,7 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
           </button>
         )}
       </div>
-      {showConsents && authorizationTime}
+      {showConsents && authorizationStatus}
       {organizations.length > 0 && (
         <OrganizationTags
           appName={name}

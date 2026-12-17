@@ -1,18 +1,27 @@
 import { useCallback } from 'react';
 
-import { revokeApplicationAccess, revokeGrant, revokeOrganizationAccess } from '@ac/apis/sessions';
+import {
+  revokeApplicationAccess,
+  revokeGrant,
+  revokeOrganizationAccess,
+  revokeSession,
+} from '@ac/apis/sessions';
 import useApi from '@ac/hooks/use-api';
 
-import type { RevokeAccessAction } from './utils';
+import type { RevokeAction } from './utils';
 
 const useRevokeAccess = () => {
+  const revokeSessionApi = useApi(revokeSession);
   const revokeGrantApi = useApi(revokeGrant);
   const revokeApplicationAccessApi = useApi(revokeApplicationAccess);
   const revokeOrganizationAccessApi = useApi(revokeOrganizationAccess);
 
   return useCallback(
-    async (action: RevokeAccessAction) => {
+    async (action: RevokeAction) => {
       switch (action.type) {
+        case 'revoke-session': {
+          return revokeSessionApi(action.sessionId);
+        }
         case 'revoke-organization-access': {
           return revokeOrganizationAccessApi(action.applicationId, action.organizationId);
         }
@@ -25,7 +34,7 @@ const useRevokeAccess = () => {
         }
       }
     },
-    [revokeApplicationAccessApi, revokeGrantApi, revokeOrganizationAccessApi]
+    [revokeApplicationAccessApi, revokeGrantApi, revokeOrganizationAccessApi, revokeSessionApi]
   );
 };
 

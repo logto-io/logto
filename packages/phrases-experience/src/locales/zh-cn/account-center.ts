@@ -279,10 +279,11 @@ const account_center = {
       '将撤销 {{app}} 在所有设备上访问 {{organization}} 的权限。你的组织成员身份、个人授权和其他组织的授权不变。',
     revoke_all: '撤销全部授权',
     revoke_all_title: '撤销全部授权？',
+    revocation_incomplete: '授权尚未完全撤销，请重试。',
     revoke_all_description:
-      '将撤销 {{app}} 在所有设备上访问你账户的权限，并清除该应用的全部组织授权。你不会退出 Logto。如需恢复访问，你需要重新授权。',
+      '将撤销 {{app}} 在所有设备上访问你账户的权限，并清除该应用的全部组织授权。你将保持登录状态。如需恢复访问，你需要重新授权。',
     revoke_personal_description:
-      '将撤销 {{app}} 在所有设备上访问你账户的权限。你不会退出 Logto。如需恢复访问，你需要重新授权。',
+      '将撤销 {{app}} 在所有设备上访问你账户的权限。你将保持登录状态。如需恢复访问，你需要重新授权。',
     revoke_organizations_description:
       '将清除你授予 {{app}} 的全部组织访问权限：{{organizations}}。如需恢复访问，你需要重新授权。',
     token_warning: '此前已签发的访问令牌可能在过期前仍然有效。',

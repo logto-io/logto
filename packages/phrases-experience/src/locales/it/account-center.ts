@@ -304,10 +304,11 @@ const account_center = {
       '{{app}} perderà l’accesso a {{organization}} su tutti i dispositivi. La tua appartenenza e le autorizzazioni per il tuo account personale o altre organizzazioni non cambieranno.',
     revoke_all: 'Revoca tutti gli accessi',
     revoke_all_title: 'Revocare tutti gli accessi?',
+    revocation_incomplete: 'Revoca incompleta. Riprova.',
     revoke_all_description:
-      '{{app}} perderà l’accesso al tuo account su tutti i dispositivi e tutti i consensi per le organizzazioni verranno rimossi per questa app. La tua sessione Logto resterà attiva. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
+      '{{app}} perderà l’accesso al tuo account su tutti i dispositivi e tutti i consensi per le organizzazioni verranno rimossi per questa app. La tua sessione resterà attiva. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
     revoke_personal_description:
-      '{{app}} perderà l’accesso al tuo account su tutti i dispositivi. La tua sessione Logto resterà attiva. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
+      '{{app}} perderà l’accesso al tuo account su tutti i dispositivi. La tua sessione resterà attiva. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
     revoke_organizations_description:
       'Verranno rimossi tutti i consensi che hai concesso a {{app}} per accedere alle organizzazioni: {{organizations}}. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
     token_warning: 'I token di accesso già emessi potrebbero restare validi fino alla scadenza.',
