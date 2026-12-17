@@ -49,6 +49,24 @@ jobs:
       - name: Build
         run: pnpm ci:build
 
+      - name: Telemetry preload smoke
+        working-directory: ./packages/core
+        run: |
+          # Closed by default: no OTLP endpoint and no extra output.
+          output=$(NODE_ENV=production node --import ./build/telemetry.js -e "")
+          echo "$output"
+          [[ "$output" != *"started"* ]]
+
+          # Enabled: production with an endpoint and dev features explicitly on.
+          output=$(NODE_ENV=production DEV_FEATURES_ENABLED=true OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 node --import ./build/telemetry.js -e "")
+          echo "$output"
+          [[ "$output" == *"started"* ]]
+
+          # Guarded: production with an endpoint but dev features explicitly off.
+          output=$(NODE_ENV=production DEV_FEATURES_ENABLED=false OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318 node --import ./build/telemetry.js -e "")
+          echo "$output"
+          [[ "$output" != *"started"* ]]
+
   main-check:
     runs-on: ubuntu-latest
 
