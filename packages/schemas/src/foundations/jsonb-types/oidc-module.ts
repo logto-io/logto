@@ -102,6 +102,13 @@ export enum CustomClientMetadataKey {
    * When exceeded, old sessions should be revoked according to server policy.
    */
   MaxAllowedGrants = 'maxAllowedGrants',
+  /**
+   * The time-to-live (TTL) in days for user authorization grants issued to this application.
+   *
+   * Acts as the maximum lifetime for refresh-token-backed authorizations even when refresh token
+   * rotation is enabled. Applies only to newly created grants. Defaults to 180 days.
+   */
+  GrantTtlInDays = 'grantTtlInDays',
 }
 
 /**
@@ -125,6 +132,7 @@ export const customClientMetadataGuard = z.object({
   [CustomClientMetadataKey.AllowTokenExchange]: z.boolean().optional(),
   [CustomClientMetadataKey.IsDeviceFlow]: z.boolean().optional(),
   [CustomClientMetadataKey.MaxAllowedGrants]: z.number().int().positive().optional(),
+  [CustomClientMetadataKey.GrantTtlInDays]: z.number().int().min(1).max(365).optional(),
 } satisfies Record<CustomClientMetadataKey, z.ZodType>);
 
 /**
