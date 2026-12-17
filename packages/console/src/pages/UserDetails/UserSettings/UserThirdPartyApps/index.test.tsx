@@ -314,9 +314,7 @@ describe('Alice’s authorized third-party apps', () => {
     fetchGrants.mockResolvedValue({ grants: [] });
     confirm();
     await screen.findByText(/has not authorized/);
-    expect(
-      screen.getByText(/TaskBoard was revoked, but session cleanup was incomplete/)
-    ).toBeTruthy();
+    await screen.findByText(/TaskBoard was revoked, but session cleanup was incomplete/);
     expect(screen.queryByRole('button')).toBeNull();
   });
 
