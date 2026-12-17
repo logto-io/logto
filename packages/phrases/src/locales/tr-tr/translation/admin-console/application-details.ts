@@ -242,8 +242,6 @@ const application_details = {
       'Bu işlem bu rolü bu makine günlüğünden kaldıracaktır. Rol kendisi hala var olacak, ancak artık makine-makine uygulamasıyla ilişkilendirilmeyecektir.',
     deleted: '{{name}}, bu makineden makineye uygulamadan başarıyla kaldırıldı.',
     assign_title: '{{name}} için makineden makineye rolleri atayın',
-    assign_subtitle:
-      'Makine-makine uygulamalarının ilgili API kaynaklarına erişmek için makine-makine türünde rolleri olması gerekir.',
     assign_subtitle_with_union:
       'Makineden makineye uygulamaların ilgili API kaynaklarına erişebilmesi için makineden makineye rollere sahip olması gerekir. Birden fazla rol atandığında uygulama tüm bu rollerin birleşik izinlerini alır.',
     assign_role_field: 'Makineden makineye rolleri atayın',

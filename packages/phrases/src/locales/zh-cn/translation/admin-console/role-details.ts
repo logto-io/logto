@@ -67,7 +67,6 @@ const role_details = {
     delete_description: '应用将保留在你的应用池中，但将失去此角色的授权。',
     deleted: '{{name}} 已成功从此角色中删除',
     assign_title: '将机器对机器应用程序分配给 {{name}}',
-    assign_subtitle: '通过搜索名称、描述或应用程序 ID 来查找合适的机器对机器应用程序。',
     assign_subtitle_with_union:
       '通过搜索名称、描述或应用程序 ID 来查找合适的机器对机器应用程序。被分配了多个角色的应用程序将获得所有这些角色的权限并集。',
     assign_field: '分配机器对机器应用程序',

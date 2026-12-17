@@ -754,6 +754,7 @@ describe('Management API dynamic credential canary leak suite', () => {
       assertNoCanaryLeak(`GET /logs/${logId}`, log, canaries);
     }
 
+    // Provider access token retrieval is guarded behind dev features separately.
     if (isDevFeaturesEnabled) {
       // Credential-retrieval GET route stays `all`-only even when holding every `read:*` scope.
       await expectForbiddenWithRequiredScopes(

@@ -71,8 +71,6 @@ const role_details = {
       'Bunu yaparsanız, uygulama havuzunuzda kalır, ancak bu role ait yetkileri kaybeder.',
     deleted: '{{name}} bu rolden başarıyla kaldırıldı',
     assign_title: '{{name}} için makineden makinaya uygulamaları ata',
-    assign_subtitle:
-      'İsim, açıklama veya uygulama kimliği arayarak uygun makineden makinaya uygulamaları bulun.',
     assign_subtitle_with_union:
       'Ad, açıklama veya uygulama kimliği arayarak uygun makineden makineye uygulamaları bulun. Birden fazla role atanan uygulamalar tüm bu rollerin birleşik izinlerini alır.',
     assign_field: 'Makineden makinaya uygulamaları ata',

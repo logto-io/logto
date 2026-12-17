@@ -69,7 +69,6 @@ const role_details = {
     delete_description: '이 앱은 앱 모음에 남아 있지만 이 역할에 대한 권한을 상실하게 됩니다.',
     deleted: '{{name}} 이(가) 이 역할에서 성공적으로 제거되었습니다.',
     assign_title: '{{name}} 에 머신 투 머신 앱 할당',
-    assign_subtitle: '이름, 설명 또는 앱 ID로 검색하여 적절한 머신 투 머신 앱을 찾습니다.',
     assign_subtitle_with_union:
       '이름, 설명 또는 앱 ID로 검색하여 적절한 머신 투 머신 앱을 찾습니다. 여러 역할이 할당된 애플리케이션은 모든 역할의 권한을 합친 권한을 받습니다.',
     assign_field: '머신 투 머신 앱 할당',

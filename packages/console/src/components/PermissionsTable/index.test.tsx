@@ -120,7 +120,7 @@ describe('PermissionsTable', () => {
 
   it('keeps Management API scopes non-editable yet removable', () => {
     const deleteHandler = jest.fn();
-    const rolledBackMapiScope: ScopeResponse = {
+    const managementApiScope: ScopeResponse = {
       tenantId: 'default',
       id: 'mapi-read-users',
       resourceId: managementApiResource.id,
@@ -132,7 +132,7 @@ describe('PermissionsTable', () => {
 
     const { container } = renderTable({
       isApiColumnVisible: true,
-      scopes: [rolledBackMapiScope],
+      scopes: [managementApiScope],
       deleteHandler,
     });
 
@@ -147,7 +147,7 @@ describe('PermissionsTable', () => {
     fireEvent.click(screen.getByText('admin_console.permissions.remove'));
     fireEvent.click(screen.getByText('confirm-delete'));
 
-    expect(deleteHandler).toHaveBeenCalledWith(rolledBackMapiScope);
+    expect(deleteHandler).toHaveBeenCalledWith(managementApiScope);
   });
 
   it('still allows editing and removing custom API scopes', () => {
