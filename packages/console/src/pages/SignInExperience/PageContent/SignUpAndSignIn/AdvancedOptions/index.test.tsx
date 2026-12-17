@@ -5,6 +5,8 @@ import i18next from 'i18next';
 import { FormProvider, useForm } from 'react-hook-form';
 import { MemoryRouter } from 'react-router-dom';
 
+import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+
 import AdvancedOptions from '.';
 
 jest.mock('@/components/FeatureTag', () => ({
@@ -13,7 +15,7 @@ jest.mock('@/components/FeatureTag', () => ({
   BetaTag: () => null,
   CombinedAddOnAndFeatureTag: () => null,
 }));
-jest.mock('@/consts/env', () => ({ isCloud: false, isDevFeaturesEnabled: true }));
+jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('../UsernamePolicy', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/hooks/use-tenant-pathname', () => ({
@@ -52,12 +54,11 @@ describe('AdvancedOptions', () => {
     i18next.addResourceBundle('en', 'translation', resources.en.translation, true);
   });
 
+  beforeEach(resetMockEnv);
+
   it('lets administrators opt in to showing the last sign-in method', () => {
-    render(
-      <MemoryRouter>
-        <Editor />
-      </MemoryRouter>
-    );
+    mockEnv({ isDevFeaturesEnabled: true });
+    render(<Editor />, { wrapper: MemoryRouter });
 
     const toggle = screen.getByRole<HTMLInputElement>('checkbox', {
       name: 'Show last sign-in method',
@@ -67,12 +68,14 @@ describe('AdvancedOptions', () => {
     expect(toggle.checked).toBe(true);
   });
 
+  it('hides the last sign-in method switch when dev features are disabled', () => {
+    render(<Editor />, { wrapper: MemoryRouter });
+
+    expect(screen.queryByRole('checkbox', { name: 'Show last sign-in method' })).toBeNull();
+  });
+
   it('renders the SSO branding switch on by default', () => {
-    render(
-      <MemoryRouter>
-        <Editor />
-      </MemoryRouter>
-    );
+    render(<Editor />, { wrapper: MemoryRouter });
 
     const toggle = screen.getByRole('checkbox', {
       name: 'Show SSO connector names and logos before email match',
