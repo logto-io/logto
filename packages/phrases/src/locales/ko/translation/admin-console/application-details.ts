@@ -236,7 +236,7 @@ const application_details = {
       '이 작업은 이 장치 간 앱에서이 역할을 제거합니다. 역할 자체는 여전히 존재하지만 이 장치 간 앱과 관련이 없어집니다.',
     deleted: '{{name}}이(가) 이 머신 간 앱에서 성공적으로 제거되었어요.',
     assign_title: '{{name}}에게 머신 간 역할 할당',
-    assign_subtitle_with_union:
+    assign_subtitle:
       '머신 투 머신 앱이 관련 API 리소스에 액세스하려면 머신 투 머신 역할이 필요합니다. 여러 역할이 할당된 경우 앱은 모든 역할의 권한을 합친 권한을 받습니다.',
     assign_role_field: '머신 간 역할 할당',
     role_search_placeholder: '역할 이름으로 검색',

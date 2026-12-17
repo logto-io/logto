@@ -224,7 +224,7 @@ const application_details = {
       '該操作將從此機器對機器應用程式中刪除該角色。該角色本身仍然存在，但不再與此機器對機器應用程式相關聯。',
     deleted: '{{name}} 已成功從此機器對機器應用程式中移除。',
     assign_title: '將機器對機器角色分配給 {{name}}',
-    assign_subtitle_with_union:
+    assign_subtitle:
       '機器對機器應用程式必須具有機器對機器角色才能存取相關的 API 資源。當分配多個角色時，應用程式會取得所有這些角色的合併權限。',
     assign_role_field: '分配機器對機器角色',
     role_search_placeholder: '按角色名稱搜索',

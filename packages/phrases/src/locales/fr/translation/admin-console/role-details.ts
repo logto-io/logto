@@ -72,7 +72,7 @@ const role_details = {
       "Elle restera dans votre pool d'applications mais perdra l'autorisation pour ce rôle.",
     deleted: '{{name}} a été supprimé avec succès de ce rôle',
     assign_title: 'Attribuer des applications machine à machine à {{name}}',
-    assign_subtitle_with_union:
+    assign_subtitle:
       "Trouvez des applications machine à machine appropriées en recherchant par nom, description ou ID d'application. Les applications attribuées à plusieurs rôles reçoivent les autorisations combinées de l'ensemble de ces rôles.",
     assign_field: 'Attribuer des applications machine à machine',
     confirm_assign: 'Attribuer des applications machine à machine',

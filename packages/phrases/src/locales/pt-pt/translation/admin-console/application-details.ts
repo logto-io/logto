@@ -244,7 +244,7 @@ const application_details = {
       'Esta ação irá remover esta função desta aplicação entre máquinas. A função em si ainda existirá, mas não será mais associada a esta aplicação entre as máquinas.',
     deleted: '{{name}} foi removido com sucesso desta aplicação entre máquinas.',
     assign_title: 'Atribuir funções de máquina a máquina a {{name}}',
-    assign_subtitle_with_union:
+    assign_subtitle:
       'As aplicações máquina a máquina têm de possuir funções máquina a máquina para aceder aos recursos de API relacionados. Quando são atribuídas várias funções, a aplicação recebe as permissões combinadas de todas elas.',
     assign_role_field: 'Atribuir funções de máquina a máquina',
     role_search_placeholder: 'Pesquisar por nome de função',

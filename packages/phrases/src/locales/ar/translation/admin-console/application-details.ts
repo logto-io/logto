@@ -239,7 +239,7 @@ const application_details = {
       'This action will remove this role from this machine-to-machine app. The role itself will still exist, but it will no longer be associated with this machine-to-machine app.',
     deleted: 'تمت إزالة {{name}} بنجاح من تطبيق الاتصال بين الأجهزة هذا.',
     assign_title: 'Assign roles to {{name}}',
-    assign_subtitle_with_union:
+    assign_subtitle:
       'يجب أن تمتلك التطبيقات من جهاز إلى جهاز أدوارًا من جهاز إلى جهاز للوصول إلى موارد API ذات الصلة. عند تعيين عدة أدوار، يتلقى التطبيق الأذونات المجمعة من جميعها.',
     assign_role_field: 'Assign roles',
     role_search_placeholder: 'Search by role name',

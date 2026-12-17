@@ -71,7 +71,7 @@ const role_details = {
       'It will remain in your application pool but lose the authorization for this role.',
     deleted: '{{name}} was successfully removed from this role',
     assign_title: 'Assign machine-to-machine apps to {{name}}',
-    assign_subtitle_with_union:
+    assign_subtitle:
       'Find appropriate machine-to-machine apps by searching name, description or app ID. Applications assigned to multiple roles receive the combined permissions from all of them.',
     assign_field: 'Assign machine-to-machine apps',
     confirm_assign: 'Assign machine-to-machine apps',

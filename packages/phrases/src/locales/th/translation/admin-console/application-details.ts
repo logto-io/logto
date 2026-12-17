@@ -236,7 +236,7 @@ const application_details = {
       'การดำเนินการนี้จะลบบทบาทนี้ออกจากแอป machine-to-machine นี้ ตัวบทบาทยังคงอยู่ แต่จะไม่เกี่ยวข้องกับแอปนี้อีก',
     deleted: 'ลบ {{name}} ออกจากแอป machine-to-machine นี้เรียบร้อยแล้ว',
     assign_title: 'กำหนดบทบาทให้กับ {{name}}',
-    assign_subtitle_with_union:
+    assign_subtitle:
       'แอปแบบเครื่องต่อเครื่องต้องมีบทบาทแบบเครื่องต่อเครื่องเพื่อเข้าถึงทรัพยากร API ที่เกี่ยวข้อง เมื่อกำหนดหลายบทบาท แอปจะได้รับสิทธิ์รวมจากทุกบทบาท',
     assign_role_field: 'กำหนดบทบาท',
     role_search_placeholder: 'ค้นหาด้วยชื่อบทบาท',

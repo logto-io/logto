@@ -72,7 +72,7 @@ const role_details = {
       'Ele permanecerá em seu pool de aplicativos, mas perderá a autorização para este papel.',
     deleted: '{{name}} foi removido com sucesso deste papel',
     assign_title: 'Atribuir aplicativos de máquina para máquina a {{name}}',
-    assign_subtitle_with_union:
+    assign_subtitle:
       'Encontre aplicativos máquina para máquina apropriados pesquisando por nome, descrição ou ID do aplicativo. Aplicativos atribuídos a várias funções recebem as permissões combinadas de todas elas.',
     assign_field: 'Atribuir aplicativos de máquina para máquina',
     confirm_assign: 'Atribuir aplicativos de máquina para máquina',

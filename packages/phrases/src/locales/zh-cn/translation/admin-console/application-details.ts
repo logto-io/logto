@@ -223,7 +223,7 @@ const application_details = {
     delete_description: '此操作将会从此应用中移除此角色。角色本身仍然存在，但不再与此应用关联。',
     deleted: '成功从此机器对机器应用中移除 {{name}}。',
     assign_title: '将机器对机器角色分配给 {{name}}',
-    assign_subtitle_with_union:
+    assign_subtitle:
       '机器对机器应用必须拥有机器对机器角色，才能访问相关的 API 资源。当分配了多个角色时，应用将获得所有这些角色的权限并集。',
     assign_role_field: '分配机器对机器角色',
     role_search_placeholder: '按角色名称搜索',

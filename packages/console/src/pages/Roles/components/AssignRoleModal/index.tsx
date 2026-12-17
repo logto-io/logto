@@ -76,7 +76,7 @@ function AssignRoleModal<T extends Application | User>({
         subtitle={
           roleType === RoleType.User
             ? 'role_details.users.assign_subtitle'
-            : 'role_details.applications.assign_subtitle_with_union'
+            : 'role_details.applications.assign_subtitle'
         }
         size="large"
         footer={

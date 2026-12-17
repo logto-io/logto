@@ -73,7 +73,7 @@ const role_details = {
       'Es bleibt in Ihrem Anwendungspool, verliert jedoch die Autorisierung für diese Rolle.',
     deleted: '{{name}} wurde erfolgreich aus dieser Rolle entfernt',
     assign_title: 'Maschinen-zu-Maschinen-Apps zu {{name}} zuweisen',
-    assign_subtitle_with_union:
+    assign_subtitle:
       'Finde geeignete Maschine-zu-Maschine-Apps, indem du nach Name, Beschreibung oder App-ID suchst. Anwendungen, denen mehrere Rollen zugewiesen sind, erhalten die kombinierten Berechtigungen aller Rollen.',
     assign_field: 'Maschine-zu-Maschine-Anwendungen zuweisen',
     confirm_assign: 'Maschine-zu-Maschine-Anwendungen zuweisen',

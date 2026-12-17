@@ -83,7 +83,7 @@ function RoleAssignmentModal({ entity, onClose, type, isSkippable }: Props) {
             {t(
               isForUser
                 ? 'user_details.roles.assign_subtitle'
-                : 'application_details.roles.assign_subtitle_with_union',
+                : 'application_details.roles.assign_subtitle',
               { name: isForUser ? getUserTitle(entity) : entity.name }
             )}
           </DangerousRaw>

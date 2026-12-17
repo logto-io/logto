@@ -56,7 +56,7 @@ describe('AssignRoleModal', () => {
     );
 
     expect(
-      screen.getByText('admin_console.role_details.applications.assign_subtitle_with_union')
+      screen.getByText('admin_console.role_details.applications.assign_subtitle')
     ).toBeTruthy();
   });
 
