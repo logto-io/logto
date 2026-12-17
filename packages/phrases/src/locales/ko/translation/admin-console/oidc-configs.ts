@@ -7,6 +7,12 @@ const oidc_configs = {
     '세션 생성 시점부터 적용되는 절대 만료 한도입니다. 활동 여부와 관계없이 이 고정 기간이 지나면 세션이 종료됩니다.',
   cloud_private_key_rotation_notice:
     'Logto Cloud에서는 개인 키 회전이 4시간의 유예 기간 후에 적용됩니다.',
+  conformance_card_title: 'OIDC 표준 준수',
+  conformance_card_description:
+    'ID 토큰과 userinfo 응답이 OIDC 표준을 엄격하게 준수할지 선택하세요.',
+  updated_at_in_seconds: '`updated_at`을 초 단위로 반환',
+  updated_at_in_seconds_description:
+    'OIDC 요구 사항에 따라 `updated_at`을 Unix 에포크부터 경과한 초 단위로 반환합니다. 이 설정이 꺼져 있으면 Logto는 기존 밀리초 형식을 사용합니다. 이 설정을 변경하면 `updated_at`을 매핑하는 SAML 앱에도 영향을 줍니다.',
 };
 
 export default Object.freeze(oidc_configs);

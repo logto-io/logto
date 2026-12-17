@@ -6,6 +6,11 @@ const oidc_configs = {
   session_max_ttl_in_days_tip:
     '自建立工作階段起算的絕對存活期限上限。無論是否有活動，工作階段都會在此固定時長到期後結束。',
   cloud_private_key_rotation_notice: '在 Logto Cloud 中，私鑰輪換會在 4 小時的寬限期後生效。',
+  conformance_card_title: 'OIDC 規範遵循',
+  conformance_card_description: '選擇 ID 權杖和 userinfo 回應是否嚴格遵循 OIDC 標準。',
+  updated_at_in_seconds: '以秒為單位傳回 `updated_at`',
+  updated_at_in_seconds_description:
+    '依照 OIDC 的要求，以自 Unix 紀元起算的秒數傳回 `updated_at`。此設定關閉時，Logto 沿用舊版的毫秒格式。變更此設定也會影響對應了 `updated_at` 的 SAML 應用程式。',
 };
 
 export default Object.freeze(oidc_configs);

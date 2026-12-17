@@ -7,6 +7,12 @@ const oidc_configs = {
     'Oturum oluşturulduğu andan itibaren mutlak bir ömür sınırıdır. Etkinlikten bağımsız olarak bu sabit süre dolduğunda oturum sona erer.',
   cloud_private_key_rotation_notice:
     'Logto Cloud’da özel anahtar döndürme, 4 saatlik bekleme süresinden sonra geçerli olur.',
+  conformance_card_title: 'OIDC uyumluluğu',
+  conformance_card_description:
+    'Kimlik belirteçlerinin ve userinfo yanıtlarının OIDC standardına tam olarak uyup uymayacağını seçin.',
+  updated_at_in_seconds: '`updated_at` değerini saniye cinsinden döndür',
+  updated_at_in_seconds_description:
+    '`updated_at` değerini OIDC gereği Unix zamanının başlangıcından bu yana geçen saniye sayısı olarak döndürün. Bu ayar kapalıyken Logto, milisaniye cinsinden değer döndüren eski biçimini kullanır. Bu ayarın değiştirilmesi, `updated_at` değerini bir öznitelikle eşleyen SAML uygulamalarını da etkiler.',
 };
 
 export default Object.freeze(oidc_configs);

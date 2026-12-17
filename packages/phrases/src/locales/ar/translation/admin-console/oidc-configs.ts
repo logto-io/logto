@@ -7,6 +7,12 @@ const oidc_configs = {
     'حد زمني مطلق لعمر الجلسة يبدأ من وقت إنشائها. بغض النظر عن النشاط، تنتهي الجلسة عند انقضاء هذه المدة الثابتة.',
   cloud_private_key_rotation_notice:
     'في Logto Cloud، تصبح عملية تدوير المفتاح الخاص فعالة بعد فترة سماح مدتها 4 ساعات.',
+  conformance_card_title: 'التوافق مع معيار OIDC',
+  conformance_card_description:
+    'اختر ما إذا كانت رموز الهوية واستجابات userinfo تلتزم بمعيار OIDC بدقة.',
+  updated_at_in_seconds: 'إرجاع `updated_at` بالثواني',
+  updated_at_in_seconds_description:
+    'إرجاع `updated_at` بعدد الثواني المنقضية منذ بداية حقبة Unix وفقًا لمتطلبات OIDC. عندما يكون هذا الإعداد معطّلًا، يستخدم Logto تنسيقه السابق بالملّي ثانية. يؤثر تغيير هذا الإعداد أيضًا في تطبيقات SAML التي تربط `updated_at` بإحدى السمات.',
 };
 
 export default Object.freeze(oidc_configs);
