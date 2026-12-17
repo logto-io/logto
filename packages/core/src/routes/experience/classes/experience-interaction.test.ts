@@ -520,21 +520,6 @@ describe('ExperienceInteraction class', () => {
         record: { type: VerificationType.SignInPasskey, userId: mockUser.id, verified: true },
         expected: { type: 'passkey' },
       },
-      {
-        name: 'one-time token',
-        proof: {
-          id: 'token',
-          factor: AuthenticationFactor.Email,
-          role: AuthenticationProofRole.Identify,
-          amr: ['otp'],
-        },
-        record: {
-          type: VerificationType.OneTimeToken,
-          verified: true,
-          identifier: { type: SignInIdentifier.Email, value: mockEmail },
-        },
-        expected: null,
-      },
     ])('returns the hint for $name', async ({ proof, record, expected }) => {
       const { experienceInteraction, signInContext } = createSignInInteraction({
         interactionEvent:
@@ -551,6 +536,36 @@ describe('ExperienceInteraction class', () => {
       await experienceInteraction.submit();
       expect(signInContext.body).toEqual({ redirectTo: 'redirectTo', signInMethod: expected });
     });
+
+    it.each(['original', 'replacement'])(
+      'clears the hint with the %s one-time token record',
+      async (id) => {
+        const { experienceInteraction, signInContext } = createSignInInteraction({
+          signInExperienceOverrides: { showLastSignInMethod: true },
+          interactionResult: {
+            authenticationProofs: [
+              {
+                id: 'original',
+                factor: AuthenticationFactor.Email,
+                role: AuthenticationProofRole.Identify,
+                amr: ['otp'],
+              },
+            ],
+            verificationRecords: [
+              {
+                id,
+                type: VerificationType.OneTimeToken,
+                verified: true,
+                identifier: { type: SignInIdentifier.Email, value: mockEmail },
+              },
+            ],
+          },
+        });
+
+        await experienceInteraction.submit();
+        expect(signInContext.body).toEqual({ redirectTo: 'redirectTo', signInMethod: null });
+      }
+    );
 
     describe.each([
       [SignInIdentifier.Email, AuthenticationFactor.Email, VerificationType.EmailVerificationCode],

@@ -1,43 +1,8 @@
 @use '@/shared/scss/underscore' as _;
 
 .identifierHint {
-  position: relative;
-  z-index: 1;
-  margin: _.unit(-4) 10px _.unit(3);
-  display: flex;
-  justify-content: flex-end;
-  pointer-events: none;
-
-  &[data-docked='true'] {
-    top: 19px;
-  }
-}
-
-.forget {
-  display: block;
-  min-height: _.unit(7);
-  margin-inline: auto;
-  padding: 0;
-  border: none;
-  background: none;
-  color: var(--color-type-secondary);
-  font: var(--font-body-3);
-  cursor: pointer;
-
-  button + & {
-    margin-top: _.unit(3);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--color-type-link);
-    outline-offset: 2px;
-    border-radius: 4px;
-  }
-
-  &:hover {
-    color: var(--color-type-link);
-    text-decoration: underline;
-  }
+  margin: _.unit(-4) 10px _.unit(4);
+  text-align: end;
 }
 
 .singleSignOnOptions {

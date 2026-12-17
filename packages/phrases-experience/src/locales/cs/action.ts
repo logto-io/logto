@@ -41,7 +41,6 @@ const action = {
   back_to_current_account: 'Zpět k aktuálnímu účtu',
   done: 'Hotovo',
   close: 'Zavřít',
-  forget_sign_in_method: 'Zapomenout poslední způsob přihlášení',
   clear: 'Vymazat',
 };
 

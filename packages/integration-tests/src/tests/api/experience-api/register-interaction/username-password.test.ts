@@ -24,7 +24,7 @@ import {
   resetMfaSettings,
 } from '#src/helpers/sign-in-experience.js';
 import { generateNewUser, generateNewUserProfile, UserApiTest } from '#src/helpers/user.js';
-import { generateUsername } from '#src/utils.js';
+import { devFeatureTest, generateUsername } from '#src/utils.js';
 
 const verificationIdentifierType: readonly [SignInIdentifier.Email, SignInIdentifier.Phone] =
   Object.freeze([SignInIdentifier.Email, SignInIdentifier.Phone]);
@@ -53,6 +53,45 @@ describe('register new user with username and password', () => {
   afterAll(async () => {
     await userApi.cleanUp();
   });
+
+  devFeatureTest.it.each([true, false])(
+    'returns a username hint only for registration with a new password identity (verified: %s)',
+    async (withVerificationRecord) => {
+      await updateSignInExperience({ showLastSignInMethod: true });
+
+      try {
+        const { username, password } = generateNewUserProfile({ username: true, password: true });
+        const client = await initExperienceClient({ interactionEvent: InteractionEvent.Register });
+        const identifier = { type: SignInIdentifier.Username, value: username } as const;
+
+        if (withVerificationRecord) {
+          const { verificationId } = await client.createNewPasswordIdentityVerification({
+            identifier,
+            password,
+          });
+          await client.identifyUser({ verificationId });
+        } else {
+          await client.updateProfile(identifier);
+          await client.updateProfile({ type: 'password', value: password });
+          await client.identifyUser();
+        }
+
+        const response = await client.submitInteraction();
+        const userId = await processSession(client, response.redirectTo);
+        await logoutClient(client);
+        await deleteUser(userId);
+
+        expect(response).toHaveProperty(
+          'signInMethod',
+          withVerificationRecord
+            ? { type: 'identifier', identifier: SignInIdentifier.Username }
+            : null
+        );
+      } finally {
+        await updateSignInExperience({ showLastSignInMethod: false });
+      }
+    }
+  );
 
   it('should register new user with username and password and able to sign-in using the same credentials', async () => {
     const { username, password } = generateNewUserProfile({ username: true, password: true });

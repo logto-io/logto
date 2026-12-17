@@ -41,7 +41,6 @@ const action = {
   back_to_current_account: '現在のアカウントに戻る',
   done: '完了',
   close: '閉じる',
-  forget_sign_in_method: '前回のログイン方法を削除',
   clear: 'クリア',
 };
 

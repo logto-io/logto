@@ -2338,9 +2338,12 @@ export default class ExperienceInteraction {
       return toSignInMethodHint(record);
     }
 
-    // Enrollment can replace the original code record. A one-time token also proves
-    // email, so only fall back to the factor when the original record is missing.
-    if (proof.factor === AuthenticationFactor.Email) {
+    // Enrollment can replace a code record. A replaced one-time token also proves
+    // email but must never be presented as a reusable email sign-in method.
+    if (
+      proof.factor === AuthenticationFactor.Email &&
+      !this.verificationRecords.has(VerificationType.OneTimeToken)
+    ) {
       return { type: 'identifier', identifier: SignInIdentifier.Email };
     }
     if (proof.factor === AuthenticationFactor.Phone) {

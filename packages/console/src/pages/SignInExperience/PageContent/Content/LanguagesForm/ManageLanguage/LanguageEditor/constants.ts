@@ -48,9 +48,5 @@ export const hiddenLocalePhrases: readonly LocalePhraseKey[] = [
   // Last sign-in method
   ...(isDevFeaturesEnabled
     ? []
-    : ([
-        'description.last_sign_in_method',
-        'description.last_used',
-        'action.forget_sign_in_method',
-      ] as const)),
+    : (['description.last_sign_in_method', 'description.last_used'] as const)),
 ];

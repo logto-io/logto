@@ -41,7 +41,6 @@ const action = {
   back_to_current_account: 'بازگشت به حساب فعلی',
   done: 'انجام شد',
   close: 'بستن',
-  forget_sign_in_method: 'فراموش کردن آخرین روش ورود',
   clear: 'پاک کردن',
 };
 

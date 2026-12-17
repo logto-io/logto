@@ -907,13 +907,15 @@ describe('sign-in experience routes with dev features disabled', () => {
     (EnvSet.values as { isProduction: boolean }).isProduction = originalIsProduction;
   });
 
-  it('ignores a last sign-in method update without writing an empty payload', async () => {
+  it('filters out the last sign-in method setting while updating other fields', async () => {
     const { requester, updateDefaultSignInExperience } = createDevFeaturesDisabledRequester();
-    const response = await requester.patch('/sign-in-exp').send({ showLastSignInMethod: true });
+    const response = await requester
+      .patch('/sign-in-exp')
+      .send({ showLastSignInMethod: true, singleSignOnEnabled: false });
 
     expect(response.status).toEqual(200);
     expect(response.body).toHaveProperty('showLastSignInMethod', false);
-    expect(updateDefaultSignInExperience).not.toHaveBeenCalled();
+    expect(updateDefaultSignInExperience).toHaveBeenCalledWith({ singleSignOnEnabled: false });
   });
 
   it('should include trusted-device policy in GET response', async () => {
@@ -1016,11 +1018,11 @@ describe('PATCH /sign-in-exp signUpProfileFields', () => {
     const { requester, updateDefaultSignInExperience, normalizeProfileFields } =
       createSignUpProfileFieldsRequester();
 
-    const response = await requester.patch('/sign-in-exp').send({ singleSignOnEnabled: false });
+    const response = await requester.patch('/sign-in-exp').send({});
 
     expect(normalizeProfileFields).toHaveBeenCalledTimes(1);
     expect(response.status).toEqual(200);
-    expect(updateDefaultSignInExperience).toHaveBeenCalledWith({ singleSignOnEnabled: false });
+    expect(updateDefaultSignInExperience).toHaveBeenCalledWith({});
     expect(updateDefaultSignInExperience.mock.calls[0]?.[0]).not.toHaveProperty(
       'signUpProfileFields'
     );

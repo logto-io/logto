@@ -41,7 +41,6 @@ const action = {
   back_to_current_account: 'Назад к текущему аккаунту',
   done: 'Готово',
   close: 'Закрыть',
-  forget_sign_in_method: 'Забыть последний способ входа',
   clear: 'Очистить',
 };
 

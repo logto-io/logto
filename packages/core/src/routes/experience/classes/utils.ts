@@ -79,6 +79,7 @@ export const codeVerificationIdentifierRecordTypeMap = Object.freeze({
 export const toSignInMethodHint = (record: VerificationRecord): Nullable<SignInMethodHint> => {
   switch (record.type) {
     case VerificationType.Password:
+    case VerificationType.NewPasswordIdentity:
     case VerificationType.EmailVerificationCode:
     case VerificationType.PhoneVerificationCode: {
       return record.identifier.type === AdditionalIdentifier.UserId

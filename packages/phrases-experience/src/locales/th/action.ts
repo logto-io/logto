@@ -41,7 +41,6 @@ const action = {
   back_to_current_account: 'กลับไปยังบัญชีปัจจุบัน',
   done: 'เสร็จสิ้น',
   close: 'ปิด',
-  forget_sign_in_method: 'ลบวิธีเข้าสู่ระบบครั้งล่าสุด',
   clear: 'ล้าง',
 };
 

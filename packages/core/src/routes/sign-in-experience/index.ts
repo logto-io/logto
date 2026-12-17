@@ -510,12 +510,6 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
         ...conditional(verificationCodePolicy && { verificationCodePolicy }),
       };
 
-      // A request can contain only settings that are unavailable on this instance.
-      if (Object.keys(payload).length === 0) {
-        ctx.body = currentSettings;
-        return next();
-      }
-
       ctx.body = await updateDefaultSignInExperience(payload);
 
       void quota.reportSubscriptionUpdatesUsage('mfaEnabled');
