@@ -109,6 +109,24 @@ describe('SSRF protection', () => {
   });
 });
 
+describe('startupDelaySeconds', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('defaults to no delay', () => {
+    unsetEnvironmentVariable('STARTUP_DELAY_SECONDS');
+
+    expect(createGlobalValues().startupDelaySeconds).toBe(0);
+  });
+
+  it('reads `STARTUP_DELAY_SECONDS`', () => {
+    vi.stubEnv('STARTUP_DELAY_SECONDS', '30');
+
+    expect(createGlobalValues().startupDelaySeconds).toBe(30);
+  });
+});
+
 describe('parseTimeoutEnv', () => {
   it('returns undefined for missing, blank, or invalid values', () => {
     expect(parseTimeoutEnv()).toBeUndefined();
