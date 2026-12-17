@@ -23,6 +23,7 @@ const claimToUserKey: Readonly<
       UserClaim,
       | 'email_verified'
       | 'phone_number_verified'
+      | 'updated_at'
       | 'roles'
       | 'organizations'
       | 'organization_data'
@@ -41,7 +42,6 @@ const claimToUserKey: Readonly<
   custom_data: 'customData',
   identities: 'identities',
   created_at: 'createdAt',
-  updated_at: 'updatedAt',
 });
 
 const claimToUserProfileKey: Readonly<Record<UserProfileClaimSnakeCase, keyof UserProfile>> =
@@ -72,25 +72,22 @@ const isUserProfileClaim = (claim: string): claim is UserProfileClaimSnakeCase =
 const getPreferredUsername = (user: User): string | undefined =>
   user.profile.preferredUsername ?? user.username ?? undefined;
 
-/**
- * Get user claims data according to the claims.
- *
- * @param user The current user.
- * @param claims The claims to be fulfilled.
- * @param userLibrary The user library of the current tenant.
- * @param organizationQueries The organization queries of the current tenant.
- * @returns A Promise that resolves to an array of fulfilled claims.
- */
+type GetUserClaimsDataOptions = {
+  userLibrary: Libraries['users'];
+  organizationQueries: Queries['organizations'];
+  updatedAtInSeconds: boolean;
+};
+
 export const getUserClaimsData = async (
   user: User,
   claims: UserClaim[],
-  userLibrary: Libraries['users'],
-  organizationQueries: Queries['organizations']
+  { userLibrary, organizationQueries, updatedAtInSeconds }: GetUserClaimsDataOptions
 ): Promise<ReadonlyArray<[UserClaim, unknown]>> => {
   const organizations = cond(
     claims.some((claim) => claim.startsWith('organization')) &&
       (await organizationQueries.relations.users.getOrganizationsByUserId(user.id))
   );
+  const updatedAt = updatedAtInSeconds ? Math.floor(user.updatedAt / 1000) : user.updatedAt;
 
   return Promise.all(
     claims.map(async (claim) => {
@@ -102,6 +99,9 @@ export const getUserClaimsData = async (
         case 'phone_number_verified': {
           // LOG-4165: Change to proper key/function once profile fulfilling implemented
           return [claim, Boolean(user.primaryPhone)];
+        }
+        case 'updated_at': {
+          return [claim, updatedAt];
         }
         case 'roles': {
           const roles = await userLibrary.findUserRoles(user.id);

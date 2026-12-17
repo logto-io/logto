@@ -62,3 +62,10 @@ export const createDefaultIdTokenConfig = (
       ] satisfies ExtendedIdTokenClaim[],
     },
   } satisfies CreateLogtoConfig);
+
+export const createDefaultOidcConformanceConfig = (forTenantId: string) =>
+  Object.freeze({
+    tenantId: forTenantId,
+    key: LogtoTenantConfigKey.OidcConformance,
+    value: { updatedAtInSeconds: true },
+  } satisfies CreateLogtoConfig);

@@ -4,6 +4,7 @@
 
 import { afterAll, expect } from '@jest/globals';
 import en from '@logto/phrases/lib/locales/en/index.js';
+import { legacyOidcConformanceConfig } from '@logto/schemas';
 import { createMockUtils } from '@logto/shared/esm';
 import { init } from 'i18next';
 
@@ -23,6 +24,7 @@ if (!expect.getState().testPath.endsWith('/libraries/logto-config.test.js')) {
   mockEsm('#src/libraries/logto-config.js', () => ({
     createLogtoConfigLibrary: () => ({
       getOidcConfigs: () => ({}),
+      getOidcConformanceConfig: async () => legacyOidcConformanceConfig,
       getAction: jest.fn(),
       promoteScheduledSigningKeyRotation: jest.fn(),
     }),

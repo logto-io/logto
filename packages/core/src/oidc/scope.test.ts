@@ -1,7 +1,7 @@
-import { type UserClaim } from '@logto/core-kit';
 import { type User } from '@logto/schemas';
 
 import { mockUser } from '#src/__mocks__/user.js';
+import { MockTenant } from '#src/test-utils/tenant.js';
 
 import { getAcceptedUserClaims, getUserClaimsData } from './scope.js';
 
@@ -157,14 +157,35 @@ describe('OIDC getUserClaims()', () => {
   });
 });
 
-describe('OIDC getUserClaimsData() preferred_username', () => {
-  // Unused for the `preferred_username` claim, but required by the function signature.
-  const userLibrary = {} as unknown as Parameters<typeof getUserClaimsData>[2];
-  const organizationQueries = {} as unknown as Parameters<typeof getUserClaimsData>[3];
+describe('OIDC getUserClaimsData()', () => {
+  const { libraries, queries } = new MockTenant();
+  const claimOptions = {
+    userLibrary: libraries.users,
+    organizationQueries: queries.organizations,
+    updatedAtInSeconds: false,
+  };
+
+  it.each([
+    { updatedAtInSeconds: true, expected: 1_765_785_600 },
+    { updatedAtInSeconds: false, expected: 1_765_785_600_999 },
+  ])(
+    'returns updated_at as $expected and keeps created_at in milliseconds',
+    async ({ updatedAtInSeconds, expected }) => {
+      const user = { ...mockUser, updatedAt: 1_765_785_600_999 };
+      const data = await getUserClaimsData(user, ['updated_at', 'created_at'], {
+        ...claimOptions,
+        updatedAtInSeconds,
+      });
+
+      expect(Object.fromEntries(data)).toEqual({
+        updated_at: expected,
+        created_at: user.createdAt,
+      });
+    }
+  );
 
   const getPreferredUsername = async (user: User): Promise<unknown> => {
-    const claims: UserClaim[] = ['preferred_username'];
-    const data = await getUserClaimsData(user, claims, userLibrary, organizationQueries);
+    const data = await getUserClaimsData(user, ['preferred_username'], claimOptions);
     return data.find(([claim]) => claim === 'preferred_username')?.[1];
   };
 

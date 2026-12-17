@@ -13,6 +13,8 @@ import {
   type LogtoActionKey,
   LogtoOidcConfigKey,
   type LogtoJwtTokenKey,
+  type OidcConformanceConfig,
+  oidcConformanceConfigGuard,
   type OidcPrivateKey,
   oidcPrivateKeyGuard,
   idTokenConfigGuard,
@@ -261,6 +263,22 @@ export const createLogtoConfigQueries = (
     ['id-token-config']
   );
 
+  const getOidcConformanceConfig = wellKnownCache.memoize(async () => {
+    const { rows } = await getRowsByKeys([LogtoTenantConfigKey.OidcConformance]);
+
+    return rows[0] ? oidcConformanceConfigGuard.parse(rows[0].value) : null;
+  }, ['oidc-conformance-config']);
+
+  const upsertOidcConformanceConfig = wellKnownCache.mutate(
+    async (value: OidcConformanceConfig) =>
+      pool.query(sql`
+        insert into ${table} (${fields.key}, ${fields.value})
+          values (${LogtoTenantConfigKey.OidcConformance}, ${sql.jsonb(value)})
+          on conflict (${fields.tenantId}, ${fields.key}) do update set ${fields.value} = ${sql.jsonb(value)}
+      `),
+    ['oidc-conformance-config']
+  );
+
   const getCimdConfig = async (): Promise<CimdConfig> => {
     const { rows } = await getRowsByKeys([LogtoTenantConfigKey.Cimd]);
 
@@ -314,6 +332,8 @@ export const createLogtoConfigQueries = (
     deleteAction,
     getIdTokenConfig,
     upsertIdTokenConfig,
+    getOidcConformanceConfig,
+    upsertOidcConformanceConfig,
     getCimdConfig,
     upsertCimdConfig,
     getMessageRateLimitOverride,

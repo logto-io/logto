@@ -21,6 +21,7 @@ import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { JwtCustomizerLibrary } from '#src/libraries/jwt-customizer.js';
 import { getProviderConfiguration } from '#src/oidc/oidc-provider-internals.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -1072,18 +1073,81 @@ describe('RefreshToken TTL', () => {
   });
 });
 
-const findAccount = async (findUserById: () => Promise<typeof mockUser>) => {
-  const provider = createProvider(new MockTenant(undefined, { users: { findUserById } }));
+const findAccount = async (
+  findUserById: () => Promise<typeof mockUser>,
+  tenant = new MockTenant()
+) => {
+  tenant.setPartialKey('queries', 'users', { findUserById });
+  const provider = createProvider(tenant);
   const configuration = getProviderConfiguration(provider);
   return configuration.findAccount(createOidcContext({ provider, route: 'token' }), accountId);
 };
 
 describe('findAccount', () => {
+  afterEach(resetDevFeaturesEnabled);
+
   it('should resolve the account for an active user', async () => {
     await expect(findAccount(async () => ({ ...mockUser, id: accountId }))).resolves.toMatchObject({
       accountId,
     });
   });
+
+  it.each(['id_token', 'userinfo'])(
+    'keeps milliseconds in %s when the setting is off',
+    async (use) => {
+      const account = await findAccount(async () => mockUser);
+      assert(account);
+
+      expect(await account.claims(use, 'openid profile', {}, [])).toMatchObject({
+        updated_at: mockUser.updatedAt,
+      });
+    }
+  );
+
+  it.each(['id_token', 'userinfo'])(
+    'skips the conformance config read when updated_at is not accepted in %s',
+    async (use) => {
+      const tenant = new MockTenant();
+      const getConfig = jest.spyOn(tenant.logtoConfigs, 'getOidcConformanceConfig');
+      const account = await findAccount(async () => mockUser, tenant);
+      assert(account);
+
+      await account.claims(use, 'openid', {}, []);
+      await account.claims(use, 'openid profile', {}, ['updated_at']);
+      expect(getConfig).not.toHaveBeenCalled();
+    }
+  );
+
+  // DEV: OIDC conformance
+  it.each([
+    { enabled: true, expected: 1_765_785_600 },
+    { enabled: false, expected: 1_765_785_600_999 },
+  ])(
+    'applies the seconds setting only with dev features enabled ($enabled)',
+    async ({ enabled, expected }) => {
+      setDevFeaturesEnabled(enabled);
+      const tenant = new MockTenant();
+      const getConfig = jest
+        .spyOn(tenant.logtoConfigs, 'getOidcConformanceConfig')
+        .mockResolvedValue({
+          updatedAtInSeconds: true,
+        });
+      const account = await findAccount(
+        async () => ({ ...mockUser, updatedAt: 1_765_785_600_999 }),
+        tenant
+      );
+      assert(account);
+
+      const claims = { updated_at: expected, created_at: mockUser.createdAt };
+      await expect(account.claims('id_token', 'openid profile', {}, [])).resolves.toMatchObject(
+        claims
+      );
+      await expect(account.claims('userinfo', 'openid profile', {}, [])).resolves.toMatchObject(
+        claims
+      );
+      expect(getConfig).toHaveBeenCalledTimes(enabled ? 2 : 0);
+    }
+  );
 
   it('should reject when the user cannot be found', async () => {
     await expect(
