@@ -957,7 +957,7 @@
         "tags": ["Dev feature"],
         "operationId": "RevokeApplicationConsent",
         "summary": "Revoke all access for an authorized application",
-        "description": "Revoke the current user's active grants and associated credentials for a registered third-party application. Remove the application's authorizations from all active sessions and delete all its organization consents, even if no active grant remains. The user stays signed in to Logto. Requires recent user authentication and the `sessions` scope.",
+        "description": "Revoke the current user's unexpired grants and associated credentials for a registered third-party application, including grants pending cleanup after a failed revocation. Remove the application's authorizations from all active sessions and delete all its organization consents, even if no grants remain. The user stays signed in to Logto. Requires recent user authentication and the `sessions` scope.",
         "responses": {
           "204": {
             "description": "The application has no remaining authorization, including on repeated requests."
@@ -968,7 +968,7 @@
           "404": { "description": "The application does not exist." },
           "422": { "description": "The target application is not a third-party application." },
           "500": {
-            "description": "Revocation was incomplete. `data.details` lists revoked grant IDs, failed grants, failed session authorizations by session UID, and failed steps. Retry the same request to finish cleanup."
+            "description": "Revocation was incomplete. Grants or tokens may still be active. `data.details` lists revoked grant IDs, failed grants, failed session authorizations by session UID, and failed steps. Retry with the same application ID before the grants expire, even if the application no longer appears in the list."
           }
         }
       }

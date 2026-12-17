@@ -238,11 +238,15 @@ it('retries failed token cleanup before reporting that TaskBoard was removed', a
 
   const request = buildRequester();
   const response = await request.delete(applicationPath).expect(500);
+  expect(response.body).toHaveProperty('code', 'oidc.failed_to_revoke_grant');
   expect(response.body).toHaveProperty('data.details.failedRevokeGrants', [{ grantId: grant.id }]);
+  expect(consumeGrant).toHaveBeenCalledWith(grant.id);
   expect(destroyGrant).not.toHaveBeenCalled();
   expect(pendingTokens.has(grant.id)).toBe(true);
 
   await request.delete(applicationPath).expect(204);
+  expect(findGrants).toHaveBeenCalledTimes(2);
+  expect(revokeAccessTokens).toHaveBeenCalledTimes(2);
   expect(pendingTokens.size).toBe(0);
   expect(destroyGrant).toHaveBeenCalledWith(grant.id);
 });
