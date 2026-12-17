@@ -21,7 +21,6 @@ import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { JwtCustomizerLibrary } from '#src/libraries/jwt-customizer.js';
 import { getProviderConfiguration } from '#src/oidc/oidc-provider-internals.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -1084,8 +1083,6 @@ const findAccount = async (
 };
 
 describe('findAccount', () => {
-  afterEach(resetDevFeaturesEnabled);
-
   it('should resolve the account for an active user', async () => {
     await expect(findAccount(async () => ({ ...mockUser, id: accountId }))).resolves.toMatchObject({
       accountId,
@@ -1118,14 +1115,9 @@ describe('findAccount', () => {
     }
   );
 
-  // DEV: OIDC conformance
-  it.each([
-    { enabled: true, expected: 1_765_785_600 },
-    { enabled: false, expected: 1_765_785_600_999 },
-  ])(
-    'applies the seconds setting only with dev features enabled ($enabled)',
-    async ({ enabled, expected }) => {
-      setDevFeaturesEnabled(enabled);
+  it.each(['id_token', 'userinfo'])(
+    'returns updated_at in whole seconds and keeps created_at in milliseconds in %s when configured',
+    async (use) => {
       const tenant = new MockTenant();
       const getConfig = jest
         .spyOn(tenant.logtoConfigs, 'getOidcConformanceConfig')
@@ -1138,14 +1130,11 @@ describe('findAccount', () => {
       );
       assert(account);
 
-      const claims = { updated_at: expected, created_at: mockUser.createdAt };
-      await expect(account.claims('id_token', 'openid profile', {}, [])).resolves.toMatchObject(
-        claims
-      );
-      await expect(account.claims('userinfo', 'openid profile', {}, [])).resolves.toMatchObject(
-        claims
-      );
-      expect(getConfig).toHaveBeenCalledTimes(enabled ? 2 : 0);
+      expect(await account.claims(use, 'openid profile', {}, [])).toMatchObject({
+        updated_at: 1_765_785_600,
+        created_at: mockUser.createdAt,
+      });
+      expect(getConfig).toHaveBeenCalledTimes(1);
     }
   );
 

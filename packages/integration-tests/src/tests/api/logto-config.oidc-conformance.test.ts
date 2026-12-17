@@ -8,23 +8,9 @@ import {
 import { initExperienceClient, processSession } from '#src/helpers/client.js';
 import { identifyUserWithUsernamePassword } from '#src/helpers/experience/index.js';
 import { createUserByAdmin } from '#src/helpers/index.js';
-import {
-  devFeatureDisabledTest,
-  devFeatureTest,
-  generatePassword,
-  generateUsername,
-} from '#src/utils.js';
+import { generatePassword, generateUsername } from '#src/utils.js';
 
-// DEV: OIDC conformance
-devFeatureDisabledTest.it('does not expose the OIDC conformance config routes', async () => {
-  const notFound = { response: { status: 404 } };
-  await expect(getOidcConformanceConfig()).rejects.toMatchObject(notFound);
-  await expect(updateOidcConformanceConfig({ updatedAtInSeconds: true })).rejects.toMatchObject(
-    notFound
-  );
-});
-
-devFeatureTest.describe('OIDC conformance config', () => {
+describe('OIDC conformance config', () => {
   it('uses seconds for new tenants and applies changes to the next userinfo request', async () => {
     const original = await getOidcConformanceConfig();
     expect(original).toEqual({ updatedAtInSeconds: true });

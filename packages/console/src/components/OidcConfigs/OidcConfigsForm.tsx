@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 
 import DetailsForm from '@/components/DetailsForm';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import { trySubmitSafe } from '@/utils/form';
 
 import ConformanceFormCard from './ConformanceFormCard';
@@ -46,8 +45,7 @@ function OidcConfigsForm({ data, onSaveSession, onSaveConformance }: Props) {
         const ttlInDays = await onSaveSession(formData.session);
         resetField('session.ttlInDays', { defaultValue: ttlInDays });
       }
-      // DEV: OIDC conformance
-      if (isDevFeaturesEnabled && dirtyFields.oidcConformance?.updatedAtInSeconds) {
+      if (dirtyFields.oidcConformance?.updatedAtInSeconds) {
         const updatedAtInSeconds = await onSaveConformance(formData.oidcConformance);
         resetField('oidcConformance.updatedAtInSeconds', { defaultValue: updatedAtInSeconds });
       }
@@ -65,8 +63,7 @@ function OidcConfigsForm({ data, onSaveSession, onSaveConformance }: Props) {
       >
         <SessionsFormCard />
         <SigningKeysFormCard />
-        {/* DEV: OIDC conformance */}
-        {isDevFeaturesEnabled && <ConformanceFormCard />}
+        <ConformanceFormCard />
       </DetailsForm>
       <UnsavedChangesAlertModal hasUnsavedChanges={isDirty} />
     </FormProvider>

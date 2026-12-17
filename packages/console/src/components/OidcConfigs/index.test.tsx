@@ -7,8 +7,6 @@ import ReactModal from 'react-modal';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { SWRConfig, type SWRConfiguration } from 'swr';
 
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
-
 import OidcConfigs from '.';
 
 const mockPatch = jest.fn((_path: string, { json }: { json: unknown }) => ({
@@ -29,7 +27,7 @@ jest.mock('@/hooks/use-tenant-pathname', () => jest.fn());
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
 jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
 jest.mock('@/scss/modal.module.scss', () => ({}));
-jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
+jest.mock('@/consts/env', () => ({ isCloud: false }));
 jest.mock('./SigningKeysFormCard', () => ({ __esModule: true, default: () => null }));
 jest.mock('react-hot-toast', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 
@@ -84,10 +82,7 @@ describe('OIDC configs', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockEnv({ isDevFeaturesEnabled: true });
   });
-
-  afterEach(resetMockEnv);
 
   it('refreshes cached settings without opening the save bar', async () => {
     const { ttlInput, toggle, save } = renderConfigs(1_209_600, fetchUpdatedConfig);
@@ -118,27 +113,6 @@ describe('OIDC configs', () => {
     expect(ttlInput.value).toBe('7');
     expect(toggle.checked).toBe(false);
     expect(save.closest('[data-submit-action-bar-active]')).toBeNull();
-  });
-
-  // DEV: OIDC conformance
-  it('loads and saves sessions without requesting conformance when dev features are off', async () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-    const fetcher = jest.fn(fetchConfig);
-    renderPage({ fetcher });
-
-    const ttlInput = await screen.findByRole<HTMLInputElement>('textbox');
-    expect(ttlInput.value).toBe('7');
-    expect(screen.queryByText('admin_console.oidc_configs.conformance_card_title')).toBeNull();
-    expect(screen.queryByRole('checkbox')).toBeNull();
-    fireEvent.change(ttlInput, { target: { value: '2' } });
-    fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.save_changes' }));
-
-    await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledTimes(1);
-    });
-    expect(fetcher).toHaveBeenCalledWith(sessionPath);
-    expect(fetcher).not.toHaveBeenCalledWith(conformancePath);
-    expect(mockPatch.mock.calls).toEqual([[sessionPath, { json: { ttl: 172_800 } }]]);
   });
 
   it.each([sessionPath, conformancePath])(

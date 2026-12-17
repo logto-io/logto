@@ -869,11 +869,9 @@ export default function initOidc(
             enabledExtendedIdTokenClaims: idTokenConfig?.enabledExtendedClaims,
           });
 
-          const oidcConformanceConfig =
-            // DEV: OIDC conformance
-            EnvSet.values.isDevFeaturesEnabled && acceptedClaims.includes('updated_at')
-              ? await logtoConfigs.getOidcConformanceConfig()
-              : undefined;
+          const oidcConformanceConfig = acceptedClaims.includes('updated_at')
+            ? await logtoConfigs.getOidcConformanceConfig()
+            : undefined;
 
           return snakecaseKeys(
             {
