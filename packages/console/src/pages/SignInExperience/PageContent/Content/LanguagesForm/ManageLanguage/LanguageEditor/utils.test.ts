@@ -22,6 +22,23 @@ describe('omitStalePhrases', () => {
     });
   });
 
+  it('drops keys that changed between a phrase and a group', () => {
+    expect(
+      omitStalePhrases(
+        {
+          phrase_to_group: 'Stale',
+          group_to_phrase: { key: 'Stale' },
+          unchanged: 'Custom',
+        },
+        {
+          phrase_to_group: { key: 'Source' },
+          group_to_phrase: 'Source',
+          unchanged: 'Source',
+        }
+      )
+    ).toEqual({ unchanged: 'Custom' });
+  });
+
   it('keeps phrases that are hidden in the editor', () => {
     expect(hiddenLocalePhraseGroups).toContain('development_tenant');
 
