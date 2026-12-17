@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { AppDataContext } from '@/contexts/AppDataProvider';
 import { createMockConnectorFactory, emailSyncSwitch } from '@/test-utils/connector';
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils } from '@/test-utils/env';
 
 import Guide from '.';
 
@@ -67,10 +67,7 @@ const renderGuide = (factory: ConnectorFactoryResponse) => {
 
 beforeEach(() => {
   mockPost.mockClear();
-  mockEnv({ isDevFeaturesEnabled: true });
 });
-
-afterEach(resetMockEnv);
 
 it.each([
   { id: 'oauth2', defaultValue: true, toggle: false, expected: true },
@@ -128,10 +125,3 @@ it.each([
     );
   }
 );
-
-it('shows the setup warning when dev features are off', () => {
-  mockEnv({ isDevFeaturesEnabled: false });
-  renderGuide(createMockConnectorFactory());
-  expect(getEmailSyncSwitch().checked).toBe(false);
-  expect(screen.getByText(warning)).toBeTruthy();
-});

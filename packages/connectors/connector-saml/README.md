@@ -116,7 +116,13 @@ Logto also provide a `Profile Mapping` field that users can customize the mappin
 
 SAML carries no standard verification state for an email address, so whatever attribute `Profile Mapping` maps to `email` is taken at face value — it is only as trustworthy as the identity provider asserting it.
 
-The social SAML factory declares **Disable email sync** checked for new forms. Console hides social SAML from the creation picker. Use enterprise SSO for new SAML integrations. Logto excludes the provider email from the user's primary email and from account matching. Uncheck the switch to allow sync if you trust the provider to verify email ownership. Existing connectors and drafts keep their settings.
+Console hides social SAML from the creation picker. Use enterprise SSO for new SAML integrations.
+
+**Disable email sync** starts checked on new social SAML forms. Existing connectors and drafts keep their settings.
+
+While the switch is checked, Logto doesn't use the provider's email address as the user's primary email or to match an existing account. Users who sign up without a primary email may create a separate account and won't automatically join organizations by email domain.
+
+Uncheck the switch to allow sync only if you trust the provider to verify email ownership.
 
 The Management API leaves `disableEmailSync` optional. To disable sync, send `config.disableEmailSync: true` on creation and whenever you replace the config. A PATCH without `config` preserves the saved config. Supplying `config` replaces it in full, so omitting `disableEmailSync` can turn sync back on.
 

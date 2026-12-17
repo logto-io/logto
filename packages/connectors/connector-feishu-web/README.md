@@ -24,6 +24,10 @@ If you do not have a Feishu developer account, please register on the [Feishu Op
 
 Feishu returns the user's email address in the `email` field, but reports no verification state for it. Feishu describes it as contact information imported by a tenant administrator, so it is only as trustworthy as the tenant it comes from.
 
-When you create a connector in Console, **Disable email sync** starts checked. Logto excludes the provider email from the user's primary email and from account matching. The address remains available in `rawData`. Uncheck the switch to allow sync if you trust the provider to verify email ownership. Existing connectors and drafts keep their settings.
+When you create a connector in Console, **Disable email sync** starts checked. Existing connectors and drafts keep their settings.
+
+While the switch is checked, Logto doesn't use the provider's email address as the user's primary email or to match an existing account. The address remains available in `rawData`. Users who sign up without a primary email may create a separate account and won't automatically join organizations by email domain.
+
+Uncheck the switch to allow sync only if you trust the provider to verify email ownership.
 
 The Management API leaves `disableEmailSync` optional. To disable sync, send `config.disableEmailSync: true` on creation and whenever you replace the config. A PATCH without `config` preserves the saved config. Supplying `config` replaces it in full, so omitting `disableEmailSync` can turn sync back on.

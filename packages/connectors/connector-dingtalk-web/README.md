@@ -79,7 +79,11 @@ Fill out the `clientId` and `clientSecret` field with _Client ID(formerly AppKey
 
 DingTalk returns the user's personal email address in the `email` field, but reports no verification state for it.
 
-When you create a connector in Console, **Disable email sync** starts checked. Logto excludes the provider email from the user's primary email and from account matching. The address remains available in `rawData`. Uncheck the switch to allow sync if you trust the provider to verify email ownership. Existing connectors and drafts keep their settings.
+When you create a connector in Console, **Disable email sync** starts checked. Existing connectors and drafts keep their settings.
+
+While the switch is checked, Logto doesn't use the provider's email address as the user's primary email or to match an existing account. The address remains available in `rawData`. Users who sign up without a primary email may create a separate account and won't automatically join organizations by email domain.
+
+Uncheck the switch to allow sync only if you trust the provider to verify email ownership.
 
 The Management API leaves `disableEmailSync` optional. To disable sync, send `config.disableEmailSync: true` on creation and whenever you replace the config. A PATCH without `config` preserves the saved config. Supplying `config` replaces it in full, so omitting `disableEmailSync` can turn sync back on.
 
@@ -148,7 +152,11 @@ If you have any questions or need further assistance, please visit the [DingTalk
 
 钉钉在 `email` 字段中返回用户的个人邮箱，但不提供该邮箱的验证状态。
 
-在控制台新建连接器时，默认勾选「禁用邮箱同步」。Logto 仅在 `rawData` 中保留钉钉返回的邮箱，不会将其设为主邮箱或用于匹配账户。确认钉钉已验证邮箱归属后，你可以取消勾选以允许同步。已有连接器和草稿的设置保持不变。
+在控制台新建连接器时，默认勾选「禁用邮箱同步」。已有连接器和草稿的设置保持不变。
+
+勾选此项时，Logto 仅在 `rawData` 中保留钉钉返回的邮箱，不会将其设为主邮箱或用于匹配已有账户。用户注册时如果没有主邮箱，可能会创建另一个账户，也不会根据邮箱域名自动加入组织。
+
+请仅在确认钉钉已验证邮箱归属后取消勾选，允许同步邮箱。
 
 使用管理 API 时，`disableEmailSync` 为可选项。要禁用同步，请在创建连接器及每次完整替换配置时传入 `config.disableEmailSync: true`。PATCH 请求省略 `config` 时保留原配置。传入 `config` 会整体替换原配置，此时省略 `disableEmailSync` 可能会重新开启同步。
 
