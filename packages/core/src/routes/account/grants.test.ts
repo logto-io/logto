@@ -42,18 +42,24 @@ const deleteConsent = jest
 const deleteAllConsents = jest
   .spyOn(applications.userConsentOrganizations, 'deleteAllByApplicationAndUser')
   .mockResolvedValue();
-const findGrants = jest
-  .spyOn(oidcModelInstances, 'findUserActiveGrantsByClientId')
-  .mockResolvedValue([]);
+const findGrants = jest.spyOn(oidcModelInstances, 'findUserGrantsByClientId').mockResolvedValue([]);
 const findAuthorizations = jest
   .spyOn(oidcModelInstances, 'findUserActiveSessionAuthorizations')
   .mockResolvedValue([]);
 const removeAuthorization = jest
   .spyOn(oidcModelInstances, 'removeUserSessionAuthorization')
   .mockResolvedValue();
-const destroyGrant = jest
-  .spyOn(tenantContext.provider.Grant.adapter, 'destroy')
-  .mockResolvedValue();
+const { provider } = tenantContext;
+const consumeGrant = jest.spyOn(provider.Grant.adapter, 'consume').mockResolvedValue();
+const revokeAccessTokens = jest.spyOn(provider.AccessToken, 'revokeByGrantId').mockResolvedValue();
+const destroyGrant = jest.spyOn(provider.Grant.adapter, 'destroy').mockResolvedValue();
+
+const taskBoardGrant = (id: string, consumedAt?: number) => ({
+  id,
+  payload: { accountId: alice, clientId: taskBoard },
+  expiresAt: Date.now() + 60_000,
+  consumedAt: consumedAt ?? null,
+});
 
 const buildRequester = ({
   identityVerified = true,
@@ -161,13 +167,7 @@ it('reports failed grants, sessions and consent cleanup while attempting every i
   const trackException = jest.spyOn(appInsights, 'trackException').mockResolvedValue();
   const laptop = { sessionUid: 'session-laptop', grantId: 'grant-taskboard-laptop' };
   const phone = { sessionUid: 'session-phone', grantId: 'grant-taskboard-phone' };
-  findGrants.mockResolvedValueOnce(
-    [laptop, phone].map(({ grantId }) => ({
-      id: grantId,
-      payload: {},
-      expiresAt: Date.now() + 60_000,
-    }))
-  );
+  findGrants.mockResolvedValueOnce([taskBoardGrant(laptop.grantId), taskBoardGrant(phone.grantId)]);
   findAuthorizations.mockResolvedValueOnce([laptop, phone]);
   destroyGrant.mockRejectedValueOnce(new Error('Laptop grant unavailable'));
   removeAuthorization.mockResolvedValueOnce().mockRejectedValueOnce(new Error('Phone unavailable'));
@@ -204,11 +204,52 @@ it('reports failed grants, sessions and consent cleanup while attempting every i
   }
 });
 
+it('cleans up every credential for a TaskBoard grant already marked for revocation', async () => {
+  const pending = taskBoardGrant('grant-taskboard-phone', Date.now());
+  findGrants.mockResolvedValueOnce([pending]);
+  const handlers = [
+    jest.spyOn(provider.RefreshToken, 'revokeByGrantId'),
+    jest.spyOn(provider.AuthorizationCode, 'revokeByGrantId'),
+    jest.spyOn(provider.DeviceCode, 'revokeByGrantId'),
+    jest.spyOn(provider.BackchannelAuthenticationRequest, 'revokeByGrantId'),
+  ];
+
+  await buildRequester().delete(applicationPath).expect(204);
+  expect(consumeGrant).toHaveBeenCalledWith(pending.id);
+  expect(revokeAccessTokens).toHaveBeenCalledWith(pending.id);
+  for (const handler of handlers) {
+    expect(handler).toHaveBeenCalledWith(pending.id);
+    handler.mockRestore();
+  }
+  expect(destroyGrant).toHaveBeenCalledWith(pending.id);
+});
+
+it('retries failed token cleanup before reporting that TaskBoard was removed', async () => {
+  const grant = taskBoardGrant('grant-taskboard-laptop');
+  const pendingTokens = new Set([grant.id]);
+  findGrants
+    .mockResolvedValueOnce([grant])
+    .mockResolvedValueOnce([{ ...grant, consumedAt: Date.now() }]);
+  revokeAccessTokens
+    .mockRejectedValueOnce(new Error('Token cleanup failed'))
+    .mockImplementationOnce(async (grantId) => {
+      pendingTokens.delete(grantId);
+    });
+
+  const request = buildRequester();
+  const response = await request.delete(applicationPath).expect(500);
+  expect(response.body).toHaveProperty('data.details.failedRevokeGrants', [{ grantId: grant.id }]);
+  expect(destroyGrant).not.toHaveBeenCalled();
+  expect(pendingTokens.has(grant.id)).toBe(true);
+
+  await request.delete(applicationPath).expect(204);
+  expect(pendingTokens.size).toBe(0);
+  expect(destroyGrant).toHaveBeenCalledWith(grant.id);
+});
+
 it('rescans sessions after a failed write even when the last grant is gone', async () => {
   const phone = { sessionUid: 'session-phone', grantId: 'grant-taskboard-phone' };
-  findGrants.mockResolvedValueOnce([
-    { id: phone.grantId, payload: {}, expiresAt: Date.now() + 60_000 },
-  ]);
+  findGrants.mockResolvedValueOnce([taskBoardGrant(phone.grantId)]);
   findAuthorizations.mockResolvedValueOnce([phone]).mockResolvedValueOnce([phone]);
   removeAuthorization.mockRejectedValueOnce(new Error('Phone unavailable'));
 

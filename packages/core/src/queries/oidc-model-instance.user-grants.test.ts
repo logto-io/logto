@@ -16,8 +16,12 @@ const pool = createMockPool({
 });
 
 const { createOidcModelInstanceQueries } = await import('./oidc-model-instance.js');
-const { findUserGrantsByClientId, findUserActiveSessionUidByGrantId } =
-  createOidcModelInstanceQueries(pool);
+const {
+  findUserGrantsByClientId,
+  findUserActiveSessionAuthorizations,
+  removeUserSessionAuthorization,
+  findUserActiveSessionUidByGrantId,
+} = createOidcModelInstanceQueries(pool);
 
 describe('user grant lookups', () => {
   const { table, fields } = convertToIdentifiers(OidcModelInstances);
@@ -49,6 +53,63 @@ describe('user grant lookups', () => {
     });
 
     await expect(findUserGrantsByClientId(userId, 'client-id')).resolves.toEqual(grants);
+    expect(mockQuery).toHaveBeenCalledTimes(1);
+  });
+
+  it('finds TaskBoard in Alice’s active sessions even without a grant', async () => {
+    const authorizations = [{ sessionUid: 'session-laptop', grantId: null }];
+    mockQuery.mockImplementationOnce(async (statement, values) => {
+      expectSqlAssert(
+        statement,
+        sql`
+        select ${fields.payload} ->> 'uid' as "sessionUid",
+               ${fields.payload} -> 'authorizations' -> $1::text ->> 'grantId' as "grantId"
+        from ${table}
+        where ${fields.modelName} = $2
+          and ${fields.payloadAccountId} = $3
+          and ${fields.expiresAt} > to_timestamp($4)
+          and ${fields.payload} -> 'authorizations' ? $5
+      `.sql
+      );
+      expect(values).toEqual([
+        'app-taskboard',
+        'Session',
+        'user-alice',
+        expect.any(Number),
+        'app-taskboard',
+      ]);
+      return createMockQueryResult(authorizations);
+    });
+
+    await expect(
+      findUserActiveSessionAuthorizations('user-alice', 'app-taskboard')
+    ).resolves.toEqual(authorizations);
+  });
+
+  it('removes only TaskBoard from Alice’s laptop session, preserving other apps', async () => {
+    mockQuery.mockImplementationOnce(async (statement, values) => {
+      expectSqlAssert(
+        statement,
+        sql`
+        update ${table}
+        set ${fields.payload} = ${fields.payload} #- $1::"text"[]
+        where ${fields.modelName} = $2
+          and ${fields.payloadUid} = $3
+          and ${fields.payloadAccountId} = $4
+          and ${fields.expiresAt} > to_timestamp($5)
+      `.sql
+      );
+      expect(values).toEqual([
+        ['authorizations', 'app-taskboard'],
+        'Session',
+        'session-laptop',
+        'user-alice',
+        expect.any(Number),
+      ]);
+      return createMockQueryResult([]);
+    });
+
+    await removeUserSessionAuthorization('user-alice', 'session-laptop', 'app-taskboard');
     expect(mockQuery).toHaveBeenCalledTimes(1);
   });
 

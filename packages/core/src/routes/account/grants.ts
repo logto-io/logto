@@ -5,7 +5,6 @@ import { z } from 'zod';
 
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
-import { revokeUserApplication } from '#src/libraries/session/grant.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import { assertFirstPartyClient } from '#src/utils/assert-first-party-client.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -133,7 +132,7 @@ export default function accountGrantRoutes<T extends UserRouter>(
         const { applicationId } = ctx.guard.params;
         await assertCanRevoke(ctx);
         await libraries.applications.validateThirdPartyApplicationById(applicationId);
-        await revokeUserApplication({ provider, queries, userId: ctx.auth.id, applicationId });
+        await sessionLibrary.revokeUserApplication(provider, ctx.auth.id, applicationId);
 
         ctx.status = 204;
         return next();
