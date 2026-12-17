@@ -6,13 +6,6 @@ import { errors } from 'oidc-provider';
 import { consent } from '#src/libraries/session/index.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
 import { mergeResourceScopeRecords } from '#src/oidc/legacy-grant-rejection.js';
-import { readOptionalQueryString } from '#src/oidc/utils.js';
-import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
-import type Libraries from '#src/tenants/Libraries.js';
-import type Queries from '#src/tenants/Queries.js';
-import type TenantContext from '#src/tenants/TenantContext.js';
-import assertThat from '#src/utils/assert-that.js';
-
 import {
   assertOrganizationMembership,
   buildIncrementalConsentResourceScopesToGrant,
@@ -21,7 +14,14 @@ import {
   getValidRequestedOrganizationScopes,
   parseRequestedScopes,
   toConsentedOrganizationScopePayload,
-} from './organization-consent-scopes.js';
+} from '#src/oidc/organization-consent-scopes.js';
+import { readOptionalQueryString } from '#src/oidc/utils.js';
+import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
+import type Libraries from '#src/tenants/Libraries.js';
+import type Queries from '#src/tenants/Queries.js';
+import type TenantContext from '#src/tenants/TenantContext.js';
+import assertThat from '#src/utils/assert-that.js';
+
 import { findLegacyRejectedResourceScopes } from './organization-consent.js';
 import { filterAndParseMissingResourceScopes } from './utils.js';
 

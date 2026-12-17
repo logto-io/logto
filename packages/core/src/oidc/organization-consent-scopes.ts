@@ -7,6 +7,7 @@ import {
   type Resource,
   type Scope,
 } from '@logto/schemas';
+import { splitScope } from '@logto/shared';
 import { deduplicate, type Nullable } from '@silverhand/essentials';
 
 import RequestError from '#src/errors/RequestError/index.js';
@@ -48,7 +49,7 @@ export const assertOrganizationMembership = async (
 
 /** Split and deduplicate a whitespace-separated OAuth `scope` parameter string. */
 export const parseRequestedScopes = (scope?: unknown): string[] =>
-  typeof scope === 'string' ? deduplicate(scope.split(/\s+/).filter(Boolean)) : [];
+  typeof scope === 'string' ? deduplicate(splitScope(scope, { separator: /\s+/ })) : [];
 
 /**
  * Collect all resource indicators requested by the current authorization interaction.
