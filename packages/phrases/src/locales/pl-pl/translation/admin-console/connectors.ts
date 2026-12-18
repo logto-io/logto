@@ -17,6 +17,29 @@ const connectors = {
   placeholder_description:
     'Logto dostarczył wiele powszechnie używanych łączników społecznościowych, tymczasem możesz utworzyć własne z wykorzystaniem standardowych protokołów.',
   save_and_done: 'Zapisz i zakończ',
+  sms: {
+    setup:
+      'Wysyłaj kody weryfikacyjne SMS-em za pomocą wbudowanej usługi Logto lub usługi zewnętrznego dostawcy. <a>Dowiedz się więcej</a>',
+    external_setup:
+      'Połącz się z dostawcą usług SMS, aby wysyłać kody weryfikacyjne. <a>Dowiedz się więcej</a>',
+    charge:
+      'Ten test wysyła prawdziwy SMS. Gdy dostawca przyjmie wiadomość, pobierzemy opłatę z konta przedpłaconego, nawet jeśli później nie uda się jej dostarczyć.',
+    rate: '{{country}} · {{price}} za SMS',
+    accepted: 'Dostawca przyjął wiadomość',
+    acceptance:
+      'Przyjęcie wiadomości przez dostawcę nie potwierdza jej dostarczenia ani weryfikacji kodu.',
+    paused: 'Wysyłanie SMS-ów zostało wstrzymane, ponieważ dzienny limit wynosi $0.',
+    limit:
+      'Pozostały budżet na dziś nie wystarcza na pokrycie kosztu tego SMS-a. Suma dziennych wydatków jest zerowana o 00:00 UTC.',
+    balance: 'Na koncie przedpłaconym brakuje środków na pokrycie kosztu tego SMS-a.',
+    disabled: 'Wysyłanie SMS-ów do tego kraju nie jest włączone: {{country}}.',
+    unsupported: 'Wysyłanie SMS-ów do tego kraju nie jest obsługiwane: {{country}}.',
+    plan: 'Wbudowana usługa SMS wymaga planu Pro lub Enterprise.',
+    admin: 'Poproś administratora najemcy o zmianę tego ustawienia.',
+    edit_limit: 'Edytuj limit',
+    enable: 'Włącz kraj',
+    coverage: 'Zobacz obsługiwane kraje',
+  },
   type: {
     email: 'Łącznik e-mail',
     sms: 'Łącznik SMS',

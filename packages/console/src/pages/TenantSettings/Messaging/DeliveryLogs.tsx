@@ -22,6 +22,10 @@ function DeliveryLogs() {
   const [page, setPage] = useState(1);
   const [recipient, setRecipient] = useState('');
   const [status, setStatus] = useState<string>();
+  const statusLabels = {
+    sent: t('connectors.sms.accepted'),
+    failed: t('connector_details.email_logs.status_failed'),
+  };
   const base = `${getMessagingCountriesKey(currentTenantId)}/logs`;
   const { data, error, isLoading, mutate } = useSWR<MessagingLogs, Error>(
     [base, page, recipient, status],
@@ -42,6 +46,7 @@ function DeliveryLogs() {
   return (
     <section>
       <h2 className={styles.sectionTitle}>{t('tenants.messaging.logs')}</h2>
+      <p className={styles.muted}>{t('connectors.sms.acceptance')}</p>
       <Table
         className={data?.logs.length ? undefined : styles.table}
         rowGroups={[{ key: 'logs', data: data?.logs }]}
@@ -67,7 +72,7 @@ function DeliveryLogs() {
               placeholder={t('connector_details.email_logs.status')}
               options={(['sent', 'failed'] as const).map((value) => ({
                 value,
-                title: t(`connector_details.email_logs.status_${value}`),
+                title: statusLabels[value],
               }))}
               onChange={(value) => {
                 setStatus(value);
@@ -104,10 +109,14 @@ function DeliveryLogs() {
           {
             title: t('connector_details.email_logs.status'),
             dataIndex: 'status',
-            colSpan: 2,
+            colSpan: 4,
             render: ({ status }) => (
-              <Tag type="result" status={status === 'sent' ? 'success' : 'error'}>
-                {t(`connector_details.email_logs.status_${status}`)}
+              <Tag
+                className={styles.deliveryStatus}
+                type="result"
+                status={status === 'sent' ? 'success' : 'error'}
+              >
+                {statusLabels[status]}
               </Tag>
             ),
           },
