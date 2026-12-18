@@ -69,6 +69,38 @@ describe('identifier verification', () => {
     jest.clearAllMocks();
   });
 
+  describe('CAPTCHA enabled', () => {
+    const captchaCtx = {
+      ...baseCtx,
+      signInExperience: { ...mockSignInExperience, captchaPolicy: { enabled: true } },
+    };
+    const reportActivity = jest.spyOn(tenant.sentinel, 'reportActivity');
+
+    it.each([
+      { username: 'username', password: 'password' },
+      { email: 'email', verificationCode: 'verificationCode' },
+    ])('should refuse %p before verifying it', async (identifier) => {
+      await expect(
+        identifierPayloadVerification(captchaCtx, tenant, identifier, interactionStorage)
+      ).rejects.toMatchError(new RequestError({ code: 'session.captcha_required', status: 422 }));
+
+      expect(verifyUserPassword).not.toBeCalled();
+      expect(verifyIdentifierByVerificationCode).not.toBeCalled();
+      expect(reportActivity).not.toBeCalled();
+    });
+
+    it('should verify a social identity', async () => {
+      await expect(
+        identifierPayloadVerification(
+          captchaCtx,
+          tenant,
+          { connectorId: 'logto', connectorData: {} },
+          interactionStorage
+        )
+      ).resolves.toHaveProperty('key', 'social');
+    });
+  });
+
   it('username password user not found', async () => {
     findUserByIdentifier.mockResolvedValueOnce(null);
 

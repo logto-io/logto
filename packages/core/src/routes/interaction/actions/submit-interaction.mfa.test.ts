@@ -3,6 +3,7 @@ import { createMockUtils, pickDefault } from '@logto/shared/esm';
 import type { Provider } from 'oidc-provider';
 
 import { mockWebAuthnBind } from '#src/__mocks__/mfa-verification.js';
+import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
 import { createMockLogContext } from '#src/test-utils/koa-audit-log.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
@@ -77,6 +78,7 @@ describe('submit action', () => {
     interactionDetails: { params: {} } as Awaited<ReturnType<Provider['interactionDetails']>>,
     assignReleaseOnSuccessInteractionHookResult: jest.fn(),
     appendDataHookContext: jest.fn(),
+    signInExperience: mockSignInExperience,
   };
   const profile = {
     username: 'username',

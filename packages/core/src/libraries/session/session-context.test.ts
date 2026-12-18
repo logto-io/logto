@@ -30,6 +30,7 @@ const userQueries = {
 };
 
 const queries = {
+  applications: { findApplicationById: jest.fn(async () => ({ customClientMetadata: {} })) },
   users: userQueries,
   oidcSessionExtensions: { insert: oidcSessionExtensionsInsert },
   cimd: { grantClientSnapshots: { insert: jest.fn() } },

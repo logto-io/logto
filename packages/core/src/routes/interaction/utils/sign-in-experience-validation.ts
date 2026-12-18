@@ -1,8 +1,15 @@
 import type { SignInExperience, Profile, IdentifierPayload, MfaFactor } from '@logto/schemas';
 import { SignInMode, SignInIdentifier, InteractionEvent } from '@logto/schemas';
+import { type Nullable, type Optional } from '@silverhand/essentials';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import {
+  isEmailBlocklistPolicyEnabled,
+  validateEmailAgainstBlocklistPolicy,
+} from '#src/libraries/sign-in-experience/email-blocklist-policy.js';
 import assertThat from '#src/utils/assert-that.js';
+
+import { type Identifier } from '../types/index.js';
 
 const forbiddenEventError = () => new RequestError({ code: 'auth.forbidden', status: 403 });
 
@@ -125,6 +132,30 @@ export const verifyProfileSettings = (profile: Profile, { signUp }: SignInExperi
 
   if (profile.password) {
     assertThat(signUp.password, forbiddenIdentifierError());
+  }
+};
+
+/**
+ * Legacy interactions can't carry a CAPTCHA token. As in the Experience API, a verified social
+ * identity skips CAPTCHA.
+ */
+export const verifyCaptchaSettings = (
+  identifiers: Optional<Identifier[]>,
+  { captchaPolicy }: SignInExperience
+) => {
+  assertThat(
+    !captchaPolicy.enabled || identifiers?.some(({ key }) => key === 'social'),
+    new RequestError({ code: 'session.captcha_required', status: 422 })
+  );
+};
+
+export const verifyNewPrimaryEmail = async (
+  email: Optional<Nullable<string>>,
+  { emailBlocklistPolicy }: SignInExperience
+) => {
+  // The validation refuses an email without a domain even when no blocklist is set
+  if (email && isEmailBlocklistPolicyEnabled(emailBlocklistPolicy)) {
+    await validateEmailAgainstBlocklistPolicy(emailBlocklistPolicy, email);
   }
 };
 

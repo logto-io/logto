@@ -46,7 +46,10 @@ const tenants = {
     country: 'کشور یا منطقه',
     rate: 'نرخ (USD)',
     unsupported: 'پشتیبانی نمی‌شود',
-    search_countries: 'جستجوی کشورها یا مناطق',
+    search_countries: 'جستجو بر اساس کشور، منطقه یا پیش‌شماره تلفن',
+    enabled_count: 'فعال: {{total}}',
+    no_matching_country: 'کشور یا منطقه‌ای یافت نشد',
+    no_longer_supported: 'دیگر از {{country}} پشتیبانی نمی‌شود. پیش از ذخیره آن را حذف کنید.',
     no_countries: 'پیش از ارسال پیامک، حداقل یک کشور را فعال کنید.',
     empty_balance: 'کیف پول شما خالی است. برای ارسال پیامک موجودی را افزایش دهید.',
     low_balance:
