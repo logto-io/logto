@@ -90,6 +90,12 @@
   min-height: 240px;
 }
 
+td .deliveryStatus {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 .filter {
   display: flex;
   align-items: center;

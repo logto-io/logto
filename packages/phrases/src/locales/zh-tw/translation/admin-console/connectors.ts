@@ -15,6 +15,25 @@ const connectors = {
   placeholder_description:
     'Logto 提供了許多廣泛使用的社交登錄連接器，同時你還可以使用標準協議創建自己的連接器。',
   save_and_done: '保存並完成',
+  sms: {
+    setup: '使用 Logto 內建服務或第三方服務供應商傳送簡訊驗證碼。<a>了解更多</a>',
+    external_setup: '連接簡訊服務供應商以傳送驗證碼。<a>了解更多</a>',
+    charge:
+      '這項測試會實際傳送一則簡訊。服務供應商接受傳送請求時，我們就會從你的預付餘額中扣款，即使簡訊最終未能送達。',
+    rate: '{{country}} · 每則簡訊 {{price}}',
+    accepted: '服務供應商已接受請求',
+    test_success: '請在手機上查看測試簡訊。',
+    paused: '由於每日限額為 $0，已暫停傳送簡訊。',
+    limit: '今日剩餘預算不足以支付這則簡訊的費用。每日支出會在 UTC 00:00 重設。',
+    balance: '你的預付餘額不足以支付這則簡訊的費用。',
+    disabled: '尚未啟用傳送簡訊至 {{country}} 的功能。',
+    unsupported: '不支援傳送簡訊至 {{country}}。',
+    plan: '使用內建簡訊服務需要 Pro 或 Enterprise 方案。',
+    admin: '請聯絡租戶管理員變更此設定。',
+    edit_limit: '編輯限額',
+    enable: '啟用此國家',
+    coverage: '查看支援的國家',
+  },
   type: {
     email: '郵件連接器',
     sms: '短信連接器',
