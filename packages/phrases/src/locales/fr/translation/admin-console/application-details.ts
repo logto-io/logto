@@ -82,6 +82,15 @@ const application_details = {
   refresh_token_ttl: 'Durée de vie du Refresh Token en jours',
   refresh_token_ttl_tip:
     "La durée pendant laquelle un Refresh Token peut être utilisé pour demander de nouveaux jetons d'accès avant qu'il n'expire et devienne invalide. Les demandes de jeton étendront la durée de vie du Refresh Token à cette valeur.",
+  grant_ttl: "Durée de vie (TTL) de l'autorisation en jours",
+  grant_ttl_tip:
+    "La durée maximale pendant laquelle une autorisation utilisateur reste valide pour cette application, même lorsque la rotation du Refresh Token est activée. S'applique uniquement aux nouvelles autorisations : la raccourcir ne raccourcit ni ne révoque les autorisations existantes. La durée de vie effective d'un Refresh Token est limitée par le premier événement atteint : TTL de l'autorisation, TTL du Refresh Token, liaison à la session ou révocation explicite. Le TTL de l'autorisation n'impose pas de réauthentification interactive périodique tant qu'une session OIDC active existe dans le navigateur.",
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    'Pour les applications monopages (SPA), la rotation du Refresh Token ne prolonge pas son expiration ; les Refresh Tokens expirent donc toujours après leur TTL.',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'Lorsque la rotation du Refresh Token est désactivée, les Refresh Tokens ne sont pas renouvelés et expirent toujours après leur TTL.',
+  grant_ttl_less_than_refresh_token_ttl:
+    "Les Refresh Tokens ne peuvent plus être utilisés après l'expiration de l'autorisation ; leur durée de vie effective est donc plafonnée par le TTL de l'autorisation.",
   rotate_refresh_token: 'Tourner le Refresh Token',
   rotate_refresh_token_label:
     "Lorsqu'elle est activée, Logto émettra un nouveau Refresh Token pour les demandes de jeton lorsque 70% de la durée de vie (TTL) d'origine est écoulée ou que certaines conditions sont remplies. <a>En savoir plus</a>",
