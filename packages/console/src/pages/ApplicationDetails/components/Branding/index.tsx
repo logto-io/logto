@@ -1,7 +1,5 @@
-import { generateDarkColor } from '@logto/core-kit';
 import {
   Theme,
-  defaultPrimaryColor,
   type ApplicationApiResponse,
   type ApplicationSignInExperience,
 } from '@logto/schemas';
@@ -29,7 +27,11 @@ import { trySubmitSafe } from '@/utils/form';
 import NonThirdPartyBrandingForm from './NonThirdPartyBrandingForm';
 import useApplicationSignInExperienceSWR from './use-application-sign-in-experience-swr';
 import useSignInExperienceSWR from './use-sign-in-experience-swr';
-import { type ApplicationSignInExperienceForm, formatFormToSubmitData } from './utils';
+import {
+  type ApplicationSignInExperienceForm,
+  formatFormToSubmitData,
+  getInitialApplicationColor,
+} from './utils';
 
 type Props = {
   readonly application: ApplicationApiResponse;
@@ -163,16 +165,13 @@ function Branding({ application, isActive }: Props) {
     });
   }, [application.isThirdParty, data, reset]);
 
-  // When enabling the app-level sign-in experience for the first time, fill the default color
-  // values to ensure the form is valid; otherwise, directly save the form will be a no-op.
+  // When enabling the app-level sign-in experience for the first time, seed the color fields with
+  // the current tenant colors so a terms-only override does not replace the omni brand color.
   useEffect(() => {
-    if (isAppLevelSieEnabled && Object.values(color).filter(Boolean).length === 0) {
-      setValue('color', {
-        primaryColor: defaultPrimaryColor,
-        darkPrimaryColor: generateDarkColor(defaultPrimaryColor),
-      });
+    if (isAppLevelSieEnabled && Object.values(color).filter(Boolean).length === 0 && sieData) {
+      setValue('color', getInitialApplicationColor(sieData.color));
     }
-  }, [color, isAppLevelSieEnabled, setValue]);
+  }, [color, isAppLevelSieEnabled, setValue, sieData]);
 
   if (isLoading) {
     return <FormCardSkeleton />;

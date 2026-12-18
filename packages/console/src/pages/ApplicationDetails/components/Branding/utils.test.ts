@@ -2,7 +2,11 @@ import { AgreeToTermsPolicy } from '@logto/schemas';
 
 import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
 
-import { type ApplicationSignInExperienceForm, formatFormToSubmitData } from './utils';
+import {
+  type ApplicationSignInExperienceForm,
+  formatFormToSubmitData,
+  getInitialApplicationColor,
+} from './utils';
 
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 
@@ -71,5 +75,17 @@ describe('formatFormToSubmitData', () => {
 
   it('does not submit the agreement policy for third-party applications', () => {
     expect(formatFormToSubmitData(baseFormData, true)).not.toHaveProperty('agreeToTermsPolicy');
+  });
+});
+
+describe('getInitialApplicationColor', () => {
+  it('uses the tenant primary colors without the dark mode flag', () => {
+    expect(
+      getInitialApplicationColor({
+        primaryColor: '#123456',
+        darkPrimaryColor: '#abcdef',
+        isDarkModeEnabled: true,
+      })
+    ).toEqual({ primaryColor: '#123456', darkPrimaryColor: '#abcdef' });
   });
 });

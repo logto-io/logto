@@ -1,6 +1,8 @@
 import {
+  type Color,
   type ApplicationSignInExperience,
   type ApplicationSignInExperienceCreate,
+  type PartialColor,
 } from '@logto/schemas';
 
 import { isDevFeaturesEnabled } from '@/consts/env';
@@ -12,6 +14,12 @@ export type ApplicationSignInExperienceForm = ApplicationSignInExperience & {
    * Only effective for non-third-party applications.
    */
   isAppLevelSieEnabled: boolean;
+};
+
+export const getInitialApplicationColor = (color: Color): PartialColor => {
+  const { primaryColor, darkPrimaryColor } = color;
+
+  return { primaryColor, darkPrimaryColor };
 };
 
 /**

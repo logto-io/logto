@@ -16,7 +16,7 @@ function TermsForm() {
       <FormFieldDescription learnMoreLink={{ href: termsAndPrivacy }}>
         {t('sign_in_exp.content.terms_of_use.description')}
       </FormFieldDescription>
-      <TermsAndPrivacyFields isAgreeToTermsPolicyEnabled isAgreeToTermsPolicyRequired />
+      <TermsAndPrivacyFields isAgreeToTermsPolicyEnabled />
     </Card>
   );
 }

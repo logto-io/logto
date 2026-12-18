@@ -53,7 +53,6 @@ type Props = {
   readonly termsOfUsePlaceholder?: string;
   readonly privacyPolicyPlaceholder?: string;
   readonly isAgreeToTermsPolicyEnabled?: boolean;
-  readonly isAgreeToTermsPolicyRequired?: boolean;
   readonly isInheritOptionEnabled?: boolean;
 };
 
@@ -63,7 +62,6 @@ function TermsAndPrivacyFields({
   termsOfUsePlaceholder,
   privacyPolicyPlaceholder,
   isAgreeToTermsPolicyEnabled = false,
-  isAgreeToTermsPolicyRequired = false,
   isInheritOptionEnabled = false,
 }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
@@ -103,7 +101,7 @@ function TermsAndPrivacyFields({
           <Controller
             name="agreeToTermsPolicy"
             control={control}
-            rules={isAgreeToTermsPolicyRequired ? { required: true } : undefined}
+            rules={isInheritOptionEnabled ? undefined : { required: true }}
             render={({ field: { onChange, value } }) => (
               <Select
                 options={
