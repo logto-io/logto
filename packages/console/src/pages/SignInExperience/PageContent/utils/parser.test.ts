@@ -24,6 +24,7 @@ const mockSignInExperience: SignInExperience = {
     logoUrl: 'https://logto.dev/logo.svg',
   },
   hideLogtoBranding: false,
+  showLastSignInMethod: false,
   termsOfUseUrl: null,
   privacyPolicyUrl: null,
   languageInfo: {
@@ -87,6 +88,16 @@ const mockSignInExperience: SignInExperience = {
 };
 
 describe('sign-in experience parser', () => {
+  it('round-trips the last sign-in method setting', () => {
+    const formData = sieFormDataParser.fromSignInExperience(mockSignInExperience);
+    expect(formData.showLastSignInMethod).toBe(false);
+    const payload = sieFormDataParser.toSignInExperience({
+      ...formData,
+      showLastSignInMethod: true,
+    });
+    expect(payload.showLastSignInMethod).toBe(true);
+  });
+
   it('normalizes missing Custom UI CSP into stable form defaults', () => {
     const formData = sieFormDataParser.fromSignInExperience({
       ...mockSignInExperience,

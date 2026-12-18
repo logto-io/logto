@@ -1,5 +1,19 @@
 @use '@/shared/scss/underscore' as _;
 
+.identifierHint {
+  margin: _.unit(-4) 10px _.unit(4);
+  text-align: end;
+}
+
+.singleSignOnOptions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: _.unit(2);
+  margin-bottom: _.unit(4);
+}
+
 .main,
 .otherMethods,
 .divider {
@@ -18,11 +32,16 @@
 }
 
 .checkboxForSsoOnly {
+  width: 100%;
+  margin-top: _.unit(4);
   justify-content: center;
 }
 
-.createAccount,
 .singleSignOn {
+  text-align: center;
+}
+
+.createAccount {
   text-align: center;
   margin-bottom: _.unit(4);
 }

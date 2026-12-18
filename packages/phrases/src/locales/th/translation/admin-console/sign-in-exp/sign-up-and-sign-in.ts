@@ -97,6 +97,9 @@ const sign_up_and_sign_in = {
       link: '"Enterprise SSO"',
       suffix: ' เพื่อดูตัวเชื่อมต่อองค์กรเพิ่มเติม',
     },
+    show_last_sign_in_method: 'แสดงวิธีเข้าสู่ระบบล่าสุด',
+    show_last_sign_in_method_description:
+      'ทำเครื่องหมายวิธีเข้าสู่ระบบที่ใช้ล่าสุดในเบราว์เซอร์นี้สำหรับแต่ละแอปพลิเคชัน',
     show_sso_branding_before_email_match:
       'แสดงชื่อและโลโก้ของตัวเชื่อมต่อ SSO ก่อนที่โดเมนอีเมลจะตรงกัน',
     show_sso_branding_before_email_match_description:

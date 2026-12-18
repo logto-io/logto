@@ -103,6 +103,9 @@ const sign_up_and_sign_in = {
       link: 'Abschnitt "Enterprise SSO"',
       suffix: ', um weitere Unternehmens-Connectors einzurichten.',
     },
+    show_last_sign_in_method: 'Letzte Anmeldemethode anzeigen',
+    show_last_sign_in_method_description:
+      'Markiere für jede App die zuletzt in diesem Browser verwendete Anmeldemethode.',
     show_sso_branding_before_email_match:
       'SSO-Connector-Namen und -Logos vor der E-Mail-Domain-Übereinstimmung anzeigen',
     show_sso_branding_before_email_match_description:

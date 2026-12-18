@@ -11,6 +11,8 @@ import {
 } from '@/__mocks__/logto';
 import { setupI18nForTesting } from '@/jest.setup';
 import SignIn from '@/pages/SignIn';
+import { searchKeys } from '@/shared/utils/search-parameters';
+import { saveLastSignInMethod } from '@/utils/last-sign-in-method';
 
 jest.mock('i18next', () => ({
   ...jest.requireActual('i18next'),
@@ -149,5 +151,180 @@ describe('<SignIn />', () => {
     });
 
     expect(queryByText('シングルサインオン')).toBeNull();
+  });
+
+  describe('last sign-in method', () => {
+    const { description, input, action, mfa } = resource.en.translation;
+
+    beforeAll(async () => {
+      await setupI18nForTesting({ translation: { description, input, action, mfa } });
+    });
+
+    afterAll(async () => {
+      await setupI18nForTesting();
+    });
+
+    beforeEach(() => {
+      sessionStorage.setItem(searchKeys.appId, 'app-a');
+    });
+
+    afterEach(() => {
+      sessionStorage.clear();
+      localStorage.clear();
+    });
+
+    const enabled = { showLastSignInMethod: true };
+    const connector = mockSignInExperienceSettings.socialConnectors[0]!;
+    const socialMethod = { type: 'social', connectorId: connector.id } as const;
+    const identifierOnly = {
+      signIn: { methods: mockSignInExperienceSettings.signIn.methods.slice(0, 1) },
+      singleSignOnEnabled: false,
+      socialConnectors: [],
+    };
+
+    it('does not mark a method on the first visit', () => {
+      const { queryByText } = renderSignIn(enabled);
+      expect(queryByText(description.last_used)).toBeNull();
+      expect(queryByText(/Last signed in with/)).toBeNull();
+    });
+
+    it('uses a short hint for a dedicated username field alongside social sign-in', () => {
+      saveLastSignInMethod({ type: 'identifier', identifier: SignInIdentifier.Username });
+      const { getByText, container } = renderSignIn({ ...enabled, signIn: identifierOnly.signIn });
+      const badge = getByText(description.last_used);
+      const field = container.querySelector('input[name="identifier"]');
+      expect(field?.compareDocumentPosition(badge)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+    });
+
+    it('hides a saved method by default', () => {
+      saveLastSignInMethod(socialMethod);
+      const { queryByText } = renderSignIn();
+      expect(queryByText(description.last_used)).toBeNull();
+    });
+
+    it.each([
+      [SignInIdentifier.Email, description.email],
+      [SignInIdentifier.Phone, description.phone_number],
+      [SignInIdentifier.Username, description.username],
+    ] as const)('labels the shared input with the last identifier (%s)', (identifier, label) => {
+      saveLastSignInMethod({ type: 'identifier', identifier });
+      const { getByText, container } = renderSignIn(enabled);
+      const badge = getByText(`Last signed in with ${label}`);
+      const field = container.querySelector('input[name="identifier"]');
+      expect(field?.compareDocumentPosition(badge)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+    });
+
+    it.each([true, false])(
+      'marks only the matching social button (social only: %s)',
+      (socialOnly) => {
+        saveLastSignInMethod(socialMethod);
+        const { getByText } = renderSignIn({
+          ...enabled,
+          signIn: socialOnly ? { methods: [] } : mockSignInExperienceSettings.signIn,
+          socialConnectors: [
+            ...mockSignInExperienceSettings.socialConnectors.slice(1),
+            { ...connector, name: { en: 'GitHub' } },
+          ],
+        });
+        const badge = getByText(description.last_used);
+        expect(badge.closest('button')?.textContent).toContain('GitHub');
+      }
+    );
+
+    it('marks the SSO link when it provides a second choice', () => {
+      saveLastSignInMethod({ type: 'sso' });
+      const { getByText } = renderSignIn({
+        ...enabled,
+        ...identifierOnly,
+        singleSignOnEnabled: true,
+      });
+      expect(getByText(description.last_used).parentElement?.textContent).toContain(
+        action.single_sign_on
+      );
+    });
+
+    it('marks the passkey button when shown', () => {
+      saveLastSignInMethod({ type: 'passkey' });
+      const { getByText } = renderSignIn({
+        ...enabled,
+        ...identifierOnly,
+        passkeySignIn: { enabled: true, showPasskeyButton: true },
+      });
+      expect(getByText(description.last_used).closest('button')?.textContent).toContain(
+        mfa.webauthn.toLowerCase()
+      );
+    });
+
+    it.each([true, false])(
+      'counts passkeys through the identifier field without a button (autofill: %s)',
+      (allowAutofill) => {
+        saveLastSignInMethod({ type: 'passkey' });
+        const { getByText, container } = renderSignIn({
+          ...enabled,
+          ...identifierOnly,
+          passkeySignIn: { enabled: true, showPasskeyButton: false, allowAutofill },
+        });
+        const field = container.querySelector('input[name="identifier"]');
+        expect(field?.getAttribute('autocomplete')).toBe(
+          allowAutofill ? 'username webauthn' : 'username'
+        );
+        expect(getByText(`Last signed in with ${mfa.webauthn}`)).toBeTruthy();
+      }
+    );
+
+    it('counts duplicate identifier settings as one sign-in option', () => {
+      saveLastSignInMethod({ type: 'identifier', identifier: SignInIdentifier.Username });
+      const { methods } = identifierOnly.signIn;
+      const { queryByText } = renderSignIn({
+        ...enabled,
+        ...identifierOnly,
+        signIn: { methods: [...methods, ...methods] },
+      });
+      expect(queryByText(/Last signed in with/)).toBeNull();
+      expect(queryByText(description.last_used)).toBeNull();
+    });
+
+    it.each([true, false])(
+      'counts passkeys without an identifier field only when the button is shown (%s)',
+      (showPasskeyButton) => {
+        saveLastSignInMethod(socialMethod);
+        const { queryByText } = renderSignIn({
+          ...enabled,
+          signIn: { methods: [] },
+          socialConnectors: [connector],
+          singleSignOnEnabled: false,
+          passkeySignIn: { enabled: true, showPasskeyButton },
+        });
+        expect(Boolean(queryByText(description.last_used))).toBe(showPasskeyButton);
+      }
+    );
+
+    it('does not show a hint when only one option is available', () => {
+      saveLastSignInMethod({ type: 'identifier', identifier: SignInIdentifier.Username });
+      const first = renderSignIn({ ...enabled, ...identifierOnly });
+      expect(first.queryByText(/Last signed in with/)).toBeNull();
+      expect(first.queryByText(description.last_used)).toBeNull();
+      first.unmount();
+
+      saveLastSignInMethod(socialMethod);
+      const { queryByText } = renderSignIn({
+        ...enabled,
+        signIn: { methods: [] },
+        socialConnectors: [connector],
+        singleSignOnEnabled: false,
+      });
+      expect(queryByText(description.last_used)).toBeNull();
+    });
+
+    it('hides the hint for a removed connector or a disabled identifier', () => {
+      saveLastSignInMethod({ type: 'social', connectorId: 'removed' });
+      const first = renderSignIn(enabled);
+      expect(first.queryByText(description.last_used)).toBeNull();
+      first.unmount();
+
+      saveLastSignInMethod({ type: 'identifier', identifier: SignInIdentifier.Email });
+      const { queryByText } = renderSignIn({ ...enabled, signIn: { methods: [] } });
+      expect(queryByText(/Last signed in with/)).toBeNull();
+    });
   });
 });
