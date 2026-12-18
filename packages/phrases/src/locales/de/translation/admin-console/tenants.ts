@@ -20,7 +20,9 @@ const tenants = {
     ready: 'Bereit',
     paused: 'SMS-Versand pausiert. Dein Tageslimit beträgt $0.',
     limit_reached: 'SMS-Tageslimit erreicht.',
-    reset: 'Zurücksetzung um 00:00 UTC',
+    reset: 'Zurücksetzung um {{time}}',
+    available_today: 'Heute verfügbar: {{amount}}',
+    balance_only: 'Du kannst nur dein verfügbares Guthaben ausgeben.',
     balance: 'Wallet-Guthaben',
     balance_description:
       'Prepaid-Guthaben für den integrierten SMS-Dienst. Bezahltes Guthaben verfällt nicht.',

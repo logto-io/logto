@@ -14,6 +14,8 @@ import SmsSummary from '@/pages/ConnectorDetails/SmsSummary';
 import type { EnvTestUtils } from '@/test-utils/env';
 
 import Messaging, { MessagingCredits } from '.';
+import SpendLimits from './SpendLimits';
+import { getAvailableSmsSpend } from './utils';
 
 const mockIsReadOnly = jest.fn(() => false);
 const mockEligible = jest.fn(() => true);
@@ -223,6 +225,48 @@ it('keeps the wallet and top-up records read-only for members without billing ac
   await screen.findByText('admin_console.tenants.messaging.last_top_up');
   expect(screen.queryByText('admin_console.tenants.messaging.invoice')).toBeNull();
   expect(screen.queryByText('admin_console.tenants.messaging.top_up')).toBeNull();
+});
+
+it.each([
+  [50_000_000, 19_941_700],
+  [1_000_000, 941_700],
+  [10_000, 0],
+  [0, 0],
+  [null, 19_941_700],
+] as const)('bounds available SMS spend by the balance and daily limit %s', (limit, expected) => {
+  expect(
+    getAvailableSmsSpend({
+      ...defaultWallet,
+      paidBalanceMicroUsd: 19_941_700,
+      smsDailySpendMicroUsd: 58_300,
+      smsDailySpendLimitMicroUsd: limit,
+    })
+  ).toBe(expected);
+});
+
+it('follows wallet changes until the user edits the limit', () => {
+  const props = { isManageable: true, onSaved: jest.fn(), onDirtyChange: jest.fn() };
+  const editor = (limit: MessagingWallet['smsDailySpendLimitMicroUsd']) => (
+    <SpendLimits {...props} wallet={{ ...defaultWallet, smsDailySpendLimitMicroUsd: limit }} />
+  );
+  const { rerender } = render(editor(null));
+  const input = screen.getByRole<HTMLInputElement>('textbox');
+  const save = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'admin_console.general.save',
+  });
+  rerender(editor(0));
+  const toggle = screen.getByRole('checkbox');
+  fireEvent.click(toggle);
+  fireEvent.click(toggle);
+  expect(input.value).toBe('0');
+  expect(save.disabled).toBe(true);
+
+  fireEvent.change(input, { target: { value: '3.21' } });
+  rerender(editor(50_000_000));
+  expect(input.value).toBe('3.21');
+  expect(save.disabled).toBe(false);
+  rerender(editor(3_210_000));
+  expect(save.disabled).toBe(true);
 });
 
 it('preserves a zero draft across unlimited toggles and saves only the SMS limit', async () => {

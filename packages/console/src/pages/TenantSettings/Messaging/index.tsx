@@ -27,6 +27,7 @@ import InvoiceButton from './InvoiceButton';
 import SpendLimits from './SpendLimits';
 import TopUp from './TopUp';
 import styles from './index.module.scss';
+import { formatResetTime, getAvailableSmsSpend } from './utils';
 
 export function MessagingCredits() {
   const { isDevTenant } = useContext(TenantsContext);
@@ -192,7 +193,13 @@ function WalletControls({ wallet, isEligible, isEditable, onSaved }: WalletContr
           <div>
             {formatMicroUsd(wallet.smsDailySpendMicroUsd)} /{' '}
             {limit === null ? t('tenants.messaging.unlimited') : formatMicroUsd(limit)}
-            <div className={styles.muted}>{t('tenants.messaging.reset')}</div>
+            <div className={styles.muted}>
+              {t('tenants.messaging.available_today', {
+                amount: formatMicroUsd(getAvailableSmsSpend(wallet)),
+              })}
+              {' · '}
+              {t('tenants.messaging.reset', { time: formatResetTime(wallet.usageDate) })}
+            </div>
           </div>
           {isEditable && (
             <Button
