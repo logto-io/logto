@@ -2,12 +2,15 @@ import type { SignInExperience } from '@logto/schemas';
 import { SignInIdentifier, SignInMode, InteractionEvent, MfaFactor } from '@logto/schemas';
 
 import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
+import RequestError from '#src/errors/RequestError/index.js';
 
 import {
   verifySignInModeSettings,
   verifyIdentifierSettings,
   verifyProfileSettings,
   verifyMfaSettings,
+  verifyCaptchaSettings,
+  verifyNewPrimaryEmail,
 } from './sign-in-experience-validation.js';
 
 describe('verifySignInModeSettings', () => {
@@ -398,5 +401,43 @@ describe('MFA', () => {
         },
       });
     }).toThrow();
+  });
+});
+
+describe('verifyCaptchaSettings', () => {
+  const captchaEnabled = { ...mockSignInExperience, captchaPolicy: { enabled: true } };
+
+  it('should throw when CAPTCHA is enabled', () => {
+    expect(() => {
+      verifyCaptchaSettings([{ key: 'accountId', value: 'foo' }], captchaEnabled);
+    }).toMatchError(new RequestError({ code: 'session.captcha_required', status: 422 }));
+  });
+
+  it('should pass with a verified social identity', () => {
+    expect(() => {
+      verifyCaptchaSettings(
+        [{ key: 'social', connectorId: 'connector_id', userInfo: { id: 'foo' } }],
+        captchaEnabled
+      );
+    }).not.toThrow();
+  });
+});
+
+describe('verifyNewPrimaryEmail', () => {
+  const emailWithoutDomain = 'foo';
+
+  it('should allow an email without a domain when no blocklist is set', async () => {
+    await expect(
+      verifyNewPrimaryEmail(emailWithoutDomain, mockSignInExperience)
+    ).resolves.not.toThrow();
+  });
+
+  it('should refuse an email without a domain when a blocklist is set', async () => {
+    await expect(
+      verifyNewPrimaryEmail(emailWithoutDomain, {
+        ...mockSignInExperience,
+        emailBlocklistPolicy: { customBlocklist: ['@blocked.com'] },
+      })
+    ).rejects.toMatchError(new RequestError('session.email_blocklist.invalid_email'));
   });
 });

@@ -104,13 +104,20 @@ function SmsSummary({ isDeleted = false, children }: Props) {
   const link = getWalletLink(warning, canManageTenant);
   const savedAllowed = countries.data?.smsAllowedCountries ?? [];
   const allowed = draftAllowed ?? savedAllowed;
+  const supportedCodes = new Set(
+    countries.data?.supportedCountries.map(({ countryCode }) => countryCode)
+  );
+  const excludedCodes = new Set(countries.data?.excludedCountries);
+  const hasUnavailableAllowed = Boolean(
+    countries.data && allowed.some((code) => excludedCodes.has(code) || !supportedCodes.has(code))
+  );
   const isDirty =
     Boolean(countries.data) &&
     draftAllowed !== undefined &&
     draftAllowed.slice().sort().join(',') !== savedAllowed.slice().sort().join(',');
 
   const save = async () => {
-    if (!canManageTenant || !countries.data || isSaving) {
+    if (!canManageTenant || !countries.data || isSaving || hasUnavailableAllowed) {
       return;
     }
     setIsSaving(true);
@@ -139,6 +146,7 @@ function SmsSummary({ isDeleted = false, children }: Props) {
         autoComplete="off"
         isDirty={isDirty}
         isSubmitting={isSaving}
+        isSubmitDisabled={hasUnavailableAllowed}
         onDiscard={() => {
           setDraftAllowed(undefined);
         }}

@@ -39,6 +39,7 @@ import {
   isPasswordIdentifier,
   isSocialIdentifier,
 } from '../utils/index.js';
+import { verifyCaptchaSettings } from '../utils/sign-in-experience-validation.js';
 import { verifyIdentifierByVerificationCode } from '../utils/verification-code-validation.js';
 
 const verifyPasswordIdentifier = async (
@@ -241,6 +242,12 @@ const verifyIdentifierPayload: typeof identifierPayloadVerification = async (
 ) => {
   const action = getActionByPayload(identifierPayload);
   const identifier = getUserIdentifier(identifierPayload);
+
+  // Before the sentinel, so a refusal doesn't count as a failed attempt
+  if (action) {
+    verifyCaptchaSettings(interactionStorage.identifiers, ctx.signInExperience);
+  }
+
   const verificationPromise = identifierPayloadVerification(
     ctx,
     tenant,

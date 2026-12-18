@@ -20,7 +20,9 @@ const tenants = {
     ready: 'Bereit',
     paused: 'SMS-Versand pausiert. Dein Tageslimit beträgt $0.',
     limit_reached: 'SMS-Tageslimit erreicht.',
-    reset: 'Zurücksetzung um 00:00 UTC',
+    reset: 'Zurücksetzung um {{time}}',
+    available_today: 'Heute verfügbar: {{amount}}',
+    balance_only: 'Du kannst nur dein verfügbares Guthaben ausgeben.',
     balance: 'Wallet-Guthaben',
     balance_description:
       'Prepaid-Guthaben für den integrierten SMS-Dienst. Bezahltes Guthaben verfällt nicht.',
@@ -47,7 +49,11 @@ const tenants = {
     country: 'Land oder Region',
     rate: 'Tarif (USD)',
     unsupported: 'Nicht unterstützt',
-    search_countries: 'Länder oder Regionen suchen',
+    search_countries: 'Nach Land, Region oder Vorwahl suchen',
+    enabled_count: '{{total}} aktiviert',
+    no_matching_country: 'Kein passendes Land und keine passende Region gefunden',
+    no_longer_supported:
+      '{{country}} wird nicht mehr unterstützt. Bitte vor dem Speichern entfernen.',
     no_countries: 'Aktiviere mindestens ein Land, bevor du SMS sendest.',
     empty_balance: 'Deine Wallet ist leer. Lade Guthaben auf, um SMS zu senden.',
     low_balance:

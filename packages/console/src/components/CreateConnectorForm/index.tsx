@@ -201,7 +201,9 @@ function CreateConnectorForm({ onClose, isOpen: isFormOpen, type }: Props) {
                 ),
               }}
             >
-              {t('connectors.create_form.third_party_connectors')}
+              {type === ConnectorType.Sms
+                ? t(isSmsEnabled ? 'connectors.sms.setup' : 'connectors.sms.external_setup')
+                : t('connectors.create_form.third_party_connectors')}
             </Trans>
           </div>
         }
