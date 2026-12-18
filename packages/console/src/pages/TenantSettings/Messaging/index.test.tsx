@@ -63,6 +63,7 @@ jest.mock('@/hooks/use-theme', () => ({ __esModule: true, default: () => 'light'
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
 jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
 jest.mock('@/cloud/hooks/use-cloud-api', () => ({ useCloudApi: () => ({}) }));
+jest.mock('@/pages/TenantSettings/Messaging/index.module.scss', () => ({}));
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('@/ds-components/OverlayScrollbar', () => ({
   __esModule: true,
