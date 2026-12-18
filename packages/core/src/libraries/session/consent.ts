@@ -151,6 +151,7 @@ const resolveNewGrantExpiresIn = async (
   registeredClientId: string | undefined
 ): Promise<number | undefined> => {
   if (
+    !EnvSet.values.isDevFeaturesEnabled ||
     existingGrant !== undefined ||
     !registeredClientId ||
     isBuiltInApplicationId(registeredClientId)

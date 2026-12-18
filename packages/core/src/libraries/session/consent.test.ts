@@ -346,23 +346,19 @@ describe('consent', () => {
       });
     });
 
-    it('falls back to 180-day default when dev features are disabled', async () => {
+    it('skips application lookup and omits expiresIn when dev features are disabled', async () => {
       setDevFeaturesEnabled(false);
-      findApplicationById.mockResolvedValueOnce({
-        ...mockApplication,
-        customClientMetadata: { grantTtlInDays: 30 },
-      });
       const provider = createMockProvider(
         jest.fn().mockResolvedValue(baseInteractionDetails),
         Grant
       );
 
       await runConsent({ provider });
+      expect(findApplicationById).not.toHaveBeenCalled();
 
       expect(grantConstructor).toHaveBeenCalledWith({
         accountId: mockUser.id,
         clientId: 'clientId',
-        expiresIn: defaultGrantTtlInDays * inSeconds.oneDay,
       });
     });
 
