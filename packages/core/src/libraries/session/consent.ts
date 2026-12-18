@@ -1,4 +1,4 @@
-import { jsonObjectGuard } from '@logto/schemas';
+import { isBuiltInApplicationId, jsonObjectGuard } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import type { Context } from 'koa';
 import type { PromptDetail, Provider } from 'oidc-provider';
@@ -9,6 +9,7 @@ import { EnvSet } from '#src/env-set/index.js';
 import { markAppLevelAccessControlChecked } from '#src/oidc/application-access-control.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
 import { clearLegacyRejectedScopesFromGrant } from '#src/oidc/legacy-grant-rejection.js';
+import { getGrantTtlInSeconds } from '#src/oidc/utils.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -139,6 +140,41 @@ const clearLegacyRejection = (
   }
 };
 
+/**
+ * Resolve per-application Grant TTL for a newly created grant of a registered, non-built-in
+ * application. Reused grants, CIMD clients, and built-in applications return `undefined` without
+ * querying `applications` or `provider.Client`.
+ */
+const resolveNewGrantExpiresIn = async (
+  queries: Queries,
+  existingGrant: InstanceType<Provider['Grant']> | undefined,
+  registeredClientId: string | undefined
+): Promise<number | undefined> => {
+  if (
+    existingGrant !== undefined ||
+    !registeredClientId ||
+    isBuiltInApplicationId(registeredClientId)
+  ) {
+    return;
+  }
+
+  const application = await queries.applications.findApplicationById(registeredClientId);
+  return getGrantTtlInSeconds(application.customClientMetadata);
+};
+
+const createGrant = (
+  provider: Provider,
+  accountId: string,
+  clientId: string,
+  expiresIn: number | undefined
+) =>
+  // eslint-disable-next-line no-restricted-syntax -- `expiresIn` is accepted by BaseToken constructor at runtime but omitted from `@types/oidc-provider` Grant typings
+  new provider.Grant({
+    accountId,
+    clientId,
+    ...(expiresIn !== undefined && { expiresIn }),
+  } as ConstructorParameters<typeof provider.Grant>[0]);
+
 export const consent = async ({
   ctx,
   provider,
@@ -180,7 +216,6 @@ export const consent = async ({
   const { registeredClientId, cimdClientId } = identifyClient(envSet, clientId);
 
   const existingGrant = conditional(grantId && (await provider.Grant.find(grantId)));
-  const grant = existingGrant ?? new provider.Grant({ accountId, clientId });
 
   /**
    * Occupying the organization binding precedes every change to a reused grant, so a
@@ -196,13 +231,16 @@ export const consent = async ({
     });
   }
 
-  await Promise.all([
+  const [grantExpiresIn] = await Promise.all([
+    resolveNewGrantExpiresIn(queries, existingGrant, registeredClientId),
     saveUserFirstConsentedClient(queries, accountId, { registeredClientId, cimdClientId }),
     saveInteractionLastSubmissionToSession(queries, interactionDetails, {
       registeredClientId,
       cimdClientId,
     }),
   ]);
+
+  const grant = existingGrant ?? createGrant(provider, accountId, clientId, grantExpiresIn);
 
   // Fulfill missing scopes
   if (missingOIDCScopes.length > 0) {
