@@ -11,6 +11,8 @@ export const oidcRoutes = Object.freeze({
   codeVerification: '/oidc/device',
 } as const);
 
+export const defaultGrantTtlInDays = 180;
+
 export const customClientMetadataDefault = Object.freeze({
   idTokenTtl: inSeconds.oneHour,
   refreshTokenTtlInDays: 14,

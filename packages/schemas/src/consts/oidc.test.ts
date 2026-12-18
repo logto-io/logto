@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { ExtraParamsKey, FirstScreen, extraParamsObjectGuard } from './oidc.js';
+import {
+  ExtraParamsKey,
+  FirstScreen,
+  customClientMetadataDefault,
+  defaultGrantTtlInDays,
+  extraParamsObjectGuard,
+} from './oidc.js';
 
 describe('extraParamsObjectGuard', () => {
   it('should keep the other parameters when the theme is not a supported value', () => {
@@ -14,5 +20,12 @@ describe('extraParamsObjectGuard', () => {
 
     expect(params[ExtraParamsKey.FirstScreen]).toBe(FirstScreen.Register);
     expect(params[ExtraParamsKey.LoginHint]).toBe('foo@logto.io');
+  });
+});
+
+describe('grant TTL defaults', () => {
+  it('exports defaultGrantTtlInDays without spreading it into customClientMetadataDefault', () => {
+    expect(defaultGrantTtlInDays).toBe(180);
+    expect('grantTtlInDays' in customClientMetadataDefault).toBe(false);
   });
 });

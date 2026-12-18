@@ -396,6 +396,20 @@ describe('private metadata deny', () => {
     });
   });
 
+  it('allowClient rejects a document carrying grantTtlInDays', async () => {
+    const { allowClient } = await loadEnabledFeature();
+
+    expect(
+      captureThrown(() =>
+        allowClient(undefined, buildClient(clientId, undefined, { grantTtlInDays: 30 }))
+      )
+    ).toMatchObject({
+      message: 'invalid_client_metadata',
+      error_description:
+        'client_id metadata document must not contain Logto private metadata (grantTtlInDays)',
+    });
+  });
+
   it('allowClient accepts the refresh token TTL the transform always overwrites', async () => {
     const { allowClient } = await loadEnabledFeature();
 

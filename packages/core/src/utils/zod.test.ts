@@ -1,7 +1,9 @@
 import { languages, languageTagGuard } from '@logto/language-kit';
 import {
   ApplicationType,
+  CustomClientMetadataKey,
   classify,
+  customClientMetadataGuard,
   jsonGuard,
   jsonObjectGuard,
   translationGuard,
@@ -21,6 +23,7 @@ import {
 } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { devFeatureSchemaExtension } from '#src/routes/swagger/utils/general.js';
 
 import type { ZodStringCheck } from './zod.js';
 import { zodTypeToSwagger } from './zod.js';
@@ -286,6 +289,15 @@ describe('zodTypeToSwagger', () => {
       additionalProperties: {
         type: 'string',
       },
+    });
+  });
+
+  it('marks grantTtlInDays as a dev feature schema property', () => {
+    expect(
+      zodTypeToSwagger(customClientMetadataGuard.shape[CustomClientMetadataKey.GrantTtlInDays])
+    ).toEqual({
+      type: 'number',
+      [devFeatureSchemaExtension]: true,
     });
   });
 });
