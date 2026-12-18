@@ -1,3 +1,5 @@
+import { setTimeout } from 'node:timers/promises';
+
 import { appInsights } from '@logto/app-insights/node';
 import { installGracefulShutdown, withTimeout } from '@logto/job-queue';
 import { ConsoleLog } from '@logto/shared';
@@ -62,6 +64,13 @@ const startCore = async () => {
       consoleLog.error(error);
       void appInsights.trackException(error);
     });
+
+    const { startupDelaySeconds } = EnvSet.values;
+
+    if (startupDelaySeconds > 0) {
+      consoleLog.info(`Waiting ${startupDelaySeconds} seconds before accepting requests.`);
+      await setTimeout(startupDelaySeconds * 1000);
+    }
 
     const servers = await initApp(app);
     jobQueue.start(sharedAdminPool);

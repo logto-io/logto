@@ -353,6 +353,12 @@ export default class GlobalValues {
     getEnv('PRIVATE_KEY_ROTATION_GRACE_PERIOD', '0')
   );
 
+  /**
+   * Seconds to wait before accepting requests. During a rolling deployment, this gives traffic time
+   * to settle while the previous instance keeps serving.
+   */
+  public readonly startupDelaySeconds = parseNonNegativeIntegerEnv(getEnv('STARTUP_DELAY_SECONDS'));
+
   public get dbUrl(): string {
     return this.databaseUrl;
   }
