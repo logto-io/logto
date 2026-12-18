@@ -10,6 +10,7 @@ import useGlobalRedirectTo from '@/hooks/use-global-redirect-to';
 import useNavigateWithPreservedSearchParams from '@/hooks/use-navigate-with-preserved-search-params';
 import { useSieMethods } from '@/hooks/use-sie';
 import useSubmitInteractionErrorHandler from '@/hooks/use-submit-interaction-error-handler';
+import { UserFlow } from '@/types';
 
 const useRegisterWithUsername = () => {
   const navigate = useNavigateWithPreservedSearchParams();
@@ -67,7 +68,7 @@ const useRegisterWithUsername = () => {
       // If password is required and no secondary identifiers are present, (current behavior without multi-sign-up identifiers support)
       // navigate to password screen directly
       if (passwordRequiredForSignUp && secondaryIdentifiers.length === 0) {
-        void navigate('password');
+        void navigate(`/${UserFlow.Register}/password`);
         return;
       }
 
