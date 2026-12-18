@@ -1,6 +1,11 @@
 import { ReservedScope, UserScope } from '@logto/core-kit';
 import { fetchTokenByRefreshToken } from '@logto/js';
-import { ApplicationType, SignInIdentifier, type GetUserSessionsResponse } from '@logto/schemas';
+import {
+  ApplicationType,
+  SignInIdentifier,
+  type CustomClientMetadata,
+  type GetUserSessionsResponse,
+} from '@logto/schemas';
 import { assert } from '@silverhand/essentials';
 
 import { assignUserConsentScopes } from '#src/api/application-user-consent-scope.js';
@@ -24,6 +29,7 @@ type CreateAppAndSignInOptions = {
   isThirdParty?: boolean;
   scopes?: string[];
   appType?: ApplicationType;
+  customClientMetadata?: CustomClientMetadata;
   appName?: string;
   redirectUri?: string;
 };
@@ -91,6 +97,7 @@ export const createAppAndSignInWithPassword = async ({
   isThirdParty = false,
   scopes = defaultScopes,
   appType = ApplicationType.SPA,
+  customClientMetadata,
   appName = generateTestName(),
   redirectUri = demoAppRedirectUri,
 }: CreateAppAndSignInOptions) => {
@@ -104,6 +111,7 @@ export const createAppAndSignInWithPassword = async ({
     },
     customClientMetadata: {
       alwaysIssueRefreshToken: true,
+      ...customClientMetadata,
     },
   });
 
@@ -142,7 +150,8 @@ export const createAppAndSignInWithPassword = async ({
     if (isThirdParty) {
       await client.processSession(redirectTo, false);
       const { redirectTo: consentRedirectTo } = await consent(client.interactionCookie);
-      await client.manualConsent(consentRedirectTo);
+      // The provider rotates the session cookie on resume. Keep it for subsequent authorizations.
+      await client.resumeAuthorization(consentRedirectTo);
     } else {
       await processSession(client, redirectTo);
     }
