@@ -2,6 +2,8 @@ import { ApplicationType } from '@logto/schemas';
 
 import { applicationFormDataParser, shouldShowProviderTokenAccessTab } from './utils';
 
+jest.mock('@/consts/env', () => ({ isDevFeaturesEnabled: true }));
+
 describe('provider token access tab visibility', () => {
   it.each([
     [ApplicationType.MachineToMachine, false, true, true],
