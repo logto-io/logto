@@ -34,14 +34,14 @@ const tenants = {
     limit_error: 'Enter a non-negative amount with up to two decimal places.',
     countries: 'SMS allowed countries',
     countries_description:
-      'SMS can only be sent to selected countries. Rates are charged per accepted message; undelivered messages are not refundable.',
+      'You can send SMS only to selected countries. For each SMS accepted for sending, you pay the Twilio Verify fee and carrier delivery cost with no markup. Undelivered messages are nonrefundable.',
     country: 'Country or region',
     rate: 'Rate (USD)',
     unsupported: 'Not supported',
     view_pricing: 'View supported countries and pricing',
     pricing: 'SMS coverage and pricing',
     pricing_description:
-      'Pro and Enterprise unlock SMS. You pay separately for each accepted message. Enable destinations after setup.',
+      'Pro and Enterprise unlock SMS. For each SMS accepted for sending, you pay the Twilio Verify fee and carrier delivery cost with no markup. Enable destinations after setup.',
     pricing_example:
       'Minimum top-up: {{minimum}}. For example, {{credit}} in credits plus a {{fee}} platform fee costs {{total}} before tax.',
     search_countries: 'Search by country, region, or calling code',

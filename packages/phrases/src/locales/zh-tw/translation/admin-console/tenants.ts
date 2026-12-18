@@ -30,14 +30,15 @@ const tenants = {
     spent_today: '今日已消費：{{amount}}',
     limit_error: '請輸入非負金額，最多保留兩位小數。',
     countries: '允許傳送簡訊的國家',
-    countries_description: '簡訊只能傳送至所選國家。按每則已受理的訊息收費，未送達的訊息不予退款。',
+    countries_description:
+      '簡訊只能傳送至所選國家。簡訊依服務商受理的則數計費，費用包含 Twilio Verify 驗證費和電信業者的傳送費，均按成本收取。未送達的簡訊不予退款。',
     country: '國家或地區',
     rate: '單價（USD）',
     unsupported: '不支援',
     view_pricing: '查看支援的國家和地區及價格',
     pricing: '簡訊涵蓋範圍和價格',
     pricing_description:
-      'Pro 和 Enterprise 方案可使用簡訊服務。簡訊依服務商接受的則數另行計費。設定後需啟用目的地。',
+      'Pro 和 Enterprise 方案可使用簡訊服務。簡訊依服務商受理的則數計費，費用包含 Twilio Verify 驗證費和電信業者的傳送費，均按成本收取。設定後需啟用目的地。',
     pricing_example:
       '最低儲值金額為 {{minimum}}。例如，儲值 {{credit}} 可獲得等額點數，加上 {{fee}} 平台費，稅前共支付 {{total}}。',
     search_countries: '搜尋國家、地區或電話區碼',
