@@ -23,6 +23,7 @@ jest.mock('@/hooks/use-current-tenant-scopes', () => ({
   default: () => ({ access: { isReadOnly: false } }),
 }));
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
+jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('react-hot-toast', () => ({ toast: { success: jest.fn() } }));
 
 const renderCountries = (smsAllowedCountries = ['US']) => {
