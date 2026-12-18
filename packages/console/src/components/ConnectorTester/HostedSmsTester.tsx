@@ -6,16 +6,20 @@ import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 
-import useMessaging, { useHostedSmsAvailability } from '@/cloud/hooks/use-messaging';
+import {
+  useHostedSmsAvailability,
+  useMessagingCountries,
+  useMessagingWallet,
+} from '@/cloud/hooks/use-messaging';
 import Button from '@/ds-components/Button';
 import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
 import TextInput from '@/ds-components/TextInput';
 import useApi, { useGlobalRequestErrorHandler } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
-import { formatMicroUsd } from '@/pages/TenantSettings/Messaging/utils';
 import { onKeyDownHandler } from '@/utils/a11y';
 import { trySubmitSafe } from '@/utils/form';
+import { formatMicroUsd } from '@/utils/messaging';
 
 import { getDestination, getServerBlocker, getSmsBlocker } from './hosted-sms';
 import styles from './index.module.scss';
@@ -31,9 +35,18 @@ const actions = {
   no_countries: { action: 'connectors.sms.enable', onClick: showDestinations },
   disabled: { action: 'connectors.sms.enable', onClick: showDestinations },
   unsupported: { action: 'connectors.sms.coverage', onClick: showDestinations },
-  balance: { action: 'tenants.messaging.top_up', href: '/tenant-settings/messaging?action=top-up' },
-  paused: { action: 'connectors.sms.edit_limit', href: '/tenant-settings/messaging?action=limit' },
-  limit: { action: 'connectors.sms.edit_limit', href: '/tenant-settings/messaging?action=limit' },
+  balance: {
+    action: 'tenants.messaging.top_up',
+    href: '/tenant-settings/subscription?action=top-up#messaging-credits',
+  },
+  paused: {
+    action: 'connectors.sms.edit_limit',
+    href: '/tenant-settings/subscription?action=limit#messaging-credits',
+  },
+  limit: {
+    action: 'connectors.sms.edit_limit',
+    href: '/tenant-settings/subscription?action=limit#messaging-credits',
+  },
   plan: { action: 'upsell.upgrade_plan', href: '/tenant-settings/subscription' },
 } as const;
 
@@ -63,7 +76,8 @@ function HostedSmsTester({ className, updateUsage }: Props) {
   const { t, i18n } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { connectorId } = useParams();
   const { isEligible } = useHostedSmsAvailability();
-  const { wallet, countries } = useMessaging();
+  const wallet = useMessagingWallet();
+  const countries = useMessagingCountries();
   const api = useApi({ hideErrorToast: true });
   const { handleError } = useGlobalRequestErrorHandler();
   const [result, setResult] = useState<'accepted' | ReturnType<typeof getServerBlocker>>();

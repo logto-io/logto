@@ -1,21 +1,59 @@
 import { conditional } from '@silverhand/essentials';
+import classNames from 'classnames';
 import dayjs from 'dayjs';
 import { useCallback, useContext, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 
 import { useCloudApi } from '@/cloud/hooks/use-cloud-api';
+import { useHostedSmsAvailability } from '@/cloud/hooks/use-messaging';
 import EmptyDataPlaceholder from '@/components/EmptyDataPlaceholder';
 import ItemPreview from '@/components/ItemPreview';
 import PageMeta from '@/components/PageMeta';
 import SkuName from '@/components/SkuName';
 import { TenantsContext } from '@/contexts/TenantsProvider';
+import Button from '@/ds-components/Button';
 import DynamicT from '@/ds-components/DynamicT';
 import Table from '@/ds-components/Table';
 import useInvoices from '@/hooks/use-invoices';
 import { formatInvoicePeriod } from '@/utils/subscription';
 
+import History from '../Messaging/History';
+
 import InvoiceStatusTag from './InvoiceStatusTag';
+import styles from './index.module.scss';
 
 function BillingHistory() {
+  const { isEnabled } = useHostedSmsAvailability();
+  const { currentTenantId } = useContext(TenantsContext);
+  const [params, setParams] = useSearchParams();
+  const showTopUps = isEnabled && params.get('type') === 'top-ups';
+  return (
+    <div className={styles.container}>
+      <PageMeta titleKey={['tenants.tabs.billing_history', 'tenants.title']} />
+      {isEnabled && (
+        <div className={styles.tabButtons}>
+          <Button
+            className={classNames(styles.button, !showTopUps && styles.active)}
+            title="topbar.subscription"
+            onClick={() => {
+              setParams({});
+            }}
+          />
+          <Button
+            className={classNames(styles.button, showTopUps && styles.active)}
+            title="tenants.messaging.history"
+            onClick={() => {
+              setParams({ type: 'top-ups' });
+            }}
+          />
+        </div>
+      )}
+      {showTopUps ? <History key={currentTenantId} isManageable /> : <SubscriptionInvoices />}
+    </div>
+  );
+}
+
+function SubscriptionInvoices() {
   const cloudApi = useCloudApi();
   const { currentTenantId, updateTenant } = useContext(TenantsContext);
   const { data: invoices, error } = useInvoices(currentTenantId);
@@ -56,7 +94,6 @@ function BillingHistory() {
 
   return (
     <div>
-      <PageMeta titleKey={['tenants.tabs.billing_history', 'tenants.title']} />
       <Table
         rowGroups={[{ key: 'invoices', data: displayInvoices }]}
         rowIndexKey="id"

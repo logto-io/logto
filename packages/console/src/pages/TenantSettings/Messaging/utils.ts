@@ -1,12 +1,18 @@
 import { type MessagingWallet } from '@/cloud/types/messaging';
 
-export const formatMicroUsd = (amount: number) =>
-  new Intl.NumberFormat('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 6,
-  }).format(amount / 1_000_000);
+export const getAvailableSmsSpend = ({
+  paidBalanceMicroUsd,
+  smsDailySpendLimitMicroUsd: limit,
+  smsDailySpendMicroUsd: spent,
+}: MessagingWallet) =>
+  limit === null ? paidBalanceMicroUsd : Math.max(0, Math.min(paidBalanceMicroUsd, limit - spent));
+
+export const formatResetTime = (usageDate: string) => {
+  const reset = new Date(`${usageDate}T00:00:00Z`);
+  reset.setUTCHours(24);
+  const localTime = reset.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+  return reset.getTimezoneOffset() === 0 ? '00:00 UTC' : `${localTime} (00:00 UTC)`;
+};
 
 export const parseUsdCents = (value: string): number | undefined => {
   if (!/^\d+(?:\.\d{1,2})?$/.test(value)) {

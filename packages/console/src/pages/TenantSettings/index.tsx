@@ -1,7 +1,6 @@
 import { useContext } from 'react';
 import { Outlet } from 'react-router-dom';
 
-import { useHostedSmsAvailability } from '@/cloud/hooks/use-messaging';
 import { logtoCloud, TenantSettingsTabs } from '@/consts';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
@@ -15,7 +14,6 @@ import styles from './index.module.scss';
 
 function TenantSettings() {
   const { isDevTenant } = useContext(TenantsContext);
-  const { isEnabled: isSmsEnabled, isEligible: isSmsEligible } = useHostedSmsAvailability();
   const {
     currentSubscription: { quotaScope },
   } = useContext(SubscriptionDataContext);
@@ -57,11 +55,6 @@ function TenantSettings() {
               </TabNavItem>
             )}
           </>
-        )}
-        {isSmsEnabled && isSmsEligible && (
-          <TabNavItem href={`/tenant-settings/${TenantSettingsTabs.Messaging}`}>
-            <DynamicT forKey="tenants.messaging.title" />
-          </TabNavItem>
         )}
       </TabNav>
       <Outlet />

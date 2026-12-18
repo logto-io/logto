@@ -14,9 +14,10 @@ import ModalLayout from '@/ds-components/ModalLayout';
 import TextInput from '@/ds-components/TextInput';
 import { useBillingCustomerChoice } from '@/hooks/use-billing-customer-choice';
 import modalStyles from '@/scss/modal.module.scss';
+import { formatMicroUsd } from '@/utils/messaging';
 
 import styles from './index.module.scss';
-import { formatMicroUsd, getTopUpFeeCents, parseUsdCents } from './utils';
+import { getTopUpFeeCents, parseUsdCents } from './utils';
 
 type Props = {
   readonly fee: MessagingWallet['topUpFee'];

@@ -136,6 +136,27 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
     mutate,
   ]);
 
+  const testConnectionCard = !isSocialConnector && !isReadOnly && (
+    <FormCard title="connector_details.test_connection">
+      <ConnectorTester
+        connectorFactoryId={connectorId}
+        connectorType={connectorType}
+        parse={() => configParser(watch(), formItems)}
+        updateUsage={updateUsage}
+      />
+    </FormCard>
+  );
+
+  if (isSmsServiceConnector) {
+    return (
+      <FormProvider {...methods}>
+        <SmsSummary key={currentTenantId} isDeleted={isDeleted}>
+          {testConnectionCard}
+        </SmsSummary>
+      </FormProvider>
+    );
+  }
+
   return (
     <FormProvider {...methods}>
       <DetailsForm
@@ -165,8 +186,6 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
         )}
         {isEmailServiceConnector ? (
           <EmailServiceConnectorForm extraInfo={connectorData.extraInfo} />
-        ) : isSmsServiceConnector ? (
-          <SmsSummary />
         ) : (
           <FormCard
             title="connector_details.parameter_configuration"
@@ -184,16 +203,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
           </FormCard>
         )}
         {connectorId === GoogleConnector.factoryId && <GoogleOneTapCard />}
-        {!isSocialConnector && !isReadOnly && (
-          <FormCard title="connector_details.test_connection">
-            <ConnectorTester
-              connectorFactoryId={connectorId}
-              connectorType={connectorType}
-              parse={() => configParser(watch(), formItems)}
-              updateUsage={updateUsage}
-            />
-          </FormCard>
-        )}
+        {testConnectionCard}
       </DetailsForm>
       <UnsavedChangesAlertModal hasUnsavedChanges={!isDeleted && isDirty} />
     </FormProvider>
