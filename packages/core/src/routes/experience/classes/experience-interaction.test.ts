@@ -33,7 +33,7 @@ import {
 import { createMockUtils, pickDefault } from '@logto/shared/esm';
 import { conditional } from '@silverhand/essentials';
 
-import { mockSocialConnectors } from '#src/__mocks__/connector.js';
+import { mockGithubConnector, mockSocialConnectors } from '#src/__mocks__/connector.js';
 import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
 import { wellConfiguredSsoConnector } from '#src/__mocks__/sso.js';
 import {
@@ -425,7 +425,7 @@ describe('ExperienceInteraction class', () => {
 
   describe('sign-in submission', () => {
     it('returns only the original social connector when a second proof was required', async () => {
-      const { experienceInteraction, signInContext } = createSignInInteraction({
+      const { experienceInteraction, signInContext, signInTenant } = createSignInInteraction({
         signInExperienceOverrides: { showLastSignInMethod: true },
         interactionResult: {
           authenticationProofs: [
@@ -448,6 +448,9 @@ describe('ExperienceInteraction class', () => {
           ],
         },
       });
+      jest
+        .spyOn(signInTenant.libraries.socials, 'getConnector')
+        .mockResolvedValue(mockGithubConnector);
 
       await experienceInteraction.submit();
 
@@ -521,7 +524,7 @@ describe('ExperienceInteraction class', () => {
         expected: { type: 'passkey' },
       },
     ])('returns the hint for $name', async ({ proof, record, expected }) => {
-      const { experienceInteraction, signInContext } = createSignInInteraction({
+      const { experienceInteraction, signInContext, signInTenant } = createSignInInteraction({
         interactionEvent:
           proof.role === AuthenticationProofRole.Create
             ? InteractionEvent.Register
@@ -532,6 +535,9 @@ describe('ExperienceInteraction class', () => {
           verificationRecords: [{ ...record, id: proof.id }],
         },
       });
+      jest
+        .spyOn(signInTenant.libraries.socials, 'getConnector')
+        .mockResolvedValue(mockGithubConnector);
 
       await experienceInteraction.submit();
       expect(signInContext.body).toEqual({ redirectTo: 'redirectTo', signInMethod: expected });
