@@ -52,9 +52,10 @@ const saveSettings = async (id: string) => {
     expectToSaveChanges(page),
   ]);
   expect(response.status()).toBe(200);
-  await waitForToast(page, { text: 'Saved' });
-  const data = response.request().postData();
+  // Chromium can omit the body from the request event even for a successful PATCH.
+  const data = await response.request().fetchPostData();
   assert(data, new Error('Missing application PATCH payload'));
+  await waitForToast(page, { text: 'Saved' });
   const payload: unknown = JSON.parse(data);
   return payload;
 };
