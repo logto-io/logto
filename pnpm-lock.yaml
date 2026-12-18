@@ -64,8 +64,6 @@ overrides:
   postcss-selector-parser@<7.1.6: ^7.1.6
   prismjs@<1.30.0: ^1.30.0
   qs@<6.16.1: ^6.16.1
-  react-router@>=6.7.0 <6.30.6: ^6.30.6
-  react-router-dom@>=6.7.0 <6.30.6: ^6.30.6
   rollup@>=4.0.0 <4.59.0: ^4.59.0
   shell-quote@>=1.1.0 <1.11.0: ^1.11.0
   source-map-js@>=1.0.0 <1.2.2: ^1.2.2
@@ -128,8 +126,8 @@ importers:
         specifier: ^1.5.4
         version: 1.5.4
       react-router-dom:
-        specifier: ^6.30.6
-        version: 6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^7.18.3
+        version: 7.18.8(@types/react@18.3.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       ua-parser-js:
         specifier: ^2.0.3
         version: 2.0.10
@@ -335,7 +333,7 @@ importers:
         version: 6.1.0(typescript@5.9.3)
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.57.0
         version: 8.57.0(supports-color@10.0.0)
@@ -353,7 +351,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/app-insights:
     dependencies:
@@ -378,7 +376,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -393,7 +391,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/cli:
     dependencies:
@@ -484,7 +482,7 @@ importers:
         version: 17.0.13
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       '@withtyped/server':
         specifier: ^0.14.0
         version: 0.14.0(zod@3.24.3)
@@ -505,7 +503,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-alipay-native:
     dependencies:
@@ -548,7 +546,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -572,7 +570,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-alipay-web:
     dependencies:
@@ -615,7 +613,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -639,7 +637,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-aliyun-dm:
     dependencies:
@@ -673,7 +671,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -697,7 +695,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-aliyun-sms:
     dependencies:
@@ -731,7 +729,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -755,7 +753,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-aliyun-sms-mas:
     dependencies:
@@ -789,7 +787,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -813,7 +811,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-amazon:
     dependencies:
@@ -850,7 +848,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -874,7 +872,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-apple:
     dependencies:
@@ -914,7 +912,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -938,7 +936,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-aws-ses:
     dependencies:
@@ -978,7 +976,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1002,7 +1000,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-azuread:
     dependencies:
@@ -1039,7 +1037,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1063,7 +1061,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-dingtalk-web:
     dependencies:
@@ -1106,7 +1104,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1130,7 +1128,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-discord:
     dependencies:
@@ -1164,7 +1162,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1188,7 +1186,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-facebook:
     dependencies:
@@ -1222,7 +1220,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1246,7 +1244,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-feishu-web:
     dependencies:
@@ -1280,7 +1278,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1304,7 +1302,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-gatewayapi-sms:
     dependencies:
@@ -1338,7 +1336,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1362,7 +1360,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-github:
     dependencies:
@@ -1399,7 +1397,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1423,7 +1421,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-gitlab:
     dependencies:
@@ -1466,7 +1464,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1490,7 +1488,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-google:
     dependencies:
@@ -1527,7 +1525,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1551,7 +1549,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-http-email:
     dependencies:
@@ -1582,7 +1580,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1606,7 +1604,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-http-sms:
     dependencies:
@@ -1634,7 +1632,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1655,7 +1653,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-huggingface:
     dependencies:
@@ -1689,7 +1687,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1713,7 +1711,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-kakao:
     dependencies:
@@ -1747,7 +1745,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1771,7 +1769,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-kook:
     dependencies:
@@ -1805,7 +1803,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1829,7 +1827,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-kwtsms:
     dependencies:
@@ -1860,7 +1858,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1884,7 +1882,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-line:
     dependencies:
@@ -1921,7 +1919,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -1945,7 +1943,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-linkedin:
     dependencies:
@@ -1982,7 +1980,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2006,7 +2004,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-logto-email:
     dependencies:
@@ -2043,7 +2041,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2067,7 +2065,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-logto-sms:
     dependencies:
@@ -2092,7 +2090,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       '@withtyped/server':
         specifier: ^0.14.0
         version: 0.14.0(zod@3.24.3)
@@ -2113,7 +2111,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-logto-social-demo:
     dependencies:
@@ -2147,7 +2145,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2171,7 +2169,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-mailgun:
     dependencies:
@@ -2205,7 +2203,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2229,7 +2227,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-mailjunky:
     dependencies:
@@ -2263,7 +2261,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2287,7 +2285,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-mock-email:
     dependencies:
@@ -2321,7 +2319,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2345,7 +2343,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-mock-email-alternative:
     dependencies:
@@ -2379,7 +2377,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2403,7 +2401,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-mock-sms:
     dependencies:
@@ -2437,7 +2435,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2461,7 +2459,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-mock-social:
     dependencies:
@@ -2495,7 +2493,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2519,7 +2517,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-naver:
     dependencies:
@@ -2553,7 +2551,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2577,7 +2575,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-oauth2:
     dependencies:
@@ -2620,7 +2618,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2644,7 +2642,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-oidc:
     dependencies:
@@ -2690,7 +2688,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2714,7 +2712,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-patreon:
     dependencies:
@@ -2748,7 +2746,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2772,7 +2770,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-postmark:
     dependencies:
@@ -2803,7 +2801,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2827,7 +2825,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-qq:
     dependencies:
@@ -2861,7 +2859,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2885,7 +2883,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-resend-email:
     dependencies:
@@ -2916,7 +2914,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -2940,7 +2938,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-saml:
     dependencies:
@@ -2980,7 +2978,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3004,7 +3002,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-sendgrid-email:
     dependencies:
@@ -3038,7 +3036,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3062,7 +3060,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-siwe:
     dependencies:
@@ -3093,7 +3091,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3117,7 +3115,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-slack:
     dependencies:
@@ -3154,7 +3152,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3178,7 +3176,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-smsaero:
     dependencies:
@@ -3212,7 +3210,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3236,7 +3234,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-smsbao-sms:
     dependencies:
@@ -3267,7 +3265,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3291,7 +3289,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-smtp:
     dependencies:
@@ -3331,7 +3329,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3355,7 +3353,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-smtp2go-email:
     dependencies:
@@ -3386,7 +3384,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3410,7 +3408,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-tencent-sms:
     dependencies:
@@ -3444,7 +3442,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3468,7 +3466,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-twilio-sms:
     dependencies:
@@ -3502,7 +3500,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3526,7 +3524,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-vonage-sms:
     dependencies:
@@ -3560,7 +3558,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3581,7 +3579,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-wechat-native:
     dependencies:
@@ -3615,7 +3613,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3639,7 +3637,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-wechat-web:
     dependencies:
@@ -3673,7 +3671,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3697,7 +3695,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-wecom:
     dependencies:
@@ -3734,7 +3732,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3758,7 +3756,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-whatsapp:
     dependencies:
@@ -3789,7 +3787,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3813,7 +3811,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-x:
     dependencies:
@@ -3850,7 +3848,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3874,7 +3872,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-xiaomi:
     dependencies:
@@ -3905,7 +3903,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3929,7 +3927,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/connectors/connector-yunpian-sms:
     dependencies:
@@ -3960,7 +3958,7 @@ importers:
         version: 6.0.2
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -3984,7 +3982,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/console:
     devDependencies:
@@ -4247,8 +4245,8 @@ importers:
         specifier: ^8.1.3
         version: 8.1.3(react@18.3.1)
       react-router-dom:
-        specifier: ^6.30.6
-        version: 6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^7.18.3
+        version: 7.18.8(@types/react@18.3.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-safe-lazy:
         specifier: ^0.1.0
         version: 0.1.0(react@18.3.1)
@@ -5098,8 +5096,8 @@ importers:
         specifier: ^3.15.1
         version: 3.15.1(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-router-dom:
-        specifier: ^6.30.6
-        version: 6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        specifier: ^7.18.3
+        version: 7.18.8(@types/react@18.3.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       react-string-replace:
         specifier: ^1.0.0
         version: 1.0.0
@@ -5269,7 +5267,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5284,7 +5282,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/phrases:
     dependencies:
@@ -5404,7 +5402,7 @@ importers:
         version: 0.0.33
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       camelcase:
         specifier: ^8.0.0
         version: 8.0.0
@@ -5431,7 +5429,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/shared:
     dependencies:
@@ -5468,7 +5466,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5483,7 +5481,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   packages/toolkit/connector-kit:
     dependencies:
@@ -5517,7 +5515,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5535,7 +5533,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
     optionalDependencies:
       zod:
         specifier: 3.24.3
@@ -5579,7 +5577,7 @@ importers:
         version: 18.3.3
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5600,7 +5598,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
     optionalDependencies:
       zod:
         specifier: 3.24.3
@@ -5622,7 +5620,7 @@ importers:
         version: 26.6.5
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5637,7 +5635,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
     optionalDependencies:
       zod:
         specifier: 3.24.3
@@ -5711,7 +5709,7 @@ importers:
         version: 17.0.13
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5778,7 +5776,7 @@ importers:
         version: 17.0.13
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -5793,7 +5791,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+        version: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
 packages:
 
@@ -7840,10 +7838,6 @@ packages:
   '@redocly/openapi-core@1.34.3':
     resolution: {integrity: sha512-3arRdUp1fNx55itnjKiUhO6t4Mf91TsrTIYINDNLAZPS0TPd5YpiXRctwjel0qqWoOOhjA34cZ3m4dksLDFUYg==}
     engines: {node: '>=18.17.0', npm: '>=9.5.0'}
-
-  '@remix-run/router@1.23.4':
-    resolution: {integrity: sha512-q7j5geK7xs3UJSdm9/iytUNclBnLmYx1EnSeCFXHPeutdqgIMeFeHtUZgS3EhlKxdBEAu8OwtJCwmLrEzpSs7Q==}
-    engines: {node: '>=14.0.0'}
 
   '@rollup/plugin-node-resolve@15.2.3':
     resolution: {integrity: sha512-j/lym8nf5E21LwBT4Df1VD6hRO2L2iwUeUmP7litikRsVp1H6NWx20NEp0Y7su+7XGc476GnXXc4kFeZNGmaSQ==}
@@ -10045,6 +10039,10 @@ packages:
     resolution: {integrity: sha512-D76uU73ulSXrD1UXF4KE2TMxVVwhsnCgfAyTg9k8P6KGZjlXKrOLe4dJQKI3Bxi5wjesZoFXJWElNWBjPZMbhg==}
     engines: {node: '>=6.6.0'}
 
+  cookie@1.1.1:
+    resolution: {integrity: sha512-ei8Aos7ja0weRpFzJnEA9UHJ/7XQmqglbRwnf2ATjcB9Wq874VKH9kfjjirM6UhU2/E5fFYadylyhFldcqSidQ==}
+    engines: {node: '>=18'}
+
   cookiejar@2.1.4:
     resolution: {integrity: sha512-LDx6oHrK+PhzLKJU9j5S7/Y3jM/mUHvD/DeI1WQmJn652iPC5Y4TBzC9l+5OMOXlyTTA+SmVUPm0HQUwpD5Jqw==}
 
@@ -11390,6 +11388,7 @@ packages:
   glob@13.0.7:
     resolution: {integrity: sha512-wfsFgXQ8A3SEI9XGf7Nl3Y9l7ffSrGh7SUCT7vU/2CzYPep9kjxAn1S40F9OPKxAMGCVl7HtNlJhrCJUeUq83g==}
     engines: {node: 18 || 20 || >=22}
+    deprecated: Old versions of glob are not supported, and contain widely publicized security vulnerabilities, which have been fixed in the current version. Please update. Support for old versions may be purchased (at exorbitant rates) by contacting i@izs.me
 
   glob@7.2.3:
     resolution: {integrity: sha512-nFR0zLpU2YCaRxwoCJvL6UvCH2JFyFVIvwTLsIf21AuHlMskA1hhTdk+LlYJtOlYt9v6dvszD2BGRqBL+iQK9Q==}
@@ -14295,18 +14294,25 @@ packages:
       react: ^16.0.0 || ^17.0.0 || ^18.0.0
       react-dom: ^16.0.0 || ^17.0.0 || ^18.0.0
 
-  react-router-dom@6.30.6:
-    resolution: {integrity: sha512-0RHKZz7wwffvkU+2MFVT2NnjK44ssLEV+m0CAJaS2Ksmorrwj7WxH00jO0SOCW26/tINUnJHToXblDs33I38YQ==}
-    engines: {node: '>=14.0.0'}
+  react-router-dom@7.18.8:
+    resolution: {integrity: sha512-tBoMzcF25ShzymD2MtGwU7DZ08PXebgwGbHXS2VZS13Y0Ghm0K0cKxire4/WFaPxcZlpNFJNpa4byabt6l1sAQ==}
+    engines: {node: '>=20.0.0'}
     peerDependencies:
-      react: '>=16.8'
-      react-dom: '>=16.8'
+      react: '>=18'
+      react-dom: '>=18'
 
-  react-router@6.30.6:
-    resolution: {integrity: sha512-5HfK7k5im7LTOB0EqCQmfvy4C13G92Ssj1VTmouTK3AJvyjKTnFuCV0vcMAD/JS+JC4DvDIBRrlAeJIFjh5VWg==}
-    engines: {node: '>=14.0.0'}
+  react-router@7.18.8:
+    resolution: {integrity: sha512-LnPnMZTy6gMR7HWjFAC30coppvwdLOfLgjG0qCkagWg5lc6mwlZngf1UxIW4iONj/DM91q+uttSr4w298Jytsw==}
+    engines: {node: '>=20.0.0'}
     peerDependencies:
-      react: '>=16.8'
+      '@types/react': '>=18'
+      react: '>=18'
+      react-dom: '>=18'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      react-dom:
+        optional: true
 
   react-safe-lazy@0.1.0:
     resolution: {integrity: sha512-CZSaQHlNVG8OuSRaLkBGe5cP+qjZtW+fJA/PRNTyCIVkH3F7GQO0aBu+jIrm2PFrTVs4xjSvuDFVyzlX6OL0oQ==}
@@ -14671,6 +14677,9 @@ packages:
 
   set-blocking@2.0.0:
     resolution: {integrity: sha512-KiKBS8AnWGEyLzofFfmvKwpdPzqiy16LvQfK3yv/fVH7Bj13/wl3JSR1J+rfgRE9q7xUJK4qvgS8raSOeLUehw==}
+
+  set-cookie-parser@2.7.3:
+    resolution: {integrity: sha512-irZHtTqurLna57KQG/s+fzOwv/J6XSH4cs8M/vsrY3uCaQ3S6+QJguAH0WdN47SXlk82voMZ4naWMQf8fdEoIg==}
 
   set-function-length@1.2.2:
     resolution: {integrity: sha512-pgRc4hJ4/sNjWCSS9AmnS40x3bNMDTknHgL5UaMBTMyJnU90EgWh1Rz+MC9eFu4BuN/UwZjKQuY/1v3rM7HMfg==}
@@ -19060,8 +19069,6 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@remix-run/router@1.23.4': {}
-
   '@rollup/plugin-node-resolve@15.2.3(rollup@4.62.0)':
     dependencies:
       '@rollup/pluginutils': 5.1.0(rollup@4.62.0)
@@ -20521,7 +20528,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@vitest/coverage-v8@4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)':
+  '@vitest/coverage-v8@4.1.12(vitest@4.1.12)':
     dependencies:
       '@bcoe/v8-coverage': 1.0.2
       '@vitest/utils': 4.1.12
@@ -20533,9 +20540,7 @@ snapshots:
       obug: 2.1.1
       std-env: 4.1.0
       tinyrainbow: 3.1.0
-      vitest: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
-    transitivePeerDependencies:
-      - '@opentelemetry/api'
+      vitest: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -21920,6 +21925,8 @@ snapshots:
   convert-source-map@2.0.0: {}
 
   cookie-signature@1.2.2: {}
+
+  cookie@1.1.1: {}
 
   cookiejar@2.1.4: {}
 
@@ -27704,17 +27711,22 @@ snapshots:
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
 
-  react-router-dom@6.30.6(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+  react-router-dom@7.18.8(@types/react@18.3.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     dependencies:
-      '@remix-run/router': 1.23.4
       react: 18.3.1
       react-dom: 18.3.1(react@18.3.1)
-      react-router: 6.30.6(react@18.3.1)
+      react-router: 7.18.8(@types/react@18.3.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+    transitivePeerDependencies:
+      - '@types/react'
 
-  react-router@6.30.6(react@18.3.1):
+  react-router@7.18.8(@types/react@18.3.3)(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     dependencies:
-      '@remix-run/router': 1.23.4
+      cookie: 1.1.1
       react: 18.3.1
+      set-cookie-parser: 2.7.3
+    optionalDependencies:
+      '@types/react': 18.3.3
+      react-dom: 18.3.1(react@18.3.1)
 
   react-safe-lazy@0.1.0(react@18.3.1):
     dependencies:
@@ -28187,6 +28199,8 @@ snapshots:
       type-fest: 2.19.0
 
   set-blocking@2.0.0: {}
+
+  set-cookie-parser@2.7.3: {}
 
   set-function-length@1.2.2:
     dependencies:
@@ -29297,7 +29311,7 @@ snapshots:
       sass: 1.77.8
       yaml: 2.8.4
 
-  vitest@4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4)):
+  vitest@4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4)):
     dependencies:
       '@vitest/expect': 4.1.12
       '@vitest/mocker': 4.1.12(vite@6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
@@ -29320,9 +29334,8 @@ snapshots:
       vite: 6.4.5(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4)
       why-is-node-running: 2.3.0
     optionalDependencies:
-      '@opentelemetry/api': 1.8.0
       '@types/node': 26.6.5
-      '@vitest/coverage-v8': 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+      '@vitest/coverage-v8': 4.1.12(vitest@4.1.12)
       jsdom: 20.0.2(supports-color@10.0.0)
     transitivePeerDependencies:
       - msw

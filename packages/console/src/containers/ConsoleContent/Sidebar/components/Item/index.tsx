@@ -5,6 +5,8 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
+import useMatchTenantPath from '@/hooks/use-tenant-pathname';
+
 import { getPath } from '../../utils';
 
 import styles from './index.module.scss';
@@ -22,6 +24,7 @@ function Item({ icon, titleKey, modal, externalLink, path, isActive = false }: P
   const { t } = useTranslation(undefined, {
     keyPrefix: 'admin_console.tabs',
   });
+  const { getPathname } = useMatchTenantPath();
   const [isOpen, setIsOpen] = useState(false);
 
   const content = useMemo(
@@ -62,7 +65,7 @@ function Item({ icon, titleKey, modal, externalLink, path, isActive = false }: P
 
   return (
     <Link
-      to={path ?? getPath(titleKey)}
+      to={getPathname('/' + (path ?? getPath(titleKey)))}
       className={classNames(styles.row, isActive && styles.active)}
     >
       {content}

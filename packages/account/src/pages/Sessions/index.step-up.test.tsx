@@ -131,7 +131,6 @@ const renderSessions = () =>
     </Routes>,
     {
       initialEntries: [sessionsRoute],
-      future: { v7_relativeSplatPath: true, v7_startTransition: true },
     }
   );
 
