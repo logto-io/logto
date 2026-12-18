@@ -23,6 +23,7 @@ import { interactionPrefix, ssoPath } from './const.js';
 import koaInteractionHooks from './middleware/koa-interaction-hooks.js';
 import koaInteractionSie from './middleware/koa-interaction-sie.js';
 import { getInteractionStorage, storeInteractionResult } from './utils/interaction.js';
+import { verifyNewPrimaryEmail } from './utils/sign-in-experience-validation.js';
 
 export default function singleSignOnRoutes<T extends IRouterParamContext>(
   router: Router<unknown, WithInteractionDetailsContext<WithLogContext<T>>>,
@@ -125,7 +126,7 @@ export default function singleSignOnRoutes<T extends IRouterParamContext>(
       params: z.object({
         connectorId: z.string(),
       }),
-      status: [200, 404, 403, 422, 500],
+      status: [200, 400, 404, 403, 422, 500],
       response: z.object({
         redirectTo: z.string(),
       }),
@@ -159,6 +160,8 @@ export default function singleSignOnRoutes<T extends IRouterParamContext>(
         provider,
         params.connectorId
       );
+
+      await verifyNewPrimaryEmail(authenticationResult.userInfo.email, ctx.signInExperience);
 
       const user = await registerWithSsoAuthentication(ctx, tenant, authenticationResult);
       const { id: accountId } = user;
