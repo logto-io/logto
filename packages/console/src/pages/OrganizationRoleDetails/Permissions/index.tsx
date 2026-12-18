@@ -22,7 +22,6 @@ import useSearchParametersWatcher from '@/hooks/use-search-parameters-watcher';
 import { type OrganizationRoleDetailsOutletContext } from '../types';
 
 import ResourceName from './ResourceName';
-import styles from './index.module.scss';
 import useOrganizationRoleScopes from './use-organization-role-scopes';
 
 type OrganizationRoleScope = OrganizationScope | Scope;
@@ -150,8 +149,8 @@ function Permissions() {
             ),
           },
         ]}
-        filter={
-          <div className={styles.filter}>
+        toolbar={{
+          start: (
             <Search
               isClearable={Boolean(keyword)}
               placeholder={t('organization_template.permissions.search_placeholder')}
@@ -165,19 +164,18 @@ function Permissions() {
                 updateSearchParameters({ keyword: '' });
               }}
             />
-            {!isReadOnly && (
-              <Button
-                title="organization_role_details.permissions.assign_permissions"
-                className={styles.assignButton}
-                type="primary"
-                icon={<Plus />}
-                onClick={() => {
-                  setIsAssignScopesModalOpen(true);
-                }}
-              />
-            )}
-          </div>
-        }
+          ),
+          end: !isReadOnly && (
+            <Button
+              title="organization_role_details.permissions.assign_permissions"
+              type="primary"
+              icon={<Plus />}
+              onClick={() => {
+                setIsAssignScopesModalOpen(true);
+              }}
+            />
+          ),
+        }}
         placeholder={<EmptyDataPlaceholder />}
         isLoading={isLoading}
         errorMessage={error?.body?.message ?? error?.message}

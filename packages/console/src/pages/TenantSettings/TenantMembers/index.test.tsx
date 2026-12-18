@@ -43,11 +43,19 @@ jest.mock('@/hooks/use-confirm-modal', () => ({
 // Scrollbar geometry is not available in jsdom; keep the table and its contents real.
 jest.mock('@/ds-components/OverlayScrollbar', () => ({
   __esModule: true,
-  default: ({ children }: { readonly children: React.ReactNode }) => <div>{children}</div>,
+  default: ({
+    children,
+    ...rest
+  }: { readonly children: React.ReactNode } & React.HTMLAttributes<HTMLDivElement>) => (
+    <div {...rest}>{children}</div>
+  ),
 }));
 
 const mockGetInvitations = jest.fn<Promise<TenantInvitationResponse[]>, unknown[]>();
 const mockInvite = jest.fn<Promise<void>, unknown[]>();
+const mockResendInvitation = jest.fn<Promise<void>, unknown[]>();
+const mockRevokeInvitation = jest.fn<Promise<void>, unknown[]>();
+const mockDeleteInvitation = jest.fn<Promise<void>, unknown[]>();
 
 jest.mock('./use-tenant-members-api', () => ({
   __esModule: true,
@@ -57,6 +65,9 @@ jest.mock('./use-tenant-members-api', () => ({
     getMembers: async () => [],
     getInvitations: mockGetInvitations,
     invite: mockInvite,
+    resendInvitation: mockResendInvitation,
+    revokeInvitation: mockRevokeInvitation,
+    deleteInvitation: mockDeleteInvitation,
   }),
 }));
 
@@ -177,5 +188,63 @@ describe('tenant invitation creation', () => {
 
     const cell = screen.getByText(invitation.invitee);
     expect(cell.closest('tr')?.textContent).toContain(OrganizationInvitationStatus.Pending);
+  });
+
+  it('routes pending and non-pending invitation row actions through ActionsButton', async () => {
+    const revokedInvitation: TenantInvitationResponse = {
+      ...invitation,
+      id: 'revoked-invitation-id',
+      invitee: 'revoked-member@example.com',
+      status: OrganizationInvitationStatus.Revoked,
+    };
+    mockGetInvitations.mockResolvedValue([invitation, revokedInvitation]);
+    mockResendInvitation.mockReset().mockResolvedValue();
+    mockRevokeInvitation.mockReset().mockResolvedValue();
+    mockDeleteInvitation.mockReset().mockResolvedValue();
+
+    await renderMembers('invitations');
+
+    const pendingCell = await screen.findByText(invitation.invitee);
+    const pendingRow = pendingCell.closest('tr');
+    assert(pendingRow, new Error('Missing pending invitation row'));
+    fireEvent.click(within(pendingRow).getByRole('button'));
+    fireEvent.click(screen.getByText('admin_console.tenant_members.menu_options.resend_invite'));
+    await waitFor(() => {
+      expect(mockResendInvitation).toHaveBeenCalledWith(invitation.id);
+    });
+
+    fireEvent.click(within(pendingRow).getByRole('button'));
+    fireEvent.click(screen.getByText('admin_console.tenant_members.menu_options.revoke'));
+    const revokeDialog = await screen.findByRole('dialog');
+    expect(revokeDialog.textContent).toContain(
+      'admin_console.tenant_members.revoke_invitation_confirm'
+    );
+    expect(mockRevokeInvitation).not.toHaveBeenCalled();
+    fireEvent.click(
+      within(revokeDialog).getByRole('button', { name: 'admin_console.general.confirm' })
+    );
+    await waitFor(() => {
+      expect(mockRevokeInvitation).toHaveBeenCalledWith(invitation.id);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
+
+    const revokedRow = screen.getByText(revokedInvitation.invitee).closest('tr');
+    assert(revokedRow, new Error('Missing revoked invitation row'));
+    fireEvent.click(within(revokedRow).getByRole('button'));
+    fireEvent.click(
+      screen.getByText('admin_console.tenant_members.menu_options.delete_invitation_record')
+    );
+    const deleteDialog = await screen.findByRole('dialog');
+    expect(deleteDialog.textContent).toContain(
+      'admin_console.tenant_members.delete_invitation_confirm'
+    );
+    expect(mockDeleteInvitation).not.toHaveBeenCalled();
+    fireEvent.click(
+      within(deleteDialog).getByRole('button', { name: 'admin_console.general.delete' })
+    );
+    await waitFor(() => {
+      expect(mockDeleteInvitation).toHaveBeenCalledWith(revokedInvitation.id);
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
   });
 });

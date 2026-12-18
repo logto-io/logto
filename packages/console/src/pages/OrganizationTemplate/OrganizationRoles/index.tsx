@@ -104,8 +104,8 @@ function OrganizationRoles() {
         rowClickHandler={({ id }) => {
           navigate(id);
         }}
-        filter={
-          <div className={styles.filter}>
+        toolbar={{
+          start: (
             <Search
               placeholder={t('organization_template.roles.search_placeholder')}
               defaultValue={keyword}
@@ -117,18 +117,18 @@ function OrganizationRoles() {
                 updateSearchParameters({ keyword: '' });
               }}
             />
-            {!isReadOnly && (
-              <Button
-                title="organization_template.roles.create_title"
-                type="primary"
-                icon={<Plus />}
-                onClick={() => {
-                  setIsCreateModalOpen(true);
-                }}
-              />
-            )}
-          </div>
-        }
+          ),
+          end: !isReadOnly && (
+            <Button
+              title="organization_template.roles.create_title"
+              type="primary"
+              icon={<Plus />}
+              onClick={() => {
+                setIsCreateModalOpen(true);
+              }}
+            />
+          ),
+        }}
         placeholder={
           keyword ? (
             <EmptyDataPlaceholder />

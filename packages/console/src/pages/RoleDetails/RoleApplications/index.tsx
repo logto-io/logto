@@ -6,18 +6,15 @@ import { useTranslation } from 'react-i18next';
 import { useOutletContext } from 'react-router-dom';
 import useSWR from 'swr';
 
-import Delete from '@/assets/icons/delete.svg?react';
 import Plus from '@/assets/icons/plus.svg?react';
+import ActionsButton from '@/components/ActionsButton';
 import ApplicationIcon from '@/components/ApplicationIcon';
 import EmptyDataPlaceholder from '@/components/EmptyDataPlaceholder';
 import ItemPreview from '@/components/ItemPreview';
 import { defaultPageSize } from '@/consts';
 import Button from '@/ds-components/Button';
-import ConfirmModal from '@/ds-components/ConfirmModal';
-import IconButton from '@/ds-components/IconButton';
 import Search from '@/ds-components/Search';
 import Table from '@/ds-components/Table';
-import { Tooltip } from '@/ds-components/Tip';
 import type { RequestError } from '@/hooks/use-api';
 import useApi from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
@@ -60,25 +57,13 @@ function RoleApplications() {
   const [applications, totalCount] = data ?? [];
 
   const [isAssignModalOpen, setIsAssignModalOpen] = useState(false);
-  const [applicationToBeDeleted, setApplicationToBeDeleted] = useState<Application>();
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const api = useApi();
 
-  const handleDelete = async () => {
-    if (!applicationToBeDeleted || isDeleting) {
-      return;
-    }
-    setIsDeleting(true);
-
-    try {
-      await api.delete(`api/roles/${roleId}/applications/${applicationToBeDeleted.id}`);
-      toast.success(t('role_details.applications.deleted', { name: applicationToBeDeleted.name }));
-      await mutate();
-      setApplicationToBeDeleted(undefined);
-    } finally {
-      setIsDeleting(false);
-    }
+  const handleDelete = async (application: Application) => {
+    await api.delete(`api/roles/${roleId}/applications/${application.id}`);
+    toast.success(t('role_details.applications.deleted', { name: application.name }));
+    await mutate();
   };
 
   return (
@@ -116,24 +101,25 @@ function RoleApplications() {
           },
           {
             title: null,
-            dataIndex: 'delete',
+            dataIndex: 'actions',
             colSpan: 1,
-            render: (application) =>
-              isReadOnly ? null : (
-                <Tooltip content={t('general.remove')}>
-                  <IconButton
-                    onClick={() => {
-                      setApplicationToBeDeleted(application);
-                    }}
-                  >
-                    <Delete />
-                  </IconButton>
-                </Tooltip>
-              ),
+            render: (application) => (
+              <ActionsButton
+                fieldName="role_details.applications.name_column"
+                deleteConfirmation="role_details.applications.delete_description"
+                textOverrides={{
+                  delete: 'general.remove',
+                  deleteConfirmation: 'general.remove',
+                }}
+                onDelete={async () => {
+                  await handleDelete(application);
+                }}
+              />
+            ),
           },
         ]}
-        filter={
-          <div className={styles.filter}>
+        toolbar={{
+          start: (
             <Search
               defaultValue={keyword}
               isClearable={Boolean(keyword)}
@@ -145,19 +131,19 @@ function RoleApplications() {
                 updateSearchParameters({ keyword: '', page: 1 });
               }}
             />
-            {!isReadOnly && (
-              <Button
-                title="role_details.applications.assign_button"
-                type="primary"
-                size="large"
-                icon={<Plus />}
-                onClick={() => {
-                  setIsAssignModalOpen(true);
-                }}
-              />
-            )}
-          </div>
-        }
+          ),
+          end: !isReadOnly && (
+            <Button
+              title="role_details.applications.assign_button"
+              type="primary"
+              size="large"
+              icon={<Plus />}
+              onClick={() => {
+                setIsAssignModalOpen(true);
+              }}
+            />
+          ),
+        }}
         pagination={{
           page,
           pageSize,
@@ -168,19 +154,6 @@ function RoleApplications() {
         }}
         placeholder={<EmptyDataPlaceholder />}
       />
-      {applicationToBeDeleted && (
-        <ConfirmModal
-          isOpen
-          isLoading={isDeleting}
-          confirmButtonText="general.remove"
-          onCancel={() => {
-            setApplicationToBeDeleted(undefined);
-          }}
-          onConfirm={handleDelete}
-        >
-          {t('role_details.applications.delete_description')}
-        </ConfirmModal>
-      )}
       {isAssignModalOpen && (
         <AssignRoleModal
           role={role}

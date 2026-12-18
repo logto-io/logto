@@ -149,19 +149,21 @@ function Roles() {
         rowClickHandler={({ id }) => {
           navigate(buildDetailsPathname(id));
         }}
-        filter={
-          <Search
-            placeholder={t('roles.search')}
-            defaultValue={keyword}
-            isClearable={Boolean(keyword)}
-            onSearch={(keyword) => {
-              updateSearchParameters({ keyword, page: 1 });
-            }}
-            onClearSearch={() => {
-              updateSearchParameters({ keyword: '', page: 1 });
-            }}
-          />
-        }
+        toolbar={{
+          start: (
+            <Search
+              placeholder={t('roles.search')}
+              defaultValue={keyword}
+              isClearable={Boolean(keyword)}
+              onSearch={(keyword) => {
+                updateSearchParameters({ keyword, page: 1 });
+              }}
+              onClearSearch={() => {
+                updateSearchParameters({ keyword: '', page: 1 });
+              }}
+            />
+          ),
+        }}
         pagination={{
           page,
           totalCount,
