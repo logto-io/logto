@@ -34,6 +34,12 @@ const tenants = {
     country: '國家或地區',
     rate: '單價（USD）',
     unsupported: '不支援',
+    view_pricing: '查看支援的國家和地區及價格',
+    pricing: '簡訊涵蓋範圍和價格',
+    pricing_description:
+      'Pro 和 Enterprise 方案可使用簡訊服務。簡訊依服務商接受的則數另行計費。設定後需啟用目的地。',
+    pricing_example:
+      '最低儲值金額為 {{minimum}}。例如，儲值 {{credit}} 可獲得等額點數，加上 {{fee}} 平台費，稅前共支付 {{total}}。',
     search_countries: '搜尋國家、地區或電話區碼',
     enabled_count: '已啟用 {{total}} 個',
     no_matching_country: '沒有符合的國家或地區',

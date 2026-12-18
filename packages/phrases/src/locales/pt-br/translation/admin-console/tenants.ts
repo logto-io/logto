@@ -39,6 +39,12 @@ const tenants = {
     country: 'País ou região',
     rate: 'Tarifa (USD)',
     unsupported: 'Não suportado',
+    view_pricing: 'Ver países disponíveis e preços',
+    pricing: 'Cobertura e preços de SMS',
+    pricing_description:
+      'Os planos Pro e Enterprise permitem enviar SMS. Cada mensagem aceita é cobrada separadamente. Ative os destinos após a configuração.',
+    pricing_example:
+      'Recarga mínima: {{minimum}}. Por exemplo, {{credit}} em créditos mais {{fee}} de taxa da plataforma totalizam {{total}} antes dos impostos.',
     search_countries: 'Buscar por país, região ou código telefônico',
     enabled_count: 'Ativados: {{total}}',
     no_matching_country: 'Nenhum país ou região correspondente',

@@ -1,6 +1,6 @@
 import { HTTPError } from 'ky';
 import { getCountries, getCountryCallingCode, isSupportedCountry } from 'libphonenumber-js';
-import { useContext, useEffect, useMemo, useState } from 'react';
+import { type ReactNode, useContext, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -24,25 +24,9 @@ type Props = {
   readonly onDirtyChange: (isDirty: boolean) => void;
 };
 
-function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
-  const { t, i18n } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const { currentTenantId } = useContext(TenantsContext);
-  const api = useMessagingApi();
-  const [allowed, setAllowed] = useState(countries.smsAllowedCountries);
-  const [search, setSearch] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
-  const isDirty =
-    allowed.slice().sort().join(',') !== countries.smsAllowedCountries.slice().sort().join(',');
-  useEffect(() => {
-    onDirtyChange(isDirty);
-  }, [isDirty, onDirtyChange]);
-  useEffect(
-    () => () => {
-      onDirtyChange(false);
-    },
-    [onDirtyChange]
-  );
-  const countryRows = useMemo(() => {
+const useCountryRows = (countries: MessagingCountries) => {
+  const { i18n } = useTranslation();
+  return useMemo(() => {
     const names = new Intl.DisplayNames([i18n.language], { type: 'region' });
     const prices = new Map(
       countries.supportedCountries.map(({ countryCode, priceMicroUsd }) => [
@@ -73,16 +57,28 @@ function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
           first.label.localeCompare(second.label, i18n.language)
       );
   }, [countries, i18n.language]);
+};
 
-  const query = search.trim().toLowerCase();
-  const callingCodeQuery = query.replace(/^\+/, '');
+function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const { currentTenantId } = useContext(TenantsContext);
+  const api = useMessagingApi();
+  const [allowed, setAllowed] = useState(countries.smsAllowedCountries);
+  const [isSaving, setIsSaving] = useState(false);
+  const isDirty =
+    allowed.slice().sort().join(',') !== countries.smsAllowedCountries.slice().sort().join(',');
+  useEffect(() => {
+    onDirtyChange(isDirty);
+  }, [isDirty, onDirtyChange]);
+  useEffect(
+    () => () => {
+      onDirtyChange(false);
+    },
+    [onDirtyChange]
+  );
+  const countryRows = useCountryRows(countries);
   const unavailable = countryRows.filter(
     ({ code, price }) => price === undefined && allowed.includes(code)
-  );
-  const results = countryRows.filter(({ label, callingCode, price }) =>
-    query
-      ? label.toLowerCase().includes(query) || callingCode === callingCodeQuery
-      : price !== undefined
   );
 
   const save = async () => {
@@ -126,73 +122,22 @@ function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
             {t('tenants.messaging.no_longer_supported', { country: label })}
           </InlineNotification>
         ))}
-        <EditableFieldScope>
-          <TextInput
-            aria-label={t('tenants.messaging.search_countries')}
-            placeholder={t('tenants.messaging.search_countries')}
-            value={search}
-            onChange={({ currentTarget }) => {
-              setSearch(currentTarget.value);
-            }}
-          />
-        </EditableFieldScope>
-        <div className={styles.countryList}>
-          <div className={styles.countryHeader}>
-            <span>
-              {t('tenants.messaging.country')} ·{' '}
-              {t('tenants.messaging.enabled_count', { total: allowed.length - unavailable.length })}
-            </span>
-            <span>{t('tenants.messaging.rate')}</span>
-          </div>
-          {results.length === 0 && (
-            <div className={styles.country}>
-              <span className={styles.muted}>
-                {t(
-                  query ? 'tenants.messaging.no_matching_country' : 'tenants.messaging.unsupported'
-                )}
-              </span>
-              {query && (
-                <EditableFieldScope>
-                  <Button
-                    type="text"
-                    title="general.clear"
-                    onClick={() => {
-                      setSearch('');
-                    }}
-                  />
-                </EditableFieldScope>
-              )}
-            </div>
+        <CountryList
+          countryRows={countryRows}
+          enabledCount={allowed.length - unavailable.length}
+          renderLabel={(code, label) => (
+            <Checkbox
+              checked={allowed.includes(code)}
+              disabled={!isManageable || isSaving}
+              label={label}
+              onChange={(checked) => {
+                setAllowed(
+                  checked ? [...allowed, code] : allowed.filter((value) => value !== code)
+                );
+              }}
+            />
           )}
-          {results.map(({ code, label, callingCode, price }) => (
-            <div key={code} className={styles.country}>
-              <div className={styles.row}>
-                {price === undefined ? (
-                  <span className={styles.muted}>{label}</span>
-                ) : (
-                  <Checkbox
-                    checked={allowed.includes(code)}
-                    disabled={!isManageable || isSaving}
-                    label={label}
-                    onChange={(checked) => {
-                      setAllowed(
-                        checked ? [...allowed, code] : allowed.filter((value) => value !== code)
-                      );
-                    }}
-                  />
-                )}
-                {callingCode && (
-                  <bdi className={styles.muted} dir="ltr">
-                    +{callingCode}
-                  </bdi>
-                )}
-              </div>
-              <span className={styles.muted}>
-                {price === undefined ? t('tenants.messaging.unsupported') : formatMicroUsd(price)}
-              </span>
-            </div>
-          ))}
-        </div>
+        />
         {isManageable && (
           <div>
             <Button
@@ -206,6 +151,91 @@ function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
         )}
       </div>
     </FormCard>
+  );
+}
+
+type CountryListProps = {
+  readonly countryRows: ReturnType<typeof useCountryRows>;
+  readonly enabledCount?: number;
+  readonly renderLabel?: (code: string, label: string) => ReactNode;
+};
+
+export function CountryRates({ countries }: { readonly countries: MessagingCountries }) {
+  const countryRows = useCountryRows(countries);
+  return <CountryList countryRows={countryRows} />;
+}
+
+function CountryList({ countryRows, enabledCount, renderLabel }: CountryListProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const [search, setSearch] = useState('');
+  const query = search.trim().toLowerCase();
+  const callingCodeQuery = query.replace(/^\+/, '');
+  const results = countryRows.filter(({ label, callingCode, price }) =>
+    query
+      ? label.toLowerCase().includes(query) || callingCode === callingCodeQuery
+      : price !== undefined
+  );
+
+  return (
+    <>
+      <EditableFieldScope>
+        <TextInput
+          aria-label={t('tenants.messaging.search_countries')}
+          placeholder={t('tenants.messaging.search_countries')}
+          value={search}
+          onChange={({ currentTarget }) => {
+            setSearch(currentTarget.value);
+          }}
+        />
+      </EditableFieldScope>
+      <div className={renderLabel ? styles.countryList : styles.rateList}>
+        <div className={styles.countryHeader}>
+          <span className={renderLabel && styles.selection}>
+            {t('tenants.messaging.country')}
+            {enabledCount !== undefined &&
+              ` · ${t('tenants.messaging.enabled_count', { total: enabledCount })}`}
+          </span>
+          <span>{t('tenants.messaging.rate')}</span>
+        </div>
+        {results.length === 0 && (
+          <div className={styles.country}>
+            <span className={styles.muted}>
+              {t(query ? 'tenants.messaging.no_matching_country' : 'tenants.messaging.unsupported')}
+            </span>
+            {query && (
+              <EditableFieldScope>
+                <Button
+                  type="text"
+                  title="general.clear"
+                  onClick={() => {
+                    setSearch('');
+                  }}
+                />
+              </EditableFieldScope>
+            )}
+          </div>
+        )}
+        {results.map(({ code, label, callingCode, price }) => (
+          <div key={code} className={styles.country}>
+            <div className={styles.row}>
+              {price === undefined ? (
+                <span className={styles.muted}>{label}</span>
+              ) : (
+                (renderLabel?.(code, label) ?? label)
+              )}
+              {callingCode && (
+                <bdi className={styles.muted} dir="ltr">
+                  +{callingCode}
+                </bdi>
+              )}
+            </div>
+            <span className={styles.muted}>
+              {price === undefined ? t('tenants.messaging.unsupported') : formatMicroUsd(price)}
+            </span>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
 

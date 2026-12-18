@@ -40,6 +40,12 @@ const tenants = {
     country: 'Land oder Region',
     rate: 'Tarif (USD)',
     unsupported: 'Nicht unterstützt',
+    view_pricing: 'Unterstützte Länder und Preise anzeigen',
+    pricing: 'SMS-Abdeckung und Preise',
+    pricing_description:
+      'Pro und Enterprise bieten SMS an. Jede angenommene Nachricht wird separat berechnet. Aktiviere nach der Einrichtung die Zielländer.',
+    pricing_example:
+      'Mindestaufladung: {{minimum}}. Beispiel: Für {{credit}} Guthaben und {{fee}} Plattformgebühr zahlst du {{total}} vor Steuern.',
     search_countries: 'Nach Land, Region oder Vorwahl suchen',
     enabled_count: '{{total}} aktiviert',
     no_matching_country: 'Kein passendes Land und keine passende Region gefunden',

@@ -38,6 +38,12 @@ const tenants = {
     country: 'Ülke veya bölge',
     rate: 'Birim ücret (USD)',
     unsupported: 'Desteklenmiyor',
+    view_pricing: 'Desteklenen ülkeleri ve fiyatları görüntüle',
+    pricing: 'SMS kapsamı ve fiyatları',
+    pricing_description:
+      'Pro ve Enterprise planlarında SMS kullanılabilir. Kabul edilen her mesaj ayrı ücretlendirilir. Kurulumdan sonra hedef ülkeleri etkinleştirin.',
+    pricing_example:
+      'Minimum yükleme: {{minimum}}. Örneğin, {{credit}} kredi ve {{fee}} platform ücreti için vergi öncesi toplam {{total}} ödersiniz.',
     search_countries: 'Ülke, bölge veya telefon koduna göre ara',
     enabled_count: 'Etkin: {{total}}',
     no_matching_country: 'Eşleşen ülke veya bölge yok',

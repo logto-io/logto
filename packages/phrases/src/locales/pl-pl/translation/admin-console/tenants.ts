@@ -39,6 +39,12 @@ const tenants = {
     country: 'Kraj lub region',
     rate: 'Stawka (USD)',
     unsupported: 'Nieobsługiwane',
+    view_pricing: 'Zobacz obsługiwane kraje i ceny',
+    pricing: 'Zasięg i ceny SMS',
+    pricing_description:
+      'Plany Pro i Enterprise umożliwiają wysyłanie SMS-ów. Każda przyjęta wiadomość jest rozliczana osobno. Po konfiguracji włącz wybrane kraje.',
+    pricing_example:
+      'Minimalne doładowanie: {{minimum}}. Na przykład za {{credit}} środków i {{fee}} opłaty platformowej zapłacisz {{total}} przed opodatkowaniem.',
     search_countries: 'Szukaj według kraju, regionu lub numeru kierunkowego',
     enabled_count: 'Włączone: {{total}}',
     no_matching_country: 'Brak pasującego kraju lub regionu',

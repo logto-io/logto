@@ -39,6 +39,12 @@ const tenants = {
     country: '国または地域',
     rate: '単価（USD）',
     unsupported: '非対応',
+    view_pricing: '対応国・地域と料金を表示',
+    pricing: 'SMS の対応地域と料金',
+    pricing_description:
+      'Pro と Enterprise で SMS を利用できます。受け付けられたメッセージごとに別途料金がかかります。設定後に送信先を有効にしてください。',
+    pricing_example:
+      '最低チャージ額は {{minimum}} です。例えば、{{credit}} のクレジットにプラットフォーム手数料 {{fee}} が加わり、税抜合計は {{total}} です。',
     search_countries: '国、地域、国際電話番号の国コードで検索',
     enabled_count: '{{total}} 件が有効',
     no_matching_country: '一致する国または地域がありません',
