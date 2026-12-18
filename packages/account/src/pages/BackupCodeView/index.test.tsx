@@ -64,12 +64,7 @@ const createChallengeError = () =>
 const renderBackupCodeView = () =>
   renderWithPageContext(
     <BackupCodeView />,
-    {
-      future: {
-        v7_relativeSplatPath: true,
-        v7_startTransition: true,
-      },
-    },
+    {},
     {
       pageContext: {
         accountCenterSettings: {

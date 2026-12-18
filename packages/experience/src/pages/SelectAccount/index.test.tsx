@@ -50,9 +50,7 @@ const renderSelectAccount = () =>
     <SettingsProvider>
       <SelectAccount />
     </SettingsProvider>,
-    {
-      future: { v7_relativeSplatPath: true, v7_startTransition: true },
-    }
+    {}
   );
 
 describe('SelectAccount', () => {
