@@ -58,6 +58,8 @@ const subscription = {
     how_to_reconsider: 'O que poderíamos fazer para que reconsidere?',
   },
   downgrade_modal: {
+    messaging_credits:
+      'O seu saldo de mensagens de {{balance}} não expira. Poderá voltar a utilizá-lo quando regressar ao Pro. O reembolso não é automático. Contacte o suporte para o solicitar.',
     title: 'Tem certeza de que deseja fazer o downgrade?',
     description:
       'Se você escolher mudar para o <targetName/>, observe que você não terá mais acesso à cota e às funcionalidades que estavam anteriormente no <currentName/>.',

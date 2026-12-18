@@ -13,6 +13,16 @@ describe('Search', () => {
     jest.restoreAllMocks();
   });
 
+  it('submits a cleared keyword with Enter just like the Search button', () => {
+    const onSearch = jest.fn();
+    render(<Search defaultValue="00000" onSearch={onSearch} />);
+    const input = screen.getByRole('textbox');
+    fireEvent.change(input, { target: { value: '' } });
+    fireEvent.keyPress(input, { key: 'Enter', charCode: 13 });
+    fireEvent.click(screen.getByRole('button', { name: /general.search/ }));
+    expect(onSearch.mock.calls).toEqual([[''], ['']]);
+  });
+
   it('syncs submitted keywords without replacing the input and restores focus on clear', () => {
     const onSearch = jest.fn();
     const onClearSearch = jest.fn();

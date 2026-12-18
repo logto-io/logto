@@ -38,7 +38,7 @@ function TopUp({ fee, hasOwnBillingCustomer, onBeforeLeave, onClose }: Props) {
     amountCents !== undefined &&
     amountCents >= fee.topUpMinAmountCents &&
     amountCents <= fee.topUpMaxAmountCents;
-  const feeCents = amountCents === undefined ? undefined : getTopUpFeeCents(amountCents, fee);
+  const feeCents = isValid ? getTopUpFeeCents(amountCents, fee) : undefined;
 
   const checkout = async () => {
     if (!isValid || isLoading) {

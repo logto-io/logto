@@ -114,18 +114,23 @@ describe('Messaging top-up', () => {
     }
   );
 
-  it.each(['9.99', '20.11', '10.001', '-10', '1e2', ''])(
-    'prevents checkout for invalid credit amount %s',
+  it.each(['0', '9.99', '20.11', '10.001', '-10', '1e2', ''])(
+    'hides the quote and prevents checkout for invalid credit amount %s',
     (amount) => {
       renderTopUp();
       fireEvent.change(screen.getByRole('textbox'), { target: { value: amount } });
 
+      expect(screen.getAllByText('—')).toHaveLength(2);
       expect(screen.getByText('admin_console.tenants.messaging.amount_error')).not.toBeNull();
       expect(
         screen.getByRole<HTMLButtonElement>('button', {
           name: 'admin_console.tenants.messaging.checkout',
         }).disabled
       ).toBe(true);
+
+      fireEvent.change(screen.getByRole('textbox'), { target: { value: '10' } });
+      expect(screen.getByText('$0.80')).not.toBeNull();
+      expect(screen.getByText('$10.80')).not.toBeNull();
     }
   );
 });
