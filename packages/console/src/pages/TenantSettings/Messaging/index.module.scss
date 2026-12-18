@@ -68,6 +68,12 @@
   width: 200px;
 }
 
+.limitError {
+  margin-top: _.unit(1);
+  font: var(--font-body-2);
+  color: var(--color-error);
+}
+
 .muted {
   color: var(--color-text-secondary);
   font: var(--font-body-2);

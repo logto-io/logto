@@ -18,6 +18,28 @@ const connectors = {
   placeholder_description:
     'Logto ha fornito molti connettori di accesso condivisi tramite i social media, frattanto puoi creare il tuo usando i protocolli standard.',
   save_and_done: 'Salva e Completa',
+  sms: {
+    setup:
+      'Invia codici di verifica via SMS con il servizio integrato di Logto o un fornitore di terze parti. <a>Scopri di più</a>',
+    external_setup:
+      'Collega un fornitore di servizi SMS per inviare codici di verifica. <a>Scopri di più</a>',
+    charge:
+      'Questo test invia un SMS reale. Scaliamo il costo dal credito prepagato non appena il fornitore accetta il messaggio, anche se in seguito la consegna non va a buon fine.',
+    rate: '{{country}} · {{price}} per SMS',
+    accepted: 'Accettato dal fornitore',
+    test_success: 'Controlla se hai ricevuto l’SMS di prova sul telefono.',
+    paused: 'L’invio di SMS è sospeso perché il limite giornaliero è di $0.',
+    limit:
+      'Il budget residuo per oggi non copre il costo di questo SMS. La spesa giornaliera si azzera alle 00:00 UTC.',
+    balance: 'Il saldo prepagato non copre il costo di questo SMS.',
+    disabled: 'L’invio di SMS non è abilitato per questo paese: {{country}}.',
+    unsupported: 'L’invio di SMS non è supportato per questo paese: {{country}}.',
+    plan: 'Il servizio SMS integrato richiede un piano Pro o Enterprise.',
+    admin: 'Chiedi a un amministratore del tenant di modificare questa impostazione.',
+    edit_limit: 'Modifica limite',
+    enable: 'Abilita paese',
+    coverage: 'Visualizza i paesi supportati',
+  },
   type: {
     email: 'Connettore email',
     sms: 'Connettore SMS',

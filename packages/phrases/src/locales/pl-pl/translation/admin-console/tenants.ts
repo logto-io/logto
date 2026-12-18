@@ -20,7 +20,9 @@ const tenants = {
     ready: 'Gotowe',
     paused: 'Wysyłanie SMS-ów wstrzymane. Dzienny limit wynosi 0 USD.',
     limit_reached: 'Osiągnięto dzienny limit SMS-ów.',
-    reset: 'Reset o 00:00 UTC',
+    reset: 'Reset o {{time}}',
+    available_today: 'Dostępne dzisiaj: {{amount}}',
+    balance_only: 'Możesz wydać tylko środki dostępne na koncie.',
     balance: 'Saldo portfela',
     balance_description:
       'Przedpłacone środki na wbudowaną usługę SMS. Opłacone środki nie wygasają.',
@@ -46,7 +48,10 @@ const tenants = {
     country: 'Kraj lub region',
     rate: 'Stawka (USD)',
     unsupported: 'Nieobsługiwane',
-    search_countries: 'Szukaj krajów lub regionów',
+    search_countries: 'Szukaj według kraju, regionu lub numeru kierunkowego',
+    enabled_count: 'Włączone: {{total}}',
+    no_matching_country: 'Brak pasującego kraju lub regionu',
+    no_longer_supported: '{{country}} nie jest już obsługiwany. Usuń ten wpis przed zapisaniem.',
     no_countries: 'Włącz co najmniej jeden kraj przed wysłaniem SMS-a.',
     empty_balance: 'Twój portfel jest pusty. Doładuj go, aby wysyłać SMS-y.',
     low_balance:

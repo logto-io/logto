@@ -11,6 +11,7 @@ import {
 import { createMockUtils, pickDefault } from '@logto/shared/esm';
 import type { Provider } from 'oidc-provider';
 
+import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
 import { type InsertUserResult } from '#src/libraries/user.js';
 import { createMockLogContext } from '#src/test-utils/koa-audit-log.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -88,6 +89,7 @@ describe('submit action', () => {
     interactionDetails: { params: {} } as Awaited<ReturnType<Provider['interactionDetails']>>,
     assignReleaseOnSuccessInteractionHookResult: jest.fn(),
     appendDataHookContext: jest.fn(),
+    signInExperience: mockSignInExperience,
   };
   const profile = {
     username: 'username',
@@ -466,14 +468,14 @@ describe('submit action', () => {
     const interaction: VerifiedSignInInteractionResult = {
       event: InteractionEvent.SignIn,
       accountId: 'foo',
-      profile: { email: 'email' },
+      profile: { email: 'email@logto.io' },
       identifiers,
     };
 
     await submitInteraction(interaction, ctx, tenant);
     expect(getLogtoConnectorById).toBeCalledWith('logto');
     expect(updateUserById).toBeCalledWith('foo', {
-      primaryEmail: 'email',
+      primaryEmail: 'email@logto.io',
       name: userInfo.name,
       avatar: userInfo.avatar,
       lastSignInAt: now,
@@ -483,7 +485,7 @@ describe('submit action', () => {
     });
     expect(ctx.appendDataHookContext).toBeCalledWith('User.Data.Updated', {
       user: {
-        primaryEmail: 'email',
+        primaryEmail: 'email@logto.io',
         name: userInfo.name,
         avatar: userInfo.avatar,
         lastSignInAt: now,
@@ -511,6 +513,97 @@ describe('submit action', () => {
         passwordEncrypted: 'passwordEncrypted',
         passwordEncryptionMethod: 'plain',
       },
+    });
+  });
+
+  it('refuses to submit without CAPTCHA when it is enabled', async () => {
+    const captchaCtx = {
+      ...ctx,
+      signInExperience: { ...mockSignInExperience, captchaPolicy: { enabled: true } },
+    };
+    const interaction: VerifiedRegisterInteractionResult = {
+      event: InteractionEvent.Register,
+      profile: { username: 'username', password: 'password' },
+    };
+
+    await expect(submitInteraction(interaction, captchaCtx, tenant)).rejects.toMatchObject({
+      code: 'session.captcha_required',
+      status: 422,
+    });
+    expect(insertUser).not.toBeCalled();
+  });
+
+  describe('email blocklist', () => {
+    const blockedEmail = 'foo@blocked.com';
+    const blocklistCtx = {
+      ...ctx,
+      signInExperience: {
+        ...mockSignInExperience,
+        emailBlocklistPolicy: { customBlocklist: ['@blocked.com'] },
+      },
+    };
+    const emailNotAllowedError = {
+      code: 'session.email_blocklist.email_not_allowed',
+      status: 422,
+    };
+
+    it.each<[source: string, interaction: VerifiedRegisterInteractionResult]>([
+      ['verified', { event: InteractionEvent.Register, profile: { email: blockedEmail } }],
+      [
+        'social',
+        {
+          event: InteractionEvent.Register,
+          profile: { connectorId: 'logto' },
+          identifiers: [
+            {
+              key: 'social',
+              connectorId: 'logto',
+              userInfo: { ...userInfo, email: blockedEmail },
+            },
+          ],
+        },
+      ],
+    ])('refuses to register with a blocked %s email', async (_, interaction) => {
+      await expect(submitInteraction(interaction, blocklistCtx, tenant)).rejects.toMatchObject(
+        emailNotAllowedError
+      );
+
+      expect(insertUser).not.toBeCalled();
+      expect(assignInteractionResults).not.toBeCalled();
+    });
+
+    it('refuses to add a blocked email on sign-in', async () => {
+      const interaction: VerifiedSignInInteractionResult = {
+        event: InteractionEvent.SignIn,
+        accountId: 'foo',
+        profile: { email: blockedEmail },
+        identifiers: [{ key: 'accountId', value: 'foo' }],
+      };
+
+      await expect(submitInteraction(interaction, blocklistCtx, tenant)).rejects.toMatchObject(
+        emailNotAllowedError
+      );
+
+      expect(updateUserById).not.toBeCalled();
+      expect(assignInteractionResults).not.toBeCalled();
+    });
+
+    it('signs in an existing user whose email is blocked', async () => {
+      userQueries.findUserById.mockResolvedValueOnce({
+        primaryEmail: blockedEmail,
+        mfaVerifications: [],
+      });
+      const interaction: VerifiedSignInInteractionResult = {
+        event: InteractionEvent.SignIn,
+        accountId: 'foo',
+        identifiers: [{ key: 'emailVerified', value: blockedEmail }],
+      };
+
+      await submitInteraction(interaction, blocklistCtx, tenant);
+
+      expect(assignInteractionResults).toBeCalledWith(blocklistCtx, tenant.provider, {
+        login: { accountId: 'foo' },
+      });
     });
   });
 });

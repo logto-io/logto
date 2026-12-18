@@ -20,7 +20,9 @@ const tenants = {
     ready: 'Pronto',
     paused: 'Envio de SMS pausado. Seu limite diário é de US$ 0.',
     limit_reached: 'Limite diário de SMS atingido.',
-    reset: 'Redefinido às 00:00 UTC',
+    reset: 'Redefinido às {{time}}',
+    available_today: '{{amount}} disponíveis hoje',
+    balance_only: 'Você só pode gastar o saldo disponível.',
     balance: 'Saldo da carteira',
     balance_description:
       'Créditos pré-pagos para o serviço de SMS integrado. Os créditos pagos não expiram.',
@@ -46,7 +48,11 @@ const tenants = {
     country: 'País ou região',
     rate: 'Tarifa (USD)',
     unsupported: 'Não suportado',
-    search_countries: 'Buscar países ou regiões',
+    search_countries: 'Buscar por país, região ou código telefônico',
+    enabled_count: 'Ativados: {{total}}',
+    no_matching_country: 'Nenhum país ou região correspondente',
+    no_longer_supported:
+      '{{country}} não está mais disponível. Remova esse destino antes de salvar.',
     no_countries: 'Habilite pelo menos um país antes de enviar SMS.',
     empty_balance: 'Sua carteira está vazia. Recarregue para enviar SMS.',
     low_balance:

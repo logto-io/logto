@@ -25,6 +25,10 @@ function DeliveryLogs() {
     recipient: '',
     status: '',
   });
+  const statusLabels = {
+    sent: t('connectors.sms.accepted'),
+    failed: t('connector_details.email_logs.status_failed'),
+  };
   const base = `${getMessagingCountriesKey(currentTenantId)}/logs`;
   const { data, error, isLoading, mutate } = useSWR<MessagingLogs, Error>(
     [base, page, recipient, status],
@@ -66,7 +70,7 @@ function DeliveryLogs() {
             placeholder={t('connector_details.email_logs.status')}
             options={(['sent', 'failed'] as const).map((value) => ({
               value,
-              title: t(`connector_details.email_logs.status_${value}`),
+              title: statusLabels[value],
             }))}
             onChange={(value) => {
               updateSearchParameters({ status: value ?? '', page: undefined });
@@ -106,10 +110,14 @@ function DeliveryLogs() {
         {
           title: t('connector_details.email_logs.status'),
           dataIndex: 'status',
-          colSpan: 2,
+          colSpan: 4,
           render: ({ status }) => (
-            <Tag type="result" status={status === 'sent' ? 'success' : 'error'}>
-              {t(`connector_details.email_logs.status_${status}`)}
+            <Tag
+              className={styles.deliveryStatus}
+              type="result"
+              status={status === 'sent' ? 'success' : 'error'}
+            >
+              {statusLabels[status]}
             </Tag>
           ),
         },

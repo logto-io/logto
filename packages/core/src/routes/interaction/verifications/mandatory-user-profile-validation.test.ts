@@ -1,7 +1,13 @@
 import crypto from 'node:crypto';
 
 import { PasswordPolicyChecker } from '@logto/core-kit';
-import { InteractionEvent, MissingProfile, SignInIdentifier } from '@logto/schemas';
+import {
+  AlternativeSignUpIdentifier,
+  InteractionEvent,
+  MissingProfile,
+  SignInIdentifier,
+  type SignUpIdentifier,
+} from '@logto/schemas';
 import { createMockUtils, pickDefault } from '@logto/shared/esm';
 import type { Provider } from 'oidc-provider';
 
@@ -345,6 +351,56 @@ describe('validateMandatoryUserProfile', () => {
       });
 
       expect(updatedInteraction.profile).toEqual({ phone: '123456' });
+    });
+  });
+
+  describe('secondary identifiers required', () => {
+    const buildCtx = (identifier: SignUpIdentifier, skipRequiredIdentifiers = false) => ({
+      ...baseCtx,
+      signInExperience: {
+        ...mockSignInExperience,
+        signUp: {
+          identifiers: [],
+          password: false,
+          verify: true,
+          secondaryIdentifiers: [{ identifier, verify: true }],
+        },
+        socialSignIn: { skipRequiredIdentifiers },
+      },
+    });
+
+    it.each<[identifier: SignUpIdentifier, missingProfile: MissingProfile]>([
+      [SignInIdentifier.Username, MissingProfile.username],
+      [SignInIdentifier.Email, MissingProfile.email],
+      [SignInIdentifier.Phone, MissingProfile.phone],
+      [AlternativeSignUpIdentifier.EmailOrPhone, MissingProfile.emailOrPhone],
+    ])('register without %s should throw', async (identifier, missingProfile) => {
+      await expect(
+        validateMandatoryUserProfile(users, buildCtx(identifier), {
+          event: InteractionEvent.Register,
+          profile: { connectorId: 'logto' },
+        })
+      ).rejects.toMatchError(
+        new RequestError(
+          { code: 'user.missing_profile', status: 422 },
+          { missingProfile: [missingProfile] }
+        )
+      );
+    });
+
+    it('register with social should not throw if required identifiers can be skipped', async () => {
+      await expect(
+        validateMandatoryUserProfile(users, buildCtx(SignInIdentifier.Email, true), {
+          event: InteractionEvent.Register,
+          profile: { connectorId: 'logto' },
+        })
+      ).resolves.not.toThrow();
+    });
+
+    it('sign-in should not throw', async () => {
+      await expect(
+        validateMandatoryUserProfile(users, buildCtx(SignInIdentifier.Email), interaction)
+      ).resolves.not.toThrow();
     });
   });
 

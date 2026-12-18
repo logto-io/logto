@@ -1,3 +1,5 @@
+import { ServiceConnector } from '@logto/connector-kit';
+
 export const featuredConnectorTargets = [
   // Social
   'google',
@@ -16,6 +18,7 @@ export const featuredConnectorTargets = [
   'sendgrid-mail',
   'aliyun-dm',
   // SMS
+  ServiceConnector.Sms,
   'twilio-sms',
   'aliyun-sms',
   'tencent-sms',
