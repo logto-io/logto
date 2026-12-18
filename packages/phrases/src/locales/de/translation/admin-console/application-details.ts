@@ -171,6 +171,8 @@ const application_details = {
     app_logo: 'App-Logo',
     app_level_sie: 'Anmeldeerfahrung auf App-Ebene',
     app_level_sie_switch:
+      'Aktivieren Sie die Anmeldeerfahrung auf App-Ebene und richten Sie app-spezifisches Branding ein. Wenn deaktiviert, wird die Omni-Anmeldeerfahrung verwendet.',
+    app_level_sie_switch_with_terms:
       'Aktivieren Sie die Anmeldeerfahrung auf App-Ebene, um Branding und Bedingungen für diese App anzupassen. Wenn deaktiviert, wird die Omni-Anmeldeerfahrung verwendet.',
     more_info: 'Mehr Infos',
     more_info_description:

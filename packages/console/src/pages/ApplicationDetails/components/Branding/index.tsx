@@ -6,7 +6,7 @@ import {
   type ApplicationSignInExperience,
 } from '@logto/schemas';
 import { useCallback, useEffect } from 'react';
-import { useForm, FormProvider } from 'react-hook-form';
+import { useForm, FormProvider, useFormContext } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -36,6 +36,58 @@ type Props = {
   readonly isActive: boolean; // Support for conditional render UnsavedChangesAlertModal component
 };
 
+type BrandingCardFieldsProps = {
+  readonly application: ApplicationApiResponse;
+  readonly isAppLevelSieEnabled: boolean;
+};
+
+function BrandingCardFields({ application, isAppLevelSieEnabled }: BrandingCardFieldsProps) {
+  const {
+    register,
+    control,
+    formState: { errors },
+  } = useFormContext<ApplicationSignInExperienceForm>();
+
+  if (application.isThirdParty) {
+    return (
+      <>
+        <FormField title="application_details.branding.display_name">
+          <TextInput {...register('displayName')} placeholder={application.name} />
+        </FormField>
+        <ImageInputs
+          uploadTitle="application_details.branding.app_logo"
+          control={control}
+          register={register}
+          fields={Object.values(Theme).map(
+            (theme): ImageField<ApplicationSignInExperienceForm> => ({
+              name: `branding.${themeToLogoName[theme]}`,
+              error: errors.branding?.[themeToLogoName[theme]],
+              type: 'app_logo',
+              theme,
+            })
+          )}
+        />
+      </>
+    );
+  }
+
+  if (isDevFeaturesEnabled) {
+    return <NonThirdPartyBrandingForm />;
+  }
+
+  return (
+    <>
+      <FormField title="application_details.branding.app_level_sie">
+        <Switch
+          description="application_details.branding.app_level_sie_switch"
+          {...register('isAppLevelSieEnabled')}
+        />
+      </FormField>
+      {isAppLevelSieEnabled && <NonThirdPartyBrandingForm />}
+    </>
+  );
+}
+
 function Branding({ application, isActive }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { getDocumentationUrl } = useDocumentationUrl();
@@ -54,10 +106,9 @@ function Branding({ application, isActive }: Props) {
     handleSubmit,
     register,
     reset,
-    control,
     watch,
     setValue,
-    formState: { isDirty, isSubmitting, errors },
+    formState: { isDirty, isSubmitting },
   } = formMethods;
 
   const api = useApi();
@@ -78,7 +129,7 @@ function Branding({ application, isActive }: Props) {
 
       const response = await api
         .put(`api/applications/${application.id}/sign-in-experience`, {
-          json: formatFormToSubmitData(data),
+          json: formatFormToSubmitData(data, application.isThirdParty),
         })
         .json<ApplicationSignInExperience>();
 
@@ -140,15 +191,15 @@ function Branding({ application, isActive }: Props) {
           onDiscard={reset}
           onSubmit={onSubmit}
         >
-          {!application.isThirdParty && (
+          {isDevFeaturesEnabled && !application.isThirdParty && (
             <FormCard title="application_details.branding.app_level_sie">
               <Switch
-                description="application_details.branding.app_level_sie_switch"
+                description="application_details.branding.app_level_sie_switch_with_terms"
                 {...register('isAppLevelSieEnabled')}
               />
             </FormCard>
           )}
-          {(application.isThirdParty || isAppLevelSieEnabled) && (
+          {(application.isThirdParty || !isDevFeaturesEnabled || isAppLevelSieEnabled) && (
             <FormCard
               title="application_details.branding.name"
               description={`application_details.branding.${
@@ -163,28 +214,10 @@ function Branding({ application, isActive }: Props) {
                 targetBlank: 'noopener',
               }}
             >
-              {application.isThirdParty ? (
-                <>
-                  <FormField title="application_details.branding.display_name">
-                    <TextInput {...register('displayName')} placeholder={application.name} />
-                  </FormField>
-                  <ImageInputs
-                    uploadTitle="application_details.branding.app_logo"
-                    control={control}
-                    register={register}
-                    fields={Object.values(Theme).map(
-                      (theme): ImageField<ApplicationSignInExperienceForm> => ({
-                        name: `branding.${themeToLogoName[theme]}`,
-                        error: errors.branding?.[themeToLogoName[theme]],
-                        type: 'app_logo',
-                        theme,
-                      })
-                    )}
-                  />
-                </>
-              ) : (
-                <NonThirdPartyBrandingForm />
-              )}
+              <BrandingCardFields
+                application={application}
+                isAppLevelSieEnabled={isAppLevelSieEnabled}
+              />
             </FormCard>
           )}
           {application.isThirdParty && (
@@ -195,6 +228,8 @@ function Branding({ application, isActive }: Props) {
               <TermsAndPrivacyFields
                 termsOfUseTitle="application_details.branding.terms_of_use_url"
                 privacyPolicyTitle="application_details.branding.privacy_policy_url"
+                termsOfUsePlaceholder="https://"
+                privacyPolicyPlaceholder="https://"
               />
             </FormCard>
           )}

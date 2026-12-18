@@ -168,6 +168,8 @@ const application_details = {
     app_logo: 'Logótipo da aplicação',
     app_level_sie: 'Experiência de início de sessão ao nível da aplicação',
     app_level_sie_switch:
+      'Ative a experiência de início de sessão ao nível da aplicação e configure a personalização da marca específica da aplicação. Se desativado, será utilizada a experiência de início de sessão omni.',
+    app_level_sie_switch_with_terms:
       'Ative a experiência de início de sessão ao nível da aplicação para personalizar a marca e os termos desta aplicação. Se desativado, será utilizada a experiência de início de sessão omni.',
     more_info: 'Mais informações',
     more_info_description:

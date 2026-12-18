@@ -169,6 +169,8 @@ const application_details = {
     app_logo: 'Logo dell’app',
     app_level_sie: 'Esperienza di accesso a livello di app',
     app_level_sie_switch:
+      'Abilita l’esperienza di accesso a livello di app e configura il branding specifico dell’app. Se disabilitato, verrà utilizzata l’esperienza di accesso omni.',
+    app_level_sie_switch_with_terms:
       'Abilita l’esperienza di accesso a livello di app per personalizzare il branding e i termini di questa app. Se disabilitato, verrà utilizzata l’esperienza di accesso omni.',
     more_info: 'Maggiori informazioni',
     more_info_description:

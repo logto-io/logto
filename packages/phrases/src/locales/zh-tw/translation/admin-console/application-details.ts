@@ -154,6 +154,8 @@ const application_details = {
     app_logo: '應用圖標',
     app_level_sie: '應用層級登入體驗',
     app_level_sie_switch:
+      '啟用應用層級登入體驗，並設置應用特定的品牌。如果禁用，將使用全局登入體驗。',
+    app_level_sie_switch_with_terms:
       '啟用應用層級登入體驗，為此應用程式自訂品牌和條款。如果禁用，將使用全局登入體驗。',
     more_info: '更多資訊',
     more_info_description: '在同意畫面上提供有關您的應用程式的更多詳細資訊。',

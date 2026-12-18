@@ -61,7 +61,9 @@ describe('application sign-in experience OpenAPI', () => {
   it('hides agreeToTermsPolicy when dev features are disabled', async () => {
     setDevFeaturesEnabled(false);
     const document = await buildApplicationSignInExperienceOpenApiDocument();
+    const serialized = JSON.stringify(document);
 
-    expect(JSON.stringify(document)).not.toContain('agreeToTermsPolicy');
+    expect(serialized).not.toContain('agreeToTermsPolicy');
+    expect(serialized).not.toContain('agreement policy');
   });
 });

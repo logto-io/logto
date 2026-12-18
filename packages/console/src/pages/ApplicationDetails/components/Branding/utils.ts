@@ -1,5 +1,9 @@
-import { type ApplicationSignInExperience } from '@logto/schemas';
+import {
+  type ApplicationSignInExperience,
+  type ApplicationSignInExperienceCreate,
+} from '@logto/schemas';
 
+import { isDevFeaturesEnabled } from '@/consts/env';
 import { removeFalsyValues } from '@/utils/object';
 
 export type ApplicationSignInExperienceForm = ApplicationSignInExperience & {
@@ -16,8 +20,9 @@ export type ApplicationSignInExperienceForm = ApplicationSignInExperience & {
  * - Remove the empty `logoUrl` and `darkLogoUrl` fields in the `branding` object
  **/
 export const formatFormToSubmitData = (
-  data: ApplicationSignInExperienceForm
-): Omit<ApplicationSignInExperience, 'applicationId' | 'tenantId'> => {
+  data: ApplicationSignInExperienceForm,
+  isThirdParty: boolean
+): ApplicationSignInExperienceCreate => {
   const {
     branding,
     color,
@@ -28,6 +33,7 @@ export const formatFormToSubmitData = (
     agreeToTermsPolicy,
     ...rest
   } = data;
+  const shouldSubmitTerms = isDevFeaturesEnabled && !isThirdParty;
 
   return {
     ...rest,
@@ -36,15 +42,17 @@ export const formatFormToSubmitData = (
           color,
           branding: removeFalsyValues(branding),
           customCss,
-          agreeToTermsPolicy: agreeToTermsPolicy ?? null,
+          ...(shouldSubmitTerms && { agreeToTermsPolicy: agreeToTermsPolicy ?? null }),
         }
       : {
           color: {},
           branding: {},
           customCss: '',
-          termsOfUseUrl: '',
-          privacyPolicyUrl: '',
-          agreeToTermsPolicy: null,
+          ...(shouldSubmitTerms && {
+            termsOfUseUrl: '',
+            privacyPolicyUrl: '',
+            agreeToTermsPolicy: null,
+          }),
         }),
   };
 };

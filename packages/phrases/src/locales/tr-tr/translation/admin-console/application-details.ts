@@ -166,6 +166,8 @@ const application_details = {
     app_logo: 'Uygulama logosu',
     app_level_sie: 'Uygulama düzeyinde oturum açma deneyimi',
     app_level_sie_switch:
+      'Uygulama düzeyinde oturum açma deneyimini etkinleştirin ve uygulamaya özel markalama ayarlayın. Devre dışı bırakılırsa, genel oturum açma deneyimi kullanılacaktır.',
+    app_level_sie_switch_with_terms:
       'Bu uygulamanın markalamasını ve şartlarını özelleştirmek için uygulama düzeyinde oturum açma deneyimini etkinleştirin. Devre dışı bırakılırsa, genel oturum açma deneyimi kullanılacaktır.',
     more_info: 'Daha fazla bilgi',
     more_info_description:

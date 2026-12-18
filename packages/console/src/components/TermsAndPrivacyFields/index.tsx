@@ -50,6 +50,8 @@ const inheritAgreeToTermsPolicyOptions: Array<
 type Props = {
   readonly termsOfUseTitle?: AdminConsoleKey;
   readonly privacyPolicyTitle?: AdminConsoleKey;
+  readonly termsOfUsePlaceholder?: string;
+  readonly privacyPolicyPlaceholder?: string;
   readonly isAgreeToTermsPolicyEnabled?: boolean;
   readonly isAgreeToTermsPolicyRequired?: boolean;
   readonly isInheritOptionEnabled?: boolean;
@@ -58,6 +60,8 @@ type Props = {
 function TermsAndPrivacyFields({
   termsOfUseTitle = 'sign_in_exp.content.terms_of_use.terms_of_use',
   privacyPolicyTitle = 'sign_in_exp.content.terms_of_use.privacy_policy',
+  termsOfUsePlaceholder,
+  privacyPolicyPlaceholder,
   isAgreeToTermsPolicyEnabled = false,
   isAgreeToTermsPolicyRequired = false,
   isInheritOptionEnabled = false,
@@ -77,7 +81,9 @@ function TermsAndPrivacyFields({
             validate: (value) => !value || uriValidator(value) || t('errors.invalid_uri_format'),
           })}
           error={errors.termsOfUseUrl?.message}
-          placeholder={t('sign_in_exp.content.terms_of_use.terms_of_use_placeholder')}
+          placeholder={
+            termsOfUsePlaceholder ?? t('sign_in_exp.content.terms_of_use.terms_of_use_placeholder')
+          }
         />
       </FormField>
       <FormField title={privacyPolicyTitle}>
@@ -86,7 +92,10 @@ function TermsAndPrivacyFields({
             validate: (value) => !value || uriValidator(value) || t('errors.invalid_uri_format'),
           })}
           error={errors.privacyPolicyUrl?.message}
-          placeholder={t('sign_in_exp.content.terms_of_use.privacy_policy_placeholder')}
+          placeholder={
+            privacyPolicyPlaceholder ??
+            t('sign_in_exp.content.terms_of_use.privacy_policy_placeholder')
+          }
         />
       </FormField>
       {isAgreeToTermsPolicyEnabled && (
