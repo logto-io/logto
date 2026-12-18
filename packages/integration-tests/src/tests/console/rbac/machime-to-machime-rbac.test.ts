@@ -7,6 +7,7 @@ import {
   goToAdminConsole,
   waitForToast,
 } from '#src/ui-helpers/index.js';
+import { selectDropdownMenuItem } from '#src/ui-helpers/select-dropdown-menu-item.js';
 import {
   expectNavigation,
   appendPathname,
@@ -87,7 +88,7 @@ describe('M2M RBAC', () => {
     it('create permission for api resource', async () => {
       await expectToClickNavTab(page, 'Permissions');
 
-      await expect(page).toClick('div[class$=filter] button[class$=createButton] span', {
+      await expect(page).toClick(`${dcls('toolbar')} button span`, {
         text: 'Create permission',
       });
 
@@ -173,7 +174,7 @@ describe('M2M RBAC', () => {
     });
 
     it('search for a role and enter its details page', async () => {
-      await expect(page).toFill('div[class$=filter] input', roleName);
+      await expect(page).toFill(`${dcls('toolbar')} input`, roleName);
       await expect(page).toClick('button', { text: 'Search' });
 
       await expect(page).toClick(`table tbody tr td div[class$=meta]:has(a${cls('title')})`, {
@@ -205,7 +206,7 @@ describe('M2M RBAC', () => {
         hidden: true,
       });
 
-      await expect(page).toClick('div[class$=filter] button span', {
+      await expect(page).toClick(`${dcls('toolbar')} button span`, {
         text: 'Assign permissions',
       });
 
@@ -243,7 +244,7 @@ describe('M2M RBAC', () => {
         text: 'Machine-to-machine apps',
       });
 
-      await expect(page).toClick('div[class$=filter] button span', {
+      await expect(page).toClick(`${dcls('toolbar')} button span`, {
         text: 'Assign machine-to-machine apps',
       });
 
@@ -274,7 +275,8 @@ describe('M2M RBAC', () => {
       const m2mAppRole = await expect(page).toMatchElement('table tbody tr:has(td div)', {
         text: rbacTestAppname,
       });
-      await expect(m2mAppRole).toClick('td > div[class$=anchor] > button');
+      await expect(m2mAppRole).toClick('td:last-of-type button');
+      await selectDropdownMenuItem(page, 'div[role=menuitem]', 'Remove');
 
       await expectConfirmModalAndAct(page, {
         title: 'Reminder',
@@ -304,7 +306,7 @@ describe('M2M RBAC', () => {
         text: 'Roles',
       });
 
-      await expect(page).toClick('div[class$=filter] button span', {
+      await expect(page).toClick(`${dcls('toolbar')} button span`, {
         text: 'Assign roles',
       });
 
@@ -336,8 +338,8 @@ describe('M2M RBAC', () => {
         text: roleName,
       });
 
-      // Click remove button
       await expect(roleRow).toClick('td:last-of-type button');
+      await selectDropdownMenuItem(page, 'div[role=menuitem]', 'Remove');
 
       await expectConfirmModalAndAct(page, {
         title: 'Reminder',
