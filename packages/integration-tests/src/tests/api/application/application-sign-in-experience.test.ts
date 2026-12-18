@@ -88,12 +88,14 @@ describe('application sign in experience', () => {
       ...applicationSignInExperiences,
       displayName: '',
       customCss: '',
+      agreeToTermsPolicy: null,
     });
 
     expect(signInExperience).toMatchObject({
       ...applicationSignInExperiences,
       displayName: null,
       customCss: null,
+      agreeToTermsPolicy: null,
       applicationId: application.id,
       tenantId: application.tenantId,
     });

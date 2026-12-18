@@ -553,6 +553,36 @@ describe('overrides', () => {
       await deleteApplication(application.id);
     });
 
+    it('should fall back each unset app-level field to the tenant value', async () => {
+      const application = await createApplication(
+        'partial-app-level-terms-links',
+        ApplicationType.SPA,
+        {
+          oidcClientMetadata: {
+            redirectUris: [demoAppRedirectUri],
+            postLogoutRedirectUris: [demoAppRedirectUri],
+          },
+        }
+      );
+      await setApplicationSignInExperience(application.id, {
+        termsOfUseUrl: appTermsOfUseUrl,
+        privacyPolicyUrl: null,
+        agreeToTermsPolicy: null,
+      });
+
+      const experience = await api
+        .get(appendPath(new URL(logtoUrl), 'api/.well-known/sign-in-exp'), {
+          searchParams: { appId: application.id },
+        })
+        .json<FullSignInExperience>();
+
+      expect(experience.termsOfUseUrl).toBe(appTermsOfUseUrl);
+      expect(experience.privacyPolicyUrl).toBe(tenantPrivacyPolicyUrl);
+      expect(experience.agreeToTermsPolicy).toBe(AgreeToTermsPolicy.ManualRegistrationOnly);
+
+      await deleteApplication(application.id);
+    });
+
     it('should fall back to the tenant terms configuration if the app-level value is empty', async () => {
       const application = await createApplication(
         'empty-app-level-terms-links',
