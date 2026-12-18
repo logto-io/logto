@@ -27,8 +27,7 @@ const connectors = {
       'Bei diesem Test wird eine echte SMS gesendet. Wir belasten Ihr Prepaid-Guthaben, sobald der Anbieter die SMS annimmt, auch wenn die Zustellung später fehlschlägt.',
     rate: '{{country}} · {{price}} pro SMS',
     accepted: 'Vom Anbieter angenommen',
-    acceptance:
-      'Die Annahme durch den Anbieter bestätigt weder die Zustellung noch die Überprüfung des Codes.',
+    test_success: 'Prüfen Sie, ob die Test-SMS auf Ihrem Handy angekommen ist.',
     paused: 'Der SMS-Versand ist pausiert, da Ihr Tageslimit bei $0 liegt.',
     limit:
       'Ihr verbleibendes Tagesbudget reicht für diese SMS nicht aus. Die Tagesausgaben werden um 00:00 UTC zurückgesetzt.',

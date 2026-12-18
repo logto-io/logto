@@ -28,8 +28,7 @@ const connectors = {
       'Ce test envoie un vrai SMS. Nous déduisons son coût de vos crédits prépayés dès que le fournisseur l’accepte, même si la livraison échoue par la suite.',
     rate: '{{country}} · {{price}} par SMS',
     accepted: 'Accepté par le fournisseur',
-    acceptance:
-      'L’acceptation par le fournisseur ne confirme ni la livraison du SMS ni la vérification du code.',
+    test_success: 'Vérifiez si vous avez reçu le SMS de test sur votre téléphone.',
     paused: 'L’envoi de SMS est suspendu, car votre plafond quotidien est de $0.',
     limit:
       'Votre budget restant pour aujourd’hui ne couvre pas le coût de ce SMS. Le total des dépenses quotidiennes est remis à zéro à 00:00 UTC.',

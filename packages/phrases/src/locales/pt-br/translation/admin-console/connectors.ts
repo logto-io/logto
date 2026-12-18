@@ -27,8 +27,7 @@ const connectors = {
       'Este teste envia um SMS real. Descontamos o valor dos seus créditos pré-pagos assim que o provedor aceita a mensagem, mesmo que a entrega falhe depois.',
     rate: '{{country}} · {{price}} por SMS',
     accepted: 'Aceito pelo provedor',
-    acceptance:
-      'A aceitação pelo provedor não confirma a entrega do SMS nem a verificação do código.',
+    test_success: 'Confira se o SMS de teste chegou ao seu celular.',
     paused: 'O envio de SMS está pausado porque seu limite diário é de $0.',
     limit:
       'O orçamento restante de hoje não cobre o custo deste SMS. O gasto diário é zerado às 00:00 UTC.',

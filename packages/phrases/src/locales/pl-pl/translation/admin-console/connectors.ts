@@ -26,8 +26,7 @@ const connectors = {
       'Ten test wysyła prawdziwy SMS. Gdy dostawca przyjmie wiadomość, pobierzemy opłatę z konta przedpłaconego, nawet jeśli później nie uda się jej dostarczyć.',
     rate: '{{country}} · {{price}} za SMS',
     accepted: 'Dostawca przyjął wiadomość',
-    acceptance:
-      'Przyjęcie wiadomości przez dostawcę nie potwierdza jej dostarczenia ani weryfikacji kodu.',
+    test_success: 'Sprawdź, czy na telefon dotarł testowy SMS.',
     paused: 'Wysyłanie SMS-ów zostało wstrzymane, ponieważ dzienny limit wynosi $0.',
     limit:
       'Pozostały budżet na dziś nie wystarcza na pokrycie kosztu tego SMS-a. Suma dziennych wydatków jest zerowana o 00:00 UTC.',

@@ -25,7 +25,7 @@ const connectors = {
       'This test sends a real SMS. We charge your prepaid credits when the provider accepts it, even if delivery fails later.',
     rate: '{{country}} · {{price}} per SMS',
     accepted: 'Accepted by provider',
-    acceptance: 'Provider acceptance does not confirm delivery or code verification.',
+    test_success: 'Check your phone for the test SMS.',
     paused: 'SMS sending is paused because your daily limit is $0.',
     limit: 'Your remaining daily budget cannot cover this SMS. Daily spend resets at 00:00 UTC.',
     balance: 'Your prepaid balance cannot cover this SMS.',

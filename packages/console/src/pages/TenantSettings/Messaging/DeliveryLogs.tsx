@@ -46,7 +46,6 @@ function DeliveryLogs() {
   return (
     <section>
       <h2 className={styles.sectionTitle}>{t('tenants.messaging.logs')}</h2>
-      <p className={styles.muted}>{t('connectors.sms.acceptance')}</p>
       <Table
         className={data?.logs.length ? undefined : styles.table}
         rowGroups={[{ key: 'logs', data: data?.logs }]}

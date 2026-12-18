@@ -188,7 +188,7 @@ function HostedSmsTester({ className, updateUsage }: Props) {
             action="tenants.messaging.logs"
             href={`/connectors/passwordless/${connectorId}/delivery-logs`}
           >
-            {t('connectors.sms.accepted')}. {t('connectors.sms.acceptance')}
+            {t('connectors.sms.test_success')}
           </InlineNotification>
         )}
         {error && (

@@ -27,8 +27,7 @@ const connectors = {
       'Bu test gerçek bir SMS gönderir. Sağlayıcı SMS’i kabul ettiğinde ücreti ön ödemeli bakiyenizden düşeriz. Mesaj daha sonra teslim edilemese bile ücret alınır.',
     rate: '{{country}} · SMS başına {{price}}',
     accepted: 'Sağlayıcı kabul etti',
-    acceptance:
-      'Sağlayıcının SMS’i kabul etmesi, mesajın teslim edildiğini veya kodun doğrulandığını göstermez.',
+    test_success: 'Test SMS’inin telefonunuza gelip gelmediğini kontrol edin.',
     paused: 'Günlük limitiniz $0 olduğu için SMS gönderimi duraklatıldı.',
     limit:
       'Bugün kalan bütçeniz bu SMS’in ücretini karşılamıyor. Günlük harcama tutarı her gün 00:00 UTC’de sıfırlanır.',
