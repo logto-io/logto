@@ -18,7 +18,6 @@ const mockApiPost = jest.fn();
 const mockApiPatch = jest.fn();
 const mockApiGet = jest.fn();
 
-jest.mock('libphonenumber-js', () => ({ getCountries: () => ['US', 'CA', 'GB'] }));
 jest.mock('react-hot-toast', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));

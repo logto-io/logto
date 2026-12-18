@@ -39,7 +39,11 @@ const tenants = {
     country: 'País ou região',
     rate: 'Tarifa (USD)',
     unsupported: 'Não suportado',
-    search_countries: 'Pesquisar países ou regiões',
+    search_countries: 'Pesquisar por país, região ou indicativo telefónico',
+    enabled_count: 'Ativados: {{total}}',
+    no_matching_country: 'Nenhum país ou região correspondente',
+    no_longer_supported:
+      '{{country}} já não está disponível. Remova este destino antes de guardar.',
     no_countries: 'Ative pelo menos um país antes de enviar SMS.',
     empty_balance: 'A sua carteira está vazia. Carregue-a para enviar SMS.',
     low_balance:

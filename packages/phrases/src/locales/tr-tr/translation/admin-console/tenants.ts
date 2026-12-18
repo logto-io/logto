@@ -38,7 +38,10 @@ const tenants = {
     country: 'Ülke veya bölge',
     rate: 'Birim ücret (USD)',
     unsupported: 'Desteklenmiyor',
-    search_countries: 'Ülke veya bölge ara',
+    search_countries: 'Ülke, bölge veya telefon koduna göre ara',
+    enabled_count: 'Etkin: {{total}}',
+    no_matching_country: 'Eşleşen ülke veya bölge yok',
+    no_longer_supported: '{{country}} artık desteklenmiyor. Kaydetmeden önce kaldırın.',
     no_countries: 'SMS göndermeden önce en az bir ülkeyi etkinleştirin.',
     empty_balance: 'Cüzdanınız boş. SMS göndermek için bakiye yükleyin.',
     low_balance:
