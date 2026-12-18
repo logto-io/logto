@@ -1,6 +1,5 @@
 import {
   getManagementApiResourceIndicator,
-  ManagementApiScope,
   readonlyManagementApiScopes,
   RoleType,
   type Resource,
@@ -12,7 +11,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { type FullContext } from '@/contexts/SubscriptionDataProvider/types';
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils, resetMockEnv } from '@/test-utils/env';
 
 import AssignPermissionsModal from '.';
 
@@ -106,17 +105,6 @@ jest.mock('@/components/RoleScopesTransfer', () => ({
       >
         select-all-read-only-mapi-and-2-custom
       </button>
-      <button
-        type="button"
-        onClick={() => {
-          onChange([
-            makeScope('mapi-1', ManagementApiScope.ReadUsers, managementApiResource),
-            makeScope('mapi-2', ManagementApiScope.ReadRoles, managementApiResource),
-          ]);
-        }}
-      >
-        select-two-mapi
-      </button>
     </div>
   ),
 }));
@@ -153,8 +141,7 @@ describe('AssignPermissionsModal', () => {
     resetMockEnv();
   });
 
-  it('excludes Management API scopes from quota on Free Plan when flag is on', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
+  it('excludes Management API scopes from quota on Free Plan', () => {
     renderModal({ scopesPerRoleLimit: 1, existingRoleScopes: 0 });
 
     expect(
@@ -175,7 +162,6 @@ describe('AssignPermissionsModal', () => {
   });
 
   it('allows Management API scopes on downgraded M2M roles exceeding quota', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
     renderModal({ scopesPerRoleLimit: 1, existingRoleScopes: 3 });
 
     fireEvent.click(screen.getByText('select-all-read-only-mapi'));
@@ -189,20 +175,9 @@ describe('AssignPermissionsModal', () => {
   });
 
   it('keeps blocking downgraded user roles when existing scopes exceed quota', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
     renderModal({ roleType: RoleType.User, scopesPerRoleLimit: 1, existingRoleScopes: 3 });
 
     expect(screen.getByText('admin_console.role_details.permission.assign_subtitle')).toBeTruthy();
-    expect(screen.getByTestId('quota-guard-footer')).toBeTruthy();
-  });
-
-  it('counts Management API scopes against quota when flag is off', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-    renderModal({ scopesPerRoleLimit: 1, existingRoleScopes: 0 });
-
-    expect(screen.getByText('admin_console.role_details.permission.assign_subtitle')).toBeTruthy();
-
-    fireEvent.click(screen.getByText('select-two-mapi'));
     expect(screen.getByTestId('quota-guard-footer')).toBeTruthy();
   });
 });

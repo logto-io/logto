@@ -23,9 +23,9 @@ import {
 } from '#src/helpers/management-api-scopes.js';
 import { OrganizationApiTest } from '#src/helpers/organization.js';
 import { runAsTenant } from '#src/helpers/tenant-role.js';
-import { devFeatureTest, generateEmail, generateTestName } from '#src/utils.js';
+import { generateEmail, generateTestName } from '#src/utils.js';
 
-devFeatureTest.describe('Management API @capability code wipe-protection and inline guards', () => {
+describe('Management API @capability code wipe-protection and inline guards', () => {
   const organizationApi = new OrganizationApiTest();
 
   /* eslint-disable @silverhand/fp/no-let -- initialized in beforeAll */

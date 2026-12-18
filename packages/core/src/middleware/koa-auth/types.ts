@@ -30,7 +30,7 @@ type Auth = {
    * advertises it as `max_age`, so the client and the policy that rejected the request agree.
    */
   maximumAuthenticationAgeInSeconds?: number;
-  /** Set by the Management API router when fine-grained permissions are enabled. */
+  /** Set by the Management API router. */
   isManagementApi?: boolean;
   /** Set by `koaReadOnlyAccess` for a read-only Management API request. */
   isReadOnly?: boolean;

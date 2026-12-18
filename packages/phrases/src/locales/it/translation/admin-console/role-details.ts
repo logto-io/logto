@@ -73,8 +73,6 @@ const role_details = {
     deleted: '{{name}} è stato rimosso con successo da questo ruolo',
     assign_title: 'Assegna applicazioni macchina a macchina a {{name}}',
     assign_subtitle:
-      "Trova le applicazioni macchina a macchina appropriate cercando per nome, descrizione o ID dell'app.",
-    assign_subtitle_with_union:
       'Trova le app da macchina a macchina appropriate cercando per nome, descrizione o ID app. Le applicazioni assegnate a più ruoli ricevono le autorizzazioni combinate di tutti i ruoli.',
     assign_field: 'Assegna applicazioni macchina a macchina',
     confirm_assign: 'Assegna applicazioni macchina a macchina',
