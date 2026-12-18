@@ -1,4 +1,5 @@
 import { conditional } from '@silverhand/essentials';
+import classNames from 'classnames';
 import dayjs from 'dayjs';
 import { useCallback, useContext, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
@@ -10,16 +11,16 @@ import ItemPreview from '@/components/ItemPreview';
 import PageMeta from '@/components/PageMeta';
 import SkuName from '@/components/SkuName';
 import { TenantsContext } from '@/contexts/TenantsProvider';
+import Button from '@/ds-components/Button';
 import DynamicT from '@/ds-components/DynamicT';
-import RadioGroup, { Radio } from '@/ds-components/RadioGroup';
 import Table from '@/ds-components/Table';
 import useInvoices from '@/hooks/use-invoices';
 import { formatInvoicePeriod } from '@/utils/subscription';
 
 import History from '../Messaging/History';
-import styles from '../Messaging/index.module.scss';
 
 import InvoiceStatusTag from './InvoiceStatusTag';
+import styles from './index.module.scss';
 
 function BillingHistory() {
   const { isEnabled } = useHostedSmsAvailability();
@@ -27,21 +28,25 @@ function BillingHistory() {
   const [params, setParams] = useSearchParams();
   const showTopUps = isEnabled && params.get('type') === 'top-ups';
   return (
-    <div className={styles.fields}>
+    <div className={styles.container}>
       <PageMeta titleKey={['tenants.tabs.billing_history', 'tenants.title']} />
       {isEnabled && (
-        <RadioGroup
-          name="invoice-type"
-          className={styles.invoiceType}
-          type="small"
-          value={showTopUps ? 'top-ups' : 'subscription'}
-          onChange={(type) => {
-            setParams(type === 'top-ups' ? { type } : {});
-          }}
-        >
-          <Radio value="subscription" title="topbar.subscription" />
-          <Radio value="top-ups" title="tenants.messaging.history" />
-        </RadioGroup>
+        <div className={styles.tabButtons}>
+          <Button
+            className={classNames(styles.button, !showTopUps && styles.active)}
+            title="topbar.subscription"
+            onClick={() => {
+              setParams({});
+            }}
+          />
+          <Button
+            className={classNames(styles.button, showTopUps && styles.active)}
+            title="tenants.messaging.history"
+            onClick={() => {
+              setParams({ type: 'top-ups' });
+            }}
+          />
+        </div>
       )}
       {showTopUps ? <History key={currentTenantId} isManageable /> : <SubscriptionInvoices />}
     </div>

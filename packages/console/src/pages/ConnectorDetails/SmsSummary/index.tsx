@@ -1,0 +1,207 @@
+import { HTTPError } from 'ky';
+import { type ReactNode, useContext, useState } from 'react';
+import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
+
+import {
+  getMessagingCountriesKey,
+  useHostedSmsAvailability,
+  useMessagingApi,
+  useMessagingCountries,
+  useMessagingWallet,
+} from '@/cloud/hooks/use-messaging';
+import { type MessagingCountries, type MessagingWallet } from '@/cloud/types/messaging';
+import SmsUpsell from '@/components/CreateConnectorForm/SmsUpsell';
+import DetailsForm from '@/components/DetailsForm';
+import FormCard, { FormCardSkeleton } from '@/components/FormCard';
+import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
+import { TenantsContext } from '@/contexts/TenantsProvider';
+import InlineNotification from '@/ds-components/InlineNotification';
+import Tag from '@/ds-components/Tag';
+import TextLink from '@/ds-components/TextLink';
+import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
+import { formatMicroUsd } from '@/utils/messaging';
+
+import Countries from './Countries';
+import styles from './index.module.scss';
+
+type Props = {
+  readonly isDeleted?: boolean;
+  readonly children?: ReactNode;
+};
+
+const getWarning = (wallet: MessagingWallet, countries: MessagingCountries) => {
+  const { smsDailySpendLimitMicroUsd: limit, smsDailySpendMicroUsd, paidBalanceMicroUsd } = wallet;
+  if (limit === 0) {
+    return 'paused';
+  }
+  const enabled = countries.supportedCountries.filter(
+    ({ countryCode }) =>
+      countries.smsAllowedCountries.includes(countryCode) &&
+      !countries.excludedCountries.includes(countryCode)
+  );
+  if (enabled.length === 0) {
+    return 'no_countries';
+  }
+  const minCost = Math.min(...enabled.map(({ priceMicroUsd }) => priceMicroUsd));
+  if (limit !== null && limit - smsDailySpendMicroUsd < minCost) {
+    return 'limit_reached';
+  }
+  if (paidBalanceMicroUsd === 0) {
+    return 'empty_balance';
+  }
+  if (paidBalanceMicroUsd < 5_000_000) {
+    return 'low_balance';
+  }
+};
+
+const getWalletLink = (warning: ReturnType<typeof getWarning>, canManageTenant: boolean) => {
+  if (!canManageTenant) {
+    return { to: '/tenant-settings/messaging', label: 'tenants.messaging.title' } as const;
+  }
+  if (warning === 'paused' || warning === 'limit_reached') {
+    return {
+      to: '/tenant-settings/subscription?action=limit#messaging-credits',
+      label: 'tenants.messaging.edit_limit',
+    } as const;
+  }
+  if (warning === 'low_balance' || warning === 'empty_balance') {
+    return {
+      to: '/tenant-settings/subscription?action=top-up#messaging-credits',
+      label: 'tenants.messaging.top_up',
+    } as const;
+  }
+  return {
+    to: '/tenant-settings/subscription#messaging-credits',
+    label: 'tenants.messaging.title',
+  } as const;
+};
+
+function SmsSummary({ isDeleted = false, children }: Props) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const { currentTenantId } = useContext(TenantsContext);
+  const { isEligible } = useHostedSmsAvailability();
+  const {
+    access: { canManageTenant },
+  } = useCurrentTenantScopes();
+  const api = useMessagingApi();
+  const wallet = useMessagingWallet();
+  const countries = useMessagingCountries();
+  const [draftAllowed, setDraftAllowed] = useState<string[]>();
+  const [isSaving, setIsSaving] = useState(false);
+
+  if (!isEligible) {
+    return (
+      <div className={styles.upsell}>
+        <SmsUpsell />
+        {children}
+      </div>
+    );
+  }
+
+  const error = wallet.error ?? countries.error;
+  const warning = wallet.data && countries.data && getWarning(wallet.data, countries.data);
+  const link = getWalletLink(warning, canManageTenant);
+  const savedAllowed = countries.data?.smsAllowedCountries ?? [];
+  const allowed = draftAllowed ?? savedAllowed;
+  const isDirty =
+    Boolean(countries.data) &&
+    draftAllowed !== undefined &&
+    draftAllowed.slice().sort().join(',') !== savedAllowed.slice().sort().join(',');
+
+  const save = async () => {
+    if (!canManageTenant || !countries.data || isSaving) {
+      return;
+    }
+    setIsSaving(true);
+    try {
+      const updated = await api
+        .patch(`${getMessagingCountriesKey(currentTenantId)}/settings`, {
+          json: { smsAllowedCountries: allowed },
+        })
+        .json<MessagingCountries>();
+      await countries.mutate(updated, false);
+      setDraftAllowed(undefined);
+      toast.success(t('general.saved'));
+    } catch (saveError: unknown) {
+      // HTTPError is already handled by useStaticApi's global error handler.
+      if (!(saveError instanceof HTTPError)) {
+        toast.error(saveError instanceof Error ? saveError.message : t('general.unknown_error'));
+      }
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <>
+      <DetailsForm
+        autoComplete="off"
+        isDirty={isDirty}
+        isSubmitting={isSaving}
+        onDiscard={() => {
+          setDraftAllowed(undefined);
+        }}
+        onSubmit={save}
+      >
+        {error && (
+          <InlineNotification
+            severity="error"
+            action="general.retry"
+            onClick={() => {
+              void wallet.mutate();
+              void countries.mutate();
+            }}
+          >
+            {error.message}
+          </InlineNotification>
+        )}
+        {wallet.data && countries.data ? (
+          <FormCard
+            title="tenants.messaging.upsell_title"
+            tag={
+              !warning &&
+              !error && (
+                <Tag type="state" status="success">
+                  {t('tenants.messaging.ready')}
+                </Tag>
+              )
+            }
+          >
+            <div className={styles.fields}>
+              <div className={styles.row}>
+                <span>
+                  {t('tenants.messaging.balance')}:{' '}
+                  <strong>{formatMicroUsd(wallet.data.paidBalanceMicroUsd)}</strong>
+                </span>
+                <TextLink to={link.to}>{t(link.label)}</TextLink>
+              </div>
+              {warning && (
+                <InlineNotification severity="alert">
+                  {t(`tenants.messaging.${warning}`)}
+                </InlineNotification>
+              )}
+            </div>
+          </FormCard>
+        ) : (
+          !error && <FormCardSkeleton />
+        )}
+        {countries.data && (
+          <div id="sms-destinations">
+            <Countries
+              countries={countries.data}
+              allowed={allowed}
+              isManageable={canManageTenant}
+              isSaving={isSaving}
+              onChange={setDraftAllowed}
+            />
+          </div>
+        )}
+        {children}
+      </DetailsForm>
+      <UnsavedChangesAlertModal hasUnsavedChanges={!isDeleted && isDirty} />
+    </>
+  );
+}
+
+export default SmsSummary;

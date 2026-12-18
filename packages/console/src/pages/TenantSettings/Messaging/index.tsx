@@ -19,6 +19,7 @@ import { useConfirmModal } from '@/hooks/use-confirm-modal';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import NotFound from '@/pages/NotFound';
 import modalStyles from '@/scss/modal.module.scss';
+import { formatMicroUsd } from '@/utils/messaging';
 
 import CheckoutPending from './CheckoutPending';
 import History, { useTopUps } from './History';
@@ -26,7 +27,6 @@ import InvoiceButton from './InvoiceButton';
 import SpendLimits from './SpendLimits';
 import TopUp from './TopUp';
 import styles from './index.module.scss';
-import { formatMicroUsd } from './utils';
 
 export function MessagingCredits() {
   const { isDevTenant } = useContext(TenantsContext);

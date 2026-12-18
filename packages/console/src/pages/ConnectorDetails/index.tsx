@@ -31,11 +31,11 @@ import useApi from '@/hooks/use-api';
 import useConnectorApi from '@/hooks/use-connector-api';
 import useConnectorInUse from '@/hooks/use-connector-in-use';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
-import DeliveryLogs from '@/pages/TenantSettings/Messaging/DeliveryLogs';
 
 import ConnectorContent from './ConnectorContent';
 import ConnectorTabs from './ConnectorTabs';
 import ConnectorTypeName from './ConnectorTypeName';
+import DeliveryLogs from './DeliveryLogs';
 import EmailLogs from './EmailLogs';
 import EmailUsage from './EmailUsage';
 import styles from './index.module.scss';

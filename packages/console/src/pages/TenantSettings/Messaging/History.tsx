@@ -8,10 +8,10 @@ import EmptyDataPlaceholder from '@/components/EmptyDataPlaceholder';
 import { defaultPageSize } from '@/consts';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Table from '@/ds-components/Table';
+import { formatMicroUsd } from '@/utils/messaging';
 
 import InvoiceButton from './InvoiceButton';
 import styles from './index.module.scss';
-import { formatMicroUsd } from './utils';
 
 type Props = {
   readonly isManageable: boolean;

@@ -65,7 +65,10 @@ jest.mock('@/hooks/use-theme', () => ({ __esModule: true, default: () => 'light'
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
 jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
 jest.mock('@/cloud/hooks/use-cloud-api', () => ({ useCloudApi: () => ({}) }));
+jest.mock('@/pages/ConnectorDetails/SmsSummary/index.module.scss', () => ({}));
 jest.mock('@/pages/TenantSettings/Messaging/index.module.scss', () => ({}));
+jest.mock('@/components/DetailsForm/index.module.scss', () => ({}));
+jest.mock('@/components/SubmitFormChangesActionBar/index.module.scss', () => ({}));
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('@/ds-components/OverlayScrollbar', () => ({
   __esModule: true,
@@ -80,7 +83,7 @@ const renderMessaging = (path = '/subscription') => {
         children: [
           { path: 'subscription', element: <MessagingCredits /> },
           { path: 'messaging', element: <Messaging /> },
-          { path: 'sms', element: <SmsSummary onDirtyChange={jest.fn()} /> },
+          { path: 'sms', element: <SmsSummary /> },
         ],
       },
     ],
@@ -290,5 +293,41 @@ it('revalidates wallet and ledger queries when retrying after checkout return', 
   expect(walletMutate).toHaveBeenCalledTimes(1);
   await waitFor(() => {
     expect(mockApiGet).toHaveBeenCalledWith('/wallet/ledger', expect.anything());
+  });
+});
+
+it('saves and discards SMS destination changes through the bottom action bar', async () => {
+  const countriesMutate = jest.fn();
+  mockCountries.mockReturnValue({ data: defaultCountries, mutate: countriesMutate });
+  const updatedCountries = { ...defaultCountries, smsAllowedCountries: ['US', 'CA'] };
+  mockApiPatch.mockReturnValue({ json: async () => updatedCountries });
+
+  renderMessaging('/sms');
+  const canada = screen.getByRole('checkbox', { name: 'Canada (CA)' });
+  fireEvent.click(canada);
+  expect(canada.getAttribute('aria-checked')).toBe('true');
+
+  await clickButton('general.discard');
+  expect(canada.getAttribute('aria-checked')).toBe('false');
+
+  fireEvent.click(canada);
+  await clickButton('general.save_changes');
+
+  await waitFor(() => {
+    expect(mockApiPatch).toHaveBeenCalledWith('/messaging/settings', {
+      json: { smsAllowedCountries: ['US', 'CA'] },
+    });
+    expect(countriesMutate).toHaveBeenCalledWith(updatedCountries, false);
+  });
+});
+
+it('opens top-up invoice links in a new tab', async () => {
+  const open = jest.spyOn(window, 'open').mockImplementation(() => null);
+  renderMessaging();
+
+  await clickButton('tenants.messaging.invoice');
+
+  await waitFor(() => {
+    expect(open).toHaveBeenCalledWith('https://invoice.example.com', '_blank');
   });
 });

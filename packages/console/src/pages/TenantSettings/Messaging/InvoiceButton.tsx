@@ -12,7 +12,7 @@ function InvoiceButton({ entryId }: { readonly entryId: string }) {
       const { hostedInvoiceUrl } = await api
         .get(`${getMessagingWalletKey(currentTenantId)}/ledger/${entryId}/hosted-invoice-url`)
         .json<{ hostedInvoiceUrl: string }>();
-      window.location.assign(hostedInvoiceUrl);
+      window.open(hostedInvoiceUrl, '_blank');
     } catch {
       // The API hook displays the request error.
     }

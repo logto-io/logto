@@ -3,7 +3,7 @@ import { ConnectorType } from '@logto/schemas';
 import type { ConnectorFactoryResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import classNames from 'classnames';
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 import useSWR from 'swr';
@@ -11,7 +11,6 @@ import useSWR from 'swr';
 import Plus from '@/assets/icons/plus.svg?react';
 import SocialConnectorEmptyDark from '@/assets/images/social-connector-empty-dark.svg?react';
 import SocialConnectorEmpty from '@/assets/images/social-connector-empty.svg?react';
-import { useHostedSmsAvailability } from '@/cloud/hooks/use-messaging';
 import CreateConnectorForm from '@/components/CreateConnectorForm';
 import PageMeta from '@/components/PageMeta';
 import {
@@ -26,14 +25,12 @@ import CardTitle from '@/ds-components/CardTitle';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
 import Table from '@/ds-components/Table';
 import TablePlaceholder from '@/ds-components/Table/TablePlaceholder';
-import TextLink from '@/ds-components/TextLink';
 import type { RequestError } from '@/hooks/use-api';
 import useConnectorApi from '@/hooks/use-connector-api';
 import useConnectorGroups from '@/hooks/use-connector-groups';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
 import DemoConnectorNotice from '@/onboarding/components/DemoConnectorNotice';
-import DeliveryLogs from '@/pages/TenantSettings/Messaging/DeliveryLogs';
 import pageLayout from '@/scss/page-layout.module.scss';
 
 import ConnectorDeleteButton from './ConnectorDeleteButton';
@@ -73,20 +70,12 @@ function Connectors() {
   const createConnectorType = parseToConnectorType(createType);
   const { navigate } = useTenantPathname();
   const {
-    access: { isReadOnly, canManageTenant },
+    access: { isReadOnly },
   } = useCurrentTenantScopes();
-  const { isEnabled, isEligible } = useHostedSmsAvailability();
   const isSocial = tab === ConnectorsTabs.Social;
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { createConnector } = useConnectorApi();
-  const { data, error, mutate, connectors: installed } = useConnectorGroups();
-  const showSmsHistory =
-    isEnabled &&
-    isEligible &&
-    !isSocial &&
-    installed &&
-    !installed.some(({ connectorId }) => connectorId === ServiceConnector.Sms);
-  const [showLogs, setShowLogs] = useState(false);
+  const { data, error, mutate } = useConnectorGroups();
   const { data: factories, error: factoriesError } = useSWR<
     ConnectorFactoryResponse[],
     RequestError
@@ -217,22 +206,6 @@ function Connectors() {
         )}
         onRetry={async () => mutate(undefined, true)}
       />
-      {showSmsHistory && (
-        <div className={styles.history}>
-          <span>{t('tenants.messaging.upsell_title')}</span>
-          <Button
-            type="text"
-            title="tenants.messaging.logs"
-            onClick={() => {
-              setShowLogs(!showLogs);
-            }}
-          />
-          {!canManageTenant && (
-            <TextLink to="/tenant-settings/messaging">{t('tenants.messaging.title')}</TextLink>
-          )}
-        </div>
-      )}
-      {showSmsHistory && showLogs && <DeliveryLogs />}
       <CreateConnectorForm
         isOpen={Boolean(createConnectorType) && !isReadOnly}
         type={createConnectorType}

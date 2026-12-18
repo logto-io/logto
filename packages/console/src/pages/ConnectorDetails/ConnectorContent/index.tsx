@@ -2,7 +2,7 @@ import { ServiceConnector, GoogleConnector } from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import type { ConnectorResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
-import { useCallback, useContext, useMemo, useState } from 'react';
+import { useCallback, useContext, useMemo } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -73,7 +73,6 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
   const isSocialConnector = connectorType === ConnectorType.Social;
   const isEmailServiceConnector = connectorId === ServiceConnector.Email;
   const { isEnabled: isSmsEnabled } = useHostedSmsAvailability();
-  const [isCountriesDirty, setIsCountriesDirty] = useState(false);
   const isSmsServiceConnector = isSmsEnabled && connectorId === ServiceConnector.Sms;
 
   const configParser = useConnectorFormConfigParser();
@@ -137,6 +136,27 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
     mutate,
   ]);
 
+  const testConnectionCard = !isSocialConnector && !isReadOnly && (
+    <FormCard title="connector_details.test_connection">
+      <ConnectorTester
+        connectorFactoryId={connectorId}
+        connectorType={connectorType}
+        parse={() => configParser(watch(), formItems)}
+        updateUsage={updateUsage}
+      />
+    </FormCard>
+  );
+
+  if (isSmsServiceConnector) {
+    return (
+      <FormProvider {...methods}>
+        <SmsSummary key={currentTenantId} isDeleted={isDeleted}>
+          {testConnectionCard}
+        </SmsSummary>
+      </FormProvider>
+    );
+  }
+
   return (
     <FormProvider {...methods}>
       <DetailsForm
@@ -166,8 +186,6 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
         )}
         {isEmailServiceConnector ? (
           <EmailServiceConnectorForm extraInfo={connectorData.extraInfo} />
-        ) : isSmsServiceConnector ? (
-          <SmsSummary key={currentTenantId} onDirtyChange={setIsCountriesDirty} />
         ) : (
           <FormCard
             title="connector_details.parameter_configuration"
@@ -185,18 +203,9 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
           </FormCard>
         )}
         {connectorId === GoogleConnector.factoryId && <GoogleOneTapCard />}
-        {!isSocialConnector && !isReadOnly && (
-          <FormCard title="connector_details.test_connection">
-            <ConnectorTester
-              connectorFactoryId={connectorId}
-              connectorType={connectorType}
-              parse={() => configParser(watch(), formItems)}
-              updateUsage={updateUsage}
-            />
-          </FormCard>
-        )}
+        {testConnectionCard}
       </DetailsForm>
-      <UnsavedChangesAlertModal hasUnsavedChanges={!isDeleted && (isDirty || isCountriesDirty)} />
+      <UnsavedChangesAlertModal hasUnsavedChanges={!isDeleted && isDirty} />
     </FormProvider>
   );
 }

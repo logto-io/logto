@@ -1,46 +1,28 @@
-import { HTTPError } from 'ky';
 import { getCountries } from 'libphonenumber-js';
-import { useContext, useEffect, useMemo, useState } from 'react';
-import { toast } from 'react-hot-toast';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { getMessagingCountriesKey, useMessagingApi } from '@/cloud/hooks/use-messaging';
 import { type MessagingCountries } from '@/cloud/types/messaging';
 import FormCard from '@/components/FormCard';
 import { EditableFieldScope } from '@/contexts/ReadOnlyFieldScope';
-import { TenantsContext } from '@/contexts/TenantsProvider';
-import Button from '@/ds-components/Button';
 import Checkbox from '@/ds-components/Checkbox';
 import TextInput from '@/ds-components/TextInput';
+import { formatMicroUsd } from '@/utils/messaging';
 
 import styles from './index.module.scss';
-import { formatMicroUsd } from './utils';
 
 type Props = {
   readonly countries: MessagingCountries;
+  readonly allowed: string[];
   readonly isManageable: boolean;
-  readonly onSaved: (countries: MessagingCountries) => void;
-  readonly onDirtyChange: (isDirty: boolean) => void;
+  readonly isSaving: boolean;
+  readonly onChange: (allowed: string[]) => void;
 };
 
-function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
+function Countries({ countries, allowed, isManageable, isSaving, onChange }: Props) {
   const { t, i18n } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const { currentTenantId } = useContext(TenantsContext);
-  const api = useMessagingApi();
-  const [allowed, setAllowed] = useState(countries.smsAllowedCountries);
   const [search, setSearch] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
-  const isDirty =
-    allowed.slice().sort().join(',') !== countries.smsAllowedCountries.slice().sort().join(',');
-  useEffect(() => {
-    onDirtyChange(isDirty);
-  }, [isDirty, onDirtyChange]);
-  useEffect(
-    () => () => {
-      onDirtyChange(false);
-    },
-    [onDirtyChange]
-  );
+
   const countryRows = useMemo(() => {
     const names = new Intl.DisplayNames([i18n.language], { type: 'region' });
     const prices = new Map(
@@ -69,29 +51,6 @@ function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
           first.name.localeCompare(second.name, i18n.language)
       );
   }, [countries, i18n.language]);
-
-  const save = async () => {
-    if (!isManageable || isSaving) {
-      return;
-    }
-    setIsSaving(true);
-    try {
-      const updated = await api
-        .patch(`${getMessagingCountriesKey(currentTenantId)}/settings`, {
-          json: { smsAllowedCountries: allowed },
-        })
-        .json<MessagingCountries>();
-      onSaved(updated);
-      toast.success(t('general.saved'));
-    } catch (error: unknown) {
-      // HTTPError is already handled by useStaticApi's global error handler.
-      if (!(error instanceof HTTPError)) {
-        toast.error(error instanceof Error ? error.message : t('general.unknown_error'));
-      }
-    } finally {
-      setIsSaving(false);
-    }
-  };
 
   return (
     <FormCard
@@ -127,7 +86,7 @@ function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
                   }
                   label={`${name} (${code})`}
                   onChange={(checked) => {
-                    setAllowed(
+                    onChange(
                       checked ? [...allowed, code] : allowed.filter((value) => value !== code)
                     );
                   }}
@@ -138,17 +97,6 @@ function Countries({ countries, isManageable, onSaved, onDirtyChange }: Props) {
               </div>
             ))}
         </div>
-        {isManageable && (
-          <div>
-            <Button
-              title="general.save"
-              type="primary"
-              disabled={!isDirty}
-              isLoading={isSaving}
-              onClick={save}
-            />
-          </div>
-        )}
       </div>
     </FormCard>
   );
