@@ -18,6 +18,28 @@ const connectors = {
   placeholder_description:
     'Logto ha proporcionado muchos conectores de inicio de sesión social ampliamente utilizados, mientras tanto, puede crear el suyo con protocolos estándar.',
   save_and_done: 'Guardar y finalizar',
+  sms: {
+    setup:
+      'Envíe códigos de verificación por SMS con el servicio integrado de Logto o un proveedor externo. <a>Saber más</a>',
+    external_setup:
+      'Conecte un proveedor de SMS para enviar códigos de verificación. <a>Saber más</a>',
+    charge:
+      'Esta prueba envía un SMS real. Descontamos el importe de sus créditos prepagados en cuanto el proveedor acepta el mensaje, incluso si la entrega falla más tarde.',
+    rate: '{{country}} · {{price}} por SMS',
+    accepted: 'Aceptado por el proveedor',
+    test_success: 'Comprueba si has recibido el SMS de prueba en tu teléfono.',
+    paused: 'El envío de SMS está en pausa porque su límite diario es de $0.',
+    limit:
+      'El presupuesto restante de hoy no cubre el coste de este SMS. El gasto diario se restablece a las 00:00 UTC.',
+    balance: 'Su saldo prepago no cubre el coste de este SMS.',
+    disabled: 'El envío de SMS a {{country}} no está habilitado.',
+    unsupported: 'No se admite el envío de SMS a {{country}}.',
+    plan: 'El servicio de SMS integrado requiere un plan Pro o Enterprise.',
+    admin: 'Pida a un administrador del inquilino que cambie esta configuración.',
+    edit_limit: 'Editar límite',
+    enable: 'Habilitar país',
+    coverage: 'Ver países admitidos',
+  },
   type: {
     email: 'Conector de correo electrónico',
     sms: 'Conector SMS',

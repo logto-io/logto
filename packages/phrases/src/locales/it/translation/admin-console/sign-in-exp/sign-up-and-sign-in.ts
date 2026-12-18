@@ -104,6 +104,9 @@ const sign_up_and_sign_in = {
       link: '"Enterprise SSO"',
       suffix: 'sezione per impostare ulteriori connettori aziendali.',
     },
+    show_last_sign_in_method: 'Mostra l’ultimo metodo di accesso',
+    show_last_sign_in_method_description:
+      'Contrassegna l’ultimo metodo di accesso usato in questo browser per ogni applicazione.',
     show_sso_branding_before_email_match:
       'Mostra nomi e loghi dei connettori SSO prima della corrispondenza del dominio email',
     show_sso_branding_before_email_match_description:

@@ -20,7 +20,7 @@ import {
   enablePasswordExpiration,
 } from '#src/helpers/sign-in-experience.js';
 import { generateNewUser, UserApiTest } from '#src/helpers/user.js';
-import { generateEmail, generatePassword, generateUsername } from '#src/utils.js';
+import { devFeatureTest, generateEmail, generatePassword, generateUsername } from '#src/utils.js';
 
 const identifiersTypeToUserProfile = Object.freeze({
   username: 'username',
@@ -33,6 +33,31 @@ describe('sign-in with password verification happy path', () => {
   beforeAll(async () => {
     await enableAllPasswordSignInMethods();
     await Promise.all([setEmailConnector(), setSmsConnector()]);
+  });
+
+  devFeatureTest.it('returns the sign-in method only when the tenant opts in', async () => {
+    const { user, userProfile } = await generateNewUser({ username: true, password: true });
+
+    try {
+      const signIn = async () => {
+        const client = await initExperienceClient();
+        await identifyUserWithUsernamePassword(client, userProfile.username, userProfile.password);
+        const response = await client.submitInteraction();
+        await processSession(client, response.redirectTo);
+        await logoutClient(client);
+        return response;
+      };
+
+      expect(await signIn()).not.toHaveProperty('signInMethod');
+      await updateSignInExperience({ showLastSignInMethod: true });
+      expect(await signIn()).toHaveProperty('signInMethod', {
+        type: 'identifier',
+        identifier: SignInIdentifier.Username,
+      });
+    } finally {
+      await updateSignInExperience({ showLastSignInMethod: false });
+      await deleteUser(user.id);
+    }
   });
 
   it.each([SignInIdentifier.Username, SignInIdentifier.Email, SignInIdentifier.Phone])(

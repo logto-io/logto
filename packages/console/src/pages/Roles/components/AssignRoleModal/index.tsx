@@ -6,7 +6,6 @@ import ReactModal from 'react-modal';
 
 import EntitiesTransfer from '@/components/EntitiesTransfer';
 import { ApplicationItem, UserItem } from '@/components/EntitiesTransfer/components/EntityItem';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import Button from '@/ds-components/Button';
 import DangerousRaw from '@/ds-components/DangerousRaw';
 import DynamicT from '@/ds-components/DynamicT';
@@ -77,10 +76,7 @@ function AssignRoleModal<T extends Application | User>({
         subtitle={
           roleType === RoleType.User
             ? 'role_details.users.assign_subtitle'
-            : // Fine-grained Management API access: clarify multi-role scope union behavior for M2M roles.
-              isDevFeaturesEnabled
-              ? 'role_details.applications.assign_subtitle_with_union'
-              : 'role_details.applications.assign_subtitle'
+            : 'role_details.applications.assign_subtitle'
         }
         size="large"
         footer={

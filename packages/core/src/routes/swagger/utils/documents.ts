@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
+import { managementApiScopeCatalog, PredefinedScope } from '@logto/schemas';
 import { condString, condArray } from '@silverhand/essentials';
 import deepmerge from 'deepmerge';
 import { findUp } from 'find-up';
@@ -117,7 +118,10 @@ export const buildManagementApiBaseDocument = (
           clientCredentials: {
             tokenUrl: '/oidc/token',
             scopes: {
-              all: 'All scopes',
+              [PredefinedScope.All]: 'All scopes',
+              ...Object.fromEntries(
+                managementApiScopeCatalog.map(({ name, description }) => [name, description])
+              ),
             },
           },
         },

@@ -10,18 +10,11 @@ import {
   goToAdminConsole,
   waitForToast,
 } from '#src/ui-helpers/index.js';
-import {
-  appendPathname,
-  cls,
-  dcls,
-  devFeatureTest,
-  expectNavigation,
-  generateRoleName,
-} from '#src/utils.js';
+import { appendPathname, cls, dcls, expectNavigation, generateRoleName } from '#src/utils.js';
 
 await page.setViewport({ width: 1920, height: 1080 });
 
-devFeatureTest.describe('Console scoped Management API role configuration', () => {
+describe('Console scoped Management API role configuration', () => {
   const logtoConsoleUrl = new URL(logtoConsoleUrlString);
   const managementApiResourceName = 'Logto Management API';
   const roleName = generateRoleName();

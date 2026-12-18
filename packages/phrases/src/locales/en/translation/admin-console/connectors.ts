@@ -17,6 +17,26 @@ const connectors = {
   placeholder_description:
     'Logto has provided many widely used social sign-in connectors meantime you can create your own with standard protocols.',
   save_and_done: 'Save and Done',
+  sms: {
+    setup:
+      'Send verification codes by SMS using Logto’s built-in service or a third-party provider. <a>Learn more</a>',
+    external_setup: 'Connect an SMS provider to send verification codes. <a>Learn more</a>',
+    charge:
+      'This test sends a real SMS. We charge your prepaid credits when the provider accepts it, even if delivery fails later.',
+    rate: '{{country}} · {{price}} per SMS',
+    accepted: 'Accepted by provider',
+    test_success: 'Check your phone for the test SMS.',
+    paused: 'SMS sending is paused because your daily limit is $0.',
+    limit: 'Your remaining daily budget cannot cover this SMS. Daily spend resets at 00:00 UTC.',
+    balance: 'Your prepaid balance cannot cover this SMS.',
+    disabled: 'SMS to {{country}} is not enabled.',
+    unsupported: 'SMS to {{country}} is not supported.',
+    plan: 'Built-in SMS requires Pro or Enterprise.',
+    admin: 'Ask a tenant admin to change this setting.',
+    edit_limit: 'Edit limit',
+    enable: 'Enable country',
+    coverage: 'View supported countries',
+  },
   type: {
     email: 'Email connector',
     sms: 'SMS connector',

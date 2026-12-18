@@ -1,28 +1,42 @@
-import { type SignIn, type ExperienceSocialConnector, AgreeToTermsPolicy } from '@logto/schemas';
+import { AgreeToTermsPolicy, type SignInMethodHint } from '@logto/schemas';
+import { useContext } from 'react';
+import { useTranslation } from 'react-i18next';
 
+import SingleSignOnFormModeContext from '@/Providers/SingleSignOnFormModeContextProvider/SingleSignOnFormModeContext';
 import IdentifierSignInForm from '@/components/IdentifierSignInForm';
+import LastSignInBadge from '@/components/LastSignInBadge';
 import PasswordSignInForm from '@/components/PasswordSignInForm';
 import SocialSignInList from '@/containers/SocialSignInList';
 import TermsAndPrivacyCheckbox from '@/containers/TermsAndPrivacyCheckbox';
+import { useSieMethods } from '@/hooks/use-sie';
 import useTerms from '@/hooks/use-terms';
+import { identifierInputDescriptionMap } from '@/utils/form';
 
 import useIdentifierSignInMethods from '../IdentifierSignIn/use-identifier-sign-in-methods';
 
 import styles from './index.module.scss';
 
 type Props = {
-  readonly signInMethods: SignIn['methods'];
-  readonly socialConnectors: ExperienceSocialConnector[];
+  readonly lastSignInMethod?: SignInMethodHint;
 };
 
-const Main = ({ signInMethods, socialConnectors }: Props) => {
+const Main = ({ lastSignInMethod }: Props) => {
+  const { t } = useTranslation();
+  const { showSingleSignOnForm } = useContext(SingleSignOnFormModeContext);
+  const { signInMethods, socialConnectors, passkeySignIn } = useSieMethods();
   const { agreeToTermsPolicy } = useTerms();
   const { isPasswordOnly } = useIdentifierSignInMethods();
 
   if (signInMethods.length === 0 && socialConnectors.length > 0) {
     return (
       <>
-        <SocialSignInList className={styles.main} socialConnectors={socialConnectors} />
+        <SocialSignInList
+          className={styles.main}
+          socialConnectors={socialConnectors}
+          lastUsedConnectorId={
+            lastSignInMethod?.type === 'social' ? lastSignInMethod.connectorId : undefined
+          }
+        />
         {
           /**
            * Display agreement checkbox when only social sign-in methods are available
@@ -36,20 +50,45 @@ const Main = ({ signInMethods, socialConnectors }: Props) => {
     );
   }
 
-  if (isPasswordOnly) {
-    return (
-      <PasswordSignInForm
-        className={styles.main}
-        signInMethods={signInMethods.map(({ identifier }) => identifier)}
-      />
-    );
+  if (signInMethods.length === 0) {
+    return null;
   }
 
-  if (signInMethods.length > 0) {
-    return <IdentifierSignInForm className={styles.main} signInMethods={signInMethods} />;
-  }
+  const getLastMethodName = () => {
+    if (showSingleSignOnForm) {
+      return;
+    }
 
-  return null;
+    if (lastSignInMethod?.type === 'identifier') {
+      return t(identifierInputDescriptionMap[lastSignInMethod.identifier]);
+    }
+
+    if (lastSignInMethod?.type === 'passkey' && !passkeySignIn?.showPasskeyButton) {
+      return t('mfa.webauthn');
+    }
+  };
+  const lastMethodName = getLastMethodName();
+  const isSingleIdentifier =
+    lastSignInMethod?.type === 'identifier' &&
+    signInMethods.every(({ identifier }) => identifier === lastSignInMethod.identifier);
+
+  return (
+    <>
+      {lastMethodName && (
+        <div className={styles.identifierHint}>
+          <LastSignInBadge isField methodName={isSingleIdentifier ? undefined : lastMethodName} />
+        </div>
+      )}
+      {isPasswordOnly ? (
+        <PasswordSignInForm
+          className={styles.main}
+          signInMethods={signInMethods.map(({ identifier }) => identifier)}
+        />
+      ) : (
+        <IdentifierSignInForm className={styles.main} signInMethods={signInMethods} />
+      )}
+    </>
+  );
 };
 
 export default Main;

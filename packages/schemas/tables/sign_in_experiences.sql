@@ -27,6 +27,7 @@ create table sign_in_experiences (
   mfa jsonb /* @use Mfa */ not null default '{}'::jsonb,
   adaptive_mfa jsonb /* @use AdaptiveMfa */ not null default '{}'::jsonb,
   trusted_device jsonb /* @use TrustedDevicePolicy */ not null default '{}'::jsonb,
+  show_last_sign_in_method boolean not null default false,
   single_sign_on_enabled boolean not null default false,
   /** Whether to expose SSO connector branding in the public sign-in experience before an email domain matches. */
   sso_branding_before_email_match boolean not null default true,

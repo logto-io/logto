@@ -1,4 +1,5 @@
 import * as SwaggerParser from '@apidevtools/swagger-parser';
+import { ManagementApiScope, managementApiScopeCatalog, PredefinedScope } from '@logto/schemas';
 import Validator from 'openapi-schema-validator';
 import { type OpenAPIV3 } from 'openapi-types';
 
@@ -68,5 +69,28 @@ describe('.well-known openapi.json endpoints', () => {
 
     expect(customData?.type).toBe('object');
     expect(customData?.additionalProperties).toBe(true);
+  });
+
+  it('documents built-in Management API scopes and per-operation security requirements', async () => {
+    const json = await adminTenantApi
+      .get('.well-known/management.openapi.json')
+      .json<OpenAPIV3.Document>();
+
+    const oauth2Scheme = json.components?.securitySchemes?.OAuth2 as
+      | OpenAPIV3.OAuth2SecurityScheme
+      | undefined;
+
+    expect(oauth2Scheme?.flows.clientCredentials?.scopes).toMatchObject({
+      [PredefinedScope.All]: 'All scopes',
+      ...Object.fromEntries(
+        managementApiScopeCatalog.map(({ name, description }) => [name, description])
+      ),
+    });
+    expect(json.security).toEqual([{ OAuth2: [PredefinedScope.All] }]);
+    expect(json.paths['/api/users']?.get?.security).toEqual([
+      { OAuth2: [ManagementApiScope.ReadUsers] },
+      { OAuth2: [PredefinedScope.All] },
+    ]);
+    expect(json.paths['/api/roles']?.post?.security).toBeUndefined();
   });
 });

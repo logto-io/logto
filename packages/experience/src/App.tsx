@@ -74,7 +74,7 @@ handleSearchParametersData();
 
 const App = () => {
   return (
-    <BrowserRouter>
+    <BrowserRouter useTransitions={false}>
       <PageContextProvider>
         <SettingsProvider>
           <UserInteractionContextProvider>

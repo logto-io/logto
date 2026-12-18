@@ -5,7 +5,6 @@ import { HTTPError } from 'ky';
 
 import { createResource } from '#src/api/index.js';
 import { createScope, deleteScope, getScopes, updateScope } from '#src/api/scope.js';
-import { isDevFeaturesEnabled } from '#src/constants.js';
 import { expectRejects } from '#src/helpers/index.js';
 import { generateName, generateScopeName } from '#src/utils.js';
 
@@ -19,14 +18,10 @@ describe('scopes', () => {
       expect.arrayContaining([expect.objectContaining(defaultManagementApi.scopes[0])])
     );
 
-    if (isDevFeaturesEnabled) {
-      expect(scopes).toHaveLength(1 + managementApiScopeCatalog.length);
-      expect(new Set(scopes.map(({ name }) => name))).toEqual(
-        new Set([PredefinedScope.All, ...managementApiScopeCatalog.map(({ name }) => name)])
-      );
-    } else {
-      expect(scopes).toHaveLength(1);
-    }
+    expect(scopes).toHaveLength(1 + managementApiScopeCatalog.length);
+    expect(new Set(scopes.map(({ name }) => name))).toEqual(
+      new Set([PredefinedScope.All, ...managementApiScopeCatalog.map(({ name }) => name)])
+    );
   });
 
   it('should create scope successfully', async () => {

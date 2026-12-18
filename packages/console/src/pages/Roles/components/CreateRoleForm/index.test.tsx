@@ -10,7 +10,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { type FullContext } from '@/contexts/SubscriptionDataProvider/types';
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils, resetMockEnv } from '@/test-utils/env';
 
 import CreateRoleForm from '.';
 
@@ -103,7 +103,6 @@ jest.mock('@/components/RoleScopesTransfer', () => ({
 describe('CreateRoleForm', () => {
   beforeEach(() => {
     resetMockEnv();
-    mockEnv({ isDevFeaturesEnabled: true });
   });
 
   it('clears Management API scopes when switching back to a user role', () => {

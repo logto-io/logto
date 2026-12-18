@@ -1,10 +1,15 @@
 import { httpCodeToMessage } from '@logto/core-kit';
-import { deduplicate, conditionalArray, cond } from '@silverhand/essentials';
+import { PredefinedScope } from '@logto/schemas';
+import { deduplicate, conditionalArray } from '@silverhand/essentials';
 import type Router from 'koa-router';
 import { type IMiddleware } from 'koa-router';
 import { type OpenAPIV3 } from 'openapi-types';
 
 import { type WithGuardConfig, isGuardMiddleware } from '#src/middleware/koa-guard.js';
+import {
+  isManagementApiPermissionMiddleware,
+  normalizeManagementApiPermissionPolicy,
+} from '#src/middleware/koa-management-api-permission.js';
 import { isPaginationMiddleware } from '#src/middleware/koa-pagination.js';
 import { zodTypeToSwagger } from '#src/utils/zod.js';
 
@@ -32,6 +37,46 @@ const advancedSearchPaths = new Set<string>([
   '/users',
   '/users/:userId/roles',
 ]);
+
+const buildOperationSecurity = (
+  stack: IMiddleware[],
+  firstSegment: string | undefined,
+  isAuthGuarded: boolean
+): OpenAPIV3.SecurityRequirementObject[] | undefined => {
+  if (firstSegment && anonymousPaths.has(firstSegment)) {
+    return [];
+  }
+
+  if (!isAuthGuarded) {
+    return;
+  }
+
+  const permissionMiddleware = stack.find((function_) =>
+    isManagementApiPermissionMiddleware(function_)
+  );
+
+  if (!permissionMiddleware) {
+    return;
+  }
+
+  const normalizedAlternatives = normalizeManagementApiPermissionPolicy(
+    permissionMiddleware.policy
+  );
+  const includesAll = normalizedAlternatives.some(
+    (scopes) => scopes.length === 1 && scopes[0] === PredefinedScope.All
+  );
+
+  // `PredefinedScope.All` satisfies every Management API policy; when a route requires only `all`,
+  // leave `security` undefined so it inherits the document-level `[{ OAuth2: ['all'] }]`.
+  if (includesAll && normalizedAlternatives.length === 1) {
+    return;
+  }
+
+  return [
+    ...normalizedAlternatives.map((scopes) => ({ OAuth2: [...scopes] })),
+    ...(includesAll ? [] : [{ OAuth2: [PredefinedScope.All] }]),
+  ];
+};
 
 // eslint-disable-next-line complexity
 const buildOperation = (
@@ -103,7 +148,7 @@ const buildOperation = (
     parameters: [...pathParameters, ...queryParameters],
     requestBody,
     responses,
-    security: cond(firstSegment && anonymousPaths.has(firstSegment) && []),
+    security: buildOperationSecurity(stack, firstSegment, isAuthGuarded),
   };
 };
 

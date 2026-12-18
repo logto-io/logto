@@ -105,6 +105,9 @@ const sign_up_and_sign_in = {
       link: '"Единая авторизация для предприятий"',
       suffix: ' для настройки дополнительных корпоративных коннекторов.',
     },
+    show_last_sign_in_method: 'Показывать последний способ входа',
+    show_last_sign_in_method_description:
+      'Отмечать для каждого приложения последний способ входа в этом браузере.',
     show_sso_branding_before_email_match:
       'Показывать названия и логотипы SSO-коннекторов до совпадения домена электронной почты',
     show_sso_branding_before_email_match_description:
