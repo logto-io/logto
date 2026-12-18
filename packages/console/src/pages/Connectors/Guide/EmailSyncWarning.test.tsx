@@ -1,5 +1,6 @@
 import { type ConnectorFactoryResponse } from '@logto/schemas';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { assert } from '@silverhand/essentials';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { Profiler } from 'react';
 import Modal from 'react-modal';
 import { MemoryRouter } from 'react-router-dom';
@@ -29,6 +30,13 @@ jest.mock('@/ds-components/CodeEditor', () => ({ __esModule: true, default: () =
 jest.mock('@/scss/modal.module.scss', () => ({}));
 
 const appData = { tenantEndpoint: new URL('https://tenant.example.com') };
+
+const getEmailSyncSwitch = () => {
+  const field = screen.getByText(emailSyncSwitch.label).closest<HTMLElement>('.field');
+  assert(field, new Error('Missing email sync field'));
+
+  return within(field).getByRole<HTMLInputElement>('checkbox');
+};
 
 const renderGuide = (factory: ConnectorFactoryResponse) => {
   const onClose = jest.fn();
@@ -81,7 +89,7 @@ it.each([
         formItems: [{ ...emailSyncSwitch, defaultValue }],
       })
     );
-    const checkbox = screen.getByRole<HTMLInputElement>('checkbox');
+    const checkbox = getEmailSyncSwitch();
     expect(checkbox.checked).toBe(defaultValue ?? false);
     if (defaultValue) {
       expect(onWarning).not.toHaveBeenCalled();
@@ -121,6 +129,6 @@ it.each([
 it('hides the setup warning when dev features are off', () => {
   mockEnv({ isDevFeaturesEnabled: false });
   renderGuide(createMockConnectorFactory());
-  expect(screen.getByRole<HTMLInputElement>('checkbox').checked).toBe(false);
+  expect(getEmailSyncSwitch().checked).toBe(false);
   expect(screen.queryByText(warning)).toBeNull();
 });
