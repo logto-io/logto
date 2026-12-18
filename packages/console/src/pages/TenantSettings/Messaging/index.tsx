@@ -151,7 +151,7 @@ function WalletControls({ wallet, isEligible, isEditable, onSaved }: WalletContr
     if (isEditable && (action === 'limit' || action === 'top-up')) {
       setDialog(action);
       params.delete('action');
-      navigate({ search: params.toString(), hash }, { replace: true });
+      void navigate({ search: params.toString(), hash }, { replace: true });
     }
   }, [isEditable, search, hash, navigate]);
 
