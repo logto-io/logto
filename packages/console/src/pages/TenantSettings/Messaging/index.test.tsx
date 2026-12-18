@@ -1,6 +1,6 @@
 import { runInThisContext } from 'node:vm';
 
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { HTTPError, type NormalizedOptions } from 'ky';
 import type * as React from 'react';
 import { toast } from 'react-hot-toast';
@@ -176,6 +176,7 @@ beforeEach(() => {
         entries: [
           {
             id: 'top-up',
+            stripeCheckoutSessionId: 'cs_1',
             amountMicroUsd: 20_000_000,
             feeMicroUsd: 1_100_000,
             stripeInvoiceId: null,
@@ -279,21 +280,79 @@ it('redirects old checkout links to credits without dropping the session or resu
   expect(screen.queryByText('admin_console.tenants.messaging.checkout_pending')).toBeNull();
 });
 
-it('revalidates wallet and ledger queries when retrying after checkout return', async () => {
+it('clears only the credited checkout parameters on the old return link', async () => {
+  const walletMutate = jest.fn();
+  mockWallet.mockReturnValue({ data: defaultWallet, mutate: walletMutate });
+  Reflect.set(HTMLElement.prototype, 'scrollIntoView', jest.fn());
+  const router = renderMessaging('/messaging?sessionId=cs_1&checkout=success&keep=1');
+
+  await waitFor(() => {
+    expect(router.state.location).toMatchObject({
+      pathname: '/subscription',
+      search: '?keep=1',
+      hash: '#messaging-credits',
+    });
+  });
+  expect(router.state.historyAction).toBe('REPLACE');
+  expect(walletMutate).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('admin_console.tenants.messaging.checkout_pending')).toBeNull();
+});
+
+it('ignores success without a checkout session', async () => {
+  renderMessaging('/subscription?checkout=success');
+  await screen.findByRole('button', { name: 'admin_console.tenants.messaging.invoice' });
+  expect(screen.queryByText('admin_console.tenants.messaging.checkout_pending')).toBeNull();
+});
+
+it('stops polling once a delayed top-up appears', async () => {
+  jest.useFakeTimers();
+  try {
+    mockApiGet.mockReturnValueOnce({ json: async () => ({ entries: [], totalCount: 0 }) });
+    const router = renderMessaging('/subscription?sessionId=cs_1&checkout=success');
+    await screen.findByText('admin_console.tenants.messaging.checkout_pending');
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+    await act(async () => {
+      jest.advanceTimersByTime(2000);
+    });
+    expect(router.state.location.search).toBe('');
+    expect(screen.queryByText('admin_console.tenants.messaging.checkout_pending')).toBeNull();
+    mockApiGet.mockClear();
+    await act(async () => {
+      jest.advanceTimersByTime(6000);
+    });
+    expect(mockApiGet).not.toHaveBeenCalled();
+  } finally {
+    jest.useRealTimers();
+  }
+});
+
+it('keeps another session pending until retry finds its own credit', async () => {
   const walletMutate = jest.fn();
   mockWallet.mockReturnValue({ data: defaultWallet, mutate: walletMutate });
 
-  renderMessaging('/subscription?sessionId=cs_1&checkout=success');
+  const router = renderMessaging('/subscription?sessionId=cs_2&checkout=success');
 
-  await screen.findByRole('button', { name: 'admin_console.tenants.messaging.invoice' });
-  mockApiGet.mockClear();
+  await screen.findByText('admin_console.tenants.messaging.checkout_pending');
+  expect(walletMutate).not.toHaveBeenCalled();
+  mockApiGet.mockReturnValueOnce({
+    json: async () => ({
+      entries: [
+        { id: 'newer', stripeCheckoutSessionId: 'cs_1', createdAt: '2026-12-10T08:30:00Z' },
+        { id: 'matching', stripeCheckoutSessionId: 'cs_2' },
+      ],
+      totalCount: 2,
+    }),
+  });
 
   await clickButton('general.retry');
 
-  expect(walletMutate).toHaveBeenCalledTimes(1);
   await waitFor(() => {
-    expect(mockApiGet).toHaveBeenCalledWith('/wallet/ledger', expect.anything());
+    expect(router.state.location.search).toBe('');
   });
+  expect(walletMutate).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('admin_console.tenants.messaging.checkout_pending')).toBeNull();
 });
 
 it('saves and discards SMS destination changes through the bottom action bar', async () => {

@@ -1,29 +1,60 @@
-import { useContext } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
-import { useSWRConfig } from 'swr';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
-import { getMessagingWalletKey } from '@/cloud/hooks/use-messaging';
-import { TenantsContext } from '@/contexts/TenantsProvider';
 import InlineNotification from '@/ds-components/InlineNotification';
 
+import { useTopUps } from './History';
+
 function CheckoutPending({ refreshWallet }: { readonly refreshWallet: () => Promise<unknown> }) {
-  const { currentTenantId } = useContext(TenantsContext);
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const [searchParams] = useSearchParams();
-  const { mutate } = useSWRConfig();
+  const { hash } = useLocation();
+  const navigate = useNavigate();
+  const sessionId =
+    searchParams.get('checkout') === 'success' ? searchParams.get('sessionId') : null;
+  const [isPolling, setIsPolling] = useState(false);
+  const { data, isLoading, isValidating, mutate } = useTopUps(1, isPolling ? 2000 : 0);
+  const isCredited = data?.entries.some((entry) => entry.stripeCheckoutSessionId === sessionId);
+  const pendingSession = !isLoading && !isCredited && sessionId;
 
-  if (searchParams.get('checkout') !== 'success') {
+  useEffect(() => {
+    if (!pendingSession) {
+      setIsPolling(false);
+      return;
+    }
+
+    setIsPolling(true);
+    const timeout = setTimeout(() => {
+      setIsPolling(false);
+    }, 30_000);
+    return () => {
+      clearTimeout(timeout);
+    };
+  }, [pendingSession]);
+
+  useEffect(() => {
+    if (!sessionId || !isCredited) {
+      return;
+    }
+
+    void refreshWallet();
+    const params = new URLSearchParams(searchParams);
+    params.delete('checkout');
+    params.delete('sessionId');
+    void navigate({ search: params.toString(), hash }, { replace: true });
+  }, [hash, isCredited, navigate, refreshWallet, searchParams, sessionId]);
+
+  if (!pendingSession) {
     return null;
   }
 
   return (
     <InlineNotification
       action="general.retry"
+      isActionLoading={isValidating}
       onClick={() => {
-        void refreshWallet();
-        const ledgerKeyPrefix = `${getMessagingWalletKey(currentTenantId)}/ledger`;
-        void mutate((key) => Array.isArray(key) && key[0] === ledgerKeyPrefix);
+        void mutate();
       }}
     >
       {t('tenants.messaging.checkout_pending')}
