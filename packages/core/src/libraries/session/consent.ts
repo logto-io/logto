@@ -1,4 +1,4 @@
-import { isBuiltInApplicationId, jsonObjectGuard } from '@logto/schemas';
+import { inSeconds, isBuiltInApplicationId, jsonObjectGuard } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import type { Context } from 'koa';
 import type { PromptDetail, Provider } from 'oidc-provider';
@@ -9,7 +9,6 @@ import { EnvSet } from '#src/env-set/index.js';
 import { markAppLevelAccessControlChecked } from '#src/oidc/application-access-control.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
 import { clearLegacyRejectedScopesFromGrant } from '#src/oidc/legacy-grant-rejection.js';
-import { getGrantTtlInSeconds } from '#src/oidc/utils.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -150,6 +149,7 @@ const resolveNewGrantExpiresIn = async (
   existingGrant: InstanceType<Provider['Grant']> | undefined,
   registeredClientId: string | undefined
 ): Promise<number | undefined> => {
+  // DEV: Customizable grant TTL per application
   if (
     !EnvSet.values.isDevFeaturesEnabled ||
     existingGrant !== undefined ||
@@ -160,7 +160,9 @@ const resolveNewGrantExpiresIn = async (
   }
 
   const application = await queries.applications.findApplicationById(registeredClientId);
-  return getGrantTtlInSeconds(application.customClientMetadata);
+  const { grantTtlInDays } = application.customClientMetadata;
+
+  return grantTtlInDays === undefined ? undefined : grantTtlInDays * inSeconds.oneDay;
 };
 
 const createGrant = (

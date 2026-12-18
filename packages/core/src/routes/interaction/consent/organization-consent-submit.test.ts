@@ -1,5 +1,5 @@
 import { ReservedResource, ReservedScope, UserScope } from '@logto/core-kit';
-import { defaultGrantTtlInDays, inSeconds, type Application } from '@logto/schemas';
+import { inSeconds, type Application } from '@logto/schemas';
 import { type ParameterizedContext } from 'koa';
 import { type Provider } from 'oidc-provider';
 
@@ -23,13 +23,7 @@ const { jest } = import.meta;
 
 type InteractionDetails = Awaited<ReturnType<Provider['interactionDetails']>>;
 
-const setupSubmitTest = ({
-  app = thirdPartyApp,
-  grantId,
-}: {
-  app?: Application;
-  grantId?: string;
-} = {}) => {
+const setupSubmitTest = (app: Application) => {
   const scope = `${ReservedScope.OpenId} ${ReservedScope.OfflineAccess} ${UserScope.Organizations} ${orgReadScope.name} ${orgApiReadScope.name}`;
   const interactionDetails = {
     jti: 'interaction-jti',
@@ -41,7 +35,6 @@ const setupSubmitTest = ({
       resource: [ReservedResource.Organization, apiResource.indicator],
     },
     prompt: { name: 'consent', reasons: ['consent_required'], details: {} },
-    ...(grantId ? { grantId } : {}),
   } as unknown as InteractionDetails;
 
   const provider = createMockProvider(jest.fn().mockResolvedValue(interactionDetails));
@@ -105,7 +98,7 @@ describe('submitIncrementalOrganizationConsent() grant TTL', () => {
       ...thirdPartyApp,
       customClientMetadata: { grantTtlInDays: 7 },
     };
-    const { ctx, provider, tenant, findApplicationById } = setupSubmitTest({ app });
+    const { ctx, provider, tenant, findApplicationById } = setupSubmitTest(app);
 
     await submitIncrementalOrganizationConsent({
       ctx,
@@ -123,67 +116,5 @@ describe('submitIncrementalOrganizationConsent() grant TTL', () => {
     const savedGrant = await provider.Grant.find(getSavedGrantId(provider));
     expect(savedGrant).toBeDefined();
     expect((savedGrant?.exp ?? 0) - (savedGrant?.iat ?? 0)).toBe(7 * inSeconds.oneDay);
-  });
-
-  it('falls back to defaultGrantTtlInDays when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
-    const app: Application = {
-      ...thirdPartyApp,
-      customClientMetadata: { grantTtlInDays: 7 },
-    };
-    const { ctx, provider, tenant } = setupSubmitTest({ app });
-
-    await submitIncrementalOrganizationConsent({
-      ctx,
-      tenant,
-      applicationId: app.id,
-      userId: mockUser.id,
-      organizationIds: [orgA.id],
-      missingOIDCScope: [UserScope.Organizations],
-      allMissingResourceScopes: {},
-    });
-
-    const savedGrant = await provider.Grant.find(getSavedGrantId(provider));
-    expect(savedGrant).toBeDefined();
-    expect((savedGrant?.exp ?? 0) - (savedGrant?.iat ?? 0)).toBe(
-      defaultGrantTtlInDays * inSeconds.oneDay
-    );
-  });
-
-  it('preserves existing grant exp without querying applications', async () => {
-    setDevFeaturesEnabled(true);
-    const app: Application = {
-      ...thirdPartyApp,
-      customClientMetadata: { grantTtlInDays: 7 },
-    };
-    const { ctx, provider, tenant, findApplicationById } = setupSubmitTest({ app });
-
-    const seededGrant = new provider.Grant({
-      accountId: mockUser.id,
-      clientId: app.id,
-      expiresIn: 60 * inSeconds.oneDay,
-    } as ConstructorParameters<typeof provider.Grant>[0]);
-    const existingGrantId = await seededGrant.save();
-    const persistedBefore = await provider.Grant.find(existingGrantId);
-    const originalExp = persistedBefore?.exp;
-
-    expect(originalExp).toBeDefined();
-
-    ctx.interactionDetails.grantId = existingGrantId;
-
-    await submitIncrementalOrganizationConsent({
-      ctx,
-      tenant,
-      applicationId: app.id,
-      userId: mockUser.id,
-      organizationIds: [orgA.id],
-      missingOIDCScope: [],
-      allMissingResourceScopes: {},
-    });
-
-    expect(findApplicationById).not.toHaveBeenCalled();
-
-    const updatedGrant = await provider.Grant.find(existingGrantId);
-    expect(updatedGrant?.exp).toBe(originalExp);
   });
 });

@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- OIDC utility helpers are colocated in one module. */
 import path from 'node:path';
 
 import { GoogleConnector } from '@logto/connector-kit';
@@ -13,9 +12,7 @@ import {
   ApplicationType,
   AuthenticationContextMode,
   customClientMetadataGuard,
-  defaultGrantTtlInDays,
   GrantType,
-  inSeconds,
   ExtraParamsKey,
   FirstScreen,
   experience,
@@ -25,7 +22,7 @@ import {
 import { condArray, conditional, removeUndefinedKeys, trySafe } from '@silverhand/essentials';
 import { type AllClientMetadata, type ClientAuthMethod, errors } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
+import type { EnvSet } from '#src/env-set/index.js';
 
 import { getEffectivePort } from './redirect-uri/utils.js';
 
@@ -126,21 +123,6 @@ export const validateCustomClientMetadata = (key: string, value: unknown) => {
   }
 
   throw new errors.InvalidClientMetadata(key);
-};
-
-/**
- * Resolve the OIDC Grant TTL in seconds for an application from its `customClientMetadata`.
- * Falls back to the default 180-day TTL when `grantTtlInDays` is unset or dev features are off.
- */
-export const getGrantTtlInSeconds = (
-  customClientMetadata?: Pick<CustomClientMetadata, 'grantTtlInDays'>
-): number => {
-  // DEV: Customizable grant TTL per application
-  const grantTtlInDays = EnvSet.values.isDevFeaturesEnabled
-    ? (customClientMetadata?.grantTtlInDays ?? defaultGrantTtlInDays)
-    : defaultGrantTtlInDays;
-
-  return grantTtlInDays * inSeconds.oneDay;
 };
 
 export const isOriginAllowed = (
@@ -442,4 +424,3 @@ export const buildConsentPromptUrl = (appId?: unknown): string => {
 
   return experience.routes.consent + searchParamString;
 };
-/* eslint-enable max-lines */

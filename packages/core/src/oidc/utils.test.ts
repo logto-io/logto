@@ -3,10 +3,8 @@ import {
   ApplicationType,
   AuthenticationContextMode,
   CustomClientMetadataKey,
-  defaultGrantTtlInDays,
   FirstScreen,
   GrantType,
-  inSeconds,
   InteractionMode,
   LogtoAcr,
   Theme,
@@ -20,7 +18,6 @@ import {
   isOriginAllowed,
   buildOidcClientMetadata,
   getConstantClientMetadata,
-  getGrantTtlInSeconds,
   validateCustomClientMetadata,
   buildLoginPromptUrl,
   parseSharedExperienceParams,
@@ -217,32 +214,6 @@ describe('validateMetadata', () => {
         validateCustomClientMetadata('grantTtlInDays', 30);
       }).not.toThrow();
     });
-  });
-});
-
-describe('getGrantTtlInSeconds()', () => {
-  afterEach(resetDevFeaturesEnabled);
-
-  it('returns configured grantTtlInDays in seconds when dev features are enabled', () => {
-    setDevFeaturesEnabled(true);
-
-    expect(getGrantTtlInSeconds({ grantTtlInDays: 7 })).toBe(7 * inSeconds.oneDay);
-    expect(getGrantTtlInSeconds({ grantTtlInDays: 365 })).toBe(365 * inSeconds.oneDay);
-  });
-
-  it('falls back to defaultGrantTtlInDays when unset', () => {
-    setDevFeaturesEnabled(true);
-
-    expect(getGrantTtlInSeconds()).toBe(defaultGrantTtlInDays * inSeconds.oneDay);
-    expect(getGrantTtlInSeconds({})).toBe(defaultGrantTtlInDays * inSeconds.oneDay);
-  });
-
-  it('falls back to defaultGrantTtlInDays when dev features are disabled', () => {
-    setDevFeaturesEnabled(false);
-
-    expect(getGrantTtlInSeconds({ grantTtlInDays: 7 })).toBe(
-      defaultGrantTtlInDays * inSeconds.oneDay
-    );
   });
 });
 

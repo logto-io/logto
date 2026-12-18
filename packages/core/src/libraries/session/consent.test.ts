@@ -1,6 +1,5 @@
 import {
   accountCenterApplicationId,
-  defaultGrantTtlInDays,
   demoAppApplicationId,
   deviceDemoAppApplicationId,
   inSeconds,
@@ -329,7 +328,7 @@ describe('consent', () => {
       });
     });
 
-    it('falls back to 180-day default when grantTtlInDays is unset', async () => {
+    it('omits expiresIn to use the provider default when grantTtlInDays is unset', async () => {
       setDevFeaturesEnabled(true);
       findApplicationById.mockResolvedValueOnce({ ...mockApplication, customClientMetadata: {} });
       const provider = createMockProvider(
@@ -339,10 +338,10 @@ describe('consent', () => {
 
       await runConsent({ provider });
 
+      expect(findApplicationById).toHaveBeenCalledWith('clientId');
       expect(grantConstructor).toHaveBeenCalledWith({
         accountId: mockUser.id,
         clientId: 'clientId',
-        expiresIn: defaultGrantTtlInDays * inSeconds.oneDay,
       });
     });
 
@@ -364,10 +363,6 @@ describe('consent', () => {
 
     it('preserves existing grant exp without querying applications', async () => {
       setDevFeaturesEnabled(true);
-      findApplicationById.mockResolvedValueOnce({
-        ...mockApplication,
-        customClientMetadata: { grantTtlInDays: 7 },
-      });
       const provider = createMockProvider();
       const seededGrant = new provider.Grant({
         accountId: mockUser.id,
