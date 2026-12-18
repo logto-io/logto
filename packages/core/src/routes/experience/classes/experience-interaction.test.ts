@@ -33,7 +33,7 @@ import {
 import { createMockUtils, pickDefault } from '@logto/shared/esm';
 import { conditional } from '@silverhand/essentials';
 
-import { mockSocialConnectors } from '#src/__mocks__/connector.js';
+import { mockGithubConnector, mockSocialConnectors } from '#src/__mocks__/connector.js';
 import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
 import { wellConfiguredSsoConnector } from '#src/__mocks__/sso.js';
 import {
@@ -424,6 +424,234 @@ describe('ExperienceInteraction class', () => {
   });
 
   describe('sign-in submission', () => {
+    it('returns only the original social connector when a second proof was required', async () => {
+      const { experienceInteraction, signInContext, signInTenant } = createSignInInteraction({
+        signInExperienceOverrides: { showLastSignInMethod: true },
+        interactionResult: {
+          authenticationProofs: [
+            federatedProof(AuthenticationProofRole.Identify),
+            passwordProof(AuthenticationProofRole.Identify),
+          ],
+          verificationRecords: [
+            {
+              id: 'password',
+              type: VerificationType.Password,
+              identifier: { type: SignInIdentifier.Email, value: mockEmail },
+              verified: true,
+            },
+            {
+              id: 'social',
+              type: VerificationType.Social,
+              connectorId: 'github',
+              socialUserInfo: { id: 'social-user-id' },
+            },
+          ],
+        },
+      });
+      jest
+        .spyOn(signInTenant.libraries.socials, 'getConnector')
+        .mockResolvedValue(mockGithubConnector);
+
+      await experienceInteraction.submit();
+
+      expect(signInContext.body).toEqual({
+        redirectTo: 'redirectTo',
+        signInMethod: { type: 'social', connectorId: 'github' },
+      });
+    });
+
+    it.each([
+      { dev: false, enabled: true },
+      { dev: true, enabled: false },
+      { dev: true, enabled: true },
+    ])(
+      'gates the sign-in method on both settings (dev=$dev, enabled=$enabled)',
+      async ({ dev, enabled }) => {
+        setDevFeaturesEnabled(dev);
+        const { experienceInteraction, signInContext } = createSignInInteraction({
+          signInExperienceOverrides: { showLastSignInMethod: enabled },
+          interactionResult: {
+            authenticationProofs: [passwordProof(AuthenticationProofRole.Identify)],
+            verificationRecords: [
+              {
+                id: 'password',
+                type: VerificationType.Password,
+                identifier: { type: SignInIdentifier.Email, value: mockEmail },
+                verified: true,
+              },
+            ],
+          },
+        });
+
+        await experienceInteraction.submit();
+
+        expect(signInContext.body).toStrictEqual({
+          redirectTo: 'redirectTo',
+          ...(dev &&
+            enabled && {
+              signInMethod: { type: 'identifier', identifier: SignInIdentifier.Email },
+            }),
+        });
+      }
+    );
+
+    it.each([
+      {
+        name: 'social registration',
+        proof: federatedProof(AuthenticationProofRole.Create),
+        record: {
+          type: VerificationType.Social,
+          connectorId: 'github',
+          socialUserInfo: { id: 'user' },
+        },
+        expected: { type: 'social', connectorId: 'github' },
+      },
+      {
+        name: 'SSO',
+        proof: federatedProof(AuthenticationProofRole.Identify),
+        record: {
+          type: VerificationType.EnterpriseSso,
+          connectorId: 'sso',
+          issuer: 'issuer',
+          enterpriseSsoUserInfo: { id: 'user' },
+        },
+        expected: { type: 'sso' },
+      },
+      {
+        name: 'passkey',
+        proof: passkeyProof(AuthenticationProofRole.Identify),
+        record: { type: VerificationType.SignInPasskey, userId: mockUser.id, verified: true },
+        expected: { type: 'passkey' },
+      },
+    ])('returns the hint for $name', async ({ proof, record, expected }) => {
+      const { experienceInteraction, signInContext, signInTenant } = createSignInInteraction({
+        interactionEvent:
+          proof.role === AuthenticationProofRole.Create
+            ? InteractionEvent.Register
+            : InteractionEvent.SignIn,
+        signInExperienceOverrides: { showLastSignInMethod: true },
+        interactionResult: {
+          authenticationProofs: [proof],
+          verificationRecords: [{ ...record, id: proof.id }],
+        },
+      });
+      jest
+        .spyOn(signInTenant.libraries.socials, 'getConnector')
+        .mockResolvedValue(mockGithubConnector);
+
+      await experienceInteraction.submit();
+      expect(signInContext.body).toEqual({ redirectTo: 'redirectTo', signInMethod: expected });
+    });
+
+    it.each(['original', 'replacement'])(
+      'clears the hint with the %s one-time token record',
+      async (id) => {
+        const { experienceInteraction, signInContext } = createSignInInteraction({
+          signInExperienceOverrides: { showLastSignInMethod: true },
+          interactionResult: {
+            authenticationProofs: [
+              {
+                id: 'original',
+                factor: AuthenticationFactor.Email,
+                role: AuthenticationProofRole.Identify,
+                amr: ['otp'],
+              },
+            ],
+            verificationRecords: [
+              {
+                id,
+                type: VerificationType.OneTimeToken,
+                verified: true,
+                identifier: { type: SignInIdentifier.Email, value: mockEmail },
+              },
+            ],
+          },
+        });
+
+        await experienceInteraction.submit();
+        expect(signInContext.body).toEqual({ redirectTo: 'redirectTo', signInMethod: null });
+      }
+    );
+
+    describe.each([
+      [SignInIdentifier.Email, AuthenticationFactor.Email, VerificationType.EmailVerificationCode],
+      [SignInIdentifier.Phone, AuthenticationFactor.Phone, VerificationType.PhoneVerificationCode],
+    ] as const)('%s code sign-in', (identifier, factor, type) => {
+      const record = {
+        type,
+        identifier: {
+          type: identifier,
+          value: identifier === SignInIdentifier.Email ? mockEmail : '1234567890',
+        },
+        templateType: TemplateType.SignIn,
+        verified: true,
+      };
+      const proof = {
+        id: 'original',
+        factor,
+        class: AuthenticationFactorClass.FirstFactor,
+        amr: ['otp'],
+        role: AuthenticationProofRole.Identify,
+      };
+      it.each(['original', 'replacement'])(
+        'keeps the hint with the %s verification record',
+        async (id) => {
+          const { experienceInteraction, signInContext } = createSignInInteraction({
+            signInExperienceOverrides: { showLastSignInMethod: true },
+            interactionResult: {
+              authenticationProofs: [proof],
+              verificationRecords: [{ ...record, id }],
+            },
+          });
+
+          await experienceInteraction.submit();
+          expect(signInContext.body).toEqual({
+            redirectTo: 'redirectTo',
+            signInMethod: { type: 'identifier', identifier },
+          });
+        }
+      );
+    });
+
+    it.each([
+      {
+        name: 'remembers username when registering via the profile',
+        identifier: SignInIdentifier.Username,
+        user: { ...mockUser, username: 'new-user' },
+        expected: { type: 'identifier', identifier: SignInIdentifier.Username },
+      },
+      {
+        name: 'clears an old hint when the registered user has no password',
+        identifier: SignInIdentifier.Username,
+        user: {
+          ...mockUser,
+          username: 'new-user',
+          passwordEncrypted: null,
+          passwordEncryptionMethod: null,
+        },
+        expected: null,
+      },
+      {
+        name: 'clears an old hint when the registered user has no username',
+        identifier: SignInIdentifier.Email,
+        user: { ...mockUser, username: null },
+        expected: null,
+      },
+    ])('$name without an identify or create proof', async ({ identifier, user, expected }) => {
+      const { experienceInteraction, signInContext } = createSignInInteraction({
+        interactionEvent: InteractionEvent.Register,
+        signInExperienceOverrides: {
+          showLastSignInMethod: true,
+          signUp: { identifiers: [identifier], password: false, verify: false },
+        },
+        interactionResult: { authenticationProofs: [passwordProof(AuthenticationProofRole.Bind)] },
+        user,
+      });
+
+      await experienceInteraction.submit();
+      expect(signInContext.body).toEqual({ redirectTo: 'redirectTo', signInMethod: expected });
+    });
+
     it('runs PostSignIn action before provider interaction result', async () => {
       const { experienceInteraction, provider, runAction, runActionHandler, getUserContext } =
         createSignInInteraction();
@@ -498,8 +726,9 @@ describe('ExperienceInteraction class', () => {
     it('seeds the context a registration established into the login result', async () => {
       // An email + password registration: `createUser()` consumed the email code and the profile
       // established the password.
-      const { experienceInteraction, provider } = createSignInInteraction({
+      const { experienceInteraction, provider, signInContext } = createSignInInteraction({
         interactionEvent: InteractionEvent.Register,
+        signInExperienceOverrides: { showLastSignInMethod: true },
         interactionResult: {
           authenticationProofs: [
             {
@@ -516,6 +745,10 @@ describe('ExperienceInteraction class', () => {
 
       await experienceInteraction.submit();
 
+      expect(signInContext.body).toHaveProperty('signInMethod', {
+        type: 'identifier',
+        identifier: SignInIdentifier.Email,
+      });
       expect(provider.interactionResult).toHaveBeenCalledWith(
         expect.anything(),
         expect.anything(),

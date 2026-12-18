@@ -8,6 +8,8 @@ import { useDebouncedLoader } from 'use-debounced-loader';
 import PageContext from '@/Providers/PageContextProvider/PageContext';
 import WebAuthnContext from '@/Providers/WebAuthnContextProvider/WebAuthnContext';
 import PasskeyIcon from '@/assets/icons/passkey-icon.svg?react';
+import LastSignInBadge from '@/components/LastSignInBadge';
+import badgeStyles from '@/components/LastSignInBadge/index.module.scss';
 import usePasskeySignIn from '@/hooks/use-passkey-sign-in';
 import useSubmitInteractionErrorHandler from '@/hooks/use-submit-interaction-error-handler';
 import RotatingRingIcon from '@/shared/components/Button/RotatingRingIcon';
@@ -15,7 +17,11 @@ import buttonStyles from '@/shared/components/Button/index.module.scss';
 
 import styles from './index.module.scss';
 
-const PasskeySignInButton = () => {
+type Props = {
+  readonly isLastUsed?: boolean;
+};
+
+const PasskeySignInButton = ({ isLastUsed }: Props) => {
   const { t } = useTranslation();
   const { isPreview } = useContext(PageContext);
   const {
@@ -30,6 +36,7 @@ const PasskeySignInButton = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isLoadingActive = useDebouncedLoader(isSubmitting, 300);
+  const title = t('action.sign_in_with', { name: t('mfa.webauthn').toLowerCase() });
   const isDisabled = isPreparing || !authenticationOptions || isPasskeyFlowProcessing;
 
   const preSignInErrorHandler = useSubmitInteractionErrorHandler(InteractionEvent.SignIn, {
@@ -73,6 +80,7 @@ const PasskeySignInButton = () => {
         buttonStyles.secondary,
         buttonStyles.large,
         styles.button,
+        isLastUsed && badgeStyles.withBadge,
         isDisabled && !isPreview && buttonStyles.disabled
       )}
       type="button"
@@ -86,9 +94,10 @@ const PasskeySignInButton = () => {
       )}
       <div className={styles.name}>
         <div className={styles.placeHolder} />
-        <span>{t('action.sign_in_with', { name: t('mfa.webauthn').toLowerCase() })}</span>
+        <span>{title}</span>
         <div className={styles.placeHolder} />
       </div>
+      {isLastUsed && <LastSignInBadge />}
     </button>
   );
 };

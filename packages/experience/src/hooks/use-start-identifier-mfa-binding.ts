@@ -53,14 +53,14 @@ const useStartIdentifierMfaBinding = ({ replace, submitErrorHandlers }: Options 
       flowState: MfaFlowState
     ) => {
       if (isFactorBoundInSuggestion(factor, flowState)) {
-        navigate({ pathname: `/${UserMfaFlow.MfaBinding}` }, { replace, state: flowState });
+        void navigate({ pathname: `/${UserMfaFlow.MfaBinding}` }, { replace, state: flowState });
         return;
       }
 
       const maskedIdentifier = flowState.maskedIdentifiers?.[factor];
 
       if (!maskedIdentifier) {
-        navigate(
+        void navigate(
           { pathname: `/${UserMfaFlow.MfaBinding}/${factor}` },
           { replace, state: flowState }
         );
@@ -122,7 +122,7 @@ const useStartIdentifierMfaBinding = ({ replace, submitErrorHandlers }: Options 
 
       if (sendResult) {
         setVerificationId(verificationType, sendResult.verificationId);
-        navigate(
+        void navigate(
           { pathname: `/${UserMfaFlow.MfaBinding}/${factor}` },
           { replace, state: flowState }
         );

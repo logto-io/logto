@@ -101,6 +101,9 @@ const sign_up_and_sign_in = {
       link: '"SSO سازمانی"',
       suffix: 'بروید تا رابط‌های سازمانی بیشتری تنظیم کنید.',
     },
+    show_last_sign_in_method: 'نمایش آخرین روش ورود',
+    show_last_sign_in_method_description:
+      'برای هر برنامه، آخرین روش ورود استفاده‌شده در این مرورگر را مشخص کنید.',
     show_sso_branding_before_email_match:
       'نمایش نام‌ها و لوگوهای اتصال‌دهنده‌های SSO قبل از تطابق دامنه ایمیل',
     show_sso_branding_before_email_match_description:

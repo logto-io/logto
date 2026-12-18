@@ -1,6 +1,6 @@
 const mfa = {
   totp: 'Одноразовый пароль приложения для аутентификации',
-  webauthn: 'Пароль',
+  webauthn: 'Passkey',
   backup_code: 'Резервный код',
   email_verification_code: 'Код подтверждения по электронной почте',
   phone_verification_code: 'Код подтверждения по SMS',

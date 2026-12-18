@@ -82,7 +82,7 @@ function Details({ id }: Props) {
                     icon: <CardIcon />,
                     onClick: () => {
                       // Each personal subscription opens its own billing portal there.
-                      navigate(GlobalRoute.EnterpriseSubscription);
+                      void navigate(GlobalRoute.EnterpriseSubscription);
                     },
                   }
                 : undefined

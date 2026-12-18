@@ -80,7 +80,7 @@ const membersPath = '/console/tenant-settings/members';
 function TestRoutes() {
   return useRoutes([
     {
-      path: membersPath,
+      path: `${membersPath}/*`,
       element: <TenantMembers />,
       children: [
         { index: true, element: <div>Members list</div> },
@@ -103,7 +103,6 @@ const renderMembers = async (entry: 'members' | 'invitations' | 'empty') => {
         }}
       >
         <MemoryRouter
-          future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
           initialEntries={[entry === 'members' ? membersPath : `${membersPath}/invitations`]}
         >
           <TestRoutes />
@@ -177,5 +176,26 @@ describe('tenant invitation creation', () => {
 
     const cell = screen.getByText(invitation.invitee);
     expect(cell.closest('tr')?.textContent).toContain(OrganizationInvitationStatus.Pending);
+  });
+});
+
+describe('tenant member tabs', () => {
+  beforeEach(() => {
+    mockGetInvitations.mockReset().mockResolvedValue([]);
+  });
+
+  it('stays on invitations when clicking the active tab and switches back to members', async () => {
+    await renderMembers('invitations');
+
+    const emptyPlaceholder = 'admin_console.tenant_members.invitation_empty_placeholder.title';
+    expect(await screen.findByText(emptyPlaceholder)).not.toBeNull();
+
+    fireEvent.click(
+      screen.getByRole('button', { name: 'admin_console.tenant_members.invitations' })
+    );
+    expect(screen.getByText(emptyPlaceholder)).not.toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'admin_console.tenant_members.members' }));
+    expect(await screen.findByText('Members list')).not.toBeNull();
   });
 });

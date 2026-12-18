@@ -907,6 +907,17 @@ describe('sign-in experience routes with dev features disabled', () => {
     (EnvSet.values as { isProduction: boolean }).isProduction = originalIsProduction;
   });
 
+  it('filters out the last sign-in method setting while updating other fields', async () => {
+    const { requester, updateDefaultSignInExperience } = createDevFeaturesDisabledRequester();
+    const response = await requester
+      .patch('/sign-in-exp')
+      .send({ showLastSignInMethod: true, singleSignOnEnabled: false });
+
+    expect(response.status).toEqual(200);
+    expect(response.body).toHaveProperty('showLastSignInMethod', false);
+    expect(updateDefaultSignInExperience).toHaveBeenCalledWith({ singleSignOnEnabled: false });
+  });
+
   it('should include trusted-device policy in GET response', async () => {
     const trustedDevice = { enabled: true, durationDays: 90 };
     const { requester } = createDevFeaturesDisabledRequester({

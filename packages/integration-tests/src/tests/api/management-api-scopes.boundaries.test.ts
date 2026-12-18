@@ -4,27 +4,23 @@ import {
   ApplicationType,
   defaultTenantId,
   GrantType,
-  isManagementApi,
   ManagementApiScope,
-  managementApiScopeCatalog,
   PredefinedScope,
   RoleType,
-  type Resource,
   type Scope,
   type SubjectTokenResponse,
 } from '@logto/schemas';
-import { formUrlEncodedHeaders, generateStandardId } from '@logto/shared';
+import { formUrlEncodedHeaders } from '@logto/shared';
 import { assertEnv } from '@silverhand/essentials';
 import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 
-import { authedAdminApi, oidcApi } from '#src/api/api.js';
+import { oidcApi } from '#src/api/api.js';
 import {
   assignRolesToApplication,
   createApplicationWithSecret,
   deleteApplication,
 } from '#src/api/application.js';
-import { getResources } from '#src/api/resource.js';
-import { assignScopesToRole, createRole, deleteRole } from '#src/api/role.js';
+import { createRole, deleteRole } from '#src/api/role.js';
 import { expectRejects } from '#src/helpers/index.js';
 import {
   createBearerApi,
@@ -37,17 +33,11 @@ import {
 import { OrganizationApiTest } from '#src/helpers/organization.js';
 import { runAsTenant } from '#src/helpers/tenant-role.js';
 import { UserApiTest } from '#src/helpers/user.js';
-import {
-  devFeatureDisabledTest,
-  devFeatureTest,
-  generateTestName,
-  generateUsername,
-  getAccessTokenPayload,
-} from '#src/utils.js';
+import { generateTestName, generateUsername, getAccessTokenPayload } from '#src/utils.js';
 
 const impersonationTokenType = 'urn:logto:token-type:impersonation_token';
 
-devFeatureTest.describe('Management API scope boundaries and impersonation isolation', () => {
+describe('Management API scope boundaries and impersonation isolation', () => {
   const organizationApi = new OrganizationApiTest();
   const userApi = new UserApiTest();
 
@@ -235,143 +225,6 @@ devFeatureTest.describe('Management API scope boundaries and impersonation isola
       });
     } finally {
       await Promise.allSettled([deleteApplication(exchangeApp.id), subjectTokenClient.cleanUp()]);
-    }
-  });
-});
-
-devFeatureDisabledTest.describe('Management API flag-off scope hiding and blocking', () => {
-  /* eslint-disable @silverhand/fp/no-let -- initialized in beforeAll */
-  let pool: DatabasePool;
-  /* eslint-enable @silverhand/fp/no-let */
-
-  beforeAll(async () => {
-    /* eslint-disable @silverhand/fp/no-mutation -- initialized in beforeAll */
-    pool = await createPool(assertEnv('DB_URL'), {
-      interceptors: createInterceptorsPreset(),
-    });
-    /* eslint-enable @silverhand/fp/no-mutation */
-  });
-
-  afterAll(async () => {
-    await pool.end();
-  });
-
-  it('hides backfilled scopes, blocks issuance, and preserves `all` when flag off', async () => {
-    const resources = await getResources();
-    const managementApiResource = resources.find(({ indicator }) => isManagementApi(indicator));
-    assert(managementApiResource, 'Expected tenant Management API resource');
-
-    // Verify fine-grained catalog rows exist in the DB so hiding/blocking assertions are non-vacuous.
-    const databaseScopes = await runAsTenant(pool, defaultTenantId, async (tx) =>
-      tx.any<{ id: string; name: string }>(sql`
-        select id, name
-        from scopes
-        where tenant_id = ${defaultTenantId}
-          and resource_id = ${managementApiResource.id}
-      `)
-    );
-    const databaseScopeByName = new Map(databaseScopes.map((scope) => [scope.name, scope]));
-    const databaseAllScope = databaseScopeByName.get(PredefinedScope.All);
-    const databaseReadUsersScope = databaseScopeByName.get(ManagementApiScope.ReadUsers);
-    assert(databaseAllScope, 'Expected `all` scope in DB');
-    assert(databaseReadUsersScope, 'Expected seeded `read:users` scope in DB');
-    expect(databaseScopes.length).toBeGreaterThanOrEqual(1 + managementApiScopeCatalog.length);
-
-    // 1. Both resource listing endpoints expose ONLY `all` and preserve accurate pagination counts.
-    const resourcesWithScopes = await authedAdminApi
-      .get('resources', { searchParams: { includeScopes: 'true', hasScopes: 'true' } })
-      .json<Array<Resource & { scopes: Scope[] }>>();
-    const mapiWithScopes = resourcesWithScopes.find(({ id }) => id === managementApiResource.id);
-    expect(mapiWithScopes).toBeDefined();
-    expect(mapiWithScopes?.scopes.map(({ name }) => name)).toEqual([PredefinedScope.All]);
-
-    const scopesResponse = await authedAdminApi.get(
-      `resources/${managementApiResource.id}/scopes`,
-      { searchParams: { page: '1', page_size: '100' } }
-    );
-    expect(scopesResponse.headers.get('total-number')).toBe('1');
-    const visibleScopes = await scopesResponse.json<Scope[]>();
-    expect(visibleScopes.map(({ name }) => name)).toEqual([PredefinedScope.All]);
-
-    // 2. Role creation and scope assignment reject hidden built-in Management API scope IDs.
-    await expectRejects(
-      createRole({
-        name: generateTestName(),
-        type: RoleType.MachineToMachine,
-        scopeIds: [databaseReadUsersScope.id],
-      }),
-      {
-        code: 'entity.not_exists_with_id',
-        status: 404,
-      }
-    );
-
-    const [m2mApp, emptyRole, allRole, legacyAllApp] = await Promise.all([
-      createApplicationWithSecret(generateTestName(), ApplicationType.MachineToMachine),
-      createRole({
-        name: generateTestName(),
-        type: RoleType.MachineToMachine,
-      }),
-      createRole({
-        name: generateTestName(),
-        type: RoleType.MachineToMachine,
-        scopeIds: [databaseAllScope.id],
-      }),
-      createApplicationWithSecret(generateTestName(), ApplicationType.MachineToMachine),
-    ]);
-
-    try {
-      await expectRejects(assignScopesToRole([databaseReadUsersScope.id], emptyRole.id), {
-        code: 'entity.not_exists_with_id',
-        status: 404,
-      });
-
-      // 3. Seed a direct DB `roles_scopes` grant for `read:users` and verify OIDC refuses to issue
-      //    the scope and Management API rejects the resulting token with 403.
-      await assignRolesToApplication(m2mApp.id, [emptyRole.id]);
-      await runAsTenant(pool, defaultTenantId, async (tx) => {
-        await tx.query(sql`
-          insert into roles_scopes (tenant_id, id, role_id, scope_id)
-          values (
-            ${defaultTenantId},
-            ${generateStandardId()},
-            ${emptyRole.id},
-            ${databaseReadUsersScope.id}
-          )
-        `);
-      });
-
-      const scopedAttempt = await requestRawManagementApiToken(
-        m2mApp,
-        managementApiResource.indicator,
-        ManagementApiScope.ReadUsers
-      );
-      expect(scopedAttempt.scope).toBeUndefined();
-      expect(getAccessTokenPayload(scopedAttempt.access_token).scope).toBeUndefined();
-
-      await expectRejects(createBearerApi(scopedAttempt.access_token).get('users'), {
-        code: 'auth.forbidden',
-        status: 403,
-      });
-
-      // 4. Legacy `all` M2M token continues working normally with flag off.
-      await assignRolesToApplication(legacyAllApp.id, [allRole.id]);
-      const allToken = await requestRawManagementApiToken(
-        legacyAllApp,
-        managementApiResource.indicator,
-        PredefinedScope.All
-      );
-      expect(allToken.scope).toBe(PredefinedScope.All);
-
-      const usersResponse = await createBearerApi(allToken.access_token).get('users');
-      expect(usersResponse.status).toBe(200);
-    } finally {
-      await Promise.allSettled([
-        deleteApplication(m2mApp.id),
-        deleteApplication(legacyAllApp.id),
-        deleteRole(emptyRole.id),
-        deleteRole(allRole.id),
-      ]);
     }
   });
 });

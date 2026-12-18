@@ -9,7 +9,6 @@ import QuotaGuardFooter from '@/components/QuotaGuardFooter';
 import RoleScopesTransfer from '@/components/RoleScopesTransfer';
 import { countQuotaScopes } from '@/components/RoleScopesTransfer/utils';
 import SkuName from '@/components/SkuName';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import Button from '@/ds-components/Button';
 import FormField from '@/ds-components/FormField';
@@ -54,11 +53,11 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
     }
   };
 
-  // Fine-grained Management API access: exclude built-in Management API scopes from
-  // `scopesPerRoleLimit` when dev features are enabled (matching Core `POST /roles/:id/scopes`).
+  // Exclude built-in Management API scopes from `scopesPerRoleLimit` (matching Core
+  // `POST /roles/:id/scopes`).
   const quotaScopeCount = countQuotaScopes(scopes);
   const shouldSkipManagementApiOnlyQuotaCheck =
-    isDevFeaturesEnabled && roleType === RoleType.MachineToMachine && quotaScopeCount === 0;
+    roleType === RoleType.MachineToMachine && quotaScopeCount === 0;
 
   const shouldBlockScopeAssignment =
     !shouldSkipManagementApiOnlyQuotaCheck &&
@@ -80,8 +79,7 @@ function AssignPermissionsModal({ roleId, roleType, onClose }: Props) {
       <ModalLayout
         title="role_details.permission.assign_title"
         subtitle={
-          // Fine-grained Management API access: clarify multi-role scope union behavior for M2M roles.
-          isDevFeaturesEnabled && roleType === RoleType.MachineToMachine
+          roleType === RoleType.MachineToMachine
             ? 'role_details.permission.assign_m2m_subtitle'
             : 'role_details.permission.assign_subtitle'
         }

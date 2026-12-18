@@ -12,7 +12,6 @@ import { z } from 'zod';
 
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -67,12 +66,7 @@ const mockM2mTokenWithScope = (scope: string) => {
 
 describe('Management API end-to-end scoped M2M admission and route boundaries', () => {
   beforeEach(() => {
-    setDevFeaturesEnabled(true);
     jwtVerify.mockReset();
-  });
-
-  afterEach(() => {
-    resetDevFeaturesEnabled();
   });
 
   it('allows standalone `create:subject_tokens` only on POST /subject-tokens and rejects every other mounted route with 403', async () => {
@@ -204,15 +198,6 @@ describe('Management API end-to-end scoped M2M admission and route boundaries', 
         data: { requiredScopes: [ManagementApiScope.DeleteOrganizations] },
       });
       expect(deleteById).not.toHaveBeenCalled();
-
-      // Confirm flag-off blocks the exact same scoped token at koaAuth.
-      setDevFeaturesEnabled(false);
-      const patchFlagOff = await client
-        .patch('/organizations/org-a')
-        .set('Authorization', 'Bearer scoped_token')
-        .send({ name: 'Blocked' });
-      expect(patchFlagOff.status).toBe(403);
-      expect(patchFlagOff.body).toMatchObject({ code: 'auth.forbidden' });
     } finally {
       server.close();
     }

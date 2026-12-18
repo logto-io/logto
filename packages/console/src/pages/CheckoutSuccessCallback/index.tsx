@@ -112,7 +112,7 @@ function CheckoutSuccessCallback() {
 
       // If the tenant is the current tenant, navigate to the callback page
       if (checkoutTenantId === currentTenantId) {
-        navigate(conditional(callbackPage) ?? consoleHomePage, { replace: true });
+        void navigate(conditional(callbackPage) ?? consoleHomePage, { replace: true });
         return;
       }
 

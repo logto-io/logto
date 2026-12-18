@@ -54,7 +54,7 @@ const connectors = [
 
 const renderPage = (getGrants = jest.fn().mockResolvedValue([]), data = connectors) => {
   const { container } = render(
-    <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
+    <MemoryRouter>
       <SWRConfig
         value={{
           provider: () => new Map(),

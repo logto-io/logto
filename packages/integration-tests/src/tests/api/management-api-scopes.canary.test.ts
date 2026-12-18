@@ -60,7 +60,7 @@ import {
 import { createOneTimeToken, deleteOneTimeTokenById } from '#src/api/one-time-token.js';
 import { createRole, deleteRole } from '#src/api/role.js';
 import { SsoConnectorApi } from '#src/api/sso-connector.js';
-import { logtoUrl } from '#src/constants.js';
+import { isDevFeaturesEnabled, logtoUrl } from '#src/constants.js';
 import { expectRejects } from '#src/helpers/index.js';
 import {
   allReadOnlyManagementApiScopes,
@@ -75,13 +75,7 @@ import {
 import { OrganizationApiTest } from '#src/helpers/organization.js';
 import { runAsTenant } from '#src/helpers/tenant-role.js';
 import { UserApiTest } from '#src/helpers/user.js';
-import {
-  devFeatureTest,
-  generateEmail,
-  generatePassword,
-  generateTestName,
-  generateUsername,
-} from '#src/utils.js';
+import { generateEmail, generatePassword, generateTestName, generateUsername } from '#src/utils.js';
 
 const canaryPrefix = `canary_mapi_${generateStandardId(6)}`;
 const makeCanary = (label: string) => `${canaryPrefix}_${label}_${generateStandardId(8)}`;
@@ -188,7 +182,7 @@ const captchaVariants: ReadonlyArray<{ canaryKey: string; config: CaptchaConfig 
   },
 ];
 
-devFeatureTest.describe('Management API dynamic credential canary leak suite', () => {
+describe('Management API dynamic credential canary leak suite', () => {
   const userApi = new UserApiTest();
   const organizationApi = new OrganizationApiTest();
   const ssoConnectorApi = new SsoConnectorApi();
@@ -597,7 +591,10 @@ devFeatureTest.describe('Management API dynamic credential canary leak suite', (
         { path: `applications/${canaryApp.id}/roles` },
         { path: `applications/${canaryApp.id}/organizations` },
         { path: `applications/${canaryApp.id}/access-control` },
-        { path: `applications/${canaryApp.id}/provider-token-grants` },
+        // Provider token grants are guarded behind dev features separately.
+        ...(isDevFeaturesEnabled
+          ? [{ path: `applications/${canaryApp.id}/provider-token-grants` }]
+          : []),
         { path: `roles/${canaryRole.id}/applications` },
         { path: `organizations/${canaryOrgId}/applications` },
         // Users, PATs & handler-suppressed query switches
@@ -757,13 +754,16 @@ devFeatureTest.describe('Management API dynamic credential canary leak suite', (
       assertNoCanaryLeak(`GET /logs/${logId}`, log, canaries);
     }
 
-    // Credential-retrieval GET route stays `all`-only even when holding every `read:*` scope.
-    await expectForbiddenWithRequiredScopes(
-      readOnlyClient.api.get(
-        `users/${canaryUserId}/social-connectors/${canaryConnectorId}/access-token`
-      ),
-      [PredefinedScope.All]
-    );
+    // Provider access token retrieval is guarded behind dev features separately.
+    if (isDevFeaturesEnabled) {
+      // Credential-retrieval GET route stays `all`-only even when holding every `read:*` scope.
+      await expectForbiddenWithRequiredScopes(
+        readOnlyClient.api.get(
+          `users/${canaryUserId}/social-connectors/${canaryConnectorId}/access-token`
+        ),
+        [PredefinedScope.All]
+      );
+    }
   });
 
   it('masks CAPTCHA config.secretKey across all provider variants', async () => {

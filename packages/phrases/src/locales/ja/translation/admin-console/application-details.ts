@@ -244,8 +244,6 @@ const application_details = {
     deleted: '{{name}} がこのマシン対マシンアプリから正常に削除されました。',
     assign_title: '{{name}}にマシン間の役割を割り当てる',
     assign_subtitle:
-      'マシン対マシンアプリは、関連する API リソースにアクセスするためにマシン対マシンタイプの役割が必要です。',
-    assign_subtitle_with_union:
       'マシン間アプリが関連するAPIリソースにアクセスするには、マシン間ロールが必要です。複数のロールが割り当てられている場合、アプリはすべてのロールの権限を合わせたアクセス権を受け取ります。',
     assign_role_field: 'マシン間の役割を割り当てる',
     role_search_placeholder: '役割名で検索',

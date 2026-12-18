@@ -237,8 +237,6 @@ const application_details = {
     deleted: '{{name}}이(가) 이 머신 간 앱에서 성공적으로 제거되었어요.',
     assign_title: '{{name}}에게 머신 간 역할 할당',
     assign_subtitle:
-      '머신 간 애플리케이션은 관련 API 리소스에 액세스하기 위해 머신 간 유형의 역할을 가져야 합니다.',
-    assign_subtitle_with_union:
       '머신 투 머신 앱이 관련 API 리소스에 액세스하려면 머신 투 머신 역할이 필요합니다. 여러 역할이 할당된 경우 앱은 모든 역할의 권한을 합친 권한을 받습니다.',
     assign_role_field: '머신 간 역할 할당',
     role_search_placeholder: '역할 이름으로 검색',

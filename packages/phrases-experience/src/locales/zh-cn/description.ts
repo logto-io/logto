@@ -53,6 +53,8 @@ const description = {
   continue_with_more_information: '为保障你的账号安全，需要你补充以下信息。',
   create_your_account: '注册你的账号',
   sign_in_to_your_account: '登录你的账号',
+  last_used: '上次登录',
+  last_sign_in_method: '上次使用{{method}}登录',
   device_activation: '设备激活',
   device_activation_description: '输入你设备上显示的代码。确认代码匹配后，继续在此设备上登录。',
   device_activation_error_description: '输入你设备上显示的代码。',

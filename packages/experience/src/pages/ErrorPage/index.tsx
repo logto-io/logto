@@ -52,7 +52,7 @@ const ErrorPage = ({
     }
 
     if (action.to) {
-      navigate(action.to, { replace: action.replace });
+      void navigate(action.to, { replace: action.replace });
     }
   };
 
@@ -63,7 +63,7 @@ const ErrorPage = ({
         <NavBar
           isHidden={isNavbarHidden}
           onBack={() => {
-            navigate(-1);
+            void navigate(-1);
           }}
         />
       )}

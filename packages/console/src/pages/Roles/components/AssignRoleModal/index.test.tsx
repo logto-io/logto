@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils, resetMockEnv } from '@/test-utils/env';
 
 import AssignRoleModal from '.';
 
@@ -48,23 +48,7 @@ describe('AssignRoleModal', () => {
     resetMockEnv();
   });
 
-  it('clarifies multi-role scope union for M2M roles when flag is on', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
-    render(
-      <MemoryRouter>
-        <AssignRoleModal role={m2mRole} onClose={jest.fn()} />
-      </MemoryRouter>
-    );
-
-    expect(
-      screen.getByText('admin_console.role_details.applications.assign_subtitle_with_union')
-    ).toBeTruthy();
-  });
-
-  it('keeps the original M2M subtitle when flag is off', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-
+  it('clarifies multi-role scope union for M2M roles', () => {
     render(
       <MemoryRouter>
         <AssignRoleModal role={m2mRole} onClose={jest.fn()} />
@@ -76,9 +60,7 @@ describe('AssignRoleModal', () => {
     ).toBeTruthy();
   });
 
-  it('keeps the user subtitle for user roles when flag is on', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
+  it('keeps the user subtitle for user roles', () => {
     render(
       <MemoryRouter>
         <AssignRoleModal role={userRole} onClose={jest.fn()} />
