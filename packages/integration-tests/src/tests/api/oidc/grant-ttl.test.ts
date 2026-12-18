@@ -22,6 +22,7 @@ import {
   assertRefreshTokenInvalidGrant,
   createAppAndSignInWithPassword,
   refreshTokens,
+  seedApplicationGrantTtl,
 } from '#src/helpers/session.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
 import { runAsTenant } from '#src/helpers/tenant-role.js';
@@ -218,15 +219,7 @@ devFeatureDisabledTest.it(
     });
 
     try {
-      // Simulate disabling dev features after the application was configured.
-      await runAsTenant(pool, defaultTenantId, async (transaction) =>
-        transaction.one(sql`
-          update applications
-          set custom_client_metadata = custom_client_metadata || ${sql.jsonb({ grantTtlInDays: 7 })}
-          where tenant_id = ${defaultTenantId} and id = ${app.id}
-          returning id
-        `)
-      );
+      await seedApplicationGrantTtl(pool, app.id, 7);
       const stored = await getApplication(app.id);
       expect(stored.customClientMetadata.grantTtlInDays).toBe(7);
       const client = await initClientAndSignInForDefaultTenant(
