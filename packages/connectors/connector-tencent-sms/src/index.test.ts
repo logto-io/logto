@@ -61,4 +61,29 @@ describe('sendMessage()', () => {
       })
     );
   });
+
+  it('should fall back to the generic template when the usage type has none', async () => {
+    const connector = await createConnector({ getConfig });
+    await connector.sendMessage(
+      {
+        to: phoneTest,
+        type: TemplateType.OrganizationInvitation,
+        payload: { code: codeTest },
+      },
+      {
+        ...mockedConnectorConfig,
+        templates: mockedConnectorConfig.templates.map((template) =>
+          template.usageType === TemplateType.Generic
+            ? { ...template, templateCode: 'GenericTemplateCode' }
+            : template
+        ),
+      }
+    );
+    expect(sendSmsRequest).toHaveBeenCalledWith(
+      'GenericTemplateCode',
+      [codeTest],
+      phoneTest,
+      expect.anything()
+    );
+  });
 });
