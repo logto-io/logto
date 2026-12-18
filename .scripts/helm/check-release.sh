@@ -6,7 +6,7 @@ manifest_exists() {
   local repository=$1 tag=$2 scope=$3 token status
   token=$(curl -fsS -u "$GITHUB_ACTOR:$GH_TOKEN" \
     "https://ghcr.io/token?service=ghcr.io&scope=repository:logto-io/$repository:$scope" |
-    jq -er .token) || exit 1
+    jq -er .token) || { echo "::error::Could not get a GHCR token for $repository"; exit 1; }
   status=$(curl -sS --head -o /dev/null -w '%{http_code}' \
     -H "Authorization: Bearer $token" \
     -H 'Accept: application/vnd.oci.image.manifest.v1+json, application/vnd.oci.image.index.v1+json' \
@@ -32,7 +32,7 @@ if manifest_exists charts/logto "$version" pull,push; then
 fi
 
 if ! manifest_exists logto "$app_version" pull; then
-  echo "::notice::Waiting for the release workflow to publish logto:$app_version"
+  echo "::warning::logto:$app_version is not published yet, so chart $version was skipped. If the release tag does not include chart $version, run Helm Release on master after the release."
   exit 0
 fi
 
