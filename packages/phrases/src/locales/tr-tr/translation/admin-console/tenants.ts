@@ -20,7 +20,9 @@ const tenants = {
     ready: 'Hazır',
     paused: 'SMS gönderimi duraklatıldı. Günlük limitiniz $0.',
     limit_reached: 'Günlük SMS limitine ulaşıldı.',
-    reset: '00:00 UTC’de sıfırlanır',
+    reset: 'Sıfırlanma saati: {{time}}',
+    available_today: 'Bugün kullanılabilir: {{amount}}',
+    balance_only: 'Yalnızca mevcut bakiyeniz kadar harcama yapabilirsiniz.',
     balance: 'Cüzdan bakiyesi',
     balance_description:
       'Yerleşik SMS hizmeti için ön ödemeli krediler. Satın alınan kredilerin süresi dolmaz.',

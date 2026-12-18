@@ -20,7 +20,9 @@ const tenants = {
     ready: 'Gotowe',
     paused: 'Wysyłanie SMS-ów wstrzymane. Dzienny limit wynosi 0 USD.',
     limit_reached: 'Osiągnięto dzienny limit SMS-ów.',
-    reset: 'Reset o 00:00 UTC',
+    reset: 'Reset o {{time}}',
+    available_today: 'Dostępne dzisiaj: {{amount}}',
+    balance_only: 'Możesz wydać tylko środki dostępne na koncie.',
     balance: 'Saldo portfela',
     balance_description:
       'Przedpłacone środki na wbudowaną usługę SMS. Opłacone środki nie wygasają.',

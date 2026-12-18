@@ -20,7 +20,9 @@ const tenants = {
     ready: 'Ready',
     paused: 'SMS sending is paused. Your daily limit is $0.',
     limit_reached: 'Daily SMS limit reached.',
-    reset: 'Resets at 00:00 UTC',
+    reset: 'Resets at {{time}}',
+    available_today: '{{amount}} available today',
+    balance_only: 'You can only spend your available balance.',
     balance: 'Wallet balance',
     balance_description:
       'Prepaid credits for the built-in SMS service. Paid credits do not expire.',

@@ -20,7 +20,9 @@ const tenants = {
     ready: 'Prêt',
     paused: 'Envoi de SMS suspendu. Votre limite quotidienne est de 0 $.',
     limit_reached: 'Limite quotidienne de SMS atteinte.',
-    reset: 'Réinitialisation à 00:00 UTC',
+    reset: 'Réinitialisation à {{time}}',
+    available_today: '{{amount}} disponibles aujourd’hui',
+    balance_only: 'Vous ne pouvez dépenser que votre solde disponible.',
     balance: 'Solde du portefeuille',
     balance_description:
       'Crédits prépayés pour le service SMS intégré. Les crédits payés n’expirent pas.',

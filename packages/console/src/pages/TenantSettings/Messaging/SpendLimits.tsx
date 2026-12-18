@@ -8,11 +8,12 @@ import { type MessagingWallet } from '@/cloud/types/messaging';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
 import Checkbox from '@/ds-components/Checkbox';
+import DangerousRaw from '@/ds-components/DangerousRaw';
 import FormField from '@/ds-components/FormField';
 import TextInput from '@/ds-components/TextInput';
 
 import styles from './index.module.scss';
-import { parseUsdCents } from './utils';
+import { formatResetTime, parseUsdCents } from './utils';
 
 type Props = {
   readonly wallet: MessagingWallet;
@@ -26,6 +27,7 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
   const { currentTenantId } = useContext(TenantsContext);
   const api = useMessagingApi();
   const limit = wallet.smsDailySpendLimitMicroUsd;
+  const [previousLimit, setPreviousLimit] = useState(limit);
   const initialAmount = limit === null ? '' : String(limit / 1_000_000);
   const [amount, setAmount] = useState(initialAmount);
   const [unlimited, setUnlimited] = useState(limit === null);
@@ -33,12 +35,20 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
   const cents = parseUsdCents(amount);
   const parsed = unlimited
     ? null
-    : limit !== null && amount === initialAmount
-      ? limit
+    : previousLimit !== null && amount === String(previousLimit / 1_000_000)
+      ? previousLimit
       : cents === undefined
         ? undefined
         : cents * 10_000;
   const isDirty = parsed !== limit;
+
+  if (limit !== previousLimit) {
+    setPreviousLimit(limit);
+    if (parsed === previousLimit) {
+      setAmount(initialAmount);
+      setUnlimited(limit === null);
+    }
+  }
 
   useEffect(() => {
     onDirtyChange(isDirty);
@@ -79,7 +89,15 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
       <FormField
         className={styles.field}
         title="tenants.messaging.sms_limit"
-        description="tenants.messaging.reset"
+        description={
+          unlimited ? (
+            'tenants.messaging.balance_only'
+          ) : (
+            <DangerousRaw>
+              {t('tenants.messaging.reset', { time: formatResetTime(wallet.usageDate) })}
+            </DangerousRaw>
+          )
+        }
       >
         <div className={styles.actions}>
           <TextInput
@@ -89,7 +107,9 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
             inputMode="decimal"
             value={unlimited ? '' : amount}
             disabled={!isManageable || unlimited || isSaving}
-            error={parsed === undefined && t('tenants.messaging.limit_error')}
+            error={parsed === undefined}
+            aria-invalid={parsed === undefined}
+            aria-describedby={parsed === undefined ? 'sms-limit-error' : undefined}
             onChange={({ currentTarget }) => {
               setAmount(currentTarget.value);
             }}
@@ -102,6 +122,11 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
             onChange={setUnlimited}
           />
         </div>
+        {parsed === undefined && (
+          <div id="sms-limit-error" role="alert" className={styles.limitError}>
+            {t('tenants.messaging.limit_error')}
+          </div>
+        )}
       </FormField>
       <div>
         <Button
