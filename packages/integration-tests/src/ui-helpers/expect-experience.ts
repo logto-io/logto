@@ -41,7 +41,10 @@ export type ExperiencePath =
   | 'reset-password'
   | 'trusted-device'
   | 'sign-in/passkey'
-  | 'sign-in/verification-methods';
+  | 'sign-in/verification-methods'
+  | 'step-up'
+  | 'step-up/password'
+  | 'step-up/verification-code/email';
 
 export type ExpectExperienceOptions = {
   /** The URL of the experience endpoint. */
