@@ -49,6 +49,10 @@ const security = {
       description:
         'CAPTCHA يعتمد على إثبات العمل يركز على الخصوصية ومتوافق مع اللائحة العامة لحماية البيانات (GDPR) دون ألغاز بصرية.',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description: 'اختبار CAPTCHA ذاتي الاستضافة يكشف الروبوتات في الخلفية دون مقاطعة المستخدمين.',
+    },
   },
   captcha_details: {
     back_to_security: 'العودة إلى الأمان',
@@ -74,6 +78,10 @@ const security = {
     friendly_captcha_api_endpoint: 'نقطة نهاية API',
     friendly_captcha_api_endpoint_global: 'عالمي',
     friendly_captcha_api_endpoint_eu: 'الاتحاد الأوروبي',
+    fcaptcha_endpoint: 'نقطة نهاية FCaptcha',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      'أدخل عنوان URL أساسيًا يستخدم HTTP أو HTTPS دون بيانات اعتماد أو معلمات استعلام أو أجزاء مرجعية أو أحرف بدل.',
     deletion_description: 'هل أنت متأكد أنك تريد حذف مزود CAPTCHA هذا؟',
     captcha_deleted: 'تم حذف موفر CAPTCHA بنجاح',
     setup_captcha: 'إعداد CAPTCHA',

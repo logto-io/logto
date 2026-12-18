@@ -47,6 +47,10 @@ const security = {
       name: 'Friendly Captcha',
       description: '注重隐私且符合 GDPR 的工作量证明验证码，无需视觉谜题。',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description: '自托管的无感验证码，在后台检测机器人，不打断用户操作。',
+    },
   },
   captcha_details: {
     back_to_security: '返回安全',
@@ -72,6 +76,10 @@ const security = {
     friendly_captcha_api_endpoint: 'API 端点',
     friendly_captcha_api_endpoint_global: '全球',
     friendly_captcha_api_endpoint_eu: '欧盟',
+    fcaptcha_endpoint: 'FCaptcha 端点',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      '请输入 HTTP 或 HTTPS 基础 URL，不得包含凭据、查询参数、片段或通配符。',
     deletion_description: '你确定要删除此验证码提供商吗？',
     captcha_deleted: '验证码提供商删除成功',
     setup_captcha: '设置验证码',

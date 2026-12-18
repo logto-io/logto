@@ -234,7 +234,7 @@ export const createSignInExperienceLibrary = (
       ...(type === 'RecaptchaEnterprise' &&
         'mode' in provider.config &&
         provider.config.mode && { mode: provider.config.mode }),
-      ...(type === 'Cap' && { endpoint: provider.config.endpoint }),
+      ...('endpoint' in provider.config && { endpoint: provider.config.endpoint }),
       ...(type === 'FriendlyCaptcha' &&
         provider.config.apiEndpoint && { apiEndpoint: provider.config.apiEndpoint }),
     };

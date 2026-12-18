@@ -47,6 +47,10 @@ const security = {
       name: 'Friendly Captcha',
       description: '注重隱私且符合 GDPR 的工作量證明 CAPTCHA，不需要視覺拼圖。',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description: '自行託管的隱形 CAPTCHA，在背景偵測機器人，不會中斷使用者操作。',
+    },
   },
   captcha_details: {
     back_to_security: '返回安全',
@@ -72,6 +76,10 @@ const security = {
     friendly_captcha_api_endpoint: 'API 端點',
     friendly_captcha_api_endpoint_global: '全球',
     friendly_captcha_api_endpoint_eu: '歐盟',
+    fcaptcha_endpoint: 'FCaptcha 端點',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      '請輸入 HTTP 或 HTTPS 基底 URL，不得包含認證資訊、查詢參數、片段或萬用字元。',
     deletion_description: '你確定要刪除此 CAPTCHA 提供商嗎？',
     captcha_deleted: 'CAPTCHA 提供商刪除成功',
     setup_captcha: '設定 CAPTCHA',

@@ -37,6 +37,8 @@ const getOssServerOrigins = (): string[] => {
   }
 };
 
+type CaptchaCsp = { type: CaptchaType; endpoint?: string };
+
 type SecurityHeaderSettings = {
   readonly basicSecurityHeaderSettings: HelmetOptions;
   readonly consoleSecurityHeaderSettings: HelmetOptions;
@@ -44,8 +46,7 @@ type SecurityHeaderSettings = {
   readonly defaultExperienceSecurityHeaderSettings: HelmetOptions;
   readonly getExperienceSecurityHeaderSettings: (
     customUiCsp?: CustomUiCsp,
-    capEndpoint?: string,
-    isGeetest?: boolean,
+    captcha?: CaptchaCsp,
     crossOriginOpenerPolicy?: CrossOriginOpenerPolicy
   ) => HelmetOptions;
 };
@@ -192,23 +193,17 @@ const createSecurityHeaderSettings = (tenantId: string): SecurityHeaderSettings 
 
   /**
    * @param customUiCsp Extra sources for the Bring your UI assets.
-   * @param capEndpoint The Cap Standalone endpoint if Cap is the configured captcha provider. The
-   * Cap widget calls the instance directly, solves the proof-of-work in `blob:` workers with
-   * WebAssembly, and runs the instance's instrumentation challenge (which evaluates scripts to
-   * fingerprint the browser) in a sandboxed `srcdoc` iframe that inherits this policy. These
-   * sources are only allowed while Cap is configured.
-   * @param isGeetest Whether GeeTest is the configured captcha provider. The GeeTest widget loads
-   * its SDK and challenge from GeeTest-owned hosts, so they are only allowed while GeeTest is
-   * configured.
+   * @param captcha Cap and FCaptcha both use blob workers, but only Cap needs WebAssembly and
+   * dynamic script evaluation for its instrumentation challenge. GeeTest loads its SDK remotely.
    * @param crossOriginOpenerPolicy The Cross-Origin-Opener-Policy for the Bring your UI assets.
    */
   const getExperienceSecurityHeaderSettings = (
     customUiCsp: CustomUiCsp = {},
-    capEndpoint?: string,
-    isGeetest?: boolean,
+    captcha?: CaptchaCsp,
     crossOriginOpenerPolicy: CrossOriginOpenerPolicy = CrossOriginOpenerPolicy.UnsafeNone
   ) => {
-    const capOrigin = capEndpoint && new URL(capEndpoint).origin;
+    const captchaOrigin = captcha?.endpoint && new URL(captcha.endpoint).origin;
+    const isGeetest = captcha?.type === CaptchaType.Geetest;
 
     // @ts-expect-error: helmet typings has lots of {A?: T, B?: never} | {A?: never, B?: T} options definitions. Optional settings type can not inferred correctly.
     const settings: HelmetOptions = {
@@ -230,7 +225,9 @@ const createSecurityHeaderSettings = (tenantId: string): SecurityHeaderSettings 
           scriptSrc: appendCustomSources(
             [
               ...experienceScriptSource,
-              ...conditionalArray(capOrigin && ["'wasm-unsafe-eval'", "'unsafe-eval'"]),
+              ...conditionalArray(
+                captcha?.type === CaptchaType.Cap && ["'wasm-unsafe-eval'", "'unsafe-eval'"]
+              ),
               ...conditionalArray(isGeetest && geetestScriptSources),
             ],
             customUiCsp.scriptSrc
@@ -239,12 +236,12 @@ const createSecurityHeaderSettings = (tenantId: string): SecurityHeaderSettings 
           connectSrc: appendCustomSources(
             [
               ...experienceConnectSource,
-              ...conditionalArray(capOrigin),
+              ...conditionalArray(captchaOrigin),
               ...conditionalArray(isGeetest && geetestConnectSources),
             ],
             customUiCsp.connectSrc
           ),
-          ...(capOrigin && { workerSrc: ["'self'", 'blob:'] }),
+          ...(captchaOrigin && { workerSrc: ["'self'", 'blob:'] }),
           // WARNING (high risk): Need to allow self-hosted terms of use page loaded in an iframe
           frameSrc: ["'self'", 'https:', gsiOrigin],
           // Allow being loaded by console preview iframe
@@ -341,23 +338,19 @@ export const koaExperienceSecurityHeaders = <StateT, ContextT, ResponseBodyT>(
     const { req, res } = ctx;
     const [
       { customUiAssets, customUiCsp, crossOriginOpenerPolicy, captchaPolicy },
-      configuredCapEndpoint,
-      configuredCaptchaType,
+      configuredCaptcha,
     ] = await Promise.all([
       queries.signInExperiences.findDefaultSignInExperience(),
-      queries.captchaProviders.findCapEndpoint(),
-      queries.captchaProviders.findCaptchaProviderType(),
+      queries.captchaProviders.findCaptchaCsp(),
     ]);
     // Captcha assets are only loaded when CAPTCHA is enabled, so only relax the CSP in that case
-    const capEndpoint = captchaPolicy.enabled ? configuredCapEndpoint : null;
-    const isGeetest = captchaPolicy.enabled && configuredCaptchaType === CaptchaType.Geetest;
+    const captcha = captchaPolicy.enabled ? configuredCaptcha : null;
 
     await helmetPromise(
-      (customUiAssets ?? capEndpoint ?? isGeetest)
+      (customUiAssets ?? captcha)
         ? getExperienceSecurityHeaderSettings(
             conditional(customUiAssets && customUiCsp),
-            capEndpoint ?? undefined,
-            isGeetest,
+            captcha ?? undefined,
             conditional(customUiAssets && crossOriginOpenerPolicy)
           )
         : defaultExperienceSecurityHeaderSettings,

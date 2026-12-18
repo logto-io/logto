@@ -3,13 +3,14 @@ import { useContext, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import CaptchaContext from '@/Providers/CaptchaContextProvider/CaptchaContext';
+import { FCaptchaSession } from '@/Providers/CaptchaContextProvider/fcaptcha';
 import { mountFriendlyCaptchaWidget } from '@/Providers/CaptchaContextProvider/friendly-captcha';
 import PageContext from '@/Providers/PageContextProvider/PageContext';
 
 import styles from './index.module.scss';
 
 const CaptchaBox = () => {
-  const { captchaConfig, widgetRef, isCaptchaRequired } = useContext(CaptchaContext);
+  const { captchaConfig, widgetRef, fCaptchaRef, isCaptchaRequired } = useContext(CaptchaContext);
   const { theme } = useContext(PageContext);
   const { i18n } = useTranslation();
 
@@ -22,6 +23,27 @@ const CaptchaBox = () => {
       captchaConfig.type === CaptchaType.Cap ||
       captchaConfig.type === CaptchaType.FriendlyCaptcha ||
       captchaConfig.mode === RecaptchaEnterpriseMode.Checkbox);
+
+  useEffect(() => {
+    if (
+      !isCaptchaRequired ||
+      captchaConfig?.type !== CaptchaType.FCaptcha ||
+      !captchaConfig.endpoint ||
+      !fCaptchaRef
+    ) {
+      return;
+    }
+
+    const session = new FCaptchaSession(captchaConfig.siteKey, captchaConfig.endpoint);
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- Expose the mounted session to executeCaptcha.
+    fCaptchaRef.current = session;
+
+    return () => {
+      // eslint-disable-next-line @silverhand/fp/no-mutation -- Stop submissions from using the unmounted session.
+      fCaptchaRef.current = undefined;
+      session.destroy();
+    };
+  }, [captchaConfig, fCaptchaRef, isCaptchaRequired]);
 
   useEffect(() => {
     const container = widgetRef?.current;

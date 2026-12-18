@@ -76,6 +76,35 @@ describe('captcha provider', () => {
     );
   });
 
+  it('should update and get FCaptcha provider successfully', async () => {
+    const config = {
+      type: CaptchaType.FCaptcha,
+      endpoint: 'https://captcha.example.com/base/',
+      siteKey: 'logto',
+      secretKey: 'secret_key',
+    } as const;
+
+    await updateCaptchaProvider({ config });
+
+    await expect(getCaptchaProvider()).resolves.toMatchObject({ config });
+  });
+
+  it.each([
+    'invalid',
+    'ftp://captcha.example.com',
+    'https://user:pass@captcha.example.com',
+    'https://*.example.com',
+    'https://captcha.example.com/?key=value',
+    'https://captcha.example.com/#fragment',
+  ])('rejects an invalid FCaptcha base URL: %s', async (endpoint) => {
+    await expectRejects(
+      updateCaptchaProvider({
+        config: { type: CaptchaType.FCaptcha, endpoint, siteKey: 'logto', secretKey: 'secret_key' },
+      }),
+      { code: 'guard.invalid_input', status: 400 }
+    );
+  });
+
   it('should update and get GeeTest captcha provider successfully', async () => {
     const config = {
       type: CaptchaType.Geetest,
