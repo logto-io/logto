@@ -1,14 +1,38 @@
 @use '@/scss/underscore' as _;
 
-.container,
+.credits,
 .fields {
   display: flex;
   flex-direction: column;
   gap: _.unit(6);
 }
 
-.container {
-  padding-bottom: _.unit(6);
+.credits {
+  scroll-margin-top: _.unit(4);
+}
+
+.heading {
+  margin: 0;
+  font: var(--font-title-2);
+}
+
+.creditRow {
+  display: grid;
+  grid-template-columns: 32% 1fr auto;
+  gap: _.unit(3);
+  align-items: center;
+  padding-top: _.unit(4);
+  font-variant-numeric: tabular-nums;
+
+  + .creditRow {
+    border-top: 1px solid var(--color-divider);
+    margin-top: _.unit(4);
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
 }
 
 .fields > .field:not(:first-child) {
@@ -44,41 +68,15 @@
   width: 200px;
 }
 
+.limitError {
+  margin-top: _.unit(1);
+  font: var(--font-body-2);
+  color: var(--color-error);
+}
+
 .muted {
   color: var(--color-text-secondary);
   font: var(--font-body-2);
-}
-
-.countryList {
-  max-height: 320px;
-  overflow-y: auto;
-  border: 1px solid var(--color-divider);
-  border-radius: 8px;
-}
-
-.countryHeader,
-.country {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: _.unit(4);
-  padding: _.unit(3) _.unit(4);
-}
-
-.countryHeader {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--color-layer-1);
-  font: var(--font-label-2);
-
-  > :first-child {
-    padding-inline-start: _.unit(7);
-  }
-}
-
-.country {
-  border-top: 1px solid var(--color-divider);
 }
 
 .sectionTitle {
@@ -88,22 +86,4 @@
 
 .table {
   min-height: 240px;
-}
-
-td .deliveryStatus {
-  max-width: 100%;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-
-.filter {
-  display: flex;
-  align-items: center;
-  gap: _.unit(4);
-}
-
-.ellipsis {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }

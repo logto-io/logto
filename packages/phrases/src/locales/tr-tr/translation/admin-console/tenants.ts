@@ -13,7 +13,16 @@ const tenants = {
     license: 'Lisans',
   },
   messaging: {
-    title: 'Mesajlaşma',
+    title: 'Mesaj kredileri',
+    sms_today: 'Bugünkü SMS harcaması',
+    last_top_up: 'Son yükleme',
+    edit_limit: 'Limiti düzenle',
+    ready: 'Hazır',
+    paused: 'SMS gönderimi duraklatıldı. Günlük limitiniz $0.',
+    limit_reached: 'Günlük SMS limitine ulaşıldı.',
+    reset: 'Sıfırlanma saati: {{time}}',
+    available_today: 'Bugün kullanılabilir: {{amount}}',
+    balance_only: 'Yalnızca mevcut bakiyeniz kadar harcama yapabilirsiniz.',
     balance: 'Cüzdan bakiyesi',
     balance_description:
       'Yerleşik SMS hizmeti için ön ödemeli krediler. Satın alınan kredilerin süresi dolmaz.',

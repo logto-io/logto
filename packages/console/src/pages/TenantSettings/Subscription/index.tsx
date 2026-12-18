@@ -3,6 +3,7 @@ import { useContext, useEffect, useMemo } from 'react';
 import useSWR from 'swr';
 
 import { useCloudApi } from '@/cloud/hooks/use-cloud-api';
+import { useHostedSmsAvailability } from '@/cloud/hooks/use-messaging';
 import { type TenantUsageAddOnSkus, type SubscriptionPeriodicUsage } from '@/cloud/types/router';
 import PageMeta from '@/components/PageMeta';
 import { isCloud } from '@/consts/env';
@@ -11,6 +12,7 @@ import { TenantsContext } from '@/contexts/TenantsProvider';
 import useAvailableRegions from '@/hooks/use-available-regions';
 import { pickupFeaturedLogtoSkus } from '@/utils/subscription';
 
+import { MessagingCredits } from '../Messaging';
 import Skeleton from '../components/Skeleton';
 
 import ConsoleEmbeddedPricing from './ConsoleEmbeddedPricing';
@@ -20,6 +22,7 @@ import styles from './index.module.scss';
 
 function Subscription() {
   const cloudApi = useCloudApi();
+  const { isEnabled } = useHostedSmsAvailability();
   const { logtoSkus, currentSku, onCurrentSubscriptionUpdated } =
     useContext(SubscriptionDataContext);
 
@@ -86,6 +89,7 @@ function Subscription() {
     <div className={styles.container}>
       <PageMeta titleKey={['tenants.tabs.subscription', 'tenants.title']} />
       <CurrentPlan periodicUsage={periodicUsage} usageAddOnSkus={usageAddOnSkus} />
+      {isEnabled && <MessagingCredits key={currentTenantId} />}
       {/* Hide pricing table for private regions */}
       {!isPrivateRegionTenant && (
         <>
