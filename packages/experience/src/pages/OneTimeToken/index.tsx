@@ -60,7 +60,7 @@ const OneTimeToken = () => {
         agreeToTermsPolicy !== AgreeToTermsPolicy.Automatic &&
         !(await termsValidation())
       ) {
-        navigate(
+        void navigate(
           { pathname: `/${experience.routes.oneTimeToken}/error` },
           { replace: true, state: { errorMessage: 'terms_acceptance_required_description' } }
         );
@@ -128,7 +128,7 @@ const OneTimeToken = () => {
       const errorMessage = params.get('errorMessage');
 
       if (errorMessage) {
-        navigate(
+        void navigate(
           { pathname: `/${experience.routes.oneTimeToken}/error` },
           { replace: true, state: { errorMessage } }
         );
@@ -136,7 +136,7 @@ const OneTimeToken = () => {
       }
 
       if (!oneTimeToken || !loginHint) {
-        navigate(`/${experience.routes.oneTimeToken}/error`, { replace: true });
+        void navigate(`/${experience.routes.oneTimeToken}/error`, { replace: true });
         return;
       }
 
@@ -147,7 +147,7 @@ const OneTimeToken = () => {
         hasTermsAgreed.current = isAgreed;
 
         if (!isAgreed) {
-          navigate(
+          void navigate(
             { pathname: `/${experience.routes.oneTimeToken}/error` },
             {
               replace: true,
@@ -177,7 +177,7 @@ const OneTimeToken = () => {
         setIsLoading(false);
         await handleError(error, {
           global: (error: RequestErrorBody) => {
-            navigate(
+            void navigate(
               { pathname: `/${experience.routes.oneTimeToken}/error` },
               { replace: true, state: { errorMessage: error.message } }
             );

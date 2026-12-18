@@ -41,7 +41,10 @@ function useGlobalRedirectTo({ canConfirmRedirect = true }: Options = {}) {
         canConfirmRedirect && policy === 'password' && hasEnteredPassword();
 
       if (shouldConfirmRedirect) {
-        navigate(`/${continueToAppPath}`, { replace: true, state: { redirectTo: url.toString() } });
+        void navigate(`/${continueToAppPath}`, {
+          replace: true,
+          state: { redirectTo: url.toString() },
+        });
       } else {
         setLoading(true);
         clearInteractionContextSessionStorage();

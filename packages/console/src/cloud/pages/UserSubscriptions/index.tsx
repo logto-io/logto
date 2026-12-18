@@ -46,7 +46,7 @@ function UserSubscriptions() {
                     key={tab}
                     isActive={pathname === tabPathname}
                     onClick={() => {
-                      navigate(tabPathname);
+                      void navigate(tabPathname);
                     }}
                   >
                     <DynamicT forKey={phrase} />

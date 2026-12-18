@@ -58,7 +58,7 @@ const SocialCallback = () => {
 
     await refreshUserInfo();
     setStartedConnectorId(undefined);
-    navigate(
+    void navigate(
       storedSocialFlow?.mode === 'change'
         ? getSocialChangeRoute(connectorId)
         : getSocialAddRoute(connectorId),
