@@ -246,7 +246,15 @@ describe('RefreshTokenSettings Grant TTL field', () => {
     mockIsDevFeaturesEnabled.mockReturnValue(false);
     const onSubmit = jest.fn();
 
-    render(<TestForm data={createApplication(ApplicationType.SPA)} onSubmit={onSubmit} />);
+    render(
+      <TestForm
+        data={createApplication(ApplicationType.SPA, {
+          grantTtlInDays: 7,
+          refreshTokenTtlInDays: 30,
+        })}
+        onSubmit={onSubmit}
+      />
+    );
 
     expect(screen.queryByPlaceholderText(String(defaultGrantTtlInDays))).toBeNull();
 
@@ -260,7 +268,27 @@ describe('RefreshTokenSettings Grant TTL field', () => {
       customClientMetadata?: Record<string, unknown>;
     };
     expect(submitted.customClientMetadata).not.toHaveProperty('grantTtlInDays');
+    expect(submitted.customClientMetadata?.refreshTokenTtlInDays).toBe(30);
   });
+
+  it.each([false, true])(
+    'shows the shorter grant notice for Native (device flow %s)',
+    (isDeviceFlow) => {
+      render(
+        <TestForm
+          data={createApplication(ApplicationType.Native, { isDeviceFlow, grantTtlInDays: 7 })}
+          onSubmit={jest.fn()}
+        />
+      );
+
+      expect(
+        screen.getByPlaceholderText<HTMLInputElement>(String(defaultGrantTtlInDays)).value
+      ).toBe('7');
+      expect(screen.getByRole('note').textContent).toBe(
+        'admin_console.application_details.grant_ttl_less_than_refresh_token_ttl'
+      );
+    }
+  );
 
   it('shows no notice on an untouched SPA and accepts setting, updating, and clearing', async () => {
     const onSubmit = jest.fn();
