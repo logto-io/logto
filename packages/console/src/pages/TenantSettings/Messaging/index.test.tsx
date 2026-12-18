@@ -1,3 +1,5 @@
+import { runInThisContext } from 'node:vm';
+
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { HTTPError, type NormalizedOptions } from 'ky';
 import type * as React from 'react';
@@ -136,6 +138,18 @@ const clickButton = async (name: string) => {
   });
   fireEvent.click(button);
 };
+
+const originalRequest = globalThis.Request;
+const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
+
+beforeAll(() => {
+  Reflect.set(globalThis, 'Request', runInThisContext('Request'));
+});
+
+afterAll(() => {
+  Reflect.set(globalThis, 'Request', originalRequest);
+  Reflect.set(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
+});
 
 beforeEach(() => {
   jest.clearAllMocks();
