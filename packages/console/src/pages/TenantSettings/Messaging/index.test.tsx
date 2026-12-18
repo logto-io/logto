@@ -218,6 +218,16 @@ it('keeps invoices readable after downgrade without fetching destinations or ena
   expect(mockApiGet).toHaveBeenCalledTimes(1);
 });
 
+it('offers a direct invoice link when the browser blocks the new tab', async () => {
+  jest.spyOn(window, 'open').mockReturnValue(null);
+  renderMessaging();
+  await clickButton('tenants.messaging.invoice');
+  const link = await screen.findByRole('link', { name: 'admin_console.tenants.messaging.invoice' });
+  expect(link.getAttribute('href')).toBe('https://invoice.example.com');
+  expect(link.getAttribute('target')).toBe('_blank');
+  expect(link.getAttribute('rel')).toBe('noopener noreferrer');
+});
+
 it('keeps the wallet and top-up records read-only for members without billing access', async () => {
   mockIsReadOnly.mockReturnValue(true);
   renderMessaging('/messaging');
@@ -322,12 +332,16 @@ it('saves and discards SMS destination changes through the bottom action bar', a
 });
 
 it('opens top-up invoice links in a new tab', async () => {
-  const open = jest.spyOn(window, 'open').mockImplementation(() => null);
+  const replace = jest.fn();
+  const tab = { opener: window, location: { replace }, close: jest.fn() };
+  const open = jest.spyOn(window, 'open').mockReturnValue(tab as unknown as Window);
   renderMessaging();
 
   await clickButton('tenants.messaging.invoice');
 
+  expect(open).toHaveBeenCalledWith('about:blank', '_blank');
+  expect(tab.opener).toBeNull();
   await waitFor(() => {
-    expect(open).toHaveBeenCalledWith('https://invoice.example.com', '_blank');
+    expect(replace).toHaveBeenCalledWith('https://invoice.example.com');
   });
 });

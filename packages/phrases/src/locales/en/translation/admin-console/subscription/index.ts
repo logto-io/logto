@@ -56,6 +56,8 @@ const subscription = {
     how_to_reconsider: 'What could we do to make you reconsider?',
   },
   downgrade_modal: {
+    messaging_credits:
+      'Your {{balance}} in messaging credits won’t expire. You can use them again when you upgrade to Pro. Refunds aren’t automatic. Contact support to request one.',
     title: 'Are you sure you want to downgrade?',
     description:
       'If you choose to switch to the <targetName/>, please note that you will no longer have access to the quota and features that were previously in <currentName/>.',
