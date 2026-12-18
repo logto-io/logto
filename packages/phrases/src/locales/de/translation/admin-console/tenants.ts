@@ -13,7 +13,14 @@ const tenants = {
     license: 'Lizenz',
   },
   messaging: {
-    title: 'Nachrichten',
+    title: 'Nachrichtenguthaben',
+    sms_today: 'SMS heute',
+    last_top_up: 'Letzte Aufladung',
+    edit_limit: 'Limit bearbeiten',
+    ready: 'Bereit',
+    paused: 'SMS-Versand pausiert. Dein Tageslimit beträgt $0.',
+    limit_reached: 'SMS-Tageslimit erreicht.',
+    reset: 'Zurücksetzung um 00:00 UTC',
     balance: 'Wallet-Guthaben',
     balance_description:
       'Prepaid-Guthaben für den integrierten SMS-Dienst. Bezahltes Guthaben verfällt nicht.',

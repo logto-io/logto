@@ -1,51 +1,164 @@
-import { useContext, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSearchParams } from 'react-router-dom';
-import { useSWRConfig } from 'swr';
+import Modal from 'react-modal';
+import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
-import useMessaging, {
-  getMessagingWalletKey,
-  useHostedSmsAvailability,
-} from '@/cloud/hooks/use-messaging';
-import FormCard, { FormCardSkeleton } from '@/components/FormCard';
+import { useHostedSmsAvailability, useMessagingWallet } from '@/cloud/hooks/use-messaging';
+import { type MessagingWallet } from '@/cloud/types/messaging';
+import { FormCardSkeleton } from '@/components/FormCard';
 import PageMeta from '@/components/PageMeta';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
+import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
+import Card from '@/ds-components/Card';
 import InlineNotification from '@/ds-components/InlineNotification';
+import ModalLayout from '@/ds-components/ModalLayout';
+import TextLink from '@/ds-components/TextLink';
 import { useConfirmModal } from '@/hooks/use-confirm-modal';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import NotFound from '@/pages/NotFound';
+import modalStyles from '@/scss/modal.module.scss';
 
-import Countries from './Countries';
-import DeliveryLogs from './DeliveryLogs';
-import History from './History';
+import CheckoutPending from './CheckoutPending';
+import History, { useTopUps } from './History';
+import InvoiceButton from './InvoiceButton';
 import SpendLimits from './SpendLimits';
 import TopUp from './TopUp';
 import styles from './index.module.scss';
 import { formatMicroUsd } from './utils';
 
-function Messaging() {
-  const { currentTenantId } = useContext(TenantsContext);
-  const { isEnabled, isEligible } = useHostedSmsAvailability();
-  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const { wallet, countries } = useMessaging();
-  const { mutate } = useSWRConfig();
+export function MessagingCredits() {
+  const { isDevTenant } = useContext(TenantsContext);
+  const {
+    currentSubscription: { quotaScope },
+  } = useContext(SubscriptionDataContext);
+  const { isEligible } = useHostedSmsAvailability();
   const {
     access: { canManageTenant },
   } = useCurrentTenantScopes();
-  const [isTopUpOpen, setIsTopUpOpen] = useState(false);
-  const [isLimitsDirty, setIsLimitsDirty] = useState(false);
-  const [isCountriesDirty, setIsCountriesDirty] = useState(false);
-  const [searchParams] = useSearchParams();
-  const error = wallet.error ?? countries.error;
+  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const wallet = useMessagingWallet();
+  const history = useTopUps(1);
+  const latest = history.data?.entries[0];
+  const { hash } = useLocation();
+  const card = useRef<HTMLDivElement>(null);
+  const hasBillingHistory = canManageTenant && !isDevTenant && quotaScope !== 'shared';
+  const isVisible = isEligible || Boolean(wallet.data?.paidBalanceMicroUsd) || Boolean(latest);
+  const isReady = isVisible && Boolean(wallet.data);
+
+  useEffect(() => {
+    if (hash === '#messaging-credits' && isReady) {
+      card.current?.scrollIntoView({ block: 'start' });
+    }
+  }, [hash, isReady]);
+
+  if (!isVisible && !wallet.error && !history.error) {
+    return null;
+  }
+
+  if (!wallet.data && !wallet.error) {
+    return <FormCardSkeleton />;
+  }
+
+  return (
+    <div ref={card} id="messaging-credits" className={styles.credits}>
+      <Card>
+        <div className={styles.row}>
+          <h2 className={styles.heading}>{t('tenants.messaging.title')}</h2>
+          {hasBillingHistory && (
+            <TextLink to="/tenant-settings/billing-history?type=top-ups">
+              {t('tenants.messaging.history')}
+            </TextLink>
+          )}
+        </div>
+        <CheckoutPending refreshWallet={wallet.mutate} />
+        {wallet.error && (
+          <InlineNotification
+            severity="error"
+            action="general.retry"
+            onClick={() => {
+              void wallet.mutate();
+            }}
+          >
+            {wallet.error.message}
+          </InlineNotification>
+        )}
+        {wallet.data && (
+          <WalletControls
+            wallet={wallet.data}
+            isEligible={isEligible}
+            isEditable={canManageTenant && isEligible}
+            onSaved={(value) => {
+              void wallet.mutate(value, false);
+            }}
+          />
+        )}
+        {latest && (
+          <div className={styles.creditRow}>
+            <span>{t('tenants.messaging.last_top_up')}</span>
+            <div>
+              {formatMicroUsd(latest.amountMicroUsd)}
+              <div className={styles.muted}>
+                {t('tenants.messaging.platform_fee')}: {formatMicroUsd(latest.feeMicroUsd)} ·{' '}
+                {new Date(latest.createdAt).toLocaleDateString()}
+              </div>
+            </div>
+            {canManageTenant && <InvoiceButton entryId={latest.id} />}
+          </div>
+        )}
+        {history.error && hasBillingHistory && (
+          <InlineNotification
+            severity="error"
+            action="general.retry"
+            onClick={() => {
+              void history.mutate();
+            }}
+          >
+            {history.error.message}
+          </InlineNotification>
+        )}
+      </Card>
+      {!hasBillingHistory && (
+        <section>
+          <h2 className={styles.sectionTitle}>{t('tenants.messaging.history')}</h2>
+          <History isManageable={canManageTenant} />
+        </section>
+      )}
+    </div>
+  );
+}
+
+type WalletControlsProps = {
+  readonly wallet: MessagingWallet;
+  readonly isEligible: boolean;
+  readonly isEditable: boolean;
+  readonly onSaved: (value: MessagingWallet) => void;
+};
+
+function WalletControls({ wallet, isEligible, isEditable, onSaved }: WalletControlsProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const [dialog, setDialog] = useState<'limit' | 'top-up'>();
+  const [isDirty, setIsDirty] = useState(false);
   const { show } = useConfirmModal();
+  const { hash, search } = useLocation();
+  const navigate = useNavigate();
+  const limit = wallet.smsDailySpendLimitMicroUsd;
+
+  useEffect(() => {
+    const params = new URLSearchParams(search);
+    const action = params.get('action');
+    if (isEditable && (action === 'limit' || action === 'top-up')) {
+      setDialog(action);
+      params.delete('action');
+      navigate({ search: params.toString(), hash }, { replace: true });
+    }
+  }, [isEditable, search, hash, navigate]);
 
   const confirmLeave = async () => {
-    if (!isLimitsDirty && !isCountriesDirty) {
+    if (!isDirty) {
       return true;
     }
-
     const [confirmed] = await show({
       ModalContent: t('general.unsaved_changes_warning'),
       confirmButtonText: 'general.leave_page',
@@ -53,117 +166,105 @@ function Messaging() {
     });
     return confirmed;
   };
-
-  if (!isEnabled || !isEligible) {
-    return <NotFound />;
-  }
-
-  if (error) {
-    return (
-      <InlineNotification
-        severity="error"
-        action="general.retry"
-        onClick={() => {
-          void wallet.mutate();
-          void countries.mutate();
-        }}
-      >
-        {error.message}
-      </InlineNotification>
-    );
-  }
-
-  if (!wallet.data || !countries.data) {
-    return <FormCardSkeleton />;
-  }
-
+  const closeLimit = async () => {
+    if (await confirmLeave()) {
+      setDialog(undefined);
+    }
+  };
   return (
-    <div className={styles.container}>
-      <PageMeta titleKey={['tenants.messaging.title', 'tenants.title']} />
-      {searchParams.get('checkout') === 'success' && (
-        <InlineNotification
-          action="general.retry"
-          onClick={() => {
-            void wallet.mutate();
-            const ledgerKeyPrefix = `${getMessagingWalletKey(currentTenantId)}/ledger`;
-            void mutate((key) => Array.isArray(key) && key[0] === ledgerKeyPrefix);
-          }}
-        >
-          {t('tenants.messaging.checkout_pending')}
-        </InlineNotification>
-      )}
-      <FormCard
-        title="tenants.messaging.balance"
-        description="tenants.messaging.balance_description"
-      >
-        <div className={styles.fields}>
-          <div className={styles.row}>
-            <div className={styles.balance}>{formatMicroUsd(wallet.data.paidBalanceMicroUsd)}</div>
-            {canManageTenant && (
-              <Button
-                type="primary"
-                title="tenants.messaging.top_up"
-                onClick={() => {
-                  setIsTopUpOpen(true);
-                }}
-              />
-            )}
+    <>
+      <div className={styles.creditRow}>
+        <span>{t('tenants.messaging.balance')}</span>
+        <strong className={styles.balance}>{formatMicroUsd(wallet.paidBalanceMicroUsd)}</strong>
+        {isEditable && (
+          <Button
+            type="primary"
+            title="tenants.messaging.top_up"
+            onClick={() => {
+              setDialog('top-up');
+            }}
+          />
+        )}
+      </div>
+      {isEligible && (
+        <div className={styles.creditRow}>
+          <span>{t('tenants.messaging.sms_today')}</span>
+          <div>
+            {formatMicroUsd(wallet.smsDailySpendMicroUsd)} /{' '}
+            {limit === null ? t('tenants.messaging.unlimited') : formatMicroUsd(limit)}
+            <div className={styles.muted}>{t('tenants.messaging.reset')}</div>
           </div>
-          {wallet.data.paidBalanceMicroUsd < 5_000_000 && (
-            <InlineNotification
-              severity={wallet.data.paidBalanceMicroUsd === 0 ? 'error' : 'alert'}
-            >
-              {t(
-                wallet.data.paidBalanceMicroUsd === 0
-                  ? 'tenants.messaging.empty_balance'
-                  : 'tenants.messaging.low_balance'
-              )}
-            </InlineNotification>
-          )}
-          {countries.data.smsAllowedCountries.length === 0 && (
-            <InlineNotification severity="alert">
-              {t('tenants.messaging.no_countries')}
-            </InlineNotification>
+          {isEditable && (
+            <Button
+              type="text"
+              title="tenants.messaging.edit_limit"
+              onClick={() => {
+                setDialog('limit');
+              }}
+            />
           )}
         </div>
-      </FormCard>
-      <SpendLimits
-        key={`${currentTenantId}-${wallet.data.smsDailySpendLimitMicroUsd}-${wallet.data.emailDailySpendLimitMicroUsd}`}
-        wallet={wallet.data}
-        isManageable={canManageTenant}
-        onDirtyChange={setIsLimitsDirty}
-        onSaved={(value) => {
-          void wallet.mutate(value, false);
-        }}
-      />
-      <Countries
-        key={`${currentTenantId}-${countries.data.smsAllowedCountries.join(',')}`}
-        countries={countries.data}
-        isManageable={canManageTenant}
-        onDirtyChange={setIsCountriesDirty}
-        onSaved={(value) => {
-          void countries.mutate(value, false);
-        }}
-      />
-      <DeliveryLogs key={`logs-${currentTenantId}`} />
-      <History
-        key={`history-${currentTenantId}`}
-        isManageable={canManageTenant}
-        onBeforeLeave={confirmLeave}
-      />
-      {isTopUpOpen && canManageTenant && (
+      )}
+      {dialog === 'top-up' && isEditable && (
         <TopUp
-          key={currentTenantId}
-          fee={wallet.data.topUpFee}
-          hasOwnBillingCustomer={wallet.data.hasOwnBillingCustomer}
+          fee={wallet.topUpFee}
+          hasOwnBillingCustomer={wallet.hasOwnBillingCustomer}
           onBeforeLeave={confirmLeave}
           onClose={() => {
-            setIsTopUpOpen(false);
+            setDialog(undefined);
           }}
         />
       )}
-      <UnsavedChangesAlertModal hasUnsavedChanges={isLimitsDirty || isCountriesDirty} />
-    </div>
+      {dialog === 'limit' && isEditable && (
+        <Modal
+          isOpen
+          className={modalStyles.content}
+          overlayClassName={modalStyles.overlay}
+          onRequestClose={closeLimit}
+        >
+          <ModalLayout title="tenants.messaging.edit_limit" onClose={closeLimit}>
+            <SpendLimits
+              wallet={wallet}
+              isManageable={isEditable}
+              onDirtyChange={setIsDirty}
+              onSaved={(value) => {
+                onSaved(value);
+                setDialog(undefined);
+              }}
+            />
+          </ModalLayout>
+        </Modal>
+      )}
+      <UnsavedChangesAlertModal hasUnsavedChanges={isDirty} />
+    </>
+  );
+}
+
+function Messaging() {
+  const { currentTenantId, isDevTenant } = useContext(TenantsContext);
+  const { isEligible } = useHostedSmsAvailability();
+  const {
+    access: { canManageTenant },
+    isLoading,
+  } = useCurrentTenantScopes();
+  const { search } = useLocation();
+
+  if (isLoading) {
+    return <FormCardSkeleton />;
+  }
+  if (canManageTenant && !isDevTenant) {
+    return (
+      <Navigate replace to={{ pathname: '../subscription', search, hash: '#messaging-credits' }} />
+    );
+  }
+  if (!isEligible) {
+    return <NotFound />;
+  }
+  return (
+    <>
+      <PageMeta titleKey={['tenants.messaging.title', 'tenants.title']} />
+      <MessagingCredits key={currentTenantId} />
+    </>
   );
 }
 

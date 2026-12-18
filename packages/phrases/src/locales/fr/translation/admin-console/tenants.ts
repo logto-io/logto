@@ -13,7 +13,14 @@ const tenants = {
     license: 'Licence',
   },
   messaging: {
-    title: 'Messagerie',
+    title: 'Crédits de messagerie',
+    sms_today: 'SMS aujourd’hui',
+    last_top_up: 'Dernière recharge',
+    edit_limit: 'Modifier la limite',
+    ready: 'Prêt',
+    paused: 'Envoi de SMS suspendu. Votre limite quotidienne est de 0 $.',
+    limit_reached: 'Limite quotidienne de SMS atteinte.',
+    reset: 'Réinitialisation à 00:00 UTC',
     balance: 'Solde du portefeuille',
     balance_description:
       'Crédits prépayés pour le service SMS intégré. Les crédits payés n’expirent pas.',

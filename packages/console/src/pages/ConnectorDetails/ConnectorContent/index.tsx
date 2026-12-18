@@ -2,7 +2,7 @@ import { ServiceConnector, GoogleConnector } from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import type { ConnectorResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
-import { useCallback, useContext, useMemo } from 'react';
+import { useCallback, useContext, useMemo, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -73,6 +73,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
   const isSocialConnector = connectorType === ConnectorType.Social;
   const isEmailServiceConnector = connectorId === ServiceConnector.Email;
   const { isEnabled: isSmsEnabled } = useHostedSmsAvailability();
+  const [isCountriesDirty, setIsCountriesDirty] = useState(false);
   const isSmsServiceConnector = isSmsEnabled && connectorId === ServiceConnector.Sms;
 
   const configParser = useConnectorFormConfigParser();
@@ -166,7 +167,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
         {isEmailServiceConnector ? (
           <EmailServiceConnectorForm extraInfo={connectorData.extraInfo} />
         ) : isSmsServiceConnector ? (
-          <SmsSummary />
+          <SmsSummary key={currentTenantId} onDirtyChange={setIsCountriesDirty} />
         ) : (
           <FormCard
             title="connector_details.parameter_configuration"
@@ -195,7 +196,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
           </FormCard>
         )}
       </DetailsForm>
-      <UnsavedChangesAlertModal hasUnsavedChanges={!isDeleted && isDirty} />
+      <UnsavedChangesAlertModal hasUnsavedChanges={!isDeleted && (isDirty || isCountriesDirty)} />
     </FormProvider>
   );
 }

@@ -1,6 +1,13 @@
 @use '@/scss/underscore' as _;
 
 .container {
+  .history {
+    display: flex;
+    align-items: center;
+    gap: _.unit(4);
+    margin-top: _.unit(4);
+  }
+
   .tabs {
     margin-top: _.unit(4);
   }

@@ -13,7 +13,14 @@ const tenants = {
     license: 'Licencja',
   },
   messaging: {
-    title: 'Wiadomości',
+    title: 'Środki na wiadomości',
+    sms_today: 'SMS-y dzisiaj',
+    last_top_up: 'Ostatnie doładowanie',
+    edit_limit: 'Edytuj limit',
+    ready: 'Gotowe',
+    paused: 'Wysyłanie SMS-ów wstrzymane. Dzienny limit wynosi 0 USD.',
+    limit_reached: 'Osiągnięto dzienny limit SMS-ów.',
+    reset: 'Reset o 00:00 UTC',
     balance: 'Saldo portfela',
     balance_description:
       'Przedpłacone środki na wbudowaną usługę SMS. Opłacone środki nie wygasają.',

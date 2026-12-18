@@ -13,7 +13,14 @@ const tenants = {
     license: 'License',
   },
   messaging: {
-    title: 'Messaging',
+    title: 'Messaging credits',
+    sms_today: 'SMS today',
+    last_top_up: 'Last top-up',
+    edit_limit: 'Edit limit',
+    ready: 'Ready',
+    paused: 'SMS sending is paused. Your daily limit is $0.',
+    limit_reached: 'Daily SMS limit reached.',
+    reset: 'Resets at 00:00 UTC',
     balance: 'Wallet balance',
     balance_description:
       'Prepaid credits for the built-in SMS service. Paid credits do not expire.',
