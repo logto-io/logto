@@ -81,6 +81,15 @@ const application_details = {
   refresh_token_ttl: 'Time to Live (TTL) Refresh Token в днях',
   refresh_token_ttl_tip:
     'Продолжительность, на протяжении которой Refresh Token может использоваться для запроса новых токенов доступа, прежде чем он истечет и станет недействительным. Запросы токенов будут продлевать TTL Refresh Token до этого значения.',
+  grant_ttl: 'Время жизни (TTL) разрешения (Grant) в днях',
+  grant_ttl_tip:
+    'Максимальный срок действия разрешения авторизации пользователя для этого приложения, даже если включена ротация Refresh Token. Применяется только к новым разрешениям — уменьшение значения не сокращает и не отзывает существующие разрешения. Фактический срок жизни Refresh Token ограничивается тем, что наступит раньше: Grant TTL, Refresh Token TTL, привязка к сессии или явный отзыв. Grant TTL не требует периодической интерактивной повторной аутентификации, пока в браузере активна OIDC-сессия.',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    'Для одностраничных приложений (SPA) ротация Refresh Token не продлевает срок его действия, поэтому Refresh Token по-прежнему истекает после Refresh Token TTL.',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'При отключённой ротации Refresh Token не обновляется и по-прежнему истекает после Refresh Token TTL.',
+  grant_ttl_less_than_refresh_token_ttl:
+    'Refresh Token нельзя использовать после истечения срока действия разрешения, поэтому его фактический срок жизни ограничен значением Grant TTL.',
   rotate_refresh_token: 'Поворот Refresh Token',
   rotate_refresh_token_label:
     'При включении Logto будет выдавать новый Refresh Token для запросов токенов, когда пройдет 70% изначального Time to Live (TTL) или будут выполнены определенные условия. <a>Узнать больше</a>',
