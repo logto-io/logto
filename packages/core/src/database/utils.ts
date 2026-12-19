@@ -12,6 +12,8 @@ export type SearchOptions<Keys extends string> = {
   keyword: string;
 };
 
+const escapeLikePattern = (value: string) => value.replaceAll(/[%\\_]/g, String.raw`\$&`);
+
 /**
  * Build the SQL for searching for a string within a set of fields (case-insensitive) of a
  * schema. Fields are joined by `or`.
@@ -39,8 +41,9 @@ export const buildSearchSql = <
 
   return conditionalSql(search, (search) => {
     const { fields: searchFields, keyword } = search;
+    const escapedKeyword = escapeLikePattern(keyword);
     const searchSql = sql.join(
-      searchFields.map((field) => sql`${fields[field]} ilike ${`%${keyword}%`}`),
+      searchFields.map((field) => sql`${fields[field]} ilike ${`%${escapedKeyword}%`}`),
       sql` or `
     );
     return sql`${prefixSql}(${searchSql})`;
