@@ -89,8 +89,15 @@ describe('SMSAero SMS connector', () => {
       expect(scope.isDone()).toBeTruthy();
     });
 
-    it('should throw TemplateNotFound when template is not configured', async () => {
+    it('should fall back to the generic template when the usage type has none', async () => {
       const sendMessage = await createSendMessage();
+      const scope = nock(endpoint)
+        .post('', {
+          number: '13800138000',
+          sign: mockedConfig.senderName,
+          text: 'This is for testing purposes only. Your verification code is 1234.',
+        })
+        .reply(200, { id: 3, status: 0 });
 
       await expect(
         sendMessage({
@@ -98,30 +105,9 @@ describe('SMSAero SMS connector', () => {
           type: TemplateType.OrganizationInvitation,
           payload: { code: '1234' },
         })
-      ).rejects.toMatchObject({ code: ConnectorErrorCodes.TemplateNotFound });
-    });
+      ).resolves.not.toThrow();
 
-    it('should throw TemplateNotFound when custom config lacks the template', async () => {
-      const sendMessage = await createSendMessage();
-
-      await expect(
-        sendMessage(
-          {
-            to: '13800138000',
-            type: TemplateType.OrganizationInvitation,
-            payload: { code: '1234' },
-          },
-          {
-            ...mockedConfig,
-            templates: [
-              { usageType: 'Register', content: 'register {{code}}' },
-              { usageType: 'SignIn', content: 'sign in {{code}}' },
-              { usageType: 'ForgotPassword', content: 'forgot password {{code}}' },
-              { usageType: 'Generic', content: 'generic {{code}}' },
-            ],
-          }
-        )
-      ).rejects.toMatchObject({ code: ConnectorErrorCodes.TemplateNotFound });
+      expect(scope.isDone()).toBeTruthy();
     });
 
     it('should throw General error for HTTP error response', async () => {
