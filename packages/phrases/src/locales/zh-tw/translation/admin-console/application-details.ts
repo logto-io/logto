@@ -77,6 +77,15 @@ const application_details = {
   refresh_token_ttl: 'Refresh Token 有效期（天數）',
   refresh_token_ttl_tip:
     'Refresh Token 可用來獲取新的訪問令牌，失效日期之前可用。獲取訪問令牌時，該令牌的期限將被延長至此值。',
+  grant_ttl: '授權（Grant）有效期（天）',
+  grant_ttl_tip:
+    '即使啟用了 Refresh Token 輪換，使用者對此應用程式的授權（Grant）保持有效的最長時間。僅對新建立的授權生效，縮短此值不會縮短或撤銷現有授權。Refresh Token 的實際有效時長取決於以下最先觸發的條件：授權有效期、Refresh Token 有效期、工作階段綁定或明確撤銷。當瀏覽器存在有效的 OIDC 工作階段時，授權有效期不會強制要求定期互動式重新驗證。',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    '對於單頁應用程式（SPA），Refresh Token 輪換不會延長到期時間，因此 Refresh Token 仍會在 Refresh Token 有效期後過期。',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    '停用 Refresh Token 輪換後，Refresh Token 不會續期，仍會在 Refresh Token 有效期後過期。',
+  grant_ttl_less_than_refresh_token_ttl:
+    '授權過期後無法繼續使用 Refresh Token，因此 Refresh Token 的實際有效期上限為授權有效期。',
   rotate_refresh_token: '輪換 Refresh Token',
   rotate_refresh_token_label:
     '啟用此配置將使 Logto 當 Refresh Token 的原始有效期剩下 70% 時或當滿足某些條件時，授予新的 Refresh Token 以獲取新的 Access Token。<a>了解更多</a>',

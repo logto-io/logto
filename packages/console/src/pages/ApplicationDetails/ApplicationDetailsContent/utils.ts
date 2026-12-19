@@ -5,6 +5,7 @@ import {
 } from '@logto/schemas';
 import { cond, conditional, type DeepPartial } from '@silverhand/essentials';
 
+import { isDevFeaturesEnabled } from '@/consts/env';
 import { isJsonObject } from '@/utils/json';
 
 // Management API retrieval of stored provider access tokens.
@@ -113,6 +114,8 @@ export const applicationFormDataParser = {
           },
           customClientMetadata: {
             ...customClientMetadata,
+            // DEV: Customizable grant TTL per application. Hidden fields can retain saved values.
+            ...conditional(!isDevFeaturesEnabled && { grantTtlInDays: undefined }),
             corsAllowedOrigins: mapToUriOriginFormatArrays(
               customClientMetadata?.corsAllowedOrigins
             ),

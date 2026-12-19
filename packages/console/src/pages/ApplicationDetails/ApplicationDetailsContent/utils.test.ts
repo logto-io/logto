@@ -2,6 +2,8 @@ import { ApplicationType } from '@logto/schemas';
 
 import { applicationFormDataParser, shouldShowProviderTokenAccessTab } from './utils';
 
+jest.mock('@/consts/env', () => ({ isDevFeaturesEnabled: true }));
+
 describe('provider token access tab visibility', () => {
   it.each([
     [ApplicationType.MachineToMachine, false, true, true],
@@ -93,5 +95,59 @@ describe('application CORS allowed origin request mapping', () => {
 
   it('allows an unset list', () => {
     expect(mapCorsAllowedOrigins()).toBeUndefined();
+  });
+});
+
+describe('application grantTtlInDays form serialization', () => {
+  const baseResponse = {
+    tenantId: 'default',
+    id: 'app-id',
+    name: 'Test app',
+    secret: 'secret',
+    description: null,
+    type: ApplicationType.SPA,
+    oidcClientMetadata: { redirectUris: [], postLogoutRedirectUris: [] },
+    customClientMetadata: {},
+    protectedAppMetadata: null,
+    customData: {},
+    isThirdParty: false,
+    appLevelAccessControlEnabled: false,
+    createdAt: 0,
+    isAdmin: false,
+  };
+
+  it('omits grantTtlInDays from PATCH payload when unset', () => {
+    const formData = applicationFormDataParser.fromResponse(baseResponse);
+    const payload = applicationFormDataParser.toRequestPayload(formData);
+    const serialized = JSON.parse(JSON.stringify(payload)) as {
+      customClientMetadata?: Record<string, unknown>;
+    };
+
+    expect(formData.customClientMetadata?.grantTtlInDays).toBeUndefined();
+    expect(serialized.customClientMetadata).not.toHaveProperty('grantTtlInDays');
+  });
+
+  it('preserves explicit grantTtlInDays and omits it when cleared to undefined', () => {
+    const formData = applicationFormDataParser.fromResponse({
+      ...baseResponse,
+      customClientMetadata: { grantTtlInDays: 30 },
+    });
+
+    expect(
+      applicationFormDataParser.toRequestPayload(formData).customClientMetadata?.grantTtlInDays
+    ).toBe(30);
+
+    const clearedPayload = applicationFormDataParser.toRequestPayload({
+      ...formData,
+      customClientMetadata: {
+        ...formData.customClientMetadata,
+        grantTtlInDays: undefined,
+      },
+    });
+    const serialized = JSON.parse(JSON.stringify(clearedPayload)) as {
+      customClientMetadata?: Record<string, unknown>;
+    };
+
+    expect(serialized.customClientMetadata).not.toHaveProperty('grantTtlInDays');
   });
 });

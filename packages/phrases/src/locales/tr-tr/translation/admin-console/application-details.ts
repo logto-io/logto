@@ -80,6 +80,15 @@ const application_details = {
   refresh_token_ttl: 'Yenileme Belirteci süresi (gün cinsinden)',
   refresh_token_ttl_tip:
     'Yeni erişim belirteği talepleri için Yenileme Belirteği kullanılabilecek süre. Belirteğin süresi dolmadan önce yapılan talepler belirteğin ömrünü uzatacaktır.',
+  grant_ttl: 'İzin (Grant) geçerlilik süresi (TTL), gün cinsinden',
+  grant_ttl_tip:
+    'Yenileme belirteci döndürme etkin olsa bile, bu uygulama için bir kullanıcı yetkilendirme izninin geçerli kalacağı maksimum süre. Yalnızca yeni izinler için geçerlidir; bu süreyi kısaltmak mevcut izinleri kısaltmaz veya iptal etmez. Etkin yenileme belirteci ömrü, önce hangisi gerçekleşirse onunla sınırlanır: Grant TTL, Yenileme Belirteci TTL, oturum bağlamı veya açık iptal. Tarayıcıda etkin bir OIDC oturumu bulunduğu sürece Grant TTL periyodik etkileşimli yeniden kimlik doğrulaması zorunlu kılmaz.',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    'Tek sayfalık uygulamalarda (SPA) yenileme belirteci döndürme süresi uzatmadığından, yenileme belirteçleri yine yenileme belirteci TTL süresinin ardından sona erer.',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'Yenileme belirteci döndürme devre dışıyken yenileme belirteçleri yenilenmez ve yine yenileme belirteci TTL süresinin ardından sona erer.',
+  grant_ttl_less_than_refresh_token_ttl:
+    'İznin süresi dolduktan sonra yenileme belirteçleri kullanılamaz; bu nedenle etkin yenileme belirteci ömrü Grant TTL ile sınırlanır.',
   rotate_refresh_token: 'Yenileme Belirteci değiştir',
   rotate_refresh_token_label:
     "Bu seçenek etkinleştirildiğinde, Logto Yenileme Belirteği Bitiş Süresinin %70'i geçildiğinde veya belirli koşullar sağlandığında yeni bir Yenileme Belirteği verecektir. <a>Daha fazlası için tıklayın</a>",
