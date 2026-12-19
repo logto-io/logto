@@ -1,4 +1,4 @@
-import { AgreeToTermsPolicy, SignInMode, VerificationType } from '@logto/schemas';
+import { AgreeToTermsPolicy, InteractionEvent, SignInMode, VerificationType } from '@logto/schemas';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -8,11 +8,13 @@ import useApi from '@/hooks/use-api';
 import useEmailBlockedErrorHandler from '@/hooks/use-email-blocked-error-handler';
 import useErrorHandler from '@/hooks/use-error-handler';
 import useGlobalRedirectTo from '@/hooks/use-global-redirect-to';
+import useMfaErrorHandler from '@/hooks/use-mfa-error-handler';
 import useNavigateToSignIn from '@/hooks/use-navigate-to-sign-in';
 import useRedirectCallbackValidation from '@/hooks/use-redirect-callback-validation';
 import useRegistrationDeniedErrorHandler from '@/hooks/use-registration-denied-error-handler';
 import { useSieMethods } from '@/hooks/use-sie';
 import useTerms from '@/hooks/use-terms';
+import useTrustedDeviceOptInErrorHandler from '@/hooks/use-trusted-device-opt-in-error-handler';
 import { parseQueryParameters } from '@/utils';
 
 type SingleSignOnRegisterOptions = {
@@ -26,6 +28,10 @@ const useSingleSignOnRegister = ({ onBlocked }: SingleSignOnRegisterOptions = {}
   const registrationDeniedErrorHandler = useRegistrationDeniedErrorHandler({
     onConfirm: onBlocked,
   });
+  const mfaErrorHandler = useMfaErrorHandler({ replace: true });
+  const trustedDeviceOptInErrorHandler = useTrustedDeviceOptInErrorHandler(
+    InteractionEvent.Register
+  );
 
   const request = useApi(registerWithVerifiedIdentifier);
   const { termsValidation, agreeToTermsPolicy } = useTerms();
@@ -51,6 +57,8 @@ const useSingleSignOnRegister = ({ onBlocked }: SingleSignOnRegisterOptions = {}
         await handleError(error, {
           ...emailBlockedErrorHandler,
           ...registrationDeniedErrorHandler,
+          ...mfaErrorHandler,
+          ...trustedDeviceOptInErrorHandler,
         });
 
         return;
@@ -64,11 +72,13 @@ const useSingleSignOnRegister = ({ onBlocked }: SingleSignOnRegisterOptions = {}
       agreeToTermsPolicy,
       emailBlockedErrorHandler,
       handleError,
+      mfaErrorHandler,
       navigateToSignIn,
       registrationDeniedErrorHandler,
       redirectTo,
       request,
       termsValidation,
+      trustedDeviceOptInErrorHandler,
     ]
   );
 };
@@ -99,6 +109,8 @@ const useSingleSignOnListener = (connectorId: string) => {
 
   const handleError = useErrorHandler();
   const navigateToSignIn = useNavigateToSignIn();
+  const mfaErrorHandler = useMfaErrorHandler({ replace: true });
+  const trustedDeviceOptInErrorHandler = useTrustedDeviceOptInErrorHandler(InteractionEvent.SignIn);
 
   const singleSignOnAuthorizationRequest = useApi(signInWithSso);
 
@@ -129,6 +141,8 @@ const useSingleSignOnListener = (connectorId: string) => {
 
             await registerSingleSignOnIdentity(verificationId);
           },
+          ...mfaErrorHandler,
+          ...trustedDeviceOptInErrorHandler,
           // Redirect to sign-in page if error is not handled by the error handlers
           global: async (error) => {
             navigateToSignIn(error.code, { toast: error.message });
@@ -143,11 +157,13 @@ const useSingleSignOnListener = (connectorId: string) => {
     },
     [
       handleError,
+      mfaErrorHandler,
       navigateToSignIn,
       redirectTo,
       registerSingleSignOnIdentity,
       signInMode,
       singleSignOnAuthorizationRequest,
+      trustedDeviceOptInErrorHandler,
     ]
   );
 
