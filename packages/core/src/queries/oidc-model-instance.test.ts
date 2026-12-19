@@ -26,7 +26,7 @@ const {
   destroyInstanceById,
   revokeInstanceByGrantId,
   revokeInstanceByUserId,
-  findUserActiveApplicationGrants,
+  findUserRegisteredApplicationGrants,
 } = createOidcModelInstanceQueries(pool);
 
 describe('oidc-model-instance query', () => {
@@ -292,7 +292,7 @@ describe('oidc-model-instance query', () => {
     expect(error).toHaveBeenCalledTimes(1);
   });
 
-  it('findUserActiveApplicationGrants with thirdparty', async () => {
+  it('findUserRegisteredApplicationGrants with thirdParty', async () => {
     const userId = 'user-id';
     const expectSql = sql`
       select "oidc_model_instance"."id", "oidc_model_instance"."payload", "oidc_model_instance"."expires_at",
@@ -327,12 +327,12 @@ describe('oidc-model-instance query', () => {
       return createMockQueryResult([grantWithApplication as never]);
     });
 
-    await expect(findUserActiveApplicationGrants(userId, 'thirdParty')).resolves.toEqual([
+    await expect(findUserRegisteredApplicationGrants(userId, 'thirdParty')).resolves.toEqual([
       grantWithApplication,
     ]);
   });
 
-  it('findUserActiveApplicationGrants with firstparty', async () => {
+  it('findUserRegisteredApplicationGrants with firstParty', async () => {
     const userId = 'user-id';
     const expectSql = sql`
       select "oidc_model_instance"."id", "oidc_model_instance"."payload", "oidc_model_instance"."expires_at",
@@ -356,10 +356,10 @@ describe('oidc-model-instance query', () => {
       return createMockQueryResult([]);
     });
 
-    await expect(findUserActiveApplicationGrants(userId, 'firstParty')).resolves.toEqual([]);
+    await expect(findUserRegisteredApplicationGrants(userId, 'firstParty')).resolves.toEqual([]);
   });
 
-  it('findUserActiveApplicationGrants with all', async () => {
+  it('findUserRegisteredApplicationGrants with all', async () => {
     const userId = 'user-id';
     const expectSql = sql`
       select "oidc_model_instance"."id", "oidc_model_instance"."payload", "oidc_model_instance"."expires_at",
@@ -382,6 +382,6 @@ describe('oidc-model-instance query', () => {
       return createMockQueryResult([]);
     });
 
-    await expect(findUserActiveApplicationGrants(userId)).resolves.toEqual([]);
+    await expect(findUserRegisteredApplicationGrants(userId)).resolves.toEqual([]);
   });
 });

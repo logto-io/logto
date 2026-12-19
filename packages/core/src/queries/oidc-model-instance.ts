@@ -18,8 +18,8 @@ const { table, fields } = convertToIdentifiers(OidcModelInstances);
 const { table: applicationTable } = convertToIdentifiers(Applications);
 const cimdGrantClientSnapshots = convertToIdentifiers(CimdGrantClientSnapshots, true);
 
-export type ActiveGrantInstance = Pick<OidcModelInstance, 'id' | 'payload' | 'expiresAt'>;
-export type ActiveApplicationGrantInstance = ActiveGrantInstance & {
+export type GrantInstance = Pick<OidcModelInstance, 'id' | 'payload' | 'expiresAt'>;
+export type ApplicationGrantInstance = GrantInstance & {
   application: Pick<Application, 'id' | 'name'>;
 };
 export type GrantApplicationType = 'thirdParty' | 'firstParty';
@@ -215,7 +215,8 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
       sql`${fields.payloadAccountId}=${userId}`
     );
 
-  const findUserActiveApplicationGrants = async (
+  /** Keep unexpired grants listed so users can retry a failed revocation. */
+  const findUserRegisteredApplicationGrants = async (
     userId: string,
     applicationType?: GrantApplicationType
   ) => {
@@ -250,7 +251,7 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
       Applications.fields.isThirdParty,
     ]);
 
-    return pool.any<ActiveApplicationGrantInstance>(sql`
+    return pool.any<ApplicationGrantInstance>(sql`
       select ${oidcModelInstanceId}, ${oidcModelInstancePayload}, ${oidcModelInstanceExpiresAt},
         json_build_object(
           'id', ${applicationId},
@@ -271,22 +272,22 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
   };
 
   /**
-   * Active grants of CIMD (client ID metadata document) clients, shaped like the registered
+   * Unexpired grants of CIMD (client ID metadata document) clients, shaped like the registered
    * application grants. They are URL identities without an `applications` row, so
-   * `findUserActiveApplicationGrants` cannot see them; a grant is a CIMD grant exactly when a
+   * `findUserRegisteredApplicationGrants` cannot see them; a grant is a CIMD grant exactly when a
    * consent-time snapshot row exists for it, and the snapshot carries the approved display data.
    *
    * The identifier URL stands in for a missing name: `client_name` is optional in the metadata
    * document, and the snapshot write normalizes an empty one to null.
    */
-  const findUserActiveCimdGrants = async (userId: string) => {
+  const findUserCimdGrants = async (userId: string) => {
     /** The snapshot table also has a `tenant_id` column, so this side of the join must qualify. */
     const oidcModelInstanceTenantId = sql.identifier([
       OidcModelInstances.table,
       OidcModelInstances.fields.tenantId,
     ]);
 
-    return pool.any<ActiveApplicationGrantInstance>(sql`
+    return pool.any<ApplicationGrantInstance>(sql`
       select ${fields.id}, ${fields.payload}, ${fields.expiresAt},
         json_build_object(
           'id', ${cimdGrantClientSnapshots.fields.clientId},
@@ -305,9 +306,10 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
     `);
   };
 
-  const findUserActiveGrantsByClientId = async (userId: string, clientId: string) => {
-    return pool.any<ActiveGrantInstance>(sql`
-      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}
+  /** Return unexpired grants, including those pending cleanup so revocation can be retried. */
+  const findUserGrantsByClientId = async (userId: string, clientId: string) => {
+    return pool.any<GrantInstance & Pick<OidcModelInstance, 'consumedAt'>>(sql`
+      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}, ${fields.consumedAt}
       from ${table}
       where ${fields.modelName}='Grant'
         and ${fields.payloadAccountId}=${userId}
@@ -343,9 +345,9 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
     destroyInstanceById,
     revokeInstanceByGrantId,
     revokeInstanceByUserId,
-    findUserActiveApplicationGrants,
-    findUserActiveCimdGrants,
-    findUserActiveGrantsByClientId,
+    findUserRegisteredApplicationGrants,
+    findUserCimdGrants,
+    findUserGrantsByClientId,
     findUserActiveSessionUidByGrantId,
   };
 };

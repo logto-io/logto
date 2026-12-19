@@ -34,6 +34,9 @@
         "responses": {
           "204": {
             "description": "Session revoked successfully."
+          },
+          "500": {
+            "description": "On `oidc.failed_to_revoke_grant`, retry with the same session ID and `revokeGrantsTarget` to finish revoking the associated grants and tokens."
           }
         },
         "summary": "Revoke a user session",

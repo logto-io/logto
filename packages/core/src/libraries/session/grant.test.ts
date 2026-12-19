@@ -1,7 +1,11 @@
-import type { Provider } from 'oidc-provider';
+import { errors, Provider } from 'oidc-provider';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import type Queries from '#src/tenants/Queries.js';
+import postgresAdapter from '#src/oidc/adapter.js';
+import { validateGrant } from '#src/oidc/oidc-provider-internals.js';
+import { mockEnvSet } from '#src/test-utils/env-set.js';
+import { createOidcContext } from '#src/test-utils/oidc-provider.js';
+import { MockQueries } from '#src/test-utils/tenant.js';
 
 import { createSessionLibrary } from './index.js';
 
@@ -32,10 +36,11 @@ describe('grant revocation', () => {
   const revokeBackchannelAuthenticationRequestByGrantId = jest.fn<Promise<string>, [string]>(
     async () => 'ok'
   );
+  const consumeGrant = jest.fn(async () => true);
   const destroyGrant = jest.fn(async () => 'ok');
   const findGrant = jest.fn<
-    Promise<{ accountId?: string; exp?: number } | undefined>,
-    [string, { ignoreExpiration: boolean }]
+    Promise<{ accountId: string; exp: number } | undefined>,
+    [string, string]
   >();
   const provider = {
     AccessToken: { revokeByGrantId: revokeAccessTokenByGrantId },
@@ -45,22 +50,100 @@ describe('grant revocation', () => {
     BackchannelAuthenticationRequest: {
       revokeByGrantId: revokeBackchannelAuthenticationRequestByGrantId,
     },
-    Grant: { find: findGrant, adapter: { destroy: destroyGrant } },
+    Grant: { adapter: { consume: consumeGrant, destroy: destroyGrant } },
   } as unknown as Provider;
 
-  const sessionLibrary = createSessionLibrary({
-    oidcModelInstances: {},
-    oidcSessionExtensions: {
-      findUserActiveSessionsWithExtensions: jest.fn(async () => []),
-      findUserActiveSessionWithExtension: jest.fn(async () => null),
-    },
-  } as unknown as Queries);
+  const sessionLibrary = createSessionLibrary(
+    new MockQueries({ oidcModelInstances: { findPayloadById: findGrant } })
+  );
 
   afterEach(() => {
     jest.clearAllMocks();
   });
 
   describe('revokeUserGrantById', () => {
+    it('stops before deleting anything if marking fails and lets the owner retry', async () => {
+      const grant = { accountId: 'user-id', exp: Math.ceil(Date.now() / 1000) + 3600 };
+      findGrant.mockResolvedValueOnce(grant).mockResolvedValueOnce(grant);
+      consumeGrant.mockRejectedValueOnce(new Error('invalidation failed'));
+
+      await expect(
+        sessionLibrary.revokeUserGrantById(provider, 'user-id', 'grant-id')
+      ).rejects.toMatchObject({
+        status: 500,
+        code: 'oidc.failed_to_revoke_grant',
+        data: { details: { succeededModels: [], failedModels: [{ name: 'Grant' }] } },
+      });
+      expect(revokeAccessTokenByGrantId).not.toHaveBeenCalled();
+      expect(revokeRefreshTokenByGrantId).not.toHaveBeenCalled();
+      expect(revokeAuthorizationCodeByGrantId).not.toHaveBeenCalled();
+      expect(revokeDeviceCodeByGrantId).not.toHaveBeenCalled();
+      expect(revokeBackchannelAuthenticationRequestByGrantId).not.toHaveBeenCalled();
+      expect(destroyGrant).not.toHaveBeenCalled();
+
+      await sessionLibrary.revokeUserGrantById(provider, 'user-id', 'grant-id');
+      expect(consumeGrant).toHaveBeenCalledTimes(2);
+      expect(revokeRefreshTokenByGrantId).toHaveBeenCalledWith('grant-id');
+      expect(destroyGrant).toHaveBeenCalledWith('grant-id');
+    });
+
+    it.each(['AccessToken', 'RefreshToken'] as const)(
+      'invalidates the grant but lets its owner retry failed %s cleanup',
+      async (model) => {
+        const grant = { accountId: 'user-id', exp: Math.ceil(Date.now() / 1000) + 3600 };
+        const consumed = new Set<string>();
+        const queries = new MockQueries({
+          oidcModelInstances: {
+            findPayloadById: async (_model, id) => ({ ...grant, consumed: consumed.has(id) }),
+            consumeInstanceById: async (_model, id) => {
+              if (consumed.has(id)) {
+                return false;
+              }
+              consumed.add(id);
+              return true;
+            },
+            destroyInstanceById: jest.fn(),
+            revokeInstanceByGrantId: jest.fn(),
+          },
+        });
+        const grantProvider = new Provider('https://logto.test', {
+          adapter: postgresAdapter.bind(null, mockEnvSet, queries),
+        });
+        const ctx = createOidcContext({ provider: grantProvider });
+        const library = createSessionLibrary(queries);
+        await expect(grantProvider.Grant.find('grant-id')).resolves.toMatchObject(grant);
+        const revoke = jest
+          .spyOn(grantProvider[model], 'revokeByGrantId')
+          .mockRejectedValueOnce(new Error('cleanup failed'));
+
+        await expect(
+          library.revokeUserGrantById(grantProvider, 'user-id', 'grant-id')
+        ).rejects.toMatchObject({
+          code: 'oidc.failed_to_revoke_grant',
+        });
+        expect(queries.oidcModelInstances.destroyInstanceById).not.toHaveBeenCalled();
+        await expect(validateGrant(ctx, 'grant-id')).rejects.toMatchError(
+          new errors.InvalidGrant('grant not found')
+        );
+        await expect(
+          library.revokeUserGrantById(grantProvider, 'other-user', 'grant-id')
+        ).rejects.toMatchObject({ status: 404 });
+
+        revoke.mockRejectedValueOnce(new Error('cleanup still failing'));
+        await expect(
+          library.revokeUserGrantById(grantProvider, 'user-id', 'grant-id')
+        ).rejects.toMatchObject({ code: 'oidc.failed_to_revoke_grant' });
+        expect(queries.oidcModelInstances.destroyInstanceById).not.toHaveBeenCalled();
+
+        await library.revokeUserGrantById(grantProvider, 'user-id', 'grant-id');
+        expect(revoke).toHaveBeenCalledTimes(3);
+        expect(queries.oidcModelInstances.destroyInstanceById).toHaveBeenCalledWith(
+          'Grant',
+          'grant-id'
+        );
+      }
+    );
+
     it('should revoke active grant if it belongs to user', async () => {
       findGrant.mockResolvedValueOnce({
         accountId: 'user-id',
@@ -69,7 +152,8 @@ describe('grant revocation', () => {
 
       await sessionLibrary.revokeUserGrantById(provider, 'user-id', 'grant-id');
 
-      expect(findGrant).toHaveBeenCalledWith('grant-id', { ignoreExpiration: true });
+      expect(findGrant).toHaveBeenCalledWith('Grant', 'grant-id');
+      expect(consumeGrant).toHaveBeenCalledWith('grant-id');
       expect(revokeAccessTokenByGrantId).toHaveBeenCalledWith('grant-id');
       expect(revokeRefreshTokenByGrantId).toHaveBeenCalledWith('grant-id');
       expect(revokeAuthorizationCodeByGrantId).toHaveBeenCalledWith('grant-id');
@@ -143,6 +227,35 @@ describe('grant revocation', () => {
   });
 
   describe('revokeUserGrantsByIds', () => {
+    it('continues revoking other grants when one cannot be marked', async () => {
+      consumeGrant.mockRejectedValueOnce(new Error('invalidation failed'));
+
+      const result = await sessionLibrary.revokeUserGrantsByIds(provider, ['grant-1', 'grant-2']);
+
+      expect(result.succeededNames).toEqual(['grant-2']);
+      expect(result.failedTasks).toMatchObject([
+        { name: 'grant-1', cause: { code: 'oidc.failed_to_revoke_grant' } },
+      ]);
+      expect(revokeRefreshTokenByGrantId.mock.calls).toEqual([['grant-2']]);
+      expect(destroyGrant.mock.calls).toEqual([['grant-2']]);
+    });
+
+    it('reports a final grant deletion failure in the batch summary', async () => {
+      destroyGrant.mockRejectedValueOnce(new Error('delete failed'));
+
+      const result = await sessionLibrary.revokeUserGrantsByIds(provider, ['grant-id']);
+
+      expect(result.failedTasks).toMatchObject([
+        {
+          name: 'grant-id',
+          cause: {
+            code: 'oidc.failed_to_revoke_grant',
+            data: { details: { failedModels: [{ name: 'Grant' }] } },
+          },
+        },
+      ]);
+    });
+
     it('should revoke all unique grant ids successfully', async () => {
       await expect(
         sessionLibrary.revokeUserGrantsByIds(provider, ['grant-id-1', 'grant-id-1', 'grant-id-2'])

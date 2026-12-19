@@ -16,7 +16,7 @@ const pool = createMockPool({
 });
 
 const { createOidcModelInstanceQueries } = await import('./oidc-model-instance.js');
-const { findUserActiveGrantsByClientId, findUserActiveSessionUidByGrantId } =
+const { findUserGrantsByClientId, findUserActiveSessionUidByGrantId } =
   createOidcModelInstanceQueries(pool);
 
 describe('user grant lookups', () => {
@@ -27,9 +27,9 @@ describe('user grant lookups', () => {
     mockQuery.mockReset();
   });
 
-  it('finds active grants by the account id column', async () => {
+  it('returns unexpired grants including those pending cleanup for revocation retries', async () => {
     const expectSql = sql`
-      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}
+      select ${fields.id}, ${fields.payload}, ${fields.expiresAt}, ${fields.consumedAt}
       from ${table}
       where ${fields.modelName}='Grant'
         and ${fields.payloadAccountId}=$1
@@ -37,14 +37,18 @@ describe('user grant lookups', () => {
         and ${fields.expiresAt} > to_timestamp($3)
     `;
 
+    const grants = [
+      { id: 'active', consumedAt: null },
+      { id: 'pending', consumedAt: 1_700_000_000_000 },
+    ];
     mockQuery.mockImplementationOnce(async (sql, values) => {
       expectSqlAssert(sql, expectSql.sql);
       expect(values).toEqual([userId, 'client-id', expect.any(Number)]);
 
-      return createMockQueryResult([]);
+      return createMockQueryResult(grants);
     });
 
-    await expect(findUserActiveGrantsByClientId(userId, 'client-id')).resolves.toEqual([]);
+    await expect(findUserGrantsByClientId(userId, 'client-id')).resolves.toEqual(grants);
     expect(mockQuery).toHaveBeenCalledTimes(1);
   });
 
