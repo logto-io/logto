@@ -15,18 +15,18 @@ const connector = {
   rate_limit_exceeded: '觸發速率限制。請稍後再試。',
   usage_limit_exceeded: '已達到訊息服務使用上限。',
   not_implemented: '方法 {{method}} 尚未實現',
-  social_invalid_access_token: '當前連接器的 access_token 無效',
-  invalid_auth_code: '當前連接器的授權碼無效',
-  social_invalid_id_token: '當前連接器的 id_token 無效',
+  social_invalid_access_token: '目前連接器的 access_token 無效',
+  invalid_auth_code: '目前連接器的授權碼無效',
+  social_invalid_id_token: '目前連接器的 id_token 無效',
   authorization_failed: '用戶授權流程失敗',
   social_provider_unreachable: '無法連線至社交登入提供者（{{reason}}），請稍後再試。',
-  social_auth_code_invalid: '無法獲取 access_token，請檢查授權 code 是否有效',
-  more_than_one_sms: '同時存在超過 1 個短信連接器',
+  social_auth_code_invalid: '無法取得 access_token，請檢查授權 code 是否有效',
+  more_than_one_sms: '同時存在超過 1 個簡訊連接器',
   more_than_one_email: '同時存在超過 1 個郵件連接器',
   more_than_one_connector_factory: '找到多個連接器工廠（id 為 {{connectorIds}}），請刪除多餘項。',
-  db_connector_type_mismatch: '數據庫中存在一個類型不匹配的連接。',
+  db_connector_type_mismatch: '資料庫中存在一個類型不匹配的連接。',
   not_found_with_connector_id: '找不到所給 connector id 對應的連接器',
-  multiple_instances_not_supported: '你選擇的連接器不支持創建多實例。',
+  multiple_instances_not_supported: '你選擇的連接器不支援建立多實例。',
   invalid_type_for_syncing_profile: '只有社交連接器可以開啟用戶檔案同步。',
   can_not_modify_target: '不可修改連接器 target。',
   should_specify_target: '你需要聲明 target 的值。',
@@ -34,9 +34,9 @@ const connector = {
   cannot_overwrite_metadata_for_non_standard_connector: '不可覆蓋該連接器的 metadata 參數。',
   email_connector: {
     bulk_deletion_no_filter:
-      '必須提供至少一個篩選條件才能根據屬性執行批量刪除。支持的屬性是：{{properties, list(type:conjunction)}}。',
+      '必須提供至少一個篩選條件才能根據屬性執行批量刪除。支援的屬性是：{{properties, list(type:conjunction)}}。',
   },
-  token_storage_not_supported: '此連接器不支持令牌存儲。',
+  token_storage_not_supported: '此連接器不支援令牌儲存。',
 };
 
 export default Object.freeze(connector);

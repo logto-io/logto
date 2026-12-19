@@ -22,19 +22,19 @@ const paywall = {
   custom_domain_others:
     '已達到 <planName/> 的 {{count, number}} 個自訂網域限制。升級到付費計劃以新增多個自訂網域和高級福利。如有任何問題,請不要猶豫 <a>聯繫我們</a>。',
   social_connectors:
-    '已達到 <planName/> 的{{count, number}}個社交連接器限制。為滿足您團隊的需求，請升級計劃以獲取額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議創建您自己的連接器。如需任何幫助，請<a>聯繫我們</a>。',
+    '已達到 <planName/> 的{{count, number}}個社交連接器限制。為滿足您團隊的需求，請升級計劃以取得額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議建立您自己的連接器。如需任何幫助，請<a>聯繫我們</a>。',
   social_connectors_other:
-    '已達到 <planName/> 的{{count, number}}個社交連接器限制。為滿足您團隊的需求，請升級計劃以獲取額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議創建您自己的連接器。如需任何幫助，請<a>聯繫我們</a>。',
+    '已達到 <planName/> 的{{count, number}}個社交連接器限制。為滿足您團隊的需求，請升級計劃以取得額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議建立您自己的連接器。如需任何幫助，請<a>聯繫我們</a>。',
   standard_connectors_feature:
-    '升級至 <strong>Hobby</strong> 或 <strong>Pro</strong> 計劃以使用 OIDC、OAuth 2.0 和 SAML 協議創建您自己的連接器，享有無限社交連接器和所有高級功能。如需任何協助，歡迎<a>聯繫我們</a>。',
+    '升級至 <strong>Hobby</strong> 或 <strong>Pro</strong> 計劃以使用 OIDC、OAuth 2.0 和 SAML 協議建立您自己的連接器，享有無限社交連接器和所有高級功能。如需任何協助，歡迎<a>聯繫我們</a>。',
   standard_connectors:
-    '已達到 <planName/> 的{{count, number}}個社交連接器限制。為滿足您團隊的需求，請升級計劃以獲取額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議創建您自己的連接器。如需任何幫助，請<a>聯繫我們</a>。',
+    '已達到 <planName/> 的{{count, number}}個社交連接器限制。為滿足您團隊的需求，請升級計劃以取得額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議建立您自己的連接器。如需任何幫助，請<a>聯繫我們</a>。',
   standard_connectors_other:
-    '已達到 <planName/> 的{{count, number}}個社交連接器限制。為滿足您團隊的需求，請升級計劃以獲取額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議創建您自己的連接器。如需任何幫助，請<a>聯繫我們</a>。',
+    '已達到 <planName/> 的{{count, number}}個社交連接器限制。為滿足您團隊的需求，請升級計劃以取得額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議建立您自己的連接器。如需任何幫助，請<a>聯繫我們</a>。',
   standard_connectors_pro:
-    '已達到 <planName/> 的{{count, number}}個標準連接器限制。為滿足您團隊的需求，請升級至企業版計劃以獲取額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議創建您自己的連接器。如需任何幫助，請<a>聯絡我們</a>。',
+    '已達到 <planName/> 的{{count, number}}個標準連接器限制。為滿足您團隊的需求，請升級至企業版計劃以取得額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議建立您自己的連接器。如需任何幫助，請<a>聯絡我們</a>。',
   standard_connectors_pro_other:
-    '已達到 <planName/> 的{{count, number}}個標準連接器限制。為滿足您團隊的需求，請升級至企業版計劃以獲取額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議創建您自己的連接器。如需任何幫助，請<a>聯繫我們</a>。',
+    '已達到 <planName/> 的{{count, number}}個標準連接器限制。為滿足您團隊的需求，請升級至企業版計劃以取得額外的社交連接器，並可以使用 OIDC、OAuth 2.0 和 SAML 協議建立您自己的連接器。如需任何幫助，請<a>聯繫我們</a>。',
   roles: '升級計劃以增加額外的角色和權限。如需任何協助，歡迎<a>聯絡我們</a>。',
   scopes_per_role:
     '已達到<planName/>的權限上限：每個角色最多 {{count, number}} 個權限。升級方案可新增更多角色和權限。如需協助，請<a>聯絡我們</a>。',
@@ -49,9 +49,9 @@ const paywall = {
   saml_applications_add_on:
     '透過升級到付費計劃解鎖 SAML 應用功能。如需任何協助，歡迎<a>聯絡我們</a>。',
   hooks:
-    '已達到 <planName/> 的{{count, number}}個 Webhook 限制。升級計劃以創建更多 Webhook。如需任何幫助，請<a>聯繫我們</a>。',
+    '已達到 <planName/> 的{{count, number}}個 Webhook 限制。升級計劃以建立更多 Webhook。如需任何幫助，請<a>聯繫我們</a>。',
   hooks_other:
-    '已達到 <planName/> 的{{count, number}}個 Webhook 限制。升級計劃以創建更多 Webhook。如需任何幫助，請<a>聯繫我們</a>。',
+    '已達到 <planName/> 的{{count, number}}個 Webhook 限制。升級計劃以建立更多 Webhook。如需任何幫助，請<a>聯繫我們</a>。',
   mfa: '升級到付費計劃以解鎖 MFA 以提高安全性。如果需要任何協助，請隨時<a>聯絡我們</a>。',
   organizations: '升級到付費計劃以解鎖組織。如果需要任何協助，請隨時<a>聯繫我們</a>。',
   third_party_apps:
@@ -66,7 +66,7 @@ const paywall = {
       '升級至付費計劃以解鎖自訂 JWT 功能和高級福利。如果有任何問題，請隨時<a>聯繫我們</a>。',
   },
   branding_customization:
-    '升級您的方案，使用 "隱藏 Logto 品牌" 與 "帶上你的界面" 功能全面掌控品牌體驗。',
+    '升級您的方案，使用 "隱藏 Logto 品牌" 與 "帶上你的介面" 功能全面掌控品牌體驗。',
   bring_your_ui: '升級到付費計劃以獲得自訂 UI 功能和高級福利。',
   security_features:
     '通過升級到 Pro 計劃解鎖高級安全功能。如果你有任何問題，請隨時<a>聯繫我們</a>。',

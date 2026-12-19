@@ -8,13 +8,13 @@ const enterprise_sso = {
   col_email_domain: '電子郵件域',
   placeholder_title: '企業連接器',
   placeholder_description:
-    'Logto 提供了許多內置的企業身份提供者，同時你也可以使用 SAML 和 OIDC 協議自定義自己的連接器。',
+    'Logto 提供了許多內置的企業身份提供者，同時你也可以使用 SAML 和 OIDC 協議自訂自己的連接器。',
   create_modal: {
     title: '新增企業連接器',
-    text_divider: '或者你可以按照標準協議自定義你的連接器。',
+    text_divider: '或者你可以按照標準協議自訂你的連接器。',
     connector_name_field_title: '連接器名稱',
     connector_name_field_placeholder: '例如，{企業名稱} - {身份提供者名稱}',
-    create_button_text: '創建連接器',
+    create_button_text: '建立連接器',
   },
   guide: {
     subtitle: '一個逐步指南，連接企業身份提供者。',
@@ -23,7 +23,7 @@ const enterprise_sso = {
   basic_info: {
     title: '在 IdP 中配置您的服務',
     description:
-      '在您的 {{name}} 身份提供者中使用 SAML 2.0 建立新的應用集成。然後將以下值粘貼到其中。',
+      '在您的 {{name}} 身份提供者中使用 SAML 2.0 建立新的應用集成。然後將以下值貼上到其中。',
     saml: {
       acs_url_field_name: '斷言消費服務 URL（回覆 URL）',
       audience_uri_field_name: '受眾 URI（SP 實體 ID）',
@@ -70,13 +70,13 @@ const enterprise_sso = {
     metadata_format_manual: '手動輸入元數據細節',
     saml: {
       metadata_url_field_name: '元數據 URL',
-      metadata_url_description: '動態從元數據 URL 中獲取數據並保持憑證最新。',
+      metadata_url_description: '動態從元數據 URL 中取得數據並保持憑證最新。',
       metadata_xml_field_name: 'IdP 元數據 XML 檔案',
       metadata_xml_uploader_text: '上傳元數據 XML 檔案',
-      sign_in_endpoint_field_name: '登錄 URL',
+      sign_in_endpoint_field_name: '登入 URL',
       idp_entity_id_field_name: 'IdP 實體 ID（發行者）',
       certificate_field_name: '簽名憑證',
-      certificate_placeholder: '複製並粘貼 x509 憑證',
+      certificate_placeholder: '複製並貼上 x509 憑證',
       certificate_required: '簽名憑證是必需的。',
     },
     oidc: {

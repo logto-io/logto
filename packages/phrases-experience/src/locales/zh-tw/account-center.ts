@@ -246,7 +246,7 @@ const account_center = {
     deleted: '通行密鑰已移除。',
     add_another_title: '新增另一個通行密鑰',
     add_another_description:
-      '使用設備生物識別、安全金鑰（例如 YubiKey）或其他可用方法註冊您的通行密鑰。',
+      '使用裝置生物識別、安全金鑰（例如 YubiKey）或其他可用方法註冊您的通行密鑰。',
     add_passkey: '新增通行密鑰',
     delete_confirmation_title: '移除您的通行密鑰',
     delete_confirmation_description: '如果您移除此通行密鑰，您將無法使用它進行驗證。',

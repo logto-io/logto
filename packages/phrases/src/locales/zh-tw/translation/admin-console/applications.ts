@@ -1,20 +1,20 @@
 const applications = {
   page_title: '全部應用',
   title: '全部應用',
-  subtitle: '創建一個移動、單頁、machine-to-machine 或傳統 web 應用程序，並通過 Logto 進行身份驗證',
-  subtitle_with_app_type: '設置 {{name}} 應用程序的 Logto 身份驗證',
+  subtitle: '建立一個移動、單頁、machine-to-machine 或傳統 web 應用程式，並通過 Logto 進行身份驗證',
+  subtitle_with_app_type: '設定 {{name}} 應用程式的 Logto 身份驗證',
   create_device_flow_description:
     '建立一個使用 OAuth 2.0 裝置授權許可的原生應用程式，適用於輸入受限裝置或無頭應用程式。',
-  create: '創建應用',
-  create_third_party: '創建第三方應用',
-  create_thrid_party_modal_title: '創建第三方應用（{{type}}）',
+  create: '建立應用',
+  create_third_party: '建立第三方應用',
+  create_thrid_party_modal_title: '建立第三方應用（{{type}}）',
   application_name: '應用名稱',
   application_name_placeholder: '我的應用',
   application_description: '應用描述',
   application_description_placeholder: '請輸入應用描述',
   select_application_type: '選擇應用類型',
   no_application_type_selected: '你還沒有選擇應用類型',
-  application_created: '應用創建成功。',
+  application_created: '應用建立成功。',
   tab: {
     my_applications: '我的應用',
     third_party_applications: '第三方應用程式',
@@ -23,7 +23,7 @@ const applications = {
   type: {
     native: {
       title: '原生應用',
-      subtitle: '在原生環境中運行的應用程序',
+      subtitle: '在原生環境中運行的應用程式',
       description: '例如 iOS 應用程式、Android 應用程式、桌面應用程式、電視、CLI',
     },
     spa: {
@@ -72,9 +72,9 @@ const applications = {
   },
   placeholder_title: '選擇應用程式類型以繼續',
   placeholder_description:
-    'Logto 使用 OIDC 的應用程式實體來幫助識別你的應用程式、管理登入和創建審計日誌等任務。',
+    'Logto 使用 OIDC 的應用程式實體來幫助識別你的應用程式、管理登入和建立審計日誌等任務。',
   third_party_application_placeholder_description:
-    '使用 Logto 作為身份提供者來提供對第三方服務的 OAuth 授權。 \n 包括用於資源訪問的預建用戶同意屏幕。<a>了解更多</a>',
+    '使用 Logto 作為身份提供者來提供對第三方服務的 OAuth 授權。 \n 包括用於資源訪問的預建用戶同意畫面。<a>了解更多</a>',
   dynamic_app: {
     title: '動態應用',
     subtitle: 'CIMD',
