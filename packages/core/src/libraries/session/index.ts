@@ -14,7 +14,7 @@ import { type ApplicationGrantInstance } from '#src/queries/oidc-model-instance.
 import { type SessionInstanceWithExtension } from '#src/queries/oidc-session-extensions.js';
 import type Queries from '#src/tenants/Queries.js';
 
-import { revokeGrantChain, revokeUserGrantsByIds } from './grant.js';
+import { createRevokeUserApplication, revokeGrantChain, revokeUserGrantsByIds } from './grant.js';
 import { runNamedTasksWithSummary, serializeErrorCause } from './utils.js';
 
 export { consent, getMissingScopes } from './consent.js';
@@ -329,6 +329,7 @@ export const createSessionLibrary = (queries: Queries) => {
     findUserActiveSessionWithExtension,
     findUserApplicationGrants,
     revokeSessionAssociatedGrants,
+    revokeUserApplication: createRevokeUserApplication(queries),
     revokeUserGrantById,
     revokeUserGrantsByIds,
     removeUserSessionAuthorizationByGrantId,

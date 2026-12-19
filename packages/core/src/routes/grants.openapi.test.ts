@@ -8,6 +8,43 @@ import { createRouters } from './init.js';
 
 afterEach(resetDevFeaturesEnabled);
 
+const getDocument = async (document: string, enabled: boolean) => {
+  setDevFeaturesEnabled(enabled);
+  const router = createRouters(new MockTenant())[3];
+  if (!router) {
+    throw new Error('Missing public documentation router');
+  }
+
+  return request(new Koa().use(router.routes()).callback())
+    .get(`/.well-known/${document}.openapi.json`)
+    .expect(200);
+};
+
+it.each([false, true])(
+  'documents Account consent revocation only when enabled (%s)',
+  async (enabled) => {
+    const response = await getDocument('user', enabled);
+    const application = '/api/my-account/applications/{applicationId}';
+    const organization = `${application}/consent-organizations/{organizationId}`;
+
+    if (enabled) {
+      expect(response.body.paths).toMatchObject({
+        [application]: { delete: { operationId: 'RevokeApplicationConsent' } },
+        [organization]: { delete: { operationId: 'RevokeApplicationOrganizationConsent' } },
+      });
+      expect(response.body.components.parameters).toMatchObject({
+        applicationId: { name: 'applicationId', in: 'path', required: true },
+        organizationId: { name: 'organizationId', in: 'path', required: true },
+      });
+    } else {
+      expect(response.body.paths).not.toHaveProperty(application);
+      expect(response.body.paths).not.toHaveProperty(organization);
+      expect(response.body.components.parameters).not.toHaveProperty('applicationId');
+      expect(response.body.components.parameters).not.toHaveProperty('organizationId');
+    }
+  }
+);
+
 describe.each([
   { document: 'management', path: '/api/users/{userId}/grants' },
   { document: 'user', path: '/api/my-account/grants' },
@@ -15,15 +52,7 @@ describe.each([
   it.each([false, true])(
     'documents application consents only when enabled (%s)',
     async (enabled) => {
-      setDevFeaturesEnabled(enabled);
-      const router = createRouters(new MockTenant())[3];
-      if (!router) {
-        throw new Error('Missing public documentation router');
-      }
-
-      const response = await request(new Koa().use(router.routes()).callback())
-        .get(`/.well-known/${document}.openapi.json`)
-        .expect(200);
+      const response = await getDocument(document, enabled);
       const responseSchema: unknown =
         response.body.paths[path].get.responses['200'].content['application/json'].schema;
       expect(responseSchema).toMatchObject({

@@ -318,6 +318,34 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
     `);
   };
 
+  const findUserActiveSessionAuthorizations = async (userId: string, clientId: string) =>
+    pool.any<{ sessionUid: string; grantId: Nullable<string> }>(sql`
+      select ${fields.payload} ->> 'uid' as "sessionUid",
+             ${fields.payload} -> 'authorizations' -> ${clientId}::text ->> 'grantId' as "grantId"
+      from ${table}
+      where ${fields.modelName} = ${sessionModelName}
+        and ${fields.payloadAccountId} = ${userId}
+        and ${fields.expiresAt} > ${convertToTimestamp()}
+        and ${fields.payload} -> 'authorizations' ? ${clientId}
+    `);
+
+  // Patch only this client in place. Persisting a stale session could undo a concurrent
+  // revocation for another client or recreate a session after sign-out.
+  const removeUserSessionAuthorization = async (
+    userId: string,
+    sessionUid: string,
+    clientId: string
+  ) => {
+    await pool.query(sql`
+      update ${table}
+      set ${fields.payload} = ${fields.payload} #- ${sql.array(['authorizations', clientId], 'text')}
+      where ${fields.modelName} = ${sessionModelName}
+        and ${fields.payloadUid} = ${sessionUid}
+        and ${fields.payloadAccountId} = ${userId}
+        and ${fields.expiresAt} > ${convertToTimestamp()}
+    `);
+  };
+
   const findUserActiveSessionUidByGrantId = async (accountId: string, grantId: string) => {
     // A grant is expected to be associated with at most one active session authorization entry.
     // Limit to one row for targeted cleanup without scanning all sessions.
@@ -348,6 +376,8 @@ export const createOidcModelInstanceQueries = (pool: CommonQueryMethods) => {
     findUserRegisteredApplicationGrants,
     findUserCimdGrants,
     findUserGrantsByClientId,
+    findUserActiveSessionAuthorizations,
+    removeUserSessionAuthorization,
     findUserActiveSessionUidByGrantId,
   };
 };
