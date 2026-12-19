@@ -123,6 +123,14 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
+  publish-chart:
+    needs: dockerize
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/helm-release.yml
+
   # Build and push the edge image on every master push
   # Use official docker workflows since we only need to build amd64 images.
   dockerize-edge:
