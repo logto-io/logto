@@ -48,4 +48,10 @@ You can leave the `Scope` field blank as it is optional. Alternatively, you can 
 
 WeCom returns the member's email address in the `email` field, but reports no verification state for it. `email` is a directory attribute that an administrator or a contact sync can set to any address, so it is only as trustworthy as the directory it comes from.
 
-Logto syncs that address to the user profile, where it serves as a user identifier. This switch stops it from doing so. It is off by default. Turn it on to leave the raw value in `rawData` only and source the email elsewhere.
+When you create a connector in Console, **Disable email sync** starts checked. Existing connectors and drafts keep their settings.
+
+While the switch is checked, Logto doesn't use the provider's email address as the user's primary email or to match an existing account. The address remains available in `rawData`. Users who sign up without a primary email may create a separate account and won't automatically join organizations by email domain.
+
+Uncheck the switch to allow sync only if you trust the provider to verify email ownership.
+
+The Management API leaves `disableEmailSync` optional. To disable sync, send `config.disableEmailSync: true` on creation and whenever you replace the config. A PATCH without `config` preserves the saved config. Supplying `config` replaces it in full, so omitting `disableEmailSync` can turn sync back on.

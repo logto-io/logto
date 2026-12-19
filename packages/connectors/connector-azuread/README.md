@@ -80,9 +80,15 @@ The default scopes are `User.Read`, leave this field empty unless you need other
 
 Microsoft Graph returns the user's email address in the `mail` attribute, but reports no verification state for it. `mail` is a directory attribute that an administrator can set to any value, so it is only as trustworthy as the directory it comes from.
 
-Logto syncs that address to the user profile, where it serves as a user identifier. This switch stops it from doing so. It is off by default. Turn it on to leave the raw value in `rawData` only and source the email elsewhere.
+When you create a connector in Console, **Disable email sync** starts checked. Existing connectors and drafts keep their settings.
 
-Consider turning it on if the connector accepts sign-ins from directories you do not control. This is the case when the app registration's **access type** is anything other than **Accounts in this organizational directory only**, or when **Tenant ID** is set to `organizations`, `common` or `consumers`.
+While the switch is checked, Logto doesn't use the provider's email address as the user's primary email or to match an existing account. The address remains available in `rawData`. Users who sign up without a primary email may create a separate account and won't automatically join organizations by email domain.
+
+Uncheck the switch to allow sync only if you trust the provider to verify email ownership.
+
+The Management API leaves `disableEmailSync` optional. To disable sync, send `config.disableEmailSync: true` on creation and whenever you replace the config. A PATCH without `config` preserves the saved config. Supplying `config` replaces it in full, so omitting `disableEmailSync` can turn sync back on.
+
+Keep **Disable email sync** checked if the connector accepts sign-ins from directories you do not control. This is the case when the app registration's **access type** is anything other than **Accounts in this organizational directory only**, or when **Tenant ID** is set to `organizations`, `common` or `consumers`.
 
 ## References
 

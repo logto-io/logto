@@ -95,7 +95,13 @@ In the Facebook connector, you can set the policy for syncing profile informatio
 
 Facebook returns the user's primary email address in the `email` field, but reports no verification state for it.
 
-Logto syncs that address to the user profile, where it serves as a user identifier. This switch stops it from doing so. It is off by default. Turn it on to leave the raw value in `rawData` only and source the email elsewhere.
+When you create a connector in Console, **Disable email sync** starts checked. Existing connectors and drafts keep their settings.
+
+While the switch is checked, Logto doesn't use the provider's email address as the user's primary email or to match an existing account. The address remains available in `rawData`. Users who sign up without a primary email may create a separate account and won't automatically join organizations by email domain.
+
+Uncheck the switch to allow sync only if you trust the provider to verify email ownership.
+
+The Management API leaves `disableEmailSync` optional. To disable sync, send `config.disableEmailSync: true` on creation and whenever you replace the config. A PATCH without `config` preserves the saved config. Supplying `config` replaces it in full, so omitting `disableEmailSync` can turn sync back on.
 
 ### Store tokens to access Facebook APIs (Optional)
 

@@ -1,6 +1,8 @@
+import { ConnectorConfigFormItemType, ConnectorType } from '@logto/connector-kit';
 import { HTTPError } from 'ky';
 
 import {
+  emailSyncConnectors,
   mockEmailConnectorConfig,
   mockEmailConnectorId,
   mockSmsConnectorConfig,
@@ -244,4 +246,88 @@ test('send SMS/email test message', async () => {
     // eslint-disable-next-line no-await-in-loop
     await deleteConnectorById(id);
   }
+});
+
+describe('social email sync', () => {
+  test('both factory endpoints expose the checked switch', async () => {
+    const factories = await listConnectorFactories();
+    await Promise.all(
+      emailSyncConnectors.map(async ({ connectorId }) => {
+        const listed = factories.find(({ id }) => id === connectorId);
+        for (const factory of [listed, await getConnectorFactory(connectorId)]) {
+          expect(factory?.type).toBe(ConnectorType.Social);
+          expect(factory?.formItems).toContainEqual(
+            expect.objectContaining({
+              key: 'disableEmailSync',
+              type: ConnectorConfigFormItemType.Switch,
+              defaultValue: true,
+            })
+          );
+        }
+      })
+    );
+  });
+
+  describe.each(emailSyncConnectors)('$connectorId', ({ connectorId, config, metadata }) => {
+    test.each([
+      { label: 'an unfinished draft', value: undefined },
+      { label: 'an omitted choice', value: config },
+      { label: 'disabled sync', value: { ...config, disableEmailSync: true } },
+      { label: 'explicit opt-in', value: { ...config, disableEmailSync: false } },
+    ])('preserves $label on creation', async ({ value }) => {
+      const created = await postConnector({ connectorId, metadata, config: value });
+      try {
+        const saved = await getConnector(created.id);
+        for (const actual of [created.config, saved.config]) {
+          expect(actual).toEqual(value ?? {});
+          if (!value || !('disableEmailSync' in value)) {
+            expect(actual).not.toHaveProperty('disableEmailSync');
+          }
+        }
+      } finally {
+        await deleteConnectorById(created.id);
+      }
+    });
+  });
+
+  test('PATCH replaces only a supplied config', async () => {
+    const connectorId = 'amazon-universal';
+    const config = {
+      clientId: 'original',
+      clientSecret: 'old',
+      scope: 'profile',
+      disableEmailSync: true,
+    };
+    const replacement = { clientId: 'rotated', clientSecret: 'new' };
+    await expectRejects(
+      postConnector({
+        connectorId,
+        config: { ...config, disableEmailSync: 'true' },
+      }),
+      { code: 'connector.invalid_config', status: 400 }
+    );
+
+    const { id } = await postConnector({ connectorId, config });
+    try {
+      await updateConnectorConfig(id, { syncProfile: true });
+      expect(await getConnector(id)).toMatchObject({ config, syncProfile: true });
+      await expectRejects(updateConnectorConfig(id, { config: { clientSecret: 'partial' } }), {
+        code: 'connector.invalid_config',
+        status: 400,
+      });
+      const unchanged = await getConnector(id);
+      expect(unchanged.config).toEqual(config);
+
+      const replace = async (next: Record<string, unknown>) => {
+        await updateConnectorConfig(id, { config: next });
+        const saved = await getConnector(id);
+        expect(saved.config).toEqual(next);
+      };
+      await replace(replacement);
+      await replace({ ...replacement, disableEmailSync: true });
+      await replace({ ...replacement, disableEmailSync: false });
+    } finally {
+      await deleteConnectorById(id);
+    }
+  });
 });

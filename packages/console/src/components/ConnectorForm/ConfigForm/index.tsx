@@ -5,7 +5,7 @@ import { useContext } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import { customDomainFeatureLink } from '@/consts/external-links';
 import { AppDataContext } from '@/contexts/AppDataProvider';
 import CodeEditor from '@/ds-components/CodeEditor';
@@ -105,8 +105,7 @@ function ConfigForm({
       {formItems ? (
         <ConfigFormFields
           formItems={formItems}
-          // Social connector email sync
-          isEmailSyncWarningEnabled={isDevFeaturesEnabled && connectorType === ConnectorType.Social}
+          isEmailSyncWarningEnabled={connectorType === ConnectorType.Social}
         />
       ) : (
         <FormField title="connectors.guide.config">

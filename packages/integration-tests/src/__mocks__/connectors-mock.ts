@@ -243,3 +243,49 @@ export const mockSocialConnectorNewConfig = {
   clientId: 'client_id_value_new',
   clientSecret: 'client_secret_value_new',
 };
+
+const clientCredentials = { clientId: 'client-id', clientSecret: 'client-secret' };
+
+export const emailSyncConnectors: Array<{
+  connectorId: string;
+  config: Record<string, string>;
+  metadata?: { name: { en: string }; target: string };
+}> = [
+  { connectorId: 'amazon-universal', config: clientCredentials },
+  {
+    connectorId: 'azuread-universal',
+    config: {
+      ...clientCredentials,
+      cloudInstance: 'https://login.microsoftonline.com',
+      tenantId: 'common',
+    },
+  },
+  { connectorId: 'dingtalk-web', config: clientCredentials },
+  { connectorId: 'facebook-universal', config: clientCredentials },
+  { connectorId: 'feishu-web', config: { appId: 'app-id', appSecret: 'app-secret' } },
+  { connectorId: 'naver-universal', config: clientCredentials },
+  {
+    connectorId: 'oauth2',
+    metadata: { name: { en: 'Custom OAuth' }, target: 'custom-oauth' },
+    config: {
+      ...clientCredentials,
+      authorizationEndpoint: 'https://example.com/auth',
+      tokenEndpoint: 'https://example.com/token',
+      userInfoEndpoint: 'https://example.com/userinfo',
+    },
+  },
+  {
+    connectorId: 'saml',
+    metadata: { name: { en: 'Custom SAML' }, target: 'custom-saml' },
+    config: {
+      entityID: 'urn:example:sp',
+      x509Certificate: 'test-certificate',
+      idpMetadataXml: '<EntityDescriptor/>',
+      assertionConsumerServiceUrl: 'https://example.com/acs',
+    },
+  },
+  {
+    connectorId: 'wecom-universal',
+    config: { corpId: 'corp-id', appSecret: 'app-secret', agentId: '1' },
+  },
+];
