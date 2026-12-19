@@ -1,5 +1,11 @@
 # Change Log
 
+## 3.5.0
+
+### Minor Changes
+
+- 3e2f845: add a `splitScope` utility for parsing OAuth scope strings
+
 ## 3.4.4
 
 ### Patch Changes

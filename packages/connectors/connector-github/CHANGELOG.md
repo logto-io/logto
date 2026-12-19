@@ -1,5 +1,17 @@
 # @logto/connector-github
 
+## 1.7.9
+
+### Patch Changes
+
+- 2ab61ec: report an authorization failure when GitHub rejects a GitHub App refresh token
+
+  The connector now returns `ConnectorErrorCodes.AuthorizationFailed`, so applications can prompt the user to reconnect GitHub.
+
+- Updated dependencies [26c7487]
+- Updated dependencies [2ab61ec]
+  - @logto/connector-kit@5.3.0
+
 ## 1.7.8
 
 ### Patch Changes

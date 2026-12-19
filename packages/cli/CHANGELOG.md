@@ -1,5 +1,63 @@
 # Change Log
 
+## 1.48.0
+
+### Minor Changes
+
+- 1d26c6b: add fine-grained access control for the Management API
+
+  Machine-to-machine applications can now request granular built-in Management API permissions (such as `read:users`, `create:hooks`, `update:organizations`, and `delete:applications`) in addition to the existing `all` scope.
+
+  - **Scoped M2M authorization & enforcement**: Management API routes enforce least-privilege scope policies (defaulting undeclared write and privileged routes to `all`), mask sensitive credentials in scoped responses, and restrict code-execution fields (`customCss`, `customContent`, `customUiAssets`, `customUiCsp`) to `all`.
+  - **Console role configuration**: The role permission picker groups built-in Management API scopes into full-access, read-only, and write sections with inline descriptions and a one-click "Select all read-only scopes" shortcut, and clarifies multi-role scope union behavior on M2M assignment modals.
+  - **Database seeding & quota alignment**: New installations and existing tenants receive the built-in Management API scope catalog via `db seed` and database alterations without changing existing `all` grants, and built-in Management API scopes are excluded from `scopesPerRoleLimit`.
+
+  Upgrade note: the database alteration backfills the built-in Management API scope catalog onto every non-admin tenant's Management API resource. Before writing, it checks for existing custom Management API scopes (possible to create through the API before v1.16) whose names collide with built-in scopes—such as `read:users`—and that are already assigned to any role. If any such role grants exist, the alteration stops with an error listing sample `tenant:scope` pairs so legacy roles do not silently inherit built-in Management API capabilities. Revoke or remove those legacy role grants and rerun the alteration.
+
+- 5c9347b: add a tenant setting to return `updated_at` in seconds as required by the OIDC standard
+
+  ID tokens and UserInfo responses can now return `updated_at` in seconds since the Unix epoch, as specified by [OpenID Connect Core §5.1](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims). This prevents OIDC clients from interpreting millisecond timestamps as dates thousands of years in the future.
+
+  New tenants use seconds by default. Existing tenants keep milliseconds until you enable this setting.
+
+  To switch to seconds, turn on **Return `updated_at` in seconds** under Console > Tenant settings > OIDC configs > OIDC conformance, or send `PATCH /api/configs/oidc-conformance` with `{"updatedAtInSeconds": true}`.
+
+  This setting also applies to SAML apps that map `updated_at`. The `created_at` claim stays in milliseconds.
+
+- e3b86dd: support automated Management API access setup for new OSS installations
+
+  Use `--management-api-credentials-file` with `logto db seed` or `logto init` to create a Management API M2M application in the default tenant and save its credentials to an owner-only JSON file. This allows installation scripts to create users and configure Logto without first signing in to Console.
+
+  Sample credentials file:
+
+  ```json
+  {
+    "appId": "<generated-app-id>",
+    "appSecret": "<generated-app-secret>"
+  }
+  ```
+
+### Patch Changes
+
+- d9cd487: explain the `CREATEROLE` requirement when database seeding fails on role creation
+
+  When `logto db seed` or `logto init` fails with PostgreSQL error `42501` (`permission denied to create role`), the CLI now reports why Logto creates tenant roles for Row-Level Security, lists the three roles it expects to create, and explains how to grant `CREATEROLE` before retrying.
+
+- bbacc14: keep Logto running when PostgreSQL closes a connection
+
+  Previously, the whole process exited when an idle database connection was lost, for example during a database restart, a failover, or a network reset. Logto now logs the error and opens a new connection for the next query. A database restart while Logto is connecting is now retried as well.
+
+- Updated dependencies [1d26c6b]
+- Updated dependencies [26c7487]
+- Updated dependencies [2ab61ec]
+- Updated dependencies [3e2f845]
+- Updated dependencies [5c9347b]
+- Updated dependencies [6bb7857]
+- Updated dependencies [e902853]
+  - @logto/schemas@1.48.0
+  - @logto/connector-kit@5.3.0
+  - @logto/shared@3.5.0
+
 ## 1.47.0
 
 ### Patch Changes

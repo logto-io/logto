@@ -1,5 +1,14 @@
 # @logto/connector-aliyun-sms
 
+## 1.5.9
+
+### Patch Changes
+
+- 7534710: do not send `uiLocales` as an SMS template parameter when the authentication request has `ui_locales`
+- Updated dependencies [26c7487]
+- Updated dependencies [2ab61ec]
+  - @logto/connector-kit@5.3.0
+
 ## 1.5.8
 
 ### Patch Changes

@@ -1,5 +1,49 @@
 # Change Log
 
+## 1.45.0
+
+### Minor Changes
+
+- 1d26c6b: add fine-grained access control for the Management API
+
+  Machine-to-machine applications can now request granular built-in Management API permissions (such as `read:users`, `create:hooks`, `update:organizations`, and `delete:applications`) in addition to the existing `all` scope.
+
+  - **Scoped M2M authorization & enforcement**: Management API routes enforce least-privilege scope policies (defaulting undeclared write and privileged routes to `all`), mask sensitive credentials in scoped responses, and restrict code-execution fields (`customCss`, `customContent`, `customUiAssets`, `customUiCsp`) to `all`.
+  - **Console role configuration**: The role permission picker groups built-in Management API scopes into full-access, read-only, and write sections with inline descriptions and a one-click "Select all read-only scopes" shortcut, and clarifies multi-role scope union behavior on M2M assignment modals.
+  - **Database seeding & quota alignment**: New installations and existing tenants receive the built-in Management API scope catalog via `db seed` and database alterations without changing existing `all` grants, and built-in Management API scopes are excluded from `scopesPerRoleLimit`.
+
+  Upgrade note: the database alteration backfills the built-in Management API scope catalog onto every non-admin tenant's Management API resource. Before writing, it checks for existing custom Management API scopes (possible to create through the API before v1.16) whose names collide with built-in scopes—such as `read:users`—and that are already assigned to any role. If any such role grants exist, the alteration stops with an error listing sample `tenant:scope` pairs so legacy roles do not silently inherit built-in Management API capabilities. Revoke or remove those legacy role grants and rerun the alteration.
+
+- 5c9347b: add a tenant setting to return `updated_at` in seconds as required by the OIDC standard
+
+  ID tokens and UserInfo responses can now return `updated_at` in seconds since the Unix epoch, as specified by [OpenID Connect Core §5.1](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims). This prevents OIDC clients from interpreting millisecond timestamps as dates thousands of years in the future.
+
+  New tenants use seconds by default. Existing tenants keep milliseconds until you enable this setting.
+
+  To switch to seconds, turn on **Return `updated_at` in seconds** under Console > Tenant settings > OIDC configs > OIDC conformance, or send `PATCH /api/configs/oidc-conformance` with `{"updatedAtInSeconds": true}`.
+
+  This setting also applies to SAML apps that map `updated_at`. The `created_at` claim stays in milliseconds.
+
+- 91f09f8: search applications by name, ID, or description and filter them by application type
+- 85b1200: show build integrity status for licensed self-hosted deployments
+
+  The License page shows whether your deployment runs an official Logto release. Console warns about modified or unofficial builds without affecting licensed features.
+
+- e902853: allow admins to skip tenant MFA for individual social connectors
+
+  Enable **Skip MFA** on a social connector to skip standard MFA verification and enrollment when users sign in or register through it. The setting is off by default. Explicit user or organization requirements, Adaptive MFA, and MFA requested by the app still apply.
+
+### Patch Changes
+
+- b4a78ce: fix optional connector fields keeping their old value after being cleared
+
+  Clearing an optional text field on an email or SMS connector, or an optional number field on any connector, and saving the changes in Console now removes the value from the connector config.
+
+- 25104ef: keep the current Console page visible when a background profile refresh fails
+- 67fe972: fix the word order of the single sign-on prompt on the sign-in and registration pages in Japanese and other languages
+
+  Both pages now use the full sentence phrase `description.use_single_sign_on` instead of combining `description.use` and `action.single_sign_on`. Tenants that customized `description.use` or `action.single_sign_on` for this prompt will need to customize `description.use_single_sign_on` instead (other buttons and titles continue to use `action.single_sign_on`). Custom (non-built-in) languages will display the English sentence until `description.use_single_sign_on` is translated.
+
 ## 1.44.0
 
 ### Minor Changes
