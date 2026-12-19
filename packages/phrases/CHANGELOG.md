@@ -1,5 +1,43 @@
 # Change Log
 
+## 1.35.0
+
+### Minor Changes
+
+- 1d26c6b: add fine-grained access control for the Management API
+
+  Machine-to-machine applications can now request granular built-in Management API permissions (such as `read:users`, `create:hooks`, `update:organizations`, and `delete:applications`) in addition to the existing `all` scope.
+
+  - **Scoped M2M authorization & enforcement**: Management API routes enforce least-privilege scope policies (defaulting undeclared write and privileged routes to `all`), mask sensitive credentials in scoped responses, and restrict code-execution fields (`customCss`, `customContent`, `customUiAssets`, `customUiCsp`) to `all`.
+  - **Console role configuration**: The role permission picker groups built-in Management API scopes into full-access, read-only, and write sections with inline descriptions and a one-click "Select all read-only scopes" shortcut, and clarifies multi-role scope union behavior on M2M assignment modals.
+  - **Database seeding & quota alignment**: New installations and existing tenants receive the built-in Management API scope catalog via `db seed` and database alterations without changing existing `all` grants, and built-in Management API scopes are excluded from `scopesPerRoleLimit`.
+
+  Upgrade note: the database alteration backfills the built-in Management API scope catalog onto every non-admin tenant's Management API resource. Before writing, it checks for existing custom Management API scopes (possible to create through the API before v1.16) whose names collide with built-in scopes—such as `read:users`—and that are already assigned to any role. If any such role grants exist, the alteration stops with an error listing sample `tenant:scope` pairs so legacy roles do not silently inherit built-in Management API capabilities. Revoke or remove those legacy role grants and rerun the alteration.
+
+- 5c9347b: add a tenant setting to return `updated_at` in seconds as required by the OIDC standard
+
+  ID tokens and UserInfo responses can now return `updated_at` in seconds since the Unix epoch, as specified by [OpenID Connect Core §5.1](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims). This prevents OIDC clients from interpreting millisecond timestamps as dates thousands of years in the future.
+
+  New tenants use seconds by default. Existing tenants keep milliseconds until you enable this setting.
+
+  To switch to seconds, turn on **Return `updated_at` in seconds** under Console > Tenant settings > OIDC configs > OIDC conformance, or send `PATCH /api/configs/oidc-conformance` with `{"updatedAtInSeconds": true}`.
+
+  This setting also applies to SAML apps that map `updated_at`. The `created_at` claim stays in milliseconds.
+
+- e902853: allow admins to skip tenant MFA for individual social connectors
+
+  Enable **Skip MFA** on a social connector to skip standard MFA verification and enrollment when users sign in or register through it. The setting is off by default. Explicit user or organization requirements, Adaptive MFA, and MFA requested by the app still apply.
+
+### Patch Changes
+
+- 85e27a3: prevent organization roles and organization-scoped tokens from granting Management API access
+
+  Organization roles are scoped to organization templates and were never meant to carry Logto Management API permissions, matching the existing guard on user roles:
+
+  - `POST /api/organization-roles`, `POST /api/organization-roles/:id/resource-scopes`, and `PUT /api/organization-roles/:id/resource-scopes` now reject scopes belonging to the tenant's Management API resource with `422 role.management_api_scopes_not_assignable_to_organization_role` (scopes with the same name on customer-defined API resources remain assignable, and `DELETE` remains allowed).
+  - OIDC scope resolution for organization roles now excludes Management API resources for both user and machine-to-machine tokens.
+  - Management API authentication now rejects access tokens carrying a non-empty string `organization_id` claim with `403 auth.forbidden`. Custom JWT scripts that inject a non-empty `organization_id` string into global Management API tokens will also be rejected.
+
 ## 1.34.0
 
 ### Minor Changes

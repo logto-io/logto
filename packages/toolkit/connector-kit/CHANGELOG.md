@@ -1,5 +1,17 @@
 # Change Log
 
+## 5.3.0
+
+### Minor Changes
+
+- 26c7487: normalize and validate rendered email template fields across email connectors
+
+  Add `renderTemplate`, `renderEmailTemplate`, `parseMailbox`, and post-render optional field guards in `@logto/connector-kit` so template fields are interpolated before validation, and harden `parseSendFrom` to reject invalid override addresses and unresolved placeholders. Update all email connectors to use the shared renderer so empty, whitespace-only, unresolved, or invalid rendered optional fields (such as `replyTo`, `sendFrom`, and Mailgun delivery options) cleanly fall back to connector defaults or are omitted instead of being sent to email providers. In SMTP and Mailgun, name-only `sendFrom` values in i18n email templates are now combined with the configured sender address, and Mailgun `DeliveryConfig.replyTo` now supports Handlebars interpolation and validation.
+
+- 2ab61ec: report an authorization failure when Google, OAuth2, or OIDC rejects a refresh token with `invalid_grant`
+
+  Connector authors can use `isInvalidGrantResponse(status, body)` to recognize an HTTP 4xx JSON response with this error. The OAuth2 and OIDC connectors also use their default client authentication method during refresh when none is configured.
+
 ## 5.2.1
 
 ### Patch Changes

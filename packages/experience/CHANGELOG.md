@@ -1,5 +1,27 @@
 # Change Log
 
+## 1.26.0
+
+### Minor Changes
+
+- 6bb7857: support OIDC `prompt=select_account` for single-session account selection
+
+  When an authorization request includes `prompt=select_account` and an active session exists, users can confirm continuing with the current account (preserving the original `auth_time` while still applying consent and authentication requirements) or choose to use another account, which signs out and replaces the current session when signing in with a different account. Without an active session, Logto proceeds directly to standard sign-in.
+
+### Patch Changes
+
+- 67fe972: fix the word order of the single sign-on prompt on the sign-in and registration pages in Japanese and other languages
+
+  Both pages now use the full sentence phrase `description.use_single_sign_on` instead of combining `description.use` and `action.single_sign_on`. Tenants that customized `description.use` or `action.single_sign_on` for this prompt will need to customize `description.use_single_sign_on` instead (other buttons and titles continue to use `action.single_sign_on`). Custom (non-built-in) languages will display the English sentence until `description.use_single_sign_on` is translated.
+
+- 7d0db86: reset social and enterprise SSO sign-in button loading state when a native sign-in sheet is dismissed or the page returns
+
+  On iOS and macOS Safari, tapping "Continue with Apple" opens Apple's native sign-in sheet over the current page without navigating away. Dismissing the sheet without signing in, or returning to the sign-in page from the browser's back-forward cache, previously left the button spinning and the page unresponsive until reloaded. The loading state now clears so the user can retry or choose another sign-in method.
+
+- e77d38c: fix the social and enterprise SSO callback landing on an unusable sign-in page when the session has expired
+
+  When the user came back from the identity provider after the interaction had expired, the callback page navigated to the hosted sign-in page on the client side. That page cannot work without a session, and the unknown session redirect URL of the sign-in experience was ignored. The callback now leaves through the same path as any other arrival without a session: the unknown session redirect URL when one is set, the unknown session page otherwise.
+
 ## 1.25.0
 
 ### Minor Changes
