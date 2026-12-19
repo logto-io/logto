@@ -167,6 +167,8 @@ const application_details = {
     app_logo: '应用标识',
     app_level_sie: '应用级别的登录体验',
     app_level_sie_switch: '启用应用级别的登录体验并设置特定品牌。如果禁用，将使用全局登录体验。',
+    app_level_sie_switch_with_terms:
+      '启用应用级别的登录体验，为此应用自定义品牌和条款。如果禁用，将使用全局登录体验。',
     more_info: '更多信息',
     more_info_description: '在授权屏幕上为用户提供关于您的应用程序的更多详细信息。',
     display_name: '显示名称',
@@ -176,6 +178,10 @@ const application_details = {
     brand_color_dark: '品牌颜色（深色）',
     terms_of_use_url: '应用程序使用条款 URL',
     privacy_policy_url: '应用程序隐私政策 URL',
+    terms_and_privacy: '条款与隐私',
+    terms_and_privacy_description:
+      '自定义此应用的使用条款和隐私政策链接。留空时将使用全局登录体验设置。',
+    use_omni_agree_to_terms_policy: '使用全局登录体验设置',
   },
   permissions: {
     name: '权限',

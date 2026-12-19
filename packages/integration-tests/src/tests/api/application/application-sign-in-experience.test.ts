@@ -1,4 +1,5 @@
 import {
+  AgreeToTermsPolicy,
   ApplicationType,
   type ApplicationSignInExperienceCreate,
   type Application,
@@ -26,6 +27,7 @@ describe('application sign in experience', () => {
     customCss: '.logto_main-content { background-color: #f00 !important; }',
     termsOfUseUrl: 'https://logto.dev/terms-of-use',
     privacyPolicyUrl: 'https://logto.dev/privacy-policy',
+    agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
     displayName: 'Logto Demo',
   };
 
@@ -86,12 +88,14 @@ describe('application sign in experience', () => {
       ...applicationSignInExperiences,
       displayName: '',
       customCss: '',
+      agreeToTermsPolicy: null,
     });
 
     expect(signInExperience).toMatchObject({
       ...applicationSignInExperiences,
       displayName: null,
       customCss: null,
+      agreeToTermsPolicy: null,
       applicationId: application.id,
       tenantId: application.tenantId,
     });

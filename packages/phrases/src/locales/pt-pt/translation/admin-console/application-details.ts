@@ -182,6 +182,8 @@ const application_details = {
     app_level_sie: 'Experiência de início de sessão ao nível da aplicação',
     app_level_sie_switch:
       'Ative a experiência de início de sessão ao nível da aplicação e configure a personalização da marca específica da aplicação. Se desativado, será utilizada a experiência de início de sessão omni.',
+    app_level_sie_switch_with_terms:
+      'Ative a experiência de início de sessão ao nível da aplicação para personalizar a marca e os termos desta aplicação. Se desativado, será utilizada a experiência de início de sessão omni.',
     more_info: 'Mais informações',
     more_info_description:
       'Ofereça aos utilizadores mais detalhes sobre a sua aplicação no ecrã de consentimento.',
@@ -192,6 +194,10 @@ const application_details = {
     brand_color_dark: 'Cor da marca (escura)',
     terms_of_use_url: 'URL dos termos de utilização da aplicação',
     privacy_policy_url: 'URL da política de privacidade da aplicação',
+    terms_and_privacy: 'Termos e privacidade',
+    terms_and_privacy_description:
+      'Personalize as ligações dos termos de utilização e da política de privacidade desta aplicação. Se deixadas vazias, serão utilizadas as definições da experiência de início de sessão omni.',
+    use_omni_agree_to_terms_policy: 'Usar a configuração da experiência de início de sessão omni',
   },
   permissions: {
     name: 'Permissões',

@@ -184,6 +184,8 @@ const application_details = {
     app_level_sie: 'Expérience de connexion au niveau de l’application',
     app_level_sie_switch:
       'Activez l’expérience de connexion au niveau de l’application et configurez le branding spécifique à l’application. Si désactivée, l’expérience de connexion omni sera utilisée.',
+    app_level_sie_switch_with_terms:
+      'Activez l’expérience de connexion au niveau de l’application pour personnaliser le branding et les conditions de cette application. Si désactivée, l’expérience de connexion omni sera utilisée.',
     more_info: "Plus d'informations",
     more_info_description:
       "Offrez aux utilisateurs plus de détails sur votre application sur l'écran de consentement.",
@@ -194,6 +196,10 @@ const application_details = {
     brand_color_dark: 'Couleur de la marque (sombre)',
     terms_of_use_url: "URL des conditions d'utilisation de l'application",
     privacy_policy_url: "URL de la politique de confidentialité de l'application",
+    terms_and_privacy: 'Conditions et confidentialité',
+    terms_and_privacy_description:
+      'Personnalisez les liens des conditions d’utilisation et de la politique de confidentialité pour cette application. S’ils sont laissés vides, les paramètres de l’expérience de connexion omni seront utilisés.',
+    use_omni_agree_to_terms_policy: 'Utiliser le paramètre de l’expérience de connexion omni',
   },
   permissions: {
     name: 'Permissions',

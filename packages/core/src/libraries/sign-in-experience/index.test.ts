@@ -2,6 +2,7 @@
 import type { LanguageTag } from '@logto/language-kit';
 import { builtInLanguages } from '@logto/phrases-experience';
 import {
+  AgreeToTermsPolicy,
   CaptchaType,
   ForgotPasswordMethod,
   FriendlyCaptchaApiEndpoint,
@@ -64,6 +65,11 @@ const customProfileFields = {
 };
 const { findAllCustomProfileFields } = customProfileFields;
 
+const applicationSignInExperiences = {
+  safeFindSignInExperienceByApplicationId: jest.fn(),
+};
+const { safeFindSignInExperienceByApplicationId } = applicationSignInExperiences;
+
 const { MockQueries } = await import('#src/test-utils/tenant.js');
 
 const queries = new MockQueries({
@@ -71,6 +77,7 @@ const queries = new MockQueries({
   signInExperiences,
   captchaProviders,
   customProfileFields,
+  applicationSignInExperiences,
 });
 const connectorLibrary = createConnectorLibrary(queries, {
   getMessagingClient: jest.fn(),
@@ -281,6 +288,100 @@ describe('getFullSignInExperience()', () => {
         phone: false,
       },
     });
+  });
+});
+
+describe('getFullSignInExperience() app-level terms configuration', () => {
+  beforeEach(() => {
+    findDefaultSignInExperience.mockResolvedValueOnce(mockSignInExperience);
+    getLogtoConnectors.mockResolvedValueOnce([]);
+    findAllCustomProfileFields.mockResolvedValueOnce([]);
+    mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
+  });
+
+  afterEach(() => {
+    resetDevFeaturesEnabled();
+  });
+
+  it('should override the tenant terms links and policy with non-empty app-level values', async () => {
+    setDevFeaturesEnabled(true);
+    safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+      isThirdParty: false,
+      termsOfUseUrl: 'https://app.example.com/terms',
+      privacyPolicyUrl: 'https://app.example.com/privacy',
+      agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+    });
+
+    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience({
+      locale: 'en',
+      appId: 'app_id',
+    });
+
+    expect(termsOfUseUrl).toBe('https://app.example.com/terms');
+    expect(privacyPolicyUrl).toBe('https://app.example.com/privacy');
+    expect(agreeToTermsPolicy).toBe(AgreeToTermsPolicy.Manual);
+  });
+
+  it.each([null, ''])(
+    'should fall back to the tenant terms links when the app-level value is %p',
+    async (emptyValue) => {
+      setDevFeaturesEnabled(true);
+      safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+        isThirdParty: false,
+        termsOfUseUrl: emptyValue,
+        privacyPolicyUrl: emptyValue,
+        agreeToTermsPolicy: null,
+      });
+
+      const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience(
+        {
+          locale: 'en',
+          appId: 'app_id',
+        }
+      );
+
+      expect(termsOfUseUrl).toBe(mockSignInExperience.termsOfUseUrl);
+      expect(privacyPolicyUrl).toBe(mockSignInExperience.privacyPolicyUrl);
+      expect(agreeToTermsPolicy).toBe(mockSignInExperience.agreeToTermsPolicy);
+    }
+  );
+
+  it('should not apply app-level terms links when dev features are disabled', async () => {
+    setDevFeaturesEnabled(false);
+    safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+      isThirdParty: false,
+      termsOfUseUrl: 'https://app.example.com/terms',
+      privacyPolicyUrl: 'https://app.example.com/privacy',
+      agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+    });
+
+    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience({
+      locale: 'en',
+      appId: 'app_id',
+    });
+
+    expect(termsOfUseUrl).toBe(mockSignInExperience.termsOfUseUrl);
+    expect(privacyPolicyUrl).toBe(mockSignInExperience.privacyPolicyUrl);
+    expect(agreeToTermsPolicy).toBe(mockSignInExperience.agreeToTermsPolicy);
+  });
+
+  it('should not apply app-level terms links for third-party apps', async () => {
+    setDevFeaturesEnabled(true);
+    safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+      isThirdParty: true,
+      termsOfUseUrl: 'https://app.example.com/terms',
+      privacyPolicyUrl: 'https://app.example.com/privacy',
+      agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+    });
+
+    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience({
+      locale: 'en',
+      appId: 'app_id',
+    });
+
+    expect(termsOfUseUrl).toBe(mockSignInExperience.termsOfUseUrl);
+    expect(privacyPolicyUrl).toBe(mockSignInExperience.privacyPolicyUrl);
+    expect(agreeToTermsPolicy).toBe(mockSignInExperience.agreeToTermsPolicy);
   });
 });
 
