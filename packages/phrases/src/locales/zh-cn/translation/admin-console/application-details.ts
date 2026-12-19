@@ -170,6 +170,8 @@ const application_details = {
     terms_and_privacy_description:
       '自定义此应用的使用条款和隐私政策链接。留空时将使用全局登录体验设置。',
     use_omni_agree_to_terms_policy: '使用全局登录体验设置',
+    agree_to_terms_policy_description:
+      '此策略仅在显示此应用的登录或注册页面时生效。已有会话的用户可能会直接登录，而不会再次收到同意提示。',
   },
   permissions: {
     name: '权限',

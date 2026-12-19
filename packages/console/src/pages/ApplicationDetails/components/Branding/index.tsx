@@ -240,6 +240,7 @@ function Branding({ application, isActive }: Props) {
               <TermsAndPrivacyFields
                 isAgreeToTermsPolicyEnabled
                 isInheritOptionEnabled
+                agreeToTermsPolicyDescription="application_details.branding.agree_to_terms_policy_description"
                 termsOfUseTitle="application_details.branding.terms_of_use_url"
                 privacyPolicyTitle="application_details.branding.privacy_policy_url"
               />

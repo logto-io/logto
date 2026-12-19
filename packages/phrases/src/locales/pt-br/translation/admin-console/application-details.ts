@@ -186,6 +186,8 @@ const application_details = {
     terms_and_privacy_description:
       'Personalize os links de termos de uso e política de privacidade deste aplicativo. Se deixados em branco, serão usadas as configurações da experiência de login omnicanal.',
     use_omni_agree_to_terms_policy: 'Usar a configuração da experiência de login omnicanal',
+    agree_to_terms_policy_description:
+      'Esta política se aplica somente quando a página de login ou de cadastro deste aplicativo é exibida. Usuários com uma sessão existente podem fazer login sem receber novamente uma solicitação de consentimento.',
   },
   permissions: {
     name: 'Permissões',

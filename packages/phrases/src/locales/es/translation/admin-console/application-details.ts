@@ -188,6 +188,8 @@ const application_details = {
       'Personaliza los enlaces de términos de uso y política de privacidad de esta aplicación. Si se deja vacío, se utilizará la configuración de la experiencia de inicio de sesión omni.',
     use_omni_agree_to_terms_policy:
       'Usar la configuración de la experiencia de inicio de sesión omni',
+    agree_to_terms_policy_description:
+      'Esta política solo se aplica cuando se muestra la página de inicio de sesión o de registro de esta aplicación. Es posible que los usuarios con una sesión existente inicien sesión sin que se les pida que acepten de nuevo.',
   },
   permissions: {
     name: 'Permisos',

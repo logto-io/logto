@@ -188,6 +188,8 @@ const application_details = {
     terms_and_privacy_description:
       'Passen Sie die Links zu den Nutzungsbedingungen und der Datenschutzrichtlinie für diese App an. Wenn Sie die Felder leer lassen, werden die Einstellungen der Omni-Anmeldeerfahrung verwendet.',
     use_omni_agree_to_terms_policy: 'Einstellung der Omni-Anmeldeerfahrung verwenden',
+    agree_to_terms_policy_description:
+      'Diese Richtlinie gilt nur, wenn die Anmelde- oder Registrierungsseite dieser App angezeigt wird. Benutzer mit einer bestehenden Sitzung werden möglicherweise ohne erneute Aufforderung zur Zustimmung angemeldet.',
   },
   permissions: {
     name: 'Berechtigungen',

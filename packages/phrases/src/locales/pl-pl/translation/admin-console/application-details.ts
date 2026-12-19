@@ -184,6 +184,8 @@ const application_details = {
     terms_and_privacy_description:
       'Dostosuj linki do warunków użytkowania i polityki prywatności dla tej aplikacji. Jeśli pozostawisz je puste, zostaną użyte ustawienia doświadczenia omni sign-in.',
     use_omni_agree_to_terms_policy: 'Użyj ustawienia doświadczenia omni sign-in',
+    agree_to_terms_policy_description:
+      'Ta polityka ma zastosowanie tylko wtedy, gdy wyświetlana jest strona logowania lub rejestracji tej aplikacji. Użytkownicy z istniejącą sesją mogą zostać zalogowani bez ponownego prośby o zgodę.',
   },
   permissions: {
     name: 'Uprawnienia',

@@ -180,6 +180,8 @@ const application_details = {
     terms_and_privacy_description:
       'Customize the terms of use and privacy policy links for this app. If left empty, the omni sign-in experience settings will be used.',
     use_omni_agree_to_terms_policy: 'Use omni sign-in experience setting',
+    agree_to_terms_policy_description:
+      "This policy applies only when this app's sign-in or registration page is shown. Users with an existing session may be signed in without being prompted to agree again.",
   },
   permissions: {
     name: 'Permissions',

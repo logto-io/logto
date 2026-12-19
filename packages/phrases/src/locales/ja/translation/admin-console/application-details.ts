@@ -184,6 +184,8 @@ const application_details = {
     terms_and_privacy_description:
       'このアプリの利用規約とプライバシーポリシーのリンクをカスタマイズします。空のままにすると、全体のサインインエクスペリエンス設定が使用されます。',
     use_omni_agree_to_terms_policy: '全体のサインインエクスペリエンス設定を使用',
+    agree_to_terms_policy_description:
+      'このポリシーは、このアプリのサインインまたは登録ページが表示された場合にのみ適用されます。既存のセッションがあるユーザーは、再度同意を求められずにサインインできる場合があります。',
   },
   permissions: {
     name: '権限',

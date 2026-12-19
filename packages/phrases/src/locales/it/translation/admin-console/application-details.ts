@@ -186,6 +186,8 @@ const application_details = {
     terms_and_privacy_description:
       'Personalizza i link ai termini d’uso e all’informativa sulla privacy per questa app. Se lasciati vuoti, verranno utilizzate le impostazioni dell’esperienza di accesso omni.',
     use_omni_agree_to_terms_policy: 'Usa l’impostazione dell’esperienza di accesso omni',
+    agree_to_terms_policy_description:
+      'Questo criterio si applica solo quando viene visualizzata la pagina di accesso o di registrazione di questa app. Gli utenti con una sessione esistente possono accedere senza ricevere nuovamente la richiesta di accettazione.',
   },
   permissions: {
     name: 'Autorizzazioni',

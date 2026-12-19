@@ -186,6 +186,8 @@ const application_details = {
     terms_and_privacy_description:
       'Personnalisez les liens des conditions d’utilisation et de la politique de confidentialité pour cette application. S’ils sont laissés vides, les paramètres de l’expérience de connexion omni seront utilisés.',
     use_omni_agree_to_terms_policy: 'Utiliser le paramètre de l’expérience de connexion omni',
+    agree_to_terms_policy_description:
+      'Cette politique s’applique uniquement lorsque la page de connexion ou d’inscription de cette application est affichée. Les utilisateurs disposant d’une session existante peuvent être connectés sans qu’il leur soit demandé d’accepter à nouveau.',
   },
   permissions: {
     name: 'Permissions',

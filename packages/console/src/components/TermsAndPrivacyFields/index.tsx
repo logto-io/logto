@@ -54,6 +54,7 @@ type Props = {
   readonly privacyPolicyPlaceholder?: string;
   readonly isAgreeToTermsPolicyEnabled?: boolean;
   readonly isInheritOptionEnabled?: boolean;
+  readonly agreeToTermsPolicyDescription?: AdminConsoleKey;
 };
 
 function TermsAndPrivacyFields({
@@ -63,6 +64,7 @@ function TermsAndPrivacyFields({
   privacyPolicyPlaceholder,
   isAgreeToTermsPolicyEnabled = false,
   isInheritOptionEnabled = false,
+  agreeToTermsPolicyDescription,
 }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const {
@@ -97,7 +99,10 @@ function TermsAndPrivacyFields({
         />
       </FormField>
       {isAgreeToTermsPolicyEnabled && (
-        <FormField title="sign_in_exp.content.terms_of_use.agree_to_terms">
+        <FormField
+          title="sign_in_exp.content.terms_of_use.agree_to_terms"
+          description={agreeToTermsPolicyDescription}
+        >
           <Controller
             name="agreeToTermsPolicy"
             control={control}

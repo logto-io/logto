@@ -170,6 +170,8 @@ const application_details = {
     terms_and_privacy_description:
       '自訂此應用程式的使用條款和隱私政策連結。留空時將使用全局登入體驗設定。',
     use_omni_agree_to_terms_policy: '使用全局登入體驗設定',
+    agree_to_terms_policy_description:
+      '此策略僅在顯示此應用程式的登入或註冊頁面時生效。已有工作階段的使用者可能會直接登入，而不會再次收到同意提示。',
   },
   permissions: {
     name: '權限',

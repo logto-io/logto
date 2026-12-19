@@ -179,6 +179,8 @@ const application_details = {
     terms_and_privacy_description:
       '이 앱의 이용 약관 및 개인정보 보호정책 링크를 사용자 지정하세요. 비워 두면 전체 로그인 경험 설정이 사용됩니다.',
     use_omni_agree_to_terms_policy: '전체 로그인 경험 설정 사용',
+    agree_to_terms_policy_description:
+      '이 정책은 이 앱의 로그인 또는 가입 페이지가 표시될 때만 적용됩니다. 이미 세션이 있는 사용자는 다시 동의를 요청받지 않고 로그인될 수 있습니다.',
   },
   permissions: {
     name: '권한',

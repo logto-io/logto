@@ -183,6 +183,8 @@ const application_details = {
     terms_and_privacy_description:
       'Bu uygulamanın kullanım koşulları ve gizlilik politikası bağlantılarını özelleştirin. Boş bırakılırsa, genel oturum açma deneyimi ayarları kullanılır.',
     use_omni_agree_to_terms_policy: 'Genel oturum açma deneyimi ayarını kullan',
+    agree_to_terms_policy_description:
+      'Bu politika yalnızca bu uygulamanın oturum açma veya kayıt sayfası gösterildiğinde uygulanır. Mevcut oturumu olan kullanıcılar yeniden onay vermeleri istenmeden oturum açabilir.',
   },
   permissions: {
     name: 'İzinler',
