@@ -16,6 +16,10 @@
   font: var(--font-title-2);
 }
 
+.checkoutPending {
+  margin-top: _.unit(4);
+}
+
 .creditRow {
   display: grid;
   grid-template-columns: 32% 1fr auto;

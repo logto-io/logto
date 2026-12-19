@@ -46,6 +46,7 @@ export type MessagingLogs = {
 type WalletLedgerEntry = {
   id: string;
   type: 'top_up' | 'refund' | 'manual_adjustment' | 'usage';
+  stripeCheckoutSessionId: Nullable<string>;
   amountMicroUsd: number;
   feeMicroUsd: number;
   createdAt: string;
