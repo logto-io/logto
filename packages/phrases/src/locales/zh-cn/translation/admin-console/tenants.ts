@@ -43,6 +43,12 @@ const tenants = {
     country: '国家或地区',
     rate: '单价（USD）',
     unsupported: '不支持',
+    view_pricing: '查看支持的国家和地区及价格',
+    pricing: '短信覆盖范围和价格',
+    pricing_description:
+      'Pro 和 Enterprise 套餐可使用短信服务。短信按服务商接受的条数另行计费。配置后需启用目标国家或地区。',
+    pricing_example:
+      '最低充值金额为 {{minimum}}。例如，充值 {{credit}} 可获得等额点数，另加 {{fee}} 平台费，税前共支付 {{total}}。',
     search_countries: '搜索国家、地区或电话区号',
     enabled_count: '已启用 {{total}} 个',
     no_matching_country: '没有匹配的国家或地区',

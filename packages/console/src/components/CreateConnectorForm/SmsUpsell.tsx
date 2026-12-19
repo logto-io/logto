@@ -7,6 +7,7 @@ import Button from '@/ds-components/Button';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
 
+import SmsPricing from './SmsPricing';
 import styles from './index.module.scss';
 
 function SmsUpsell() {
@@ -17,6 +18,7 @@ function SmsUpsell() {
   } = useCurrentTenantScopes();
   const { navigate } = useTenantPathname();
   const [isConvertOpen, setIsConvertOpen] = useState(false);
+  const [isPricingOpen, setIsPricingOpen] = useState(false);
 
   return (
     <>
@@ -26,6 +28,15 @@ function SmsUpsell() {
           <div className={styles.upsellDescription}>
             {t('tenants.messaging.upsell_description')}
           </div>
+          <Button
+            type="text"
+            size="small"
+            className={styles.pricingLink}
+            title="tenants.messaging.view_pricing"
+            onClick={() => {
+              setIsPricingOpen(true);
+            }}
+          />
         </div>
         {canManageTenant && (
           <Button
@@ -41,6 +52,13 @@ function SmsUpsell() {
           />
         )}
       </div>
+      {isPricingOpen && (
+        <SmsPricing
+          onClose={() => {
+            setIsPricingOpen(false);
+          }}
+        />
+      )}
       {isConvertOpen && (
         <ConvertToProductionModal
           isOpen

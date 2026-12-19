@@ -47,6 +47,12 @@ const tenants = {
     country: 'Country or region',
     rate: 'Rate (USD)',
     unsupported: 'Not supported',
+    view_pricing: 'View supported countries and pricing',
+    pricing: 'SMS coverage and pricing',
+    pricing_description:
+      'Pro and Enterprise unlock SMS. You pay separately for each accepted message. Enable destinations after setup.',
+    pricing_example:
+      'Minimum top-up: {{minimum}}. For example, {{credit}} in credits plus a {{fee}} platform fee costs {{total}} before tax.',
     search_countries: 'Search by country, region, or calling code',
     enabled_count: '{{total}} enabled',
     no_matching_country: 'No matching country or region',

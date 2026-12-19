@@ -45,6 +45,12 @@ const tenants = {
     country: 'الدولة أو المنطقة',
     rate: 'التعرفة (USD)',
     unsupported: 'غير مدعوم',
+    view_pricing: 'عرض البلدان المدعومة والأسعار',
+    pricing: 'تغطية الرسائل النصية وأسعارها',
+    pricing_description:
+      'تتيح خطتا Pro وEnterprise إرسال الرسائل النصية. تُحتسب رسوم منفصلة لكل رسالة مقبولة. فعّل الوجهات بعد الإعداد.',
+    pricing_example:
+      'الحد الأدنى للشحن {{minimum}}. مثلًا، عند شراء رصيد بقيمة {{credit}} مع رسوم منصة بقيمة {{fee}}، تدفع {{total}} قبل الضريبة.',
     search_countries: 'البحث حسب البلد أو المنطقة أو رمز الاتصال',
     enabled_count: 'المفعّل: {{total}}',
     no_matching_country: 'لا يوجد بلد أو منطقة مطابقة',
