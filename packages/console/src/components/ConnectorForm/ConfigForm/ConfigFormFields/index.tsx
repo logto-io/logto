@@ -18,13 +18,15 @@ import type { ConnectorFormType } from '@/types/connector';
 import { formatMultiLineScopeInput } from '@/utils/connector-form';
 import { jsonValidator } from '@/utils/validator';
 
+import EmailSyncWarning from './EmailSyncWarning';
 import styles from './index.module.scss';
 
 type Props = {
   readonly formItems: ConnectorConfigFormItem[];
+  readonly isEmailSyncWarningEnabled: boolean;
 };
 
-function ConfigFormFields({ formItems }: Props) {
+function ConfigFormFields({ formItems, isEmailSyncWarningEnabled }: Props) {
   const {
     watch,
     register,
@@ -113,14 +115,21 @@ function ConfigFormFields({ formItems }: Props) {
         }}
         render={({ field: { onChange, value } }) => {
           if (item.type === ConnectorConfigFormItemType.Switch) {
+            const checked = values[item.key] === true;
+
             return (
-              <Switch
-                label={item.description}
-                checked={typeof value === 'boolean' ? value : false}
-                onChange={({ currentTarget: { checked } }) => {
-                  onChange(checked);
-                }}
-              />
+              <>
+                <Switch
+                  label={item.description}
+                  checked={checked}
+                  onChange={({ currentTarget }) => {
+                    onChange(currentTarget.checked);
+                  }}
+                />
+                {isEmailSyncWarningEnabled && item.key === 'disableEmailSync' && !checked && (
+                  <EmailSyncWarning />
+                )}
+              </>
             );
           }
 

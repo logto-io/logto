@@ -9,6 +9,8 @@ const connector_details = {
     'サードパーティプロバイダーを統合して、迅速なソーシャルサインイン、ソーシャルアカウントのリンク、APIアクセスを行います。',
   email_connector_settings_description:
     'メール配信プロバイダーと統合して、エンドユーザー向けにパスワードレスメール登録とサインインを有効にします。',
+  email_sync_warning:
+    'メール同期がオンになっています。Logto はメールアドレスを基にアカウントを連携することがあります。プロバイダーがメールアドレスの所有者とユーザーが一致することを確認しているか、ご確認ください。',
   parameter_configuration: 'パラメーター設定',
   test_connection: 'テスト',
   save_error_empty_config: '設定を入力してください',
