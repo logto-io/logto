@@ -12,6 +12,7 @@
  * routes, and `consent()`) 180 days after incremental organization consent launches, once every
  * Grant created before the launch has expired.
  */
+import { splitScope } from '@logto/shared';
 import { deduplicate } from '@silverhand/essentials';
 import { type Provider } from 'oidc-provider';
 
@@ -19,8 +20,6 @@ type Grant = InstanceType<Provider['Grant']>;
 
 /** Resource scope names keyed by resource indicator. */
 export type ResourceScopeRecord = Record<string, string[]>;
-
-const splitScope = (scope?: string): string[] => scope?.split(' ').filter(Boolean) ?? [];
 
 const pickRejectedResourceScopes = (
   grant: Pick<Grant, 'rejected'>,

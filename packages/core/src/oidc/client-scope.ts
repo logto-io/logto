@@ -1,3 +1,4 @@
+import { splitScope } from '@logto/shared';
 import { type KoaContextWithOIDC } from 'oidc-provider';
 
 type Grant = InstanceType<KoaContextWithOIDC['oidc']['provider']['Grant']>;
@@ -16,15 +17,13 @@ export const getOidcScopesNoLongerAllowed = (
   client: Client | undefined,
   requestedScopes: Set<string>
 ): string[] => {
-  const clientScopes = new Set(client?.scope?.split(' ').filter(Boolean));
+  const clientScopes = new Set(splitScope(client?.scope));
 
   if (!grant || clientScopes.size === 0) {
     return [];
   }
 
-  return grant
-    .getOIDCScopeFiltered(requestedScopes)
-    .split(' ')
-    .filter(Boolean)
-    .filter((scope) => !clientScopes.has(scope));
+  return splitScope(grant.getOIDCScopeFiltered(requestedScopes)).filter(
+    (scope) => !clientScopes.has(scope)
+  );
 };
