@@ -52,10 +52,10 @@ describe('onKeyDownHandler', () => {
     const callback = jest.fn();
     const onEnter = jest.fn();
 
-    const enterFn = createKeyboardEvent({ key: 'Enter', isComposing: true });
-    onKeyDownHandler(callback)(enterFn.event);
+    const enterFunction = createKeyboardEvent({ key: 'Enter', isComposing: true });
+    onKeyDownHandler(callback)(enterFunction.event);
     expect(callback).not.toHaveBeenCalled();
-    expect(enterFn.preventDefault).not.toHaveBeenCalled();
+    expect(enterFunction.preventDefault).not.toHaveBeenCalled();
 
     const enterMap = createKeyboardEvent({ key: 'Enter', isComposing: true });
     onKeyDownHandler({ Enter: onEnter })(enterMap.event);
