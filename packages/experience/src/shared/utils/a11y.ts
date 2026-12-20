@@ -11,6 +11,11 @@ export const onKeyDownHandler =
   (event) => {
     const { key } = event;
 
+    // Ignore keys pressed while confirming an IME candidate (e.g. CJK input)
+    if (event.nativeEvent.isComposing || event.keyCode === 229) {
+      return;
+    }
+
     if (typeof callback === 'function' && [' ', 'Enter'].includes(key)) {
       callback(event);
       event.preventDefault();
