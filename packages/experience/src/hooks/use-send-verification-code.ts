@@ -45,7 +45,9 @@ const useSendVerificationCode = (flow: UserFlow, replaceCurrentPage?: boolean) =
       interactionEvent?: ContinueFlowInteractionEvent,
       errorHandlers?: ErrorHandlers
     ) => {
-      const captchaToken = await executeCaptcha();
+      // `UserFlow.Continue` reuses the existing interaction without calling `initInteraction`,
+      // so a fresh CAPTCHA token is neither needed nor sent to the server.
+      const captchaToken = flow === UserFlow.Continue ? undefined : await executeCaptcha();
 
       const [error, result] = await asyncSendVerificationCode(
         flow,

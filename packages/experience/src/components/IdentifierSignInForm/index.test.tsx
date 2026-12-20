@@ -29,6 +29,8 @@ const mockedNavigate = jest.fn();
 const getSingleSignOnConnectorsMock = jest.fn();
 const mockedSetToast = jest.fn();
 
+jest.mock('@/containers/CaptchaBox', () => () => <div data-testid="captcha-box" />);
+
 jest.mock('@/apis/utils', () => ({
   sendVerificationCodeApi: jest.fn(),
 }));
@@ -396,5 +398,22 @@ describe('IdentifierSignInForm', () => {
 
       expect(mockedNavigate).not.toBeCalled();
     });
+  });
+
+  describe('CAPTCHA box rendering', () => {
+    it('does not mount the CAPTCHA box when all methods route to the password page first', () => {
+      const { queryByTestId } = renderForm(mockSignInMethodSettingsTestCases[0]!);
+
+      expect(queryByTestId('captcha-box')).toBeNull();
+    });
+
+    it.each([mockSignInMethodSettingsTestCases[1]!, mockSignInMethodSettingsTestCases[2]!])(
+      'mounts the CAPTCHA box when a method sends a verification code directly (%#)',
+      (...signInMethods) => {
+        const { queryByTestId } = renderForm(signInMethods);
+
+        expect(queryByTestId('captcha-box')).not.toBeNull();
+      }
+    );
   });
 });

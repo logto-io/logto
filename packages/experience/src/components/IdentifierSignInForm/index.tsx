@@ -1,4 +1,4 @@
-import { AgreeToTermsPolicy, type SignIn } from '@logto/schemas';
+import { AgreeToTermsPolicy, SignInIdentifier, type SignIn } from '@logto/schemas';
 import classNames from 'classnames';
 import { useCallback, useContext, useEffect, useMemo } from 'react';
 import { useForm, Controller } from 'react-hook-form';
@@ -41,6 +41,19 @@ const IdentifierSignInForm = ({ className, autoFocus, signInMethods }: Props) =>
 
   const enabledSignInMethods = useMemo(
     () => signInMethods.map(({ identifier }) => identifier),
+    [signInMethods]
+  );
+
+  // Match the routing logic in `use-on-submit.ts`: only mount the widget when at least one method
+  // can send a verification code directly from this form instead of navigating to the password page.
+  const hasDirectVerificationCode = useMemo(
+    () =>
+      signInMethods.some(
+        ({ identifier, password, verificationCode, isPasswordPrimary }) =>
+          identifier !== SignInIdentifier.Username &&
+          verificationCode &&
+          (!password || !isPasswordPrimary)
+      ),
     [signInMethods]
   );
 
@@ -163,7 +176,7 @@ const IdentifierSignInForm = ({ className, autoFocus, signInMethods }: Props) =>
         )}
       />
 
-      <CaptchaBox />
+      {hasDirectVerificationCode && <CaptchaBox />}
       <Button
         name="submit"
         title={showSingleSignOnForm ? 'action.single_sign_on' : 'action.sign_in'}
