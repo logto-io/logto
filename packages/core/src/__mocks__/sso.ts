@@ -10,6 +10,7 @@ export const mockSsoConnector = {
   branding: {},
   syncProfile: true,
   enableTokenStorage: false,
+  bypassMfa: true,
   createdAt: Date.now(),
 } satisfies SsoConnector;
 
@@ -27,6 +28,7 @@ export const wellConfiguredSsoConnector = {
   branding: {},
   syncProfile: true,
   enableTokenStorage: false,
+  bypassMfa: true,
   createdAt: Date.now(),
 } satisfies SsoConnector;
 
@@ -42,5 +44,6 @@ export const mockSamlSsoConnector = {
   branding: {},
   syncProfile: true,
   enableTokenStorage: false,
+  bypassMfa: true,
   createdAt: Date.now(),
 } satisfies SsoConnector;
