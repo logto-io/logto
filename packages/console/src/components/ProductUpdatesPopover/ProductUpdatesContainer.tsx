@@ -31,6 +31,9 @@ export default function ProductUpdatesContainer({ isHidden = false }: Props) {
     return null;
   }
 
+  const unreadIds = items.map(({ id }) => id);
+  const unreadProperties = { update_ids: unreadIds, count: unreadIds.length, language };
+
   return (
     <ProductUpdatesPopover
       key={visibleUserId}
@@ -38,19 +41,16 @@ export default function ProductUpdatesContainer({ isHidden = false }: Props) {
       allUpdatesUrl={allUpdatesUrl}
       onOpen={(id, position) => {
         postHog.capture('console:update_card_clicked', { update_id: id, position, language });
-        if (items.some((item) => item.id === id)) {
+        if (unreadIds.includes(id)) {
           markRead([id]);
         }
       }}
-      onClose={(reason) => {
-        const ids = items.map(({ id }) => id);
-        postHog.capture(
-          reason === 'all_updates'
-            ? 'console:update_all_clicked'
-            : 'console:update_popover_dismissed',
-          { update_ids: ids, count: ids.length, language }
-        );
-        markRead(ids);
+      onOpenAll={() => {
+        postHog.capture('console:update_all_clicked', unreadProperties);
+      }}
+      onDismiss={() => {
+        postHog.capture('console:update_popover_dismissed', unreadProperties);
+        markRead(unreadIds);
       }}
     />
   );

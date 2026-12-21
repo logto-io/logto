@@ -21,13 +21,15 @@ describe('ProductUpdatesPopover', () => {
 
   it('groups all updates by local date and numbers clicks across groups', () => {
     const onOpen = jest.fn();
-    const onClose = jest.fn();
+    const onOpenAll = jest.fn();
+    const onDismiss = jest.fn();
     render(
       <ProductUpdatesPopover
         unreadItems={items}
         allUpdatesUrl="https://logto.io/updates"
         onOpen={onOpen}
-        onClose={onClose}
+        onOpenAll={onOpenAll}
+        onDismiss={onDismiss}
       />
     );
 
@@ -45,19 +47,27 @@ describe('ProductUpdatesPopover', () => {
     expect(onOpen).toHaveBeenCalledWith('update-6', 7);
     fireEvent.click(screen.getByRole('link', { name: 'All updates' }));
     expect(onOpen).toHaveBeenCalledTimes(1);
-    expect(onClose).toHaveBeenCalledWith('all_updates');
+    expect(onOpenAll).toHaveBeenCalledTimes(1);
+    expect(onDismiss).not.toHaveBeenCalled();
   });
 
   it('allows keyboard dismissal from a focused entry', () => {
-    const onClose = jest.fn();
-    render(<ProductUpdatesPopover unreadItems={items} onOpen={jest.fn()} onClose={onClose} />);
+    const onDismiss = jest.fn();
+    render(
+      <ProductUpdatesPopover
+        unreadItems={items}
+        onOpen={jest.fn()}
+        onOpenAll={jest.fn()}
+        onDismiss={onDismiss}
+      />
+    );
 
     const entry = screen.getByRole('link', { name: /Title 5/ });
     entry.focus();
     fireEvent.keyDown(entry, { key: 'ArrowDown' });
-    expect(onClose).not.toHaveBeenCalled();
+    expect(onDismiss).not.toHaveBeenCalled();
     fireEvent.keyDown(entry, { key: 'Escape' });
-    expect(onClose).toHaveBeenCalledWith('dismiss');
+    expect(onDismiss).toHaveBeenCalledTimes(1);
   });
 
   it('labels today, includes the year for older dates and ignores invalid dates', () => {

@@ -184,7 +184,7 @@ describe('ProductUpdatesContainer', () => {
     });
   });
 
-  it('marks remaining updates read when opening All updates without counting a dismissal', async () => {
+  it('tracks All updates without changing unread items until the popover is dismissed', async () => {
     mockEnv({ isCloud: true, productUpdatesBaseUrl: 'https://logto.io' });
     const newest = makeItem('newest', '2026-11-22T09:00:00.000Z');
     const middle = makeItem('middle', '2026-11-18T09:00:00.000Z');
@@ -193,11 +193,23 @@ describe('ProductUpdatesContainer', () => {
 
     render(<ProductUpdatesContainer />);
     fireEvent.click(await screen.findByText(newest.title));
-    expect(mockUpdateCustomData).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Unread updates').textContent).toBe('2');
 
+    const write = jest.spyOn(Storage.prototype, 'setItem');
     const link = screen.getByRole('link', { name: 'All updates' });
     expect(link.getAttribute('href')).toBe('https://logto.io/updates');
     expect(fireEvent.click(link)).toBe(true);
+    expect(write).not.toHaveBeenCalled();
+    expect(mockUpdateCustomData).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Unread updates').textContent).toBe('2');
+    expect(mockCapture).toHaveBeenCalledTimes(3);
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_all_clicked', {
+      count: 2,
+      update_ids: [middle.id, oldest.id],
+      language: 'en',
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all as read and close' }));
     expect(screen.queryByRole('region', { name: 'Product updates' })).toBeNull();
     await waitFor(() => {
       expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
@@ -205,8 +217,7 @@ describe('ProductUpdatesContainer', () => {
     expect(mockUpdateCustomData.mock.calls[0]?.[0]).toMatchObject({
       [consoleUserPreferenceKey]: { lastReadUpdateAt: newest.publishedDate },
     });
-    expect(mockCapture).toHaveBeenCalledTimes(3);
-    expect(mockCapture).toHaveBeenLastCalledWith('console:update_all_clicked', {
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_popover_dismissed', {
       count: 2,
       update_ids: [middle.id, oldest.id],
       language: 'en',
