@@ -44,14 +44,14 @@ const tenants = {
     limit_error: '0 以上の金額を、小数点以下 2 桁以内で入力してください。',
     countries: 'SMS 送信を許可する国',
     countries_description:
-      'SMS は選択した国にのみ送信できます。受け付けられたメッセージごとに料金が発生し、未配信のメッセージも返金対象外です。',
+      'SMS は選択した国にのみ送信できます。送信が受け付けられた SMS 1 通ごとに、Twilio Verify の利用料と通信事業者の配信料を実費で請求します。未配信の SMS も返金対象外です。',
     country: '国または地域',
     rate: '単価（USD）',
     unsupported: '非対応',
     view_pricing: '対応国・地域と料金を表示',
     pricing: 'SMS の対応地域と料金',
     pricing_description:
-      'Pro と Enterprise で SMS を利用できます。受け付けられたメッセージごとに別途料金がかかります。設定後に送信先を有効にしてください。',
+      'Pro と Enterprise で SMS を利用できます。送信が受け付けられた SMS 1 通ごとに、Twilio Verify の利用料と通信事業者の配信料を実費で請求します。設定後に送信先を有効にしてください。',
     pricing_example:
       '最低チャージ額は {{minimum}} です。例えば、{{credit}} のクレジットにプラットフォーム手数料 {{fee}} が加わり、税抜合計は {{total}} です。',
     search_countries: '国、地域、国際電話番号の国コードで検索',

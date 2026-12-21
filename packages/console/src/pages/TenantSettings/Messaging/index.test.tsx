@@ -20,6 +20,7 @@ import { getAvailableSmsSpend } from './utils';
 const mockIsReadOnly = jest.fn(() => false);
 const mockEligible = jest.fn(() => true);
 const mockWallet = jest.fn();
+const mockWalletMutate = jest.fn();
 const mockCountries = jest.fn();
 const mockApiPost = jest.fn();
 const mockApiPatch = jest.fn();
@@ -42,11 +43,7 @@ jest.mock('@/cloud/hooks/use-messaging', () => ({
   useHostedSmsAvailability: () => ({ isEnabled: true, isEligible: mockEligible() }),
   getMessagingWalletKey: () => '/wallet',
   getMessagingCountriesKey: () => '/messaging',
-  useMessagingApi: () => ({
-    post: mockApiPost,
-    patch: mockApiPatch,
-    get: mockApiGet,
-  }),
+  useMessagingApi: () => ({ post: mockApiPost, patch: mockApiPatch, get: mockApiGet }),
 }));
 jest.mock('@/contexts/TenantsProvider', () => ({
   TenantsContext: jest.requireActual<typeof React>('react').createContext({
@@ -159,14 +156,12 @@ beforeEach(() => {
   jest.clearAllMocks();
   mockIsReadOnly.mockReturnValue(false);
   mockEligible.mockReturnValue(true);
-  mockWallet.mockReturnValue({ data: defaultWallet, mutate: jest.fn() });
+  mockWallet.mockReturnValue({ data: defaultWallet, mutate: mockWalletMutate });
   mockCountries.mockReturnValue({ data: defaultCountries, mutate: jest.fn() });
   mockApiPost.mockReturnValue({
     json: async () => ({ redirectUri: 'https://payment.example.com' }),
   });
-  mockApiPatch.mockReturnValue({
-    json: async () => defaultWallet,
-  });
+  mockApiPatch.mockReturnValue({ json: async () => defaultWallet });
   mockApiGet.mockImplementation((path: string) => ({
     json: async () => {
       if (path.endsWith('/hosted-invoice-url')) {
@@ -334,8 +329,6 @@ it('redirects old checkout links to credits without dropping the session or resu
 });
 
 it('clears only the credited checkout parameters on the old return link', async () => {
-  const walletMutate = jest.fn();
-  mockWallet.mockReturnValue({ data: defaultWallet, mutate: walletMutate });
   Reflect.set(HTMLElement.prototype, 'scrollIntoView', jest.fn());
   const router = renderMessaging('/messaging?sessionId=cs_1&checkout=success&keep=1');
 
@@ -347,7 +340,7 @@ it('clears only the credited checkout parameters on the old return link', async 
     });
   });
   expect(router.state.historyAction).toBe('REPLACE');
-  expect(walletMutate).toHaveBeenCalledTimes(1);
+  expect(mockWalletMutate).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('admin_console.tenants.messaging.checkout_pending')).toBeNull();
 });
 
@@ -382,13 +375,10 @@ it('stops polling once a delayed top-up appears', async () => {
 });
 
 it('keeps another session pending until retry finds its own credit', async () => {
-  const walletMutate = jest.fn();
-  mockWallet.mockReturnValue({ data: defaultWallet, mutate: walletMutate });
-
   const router = renderMessaging('/subscription?sessionId=cs_2&checkout=success');
 
   await screen.findByText('admin_console.tenants.messaging.checkout_pending');
-  expect(walletMutate).not.toHaveBeenCalled();
+  expect(mockWalletMutate).not.toHaveBeenCalled();
   mockApiGet.mockReturnValueOnce({
     json: async () => ({
       entries: [
@@ -404,7 +394,7 @@ it('keeps another session pending until retry finds its own credit', async () =>
   await waitFor(() => {
     expect(router.state.location.search).toBe('');
   });
-  expect(walletMutate).toHaveBeenCalledTimes(1);
+  expect(mockWalletMutate).toHaveBeenCalledTimes(1);
   expect(screen.queryByText('admin_console.tenants.messaging.checkout_pending')).toBeNull();
 });
 
