@@ -1,4 +1,4 @@
-import { AgreeToTermsPolicy, SignInIdentifier, type SignIn } from '@logto/schemas';
+import { AgreeToTermsPolicy, type SignIn } from '@logto/schemas';
 import classNames from 'classnames';
 import { useCallback, useContext, useEffect, useMemo } from 'react';
 import { useForm, Controller } from 'react-hook-form';
@@ -19,7 +19,7 @@ import type { IdentifierInputValue } from '@/shared/components/InputFields/Smart
 import { getGeneralIdentifierErrorMessage, validateIdentifierField } from '@/utils/form';
 
 import styles from './index.module.scss';
-import useOnSubmit from './use-on-submit';
+import useOnSubmit, { isPasswordFirst } from './use-on-submit';
 
 type Props = {
   readonly className?: string;
@@ -44,16 +44,8 @@ const IdentifierSignInForm = ({ className, autoFocus, signInMethods }: Props) =>
     [signInMethods]
   );
 
-  // Match the routing logic in `use-on-submit.ts`: only mount the widget when at least one method
-  // can send a verification code directly from this form instead of navigating to the password page.
   const hasDirectVerificationCode = useMemo(
-    () =>
-      signInMethods.some(
-        ({ identifier, password, verificationCode, isPasswordPrimary }) =>
-          identifier !== SignInIdentifier.Username &&
-          verificationCode &&
-          (!password || !isPasswordPrimary)
-      ),
+    () => !signInMethods.every((method) => isPasswordFirst(method)),
     [signInMethods]
   );
 
