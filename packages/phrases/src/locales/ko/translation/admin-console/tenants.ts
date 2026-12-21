@@ -44,6 +44,12 @@ const tenants = {
     country: '국가 또는 지역',
     rate: '단가 (USD)',
     unsupported: '지원되지 않음',
+    view_pricing: '지원 국가 및 요금 보기',
+    pricing: 'SMS 지원 지역 및 요금',
+    pricing_description:
+      'Pro 및 Enterprise에서 SMS를 사용할 수 있습니다. 접수된 메시지마다 별도 요금이 부과됩니다. 설정 후 수신 지역을 활성화하세요.',
+    pricing_example:
+      '최소 충전 금액은 {{minimum}}입니다. 예를 들어 크레딧 {{credit}}에 플랫폼 수수료 {{fee}}를 더하면 세전 총액은 {{total}}입니다.',
     search_countries: '국가, 지역 또는 국가번호로 검색',
     enabled_count: '{{total}}개 활성화됨',
     no_matching_country: '일치하는 국가 또는 지역이 없습니다',
