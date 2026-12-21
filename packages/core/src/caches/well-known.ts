@@ -40,8 +40,7 @@ type WellKnownMap = {
   'id-token-config': Nullable<IdTokenConfig>;
   'oidc-conformance-config': Nullable<OidcConformanceConfig>;
   'message-rate-limit-override': Nullable<MessageRateLimitOverride>;
-  'captcha-cap-endpoint': Nullable<string>;
-  'captcha-provider-type': Nullable<CaptchaType>;
+  'captcha-csp': Nullable<{ type: CaptchaType; endpoint?: string }>;
 };
 
 type WellKnownCacheType = keyof WellKnownMap;
@@ -60,8 +59,9 @@ const valueGuards: { [Key in WellKnownCacheType]: ZodType<WellKnownMap[Key]> } =
   'id-token-config': idTokenConfigGuard.nullable(),
   'oidc-conformance-config': oidcConformanceConfigGuard.nullable(),
   'message-rate-limit-override': messageRateLimitOverrideGuard.nullable(),
-  'captcha-cap-endpoint': z.string().nullable(),
-  'captcha-provider-type': z.nativeEnum(CaptchaType).nullable(),
+  'captcha-csp': z
+    .object({ type: z.nativeEnum(CaptchaType), endpoint: z.string().optional() })
+    .nullable(),
 };
 
 // Cannot use generic type here, but direct type works.

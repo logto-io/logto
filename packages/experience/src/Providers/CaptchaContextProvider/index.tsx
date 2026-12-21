@@ -9,6 +9,7 @@ import PageContext from '../PageContextProvider/PageContext';
 import CaptchaContext, { type CaptchaContextType } from './CaptchaContext';
 import { loadCapWidget, solveCapWidget } from './cap';
 import { scriptId } from './constant';
+import { type FCaptchaSession } from './fcaptcha';
 import { loadFriendlyCaptchaSdk, solveFriendlyCaptchaWidget } from './friendly-captcha';
 import { executeGeetest, loadGeetest } from './geetest';
 import { getScript } from './utils';
@@ -20,6 +21,7 @@ type Props = {
 const CaptchaContextProvider = ({ children }: Props) => {
   const { experienceSettings, theme } = useContext(PageContext);
   const widgetRef = useRef<HTMLDivElement>(null);
+  const fCaptchaRef = useRef<FCaptchaSession>();
   const { setToast } = useToast();
   const { t, i18n } = useTranslation();
 
@@ -29,7 +31,7 @@ const CaptchaContextProvider = ({ children }: Props) => {
   const isCaptchaRequired = Boolean(captchaPolicy?.enabled);
 
   const initCaptcha = useCallback(() => {
-    if (!isCaptchaRequired || !captchaConfig) {
+    if (!isCaptchaRequired || !captchaConfig || captchaConfig.type === CaptchaType.FCaptcha) {
       return;
     }
 
@@ -79,6 +81,17 @@ const CaptchaContextProvider = ({ children }: Props) => {
   const executeCaptcha = useCallback(async () => {
     if (!isCaptchaRequired || !captchaConfig) {
       return;
+    }
+
+    if (captchaConfig.type === CaptchaType.FCaptcha) {
+      try {
+        return await fCaptchaRef.current?.execute();
+      } catch (error: unknown) {
+        if (!(error instanceof DOMException && error.name === 'AbortError')) {
+          setToast(t('error.captcha_verification_failed'));
+        }
+        throw error;
+      }
     }
 
     if (captchaConfig.type === CaptchaType.Cap) {
@@ -187,6 +200,7 @@ const CaptchaContextProvider = ({ children }: Props) => {
       isCaptchaRequired,
       executeCaptcha,
       captchaConfig,
+      fCaptchaRef,
       widgetRef,
     }),
     [isCaptchaRequired, executeCaptcha, captchaConfig, widgetRef]

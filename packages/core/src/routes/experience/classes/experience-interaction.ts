@@ -987,7 +987,7 @@ export default class ExperienceInteraction {
     assertThat(captchaProvider, new RequestError({ code: 'session.captcha_failed', status: 422 }));
 
     const captchaValidator = new CaptchaValidator(captchaProvider, log);
-    const isVerified = await captchaValidator.verifyCaptcha(token);
+    const isVerified = await captchaValidator.verifyCaptcha(token, this.ctx.URL.hostname);
 
     assertThat(isVerified, new RequestError({ code: 'session.captcha_failed', status: 422 }));
 

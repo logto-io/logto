@@ -1,5 +1,4 @@
 import {
-  CaptchaType,
   type CaptchaProvider,
   CaptchaProviders,
   type CaptchaProviderKeys,
@@ -16,31 +15,19 @@ export class CaptchaProviderQueries extends SchemaQueries<
   CreateCaptchaProvider,
   CaptchaProvider
 > {
-  /**
-   * The Cap Standalone endpoint of the current captcha provider, or `null` if the provider is not
-   * Cap. It is public data (the experience app needs it to reach the instance), so it's safe to
-   * cache and is used to build the experience CSP on every page request.
-   */
-  public readonly findCapEndpoint = this.wellKnownCache.memoize(
+  /** Cache the public endpoint and its CSP requirements together when switching providers. */
+  public readonly findCaptchaCsp = this.wellKnownCache.memoize(
     // eslint-disable-next-line unicorn/consistent-function-scoping -- False positive, `this` is used
     async () => {
       const provider = await this.findCaptchaProvider();
-      return provider?.config.type === CaptchaType.Cap ? provider.config.endpoint : null;
-    },
-    ['captcha-cap-endpoint']
-  );
+      if (!provider) {
+        return null;
+      }
 
-  /**
-   * The type of the current captcha provider, or `null` if none is configured. It is public data
-   * and is used to build the experience CSP on every page request.
-   */
-  public readonly findCaptchaProviderType = this.wellKnownCache.memoize(
-    // eslint-disable-next-line unicorn/consistent-function-scoping -- False positive, `this` is used
-    async () => {
-      const provider = await this.findCaptchaProvider();
-      return provider?.config.type ?? null;
+      const { config } = provider;
+      return { type: config.type, ...('endpoint' in config && { endpoint: config.endpoint }) };
     },
-    ['captcha-provider-type']
+    ['captcha-csp']
   );
 
   public readonly upsertCaptchaProvider = this.wellKnownCache.mutate(
@@ -57,8 +44,7 @@ export class CaptchaProviderQueries extends SchemaQueries<
         id: generateStandardId(),
       });
     },
-    ['captcha-cap-endpoint'],
-    ['captcha-provider-type']
+    ['captcha-csp']
   );
 
   public readonly deleteCaptchaProvider = this.wellKnownCache.mutate(
@@ -70,8 +56,7 @@ export class CaptchaProviderQueries extends SchemaQueries<
         await this.deleteById(existing.id);
       }
     },
-    ['captcha-cap-endpoint'],
-    ['captcha-provider-type']
+    ['captcha-csp']
   );
 
   constructor(

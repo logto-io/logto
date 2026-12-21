@@ -4996,6 +4996,9 @@ importers:
       '@vitejs/plugin-react':
         specifier: ^4.3.1
         version: 4.3.1(supports-color@10.0.0)(vite@6.4.6(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+      '@webdecoy/fcaptcha-client':
+        specifier: 1.55.0
+        version: 1.55.0
       browserslist:
         specifier: ^4.28.7
         version: 4.29.0
@@ -9153,6 +9156,9 @@ packages:
     resolution: {integrity: sha512-MTN8D1WCeCdkUWJIeG9yauUbRkk9g0zGFnBbI5smtPE91NpXFMfRd8nShIvxQnHx9fNTmK+OCYKnOSlq5DLLVA==}
     engines: {node: '>=18.0.0'}
     hasBin: true
+
+  '@webdecoy/fcaptcha-client@1.55.0':
+    resolution: {integrity: sha512-N8UouXvqOuNfM9XLYTCBi9DRIei8x3ttBZfd16WTsVhBvj/UqwAbTNvzO8ryf+sNn9Vfj2g5Je5aecNi54VS2A==}
 
   '@withtyped/client@0.8.8':
     resolution: {integrity: sha512-esZKokD4YUyECHblIYrPIBYgjzpoY9AskW5Lgg8cD9Qxn+LLKwTzjBDcty07kkCS0wvQ2RlzmhYjoRE5yaH6Zg==}
@@ -21007,6 +21013,8 @@ snapshots:
       - bufferutil
       - supports-color
       - utf-8-validate
+
+  '@webdecoy/fcaptcha-client@1.55.0': {}
 
   '@withtyped/client@0.8.8(zod@3.24.3)':
     dependencies:

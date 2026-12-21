@@ -1,6 +1,7 @@
 import { CaptchaType } from '@logto/schemas';
 
 import cap from '@/assets/images/cap.svg?react';
+import fCaptcha from '@/assets/images/fcaptcha.svg?react';
 import friendlyCaptcha from '@/assets/images/friendly-captcha.svg?react';
 import geetest from '@/assets/images/geetest.svg?react';
 import recaptchaEnterprise from '@/assets/images/recaptcha.svg?react';
@@ -195,6 +196,52 @@ const friendlyCaptchaProvider: CaptchaProviderMetadata = {
   ],
 };
 
+const fCaptchaReadme = `
+# FCaptcha
+
+## Set up invisible verification
+
+1. Follow the [FCaptcha quickstart](https://docs.webdecoy.com/fcaptcha/quickstart/) to self-host a dedicated instance for Logto. Use an HTTPS endpoint reachable from both Logto and the sign-in page.
+2. Set \`FCAPTCHA_VERIFY_SECRET\` to a separate secret from the signing key (\`FCAPTCHA_SECRET\`).
+3. Set \`FCAPTCHA_ALLOWED_HOSTNAMES\` to your Logto sign-in hostname, e.g. \`auth.example.com\`, and \`FCAPTCHA_SITE_KEYS\` to a public site key, e.g. \`logto\`.
+
+## Configure Logto
+
+- **FCaptcha endpoint**: The instance base URL, including any path prefix, e.g. https://example.com/fcaptcha
+- **Site key**: The site key you set above.
+- **Secret key**: The value of \`FCAPTCHA_VERIFY_SECRET\`, not the signing key.
+
+If you use Bring your UI, call \`execute('interaction')\` on your FCaptcha instance. Logto rejects tokens with any other action.
+
+${enableCaptchaReadme}
+`;
+
+const fCaptchaProvider: CaptchaProviderMetadata = {
+  name: 'security.captcha_providers.fcaptcha.name',
+  type: CaptchaType.FCaptcha,
+  logo: fCaptcha,
+  logoDark: fCaptcha,
+  description: 'security.captcha_providers.fcaptcha.description',
+  readme: fCaptchaReadme,
+  requiredFields: [
+    {
+      field: 'endpoint',
+      label: 'security.captcha_details.fcaptcha_endpoint',
+      placeholder: 'security.captcha_details.fcaptcha_endpoint_placeholder',
+    },
+    {
+      field: 'siteKey',
+      label: 'security.captcha_details.site_key',
+      placeholder: 'security.captcha_details.site_key',
+    },
+    {
+      field: 'secretKey',
+      label: 'security.captcha_details.secret_key',
+      placeholder: 'security.captcha_details.secret_key',
+    },
+  ],
+};
+
 export const captchaProviders: CaptchaProviderMetadata[] = [
   {
     name: 'security.captcha_providers.recaptcha_enterprise.name',
@@ -285,4 +332,5 @@ export const captchaProviders: CaptchaProviderMetadata[] = [
   },
   geetestProvider,
   friendlyCaptchaProvider,
+  fCaptchaProvider,
 ];

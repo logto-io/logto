@@ -51,6 +51,11 @@ const security = {
       description:
         'Ориентированная на конфиденциальность и соответствующая GDPR CAPTCHA на основе доказательства работы без визуальных головоломок.',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description:
+        'CAPTCHA на вашем сервере выявляет ботов в фоновом режиме, не отвлекая пользователей.',
+    },
   },
   captcha_details: {
     back_to_security: 'Назад к безопасности',
@@ -76,6 +81,10 @@ const security = {
     friendly_captcha_api_endpoint: 'Конечная точка API',
     friendly_captcha_api_endpoint_global: 'Глобальная',
     friendly_captcha_api_endpoint_eu: 'ЕС',
+    fcaptcha_endpoint: 'Конечная точка FCaptcha',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      'Введите базовый URL с протоколом HTTP или HTTPS без учётных данных, параметров запроса, фрагментов и подстановочных знаков.',
     deletion_description: 'Вы уверены, что хотите удалить этого поставщика CAPTCHA?',
     captcha_deleted: 'Поставщик CAPTCHA успешно удалён',
     setup_captcha: 'Настройка CAPTCHA',

@@ -51,6 +51,10 @@ const security = {
       description:
         'CAPTCHA แบบ proof-of-work ที่เน้นความเป็นส่วนตัวและสอดคล้องกับ GDPR โดยไม่มีปริศนาภาพ',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description: 'CAPTCHA ที่โฮสต์เองและตรวจจับบอตในเบื้องหลังโดยไม่รบกวนผู้ใช้',
+    },
   },
   captcha_details: {
     back_to_security: 'กลับไปที่การรักษาความปลอดภัย',
@@ -76,6 +80,10 @@ const security = {
     friendly_captcha_api_endpoint: 'API endpoint',
     friendly_captcha_api_endpoint_global: 'ทั่วโลก',
     friendly_captcha_api_endpoint_eu: 'สหภาพยุโรป',
+    fcaptcha_endpoint: 'เอนด์พอยต์ของ FCaptcha',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      'ป้อน URL ฐานแบบ HTTP หรือ HTTPS โดยไม่มีข้อมูลรับรอง พารามิเตอร์การค้นหา ส่วนระบุย่อย หรืออักขระตัวแทน',
     deletion_description: 'คุณแน่ใจหรือไม่ว่าต้องการลบผู้ให้บริการ CAPTCHA นี้?',
     captcha_deleted: 'ลบผู้ให้บริการ CAPTCHA เรียบร้อยแล้ว',
     setup_captcha: 'ตั้งค่า CAPTCHA',

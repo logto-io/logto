@@ -34,8 +34,7 @@ type CustomUiSettings = {
   readonly customUiAssets?: { readonly id: string; readonly createdAt: number };
   readonly customUiCsp?: Record<string, string[]>;
   readonly crossOriginOpenerPolicy?: CrossOriginOpenerPolicy;
-  readonly capEndpoint?: string;
-  readonly captchaProviderType?: CaptchaType;
+  readonly captcha?: { type: CaptchaType; endpoint?: string };
   readonly isCaptchaEnabled?: boolean;
 };
 
@@ -43,8 +42,7 @@ const createQueries = ({
   customUiAssets,
   customUiCsp = {},
   crossOriginOpenerPolicy = CrossOriginOpenerPolicy.UnsafeNone,
-  capEndpoint,
-  captchaProviderType,
+  captcha,
   isCaptchaEnabled = true,
 }: CustomUiSettings = {}) =>
   ({
@@ -57,8 +55,7 @@ const createQueries = ({
       })),
     },
     captchaProviders: {
-      findCapEndpoint: jest.fn(async () => capEndpoint ?? null),
-      findCaptchaProviderType: jest.fn(async () => captchaProviderType ?? null),
+      findCaptchaCsp: jest.fn(async () => captcha ?? null),
     },
   }) as unknown as Queries;
 
@@ -134,7 +131,9 @@ describe('koaSecurityHeaders() middleware — experience CSP', () => {
   it('allows the Cap Standalone instance when Cap is the captcha provider', async () => {
     const run = koaExperienceSecurityHeaders(
       'default',
-      createQueries({ capEndpoint: 'https://cap.example.com/base/' })
+      createQueries({
+        captcha: { type: CaptchaType.Cap, endpoint: 'https://cap.example.com/base/' },
+      })
     );
     const ctx = createMockContext({ method: 'GET', url: '/sign-in' });
 
@@ -147,13 +146,27 @@ describe('koaSecurityHeaders() middleware — experience CSP', () => {
     expect(getCspDirective(ctx, 'worker-src')).toBe("worker-src 'self' blob:");
   });
 
+  it('allows FCaptcha connections and workers without adding script permissions', async () => {
+    const ctx = createMockContext({ method: 'GET', url: '/sign-in' });
+    const base = createMockContext({ method: 'GET', url: '/sign-in' });
+    const captcha = { type: CaptchaType.FCaptcha, endpoint: 'https://fcaptcha.example.com/base/' };
+
+    await koaExperienceSecurityHeaders('default', createQueries({ captcha }))(ctx, koaNoop);
+    await koaExperienceSecurityHeaders('default', createQueries())(base, koaNoop);
+
+    expect(getCspDirective(ctx, 'connect-src')).toContain('https://fcaptcha.example.com');
+    expect(getCspDirective(ctx, 'connect-src')).not.toContain('/base/');
+    expect(getCspDirective(ctx, 'worker-src')).toBe("worker-src 'self' blob:");
+    expect(getCspDirective(ctx, 'script-src')).toBe(getCspDirective(base, 'script-src'));
+  });
+
   it('keeps Custom UI CSP sources along with the Cap sources', async () => {
     const run = koaExperienceSecurityHeaders(
       'default',
       createQueries({
         customUiAssets,
         customUiCsp: { connectSrc: [customConnectSource] },
-        capEndpoint: 'https://cap.example.com',
+        captcha: { type: CaptchaType.Cap, endpoint: 'https://cap.example.com' },
       })
     );
     const ctx = createMockContext({ method: 'GET', url: '/sign-in' });
@@ -177,24 +190,30 @@ describe('koaSecurityHeaders() middleware — experience CSP', () => {
     expect(getCspDirective(ctx, 'worker-src')).toBeUndefined();
   });
 
-  it('does not allow Cap sources when CAPTCHA is disabled', async () => {
-    const run = koaExperienceSecurityHeaders(
-      'default',
-      createQueries({ capEndpoint: 'https://cap.example.com', isCaptchaEnabled: false })
-    );
-    const ctx = createMockContext({ method: 'GET', url: '/sign-in' });
+  it.each([CaptchaType.Cap, CaptchaType.FCaptcha])(
+    'does not allow %s sources when CAPTCHA is disabled',
+    async (type) => {
+      const run = koaExperienceSecurityHeaders(
+        'default',
+        createQueries({
+          captcha: { type, endpoint: 'https://cap.example.com' },
+          isCaptchaEnabled: false,
+        })
+      );
+      const ctx = createMockContext({ method: 'GET', url: '/sign-in' });
 
-    await run(ctx, koaNoop);
+      await run(ctx, koaNoop);
 
-    expect(getCspDirective(ctx, 'connect-src')).not.toContain('https://cap.example.com');
-    expect(getCspDirective(ctx, 'script-src')).not.toContain("'wasm-unsafe-eval'");
-    expect(getCspDirective(ctx, 'worker-src')).toBeUndefined();
-  });
+      expect(getCspDirective(ctx, 'connect-src')).not.toContain('https://cap.example.com');
+      expect(getCspDirective(ctx, 'script-src')).not.toContain("'wasm-unsafe-eval'");
+      expect(getCspDirective(ctx, 'worker-src')).toBeUndefined();
+    }
+  );
 
   it('allows GeeTest sources when GeeTest is the captcha provider', async () => {
     const run = koaExperienceSecurityHeaders(
       'default',
-      createQueries({ captchaProviderType: CaptchaType.Geetest })
+      createQueries({ captcha: { type: CaptchaType.Geetest } })
     );
     const ctx = createMockContext({ method: 'GET', url: '/sign-in' });
 
@@ -219,7 +238,7 @@ describe('koaSecurityHeaders() middleware — experience CSP', () => {
       createQueries({
         customUiAssets,
         customUiCsp: { connectSrc: [customConnectSource] },
-        captchaProviderType: CaptchaType.Geetest,
+        captcha: { type: CaptchaType.Geetest },
       })
     );
     const ctx = createMockContext({ method: 'GET', url: '/sign-in' });
@@ -235,7 +254,7 @@ describe('koaSecurityHeaders() middleware — experience CSP', () => {
   it('does not allow GeeTest sources when GeeTest is not the captcha provider', async () => {
     const run = koaExperienceSecurityHeaders(
       'default',
-      createQueries({ captchaProviderType: CaptchaType.Turnstile })
+      createQueries({ captcha: { type: CaptchaType.Turnstile } })
     );
     const ctx = createMockContext({ method: 'GET', url: '/sign-in' });
 
@@ -249,7 +268,7 @@ describe('koaSecurityHeaders() middleware — experience CSP', () => {
     const run = koaExperienceSecurityHeaders(
       'default',
       createQueries({
-        captchaProviderType: CaptchaType.Geetest,
+        captcha: { type: CaptchaType.Geetest },
         isCaptchaEnabled: false,
       })
     );
@@ -392,8 +411,8 @@ describe('koaExperienceSecurityHeaders() middleware — Cross-Origin-Opener-Poli
 
   it.each([
     {},
-    { capEndpoint: 'https://cap.example.com' },
-    { captchaProviderType: CaptchaType.Geetest },
+    { captcha: { type: CaptchaType.Cap, endpoint: 'https://cap.example.com' } },
+    { captcha: { type: CaptchaType.Geetest } },
   ])('sends no header without Custom UI assets (%o)', async (settings) => {
     await expect(
       getCrossOriginOpenerPolicy({
