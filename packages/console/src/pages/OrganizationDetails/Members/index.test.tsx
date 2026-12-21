@@ -76,10 +76,7 @@ const renderOrgTab = (path: '/members' | '/m2m', initialSearch: string) => {
 
   const result = render(
     <SWRConfig value={{ provider: () => new Map(), fetcher }}>
-      <MemoryRouter
-        future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
-        initialEntries={[`${path}${initialSearch}`]}
-      >
+      <MemoryRouter initialEntries={[`${path}${initialSearch}`]}>
         <TestRoutes />
       </MemoryRouter>
     </SWRConfig>
