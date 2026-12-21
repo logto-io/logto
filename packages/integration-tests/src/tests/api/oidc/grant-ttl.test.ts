@@ -161,7 +161,7 @@ devFeatureTest.describe('per-application grant TTL', () => {
     }
   });
 
-  it('requests third-party consent again after expiry without forcing a consent prompt', async () => {
+  it('requests third-party consent and issues a new grant after expiry', async () => {
     const { app, client, refreshToken } = await createAppAndSignInWithPassword({
       ...credentials,
       isThirdParty: true,
@@ -180,6 +180,11 @@ devFeatureTest.describe('per-application grant TTL', () => {
       expect(prompt).toMatchObject({ status: 303, location: `/consent?app_id=${app.id}` });
       const info = await client.send(getConsentInfo);
       expect(info.missingOIDCScope).toContain(UserScope.Profile);
+
+      const { redirectTo } = await client.send(consent);
+      await client.resumeAuthorization(redirectTo);
+      const renewed = await expectGrantTtl(await client.getRefreshToken(), 7);
+      expect(renewed.id).not.toBe(grant.id);
     } finally {
       await deleteApplication(app.id);
     }

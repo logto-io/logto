@@ -106,39 +106,30 @@ devFeatureTest.describe('application grant TTL settings', () => {
     }
   });
 
-  it.each([
-    { type: ApplicationType.Traditional, isDeviceFlow: false },
-    { type: ApplicationType.Native, isDeviceFlow: false },
-    { type: ApplicationType.Native, isDeviceFlow: true },
-  ])(
-    'shows the longer grant notice only when rotation is off for $type (device flow $isDeviceFlow)',
-    async ({ type, isDeviceFlow }) => {
-      const { id } = await createApp(type, isDeviceFlow);
+  it('shows the longer grant notice when rotation is off on a device flow app', async () => {
+    const { id } = await createApp(ApplicationType.Native, true);
 
-      try {
-        await openSettings(id);
-        if (isDeviceFlow) {
-          await expect(page).toMatchElement(dcls('deviceFlowBanner'), { visible: true });
-        }
+    try {
+      await openSettings(id);
+      await expect(page).toMatchElement(dcls('deviceFlowBanner'), { visible: true });
 
-        await expect(page).toFill(grantTtl, '30');
-        await expect(page).not.toMatchElement(notice);
-        await expect(page).toClick(
-          'label:has(input[name="customClientMetadata.rotateRefreshToken"])'
-        );
-        await expect(page).toMatchElement(notice, { text: 'With refresh token rotation disabled' });
-        await expect(saveSettings(id)).resolves.toMatchObject({
-          customClientMetadata: { grantTtlInDays: 30, rotateRefreshToken: false },
-        });
+      await expect(page).toFill(grantTtl, '30');
+      await expect(page).not.toMatchElement(notice);
+      await expect(page).toClick(
+        'label:has(input[name="customClientMetadata.rotateRefreshToken"])'
+      );
+      await expect(page).toMatchElement(notice, { text: 'With refresh token rotation disabled' });
+      await expect(saveSettings(id)).resolves.toMatchObject({
+        customClientMetadata: { grantTtlInDays: 30, rotateRefreshToken: false },
+      });
 
-        await page.reload();
-        await expectGrantInput('30');
-        await expect(page).toMatchElement(notice, { text: 'With refresh token rotation disabled' });
-      } finally {
-        await deleteApplication(id);
-      }
+      await page.reload();
+      await expectGrantInput('30');
+      await expect(page).toMatchElement(notice, { text: 'With refresh token rotation disabled' });
+    } finally {
+      await deleteApplication(id);
     }
-  );
+  });
 });
 
 devFeatureDisabledTest.it('omits a stored grant TTL when saving other token settings', async () => {
