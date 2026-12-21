@@ -184,6 +184,35 @@ describe('ProductUpdatesContainer', () => {
     });
   });
 
+  it('marks remaining updates read when opening All updates without counting a dismissal', async () => {
+    mockEnv({ isCloud: true, productUpdatesBaseUrl: 'https://logto.io' });
+    const newest = makeItem('newest', '2026-11-22T09:00:00.000Z');
+    const middle = makeItem('middle', '2026-11-18T09:00:00.000Z');
+    const oldest = makeItem('oldest', '2026-11-12T09:00:00.000Z');
+    mockFetch.mockResolvedValue({ ok: true, json: async () => [oldest, middle, newest] });
+
+    render(<ProductUpdatesContainer />);
+    fireEvent.click(await screen.findByText(newest.title));
+    expect(mockUpdateCustomData).not.toHaveBeenCalled();
+
+    const link = screen.getByRole('link', { name: 'All updates' });
+    expect(link.getAttribute('href')).toBe('https://logto.io/updates');
+    expect(fireEvent.click(link)).toBe(true);
+    expect(screen.queryByRole('region', { name: 'Product updates' })).toBeNull();
+    await waitFor(() => {
+      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    });
+    expect(mockUpdateCustomData.mock.calls[0]?.[0]).toMatchObject({
+      [consoleUserPreferenceKey]: { lastReadUpdateAt: newest.publishedDate },
+    });
+    expect(mockCapture).toHaveBeenCalledTimes(3);
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_all_clicked', {
+      count: 2,
+      update_ids: [middle.id, oldest.id],
+      language: 'en',
+    });
+  });
+
   it('localizes both links and closes after the final read without reporting a dismissal', async () => {
     mockEnv({
       isCloud: true,

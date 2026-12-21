@@ -13,14 +13,14 @@ type Props = {
   readonly unreadItems: readonly ProductUpdateItem[];
   readonly allUpdatesUrl?: string;
   readonly onOpen: (id: string, position: number) => void;
-  readonly onDismiss: () => void;
+  readonly onClose: (reason: 'dismiss' | 'all_updates') => void;
 };
 
 export default function ProductUpdatesPopover({
   unreadItems,
   allUpdatesUrl,
   onOpen,
-  onDismiss,
+  onClose,
 }: Props) {
   const { t, i18n } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const locale = i18n.language || 'en';
@@ -33,7 +33,7 @@ export default function ProductUpdatesPopover({
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (event.key === 'Escape') {
       event.preventDefault();
-      onDismiss();
+      onClose('dismiss');
     }
   };
 
@@ -49,7 +49,9 @@ export default function ProductUpdatesPopover({
           aria-label={dismissLabel}
           title={dismissLabel}
           className={styles.closeButton}
-          onClick={onDismiss}
+          onClick={() => {
+            onClose('dismiss');
+          }}
           onKeyDown={handleKeyDown}
         >
           <CloseIcon aria-hidden="true" />
@@ -91,6 +93,9 @@ export default function ProductUpdatesPopover({
             href={allUpdatesUrl}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={() => {
+              onClose('all_updates');
+            }}
             onKeyDown={handleKeyDown}
           >
             {t('product_updates.all_updates')}

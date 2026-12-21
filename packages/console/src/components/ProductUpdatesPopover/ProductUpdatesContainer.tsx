@@ -42,13 +42,14 @@ export default function ProductUpdatesContainer({ isHidden = false }: Props) {
           markRead([id]);
         }
       }}
-      onDismiss={() => {
+      onClose={(reason) => {
         const ids = items.map(({ id }) => id);
-        postHog.capture('console:update_popover_dismissed', {
-          update_ids: ids,
-          count: ids.length,
-          language,
-        });
+        postHog.capture(
+          reason === 'all_updates'
+            ? 'console:update_all_clicked'
+            : 'console:update_popover_dismissed',
+          { update_ids: ids, count: ids.length, language }
+        );
         markRead(ids);
       }}
     />
