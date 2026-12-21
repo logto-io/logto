@@ -9,7 +9,6 @@ import {
 
 import { mockResource, mockScope } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockQueries } from '#src/test-utils/tenant.js';
 
 import { createRoleScopeLibrary } from './role-scope.js';
@@ -147,45 +146,26 @@ const createLibrary = () => {
 };
 
 describe('validateRoleScopeAssignment', () => {
-  afterEach(() => {
-    resetDevFeaturesEnabled();
-  });
-
-  it('rejects assigning non-`all` built-in Management API scopes to M2M and user roles when dev features are off', async () => {
-    setDevFeaturesEnabled(false);
-    const { validateRoleScopeAssignment } = createLibrary();
-
-    const expectedError = new RequestError({
-      code: 'entity.not_exists_with_id',
-      name: Scopes.table,
-      id: mapiReadUsersScope.id,
-      status: 404,
-    });
-
-    await expect(
-      validateRoleScopeAssignment([mapiReadUsersScope.id], m2mRole.id)
-    ).rejects.toMatchError(expectedError);
-    await expect(
-      validateRoleScopeAssignment([mapiReadUsersScope.id], userRole.id)
-    ).rejects.toMatchError(expectedError);
-  });
-
-  it('allows `all`, legacy custom Management API scopes, and customer API scopes when dev features are off, without extra resource lookups for non-built-in names', async () => {
-    setDevFeaturesEnabled(false);
-    const { validateRoleScopeAssignment, validateRoleScopes, findResourceById } = createLibrary();
+  it('allows Management API and customer API scopes on M2M roles without resource lookups', async () => {
+    const { validateRoleScopeAssignment, findResourceById } = createLibrary();
 
     await expect(
       validateRoleScopeAssignment(
-        [mapiAllScope.id, mapiLegacyCustomScope.id, customNonBuiltinScope.id],
+        [
+          mapiAllScope.id,
+          mapiReadUsersScope.id,
+          mapiLegacyCustomScope.id,
+          customReadUsersScope.id,
+          customNonBuiltinScope.id,
+        ],
         m2mRole.id
       )
     ).resolves.toBeUndefined();
     expect(findResourceById).not.toHaveBeenCalled();
+  });
 
-    await expect(
-      validateRoleScopeAssignment([customReadUsersScope.id], m2mRole.id)
-    ).resolves.toBeUndefined();
-    expect(findResourceById).toHaveBeenCalledTimes(1);
+  it('blocks Management API scopes on user roles while allowing customer API scopes', async () => {
+    const { validateRoleScopeAssignment, validateRoleScopes } = createLibrary();
 
     await expect(
       validateRoleScopes([customReadUsersScope.id], RoleType.User)
@@ -198,15 +178,6 @@ describe('validateRoleScopeAssignment', () => {
     ).rejects.toMatchError(
       new RequestError('role.management_api_scopes_not_assignable_to_user_role')
     );
-  });
-
-  it('allows non-`all` Management API scopes on M2M roles and blocks them on user roles when dev features are on', async () => {
-    setDevFeaturesEnabled(true);
-    const { validateRoleScopeAssignment } = createLibrary();
-
-    await expect(
-      validateRoleScopeAssignment([mapiReadUsersScope.id], m2mRole.id)
-    ).resolves.toBeUndefined();
     await expect(
       validateRoleScopeAssignment([mapiReadUsersScope.id], userRole.id)
     ).rejects.toMatchError(

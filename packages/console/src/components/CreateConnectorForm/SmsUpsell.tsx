@@ -46,7 +46,7 @@ function SmsUpsell() {
               if (isDevTenant) {
                 setIsConvertOpen(true);
               } else {
-                navigate('/tenant-settings/subscription');
+                void navigate('/tenant-settings/subscription');
               }
             }}
           />

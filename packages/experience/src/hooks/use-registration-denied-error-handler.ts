@@ -37,7 +37,7 @@ const useRegistrationDeniedErrorHandler = ({ onConfirm }: Options = {}): ErrorHa
         return;
       }
 
-      navigate(-1);
+      void navigate(-1);
     },
     [navigate, onConfirm, show]
   );

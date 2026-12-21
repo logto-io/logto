@@ -3,20 +3,35 @@ import { AccountCenterControlValue, getUserApplicationGrantsResponseGuard } from
 import { trySafe } from '@silverhand/essentials';
 import { z } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import { assertFirstPartyClient } from '#src/utils/assert-first-party-client.js';
 import assertThat from '#src/utils/assert-that.js';
 
-import { type UserRouter, type RouterInitArgs } from '../types.js';
+import type { ManagementApiRouterContext, UserRouter, RouterInitArgs } from '../types.js';
 
 import { accountApiPrefix } from './constants.js';
+import type { WithAccountCenterContext } from './middlewares/koa-account-center.js';
 import { assertIdentityVerified } from './utils/identity-verification.js';
 
 export default function accountGrantRoutes<T extends UserRouter>(
   ...[router, { provider, libraries, queries }]: RouterInitArgs<T>
 ) {
   const { session: sessionLibrary } = libraries;
+
+  const assertCanRevoke = async (ctx: ManagementApiRouterContext & WithAccountCenterContext) => {
+    assertIdentityVerified(ctx);
+    assertThat(
+      ctx.accountCenter.fields.session === AccountCenterControlValue.Edit,
+      'account_center.field_not_editable'
+    );
+    assertThat(
+      ctx.auth.scopes.has(UserScope.Sessions),
+      new RequestError({ code: 'auth.unauthorized', status: 401 })
+    );
+    await assertFirstPartyClient(queries, ctx.auth.clientId);
+  };
 
   router.get(
     `${accountApiPrefix}/grants`,
@@ -61,25 +76,9 @@ export default function accountGrantRoutes<T extends UserRouter>(
       status: [204, 400, 401, 403, 404, 500],
     }),
     async (ctx, next) => {
-      const {
-        params: { grantId },
-      } = ctx.guard;
-      const { id: userId, scopes, clientId } = ctx.auth;
-      const { fields } = ctx.accountCenter;
-
-      assertIdentityVerified(ctx);
-
-      assertThat(
-        fields.session === AccountCenterControlValue.Edit,
-        'account_center.field_not_editable'
-      );
-
-      assertThat(
-        scopes.has(UserScope.Sessions),
-        new RequestError({ code: 'auth.unauthorized', status: 401 })
-      );
-
-      await assertFirstPartyClient(queries, clientId);
+      const { grantId } = ctx.guard.params;
+      const { id: userId } = ctx.auth;
+      await assertCanRevoke(ctx);
 
       await sessionLibrary.revokeUserGrantById(provider, userId, grantId);
       await trySafe(
@@ -99,4 +98,45 @@ export default function accountGrantRoutes<T extends UserRouter>(
       return next();
     }
   );
+
+  // DEV: Incremental organization consent
+  if (EnvSet.values.isDevFeaturesEnabled) {
+    const path = `${accountApiPrefix}/applications/:applicationId`;
+    const params = z.object({ applicationId: z.string().min(1) });
+
+    router.delete(
+      `${path}/consent-organizations/:organizationId`,
+      koaGuard({
+        params: params.extend({ organizationId: z.string().min(1) }),
+        status: [204, 400, 401, 403, 404, 422],
+      }),
+      async (ctx, next) => {
+        const { applicationId, organizationId } = ctx.guard.params;
+        await assertCanRevoke(ctx);
+        await libraries.applications.validateThirdPartyApplicationById(applicationId);
+        await queries.applications.userConsentOrganizations.delete({
+          userId: ctx.auth.id,
+          applicationId,
+          organizationId,
+        });
+
+        ctx.status = 204;
+        return next();
+      }
+    );
+
+    router.delete(
+      path,
+      koaGuard({ params, status: [204, 400, 401, 403, 404, 422, 500] }),
+      async (ctx, next) => {
+        const { applicationId } = ctx.guard.params;
+        await assertCanRevoke(ctx);
+        await libraries.applications.validateThirdPartyApplicationById(applicationId);
+        await sessionLibrary.revokeUserApplication(provider, ctx.auth.id, applicationId);
+
+        ctx.status = 204;
+        return next();
+      }
+    );
+  }
 }

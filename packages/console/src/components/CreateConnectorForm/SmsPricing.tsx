@@ -13,7 +13,7 @@ import { TenantsContext } from '@/contexts/TenantsProvider';
 import InlineNotification from '@/ds-components/InlineNotification';
 import ModalLayout from '@/ds-components/ModalLayout';
 import { Daisy } from '@/ds-components/Spinner';
-import { CountryRates } from '@/pages/TenantSettings/Messaging/Countries';
+import { CountryRates } from '@/pages/ConnectorDetails/SmsSummary/Countries';
 import { getTopUpFeeCents } from '@/pages/TenantSettings/Messaging/utils';
 import modalStyles from '@/scss/modal.module.scss';
 

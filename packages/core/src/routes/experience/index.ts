@@ -15,6 +15,7 @@ import {
   extraParamsObjectGuard,
   identificationApiPayloadGuard,
   InteractionEvent,
+  signInMethodHintGuard,
 } from '@logto/schemas';
 import { conditional, trySafe } from '@silverhand/essentials';
 import type Router from 'koa-router';
@@ -214,6 +215,7 @@ export default function experienceApiRoutes<T extends AnonymousRouter>(
       response: z
         .object({
           redirectTo: z.string(),
+          signInMethod: signInMethodHintGuard.nullish(),
         })
         .optional(),
     }),

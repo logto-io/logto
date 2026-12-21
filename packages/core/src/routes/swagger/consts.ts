@@ -5,7 +5,7 @@ export const managementApiAuthDescription = `Logto Management API is a comprehen
 The API follows the same authentication principles as other API resources in Logto, with some slight differences. To use Logto Management API:
 
 1. A machine-to-machine (M2M) application needs to be created.
-2. A machine-to-machine (M2M) role with Management API permission \`all\` needs to be assigned to the application.
+2. One or more machine-to-machine (M2M) roles with the required Management API permissions (for example, \`read:users\` to list users, or \`all\` for full access) need to be assigned to the application.
 
 Once you have them set up, you can use the \`client_credentials\` grant type to fetch an access token and use it to authenticate your requests to the Logto Management API.
 
@@ -31,7 +31,7 @@ curl --location \\
   --data-urlencode 'scope=all'
 \`\`\`
 
-Replace \`[tenant-id]\`, \`[app-id]\`, and \`[app-secret]\` with your Logto tenant ID, application ID, and application secret, respectively.
+Replace \`[tenant-id]\`, \`[app-id]\`, and \`[app-secret]\` with your Logto tenant ID, application ID, and application secret, respectively. For least-privilege access, replace \`scope=all\` with the specific permissions granted to your application's M2M roles (for example, \`scope=read:users\`). The requested scopes must match permissions assigned to your application's roles directly—\`all\` is not expanded into individual scopes at the token endpoint.
 
 The response will be like:
 
@@ -40,7 +40,7 @@ The response will be like:
   "access_token": "eyJhbG...2g", // Use this value for accessing the Logto Management API
   "expires_in": 3600, // Token expiration in seconds
   "token_type": "Bearer", // Token type for your request when using the access token
-  "scope": "all" // Scope \`all\` for Logto Management API
+  "scope": "all" // Granted Management API scopes (e.g. "all" or "read:users")
 }
 \`\`\`
 

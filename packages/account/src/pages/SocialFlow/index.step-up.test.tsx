@@ -85,10 +85,6 @@ const renderSocialFlow = () =>
     </Routes>,
     {
       initialEntries: [getSocialRemoveRoute(connectorId)],
-      future: {
-        v7_relativeSplatPath: true,
-        v7_startTransition: true,
-      },
     },
     {
       pageContext: {

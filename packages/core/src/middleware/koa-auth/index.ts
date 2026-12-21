@@ -1,4 +1,5 @@
 import { adminTenantId, defaultManagementApi, PredefinedScope } from '@logto/schemas';
+import { splitScope } from '@logto/shared';
 import type { Optional } from '@silverhand/essentials';
 import type { JWK } from 'jose';
 import { createLocalJWKSet, jwtVerify } from 'jose';
@@ -85,7 +86,7 @@ export const verifyBearerTokenFromRequest = async (
       sub,
       clientId,
       organizationId,
-      scopes: z.string().parse(scope).split(' ').filter(Boolean),
+      scopes: splitScope(z.string().parse(scope)),
     };
   } catch (error: unknown) {
     if (error instanceof RequestError) {
@@ -131,13 +132,9 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
       new RequestError({ code: 'auth.forbidden', status: 403 })
     );
 
-    // Fine-grained Management API access: admit tenant-local M2M tokens carrying recognized
-    // built-in Management API scopes when dev features are enabled on a non-admin tenant.
-    const isFineGrainedManagementApiEnabled = isManagementApi && EnvSet.values.isDevFeaturesEnabled;
-
     assertThat(
       scopes.includes(PredefinedScope.All) ||
-        (isFineGrainedManagementApiEnabled &&
+        (isManagementApi &&
           isAdmittedScopedManagementApiToken(envSet, { iss, sub, clientId, scopes })),
       new RequestError({ code: 'auth.forbidden', status: 403 })
     );
@@ -146,8 +143,7 @@ export default function koaAuth<StateT, ContextT extends IRouterParamContext, Re
       type: sub === clientId ? 'app' : 'user',
       id: sub,
       scopes: new Set(scopes),
-      // Fine-grained Management API access is enabled only on the Management API router.
-      ...(isFineGrainedManagementApiEnabled && { isManagementApi: true }),
+      ...(isManagementApi && { isManagementApi: true }),
     };
 
     return next();

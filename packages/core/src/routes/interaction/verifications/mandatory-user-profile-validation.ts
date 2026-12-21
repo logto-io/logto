@@ -216,7 +216,7 @@ export default async function validateMandatoryUserProfile(
   ctx: WithInteractionSieContext & WithInteractionDetailsContext,
   interaction: MandatoryProfileValidationInteraction
 ) {
-  const { signUp } = ctx.signInExperience;
+  const { signUp, socialSignIn } = ctx.signInExperience;
   const { event, profile } = interaction;
 
   const user =
@@ -225,6 +225,17 @@ export default async function validateMandatoryUserProfile(
       : await userQueries.findUserById(interaction.accountId);
 
   const missingProfileSet = getMissingProfileBySignUpIdentifiers({ signUp, user, profile });
+
+  // `verifyProfileSettings` keeps secondary identifiers out of `profile`, so only a social identity
+  // can provide one. As in the Experience API, social registration may be allowed to skip them.
+  if (
+    event === InteractionEvent.Register &&
+    !(profile?.connectorId && socialSignIn.skipRequiredIdentifiers)
+  ) {
+    for (const { identifier } of signUp.secondaryIdentifiers ?? []) {
+      missingProfileSet.add(MissingProfile[identifier]);
+    }
+  }
 
   const updatedInteraction = await fillMissingProfileWithSocialIdentity(
     missingProfileSet,

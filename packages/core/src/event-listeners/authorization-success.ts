@@ -34,9 +34,7 @@ const getGrantIdsToRevokeForMaxAllowedGrants = ({
   activeGrants,
   maxAllowedGrants,
 }: {
-  activeGrants: Awaited<
-    ReturnType<Queries['oidcModelInstances']['findUserActiveGrantsByClientId']>
-  >;
+  activeGrants: Awaited<ReturnType<Queries['oidcModelInstances']['findUserGrantsByClientId']>>;
   maxAllowedGrants: number;
 }) => {
   const validatedGrantPayloads = activeGrants
@@ -80,10 +78,8 @@ const enforceMaxAllowedGrantsRevocation = async (
   }
 
   const sessionLibrary = createSessionLibrary(queries);
-  const activeGrants = await queries.oidcModelInstances.findUserActiveGrantsByClientId(
-    userId,
-    clientId
-  );
+  const grants = await queries.oidcModelInstances.findUserGrantsByClientId(userId, clientId);
+  const activeGrants = grants.filter(({ consumedAt }) => consumedAt === null);
   const grantIdsToRevoke = getGrantIdsToRevokeForMaxAllowedGrants({
     activeGrants,
     maxAllowedGrants,

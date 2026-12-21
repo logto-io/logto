@@ -10,7 +10,6 @@ import Router, { type IRouterParamContext } from 'koa-router';
 
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
 
@@ -68,11 +67,6 @@ describe('koaAuth fine-grained Management API admission', () => {
   beforeEach(() => {
     next.mockClear();
     jwtVerify.mockReset();
-    setDevFeaturesEnabled(true);
-  });
-
-  afterEach(() => {
-    resetDevFeaturesEnabled();
   });
 
   it('preserves the `authMiddleware` function name for OpenAPI and route inspection', () => {
@@ -85,7 +79,7 @@ describe('koaAuth fine-grained Management API admission', () => {
     ).toBe(true);
   });
 
-  it('admits a tenant-local M2M token carrying a recognized ManagementApiScope when dev features are enabled', async () => {
+  it('admits a tenant-local M2M token carrying a recognized ManagementApiScope', async () => {
     jwtVerify.mockResolvedValueOnce({
       payload: {
         iss: mockEnvSet.oidc.issuer,
@@ -137,24 +131,6 @@ describe('koaAuth fine-grained Management API admission', () => {
     });
   });
 
-  it('rejects scoped M2M tokens with 403 when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
-    jwtVerify.mockResolvedValueOnce({
-      payload: {
-        iss: mockEnvSet.oidc.issuer,
-        sub: 'm2m-app',
-        client_id: 'm2m-app',
-        scope: ManagementApiScope.ReadUsers,
-      },
-    });
-
-    const ctx = createBearerCtx();
-    await expect(
-      koaAuth(mockEnvSet, audience, { isManagementApi: true })(ctx, next)
-    ).rejects.toMatchError(forbiddenError);
-    expect(next).not.toHaveBeenCalled();
-  });
-
   it('rejects scoped M2M tokens with 403 when isManagementApi is false (e.g. /me router)', async () => {
     jwtVerify.mockResolvedValueOnce({
       payload: {
@@ -170,7 +146,7 @@ describe('koaAuth fine-grained Management API admission', () => {
     expect(next).not.toHaveBeenCalled();
   });
 
-  it('keeps the admin tenant all-only even when dev features and isManagementApi are enabled', async () => {
+  it('keeps the admin tenant all-only even when isManagementApi is enabled', async () => {
     const adminEnvSet = new EnvSet(adminTenantId, EnvSet.values.dbUrl);
     await adminEnvSet.load();
 

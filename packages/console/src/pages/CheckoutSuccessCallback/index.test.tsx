@@ -101,10 +101,7 @@ const swrIntervals = () =>
     .map((call) => (call[2] as { refreshInterval?: number } | undefined)?.refreshInterval);
 
 const renderPage = () => (
-  <MemoryRouter
-    future={{ v7_relativeSplatPath: true, v7_startTransition: true }}
-    initialEntries={[`/checkout-success?${checkoutStateQueryKey}=state-1`]}
-  >
+  <MemoryRouter initialEntries={[`/checkout-success?${checkoutStateQueryKey}=state-1`]}>
     <CheckoutSuccessCallback />
   </MemoryRouter>
 );

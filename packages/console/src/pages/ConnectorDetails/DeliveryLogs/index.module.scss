@@ -1,0 +1,22 @@
+@use '@/scss/underscore' as _;
+
+.logs {
+  flex: 1;
+  margin-bottom: _.unit(6);
+}
+
+td .deliveryStatus {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.filter {
+  display: flex;
+  align-items: center;
+  gap: _.unit(4);
+}
+
+.ellipsis {
+  @include _.text-ellipsis;
+}

@@ -58,6 +58,8 @@ const subscription = {
     how_to_reconsider: '再検討いただくために、私たちに何ができますか？',
   },
   downgrade_modal: {
+    messaging_credits:
+      'メッセージ送信用の残高 {{balance}} に有効期限はありません。Pro に再度アップグレードすると利用を再開できます。自動返金は行われません。返金をご希望の場合はサポートにお問い合わせください。',
     title: 'ダウングレードしますか？',
     description:
       '<targetName/>に切り替える場合、以前の<currentName/>で使用できたクオータや機能は使用できなくなりますので注意してください。',

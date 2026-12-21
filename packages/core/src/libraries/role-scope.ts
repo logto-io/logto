@@ -1,10 +1,8 @@
-import { isManagementApi, RoleType, Scopes } from '@logto/schemas';
+import { isManagementApi, RoleType } from '@logto/schemas';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
-import { isFineGrainedManagementApiScope } from '#src/utils/resource.js';
 
 export const createRoleScopeLibrary = (queries: Queries) => {
   const {
@@ -23,35 +21,16 @@ export const createRoleScopeLibrary = (queries: Queries) => {
     await Promise.all(
       scopeIds.map(async (scopeId) => {
         // 1. Make sure the `scopeId` is valid.
-        const { resourceId, name } = await findScopeById(scopeId);
-        // Fine-grained Management API access: reject assigning unreleased built-in Management API
-        // scopes while dev features are off, while preserving legacy custom scopes and skipping
-        // extra resource lookups for non-matching customer scopes.
-        const shouldCheckHiddenManagementApiScope =
-          !EnvSet.values.isDevFeaturesEnabled && isFineGrainedManagementApiScope(name);
+        const { resourceId } = await findScopeById(scopeId);
 
-        if (roleType === RoleType.User || shouldCheckHiddenManagementApiScope) {
+        // 2. Make sure management API scopes can not be assigned to user roles.
+        if (roleType === RoleType.User) {
           const { indicator } = await findResourceById(resourceId);
 
-          if (shouldCheckHiddenManagementApiScope) {
-            assertThat(
-              !isManagementApi(indicator),
-              new RequestError({
-                code: 'entity.not_exists_with_id',
-                name: Scopes.table,
-                id: scopeId,
-                status: 404,
-              })
-            );
-          }
-
-          // 2. Make sure management API scopes can not be assigned to user roles.
-          if (roleType === RoleType.User) {
-            assertThat(
-              !isManagementApi(indicator),
-              'role.management_api_scopes_not_assignable_to_user_role'
-            );
-          }
+          assertThat(
+            !isManagementApi(indicator),
+            'role.management_api_scopes_not_assignable_to_user_role'
+          );
         }
       })
     );

@@ -13,7 +13,16 @@ const tenants = {
     license: 'ライセンス',
   },
   messaging: {
-    title: 'メッセージング',
+    title: 'メッセージ残高',
+    sms_today: '本日の SMS 利用料',
+    last_top_up: '前回のチャージ',
+    edit_limit: '上限を編集',
+    ready: '準備完了',
+    paused: '1 日の上限が $0 のため、SMS 送信を停止しています。',
+    limit_reached: 'SMS の 1 日の上限に達しました。',
+    reset: '毎日 {{time}} にリセット',
+    available_today: '本日の利用可能額：{{amount}}',
+    balance_only: '利用可能な残高を超えて支払うことはできません。',
     balance: 'ウォレット残高',
     balance_description:
       '組み込み SMS サービス用のプリペイドクレジットです。購入したクレジットに有効期限はありません。',

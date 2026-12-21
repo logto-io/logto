@@ -6,7 +6,6 @@ import type { IRouterParamContext } from 'koa-router';
 import Sinon from 'sinon';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
 
@@ -84,11 +83,6 @@ describe('koaAuth real JWT audience and issuer verification', () => {
 
   beforeEach(() => {
     next.mockClear();
-    setDevFeaturesEnabled(true);
-  });
-
-  afterEach(() => {
-    resetDevFeaturesEnabled();
   });
 
   it('rejects a signed M2M token carrying a Management API scope name when issued for another audience', async () => {

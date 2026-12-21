@@ -11,6 +11,7 @@ import useSWR, { useSWRConfig } from 'swr';
 import Delete from '@/assets/icons/delete.svg?react';
 import File from '@/assets/icons/file.svg?react';
 import Reset from '@/assets/icons/reset.svg?react';
+import { useHostedSmsAvailability } from '@/cloud/hooks/use-messaging';
 import ConnectorLogo from '@/components/ConnectorLogo';
 import CreateConnectorForm from '@/components/CreateConnectorForm';
 import DeleteConnectorConfirmModal from '@/components/DeleteConnectorConfirmModal';
@@ -34,6 +35,7 @@ import useTenantPathname from '@/hooks/use-tenant-pathname';
 import ConnectorContent from './ConnectorContent';
 import ConnectorTabs from './ConnectorTabs';
 import ConnectorTypeName from './ConnectorTypeName';
+import DeliveryLogs from './DeliveryLogs';
 import EmailLogs from './EmailLogs';
 import EmailUsage from './EmailUsage';
 import styles from './index.module.scss';
@@ -42,12 +44,32 @@ import styles from './index.module.scss';
 const getConnectorsPathname = (isSocial: boolean) =>
   `/connectors/${isSocial ? ConnectorsTabs.Social : ConnectorsTabs.Passwordless}`;
 
-/** Path segment of the hosted-email logs tab (`/connectors/:tab/:connectorId/email-logs`). */
-const emailLogsTab = 'email-logs';
-
-/** The hosted-email log only exists for the cloud built-in email service connector. */
-const isEmailLogsAvailable = (data?: ConnectorResponse) =>
-  isCloud && data?.type === ConnectorType.Email && data.connectorId === ServiceConnector.Email;
+const useLogsTab = (data?: ConnectorResponse) => {
+  const { isEnabled, isEligible } = useHostedSmsAvailability();
+  if (
+    isCloud &&
+    data?.type === ConnectorType.Email &&
+    data.connectorId === ServiceConnector.Email
+  ) {
+    return {
+      path: 'email-logs',
+      title: 'connector_details.email_logs.title',
+      content: <EmailLogs />,
+    } as const;
+  }
+  if (
+    isEnabled &&
+    isEligible &&
+    data?.type === ConnectorType.Sms &&
+    data.connectorId === ServiceConnector.Sms
+  ) {
+    return {
+      path: 'delivery-logs',
+      title: 'tenants.messaging.logs',
+      content: <DeliveryLogs key={data.id} />,
+    } as const;
+  }
+};
 
 function ConnectorDetails() {
   const { pathname } = useLocation();
@@ -80,7 +102,8 @@ function ConnectorDetails() {
   const api = useApi();
   const { navigate } = useTenantPathname();
   const isSocial = data?.type === ConnectorType.Social;
-  const showEmailLogsTab = isEmailLogsAvailable(data);
+  const logsTab = useLogsTab(data);
+  const isViewingLogs = logsTab && connectorTab === logsTab.path;
 
   const [isDeleteAlertOpen, setIsDeleteAlertOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -103,7 +126,7 @@ function ConnectorDetails() {
       toast.success(t('connector_details.connector_deleted'));
       await mutateGlobal('api/connectors');
 
-      navigate(getConnectorsPathname(isSocial), {
+      void navigate(getConnectorsPathname(isSocial), {
         replace: true,
       });
     } finally {
@@ -196,36 +219,34 @@ function ConnectorDetails() {
                   connectorId === ServiceConnector.Sms
                 ) {
                   const created = await createConnector({ connectorId });
-                  navigate(`/connectors/${ConnectorsTabs.Passwordless}/${created.id}`, {
+                  void navigate(`/connectors/${ConnectorsTabs.Passwordless}/${created.id}`, {
                     replace: true,
                   });
                   return;
                 }
 
-                navigate(`${getConnectorsPathname(isSocial)}/guide/${connectorId}`);
+                void navigate(`${getConnectorsPathname(isSocial)}/guide/${connectorId}`);
               }
             }}
           />
           <TabNav>
             <TabNavItem
               href={`${getConnectorsPathname(isSocial)}/${connectorId}`}
-              // Mirrors the content conditional below: when the email-logs tab is unavailable the
-              // settings content is shown regardless of the URL, so settings stays the active tab.
-              isActive={!showEmailLogsTab || connectorTab !== emailLogsTab}
+              isActive={!isViewingLogs}
             >
               {t('general.settings_nav')}
             </TabNavItem>
-            {showEmailLogsTab && (
+            {logsTab && (
               <TabNavItem
-                href={`${getConnectorsPathname(isSocial)}/${connectorId}/${emailLogsTab}`}
-                isActive={connectorTab === emailLogsTab}
+                href={`${getConnectorsPathname(isSocial)}/${connectorId}/${logsTab.path}`}
+                isActive={isViewingLogs}
               >
-                {t('connector_details.email_logs.title')}
+                {t(logsTab.title)}
               </TabNavItem>
             )}
           </TabNav>
-          {showEmailLogsTab && connectorTab === emailLogsTab ? (
-            <EmailLogs />
+          {isViewingLogs ? (
+            logsTab.content
           ) : (
             <ConnectorContent
               isDeleted={isDeleted}

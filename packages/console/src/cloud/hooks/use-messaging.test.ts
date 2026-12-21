@@ -15,6 +15,7 @@ jest.mock('@withtyped/client', () => ({ ResponseError: class extends Error {} })
 jest.mock('./use-cloud-api', () => ({ tryReadResponseErrorBody: jest.fn() }));
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/hooks/use-api', () => ({ useStaticApi: jest.fn() }));
+jest.mock('@/hooks/use-current-tenant-scopes', () => jest.fn());
 jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
 
 const renderAvailability = ({

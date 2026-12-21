@@ -878,8 +878,8 @@
     "/api/my-account/grants": {
       "get": {
         "operationId": "GetGrants",
-        "summary": "Get all active grants",
-        "description": "Retrieve all active application grants for the user. A logto-verification-id in header is required for checking grant details.",
+        "summary": "Get user grants",
+        "description": "Retrieve non-expired application grants for the user, including grants pending cleanup after a failed revocation. A logto-verification-id in header is required for checking grant details.",
         "parameters": [
           {
             "in": "query",
@@ -889,7 +889,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Return a list of active application grants of the user.",
+            "description": "Return a list of non-expired application grants of the user.",
             "content": {
               "application/json": {
                 "schema": {
@@ -929,6 +929,46 @@
           },
           "401": {
             "description": "Permission denied, recent user authentication is required or the access token does not include the `sessions` scope to revoke grants."
+          },
+          "500": {
+            "description": "On `oidc.failed_to_revoke_grant`, the grant or its tokens may still be active. Retry with the same grant ID before the grant expires."
+          }
+        }
+      }
+    },
+    "/api/my-account/applications/{applicationId}/consent-organizations/{organizationId}": {
+      "delete": {
+        "tags": ["Dev feature"],
+        "operationId": "RevokeApplicationOrganizationConsent",
+        "summary": "Disconnect an organization from an authorized application",
+        "description": "Remove the current user's consent for one organization from a registered third-party application, even if no active grant remains. Other organizations, grants, refresh tokens, sessions and organization membership are unchanged. Requires recent user authentication and the `sessions` scope.",
+        "responses": {
+          "204": { "description": "The organization was disconnected." },
+          "400": { "description": "The session field is not editable." },
+          "401": { "description": "Recent authentication or the `sessions` scope is missing." },
+          "403": { "description": "Only first-party applications can call this endpoint." },
+          "404": { "description": "The application or organization consent does not exist." },
+          "422": { "description": "The target application is not a third-party application." }
+        }
+      }
+    },
+    "/api/my-account/applications/{applicationId}": {
+      "delete": {
+        "tags": ["Dev feature"],
+        "operationId": "RevokeApplicationConsent",
+        "summary": "Revoke all access for an authorized application",
+        "description": "Revoke the current user's unexpired grants and associated credentials for a registered third-party application, including grants pending cleanup after a failed revocation. Remove the application's authorizations from all active sessions and delete all its organization consents, even if no grants remain. The user stays signed in to Logto. Requires recent user authentication and the `sessions` scope.",
+        "responses": {
+          "204": {
+            "description": "The application has no remaining authorization, including on repeated requests."
+          },
+          "400": { "description": "The session field is not editable." },
+          "401": { "description": "Recent authentication or the `sessions` scope is missing." },
+          "403": { "description": "Only first-party applications can call this endpoint." },
+          "404": { "description": "The application does not exist." },
+          "422": { "description": "The target application is not a third-party application." },
+          "500": {
+            "description": "Revocation was incomplete. Grants or tokens may still be active. `data.details` lists revoked grant IDs, failed grants, failed session authorizations by session UID, and failed steps. Retry with the same application ID before the grants expire, even if the application no longer appears in the list."
           }
         }
       }
@@ -957,6 +997,9 @@
           },
           "401": {
             "description": "Permission denied, recent user authentication is required or the access token does not include the `sessions` scope to revoke sessions."
+          },
+          "500": {
+            "description": "On `oidc.failed_to_revoke_grant`, retry with the same session ID and `revokeGrantsTarget` to finish revoking the associated grants and tokens."
           }
         }
       }

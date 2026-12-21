@@ -33,6 +33,13 @@ const createCapturingPool = (responses: Array<Nullable<Record<string, unknown>>>
   return { pool, captured };
 };
 
+const expectedUserLock = sql`
+  select id
+  from "users"
+  where "id" = $1
+  for update
+`;
+
 describe('ApplicationUserConsentOrganizationsQuery', () => {
   it('findConsent() returns the matched row by primary key', async () => {
     const consentRow = {
@@ -125,15 +132,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
     });
 
     expect(captured).toHaveLength(3);
-    expectSqlAssert(
-      captured[0]?.sql ?? '',
-      sql`
-        select id
-        from "users"
-        where "id" = $1
-        for update
-      `.sql
-    );
+    expectSqlAssert(captured[0]?.sql ?? '', expectedUserLock.sql);
     expectSqlAssert(
       captured[1]?.sql ?? '',
       sql`
@@ -190,6 +189,26 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
     expect(captured[1]?.values).toEqual(['app-1', 'user-1', []]);
   });
 
+  it('locks Alice and deletes only her TaskBoard consents even if none remain', async () => {
+    const { pool, captured } = createCapturingPool([{ id: 'user-alice' }, null]);
+    const query = new ApplicationUserConsentOrganizationsQuery(pool);
+
+    await query.deleteAllByApplicationAndUser('app-taskboard', 'user-alice');
+
+    expect(captured).toHaveLength(2);
+    expectSqlAssert(captured[0]?.sql ?? '', expectedUserLock.sql);
+    expect(captured[0]?.values).toEqual(['user-alice']);
+    expectSqlAssert(
+      captured[1]?.sql ?? '',
+      sql`
+        delete from "application_user_consent_organizations"
+        where "application_id" = $1
+        and "user_id" = $2
+      `.sql
+    );
+    expect(captured[1]?.values).toEqual(['app-taskboard', 'user-alice']);
+  });
+
   it('upsertConsentedScopes() inserts normalized scopes for a new row without applying legacyNullFallback', async () => {
     const { pool, captured } = createCapturingPool([{ id: 'user-1' }, null, {}]);
     const query = new ApplicationUserConsentOrganizationsQuery(pool);
@@ -212,15 +231,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
     );
 
     expect(captured).toHaveLength(3);
-    expectSqlAssert(
-      captured[0]?.sql ?? '',
-      sql`
-        select id
-        from "users"
-        where "id" = $1
-        for update
-      `.sql
-    );
+    expectSqlAssert(captured[0]?.sql ?? '', expectedUserLock.sql);
     expectSqlAssert(
       captured[1]?.sql ?? '',
       sql`

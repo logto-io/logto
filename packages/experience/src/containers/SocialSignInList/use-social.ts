@@ -182,14 +182,14 @@ const useSocial = () => {
         // The wallet flow runs in place on the step-up landing. Navigation alone does not remount
         // the page or reload its context, so refresh it before returning to the landing.
         await refetchStepUpContext();
-        navigate(stepUpRoutes.landing, { replace: true });
+        void navigate(stepUpRoutes.landing, { replace: true });
         return;
       }
 
       // The signature is already verified. Reuse the existing social callback page with a marker
       // that skips verification (the connector session has been consumed) and continues with
       // account linking, registration, profile fulfillment, and MFA.
-      navigate(
+      void navigate(
         {
           pathname: `/callback/social/${connector.id}`,
           search: `${SearchParameters.SiweCallback}=1`,

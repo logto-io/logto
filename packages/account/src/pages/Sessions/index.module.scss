@@ -139,6 +139,23 @@
   text-align: center;
 }
 
+.consentRow {
+  row-gap: _.unit(1);
+
+  > .meta {
+    grid-column: 1 / -1;
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--color-brand-default);
+    outline-offset: 2px;
+  }
+}
+
+.tokenWarning {
+  margin: _.unit(3) 0 0;
+}
+
 @mixin mobile-layout {
   .sectionTitle {
     padding-inline-start: 0;
@@ -163,6 +180,23 @@
 
   .dynamicAppName {
     flex-wrap: wrap;
+  }
+
+  .consentRow {
+    grid-template-columns: minmax(0, 1fr) fit-content(55%);
+    row-gap: _.unit(1);
+
+    .revokeButton {
+      margin-block: _.unit(-3);
+      padding-block: _.unit(3);
+      white-space: normal;
+      overflow-wrap: anywhere;
+      text-align: end;
+    }
+
+    button {
+      min-height: 44px;
+    }
   }
 
   .meta {

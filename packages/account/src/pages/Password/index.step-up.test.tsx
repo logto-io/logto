@@ -65,7 +65,6 @@ const renderPassword = (userInfo: Partial<UserProfileResponse> = mockUserInfo) =
     </Routes>,
     {
       initialEntries: [passwordRoute],
-      future: { v7_relativeSplatPath: true, v7_startTransition: true },
     },
     {
       pageContext: {

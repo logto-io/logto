@@ -81,7 +81,7 @@ const StepUpEntryGuard = () => {
 
   useEffect(() => {
     if (state === 'blocked') {
-      navigate(stepUpRoutes.landing, { replace: true });
+      void navigate(stepUpRoutes.landing, { replace: true });
     }
   }, [navigate, state]);
 

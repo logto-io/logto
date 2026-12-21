@@ -10,7 +10,7 @@ import { type ReactNode } from 'react';
 
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { type FullContext } from '@/contexts/SubscriptionDataProvider/types';
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils, resetMockEnv } from '@/test-utils/env';
 
 import Footer from './Footer';
 
@@ -103,9 +103,7 @@ describe('CreateRoleForm Footer', () => {
     resetMockEnv();
   });
 
-  it('excludes Management API scopes from quota when flag is on', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
+  it('excludes Management API scopes from quota', () => {
     const { rerender } = renderFooter(allReadOnlyMapiScopes, 1);
     expect(screen.queryByTestId('quota-guard-footer')).toBeNull();
     expect(screen.getByRole('button', { name: /create_role_button/ })).toBeTruthy();
@@ -140,13 +138,6 @@ describe('CreateRoleForm Footer', () => {
         />
       </SubscriptionDataContext.Provider>
     );
-    expect(screen.getByTestId('quota-guard-footer')).toBeTruthy();
-  });
-
-  it('counts Management API scopes against quota when flag is off', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-
-    renderFooter(allReadOnlyMapiScopes.slice(0, 2), 1);
     expect(screen.getByTestId('quota-guard-footer')).toBeTruthy();
   });
 });

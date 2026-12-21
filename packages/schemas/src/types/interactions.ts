@@ -219,6 +219,16 @@ export const identificationApiPayloadGuard = z.object({
   linkSocialIdentity: z.boolean().optional(),
 }) satisfies ToZodObject<IdentificationApiPayload>;
 
+/** The sign-in option to highlight on the next visit, without the user's identifier. */
+export const signInMethodHintGuard = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('identifier'), identifier: z.nativeEnum(SignInIdentifier) }),
+  z.object({ type: z.literal('social'), connectorId: z.string() }),
+  z.object({ type: z.literal('sso') }),
+  z.object({ type: z.literal('passkey') }),
+]);
+
+export type SignInMethodHint = z.infer<typeof signInMethodHintGuard>;
+
 /** Payload type for `POST /api/experience`. */
 export type CreateExperienceApiPayload = {
   interactionEvent: InteractionEvent;

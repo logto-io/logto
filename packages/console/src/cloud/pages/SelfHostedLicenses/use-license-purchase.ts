@@ -113,7 +113,7 @@ export const useLicensePurchase = (userId: string | undefined) => {
           return;
         }
         await mutate().catch(noop);
-        navigate(`${GlobalRoute.SelfHostedLicenses}/${result.licenseId}`);
+        void navigate(`${GlobalRoute.SelfHostedLicenses}/${result.licenseId}`);
       } catch (error: unknown) {
         if (isAbortError(error)) {
           return;

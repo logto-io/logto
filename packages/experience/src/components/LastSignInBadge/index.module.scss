@@ -1,0 +1,36 @@
+@use '@/shared/scss/underscore' as _;
+
+.badge {
+  display: inline-block;
+  padding: 3px _.unit(2);
+  border-radius: 99px;
+  background: var(--color-overlay-brand-hover);
+  color: var(--color-type-link);
+  font: var(--font-label-3);
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+
+.fieldBadge,
+button.withBadge > .badge {
+  border: 1px solid var(--color-overlay-brand-focused);
+  padding: 1px 8px;
+  background:
+    linear-gradient(var(--color-overlay-brand-hover), var(--color-overlay-brand-hover)),
+    var(--color-bg-body);
+}
+
+button.withBadge {
+  position: relative;
+  overflow: visible;
+
+  > .badge {
+    position: absolute;
+    inset-block-start: -11px;
+    inset-inline-end: 9px;
+    max-width: calc(100% - 20px);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}

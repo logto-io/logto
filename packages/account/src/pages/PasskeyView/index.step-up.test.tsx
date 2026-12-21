@@ -85,7 +85,6 @@ const renderPasskeyView = () =>
     </Routes>,
     {
       initialEntries: [passkeyManageRoute],
-      future: { v7_relativeSplatPath: true, v7_startTransition: true },
     }
   );
 

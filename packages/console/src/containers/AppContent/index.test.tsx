@@ -89,10 +89,7 @@ const mockSubscription = (isLoading = false) => {
 
 const renderAppContent = (tenant: TenantResponse) => {
   const buildTree = (currentTenant: TenantResponse, hasTenantEndpoint = true) => (
-    <MemoryRouter
-      future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-      initialEntries={[`/${currentTenant.id}/dashboard`]}
-    >
+    <MemoryRouter initialEntries={[`/${currentTenant.id}/dashboard`]}>
       <TenantsContext.Provider
         value={{
           tenants: [currentTenant],

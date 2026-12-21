@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: '페이지를 찾을 수 없음',
@@ -279,6 +280,24 @@ const account_center = {
     no_third_party_apps: '승인된 서드파티 애플리케이션이 없습니다.',
     third_party_apps_load_failed: '서드파티 앱을 불러오지 못했습니다. 다시 시도해 주세요.',
     granted_at: '{{date}}에 승인',
+    no_active_device_authorizations: '활성 기기 승인이 없습니다',
+    organizations: '승인된 조직:',
+    show_more: '{{count}}개 더 보기',
+    show_less: '접기',
+    revoke_access: '접근 권한 취소',
+    revoke_access_title: '접근 권한을 취소할까요?',
+    revoke_access_label: '{{app}}의 {{organization}} 접근 권한 취소',
+    revoke_access_description:
+      '모든 기기에서 {{app}}의 {{organization}} 접근 권한을 취소합니다. 조직 멤버십과 개인 계정 및 다른 조직에 대한 접근 권한은 변경되지 않습니다.',
+    revoke_all: '모든 접근 권한 취소',
+    revoke_all_title: '모든 접근 권한을 취소할까요?',
+    revoke_all_description:
+      '모든 기기에서 내 계정에 대한 {{app}}의 접근 권한을 취소합니다. 이 앱에 부여한 모든 조직 접근 권한도 삭제합니다. 로그인 상태는 유지됩니다. 접근 권한을 복원하려면 앱을 다시 승인해야 합니다.',
+    revoke_personal_description:
+      '모든 기기에서 내 계정에 대한 {{app}}의 접근 권한을 취소합니다. 로그인 상태는 유지됩니다. 접근 권한을 복원하려면 앱을 다시 승인해야 합니다.',
+    revoke_organizations_description:
+      '{{app}}에 부여한 모든 조직 접근 권한을 삭제합니다: {{organizations}}. 접근 권한을 복원하려면 앱을 다시 승인해야 합니다.',
+    token_warning: '이미 발급된 액세스 토큰은 만료될 때까지 유효할 수 있습니다.',
     dynamic_app: '다이나믹 앱',
     client_id: '클라이언트 ID: {{clientId}}',
     revoke_grant: '제거',
@@ -290,3 +309,4 @@ const account_center = {
 };
 
 export default Object.freeze(account_center);
+/* eslint-enable max-lines */

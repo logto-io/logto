@@ -294,6 +294,27 @@ describe('pending step-up', () => {
     jest.restoreAllMocks();
   });
 
+  it.each([
+    { type: 'revoke-organization-access', applicationId: 'taskboard' },
+    { type: 'revoke-organization-access', applicationId: 'taskboard', organizationId: '' },
+    { type: 'revoke-application-access', applicationId: '' },
+    { type: 'revoke-application-access', applicationId: 'taskboard', organizationId: 'marketing' },
+  ])('discards invalid revocation input: %j', (action) => {
+    sessionStorage.setItem(
+      'logto:account-center:pending-step-up',
+      JSON.stringify({
+        action,
+        route: '/account/sessions',
+        phase: 'resumable',
+        createdAt: Date.now(),
+      })
+    );
+
+    expect(
+      consumePendingStepUpAction(['revoke-organization-access', 'revoke-application-access'])
+    ).toBeUndefined();
+  });
+
   it('resumes the action once after the step-up callback', () => {
     startPendingStepUp({ type: 'remove-social', connectorId: 'google' }, securityPath);
     completeStepUp();

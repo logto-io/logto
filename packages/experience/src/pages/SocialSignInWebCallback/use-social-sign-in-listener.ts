@@ -77,7 +77,7 @@ const useSocialSignInListener = (connectorId: string) => {
         if (socialSignInSettings.automaticAccountLinking) {
           await bindSocialRelatedUser(verificationId);
         } else {
-          navigate(`/social/link/${connectorId}`, {
+          void navigate(`/social/link/${connectorId}`, {
             replace: true,
             state: { relatedUser },
           });

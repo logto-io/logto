@@ -6,7 +6,7 @@ import {
 } from '@logto/schemas';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils, resetMockEnv } from '@/test-utils/env';
 
 import TargetScopeItem from '.';
 
@@ -54,8 +54,6 @@ describe('TargetScopeItem', () => {
   });
 
   it('shows Management API scope description without parentheses and tooltip on hover', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
     render(<TargetScopeItem scope={managementApiScope} onDelete={jest.fn()} />);
 
     expect(screen.queryByText(`(${managementApiResource.name})`)).toBeNull();
@@ -64,15 +62,5 @@ describe('TargetScopeItem', () => {
 
     fireEvent.mouseEnter(descriptionElement.parentElement!);
     expect(screen.getAllByText(managementApiDescription)).toHaveLength(2);
-  });
-
-  it('keeps parenthesized resource name for Management API scopes when flag is off', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-
-    render(<TargetScopeItem scope={managementApiScope} onDelete={jest.fn()} />);
-
-    expect(screen.getByTitle(managementApiResource.name)).toBeTruthy();
-    expect(screen.getByText(`(${managementApiResource.name})`)).toBeTruthy();
-    expect(screen.queryByText(managementApiDescription)).toBeNull();
   });
 });

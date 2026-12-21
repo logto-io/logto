@@ -293,6 +293,24 @@ const account_center = {
     no_third_party_apps: 'Nessuna applicazione di terze parti autorizzata.',
     third_party_apps_load_failed: 'Impossibile caricare le app di terze parti. Riprova.',
     granted_at: 'Autorizzato {{date}}',
+    no_active_device_authorizations: 'Nessuna autorizzazione attiva sui dispositivi',
+    organizations: 'Organizzazioni:',
+    show_more: 'Mostra altri {{count}}',
+    show_less: 'Mostra meno',
+    revoke_access: 'Revoca accesso',
+    revoke_access_title: 'Revocare l’accesso?',
+    revoke_access_label: 'Revoca l’accesso di {{app}} a {{organization}}',
+    revoke_access_description:
+      '{{app}} perderà l’accesso a {{organization}} su tutti i dispositivi. La tua appartenenza e le autorizzazioni per il tuo account personale o altre organizzazioni non cambieranno.',
+    revoke_all: 'Revoca tutti gli accessi',
+    revoke_all_title: 'Revocare tutti gli accessi?',
+    revoke_all_description:
+      '{{app}} perderà l’accesso al tuo account su tutti i dispositivi e tutti i consensi per le organizzazioni verranno rimossi per questa app. La tua sessione resterà attiva. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
+    revoke_personal_description:
+      '{{app}} perderà l’accesso al tuo account su tutti i dispositivi. La tua sessione resterà attiva. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
+    revoke_organizations_description:
+      'Verranno rimossi tutti i consensi che hai concesso a {{app}} per accedere alle organizzazioni: {{organizations}}. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
+    token_warning: 'I token di accesso già emessi potrebbero restare validi fino alla scadenza.',
     dynamic_app: 'App dinamica',
     client_id: 'ID client: {{clientId}}',
     revoke_grant: 'Rimuovi',

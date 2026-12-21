@@ -5,7 +5,6 @@ import { useTranslation } from 'react-i18next';
 
 import CaretExpanded from '@/assets/icons/caret-expanded.svg?react';
 import CaretFolded from '@/assets/icons/caret-folded.svg?react';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import Button from '@/ds-components/Button';
 import Checkbox from '@/ds-components/Checkbox';
 import IconButton from '@/ds-components/IconButton';
@@ -43,10 +42,7 @@ function ResourceItem({
     [selectedScopes]
   );
 
-  // Fine-grained Management API access: group built-in Management API scopes into full-access,
-  // read-only, and write sections with a one-click read-only selection shortcut.
-  const shouldGroupManagementApiScopes =
-    isDevFeaturesEnabled && isManagementApi(resource.indicator);
+  const shouldGroupManagementApiScopes = isManagementApi(resource.indicator);
 
   const groupedScopes = useMemo(
     () => (shouldGroupManagementApiScopes ? groupManagementApiScopes(scopes) : undefined),

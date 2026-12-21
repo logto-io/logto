@@ -58,6 +58,8 @@ const subscription = {
     how_to_reconsider: 'Was könnten wir tun, damit Sie es sich noch einmal überlegen?',
   },
   downgrade_modal: {
+    messaging_credits:
+      'Ihr Nachrichtenguthaben von {{balance}} verfällt nicht. Nach einem erneuten Upgrade auf Pro können Sie es wieder nutzen. Erstattungen erfolgen nicht automatisch. Wenden Sie sich dafür an den Support.',
     title: 'Sind Sie sicher, dass Sie herabstufen möchten?',
     description:
       'Wenn Sie sich für den Wechsel zum <targetName/> entscheiden, beachten Sie bitte, dass Sie keinen Zugriff mehr auf die Quote und die Funktionen haben, die zuvor in <currentName/> enthalten waren.',

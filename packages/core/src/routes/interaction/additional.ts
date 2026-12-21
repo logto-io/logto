@@ -33,6 +33,7 @@ import { getLogtoCookie } from '#src/utils/cookie.js';
 
 import { parseUserProfile } from './actions/helpers.js';
 import { interactionPrefix, verificationPath } from './const.js';
+import koaInteractionSie from './middleware/koa-interaction-sie.js';
 import { socialAuthorizationUrlPayloadGuard } from './types/guard.js';
 import {
   getInteractionStorage,
@@ -40,6 +41,7 @@ import {
   isSignInInteractionResult,
   storeInteractionResult,
 } from './utils/interaction.js';
+import { verifyCaptchaSettings } from './utils/sign-in-experience-validation.js';
 import { sendVerificationCodeToIdentifier } from './utils/verification-code-validation.js';
 import { verifyIdentifier } from './verifications/index.js';
 import verifyProfile from './verifications/profile-verification.js';
@@ -122,12 +124,15 @@ export default function additionalRoutes<T extends IRouterParamContext>(
     koaGuard({
       body: requestVerificationCodePayloadGuard,
       // 429: rate limited; 501: connector not found
-      status: [204, 400, 404, 429, 501],
+      status: [204, 400, 404, 422, 429, 501],
     }),
+    koaInteractionSie(tenant.queries),
     async (ctx, next) => {
-      const { interactionDetails, guard, createLog } = ctx;
+      const { interactionDetails, guard, createLog, signInExperience } = ctx;
       // Check interaction exists
-      const { event } = getInteractionStorage(interactionDetails.result);
+      const { event, identifiers } = getInteractionStorage(interactionDetails.result);
+
+      verifyCaptchaSettings(identifiers, signInExperience);
 
       const messageContext = await buildVerificationCodeTemplateContext(passcodes, ctx, guard.body);
       const { uiLocales } = getLogtoCookie(ctx);

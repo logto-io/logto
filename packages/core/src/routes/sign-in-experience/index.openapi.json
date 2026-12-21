@@ -17,6 +17,10 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "showLastSignInMethod": {
+                      "x-logto-dev-feature": true,
+                      "description": "Whether to remember and show the last sign-in method for each application in the browser. Defaults to false."
+                    },
                     "color": {
                       "description": "The primary branding color for the sign-in page (both light/dark mode)."
                     },
@@ -151,6 +155,10 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "showLastSignInMethod": {
+                    "x-logto-dev-feature": true,
+                    "description": "Whether to remember and show the last sign-in method for each application in the browser. Defaults to false."
+                  },
                   "color": {
                     "description": "Specify the primary branding color for the sign-in page (both light/dark mode)."
                   },
@@ -269,6 +277,10 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "showLastSignInMethod": {
+                      "x-logto-dev-feature": true,
+                      "description": "Whether to remember and show the last sign-in method for each application in the browser. Defaults to false."
+                    },
                     "mfa": {
                       "properties": {
                         "verificationCodeEnrollment": {

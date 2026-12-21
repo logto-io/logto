@@ -22,7 +22,7 @@ import {
 } from '#src/helpers/connector.js';
 import { expectRejects } from '#src/helpers/index.js';
 import { defaultSignInSignUpConfigs } from '#src/helpers/sign-in-experience.js';
-import { generatePassword } from '#src/utils.js';
+import { devFeatureDisabledTest, generatePassword } from '#src/utils.js';
 
 describe('admin console sign-in experience', () => {
   afterAll(async () => {
@@ -33,6 +33,20 @@ describe('admin console sign-in experience', () => {
     const signInExperience = await getSignInExperience();
 
     expect(signInExperience).toBeTruthy();
+  });
+
+  it.each([{}, { unknownSetting: true }])('rejects an empty effective update %j', async (json) => {
+    await expectRejects(authedAdminApi.patch('sign-in-exp', { json }), {
+      status: 422,
+      code: 'entity.invalid_input',
+    });
+  });
+
+  devFeatureDisabledTest.it('rejects an update containing only a disabled setting', async () => {
+    await expectRejects(updateSignInExperience({ showLastSignInMethod: true }), {
+      status: 422,
+      code: 'entity.invalid_input',
+    });
   });
 
   it('should update sign-in experience successfully', async () => {

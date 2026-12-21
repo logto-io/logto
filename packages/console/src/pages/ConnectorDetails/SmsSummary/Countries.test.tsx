@@ -1,15 +1,36 @@
-import { noop } from '@silverhand/essentials';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type * as React from 'react';
+import { MemoryRouter } from 'react-router-dom';
 
 import type { EnvTestUtils } from '@/test-utils/env';
 
-import Countries from './Countries';
+import SmsSummary from '.';
 
 const mockPatch = jest.fn();
+const mockCountries = jest.fn();
 
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/cloud/hooks/use-messaging', () => ({
+  useHostedSmsAvailability: () => ({ isEnabled: true, isEligible: true }),
+  useMessagingWallet: () => ({
+    data: {
+      hasOwnBillingCustomer: true,
+      paidBalanceMicroUsd: 20_000_000,
+      smsDailySpendMicroUsd: 0,
+      smsDailySpendLimitMicroUsd: 50_000_000,
+      emailDailySpendMicroUsd: 0,
+      emailDailySpendLimitMicroUsd: null,
+      usageDate: '2026-12-14',
+      topUpFee: {
+        topUpMinAmountCents: 1000,
+        topUpMaxAmountCents: 500_000,
+        platformFeeRateBps: 550,
+        platformFeeMinCents: 80,
+      },
+    },
+    mutate: jest.fn(),
+  }),
+  useMessagingCountries: () => mockCountries(),
   useMessagingApi: () => ({ patch: mockPatch }),
   getMessagingCountriesKey: () => '/messaging',
 }));
@@ -20,9 +41,21 @@ jest.mock('@/contexts/TenantsProvider', () => ({
 }));
 jest.mock('@/hooks/use-current-tenant-scopes', () => ({
   __esModule: true,
-  default: () => ({ access: { isReadOnly: false } }),
+  default: () => ({ access: { isReadOnly: false, canManageTenant: true } }),
+}));
+jest.mock('@/components/CreateConnectorForm/SmsUpsell', () => ({
+  __esModule: true,
+  default: () => null,
 }));
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
+jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
+jest.mock('@/components/UnsavedChangesAlertModal', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+jest.mock('@/pages/ConnectorDetails/SmsSummary/index.module.scss', () => ({}));
+jest.mock('@/components/DetailsForm/index.module.scss', () => ({}));
+jest.mock('@/components/SubmitFormChangesActionBar/index.module.scss', () => ({}));
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('react-hot-toast', () => ({ toast: { success: jest.fn() } }));
 
@@ -35,12 +68,20 @@ const renderCountries = (smsAllowedCountries = ['US']) => {
     ],
     excludedCountries: ['GB'],
   };
+  mockCountries.mockReturnValue({ data: countries, mutate: jest.fn() });
   mockPatch.mockReturnValue({ json: async () => countries });
-  render(<Countries isManageable countries={countries} onDirtyChange={noop} onSaved={noop} />);
+  render(
+    <MemoryRouter>
+      <SmsSummary />
+    </MemoryRouter>
+  );
 };
 
 const search = (value: string) => {
-  fireEvent.change(screen.getByRole('textbox'), { target: { value } });
+  fireEvent.change(
+    screen.getByRole('textbox', { name: 'admin_console.tenants.messaging.search_countries' }),
+    { target: { value } }
+  );
 };
 
 it('keeps saved destinations first and preserves edits across label and shared calling code searches', () => {
@@ -76,10 +117,11 @@ it('requires explicit removal of a previously enabled destination that lost cove
   renderCountries(['GB']);
   fireEvent.click(screen.getByRole('checkbox', { name: 'Canada (CA)' }));
   const save = screen.getByRole<HTMLButtonElement>('button', {
-    name: 'admin_console.general.save',
+    name: 'admin_console.general.save_changes',
   });
   expect(save.disabled).toBe(true);
   fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.remove' }));
+  expect(save.disabled).toBe(false);
   fireEvent.click(save);
   await waitFor(() => {
     expect(mockPatch).toHaveBeenCalledWith('/messaging/settings', {

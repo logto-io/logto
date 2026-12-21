@@ -59,6 +59,8 @@ const subscription = {
     how_to_reconsider: "Que pourrions-nous faire pour vous faire changer d'avis?",
   },
   downgrade_modal: {
+    messaging_credits:
+      'Votre crédit de messagerie de {{balance}} n’expire pas. Vous pourrez le réutiliser en repassant à Pro. Le remboursement n’est pas automatique. Contactez l’assistance pour le demander.',
     title: 'Êtes-vous sûr de vouloir passer à un Plan Inférieur?',
     description:
       "Si vous choisissez de passer au <targetName/> , notez que vous n'aurez plus accès aux quotas et fonctionnalités qui se trouvaient auparavant dans <currentName/>. ",
