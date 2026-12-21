@@ -81,6 +81,15 @@ const application_details = {
   refresh_token_ttl: 'Tiempo de vida útil del Token de refresco (TTL) en días',
   refresh_token_ttl_tip:
     'La duración durante la cual un token de refresco puede ser utilizado para solicitar nuevos tokens de acceso antes de que expire y se vuelva inválido. Las solicitudes de tokens extenderán el TTL del token de refresco a este valor.',
+  grant_ttl: 'Tiempo de vida (TTL) de la concesión en días',
+  grant_ttl_tip:
+    'La duración máxima durante la cual una concesión de autorización de usuario permanece válida para esta aplicación, incluso cuando la rotación de tokens de refresco está habilitada. Se aplica solo a nuevas concesiones: acortarla no acorta ni revoca las concesiones existentes. La vida útil efectiva del token de refresco está limitada por lo que ocurra primero: TTL de la concesión, TTL del token de refresco, vinculación a la sesión o revocación explícita. El TTL de la concesión no exige una reautenticación interactiva periódica mientras exista una sesión OIDC activa en el navegador.',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    'Para aplicaciones de una sola página, la rotación de tokens de refresco no extiende la expiración, por lo que los tokens de refresco siguen expirando tras el TTL del token de refresco.',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'Con la rotación de tokens de refresco deshabilitada, los tokens de refresco no se renuevan y siguen expirando tras el TTL del token de refresco.',
+  grant_ttl_less_than_refresh_token_ttl:
+    'Los tokens de refresco no se pueden usar después de que expire la concesión, por lo que su vida útil efectiva queda limitada por el TTL de la concesión.',
   rotate_refresh_token: 'Rotar el token de refresco',
   rotate_refresh_token_label:
     'Cuando está habilitado, Logto emitirá un nuevo token de refresco para las solicitudes de token cuando ha pasado el 70 % del tiempo de vida útil (TTL) original o se cumplen ciertas condiciones. <a>Más información</a>',
