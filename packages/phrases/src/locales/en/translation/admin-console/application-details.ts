@@ -80,6 +80,15 @@ const application_details = {
   refresh_token_ttl: 'Refresh token time to live (TTL) in days',
   refresh_token_ttl_tip:
     'The duration for which a refresh token can be used to request new access tokens before it expires and becomes invalid. Token requests will extend the TTL of the refresh token to this value.',
+  grant_ttl: 'Grant time to live (TTL) in days',
+  grant_ttl_tip:
+    'The maximum duration a user authorization grant stays valid for this application, even when refresh token rotation is enabled. Applies to new grants only—shortening it does not shorten or revoke existing grants. Effective refresh token lifetime is bounded by whichever occurs first: Grant TTL, Refresh Token TTL, session binding, or explicit revocation. Grant TTL does not enforce periodic interactive reauthentication while an active browser OIDC session exists.',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    'For single-page applications, refresh token rotation does not extend expiration, so refresh tokens still expire after the refresh token TTL.',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'With refresh token rotation disabled, refresh tokens are not renewed and still expire after the refresh token TTL.',
+  grant_ttl_less_than_refresh_token_ttl:
+    'Refresh tokens cannot be used after the grant expires, so the effective refresh token lifetime is capped by the grant TTL.',
   rotate_refresh_token: 'Rotate refresh token',
   rotate_refresh_token_label:
     'When enabled, Logto will issue a new refresh token for token requests when 70% of the original time to live (TTL) has passed or certain conditions are met. <a>Learn more</a>',

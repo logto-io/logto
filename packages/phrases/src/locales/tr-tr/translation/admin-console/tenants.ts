@@ -13,7 +13,16 @@ const tenants = {
     license: 'Lisans',
   },
   messaging: {
-    title: 'Mesajlaşma',
+    title: 'Mesaj kredileri',
+    sms_today: 'Bugünkü SMS harcaması',
+    last_top_up: 'Son yükleme',
+    edit_limit: 'Limiti düzenle',
+    ready: 'Hazır',
+    paused: 'SMS gönderimi duraklatıldı. Günlük limitiniz $0.',
+    limit_reached: 'Günlük SMS limitine ulaşıldı.',
+    reset: 'Sıfırlanma saati: {{time}}',
+    available_today: 'Bugün kullanılabilir: {{amount}}',
+    balance_only: 'Yalnızca mevcut bakiyeniz kadar harcama yapabilirsiniz.',
     balance: 'Cüzdan bakiyesi',
     balance_description:
       'Yerleşik SMS hizmeti için ön ödemeli krediler. Satın alınan kredilerin süresi dolmaz.',
@@ -34,11 +43,20 @@ const tenants = {
     limit_error: 'En fazla iki ondalık basamaklı, negatif olmayan bir tutar girin.',
     countries: 'SMS gönderimine izin verilen ülkeler',
     countries_description:
-      'SMS yalnızca seçili ülkelere gönderilebilir. Kabul edilen her mesaj için ücret alınır; teslim edilmeyen mesajların ücreti iade edilmez.',
+      'Yalnızca seçili ülkelere SMS gönderebilirsiniz. Gönderim için kabul edilen her SMS için Twilio Verify ücretini ve operatörün iletim maliyetini ek ücret olmadan ödersiniz. Teslim edilmeyen SMS’lerin ücreti iade edilmez.',
     country: 'Ülke veya bölge',
     rate: 'Birim ücret (USD)',
     unsupported: 'Desteklenmiyor',
-    search_countries: 'Ülke veya bölge ara',
+    view_pricing: 'Desteklenen ülkeleri ve fiyatları görüntüle',
+    pricing: 'SMS kapsamı ve fiyatları',
+    pricing_description:
+      'Pro ve Enterprise planlarında SMS gönderilebilir. Gönderim için kabul edilen her SMS için Twilio Verify ücretini ve operatörün iletim maliyetini ek ücret olmadan ödersiniz. Kurulumdan sonra hedef ülkeleri etkinleştirin.',
+    pricing_example:
+      'Minimum yükleme: {{minimum}}. Örneğin, {{credit}} kredi ve {{fee}} platform ücreti için vergi öncesi toplam {{total}} ödersiniz.',
+    search_countries: 'Ülke, bölge veya telefon koduna göre ara',
+    enabled_count: 'Etkin: {{total}}',
+    no_matching_country: 'Eşleşen ülke veya bölge yok',
+    no_longer_supported: '{{country}} artık desteklenmiyor. Kaydetmeden önce kaldırın.',
     no_countries: 'SMS göndermeden önce en az bir ülkeyi etkinleştirin.',
     empty_balance: 'Cüzdanınız boş. SMS göndermek için bakiye yükleyin.',
     low_balance:

@@ -11,10 +11,11 @@ import useSocial from './use-social';
 
 type Props = {
   readonly className?: string;
+  readonly lastUsedConnectorId?: string;
   readonly socialConnectors?: ExperienceSocialConnector[];
 };
 
-const SocialSignInList = ({ className, socialConnectors = [] }: Props) => {
+const SocialSignInList = ({ className, socialConnectors = [], lastUsedConnectorId }: Props) => {
   const { invokeSocialSignIn, theme } = useSocial();
   useNativeMessageListener();
 
@@ -34,6 +35,7 @@ const SocialSignInList = ({ className, socialConnectors = [] }: Props) => {
         return (
           <SocialLinkButton
             key={id}
+            isLastUsed={lastUsedConnectorId === id}
             className={styles.socialLinkButton}
             name={name}
             logo={getLogoUrl({ theme, logoUrl, darkLogoUrl })}

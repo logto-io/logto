@@ -1,4 +1,5 @@
 import { adminTenantId, defaultManagementApi, PredefinedScope } from '@logto/schemas';
+import { splitScope } from '@logto/shared';
 import type { Optional } from '@silverhand/essentials';
 import type { JWK } from 'jose';
 import { createLocalJWKSet, jwtVerify } from 'jose';
@@ -85,7 +86,7 @@ export const verifyBearerTokenFromRequest = async (
       sub,
       clientId,
       organizationId,
-      scopes: z.string().parse(scope).split(' ').filter(Boolean),
+      scopes: splitScope(z.string().parse(scope)),
     };
   } catch (error: unknown) {
     if (error instanceof RequestError) {

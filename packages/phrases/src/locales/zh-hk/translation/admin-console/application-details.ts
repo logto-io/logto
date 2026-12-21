@@ -77,6 +77,15 @@ const application_details = {
   refresh_token_ttl: '刷新令牌的有效期（天）',
   refresh_token_ttl_tip:
     '刷新令牌可用於在其過期之前請求新的訪問權杖的持續時間。訪問令牌將將默認的 TTL 延長到此值。',
+  grant_ttl: '授權（Grant）有效期（天）',
+  grant_ttl_tip:
+    '即使啟用了刷新令牌輪換，用戶對此應用的授權（Grant）保持有效的最長時間。僅對新建立的授權生效，縮短此值不會縮短或撤銷現有授權。刷新令牌的實際有效時長取決於以下最先觸發的條件：授權有效期、刷新令牌有效期、工作階段綁定或明確撤銷。當瀏覽器存在有效的 OIDC 工作階段時，授權有效期不會強制要求定期互動式重新認證。',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    '對於單頁應用（SPA），刷新令牌輪換不會延長過期時間，因此刷新令牌仍會在刷新令牌有效期後過期。',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    '停用刷新令牌輪換後，刷新令牌不會續期，仍會在刷新令牌有效期後過期。',
+  grant_ttl_less_than_refresh_token_ttl:
+    '授權過期後無法繼續使用刷新令牌，因此刷新令牌的實際有效期上限為授權有效期。',
   rotate_refresh_token: '輪換刷新令牌',
   rotate_refresh_token_label:
     '啟用後，當原始 TTL 達到 70% 或滿足某些條件時就可以在令牌請求中為刷新令牌發行新的刷新令牌。 <a>了解更多。</a>',

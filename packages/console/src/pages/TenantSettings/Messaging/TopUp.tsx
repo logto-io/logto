@@ -14,9 +14,10 @@ import ModalLayout from '@/ds-components/ModalLayout';
 import TextInput from '@/ds-components/TextInput';
 import { useBillingCustomerChoice } from '@/hooks/use-billing-customer-choice';
 import modalStyles from '@/scss/modal.module.scss';
+import { formatMicroUsd } from '@/utils/messaging';
 
 import styles from './index.module.scss';
-import { formatMicroUsd, getTopUpFeeCents, parseUsdCents } from './utils';
+import { getTopUpFeeCents, parseUsdCents } from './utils';
 
 type Props = {
   readonly fee: MessagingWallet['topUpFee'];
@@ -37,7 +38,7 @@ function TopUp({ fee, hasOwnBillingCustomer, onBeforeLeave, onClose }: Props) {
     amountCents !== undefined &&
     amountCents >= fee.topUpMinAmountCents &&
     amountCents <= fee.topUpMaxAmountCents;
-  const feeCents = amountCents === undefined ? undefined : getTopUpFeeCents(amountCents, fee);
+  const feeCents = isValid ? getTopUpFeeCents(amountCents, fee) : undefined;
 
   const checkout = async () => {
     if (!isValid || isLoading) {

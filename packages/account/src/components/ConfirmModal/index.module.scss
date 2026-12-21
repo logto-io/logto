@@ -36,3 +36,33 @@
   justify-content: flex-end;
   gap: _.unit(3);
 }
+
+.scrollable {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - _.unit(8));
+  overflow-wrap: anywhere;
+
+  .content {
+    overflow-y: auto;
+  }
+
+  .footer button {
+    height: auto;
+    min-height: 44px;
+    padding: _.unit(2) _.unit(3);
+  }
+
+  @media only screen and (max-width: 350px) {
+    .footer {
+      flex-direction: column-reverse;
+      gap: _.unit(2);
+    }
+  }
+
+  @media only screen and (min-width: 351px) and (max-width: 430px) {
+    .footer button:first-child {
+      width: 50%;
+    }
+  }
+}

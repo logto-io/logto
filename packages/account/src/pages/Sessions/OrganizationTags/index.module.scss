@@ -1,0 +1,64 @@
+@use '@experience/shared/scss/underscore' as _;
+
+.organizations {
+  grid-column: 1 / -1;
+  margin-top: _.unit(2);
+}
+
+.title {
+  font: var(--font-body-3);
+  color: var(--color-type-secondary);
+}
+
+.tags {
+  margin-top: _.unit(1.5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: _.unit(1.5) _.unit(2);
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: _.unit(1.5);
+  max-width: 100%;
+  min-height: 30px;
+  padding: _.unit(1) _.unit(2.5);
+  border: none;
+  border-radius: 6px;
+  background: var(--color-neutral-95);
+  color: var(--color-type-primary);
+  font: var(--font-label-3);
+  text-align: start;
+  overflow-wrap: anywhere;
+
+  svg {
+    flex: none;
+    color: var(--color-type-secondary);
+  }
+}
+
+button.tag:enabled {
+  cursor: pointer;
+
+  @media (hover: hover) {
+    &:hover {
+      background: var(--color-neutral-90);
+    }
+  }
+}
+
+.showMore {
+  font: var(--font-label-3);
+  color: var(--color-type-link);
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0 _.unit(1);
+  min-height: 30px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}

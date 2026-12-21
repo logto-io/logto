@@ -63,6 +63,8 @@ const description = {
     '以下にアカウントの詳細を入力して、セキュリティを高めてください。',
   create_your_account: 'アカウントを作成する',
   sign_in_to_your_account: 'アカウントにサインインする',
+  last_used: '前回のログイン',
+  last_sign_in_method: '前回は{{method}}でサインインしました',
   device_activation: 'デバイスの有効化',
   device_activation_description:
     'デバイスに表示されているコードを入力してください。コードが一致していることを確認し、このデバイスへのサインインを続けてください。',

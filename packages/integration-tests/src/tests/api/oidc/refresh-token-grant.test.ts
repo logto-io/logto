@@ -3,7 +3,7 @@ import assert from 'node:assert';
 import { decodeAccessToken, decodeIdToken } from '@logto/js';
 import { type LogtoConfig, Prompt, PersistKey } from '@logto/node';
 import { GrantType, InteractionEvent, demoAppApplicationId } from '@logto/schemas';
-import { formUrlEncodedHeaders } from '@logto/shared';
+import { formUrlEncodedHeaders, splitScope } from '@logto/shared';
 import { isKeyInObject, removeUndefinedKeys } from '@silverhand/essentials';
 import { createRemoteJWKSet, jwtVerify } from 'jose';
 import ky, { HTTPError } from 'ky';
@@ -143,9 +143,7 @@ describe('`refresh_token` grant (for organization tokens)', () => {
       expect(response).not.toHaveProperty('id_token');
     }
 
-    expect(String(response.scope).split(' ').filter(Boolean).slice().sort()).toStrictEqual(
-      scopes.slice().sort()
-    );
+    expect(splitScope(String(response.scope)).toSorted()).toStrictEqual(scopes.toSorted());
 
     // Expect access token
     const accessToken = decodeAccessToken(String(response.access_token));

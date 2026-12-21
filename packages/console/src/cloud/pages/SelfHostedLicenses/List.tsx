@@ -100,7 +100,7 @@ function List({ userId }: Props) {
           },
         ]}
         rowClickHandler={({ id }) => {
-          navigate(`${GlobalRoute.SelfHostedLicenses}/${id}`);
+          void navigate(`${GlobalRoute.SelfHostedLicenses}/${id}`);
         }}
         placeholder={
           <TablePlaceholder

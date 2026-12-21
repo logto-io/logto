@@ -102,6 +102,9 @@ const sign_up_and_sign_in = {
       link: '"Kurumsal Tek Oturum Açma"',
       suffix: 'bölümüne daha fazla kurumsal bağlantı noktası kurmak için.',
     },
+    show_last_sign_in_method: 'Son giriş yöntemini göster',
+    show_last_sign_in_method_description:
+      'Her uygulama için bu tarayıcıda en son kullanılan giriş yöntemini işaretle.',
     show_sso_branding_before_email_match:
       'E-posta alan adı eşleşmeden önce SSO bağlayıcı adlarını ve logolarını göster',
     show_sso_branding_before_email_match_description:

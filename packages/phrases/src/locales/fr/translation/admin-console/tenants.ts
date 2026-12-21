@@ -13,7 +13,16 @@ const tenants = {
     license: 'Licence',
   },
   messaging: {
-    title: 'Messagerie',
+    title: 'Crédits de messagerie',
+    sms_today: 'SMS aujourd’hui',
+    last_top_up: 'Dernière recharge',
+    edit_limit: 'Modifier la limite',
+    ready: 'Prêt',
+    paused: 'Envoi de SMS suspendu. Votre limite quotidienne est de 0 $.',
+    limit_reached: 'Limite quotidienne de SMS atteinte.',
+    reset: 'Réinitialisation à {{time}}',
+    available_today: '{{amount}} disponibles aujourd’hui',
+    balance_only: 'Vous ne pouvez dépenser que votre solde disponible.',
     balance: 'Solde du portefeuille',
     balance_description:
       'Crédits prépayés pour le service SMS intégré. Les crédits payés n’expirent pas.',
@@ -35,11 +44,21 @@ const tenants = {
     limit_error: 'Saisissez un montant positif ou nul avec deux décimales au maximum.',
     countries: 'Pays autorisés pour les SMS',
     countries_description:
-      'Les SMS ne peuvent être envoyés qu’aux pays sélectionnés. Chaque message accepté est facturé ; les messages non délivrés ne sont pas remboursables.',
+      'Vous ne pouvez envoyer des SMS que vers les pays sélectionnés. Pour chaque SMS accepté pour envoi, vous payez les frais de Twilio Verify et les frais d’acheminement de l’opérateur, sans majoration. Les SMS non délivrés ne sont pas remboursés.',
     country: 'Pays ou région',
     rate: 'Tarif (USD)',
     unsupported: 'Non pris en charge',
-    search_countries: 'Rechercher des pays ou des régions',
+    view_pricing: 'Voir les pays pris en charge et les tarifs',
+    pricing: 'Couverture et tarifs des SMS',
+    pricing_description:
+      'Les offres Pro et Enterprise donnent accès aux SMS. Pour chaque SMS accepté pour envoi, vous payez les frais de Twilio Verify et les frais d’acheminement de l’opérateur, sans majoration. Activez les destinations après la configuration.',
+    pricing_example:
+      'Recharge minimale : {{minimum}}. Par exemple, pour {{credit}} de crédits et {{fee}} de frais de plateforme, vous payez {{total}} hors taxes.',
+    search_countries: 'Rechercher par pays, région ou indicatif',
+    enabled_count: 'Activés : {{total}}',
+    no_matching_country: 'Aucun pays ni région ne correspond',
+    no_longer_supported:
+      '{{country}} n’est plus pris en charge. Retirez cette destination avant d’enregistrer.',
     no_countries: 'Activez au moins un pays avant d’envoyer des SMS.',
     empty_balance: 'Votre portefeuille est vide. Rechargez-le pour envoyer des SMS.',
     low_balance:

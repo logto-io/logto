@@ -5,6 +5,7 @@ import { toast } from 'react-hot-toast';
 import { Trans, useTranslation } from 'react-i18next';
 
 import { toastResponseError } from '@/cloud/hooks/use-cloud-api';
+import { useMessagingWallet } from '@/cloud/hooks/use-messaging';
 import { type LogtoSkuResponse } from '@/cloud/types/router';
 import SkuName from '@/components/SkuName';
 import { contactEmailLink, storageKeys } from '@/consts';
@@ -92,6 +93,7 @@ function SwitchPlanActionBar({ onSubscriptionUpdated, currentSkuId, logtoSkus }:
     currentSubscription: { isEnterprisePlan },
   } = useContext(SubscriptionDataContext);
   const { subscribe, cancelSubscription } = useSubscribe();
+  const wallet = useMessagingWallet();
   const { show } = useConfirmModal();
   const [currentLoadingSkuId, setCurrentLoadingSkuId] = useState<string>();
   const [preCancelTargetSku, setPreCancelTargetSku] = useState<LogtoSkuResponse>();
@@ -101,9 +103,15 @@ function SwitchPlanActionBar({ onSubscriptionUpdated, currentSkuId, logtoSkus }:
     const { id: targetSkuId } = targetSku;
 
     if (isDowngrade) {
+      const balance =
+        targetSkuId === ReservedPlanId.Free ? wallet.data?.paidBalanceMicroUsd : undefined;
       const [result] = await show({
         ModalContent: () => (
-          <DowngradeConfirmModalContent currentSku={currentSku} targetSku={targetSku} />
+          <DowngradeConfirmModalContent
+            currentSku={currentSku}
+            targetSku={targetSku}
+            balanceMicroUsd={balance}
+          />
         ),
         title: 'subscription.downgrade_modal.title',
         confirmButtonText: 'subscription.downgrade_modal.downgrade',
@@ -212,7 +220,12 @@ function SwitchPlanActionBar({ onSubscriptionUpdated, currentSkuId, logtoSkus }:
               targetSkuId={skuId}
               currentSkuId={currentSkuId}
               isCurrentEnterprisePlan={isEnterprisePlan}
-              loadingSkuId={currentLoadingSkuId}
+              loadingSkuId={
+                currentLoadingSkuId ??
+                (wallet.isLoading && currentSkuId !== ReservedPlanId.Free
+                  ? ReservedPlanId.Free
+                  : undefined)
+              }
               onClick={handleSubscribe}
             />
           );

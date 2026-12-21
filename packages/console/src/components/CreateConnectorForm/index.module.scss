@@ -31,6 +31,21 @@
 
 .upsellContent {
   min-width: 0;
+
+  .pricingLink {
+    margin-top: _.unit(1);
+    margin-inline-start: calc(-1 * _.unit(1));
+    white-space: normal;
+    height: auto;
+    text-align: start;
+  }
+}
+
+.pricing {
+  display: flex;
+  flex-direction: column;
+  gap: _.unit(3);
+  font: var(--font-body-2);
 }
 
 .upsellTitle {

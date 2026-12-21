@@ -13,7 +13,16 @@ const tenants = {
     license: 'Licencja',
   },
   messaging: {
-    title: 'Wiadomości',
+    title: 'Środki na wiadomości',
+    sms_today: 'SMS-y dzisiaj',
+    last_top_up: 'Ostatnie doładowanie',
+    edit_limit: 'Edytuj limit',
+    ready: 'Gotowe',
+    paused: 'Wysyłanie SMS-ów wstrzymane. Dzienny limit wynosi 0 USD.',
+    limit_reached: 'Osiągnięto dzienny limit SMS-ów.',
+    reset: 'Reset o {{time}}',
+    available_today: 'Dostępne dzisiaj: {{amount}}',
+    balance_only: 'Możesz wydać tylko środki dostępne na koncie.',
     balance: 'Saldo portfela',
     balance_description:
       'Przedpłacone środki na wbudowaną usługę SMS. Opłacone środki nie wygasają.',
@@ -35,11 +44,20 @@ const tenants = {
     limit_error: 'Wpisz nieujemną kwotę z maksymalnie dwoma miejscami po przecinku.',
     countries: 'Dozwolone kraje dla SMS',
     countries_description:
-      'SMS-y można wysyłać tylko do wybranych krajów. Opłata jest naliczana za każdą przyjętą wiadomość; opłaty za niedostarczone wiadomości nie podlegają zwrotowi.',
+      'SMS-y można wysyłać tylko do wybranych krajów. Za każdy SMS przyjęty do wysyłki płacisz bez marży za usługę Twilio Verify i dostarczenie wiadomości przez operatora. Opłaty za niedostarczone SMS-y nie podlegają zwrotowi.',
     country: 'Kraj lub region',
     rate: 'Stawka (USD)',
     unsupported: 'Nieobsługiwane',
-    search_countries: 'Szukaj krajów lub regionów',
+    view_pricing: 'Zobacz obsługiwane kraje i ceny',
+    pricing: 'Zasięg i ceny SMS',
+    pricing_description:
+      'Plany Pro i Enterprise umożliwiają wysyłanie SMS-ów. Za każdy SMS przyjęty do wysyłki płacisz bez marży za usługę Twilio Verify i dostarczenie wiadomości przez operatora. Po konfiguracji włącz wybrane kraje.',
+    pricing_example:
+      'Minimalne doładowanie: {{minimum}}. Na przykład za {{credit}} środków i {{fee}} opłaty platformowej zapłacisz {{total}} przed opodatkowaniem.',
+    search_countries: 'Szukaj według kraju, regionu lub numeru kierunkowego',
+    enabled_count: 'Włączone: {{total}}',
+    no_matching_country: 'Brak pasującego kraju lub regionu',
+    no_longer_supported: '{{country}} nie jest już obsługiwany. Usuń ten wpis przed zapisaniem.',
     no_countries: 'Włącz co najmniej jeden kraj przed wysłaniem SMS-a.',
     empty_balance: 'Twój portfel jest pusty. Doładuj go, aby wysyłać SMS-y.',
     low_balance:

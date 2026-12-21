@@ -57,7 +57,7 @@ const SecondaryPageLayout = ({
     const internalRoute = getAccountCenterInternalRoute(pendingReturn);
 
     if (internalRoute) {
-      navigate(internalRoute, { replace: true });
+      void navigate(internalRoute, { replace: true });
       return;
     }
 

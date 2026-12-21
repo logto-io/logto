@@ -13,7 +13,16 @@ const tenants = {
     license: 'Lizenz',
   },
   messaging: {
-    title: 'Nachrichten',
+    title: 'Nachrichtenguthaben',
+    sms_today: 'SMS heute',
+    last_top_up: 'Letzte Aufladung',
+    edit_limit: 'Limit bearbeiten',
+    ready: 'Bereit',
+    paused: 'SMS-Versand pausiert. Dein Tageslimit beträgt $0.',
+    limit_reached: 'SMS-Tageslimit erreicht.',
+    reset: 'Zurücksetzung um {{time}}',
+    available_today: 'Heute verfügbar: {{amount}}',
+    balance_only: 'Du kannst nur dein verfügbares Guthaben ausgeben.',
     balance: 'Wallet-Guthaben',
     balance_description:
       'Prepaid-Guthaben für den integrierten SMS-Dienst. Bezahltes Guthaben verfällt nicht.',
@@ -36,11 +45,21 @@ const tenants = {
     limit_error: 'Gib einen nicht negativen Betrag mit bis zu zwei Nachkommastellen ein.',
     countries: 'Für SMS zugelassene Länder',
     countries_description:
-      'SMS können nur in ausgewählte Länder gesendet werden. Jede angenommene Nachricht wird berechnet; für nicht zugestellte Nachrichten gibt es keine Erstattung.',
+      'Du kannst SMS nur in ausgewählte Länder senden. Für jede zum Versand angenommene SMS zahlst du die Gebühr für Twilio Verify und die Zustellkosten des Mobilfunkanbieters ohne Aufschlag. Für nicht zugestellte SMS gibt es keine Erstattung.',
     country: 'Land oder Region',
     rate: 'Tarif (USD)',
     unsupported: 'Nicht unterstützt',
-    search_countries: 'Länder oder Regionen suchen',
+    view_pricing: 'Unterstützte Länder und Preise anzeigen',
+    pricing: 'SMS-Abdeckung und Preise',
+    pricing_description:
+      'Mit Pro und Enterprise kannst du SMS senden. Für jede zum Versand angenommene SMS zahlst du die Gebühr für Twilio Verify und die Zustellkosten des Mobilfunkanbieters ohne Aufschlag. Aktiviere nach der Einrichtung die Zielländer.',
+    pricing_example:
+      'Mindestaufladung: {{minimum}}. Beispiel: Für {{credit}} Guthaben und {{fee}} Plattformgebühr zahlst du {{total}} vor Steuern.',
+    search_countries: 'Nach Land, Region oder Vorwahl suchen',
+    enabled_count: '{{total}} aktiviert',
+    no_matching_country: 'Kein passendes Land und keine passende Region gefunden',
+    no_longer_supported:
+      '{{country}} wird nicht mehr unterstützt. Bitte vor dem Speichern entfernen.',
     no_countries: 'Aktiviere mindestens ein Land, bevor du SMS sendest.',
     empty_balance: 'Deine Wallet ist leer. Lade Guthaben auf, um SMS zu senden.',
     low_balance:

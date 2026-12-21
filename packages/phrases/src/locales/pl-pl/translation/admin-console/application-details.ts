@@ -81,6 +81,15 @@ const application_details = {
   refresh_token_ttl: 'Czas życia tokena odświeżania w dniach',
   refresh_token_ttl_tip:
     'Okres, przez który można używać tokena odświeżania do żądania nowych tokenów dostępu, zanim wygaśnie i zostanie unieważniony. Wymaga to przedłużenia czasu życia żądanego tokena.',
+  grant_ttl: 'Czas życia (TTL) zgody autoryzacyjnej w dniach',
+  grant_ttl_tip:
+    'Maksymalny czas ważności zgody autoryzacyjnej użytkownika dla tej aplikacji, nawet gdy włączona jest rotacja tokenów odświeżania. Dotyczy wyłącznie nowych zgód — skrócenie tej wartości nie skraca ani nie unieważnia istniejących zgód. Rzeczywisty czas życia tokena odświeżania jest ograniczony przez to, co nastąpi najpierw: TTL zgody, TTL tokena odświeżania, powiązanie z sesją lub jawne unieważnienie. TTL zgody nie wymusza okresowego interaktywnego ponownego uwierzytelniania, dopóki istnieje aktywna sesja OIDC w przeglądarce.',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    'W przypadku aplikacji jednostronicowych (SPA) rotacja tokenów odświeżania nie przedłuża ich wygasania, więc tokeny odświeżania nadal wygasają po upływie ich TTL.',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'Gdy rotacja tokenów odświeżania jest wyłączona, tokeny odświeżania nie są odnawiane i nadal wygasają po upływie ich TTL.',
+  grant_ttl_less_than_refresh_token_ttl:
+    'Tokeny odświeżania nie mogą być używane po wygaśnięciu zgody, więc ich rzeczywisty czas życia jest ograniczony przez TTL zgody.',
   rotate_refresh_token: 'Obróć token odświeżania',
   rotate_refresh_token_label:
     'Po włączeniu tej opcji Logto wydaje nowy token odświeżania dla żądań tokenów, gdy upłynęło 70% oryginalnego czasu życia (TTL) lub spełnione są określone warunki. <a>Dowiedz się więcej</a>',

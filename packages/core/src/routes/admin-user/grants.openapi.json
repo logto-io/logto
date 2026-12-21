@@ -26,8 +26,8 @@
             }
           }
         },
-        "summary": "Get user active grants",
-        "description": "Retrieve all non-expired grants of the user. Optionally filter by application type via `appType`; when omitted, grants from all application types are returned."
+        "summary": "Get user grants",
+        "description": "Retrieve non-expired grants of the user, including grants pending cleanup after a failed revocation. Optionally filter by application type via `appType`; when omitted, grants from all application types are returned."
       }
     },
     "/api/users/{userId}/grants/{grantId}": {
@@ -39,6 +39,9 @@
           },
           "404": {
             "description": "Grant not found. This can occur if the grant ID is invalid, or the grant does not belong to the user."
+          },
+          "500": {
+            "description": "On `oidc.failed_to_revoke_grant`, the grant or its tokens may still be active. Retry with the same grant ID before the grant expires."
           }
         },
         "summary": "Revoke a user grant",

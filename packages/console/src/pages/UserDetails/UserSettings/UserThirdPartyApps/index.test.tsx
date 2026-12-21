@@ -73,7 +73,7 @@ const revokeEngineering = 'Revoke TaskBoard’s access to Engineering?';
 
 const renderApps = () => {
   const { container } = render(
-    <MemoryRouter future={{ v7_relativeSplatPath: true, v7_startTransition: true }}>
+    <MemoryRouter>
       <Toast />
       <SWRConfig
         value={{ provider: () => new Map(), fetcher: fetchGrants, errorRetryInterval: 10 }}

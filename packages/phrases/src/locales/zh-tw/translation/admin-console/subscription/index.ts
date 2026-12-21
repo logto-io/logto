@@ -55,6 +55,8 @@ const subscription = {
     how_to_reconsider: '我們做些什麼能讓你重新考慮？',
   },
   downgrade_modal: {
+    messaging_credits:
+      '你的訊息服務餘額為 {{balance}}，不會過期。重新升級至 Pro 後即可繼續使用。餘額不會自動退還，如需退款，請聯絡支援團隊。',
     title: '你確定要降級嗎？',
     description:
       '如果你選擇切換到 <targetName/>，請注意你將不再使用之前在 <currentName/> 中的配額和功能。',

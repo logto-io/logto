@@ -63,6 +63,8 @@ const description = {
     'Dla zwiększenia bezpieczeństwa, proszę uzupełnić poniższe informacje o koncie.',
   create_your_account: 'Utwórz konto',
   sign_in_to_your_account: 'Zaloguj się do swojego konta',
+  last_used: 'Ostatnio użyto',
+  last_sign_in_method: 'Ostatnio użyto · {{method}}',
   device_activation: 'Aktywacja urządzenia',
   device_activation_description:
     'Wpisz kod wyświetlony na twoim urządzeniu. Upewnij się, że jest zgodny, a następnie kontynuuj logowanie na tym urządzeniu.',

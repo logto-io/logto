@@ -55,7 +55,7 @@ const useNavigateToSignIn = () => {
           setToast(toast);
         }
 
-        navigate('/' + experience.routes.signIn, { replace: true, ...options });
+        void navigate('/' + experience.routes.signIn, { replace: true, ...options });
       })();
     },
     [abortDirectSignIn, getTo, navigate, setToast]

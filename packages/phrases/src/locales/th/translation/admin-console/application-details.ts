@@ -80,6 +80,15 @@ const application_details = {
   refresh_token_ttl: 'Refresh token อายุ (TTL) เป็นวัน',
   refresh_token_ttl_tip:
     'ระยะเวลาที่ refresh token สามารถใช้เพื่อขอ access token ใหม่ก่อนจะหมดอายุและกลายเป็นโมฆะ การขอ token จะขยาย TTL ของ refresh token ไปยังค่านี้',
+  grant_ttl: 'อายุการใช้งาน (TTL) ของ Grant เป็นวัน',
+  grant_ttl_tip:
+    'ระยะเวลาสูงสุดที่สิทธิ์การอนุญาตของผู้ใช้ (Grant) สำหรับแอปพลิเคชันนี้จะยังคงใช้งานได้ แม้ว่าจะเปิดการหมุน refresh token อยู่ก็ตาม มีผลเฉพาะกับ Grant ที่สร้างขึ้นใหม่เท่านั้น การลดค่านี้จะไม่ลดอายุหรือเพิกถอน Grant ที่มีอยู่ อายุการใช้งานจริงของ refresh token จะถูกจำกัดโดยเงื่อนไขที่เกิดขึ้นก่อนระหว่าง Grant TTL, Refresh Token TTL, การผูกกับเซสชัน หรือการเพิกถอนโดยตรง ทั้งนี้ Grant TTL ไม่ได้บังคับให้ยืนยันตัวตนแบบโต้ตอบซ้ำเป็นระยะตราบใดที่ยังมีเซสชัน OIDC ที่ใช้งานอยู่ในเบราว์เซอร์',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    'สำหรับแอปพลิเคชันหน้าเดียว (SPA) การหมุน refresh token จะไม่ขยายเวลาหมดอายุ ดังนั้น refresh token จะยังคงหมดอายุหลังจากครบ Refresh Token TTL',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'เมื่อปิดการหมุน refresh token ระบบจะไม่ต่ออายุ refresh token และโทเค็นจะยังคงหมดอายุหลังจากครบ Refresh Token TTL',
+  grant_ttl_less_than_refresh_token_ttl:
+    'ไม่สามารถใช้ refresh token หลังจากที่ Grant หมดอายุได้ ดังนั้นอายุการใช้งานจริงของ refresh token จะถูกจำกัดไว้ไม่เกิน Grant TTL',
   rotate_refresh_token: 'หมุน refresh token',
   rotate_refresh_token_label:
     'เมื่อเปิดใช้งาน Logto จะออก refresh token ใหม่เมื่อขอ token เมื่อผ่านไป 70% ของ TTL ดั้งเดิมหรือเมื่อเข้าเงื่อนไขที่กำหนด <a>เรียนรู้เพิ่มเติม</a>',

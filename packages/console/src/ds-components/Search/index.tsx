@@ -41,18 +41,18 @@ function Search({
     setInputValue(defaultValue);
   }, [defaultValue]);
 
+  const submitSearch = () => {
+    onSearch?.(inputValue);
+  };
+
   const handleSearchKeyPress: KeyboardEventHandler<HTMLInputElement> = (event) => {
-    if (event.key === 'Enter' && inputValue) {
-      onSearch?.(inputValue);
+    if (event.key === 'Enter') {
+      submitSearch();
     }
   };
 
   const handleSearchChange: FormEventHandler<HTMLInputElement> = (event) => {
     setInputValue(event.currentTarget.value);
-  };
-
-  const handleClick = () => {
-    onSearch?.(inputValue);
   };
 
   useEffect(() => {
@@ -78,7 +78,7 @@ function Search({
         onChange={handleSearchChange}
         onKeyPress={handleSearchKeyPress}
       />
-      <Button title="general.search" onClick={handleClick} />
+      <Button title="general.search" onClick={submitSearch} />
       {isClearable && (
         <Button
           size="small"

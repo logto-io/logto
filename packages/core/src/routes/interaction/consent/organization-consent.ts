@@ -7,10 +7,6 @@ import {
   getLegacyRejectedResourceScopesForRequest,
   type ResourceScopeRecord,
 } from '#src/oidc/legacy-grant-rejection.js';
-import { readOptionalQueryString } from '#src/oidc/utils.js';
-import type Libraries from '#src/tenants/Libraries.js';
-import type Queries from '#src/tenants/Queries.js';
-
 import {
   assertOrganizationMembership,
   computeOrganizationConsentScopes,
@@ -18,7 +14,10 @@ import {
   getRequestedResourceIndicators,
   getValidRequestedOrganizationScopes,
   parseRequestedScopes,
-} from './organization-consent-scopes.js';
+} from '#src/oidc/organization-consent-scopes.js';
+import { readOptionalQueryString } from '#src/oidc/utils.js';
+import type Libraries from '#src/tenants/Libraries.js';
+import type Queries from '#src/tenants/Queries.js';
 
 /**
  * The requested scopes the interaction's session Grant still rejects from a pre-launch consent

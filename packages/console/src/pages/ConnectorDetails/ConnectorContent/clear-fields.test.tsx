@@ -90,7 +90,7 @@ const renderConnector = (type: ConnectorType) => {
   mockUseApi.mockReturnValue({ patch, post });
 
   render(
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <AppDataContext.Provider value={appData}>
         <ConnectorContent
           isDeleted={false}

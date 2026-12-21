@@ -14,7 +14,16 @@ const tenants = {
     license: 'Licenza',
   },
   messaging: {
-    title: 'Messaggistica',
+    title: 'Credito messaggi',
+    sms_today: 'SMS di oggi',
+    last_top_up: 'Ultima ricarica',
+    edit_limit: 'Modifica limite',
+    ready: 'Pronto',
+    paused: 'Invio di SMS sospeso. Il limite giornaliero è di 0 $.',
+    limit_reached: 'Limite giornaliero degli SMS raggiunto.',
+    reset: 'Si azzera alle {{time}}',
+    available_today: '{{amount}} disponibili oggi',
+    balance_only: 'Puoi spendere solo il saldo disponibile.',
     balance: 'Saldo del portafoglio',
     balance_description:
       'Crediti prepagati per il servizio SMS integrato. I crediti acquistati non scadono.',
@@ -36,11 +45,21 @@ const tenants = {
     limit_error: 'Inserisci un importo non negativo con un massimo di due decimali.',
     countries: 'Paesi consentiti per gli SMS',
     countries_description:
-      'Gli SMS possono essere inviati solo ai paesi selezionati. Ogni messaggio accettato viene addebitato; i messaggi non recapitati non sono rimborsabili.',
+      'Puoi inviare SMS solo ai paesi selezionati. Per ogni SMS accettato per l’invio, paghi la tariffa di Twilio Verify e il costo di consegna dell’operatore senza maggiorazioni. Gli SMS non recapitati non sono rimborsabili.',
     country: 'Paese o regione',
     rate: 'Tariffa (USD)',
     unsupported: 'Non supportato',
-    search_countries: 'Cerca paesi o regioni',
+    view_pricing: 'Vedi paesi supportati e prezzi',
+    pricing: 'Copertura e prezzi degli SMS',
+    pricing_description:
+      'Pro ed Enterprise consentono di inviare SMS. Per ogni SMS accettato per l’invio, paghi la tariffa di Twilio Verify e il costo di consegna dell’operatore senza maggiorazioni. Attiva le destinazioni dopo la configurazione.',
+    pricing_example:
+      'Ricarica minima: {{minimum}}. Ad esempio, per {{credit}} di credito e {{fee}} di commissione della piattaforma paghi {{total}} al netto delle imposte.',
+    search_countries: 'Cerca per paese, regione o prefisso telefonico',
+    enabled_count: 'Abilitati: {{total}}',
+    no_matching_country: 'Nessun paese o regione corrispondente',
+    no_longer_supported:
+      '{{country}} non è più disponibile. Rimuovi questa destinazione prima di salvare.',
     no_countries: 'Abilita almeno un paese prima di inviare SMS.',
     empty_balance: 'Il tuo portafoglio è vuoto. Ricarica per inviare SMS.',
     low_balance:

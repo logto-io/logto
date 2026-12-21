@@ -1,3 +1,6 @@
+// eslint-disable-next-line n/prefer-global/text-encoder, n/prefer-global/text-decoder -- JSDOM needs explicit Node globals.
+import { TextDecoder, TextEncoder } from 'node:util';
+
 import { type LocalePhrase } from '@logto/phrases-experience';
 import { ssrPlaceholder } from '@logto/schemas';
 import { noop, type DeepPartial } from '@silverhand/essentials';
@@ -70,6 +73,11 @@ if (typeof globalThis.structuredClone !== 'function') {
     value: structuredCloneShim,
   });
 }
+
+/* eslint-disable @silverhand/fp/no-mutation -- JSDOM does not provide TextEncoder or TextDecoder. */
+global.TextEncoder = TextEncoder;
+global.TextDecoder = TextDecoder;
+/* eslint-enable @silverhand/fp/no-mutation */
 
 if (typeof window !== 'undefined' && typeof window.matchMedia !== 'function') {
   // eslint-disable-next-line @silverhand/fp/no-mutating-methods

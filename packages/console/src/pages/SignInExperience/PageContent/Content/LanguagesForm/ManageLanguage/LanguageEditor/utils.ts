@@ -31,3 +31,23 @@ const emptyTranslation = (translation: Translation): Translation =>
   }, {});
 
 export const createEmptyUiTranslation = () => emptyTranslation(en.translation);
+
+/**
+ * Drop the phrases that do not match the structure of `source`, such as the keys removed or turned
+ * into a group by a Logto upgrade. The editor does not list them, and the API rejects the whole
+ * translation if any of them is present.
+ */
+export const omitStalePhrases = (translation: Translation, source: Translation): Translation =>
+  Object.entries(translation).reduce((result, [key, value]) => {
+    const sourceValue = source[key];
+
+    if (typeof value === 'string' && typeof sourceValue === 'string') {
+      return { ...result, [key]: value };
+    }
+
+    if (typeof value === 'object' && typeof sourceValue === 'object') {
+      return { ...result, [key]: omitStalePhrases(value, sourceValue) };
+    }
+
+    return result;
+  }, {});

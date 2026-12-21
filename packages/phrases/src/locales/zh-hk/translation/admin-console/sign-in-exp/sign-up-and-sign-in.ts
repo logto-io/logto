@@ -92,6 +92,9 @@ const sign_up_and_sign_in = {
       link: '“企業 SSO”',
       suffix: '部分設置更多企業連接器。',
     },
+    show_last_sign_in_method: '顯示上次登入方式',
+    show_last_sign_in_method_description:
+      '為每個應用程式記住使用者在此瀏覽器上次使用的登入方式，並在相應選項旁標示。',
     show_sso_branding_before_email_match: '在電郵域名匹配前顯示 SSO 連接器名稱和標誌',
     show_sso_branding_before_email_match_description:
       '開啟後，SSO 連接器名稱和標誌會在電郵域名匹配前包含在公開登入設定中。關閉後，僅在匹配後顯示。',
