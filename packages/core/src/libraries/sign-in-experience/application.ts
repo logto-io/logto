@@ -32,6 +32,8 @@ export const buildApplicationSignInExperienceOverride = (
     color,
     ...(customCss && { customCss }),
     // Guard app-level terms configuration as part of the app-level sign-in experience.
+    // Removing this guard will start showing previously saved first-party terms URLs on the
+    // sign-in page. Mention that in the release changeset.
     ...(EnvSet.values.isDevFeaturesEnabled && {
       ...(termsOfUseUrl && { termsOfUseUrl }),
       ...(privacyPolicyUrl && { privacyPolicyUrl }),

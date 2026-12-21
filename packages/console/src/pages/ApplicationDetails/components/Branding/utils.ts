@@ -29,7 +29,8 @@ export const getInitialApplicationColor = (color: Color): PartialColor => {
  **/
 export const formatFormToSubmitData = (
   data: ApplicationSignInExperienceForm,
-  isThirdParty: boolean
+  isThirdParty: boolean,
+  tenantColor?: Color
 ): ApplicationSignInExperienceCreate => {
   const {
     branding,
@@ -41,13 +42,21 @@ export const formatFormToSubmitData = (
     agreeToTermsPolicy,
     ...rest
   } = data;
+  // App-level terms configuration is still in development.
   const shouldSubmitTerms = isDevFeaturesEnabled && !isThirdParty;
+  // App-level terms configuration is still in development.
+  const shouldInheritTenantColor =
+    isDevFeaturesEnabled &&
+    !isThirdParty &&
+    tenantColor !== undefined &&
+    color.primaryColor === tenantColor.primaryColor &&
+    color.darkPrimaryColor === tenantColor.darkPrimaryColor;
 
   return {
     ...rest,
     ...(isAppLevelSieEnabled
       ? {
-          color,
+          color: shouldInheritTenantColor ? {} : color,
           branding: removeFalsyValues(branding),
           customCss,
           ...(shouldSubmitTerms && { agreeToTermsPolicy: agreeToTermsPolicy ?? null }),

@@ -1,5 +1,7 @@
+import { generateDarkColor } from '@logto/core-kit';
 import {
   Theme,
+  defaultPrimaryColor,
   type ApplicationApiResponse,
   type ApplicationSignInExperience,
 } from '@logto/schemas';
@@ -73,6 +75,7 @@ function BrandingCardFields({ application, isAppLevelSieEnabled }: BrandingCardF
     );
   }
 
+  // App-level terms configuration is still in development.
   if (isDevFeaturesEnabled) {
     return <NonThirdPartyBrandingForm />;
   }
@@ -131,7 +134,7 @@ function Branding({ application, isActive }: Props) {
 
       const response = await api
         .put(`api/applications/${application.id}/sign-in-experience`, {
-          json: formatFormToSubmitData(data, application.isThirdParty),
+          json: formatFormToSubmitData(data, application.isThirdParty, sieData?.color),
         })
         .json<ApplicationSignInExperience>();
 
@@ -158,6 +161,7 @@ function Branding({ application, isActive }: Props) {
         : Object.keys(data.branding).length > 0 ||
           Object.keys(data.color).length > 0 ||
           Boolean(data.customCss) ||
+          // App-level terms configuration is still in development.
           (isDevFeaturesEnabled &&
             (Boolean(data.termsOfUseUrl) ||
               Boolean(data.privacyPolicyUrl) ||
@@ -168,9 +172,23 @@ function Branding({ application, isActive }: Props) {
   // When enabling the app-level sign-in experience for the first time, seed the color fields with
   // the current tenant colors so a terms-only override does not replace the omni brand color.
   useEffect(() => {
-    if (isAppLevelSieEnabled && Object.values(color).filter(Boolean).length === 0 && sieData) {
-      setValue('color', getInitialApplicationColor(sieData.color));
+    if (!isAppLevelSieEnabled || Object.values(color).some(Boolean)) {
+      return;
     }
+
+    // App-level terms configuration is still in development.
+    if (isDevFeaturesEnabled) {
+      if (sieData) {
+        setValue('color', getInitialApplicationColor(sieData.color));
+      }
+
+      return;
+    }
+
+    setValue('color', {
+      primaryColor: defaultPrimaryColor,
+      darkPrimaryColor: generateDarkColor(defaultPrimaryColor),
+    });
   }, [color, isAppLevelSieEnabled, setValue, sieData]);
 
   if (isLoading) {
@@ -190,6 +208,7 @@ function Branding({ application, isActive }: Props) {
           onDiscard={reset}
           onSubmit={onSubmit}
         >
+          {/* App-level terms configuration is still in development. */}
           {isDevFeaturesEnabled && !application.isThirdParty && (
             <FormCard title="application_details.branding.app_level_sie">
               <Switch
@@ -198,6 +217,7 @@ function Branding({ application, isActive }: Props) {
               />
             </FormCard>
           )}
+          {/* App-level terms configuration is still in development. */}
           {(application.isThirdParty || !isDevFeaturesEnabled || isAppLevelSieEnabled) && (
             <FormCard
               title="application_details.branding.name"
@@ -232,6 +252,7 @@ function Branding({ application, isActive }: Props) {
               />
             </FormCard>
           )}
+          {/* App-level terms configuration is still in development. */}
           {!application.isThirdParty && isDevFeaturesEnabled && isAppLevelSieEnabled && (
             <FormCard
               title="application_details.branding.terms_and_privacy"
