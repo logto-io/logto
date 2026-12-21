@@ -1,6 +1,12 @@
 import type { Context } from 'koa';
 import type { InteractionResults, Provider } from 'oidc-provider';
 
+/**
+ * Update the result of the current interaction.
+ *
+ * Do not `merge` when `result` is already complete, such as a modified copy of the stored result: merging
+ * restores the keys removed from it, from both the stored result and the last submission.
+ */
 export const updateInteractionResult = async (
   ctx: Context,
   provider: Provider,

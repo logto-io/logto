@@ -5,7 +5,7 @@ import {
   type VerificationCodeIdentifier,
 } from '@logto/schemas';
 
-import { deleteUser } from '#src/api/admin-user.js';
+import { deleteUser, getUser } from '#src/api/admin-user.js';
 import { updateSignInExperience } from '#src/api/sign-in-experience.js';
 import { initExperienceClient, logoutClient, processSession } from '#src/helpers/client.js';
 import { setEmailConnector, setSmsConnector } from '#src/helpers/connector.js';
@@ -102,6 +102,31 @@ describe('register new user with username and password', () => {
       },
       password,
     });
+
+    await deleteUser(userId);
+  });
+
+  it('should refuse to create a second account once the first one is created', async () => {
+    const { username, password } = generateNewUserProfile({ username: true, password: true });
+
+    const client = await initExperienceClient({ interactionEvent: InteractionEvent.Register });
+    const { verificationId } = await client.createNewPasswordIdentityVerification({
+      identifier: { type: SignInIdentifier.Username, value: username },
+      password,
+    });
+    await client.identifyUser({ verificationId });
+
+    await client.updateProfile({ type: 'extraProfile', values: { name: 'foo' } });
+    await expectRejects(client.identifyUser(), {
+      status: 409,
+      code: 'session.identity_conflict',
+    });
+
+    const { redirectTo } = await client.submitInteraction();
+    const userId = await processSession(client, redirectTo);
+    await logoutClient(client);
+
+    await expect(getUser(userId)).resolves.toMatchObject({ username, name: 'foo' });
 
     await deleteUser(userId);
   });

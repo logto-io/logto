@@ -332,6 +332,12 @@ export class ExperienceClient extends MockClient {
       .json<SanitizedInteractionStorageData>();
   }
 
+  public async requestSignInPasskeyOptions() {
+    return this.api.post(`${experienceRoutes.prefix}/preflight/sign-in-passkey/authentication`, {
+      headers: { cookie: this.interactionCookie },
+    });
+  }
+
   public async createSignInPasskeyAuthentication(payload: {
     identifier: { type: SignInIdentifier; value: string };
   }) {
