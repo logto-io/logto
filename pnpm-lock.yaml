@@ -148,8 +148,8 @@ importers:
         specifier: workspace:^
         version: link:../phrases-experience
       '@logto/react':
-        specifier: 4.1.3
-        version: 4.1.3(react@18.3.1)
+        specifier: 4.1.4
+        version: 4.1.4(react@18.3.1)
       '@logto/schemas':
         specifier: workspace:^
         version: link:../schemas
@@ -6841,11 +6841,17 @@ packages:
   '@logto/browser@3.1.2':
     resolution: {integrity: sha512-EtzLeF3XOuMyu5InkQQLzBSBRWjgWtedTnbgvk86aieRNvbYBaWMajBRj5LNEQ5QbNl2ys5+gSOcgZmMnxGAQw==}
 
+  '@logto/browser@3.1.3':
+    resolution: {integrity: sha512-Jg9O69CTY9w3PCno1kk4ZIVY2+O2n7gcXzutsHQ8ADRVDzOtajmOwkbaJMpfIZRzowQRAM55kCjXECv3B0pxzQ==}
+
   '@logto/client@3.1.1':
     resolution: {integrity: sha512-IYhZqP/hzBhNn3u0MpJD/0MSiPRbxt5sYgDXOkhXmNxRnAnXQOBk57+zNmAT3CqCiERJovriEpLM6eVVsLc3ow==}
 
   '@logto/client@3.2.2':
     resolution: {integrity: sha512-2AVM2c09AbjikFqPtmOm3p8nOcGblwa5mexVdg1jRtENoVDi5GVi/ytsvkI10Cd1wEh4uUyrJLMv2Fig3w83Aw==}
+
+  '@logto/client@3.2.3':
+    resolution: {integrity: sha512-SSLb0E4yBcJVS4Lyk35YCZpcVfEApKovS80MXd+oUEF6tfPhEOPsivijkW1ySrMkEbrssEJ0SQ4xdN62B0vvIQ==}
 
   '@logto/cloud@0.2.5-bed8ba9':
     resolution: {integrity: sha512-PmA9T2YH38ZX4+773IrCpN9vlTicxTRa9MFsTpa3FCjya5OD9xuEv+T+SGac3eAnTbv0L6sMMtPEiixBsw1XlQ==}
@@ -6857,6 +6863,9 @@ packages:
   '@logto/js@6.1.2':
     resolution: {integrity: sha512-YB/TfixPGI0Spbs8LXiKuASOKFUE9VmlTkXiPfgg3UXQsIPTU71KjKxEXZRePu3xdPNhsZ6WtnRfRvvcpP+KGQ==}
 
+  '@logto/js@6.2.0':
+    resolution: {integrity: sha512-tt9PzZ8T9QJvtXZm/7N8cTwqhBamN+U9HOG8gy3ILdLRycaY27fvBXwU5KkeS/LrqljnVKmqx0rDSl9SH7QbGQ==}
+
   '@logto/node@3.1.3':
     resolution: {integrity: sha512-6tWkmKOp+Mj6I4CbEYVxYIwX5TWV3E5PyWHe7A2j8uDfdtbcIu6AfhCyR45kBOth+pOlrkPurMlu8681yLIl2w==}
 
@@ -6865,8 +6874,8 @@ packages:
     peerDependencies:
       react: '>=16.8.0'
 
-  '@logto/react@4.1.3':
-    resolution: {integrity: sha512-zq6CSKQeAvZ8ZeDnZQhYC/9yjmJGe5QUsA7nJAVlHeb0VwtVrn13PibTujrU7yuhm73OELNn5H5CG8mAQDDDKg==}
+  '@logto/react@4.1.4':
+    resolution: {integrity: sha512-MXe4RgAzxlskTjBGZ3FifyIxgSShCwiyjxtV9e3dcDZ9ClEx65SMqo3+CDHGW5gASJOEH2DqktQV7mUNkBmMIA==}
     peerDependencies:
       react: '>=16.8.0'
 
@@ -17976,6 +17985,12 @@ snapshots:
       '@silverhand/essentials': 2.9.3
       js-base64: 3.7.5
 
+  '@logto/browser@3.1.3':
+    dependencies:
+      '@logto/client': 3.2.3
+      '@silverhand/essentials': 2.9.3
+      js-base64: 3.7.5
+
   '@logto/client@3.1.1':
     dependencies:
       '@logto/js': 5.1.0
@@ -17986,6 +18001,13 @@ snapshots:
   '@logto/client@3.2.2':
     dependencies:
       '@logto/js': 6.1.2
+      '@silverhand/essentials': 2.9.3
+      camelcase-keys: 9.1.3
+      jose: 5.9.6
+
+  '@logto/client@3.2.3':
+    dependencies:
+      '@logto/js': 6.2.0
       '@silverhand/essentials': 2.9.3
       camelcase-keys: 9.1.3
       jose: 5.9.6
@@ -18006,6 +18028,11 @@ snapshots:
       '@silverhand/essentials': 2.9.3
       camelcase-keys: 9.1.3
 
+  '@logto/js@6.2.0':
+    dependencies:
+      '@silverhand/essentials': 2.9.3
+      camelcase-keys: 9.1.3
+
   '@logto/node@3.1.3':
     dependencies:
       '@logto/client': 3.1.1
@@ -18018,9 +18045,9 @@ snapshots:
       '@silverhand/essentials': 2.9.3
       react: 18.3.1
 
-  '@logto/react@4.1.3(react@18.3.1)':
+  '@logto/react@4.1.4(react@18.3.1)':
     dependencies:
-      '@logto/browser': 3.1.2
+      '@logto/browser': 3.1.3
       '@silverhand/essentials': 2.9.3
       react: 18.3.1
 
