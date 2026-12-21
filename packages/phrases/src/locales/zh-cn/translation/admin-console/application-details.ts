@@ -77,6 +77,15 @@ const application_details = {
   refresh_token_ttl: '刷新令牌有效期（天）',
   refresh_token_ttl_tip:
     '可用于请求新访问令牌的刷新令牌在过期之前的时间段。访问令牌请求将把刷新令牌的时效延长到此值。',
+  grant_ttl: '授权（Grant）有效期（天）',
+  grant_ttl_tip:
+    '即使启用了刷新令牌轮换，用户对此应用的授权（Grant）保持有效的最长时间。仅对新创建的授权生效，缩短该值不会缩短或撤销已有授权。刷新令牌的实际有效时长取决于以下最先触发的条件：授权有效期、刷新令牌有效期、会话绑定或显式撤销。当浏览器存在有效的 OIDC 会话时，授权有效期不会强制要求定期交互式重新认证。',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    '对于单页应用（SPA），刷新令牌轮换不会延长过期时间，因此刷新令牌仍会在刷新令牌有效期后过期。',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    '关闭刷新令牌轮换后，刷新令牌不会被续期，仍会在刷新令牌有效期后过期。',
+  grant_ttl_less_than_refresh_token_ttl:
+    '授权过期后将无法继续使用刷新令牌，因此刷新令牌的实际有效期上限为授权有效期。',
   rotate_refresh_token: '轮换刷新令牌',
   rotate_refresh_token_label:
     '启用后，当原先的刷新令牌的时效已经过去 70%，或者满足一定条件时，Logto 将会为访问令牌请求发放新的刷新令牌。<a>了解更多</a>',

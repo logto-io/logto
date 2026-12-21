@@ -82,6 +82,15 @@ const application_details = {
   refresh_token_ttl: 'Ablaufzeit des Auffrischungstokens in Tagen',
   refresh_token_ttl_tip:
     'Die Zeitdauer, für die ein Auffrischungstoken verwendet werden kann, um neue Zugriffstoken anzufordern, bevor es abläuft und ungültig wird. Tokenanfragen verlängern die Ablaufzeit des Auffrischungstokens auf diesen Wert.',
+  grant_ttl: 'Grant-Gültigkeitsdauer (TTL) in Tagen',
+  grant_ttl_tip:
+    'Die maximale Dauer, für die eine Benutzerautorisierungs-Grant für diese Anwendung gültig bleibt, selbst wenn die Rotation von Auffrischungstoken aktiviert ist. Gilt nur für neue Grants – eine Verkürzung verkürzt oder widerruft keine bestehenden Grants. Die effektive Lebensdauer eines Auffrischungstokens wird durch das zuerst eintretende Ereignis begrenzt: Grant-TTL, Auffrischungstoken-TTL, Sitzungsbindung oder expliziter Widerruf. Die Grant-TTL erzwingt keine periodische interaktive erneute Authentifizierung, solange eine aktive Browser-OIDC-Sitzung besteht.',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    'Bei Single-Page-Anwendungen verlängert die Rotation von Auffrischungstoken die Ablaufzeit nicht, sodass Auffrischungstoken weiterhin nach der Auffrischungstoken-TTL ablaufen.',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'Bei deaktivierter Rotation von Auffrischungstoken werden Auffrischungstoken nicht erneuert und laufen weiterhin nach der Auffrischungstoken-TTL ab.',
+  grant_ttl_less_than_refresh_token_ttl:
+    'Auffrischungstoken können nach Ablauf des Grants nicht mehr verwendet werden, sodass die effektive Lebensdauer durch die Grant-TTL begrenzt wird.',
   rotate_refresh_token: 'Auffrischungstoken drehen',
   rotate_refresh_token_label:
     'Wenn diese Option aktiviert ist, wird Logto ein neues Auffrischungstoken für Tokenanfragen ausgeben, wenn 70% der ursprünglichen Zeit bis zum Ablauf (TTL) verstrichen sind oder bestimmte Bedingungen erfüllt sind. <a>Erfahren Sie mehr</a>',

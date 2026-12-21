@@ -17,14 +17,17 @@ type Props = {
   readonly isManageable: boolean;
 };
 
-export const useTopUps = (page: number) => {
+export const useTopUps = (page: number, refreshInterval = 0) => {
   const { currentTenantId } = useContext(TenantsContext);
   const api = useMessagingApi();
   const base = `${getMessagingWalletKey(currentTenantId)}/ledger`;
-  return useSWR<WalletLedger, Error>([base, page], async () =>
-    api
-      .get(base, { searchParams: { type: 'top_up', page, page_size: defaultPageSize } })
-      .json<WalletLedger>()
+  return useSWR<WalletLedger, Error>(
+    [base, page],
+    async () =>
+      api
+        .get(base, { searchParams: { type: 'top_up', page, page_size: defaultPageSize } })
+        .json<WalletLedger>(),
+    { refreshInterval }
   );
 };
 

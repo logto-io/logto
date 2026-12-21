@@ -44,14 +44,14 @@ const tenants = {
     limit_error: 'Insira um valor não negativo com até duas casas decimais.',
     countries: 'Países permitidos para SMS',
     countries_description:
-      'Só é possível enviar SMS para os países selecionados. A cobrança é feita por mensagem aceita; mensagens não entregues não são reembolsáveis.',
+      'Você só pode enviar SMS para os países selecionados. A cada SMS aceito para envio, você paga a taxa do Twilio Verify e o custo de entrega da operadora, sem acréscimo. Não há reembolso por SMS não entregues.',
     country: 'País ou região',
     rate: 'Tarifa (USD)',
     unsupported: 'Não suportado',
     view_pricing: 'Ver países disponíveis e preços',
     pricing: 'Cobertura e preços de SMS',
     pricing_description:
-      'Os planos Pro e Enterprise permitem enviar SMS. Cada mensagem aceita é cobrada separadamente. Ative os destinos após a configuração.',
+      'Os planos Pro e Enterprise permitem enviar SMS. A cada SMS aceito para envio, você paga a taxa do Twilio Verify e o custo de entrega da operadora, sem acréscimo. Ative os destinos após a configuração.',
     pricing_example:
       'Recarga mínima: {{minimum}}. Por exemplo, {{credit}} em créditos mais {{fee}} de taxa da plataforma totalizam {{total}} antes dos impostos.',
     search_countries: 'Buscar por país, região ou código telefônico',

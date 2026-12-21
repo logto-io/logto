@@ -80,6 +80,15 @@ const application_details = {
   refresh_token_ttl: 'Refresh 토큰 수명 (일)',
   refresh_token_ttl_tip:
     '새로운 Access 토큰을 요청할 수 있는 Refresh 토큰의 기간입니다. 토큰 요청 시 Refresh 토큰의 수명이 이 값으로 연장됩니다.',
+  grant_ttl: '권한 부여(Grant) 유효 기간(TTL, 일)',
+  grant_ttl_tip:
+    'Refresh 토큰 회전이 활성화된 경우에도 이 애플리케이션의 사용자 권한 부여(Grant)가 유효한 최대 기간입니다. 새로 생성되는 Grant에만 적용되며, 기간을 줄여도 기존 Grant가 단축되거나 취소되지 않습니다. Refresh 토큰의 실질적인 수명은 Grant TTL, Refresh 토큰 TTL, 세션 바인딩, 명시적 취소 중 가장 먼저 도달하는 조건에 의해 제한됩니다. 브라우저에 활성 OIDC 세션이 유지되는 동안 Grant TTL은 주기적인 대화형 재인증을 강제하지 않습니다.',
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    '싱글 페이지 애플리케이션에서는 Refresh 토큰 회전 시 만료 시간이 연장되지 않으므로, Refresh 토큰은 여전히 Refresh 토큰 TTL이 지나면 만료됩니다.',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'Refresh 토큰 회전이 비활성화된 경우 Refresh 토큰이 갱신되지 않으므로, 여전히 Refresh 토큰 TTL이 지나면 만료됩니다.',
+  grant_ttl_less_than_refresh_token_ttl:
+    'Grant가 만료된 후에는 Refresh 토큰을 사용할 수 없으므로, Refresh 토큰의 실질적인 수명은 Grant TTL로 제한됩니다.',
   rotate_refresh_token: 'Refresh 토큰 회전',
   rotate_refresh_token_label:
     '활성화하면, 원래 TTL 중 70%가 지난 후 또는 특정 조건이 충족되면 Refresh 토큰 요청에 대해 새로운 Refresh 토큰을 발행합니다. <a>자세히 보기</a>',

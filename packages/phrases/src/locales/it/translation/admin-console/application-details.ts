@@ -81,6 +81,15 @@ const application_details = {
   refresh_token_ttl: 'Tempo di vita del token di aggiornamento in giorni',
   refresh_token_ttl_tip:
     'La durata per cui un token di aggiornamento può essere utilizzato per richiedere nuovi access token prima che scada e diventa non valido, le richieste di token estenderanno il TTL del token di aggiornamento a questo valore.',
+  grant_ttl: 'Durata (TTL) della concessione in giorni',
+  grant_ttl_tip:
+    "La durata massima per cui una concessione di autorizzazione dell'utente rimane valida per questa applicazione, anche quando la rotazione del token di aggiornamento è abilitata. Si applica solo alle nuove concessioni: ridurla non accorcia né revoca le concessioni esistenti. La durata effettiva del token di aggiornamento è limitata dal primo evento che si verifica: TTL della concessione, TTL del token di aggiornamento, vincolo di sessione o revoca esplicita. Il TTL della concessione non impone la riautenticazione interattiva periodica finché esiste una sessione OIDC attiva nel browser.",
+  grant_ttl_greater_than_refresh_token_ttl_spa:
+    'Per le applicazioni a pagina singola, la rotazione del token di aggiornamento non ne estende la scadenza, quindi i token di aggiornamento scadono comunque dopo il loro TTL.',
+  grant_ttl_greater_than_refresh_token_ttl_no_rotation:
+    'Con la rotazione del token di aggiornamento disabilitata, i token di aggiornamento non vengono rinnovati e scadono comunque dopo il loro TTL.',
+  grant_ttl_less_than_refresh_token_ttl:
+    'I token di aggiornamento non possono essere utilizzati dopo la scadenza della concessione, quindi la durata effettiva è limitata dal TTL della concessione.',
   rotate_refresh_token: 'Ruota token di aggiornamento',
   rotate_refresh_token_label:
     'Quando abilitato, Logto emetterà un nuovo token di aggiornamento per le richieste di token quando è passato il 70% del Tempo di vita (TTL) originale o sono soddisfatte determinate condizioni. <a>Ulteriori informazioni</a>',

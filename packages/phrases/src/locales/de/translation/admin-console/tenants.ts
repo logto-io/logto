@@ -45,14 +45,14 @@ const tenants = {
     limit_error: 'Gib einen nicht negativen Betrag mit bis zu zwei Nachkommastellen ein.',
     countries: 'Für SMS zugelassene Länder',
     countries_description:
-      'SMS können nur in ausgewählte Länder gesendet werden. Jede angenommene Nachricht wird berechnet; für nicht zugestellte Nachrichten gibt es keine Erstattung.',
+      'Du kannst SMS nur in ausgewählte Länder senden. Für jede zum Versand angenommene SMS zahlst du die Gebühr für Twilio Verify und die Zustellkosten des Mobilfunkanbieters ohne Aufschlag. Für nicht zugestellte SMS gibt es keine Erstattung.',
     country: 'Land oder Region',
     rate: 'Tarif (USD)',
     unsupported: 'Nicht unterstützt',
     view_pricing: 'Unterstützte Länder und Preise anzeigen',
     pricing: 'SMS-Abdeckung und Preise',
     pricing_description:
-      'Pro und Enterprise bieten SMS an. Jede angenommene Nachricht wird separat berechnet. Aktiviere nach der Einrichtung die Zielländer.',
+      'Mit Pro und Enterprise kannst du SMS senden. Für jede zum Versand angenommene SMS zahlst du die Gebühr für Twilio Verify und die Zustellkosten des Mobilfunkanbieters ohne Aufschlag. Aktiviere nach der Einrichtung die Zielländer.',
     pricing_example:
       'Mindestaufladung: {{minimum}}. Beispiel: Für {{credit}} Guthaben und {{fee}} Plattformgebühr zahlst du {{total}} vor Steuern.',
     search_countries: 'Nach Land, Region oder Vorwahl suchen',
