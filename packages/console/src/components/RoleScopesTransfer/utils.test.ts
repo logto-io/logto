@@ -8,16 +8,12 @@ import {
   type ScopeResponse,
 } from '@logto/schemas';
 
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
-
 import {
   countQuotaScopes,
   getManagementApiScopeDescription,
   groupManagementApiScopes,
   toggleScopesSelection,
 } from './utils';
-
-jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 
 const managementApiResource: Resource = {
   tenantId: 'default',
@@ -52,10 +48,6 @@ const makeScope = (
 });
 
 describe('RoleScopesTransfer utils', () => {
-  beforeEach(() => {
-    resetMockEnv();
-  });
-
   describe('groupManagementApiScopes', () => {
     it('groups full-access, read-only, write, and legacy scopes in catalog order', () => {
       const allScope = makeScope('scope-all', PredefinedScope.All);
@@ -106,18 +98,9 @@ describe('RoleScopesTransfer utils', () => {
     const mapiWrite = makeScope('mapi-write', ManagementApiScope.UpdateUsers);
     const customScope = makeScope('custom-1', 'read:orders', customApiResource);
 
-    it('excludes Management API scopes when isDevFeaturesEnabled is true', () => {
-      mockEnv({ isDevFeaturesEnabled: true });
-
+    it('excludes Management API scopes', () => {
       expect(countQuotaScopes([mapiRead, mapiWrite])).toBe(0);
       expect(countQuotaScopes([mapiRead, mapiWrite, customScope])).toBe(1);
-    });
-
-    it('includes Management API scopes when isDevFeaturesEnabled is false', () => {
-      mockEnv({ isDevFeaturesEnabled: false });
-
-      expect(countQuotaScopes([mapiRead, mapiWrite])).toBe(2);
-      expect(countQuotaScopes([mapiRead, mapiWrite, customScope])).toBe(3);
     });
   });
 
@@ -125,18 +108,10 @@ describe('RoleScopesTransfer utils', () => {
     const mapiRead = makeScope('mapi-read', ManagementApiScope.ReadUsers);
     const customScope = makeScope('custom-1', 'read:orders', customApiResource);
 
-    it('returns description only for Management API scopes when flag is on', () => {
-      mockEnv({ isDevFeaturesEnabled: true });
-
+    it('returns description only for Management API scopes', () => {
       expect(getManagementApiScopeDescription(mapiRead)).toBe(mapiRead.description);
       expect(getManagementApiScopeDescription({ ...mapiRead, description: '' })).toBeUndefined();
       expect(getManagementApiScopeDescription(customScope)).toBeUndefined();
-    });
-
-    it('returns undefined when flag is off', () => {
-      mockEnv({ isDevFeaturesEnabled: false });
-
-      expect(getManagementApiScopeDescription(mapiRead)).toBeUndefined();
     });
   });
 });

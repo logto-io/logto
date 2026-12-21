@@ -19,6 +19,28 @@ const connectors = {
   placeholder_description:
     "Logto propose de nombreux connecteurs de connexion sociale couramment utilisés, mais vous pouvez également créer le vôtre à l'aide des protocoles standard.",
   save_and_done: 'Sauvegarder et Finis',
+  sms: {
+    setup:
+      'Envoyez des codes de vérification par SMS via le service intégré de Logto ou un fournisseur tiers. <a>En savoir plus</a>',
+    external_setup:
+      'Connectez un fournisseur de SMS pour envoyer des codes de vérification. <a>En savoir plus</a>',
+    charge:
+      'Ce test envoie un vrai SMS. Nous déduisons son coût de vos crédits prépayés dès que le fournisseur l’accepte, même si la livraison échoue par la suite.',
+    rate: '{{country}} · {{price}} par SMS',
+    accepted: 'Accepté par le fournisseur',
+    test_success: 'Vérifiez si vous avez reçu le SMS de test sur votre téléphone.',
+    paused: 'L’envoi de SMS est suspendu, car votre plafond quotidien est de $0.',
+    limit:
+      'Votre budget restant pour aujourd’hui ne couvre pas le coût de ce SMS. Le total des dépenses quotidiennes est remis à zéro à 00:00 UTC.',
+    balance: 'Votre solde prépayé ne couvre pas le coût de ce SMS.',
+    disabled: 'L’envoi de SMS n’est pas activé pour ce pays : {{country}}.',
+    unsupported: 'L’envoi de SMS n’est pas pris en charge pour ce pays : {{country}}.',
+    plan: 'Le service SMS intégré nécessite un forfait Pro ou Enterprise.',
+    admin: 'Demandez à un administrateur du locataire de modifier ce paramètre.',
+    edit_limit: 'Modifier le plafond',
+    enable: 'Activer le pays',
+    coverage: 'Voir les pays pris en charge',
+  },
   type: {
     email: 'Connecteur Email',
     sms: 'Connecteur SMS',
@@ -60,6 +82,11 @@ const connectors = {
     sync_profile_each_sign_in: 'Toujours effectuer une synchronisation à chaque connexion',
     sync_profile_tip:
       'Synchronisez le profil de base du fournisseur social, tel que les noms des utilisateurs et leurs avatars.',
+    skip_mfa: {
+      title: 'Ignorer la MFA',
+      description:
+        'Ignorez la vérification et la configuration habituelles de la MFA pour ce connecteur. Les exigences explicites de l’utilisateur ou de l’organisation, la MFA adaptative et la MFA demandée par l’application restent en vigueur.',
+    },
     enable_token_storage: {
       title: 'Stocker les jetons pour un accès API persistant',
       description:

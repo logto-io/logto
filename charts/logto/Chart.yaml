@@ -2,5 +2,5 @@ apiVersion: v2
 name: logto
 description: Experimental Helm chart for self-hosted Logto
 type: application
-version: 0.1.0
+version: 0.1.1
 appVersion: "1.47.0"

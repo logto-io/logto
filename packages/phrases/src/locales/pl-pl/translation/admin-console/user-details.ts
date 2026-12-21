@@ -192,9 +192,35 @@ const user_details = {
     name_column: 'Nazwa',
     app_id_column: 'ID aplikacji',
     access_created_at_column: 'Dostęp utworzono',
+    no_active_device_authorizations: 'Brak aktywnych autoryzacji urządzeń',
     revoke_access_title: 'Cofnąć dostęp?',
     revoke_access_description:
       'Ta operacja cofnie dostęp aplikacji do konta tego użytkownika na wszystkich urządzeniach. Użytkownik musi ponownie udzielić autoryzacji, aby przywrócić dostęp. Wcześniej wydane tokeny dostępu mogą pozostać ważne do czasu ich wygaśnięcia.',
+    organizations: 'Organizacje:',
+    show_more: 'Pokaż więcej ({{count}})',
+    show_less: 'Pokaż mniej',
+    revoke_organization_access: 'Cofnij dostęp',
+    revoke_organization_access_title:
+      'Cofnąć dostęp aplikacji {{app}} do organizacji {{organization}}?',
+    revoke_organization_access_description:
+      'Cofniesz tylko zgodę użytkownika {{user}} na dostęp aplikacji {{app}} do organizacji {{organization}}. Członkostwo i pozostałe uprawnienia nie zmienią się.',
+    revoke_all: 'Cofnij cały dostęp',
+    revoke_all_title: 'Cofnąć cały dostęp aplikacji {{app}}?',
+    revoke_all_description:
+      'Aplikacja {{app}} straci dostęp do konta użytkownika {{user}} na wszystkich urządzeniach i wszystkie zgody na dostęp do organizacji. Użytkownik {{user}} będzie musiał ponownie autoryzować aplikację.',
+    revoke_organizations_description:
+      'Usuniesz wszystkie zapisane zgody użytkownika {{user}} na dostęp aplikacji {{app}} do organizacji: {{organizations}}.',
+    token_warning: 'Wydane tokeny dostępu mogą pozostać ważne do czasu wygaśnięcia.',
+    revoke_organization_access_failed:
+      'Nie udało się cofnąć dostępu aplikacji {{app}} do organizacji {{organization}}. Spróbuj ponownie później.',
+    clear_failed:
+      'Nie udało się usunąć zgód na dostęp do organizacji. Nie cofnięto dostępu na urządzeniach.',
+    grants_failed:
+      'Liczba autoryzacji urządzeń, których nie udało się cofnąć dla aplikacji {{app}}: {{count}}. Spróbuj ponownie później.',
+    grants_failed_other:
+      'Liczba autoryzacji urządzeń, których nie udało się cofnąć dla aplikacji {{app}}: {{count}}. Spróbuj ponownie później.',
+    cleanup_failed:
+      'Cofnięto uprawnienie aplikacji {{app}}, ale nie usunięto wszystkich danych sesji.',
   },
   connections: {
     title: 'Połączenie',

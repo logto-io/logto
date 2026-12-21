@@ -46,8 +46,8 @@ const description = {
   enter_password_for: '{{method}} {{value}} 비밀번호 로그인',
   enter_username: '사용자 이름 설정하기',
   enter_username_description:
-    '사용자 이름은 로그인을 할 때 사용되요. 사용자 이름에는 문자, 숫자 및 밑줄만 포함되어야 해요.',
-  enter_username_policy_description: '사용자 이름은 로그인을 할 때 사용되요. {{requirements}}',
+    '사용자 이름은 로그인을 할 때 사용돼요. 사용자 이름에는 문자, 숫자 및 밑줄만 포함되어야 해요.',
+  enter_username_policy_description: '사용자 이름은 로그인을 할 때 사용돼요. {{requirements}}',
   link_email: '이메일 연동',
   link_phone: '휴대전화번호 연동',
   link_email_or_phone: '이메일 또는 휴대전화번호 연동',
@@ -57,6 +57,8 @@ const description = {
   continue_with_more_information: '더 나은 보안을 위해 아래 자세한 내용을 따라 주세요.',
   create_your_account: '계정 생성하기',
   sign_in_to_your_account: '계정에 로그인하세요',
+  last_used: '최근 로그인',
+  last_sign_in_method: '마지막 로그인 방법: {{method}}',
   device_activation: '기기 활성화',
   device_activation_description:
     '기기에 표시된 코드를 입력하세요. 코드가 일치하는지 확인한 후 이 기기에 로그인을 계속하세요.',
@@ -91,6 +93,7 @@ const description = {
     underscore: '밑줄',
   },
   use: '사용',
+  use_single_sign_on: '<a>단일 로그인</a> 사용',
   single_sign_on_email_form: '기업 이메일 주소를 입력하세요',
   single_sign_on_connectors_list:
     '귀하의 기업은 {{email}} 이메일 계정에 대해 Single Sign-On을 활성화했습니다. 다음 SSO 제공업체를 사용하여 로그인을 계속할 수 있습니다.',

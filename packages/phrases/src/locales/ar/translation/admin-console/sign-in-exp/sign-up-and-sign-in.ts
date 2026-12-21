@@ -98,6 +98,9 @@ const sign_up_and_sign_in = {
       link: '"تسجيل الدخول الموحد للمؤسسة"',
       suffix: 'لمزيد من إعدادات الموصلات في المؤسسة.',
     },
+    show_last_sign_in_method: 'إظهار آخر طريقة لتسجيل الدخول',
+    show_last_sign_in_method_description:
+      'ضع علامة على آخر طريقة استُخدمت لتسجيل الدخول إلى كل تطبيق في هذا المتصفح.',
     show_sso_branding_before_email_match:
       'إظهار أسماء وشعارات موصلات SSO قبل تطابق نطاق البريد الإلكتروني',
     show_sso_branding_before_email_match_description:

@@ -7,6 +7,12 @@ const oidc_configs = {
     'محدودیت مطلق عمر از زمان ایجاد نشست. صرف‌نظر از فعالیت، نشست پس از گذشت این مدت ثابت پایان می‌یابد.',
   cloud_private_key_rotation_notice:
     'در Logto Cloud، چرخش کلید خصوصی پس از دوره مهلت ۴ ساعته اعمال می‌شود.',
+  conformance_card_title: 'انطباق با OIDC',
+  conformance_card_description:
+    'انتخاب کنید که آیا توکن‌های شناسه و پاسخ‌های userinfo دقیقاً از استاندارد OIDC پیروی کنند یا خیر.',
+  updated_at_in_seconds: 'بازگرداندن `updated_at` بر حسب ثانیه',
+  updated_at_in_seconds_description:
+    'طبق الزامات OIDC، مقدار `updated_at` را بر حسب تعداد ثانیه‌های سپری‌شده از مبدأ زمان یونیکس برگردانید. وقتی این تنظیم خاموش است، Logto از قالب قدیمی خود بر حسب میلی‌ثانیه استفاده می‌کند. تغییر این تنظیم بر برنامه‌های SAML که `updated_at` را نگاشت می‌کنند نیز اثر می‌گذارد.',
 };
 
 export default Object.freeze(oidc_configs);

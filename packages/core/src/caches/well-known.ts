@@ -10,6 +10,8 @@ import {
   type Resource,
   Resources,
   idTokenConfigGuard,
+  type OidcConformanceConfig,
+  oidcConformanceConfigGuard,
   type SigningKeyRotationState,
   signingKeyRotationStateGuard,
   type MessageRateLimitOverride,
@@ -36,6 +38,7 @@ type WellKnownMap = {
   'is-development-tenant': boolean;
   'account-center': AccountCenter;
   'id-token-config': Nullable<IdTokenConfig>;
+  'oidc-conformance-config': Nullable<OidcConformanceConfig>;
   'message-rate-limit-override': Nullable<MessageRateLimitOverride>;
   'captcha-csp': Nullable<{ type: CaptchaType; endpoint?: string }>;
 };
@@ -54,6 +57,7 @@ const valueGuards: { [Key in WellKnownCacheType]: ZodType<WellKnownMap[Key]> } =
   'is-development-tenant': z.boolean(),
   'account-center': AccountCenters.guard,
   'id-token-config': idTokenConfigGuard.nullable(),
+  'oidc-conformance-config': oidcConformanceConfigGuard.nullable(),
   'message-rate-limit-override': messageRateLimitOverrideGuard.nullable(),
   'captcha-csp': z
     .object({ type: z.nativeEnum(CaptchaType), endpoint: z.string().optional() })

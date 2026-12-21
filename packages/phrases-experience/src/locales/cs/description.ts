@@ -61,6 +61,8 @@ const description = {
   continue_with_more_information: 'Pro zvýšení bezpečnosti, prosím, vyplň níže údaje k účtu.',
   create_your_account: 'Vytvoř si účet',
   sign_in_to_your_account: 'Přihlas se ke svému účtu',
+  last_used: 'Poslední přihlášení',
+  last_sign_in_method: 'Poslední přihlášení · {{method}}',
   device_activation: 'Aktivace zařízení',
   device_activation_description:
     'Zadej kód zobrazený na tvém zařízení. Ujisti se, že se shoduje, a poté pokračuj v přihlášení k tomuto zařízení.',
@@ -100,6 +102,7 @@ const description = {
     underscore: 'podtržítka',
   },
   use: 'Použít',
+  use_single_sign_on: 'Použít <a>Single Sign-On</a>',
   single_sign_on_email_form: 'Zadej svou firemní e-mailovou adresu',
   single_sign_on_connectors_list:
     'Tvá firma povolila jednotné přihlašování (Single Sign-On) pro e-mailový účet {{email}}. Můžeš pokračovat přihlášením přes následující poskytovatele SSO.',

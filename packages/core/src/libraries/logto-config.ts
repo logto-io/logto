@@ -22,6 +22,7 @@ import {
   oidcConfigKeysResponseGuard,
   rotateOidcPrivateKeyStatuses,
   idTokenConfigGuard,
+  legacyOidcConformanceConfig,
   actionConfigGuard,
   jwtCustomizerConfigGuard,
   logtoOidcConfigGuard,
@@ -44,6 +45,7 @@ export const createLogtoConfigLibrary = ({
     upsertJwtCustomizer: queryUpsertJwtCustomizer,
     upsertAction: queryUpsertAction,
     upsertIdTokenConfig: queryUpsertIdTokenConfig,
+    getOidcConformanceConfig: queryOidcConformanceConfig,
     getSigningKeyRotationState,
   },
   pool,
@@ -222,6 +224,11 @@ export const createLogtoConfigLibrary = ({
     return idTokenConfigGuard.parse(value);
   };
 
+  const getOidcConformanceConfig = async () => ({
+    ...legacyOidcConformanceConfig,
+    ...(await queryOidcConformanceConfig()),
+  });
+
   /**
    * Remove key material before returning OIDC keys through the management API.
    * For private signing keys, also attach the scheduled effective time from the
@@ -313,6 +320,7 @@ export const createLogtoConfigLibrary = ({
     getActions,
     updateAction,
     upsertIdTokenConfig,
+    getOidcConformanceConfig,
     getRedactedOidcKeyResponse,
     promoteScheduledSigningKeyRotation,
   };

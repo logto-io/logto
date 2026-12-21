@@ -5,7 +5,7 @@ import {
   GrantType,
   defaultTenantId,
 } from '@logto/schemas';
-import { formUrlEncodedHeaders } from '@logto/shared';
+import { formUrlEncodedHeaders, splitScope } from '@logto/shared';
 import { assert, assertEnv, removeUndefinedKeys } from '@silverhand/essentials';
 import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 import ky from 'ky';
@@ -77,7 +77,7 @@ const createTokenExchanger = (appId: string, appSecret: string, initialRefreshTo
 };
 
 const parseScopeSet = (payload: Record<string, unknown>): Set<string> =>
-  new Set(typeof payload.scope === 'string' ? payload.scope.split(' ').filter(Boolean) : []);
+  new Set(typeof payload.scope === 'string' ? splitScope(payload.scope) : []);
 
 const removeAppOrgScopes = async (appId: string, resourceScopeId: string, orgScopeId: string) =>
   Promise.all([

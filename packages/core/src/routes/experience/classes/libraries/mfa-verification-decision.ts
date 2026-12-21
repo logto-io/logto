@@ -25,6 +25,7 @@ export const mfaFactorToVerificationType = Object.freeze({
 
 export enum MfaVerificationReason {
   SsoExempt = 'ssoExempt',
+  SocialExempt = 'socialExempt',
   PasskeyExempt = 'passkeyExempt',
   RequestedAcrSatisfied = 'requestedAcrSatisfied',
   AdaptiveNotTriggered = 'adaptiveNotTriggered',
@@ -41,6 +42,7 @@ export type MfaVerificationSnapshot = {
   userFactors: readonly MfaFactor[];
   userMfaConfig: Pick<UserMfaData, 'enabled' | 'skipMfaOnSignIn'>;
   isMfaRequiredByUser: boolean;
+  skipSocialMfa?: boolean;
   hasVerifiedSsoIdentity: boolean;
   hasVerifiedSignInPasskey: boolean;
   hasVerifiedMfaRecord: boolean;
@@ -194,12 +196,18 @@ export const resolveMfaVerificationRequirement = (
   }
 
   const { adaptiveMfaResult, requestedAcr, purpose } = snapshot;
+  const canSkipTenantMfa = purpose === 'verification' && !requestedAcr?.isRequestedMfaUnmet;
 
   if (
-    !requestedAcr?.isRequestedMfaUnmet &&
-    purpose === 'verification' &&
-    adaptiveMfaResult?.requiresMfa === false
+    canSkipTenantMfa &&
+    snapshot.skipSocialMfa &&
+    !snapshot.isMfaRequiredByUser &&
+    !adaptiveMfaResult?.requiresMfa
   ) {
+    return { required: false, reason: MfaVerificationReason.SocialExempt, availableFactors: [] };
+  }
+
+  if (canSkipTenantMfa && adaptiveMfaResult?.requiresMfa === false) {
     // Declared non-proof: an adaptive-MFA non-trigger skips the gate and proves nothing, so it
     // records no authentication proof.
     return {

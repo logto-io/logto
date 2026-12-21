@@ -26,6 +26,7 @@ import useDocumentationUrl from '@/hooks/use-documentation-url';
 import useUserAssetsService from '@/hooks/use-user-assets-service';
 import { trySubmitSafe } from '@/utils/form';
 import { safeParseJsonObject } from '@/utils/json';
+import { getUserTitle } from '@/utils/user';
 import { uriValidator } from '@/utils/validator';
 
 import { type UserDetailsForm, type UserDetailsOutletContext } from '../types';
@@ -193,7 +194,7 @@ function UserSettings() {
         <UserConnections userId={user.id} />
         <UserSessions userId={user.id} />
         <UserTrustedDevices key={user.id} userId={user.id} />
-        <UserThirdPartyApps userId={user.id} />
+        <UserThirdPartyApps userId={user.id} userName={getUserTitle(user)} />
         <FormCard title="user_details.user_profile">
           <FormField title="user_details.field_name">
             <TextInput {...register('name')} placeholder={t('users.placeholder_name')} />

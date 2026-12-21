@@ -62,6 +62,7 @@ export const mockSignInExperience: SignInExperience = {
     logoUrl: 'http://logto.png',
   },
   hideLogtoBranding: false,
+  showLastSignInMethod: false,
   termsOfUseUrl: mockTermsOfUseUrl,
   privacyPolicyUrl: mockPrivacyPolicyUrl,
   languageInfo: {

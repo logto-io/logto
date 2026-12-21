@@ -241,11 +241,9 @@ const application_details = {
     assign_button: 'Przypisz role między maszynami',
     delete_description:
       'Ta czynność usunie tę rolę z tej aplikacji machine-to-machine. Rola ta nadal istnieje, ale nie będzie już powiązana z tą aplikacją machine-to-machine.',
-    deleted: '{{name}} został(a) pomyślnie usunięty(ą) z tego użytkownika.',
+    deleted: '{{name}} został(a) pomyślnie usunięty(a) z tej aplikacji machine-to-machine.',
     assign_title: 'Przypisz role między maszynami do {{name}}',
     assign_subtitle:
-      'Aplikacje machine-to-machine muszą mieć role typu machine-to-machine, aby uzyskać dostęp do powiązanych zasobów API.',
-    assign_subtitle_with_union:
       'Aplikacje maszyna-do-maszyny muszą posiadać role maszyna-do-maszyny, aby uzyskać dostęp do powiązanych zasobów API. Po przypisaniu wielu ról aplikacja otrzymuje połączone uprawnienia ze wszystkich z nich.',
     assign_role_field: 'Przypisz role między maszynami',
     role_search_placeholder: 'Wyszukaj według nazwy roli',

@@ -12,6 +12,69 @@ const tenants = {
     billing_history: 'Abrechnungshistorie',
     license: 'Lizenz',
   },
+  messaging: {
+    title: 'Nachrichtenguthaben',
+    sms_today: 'SMS heute',
+    last_top_up: 'Letzte Aufladung',
+    edit_limit: 'Limit bearbeiten',
+    ready: 'Bereit',
+    paused: 'SMS-Versand pausiert. Dein Tageslimit beträgt $0.',
+    limit_reached: 'SMS-Tageslimit erreicht.',
+    reset: 'Zurücksetzung um {{time}}',
+    available_today: 'Heute verfügbar: {{amount}}',
+    balance_only: 'Du kannst nur dein verfügbares Guthaben ausgeben.',
+    balance: 'Wallet-Guthaben',
+    balance_description:
+      'Prepaid-Guthaben für den integrierten SMS-Dienst. Bezahltes Guthaben verfällt nicht.',
+    top_up: 'Aufladen',
+    amount: 'Guthaben hinzufügen (USD)',
+    platform_fee: 'Plattformgebühr',
+    total: 'Gesamtbetrag vor Steuern',
+    checkout: 'Weiter zur Zahlung',
+    amount_error:
+      'Gib einen Betrag zwischen {{min}} und {{max}} mit bis zu zwei Nachkommastellen ein.',
+    checkout_pending:
+      'Die Zahlung wird möglicherweise noch verarbeitet. Dein Guthaben wird aktualisiert, sobald die Zahlung bestätigt ist.',
+    spend_limits: 'Tägliche Ausgabenlimits',
+    spend_limits_description:
+      'Jedes Limit wird um Mitternacht UTC zurückgesetzt und stoppt nur den jeweiligen Kanal.',
+    sms_limit: 'Tägliches SMS-Limit (USD)',
+    email_limit: 'Tägliches Limit für E-Mail-Mehrverbrauch (USD)',
+    unlimited: 'Kein Limit',
+    spent_today: 'Heute ausgegeben: {{amount}}',
+    limit_error: 'Gib einen nicht negativen Betrag mit bis zu zwei Nachkommastellen ein.',
+    countries: 'Für SMS zugelassene Länder',
+    countries_description:
+      'SMS können nur in ausgewählte Länder gesendet werden. Jede angenommene Nachricht wird berechnet; für nicht zugestellte Nachrichten gibt es keine Erstattung.',
+    country: 'Land oder Region',
+    rate: 'Tarif (USD)',
+    unsupported: 'Nicht unterstützt',
+    view_pricing: 'Unterstützte Länder und Preise anzeigen',
+    pricing: 'SMS-Abdeckung und Preise',
+    pricing_description:
+      'Pro und Enterprise bieten SMS an. Jede angenommene Nachricht wird separat berechnet. Aktiviere nach der Einrichtung die Zielländer.',
+    pricing_example:
+      'Mindestaufladung: {{minimum}}. Beispiel: Für {{credit}} Guthaben und {{fee}} Plattformgebühr zahlst du {{total}} vor Steuern.',
+    search_countries: 'Nach Land, Region oder Vorwahl suchen',
+    enabled_count: '{{total}} aktiviert',
+    no_matching_country: 'Kein passendes Land und keine passende Region gefunden',
+    no_longer_supported:
+      '{{country}} wird nicht mehr unterstützt. Bitte vor dem Speichern entfernen.',
+    no_countries: 'Aktiviere mindestens ein Land, bevor du SMS sendest.',
+    empty_balance: 'Deine Wallet ist leer. Lade Guthaben auf, um SMS zu senden.',
+    low_balance:
+      'Dein Guthaben liegt unter $5. Lade es auf, um Unterbrechungen beim SMS-Versand zu vermeiden.',
+    manage: 'Nachrichten verwalten',
+    history: 'Aufladeverlauf',
+    credited: 'Hinzugefügtes Guthaben',
+    invoice: 'Rechnung anzeigen',
+    logs: 'Zustellprotokolle',
+    cost: 'Kosten (USD)',
+    error: 'Fehler',
+    upsell_title: 'Logto SMS Service',
+    upsell_description:
+      'Sende Verifizierungs-SMS, ohne einen Anbieter zu konfigurieren. Verfügbar mit Pro und Enterprise mit Prepaid-Guthaben.',
+  },
   license: {
     purchase_title: 'SELF-HOSTED-PLÄNE',
     purchase_description:

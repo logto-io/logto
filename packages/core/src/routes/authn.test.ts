@@ -18,6 +18,11 @@ const { verifyBearerTokenFromRequest } = await mockEsmWithActual(
     verifyBearerTokenFromRequest: jest.fn(),
   })
 );
+const { getConnectorSessionResultFromJti, assignConnectorSessionResultViaJti } =
+  await mockEsmWithActual('#src/utils/saml-assertion-handler.js', () => ({
+    getConnectorSessionResultFromJti: jest.fn(),
+    assignConnectorSessionResultViaJti: jest.fn(),
+  }));
 const validateSamlAssertion = jest.fn();
 
 const mockSamlLogtoConnector = {
@@ -162,6 +167,27 @@ describe('authn route for Hasura', () => {
   });
 });
 
+const postSamlResponse = async (sessionConnectorId?: string) => {
+  getConnectorSessionResultFromJti.mockResolvedValueOnce({ connectorId: sessionConnectorId });
+  validateSamlAssertion.mockImplementationOnce(
+    async (
+      _assertion: unknown,
+      getSession: () => Promise<unknown>,
+      setSession: (session: unknown) => Promise<void>
+    ) => {
+      await getSession();
+      await setSession({});
+
+      return 'https://example.com/callback';
+    }
+  );
+
+  return request.post('/authn/saml/saml_connector').send({
+    SAMLResponse: 'saml_response',
+    RelayState: 'relay_state',
+  });
+};
+
 describe('authn route for SAML', () => {
   afterEach(() => {
     jest.clearAllMocks();
@@ -188,6 +214,31 @@ describe('authn route for SAML', () => {
       { body: { RelayState: 'relay_state', SAMLResponse: 'saml_response' } },
       expect.anything(),
       expect.anything()
+    );
+  });
+
+  it('should refuse a session created by another connector', async () => {
+    const response = await postSamlResponse('another_saml_connector');
+
+    expect(response.status).toEqual(404);
+  });
+
+  it('should refuse a session that stores no connector ID', async () => {
+    const response = await postSamlResponse();
+
+    expect(response.status).toEqual(404);
+  });
+
+  it('should redirect for a session created by the same connector', async () => {
+    const response = await postSamlResponse('saml_connector');
+
+    expect(response.status).toEqual(302);
+    expect(response.header).toHaveProperty('location', 'https://example.com/callback');
+    expect(assignConnectorSessionResultViaJti).toHaveBeenCalledWith(
+      'relay_state',
+      expect.anything(),
+      {},
+      'saml_connector'
     );
   });
 });

@@ -12,6 +12,68 @@ const tenants = {
     billing_history: 'Historique de facturation',
     license: 'Licence',
   },
+  messaging: {
+    title: 'Crédits de messagerie',
+    sms_today: 'SMS aujourd’hui',
+    last_top_up: 'Dernière recharge',
+    edit_limit: 'Modifier la limite',
+    ready: 'Prêt',
+    paused: 'Envoi de SMS suspendu. Votre limite quotidienne est de 0 $.',
+    limit_reached: 'Limite quotidienne de SMS atteinte.',
+    reset: 'Réinitialisation à {{time}}',
+    available_today: '{{amount}} disponibles aujourd’hui',
+    balance_only: 'Vous ne pouvez dépenser que votre solde disponible.',
+    balance: 'Solde du portefeuille',
+    balance_description:
+      'Crédits prépayés pour le service SMS intégré. Les crédits payés n’expirent pas.',
+    top_up: 'Recharger',
+    amount: 'Crédits à ajouter (USD)',
+    platform_fee: 'Frais de plateforme',
+    total: 'Total hors taxes',
+    checkout: 'Continuer vers le paiement',
+    amount_error: 'Saisissez un montant entre {{min}} et {{max}}, avec deux décimales au maximum.',
+    checkout_pending:
+      'Le paiement est peut-être encore en cours de traitement. Votre solde sera mis à jour une fois le paiement confirmé.',
+    spend_limits: 'Plafonds de dépenses quotidiens',
+    spend_limits_description:
+      'Chaque plafond est réinitialisé à minuit UTC et ne bloque que le canal concerné.',
+    sms_limit: 'Plafond quotidien des SMS (USD)',
+    email_limit: 'Plafond quotidien des e-mails hors forfait (USD)',
+    unlimited: 'Sans limite',
+    spent_today: 'Dépenses du jour : {{amount}}',
+    limit_error: 'Saisissez un montant positif ou nul avec deux décimales au maximum.',
+    countries: 'Pays autorisés pour les SMS',
+    countries_description:
+      'Les SMS ne peuvent être envoyés qu’aux pays sélectionnés. Chaque message accepté est facturé ; les messages non délivrés ne sont pas remboursables.',
+    country: 'Pays ou région',
+    rate: 'Tarif (USD)',
+    unsupported: 'Non pris en charge',
+    view_pricing: 'Voir les pays pris en charge et les tarifs',
+    pricing: 'Couverture et tarifs des SMS',
+    pricing_description:
+      'Les offres Pro et Enterprise donnent accès aux SMS. Chaque message accepté est facturé séparément. Activez les destinations après la configuration.',
+    pricing_example:
+      'Recharge minimale : {{minimum}}. Par exemple, pour {{credit}} de crédits et {{fee}} de frais de plateforme, vous payez {{total}} hors taxes.',
+    search_countries: 'Rechercher par pays, région ou indicatif',
+    enabled_count: 'Activés : {{total}}',
+    no_matching_country: 'Aucun pays ni région ne correspond',
+    no_longer_supported:
+      '{{country}} n’est plus pris en charge. Retirez cette destination avant d’enregistrer.',
+    no_countries: 'Activez au moins un pays avant d’envoyer des SMS.',
+    empty_balance: 'Votre portefeuille est vide. Rechargez-le pour envoyer des SMS.',
+    low_balance:
+      'Votre solde est inférieur à $5. Rechargez-le pour éviter toute interruption de l’envoi de SMS.',
+    manage: 'Gérer la messagerie',
+    history: 'Historique des recharges',
+    credited: 'Crédits ajoutés',
+    invoice: 'Voir la facture',
+    logs: 'Journaux de livraison',
+    cost: 'Coût (USD)',
+    error: 'Erreur',
+    upsell_title: 'Logto SMS Service',
+    upsell_description:
+      'Envoyez des SMS de vérification sans configurer de fournisseur. Disponible avec Pro et Enterprise via des crédits prépayés.',
+  },
   license: {
     purchase_title: 'PLANS AUTO-HÉBERGÉS',
     purchase_description:

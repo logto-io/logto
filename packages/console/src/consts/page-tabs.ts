@@ -46,6 +46,7 @@ export enum TenantSettingsTabs {
   OidcConfigs = 'oidc-configs',
   Subscription = 'subscription',
   BillingHistory = 'billing-history',
+  Messaging = 'messaging',
   License = 'license',
 }
 

@@ -1,0 +1,89 @@
+@use '@/scss/underscore' as _;
+
+.credits,
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: _.unit(6);
+}
+
+.credits {
+  scroll-margin-top: _.unit(4);
+}
+
+.heading {
+  margin: 0;
+  font: var(--font-title-2);
+}
+
+.creditRow {
+  display: grid;
+  grid-template-columns: 32% 1fr auto;
+  gap: _.unit(3);
+  align-items: center;
+  padding-top: _.unit(4);
+  font-variant-numeric: tabular-nums;
+
+  + .creditRow {
+    border-top: 1px solid var(--color-divider);
+    margin-top: _.unit(4);
+  }
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    justify-items: start;
+  }
+}
+
+.fields > .field:not(:first-child) {
+  margin-top: 0;
+}
+
+.balance {
+  font: var(--font-title-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.row,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: _.unit(3);
+  flex-wrap: wrap;
+}
+
+.row {
+  justify-content: space-between;
+}
+
+.field .actions {
+  align-items: flex-start;
+}
+
+.limitToggle {
+  margin-top: _.unit(2);
+}
+
+.amount {
+  width: 200px;
+}
+
+.limitError {
+  margin-top: _.unit(1);
+  font: var(--font-body-2);
+  color: var(--color-error);
+}
+
+.muted {
+  color: var(--color-text-secondary);
+  font: var(--font-body-2);
+}
+
+.sectionTitle {
+  font: var(--font-title-2);
+  margin: _.unit(2) 0 _.unit(4);
+}
+
+.table {
+  min-height: 240px;
+}

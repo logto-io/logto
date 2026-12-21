@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: '選択した許可はこのロールに正常に割り当てられました。',
     deletion_description:
       'この許可が削除されると、このロールに属するユーザーが失ったアクセス権に影響を受けます。',
+    m2m_deletion_description:
+      'この権限を削除すると、このロールは割り当てられたマシン対マシンアプリにこの権限を付与しなくなります。別のロールからこの権限を付与されているアプリは引き続き保持します。',
     permission_deleted: '許可 "{{name}}" がこのロールから正常に削除されました。',
     empty: '利用可能な許可はありません。',
     management_api_full_access_group: 'フルアクセス',
@@ -69,8 +71,7 @@ const role_details = {
       'アプリケーションプールには残りますが、このロールからのアクセス権は削除されます。',
     deleted: '{{name}} はこのロールから正常に削除されました。',
     assign_title: '{{name}} にマシン間アプリを割り当てる',
-    assign_subtitle: '名前、説明、アプリIDで検索して適切なマシン間アプリを見つけます。',
-    assign_subtitle_with_union:
+    assign_subtitle:
       '名前、説明、アプリIDで検索して適切なマシン間アプリを見つけます。複数のロールが割り当てられたアプリケーションは、すべてのロールの権限を合わせたアクセス権を受け取ります。',
     assign_field: 'マシン間アプリを割り当てる',
     confirm_assign: 'マシン間アプリを割り当てる',

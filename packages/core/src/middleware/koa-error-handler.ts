@@ -5,7 +5,7 @@ import { isHttpError } from 'http-errors';
 import type { Middleware } from 'koa';
 
 import { EnvSet } from '#src/env-set/index.js';
-import RequestError from '#src/errors/RequestError/index.js';
+import RequestError, { RateLimitRequestError } from '#src/errors/RequestError/index.js';
 import { getConsoleLogFromContext } from '#src/utils/console.js';
 import { buildAppInsightsTelemetry } from '#src/utils/request.js';
 import {
@@ -56,6 +56,9 @@ export default function koaErrorHandler<
 
       if (error instanceof RequestError) {
         ctx.status = error.status;
+        if (error instanceof RateLimitRequestError && error.retryAfter !== undefined) {
+          ctx.set('Retry-After', String(error.retryAfter));
+        }
         const body = error.toBody(ctx.i18n);
         // `koaConnectorErrorHandler` reduces a `got` error before it becomes `data`; this is the
         // belt for a `RequestError` built elsewhere with the raw error, whose message may also

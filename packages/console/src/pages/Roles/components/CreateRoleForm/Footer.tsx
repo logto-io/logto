@@ -39,8 +39,7 @@ function Footer({ roleType, scopes, isCreating, onClickCreate }: Props) {
     roleType === RoleType.User ? 'userRolesLimit' : 'machineToMachineRolesLimit'
   );
 
-  // Fine-grained Management API access: exclude built-in Management API scopes from
-  // `scopesPerRoleLimit` when dev features are enabled.
+  // Exclude built-in Management API scopes from `scopesPerRoleLimit`.
   const quotaScopeCount = countQuotaScopes(scopes);
 
   const hasScopesPerRoleSurpassedLimit =

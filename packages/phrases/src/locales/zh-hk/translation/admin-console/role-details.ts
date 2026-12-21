@@ -34,6 +34,8 @@ const role_details = {
     confirm_assign: '分配權限',
     permission_assigned: '所選的權限已成功分配給此角色',
     deletion_description: '如果刪除此權限，則具有此角色的受影響用戶將失去此權限授予的訪問權限。',
+    m2m_deletion_description:
+      '如果移除此權限，此角色將不再向已分配的機器對機器應用程式授予該權限。透過其他角色獲得此權限的應用程式仍將保留該權限。',
     permission_deleted: '權限 {{name}} 已成功從此角色中刪除',
     empty: '無可用權限',
     management_api_full_access_group: '完全存取',
@@ -65,8 +67,7 @@ const role_details = {
     delete_description: '它將保留在您的應用池中，但失去此角色的授權。',
     deleted: '{{name}} 已成功從此角色中刪除',
     assign_title: '將機器對機器應用程序分配給 {{name}}',
-    assign_subtitle: '通過搜索名稱、描述或應用程序 ID 來查找合適的機器對機器應用程序。',
-    assign_subtitle_with_union:
+    assign_subtitle:
       '透過搜尋名稱、描述或應用程式 ID 來尋找合適的機器對機器應用程式。獲分配多個角色的應用程式會取得所有這些角色的合併權限。',
     assign_field: '分配機器對機器應用程序',
     confirm_assign: '分配機器對機器應用程序',

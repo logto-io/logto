@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: 'Seçilen izinler bu role başarıyla atandı',
     deletion_description:
       'Bu izin kaldırılırsa, bu role sahip etkilenen kullanıcı sahip olduğu erişimi kaybeder.',
+    m2m_deletion_description:
+      'Bu izin kaldırılırsa, bu rol artık atanan makineden makineye uygulamalara bu izni vermeyecektir. Bu izni başka bir rolden alan uygulamalar izni korumaya devam eder.',
     permission_deleted: 'İzin "{{name}}" bu rol için başarıyla kaldırıldı',
     empty: 'Mevcut izin yok',
     management_api_full_access_group: 'Tam erişim',
@@ -70,8 +72,6 @@ const role_details = {
     deleted: '{{name}} bu rolden başarıyla kaldırıldı',
     assign_title: '{{name}} için makineden makinaya uygulamaları ata',
     assign_subtitle:
-      'İsim, açıklama veya uygulama kimliği arayarak uygun makineden makinaya uygulamaları bulun.',
-    assign_subtitle_with_union:
       'Ad, açıklama veya uygulama kimliği arayarak uygun makineden makineye uygulamaları bulun. Birden fazla role atanan uygulamalar tüm bu rollerin birleşik izinlerini alır.',
     assign_field: 'Makineden makinaya uygulamaları ata',
     confirm_assign: 'Makineden makinaya uygulamaları ata',

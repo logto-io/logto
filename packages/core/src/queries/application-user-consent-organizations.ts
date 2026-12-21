@@ -6,6 +6,7 @@ import {
   type ApplicationUserConsentOrganization,
   type ConsentedOrganizationScopes,
   type ConsentedResourceScopes,
+  type UserApplicationConsent,
 } from '@logto/schemas';
 import { deduplicate, type Nullable } from '@silverhand/essentials';
 import { sql, type CommonQueryMethods } from '@silverhand/slonik';
@@ -15,6 +16,13 @@ import { conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
 
 const { table, fields } = convertToIdentifiers(ApplicationUserConsentOrganizations);
 const users = convertToIdentifiers(Users);
+
+const lockUserQuery = (userId: string) => sql`
+  select id
+  from ${users.table}
+  where ${users.fields.id} = ${userId}
+  for update
+`;
 
 export type ApplicationUserConsentOrganizationScopes = {
   resourceScopes: ConsentedResourceScopes;
@@ -76,6 +84,27 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
 > {
   constructor(pool: CommonQueryMethods) {
     super(pool, ApplicationUserConsentOrganizations.table, Applications, Users, Organizations);
+  }
+
+  /** Organization consent belongs to the user and application, even after the last grant expires. */
+  async findApplicationConsentsByUserId(userId: string) {
+    const applications = convertToIdentifiers(Applications, true);
+    const organizations = convertToIdentifiers(Organizations, true);
+
+    return this.pool.any<UserApplicationConsent>(sql`
+      select
+        json_build_object('id', ${applications.fields.id}, 'name', ${applications.fields.name}) as application,
+        json_agg(
+          json_build_object('id', ${organizations.fields.id}, 'name', ${organizations.fields.name})
+          order by ${organizations.fields.name}, ${organizations.fields.id}
+        ) as organizations
+      from ${table}
+      join ${applications.table} on ${fields.applicationId} = ${applications.fields.id}
+      join ${organizations.table} on ${fields.organizationId} = ${organizations.fields.id}
+      where ${fields.userId} = ${userId} and ${applications.fields.isThirdParty}
+      group by ${applications.fields.id}, ${applications.fields.name}
+      order by ${applications.fields.name}, ${applications.fields.id}
+    `);
   }
 
   /** Get a user's consented organization record for an application by primary key. */
@@ -155,13 +184,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     const { applicationId, userId, organizationId } = data;
 
     return this.pool.transaction(async (transaction) => {
-      // Lock user
-      await transaction.query(sql`
-        select id
-        from ${users.table}
-        where ${users.fields.id} = ${userId}
-        for update
-      `);
+      await transaction.query(lockUserQuery(userId));
 
       const existing = await transaction.maybeOne<ExistingConsentedScopes>(sql`
         select ${fields.resourceScopes}, ${fields.organizationScopes}
@@ -217,13 +240,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     { resourceScopes, organizationScopes }: ApplicationUserConsentOrganizationScopes
   ) {
     return this.pool.transaction(async (transaction) => {
-      // Lock user
-      await transaction.query(sql`
-        select id
-        from ${users.table}
-        where ${users.fields.id} = ${userId}
-        for update
-      `);
+      await transaction.query(lockUserQuery(userId));
 
       // Delete removed relations while keeping retained rows and their consented scopes intact
       await transaction.query(sql`
@@ -255,6 +272,17 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
           sql`, `
         )}
         on conflict do nothing
+      `);
+    });
+  }
+
+  async deleteAllByApplicationAndUser(applicationId: string, userId: string) {
+    return this.pool.transaction(async (transaction) => {
+      await transaction.query(lockUserQuery(userId));
+      await transaction.query(sql`
+        delete from ${table}
+        where ${fields.applicationId} = ${applicationId}
+        and ${fields.userId} = ${userId}
       `);
     });
   }

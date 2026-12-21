@@ -1,5 +1,6 @@
 import { ReservedResource, UserScope } from '@logto/core-kit';
 import { type ApplicationUserConsentOrganization, defaultTenantId } from '@logto/schemas';
+import { splitScope } from '@logto/shared';
 import { assert, assertEnv, conditional } from '@silverhand/essentials';
 import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 import ky from 'ky';
@@ -112,7 +113,7 @@ const findGrants = async (applicationId: string, userId: string) => {
   return grants.filter(({ payload }) => payload.clientId === applicationId);
 };
 
-const toScopeList = (scope: unknown) => (typeof scope === 'string' ? scope.split(' ') : []);
+const toScopeList = (scope: unknown) => (typeof scope === 'string' ? splitScope(scope) : []);
 
 beforeAll(async () => {
   await enableAllPasswordSignInMethods();

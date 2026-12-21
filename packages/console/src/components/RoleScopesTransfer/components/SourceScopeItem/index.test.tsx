@@ -6,7 +6,7 @@ import {
 } from '@logto/schemas';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils, resetMockEnv } from '@/test-utils/env';
 
 import SourceScopeItem from '.';
 
@@ -51,9 +51,7 @@ describe('SourceScopeItem', () => {
     expect(screen.getByTitle(scope.name)).toBeTruthy();
   });
 
-  it('shows Management API scope description in a hover tooltip when flag is on', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
+  it('shows Management API scope description in a hover tooltip', () => {
     render(<SourceScopeItem scope={managementApiScope} isSelected={false} onSelect={jest.fn()} />);
 
     const nameButton = screen.getByRole('button', { name: managementApiScope.name });
@@ -61,14 +59,5 @@ describe('SourceScopeItem', () => {
 
     fireEvent.mouseEnter(nameButton.parentElement!.parentElement!);
     expect(screen.getByText(managementApiDescription)).toBeTruthy();
-  });
-
-  it('keeps native title for Management API scopes when flag is off', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-
-    render(<SourceScopeItem scope={managementApiScope} isSelected={false} onSelect={jest.fn()} />);
-
-    expect(screen.getByTitle(managementApiScope.name)).toBeTruthy();
-    expect(screen.queryByText(managementApiDescription)).toBeNull();
   });
 });

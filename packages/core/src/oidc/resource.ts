@@ -3,17 +3,15 @@ import {
   buildBuiltInApplicationDataForTenant,
   isBuiltInApplicationId,
   isCimdClientId,
-  isManagementApi,
   type Resource,
 } from '@logto/schemas';
 import { trySafe, type Nullable } from '@silverhand/essentials';
 import { type ResourceServer } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
+import { type EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
-import { isFineGrainedManagementApiScope } from '#src/utils/resource.js';
 
 export const isReservedResource = (indicator: string): indicator is ReservedResource =>
   // eslint-disable-next-line no-restricted-syntax -- it's the best way to do it
@@ -85,41 +83,28 @@ export const findResourceScopes = async ({
     applications: { findApplicationScopesForResourceIndicator },
   } = libraries;
 
-  const resolveScopes = async (): Promise<ReadonlyArray<{ name: string; id: string }>> => {
-    if (userId) {
-      return findUserScopesForResourceIndicator(
-        userId,
-        indicator,
-        findFromOrganizations,
-        organizationId
-      );
-    }
-
-    if (applicationId && organizationId) {
-      return queries.organizations.relations.appsRoles.getApplicationResourceScopes(
-        organizationId,
-        applicationId,
-        indicator
-      );
-    }
-
-    if (applicationId) {
-      return findApplicationScopesForResourceIndicator(applicationId, indicator);
-    }
-
-    return [];
-  };
-
-  const scopes = await resolveScopes();
-
-  // Fine-grained Management API access: do not issue unreleased built-in Management API scopes
-  // when dev features are off (e.g. after backfill or during a flag rollback), while preserving
-  // `all` and any legacy custom scopes on the Management API resource.
-  if (!EnvSet.values.isDevFeaturesEnabled && isManagementApi(indicator)) {
-    return scopes.filter(({ name }) => !isFineGrainedManagementApiScope(name));
+  if (userId) {
+    return findUserScopesForResourceIndicator(
+      userId,
+      indicator,
+      findFromOrganizations,
+      organizationId
+    );
   }
 
-  return scopes;
+  if (applicationId && organizationId) {
+    return queries.organizations.relations.appsRoles.getApplicationResourceScopes(
+      organizationId,
+      applicationId,
+      indicator
+    );
+  }
+
+  if (applicationId) {
+    return findApplicationScopesForResourceIndicator(applicationId, indicator);
+  }
+
+  return [];
 };
 
 /**

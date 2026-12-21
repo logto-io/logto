@@ -43,6 +43,31 @@ const guardConnectorsQuota = async (
 };
 
 const passwordlessConnector = new Set([ConnectorType.Email, ConnectorType.Sms]);
+
+const validateSkipMfa = (type: ConnectorType, skipMfa?: boolean) => {
+  assertThat(
+    skipMfa === undefined || type === ConnectorType.Social,
+    new RequestError({ code: 'connector.unexpected_type', status: 422 })
+  );
+};
+
+const prepareConnectorConfig = (
+  config: JsonObject | undefined,
+  validate: (value: unknown) => void
+) => {
+  if (config === undefined) {
+    return {};
+  }
+
+  // Cleaning can hide invalid input (e.g. auth: null) or remove a required field.
+  validate(config);
+  // Preserve top-level `{}` when cleaning empties the config so connectors allowing `{}` stay valid.
+  const cleanedConfig = cleanDeep({ config }).config ?? {};
+  validate(cleanedConfig);
+
+  return { config: cleanedConfig };
+};
+
 const pickFactoryProperties = <T extends ConnectorFactory<typeof router>>(factory: T) => ({
   type: factory.type,
   name: factory.metadata.name.en,
@@ -78,6 +103,7 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
           metadata: true,
           syncProfile: true,
           enableTokenStorage: true,
+          skipMfa: true,
         })
         /* 
           Currently the id can not be locked until the connector is successfully created.
@@ -89,10 +115,17 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
       response: connectorResponseGuard,
       status: [200, 400, 403, 422],
     }),
-    // eslint-disable-next-line complexity
     async (ctx, next) => {
       const {
-        body: { id: proposedId, connectorId, metadata, config, syncProfile, enableTokenStorage },
+        body: {
+          id: proposedId,
+          connectorId,
+          metadata,
+          config,
+          syncProfile,
+          enableTokenStorage,
+          skipMfa,
+        },
       } = ctx.guard;
 
       const connectorFactories = await loadConnectorFactories();
@@ -108,6 +141,7 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
         });
       }
 
+      validateSkipMfa(connectorFactory.type, skipMfa);
       await guardConnectorsQuota(connectorFactory, quota);
 
       if (connectorFactory.type === ConnectorType.Social) {
@@ -150,9 +184,9 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
         );
       }
 
-      if (config) {
-        validateConfig(config, connectorFactory.configGuard);
-      }
+      const preparedConfig = prepareConnectorConfig(config, (value) => {
+        validateConfig(value, connectorFactory.configGuard);
+      });
 
       if (enableTokenStorage) {
         assertThat(
@@ -174,6 +208,12 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
       }
 
       const insertConnectorId = proposedId ?? generateStandardShortId();
+      const newConnector = {
+        id: insertConnectorId,
+        connectorId,
+        ...cleanDeep({ syncProfile, metadata, enableTokenStorage, skipMfa }),
+        ...preparedConfig,
+      };
 
       /**
        * We can have only one working email/sms connector:
@@ -184,14 +224,7 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
           .filter(({ type }) => type === connectorFactory.type)
           .map(({ metadata: { id } }) => id);
 
-        await replaceConnectorsByType(
-          {
-            id: insertConnectorId,
-            connectorId,
-            ...cleanDeep({ syncProfile, config, metadata, enableTokenStorage }),
-          },
-          connectorIdsOfSameType
-        );
+        await replaceConnectorsByType(newConnector, connectorIdsOfSameType);
 
         captureEvent(
           { tenantId: tenant.id, request: ctx.req },
@@ -199,11 +232,7 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
           pickFactoryProperties(connectorFactory)
         );
       } else {
-        await insertConnector({
-          id: insertConnectorId,
-          connectorId,
-          ...cleanDeep({ syncProfile, config, metadata, enableTokenStorage }),
-        });
+        await insertConnector(newConnector);
 
         captureEvent(
           { tenantId: tenant.id, request: ctx.req },
@@ -286,22 +315,28 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
     koaGuard({
       params: object({ id: string().min(1) }),
       body: Connectors.createGuard
-        .pick({ config: true, metadata: true, syncProfile: true, enableTokenStorage: true })
+        .pick({
+          config: true,
+          metadata: true,
+          syncProfile: true,
+          enableTokenStorage: true,
+          skipMfa: true,
+        })
         .partial(),
       response: connectorResponseGuard,
       status: [200, 400, 404, 422],
     }),
-    // eslint-disable-next-line complexity
     async (ctx, next) => {
       const {
         params: { id },
-        body: { config, metadata, syncProfile, enableTokenStorage },
+        body: { config, metadata, syncProfile, enableTokenStorage, skipMfa },
       } = ctx.guard;
 
       const { type, validateConfig, metadata: originalMetadata } = await getLogtoConnectorById(id);
 
       // Cannot modify demo connector
       assertThat(!demoConnectorIds.includes(originalMetadata.id), 'connector.not_found');
+      validateSkipMfa(type, skipMfa);
 
       assertThat(
         originalMetadata.isStandard !== true ||
@@ -340,9 +375,7 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
         );
       }
 
-      if (config) {
-        validateConfig(config);
-      }
+      const preparedConfig = prepareConnectorConfig(config, validateConfig);
 
       if (
         type === ConnectorType.Social &&
@@ -355,16 +388,11 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
 
       await updateConnector({
         set: {
-          /**
-           * `JsonObject` has all non-undefined values, and `cleanDeep` method with default settings
-           * drops all keys with undefined values, the return type of `Partial<JsonObject>` is still `JsonObject`.
-           * The type inference failed to infer this, manually assign type `JsonObject`.
-           */
-          // eslint-disable-next-line no-restricted-syntax
-          config: conditional(config && (cleanDeep(config) as JsonObject)),
+          ...preparedConfig,
           metadata: conditional(metadata && cleanDeep(metadata)),
           syncProfile,
           enableTokenStorage,
+          skipMfa,
         },
         where: { id },
         jsonbMode: 'replace',

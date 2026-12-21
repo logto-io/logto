@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: 'Los permisos seleccionados se asignaron correctamente a este rol',
     deletion_description:
       'Si se elimina este permiso, el usuario afectado con este rol perderá el acceso otorgado por este permiso.',
+    m2m_deletion_description:
+      'Si se elimina este permiso, este rol dejará de otorgarlo a las aplicaciones de máquina a máquina asignadas. Las aplicaciones que reciban este permiso de otro rol lo conservarán.',
     permission_deleted: 'El permiso "{{name}}" fue eliminado correctamente de este rol',
     empty: 'No hay permisos disponibles',
     management_api_full_access_group: 'Acceso completo',
@@ -71,8 +73,6 @@ const role_details = {
     deleted: '{{name}} se eliminó correctamente de este rol',
     assign_title: 'Asignar aplicaciones de máquina a máquina a {{name}}',
     assign_subtitle:
-      'Encuentra aplicaciones de máquina a máquina apropiadas buscando por nombre, descripción o ID de aplicación.',
-    assign_subtitle_with_union:
       'Encuentra aplicaciones de máquina a máquina adecuadas buscando por nombre, descripción o ID de aplicación. Las aplicaciones asignadas a múltiples roles reciben los permisos combinados de todos ellos.',
     assign_field: 'Asignar aplicaciones de máquina a máquina',
     confirm_assign: 'Asignar aplicaciones de máquina a máquina',

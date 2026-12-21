@@ -178,6 +178,18 @@ export const idTokenConfigGuard = z.object({
 });
 export type IdTokenConfig = z.infer<typeof idTokenConfigGuard>;
 
+/* --- OIDC conformance config --- */
+export const oidcConformanceConfigGuard = z.object({
+  /** Return `updated_at` in Unix seconds as required by OIDC Core, instead of milliseconds. */
+  updatedAtInSeconds: z.boolean().optional(),
+});
+export type OidcConformanceConfig = z.infer<typeof oidcConformanceConfigGuard>;
+
+/** Keep milliseconds for existing tenants when the row or field is absent. */
+export const legacyOidcConformanceConfig = Object.freeze({
+  updatedAtInSeconds: false,
+} satisfies Required<OidcConformanceConfig>);
+
 export const signingKeyRotationStateGuard = z.object({
   tenantCacheExpiresAt: z.number().optional(),
   signingKeyRotationAt: z.number().optional(),
@@ -207,6 +219,8 @@ export enum LogtoTenantConfigKey {
   SessionNotFoundRedirectUrl = 'sessionNotFoundRedirectUrl',
   /** ID token configuration for extended claims. */
   IdToken = 'idToken',
+  /** Tenant settings for OIDC claim formats. */
+  OidcConformance = 'oidcConformance',
   /** Tenant-scoped rotation state for staged private signing key activation. */
   SigningKeyRotationState = 'signingKeyRotationState',
   /** Internal, ops-only override of the system message send-rate-limit policy. Not exposed by any API. */
@@ -219,6 +233,7 @@ export type LogtoTenantConfigType = {
   [LogtoTenantConfigKey.CloudConnection]: CloudConnectionData;
   [LogtoTenantConfigKey.SessionNotFoundRedirectUrl]: { url: string };
   [LogtoTenantConfigKey.IdToken]: IdTokenConfig;
+  [LogtoTenantConfigKey.OidcConformance]: OidcConformanceConfig;
   [LogtoTenantConfigKey.SigningKeyRotationState]: SigningKeyRotationState;
   [LogtoTenantConfigKey.MessageRateLimitOverride]: MessageRateLimitOverride;
   [LogtoTenantConfigKey.Cimd]: CimdConfig;
@@ -231,6 +246,7 @@ export const logtoTenantConfigGuard: Readonly<{
   [LogtoTenantConfigKey.CloudConnection]: cloudConnectionDataGuard,
   [LogtoTenantConfigKey.SessionNotFoundRedirectUrl]: z.object({ url: z.string() }),
   [LogtoTenantConfigKey.IdToken]: idTokenConfigGuard,
+  [LogtoTenantConfigKey.OidcConformance]: oidcConformanceConfigGuard,
   [LogtoTenantConfigKey.SigningKeyRotationState]: signingKeyRotationStateGuard,
   [LogtoTenantConfigKey.MessageRateLimitOverride]: messageRateLimitOverrideGuard,
   [LogtoTenantConfigKey.Cimd]: cimdConfigGuard,

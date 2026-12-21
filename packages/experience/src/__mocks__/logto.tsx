@@ -133,6 +133,7 @@ export const mockSignInExperience: SignInExperience = {
   emailBlocklistPolicy: {},
   forgotPasswordMethods: [],
   hideLogtoBranding: false,
+  showLastSignInMethod: false,
   passkeySignIn: {},
   signUpProfileFields: null,
   usernamePolicy: defaultUsernamePolicy,
@@ -147,6 +148,7 @@ export const mockSignInExperienceSettings: SignInExperienceResponse = {
   privacyPolicyUrl: mockSignInExperience.privacyPolicyUrl,
   languageInfo: mockSignInExperience.languageInfo,
   hideLogtoBranding: false,
+  showLastSignInMethod: false,
   signIn: mockSignInExperience.signIn,
   signUp: {
     identifiers: [SignInIdentifier.Username],

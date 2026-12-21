@@ -1,6 +1,7 @@
-import { ConnectorError, ConnectorErrorCodes } from '@logto/connector-kit';
+import { validateConfig } from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import { pickDefault } from '@logto/shared/esm';
+import { array, object, string } from 'zod';
 
 import {
   mockMetadata,
@@ -9,6 +10,7 @@ import {
   mockLogtoConnector,
 } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import koaConnectorErrorHandler from '#src/middleware/koa-connector-error-handler.js';
 import type Queries from '#src/tenants/Queries.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -48,10 +50,11 @@ const connectorQueries = {
   updateConnector: jest.fn(),
 } satisfies Partial<Queries['connectors']>;
 const { updateConnector } = connectorQueries;
+const deleteTokenSetSecretsBySocialConnectorId = jest.fn();
 
 const tenantContext = new MockTenant(
   undefined,
-  { connectors: connectorQueries },
+  { connectors: connectorQueries, secrets: { deleteTokenSetSecretsBySocialConnectorId } },
   {
     getLogtoConnectors,
     getLogtoConnectorById,
@@ -64,11 +67,38 @@ const tenantContext = new MockTenant(
 const connectorDataRoutes = await pickDefault(import('./index.js'));
 
 describe('connector data routes', () => {
-  const connectorRequest = createRequester({ authedRoutes: connectorDataRoutes, tenantContext });
+  const connectorRequest = createRequester({
+    authedRoutes: connectorDataRoutes,
+    tenantContext,
+    middlewares: [koaConnectorErrorHandler()],
+  });
 
   describe('PATCH /connectors/:id', () => {
     afterEach(() => {
       jest.clearAllMocks();
+    });
+
+    it.each([true, false])('sets skipMfa to %s on a social connector', async (skipMfa) => {
+      const social = {
+        ...mockLogtoConnector,
+        metadata: mockMetadata,
+        type: ConnectorType.Social as const,
+      };
+      getLogtoConnectors
+        .mockResolvedValueOnce([{ ...social, dbEntry: { ...mockConnector, skipMfa: !skipMfa } }])
+        .mockResolvedValueOnce([{ ...social, dbEntry: { ...mockConnector, skipMfa } }]);
+
+      const response = await connectorRequest.patch('/connectors/id').send({ skipMfa });
+      expect(response.statusCode).toBe(200);
+      expect(updateConnector.mock.calls[0]).toMatchObject([{ set: { skipMfa } }]);
+      expect(response.body).toHaveProperty('skipMfa', skipMfa);
+    });
+
+    it.each([true, false])('rejects skipMfa=%s for SMS connectors', async (skipMfa) => {
+      getLogtoConnectors.mockResolvedValueOnce(mockLogtoConnectorList);
+      const response = await connectorRequest.patch('/connectors/id1').send({ skipMfa });
+      expect(response.statusCode).toBe(422);
+      expect(updateConnector).not.toHaveBeenCalled();
     });
 
     it('throws when connector can not be found by given connectorId (locally)', async () => {
@@ -83,23 +113,29 @@ describe('connector data routes', () => {
       expect(response).toHaveProperty('statusCode', 404);
     });
 
-    it('config validation fails', async () => {
-      getLogtoConnectors.mockResolvedValueOnce([
-        {
-          dbEntry: mockConnector,
-          metadata: mockMetadata,
-          type: ConnectorType.Sms,
-          ...mockLogtoConnector,
-          validateConfig: () => {
-            throw new ConnectorError(ConnectorErrorCodes.InvalidConfig);
+    it.each([{ clientId: 'id', customConfig: null }, { clientId: '' }])(
+      'rejects invalid config %j before disabling token storage',
+      async (config) => {
+        const guard = object({ clientId: string(), customConfig: object({}).optional() });
+        getLogtoConnectors.mockResolvedValueOnce([
+          {
+            dbEntry: mockConnector,
+            metadata: { ...mockMetadata, isTokenStorageSupported: true },
+            type: ConnectorType.Social,
+            ...mockLogtoConnector,
+            validateConfig: (value) => {
+              validateConfig(value, guard);
+            },
           },
-        },
-      ]);
-      const response = await connectorRequest
-        .patch('/connectors/id')
-        .send({ config: { cliend_id: 'client_id', client_secret: 'client_secret' } });
-      expect(response).toHaveProperty('statusCode', 500);
-    });
+        ]);
+        const response = await connectorRequest
+          .patch('/connectors/id')
+          .send({ config, enableTokenStorage: false });
+        expect(response.statusCode).toBe(400);
+        expect(updateConnector).not.toHaveBeenCalled();
+        expect(deleteTokenSetSecretsBySocialConnectorId).not.toHaveBeenCalled();
+      }
+    );
 
     it('throws when trying to update target', async () => {
       getLogtoConnectors.mockResolvedValue([
@@ -151,28 +187,79 @@ describe('connector data routes', () => {
       expect(updateConnector).toHaveBeenCalledTimes(0);
     });
 
-    it('successfully updates connector config', async () => {
+    it('drops empty nested objects and blank template rows when replacing the email connector config', async () => {
+      const guard = object({
+        host: string(),
+        auth: object({ user: string().optional(), pass: string().optional() }).optional(),
+        dkim: object({
+          domainName: string(),
+          keySelector: string(),
+          privateKey: string(),
+        }).optional(),
+        templates: array(object({ usageType: string(), content: string() })),
+      });
       getLogtoConnectors.mockResolvedValue([
         {
           dbEntry: mockConnector,
-          metadata: { ...mockMetadata, isStandard: true },
-          type: ConnectorType.Social,
+          metadata: mockMetadata,
+          type: ConnectorType.Email,
           ...mockLogtoConnector,
+          validateConfig: (value) => {
+            validateConfig(value, guard);
+          },
         },
       ]);
-      updateConnector.mockResolvedValueOnce({
-        ...mockConnector,
-        config: { cliend_id: 'client_id', client_secret: 'client_secret' },
-      });
       const response = await connectorRequest.patch('/connectors/id').send({
-        config: { cliend_id: 'client_id', client_secret: 'client_secret' },
+        config: {
+          host: 'relay',
+          auth: {},
+          dkim: { domainName: '', keySelector: '', privateKey: '' },
+          templates: [
+            { usageType: 'Register', content: 'ok' },
+            { usageType: '', content: '' },
+          ],
+        },
       });
       expect(response).toHaveProperty('statusCode', 200);
       expect(updateConnector).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'id' },
           set: {
-            config: { cliend_id: 'client_id', client_secret: 'client_secret' },
+            config: {
+              host: 'relay',
+              templates: [{ usageType: 'Register', content: 'ok' }],
+            },
+          },
+          jsonbMode: 'replace',
+        })
+      );
+    });
+
+    it('preserves top-level empty config when cleaning empties all fields', async () => {
+      const guard = object({ endpoint: string().optional() });
+      const spyValidateConfig = jest.fn((value: unknown) => {
+        validateConfig(value, guard);
+      });
+      getLogtoConnectors.mockResolvedValueOnce([
+        {
+          dbEntry: mockConnector,
+          metadata: mockMetadata,
+          type: ConnectorType.Email,
+          ...mockLogtoConnector,
+          validateConfig: spyValidateConfig,
+        },
+      ]);
+      const response = await connectorRequest.patch('/connectors/id').send({
+        config: { endpoint: '' },
+      });
+      expect(response).toHaveProperty('statusCode', 200);
+      expect(spyValidateConfig).toHaveBeenNthCalledWith(1, { endpoint: '' });
+      expect(spyValidateConfig).toHaveBeenNthCalledWith(2, {});
+      expect(updateConnector).toHaveBeenCalledWith(
+        expect.objectContaining({
+          where: { id: 'id' },
+          set: {
+            config: {},
           },
           jsonbMode: 'replace',
         })
@@ -290,6 +377,7 @@ describe('connector data routes', () => {
         },
       ]);
       const response = await connectorRequest.patch('/connectors/id').send({ syncProfile: true });
+      expect(mockLogtoConnector.validateConfig).not.toHaveBeenCalled();
       expect(updateConnector).toHaveBeenCalledWith(
         expect.objectContaining({
           where: { id: 'id' },

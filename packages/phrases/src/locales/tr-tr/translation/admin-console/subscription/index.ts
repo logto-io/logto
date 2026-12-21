@@ -58,6 +58,8 @@ const subscription = {
     how_to_reconsider: 'Yeniden düşünmeniz için ne yapabiliriz?',
   },
   downgrade_modal: {
+    messaging_credits:
+      '{{balance}} tutarındaki mesajlaşma bakiyenizin süresi dolmaz. Pro planına tekrar geçtiğinizde bakiyenizi kullanabilirsiniz. Otomatik iade yapılmaz. İade talebi için destek ekibiyle iletişime geçin.',
     title: 'Emin misiniz, düşürmek istediğinize?',
     description:
       "Eğer <targetName/>'e geçmeyi seçerseniz, önceki <currentName/> içindeki kotalara ve özelliklere artık erişiminiz olmayacağını unutmayın.",
@@ -82,7 +84,7 @@ const subscription = {
   billing_customer_modal: {
     title: 'Bir fatura hesabı seçin',
     description:
-      'Bu aboneliğin ödeme işlemleri için fatura hesabını seçin ya da yeni bir hesap başlatın. Ödeme bilgilerini bir sonraki sayfada değiştirebilirsiniz.',
+      'Mevcut bir fatura hesabı seçin veya yeni bir hesap oluşturun. Ödeme bilgilerini bir sonraki sayfada değiştirebilirsiniz.',
     account: 'Fatura hesabı',
     new_account: 'Yeni fatura hesabı',
     default_account: 'Varsayılan',

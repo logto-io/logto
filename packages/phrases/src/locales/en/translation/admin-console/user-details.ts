@@ -191,9 +191,32 @@ const user_details = {
     name_column: 'Name',
     app_id_column: 'App ID',
     access_created_at_column: 'Access created at',
+    no_active_device_authorizations: 'No active device authorizations',
     revoke_access_title: 'Revoke access?',
     revoke_access_description:
       "This will revoke the app's access to this user's account across devices. The user must reauthorize to restore access. Previously issued access tokens may remain valid until they expire.",
+    organizations: 'Organizations:',
+    show_more: 'Show {{count}} more',
+    show_less: 'Show less',
+    revoke_organization_access: 'Revoke access',
+    revoke_organization_access_title: 'Revoke {{app}}’s access to {{organization}}?',
+    revoke_organization_access_description:
+      'This revokes {{user}}’s consent for {{app}} to access {{organization}}. {{user}}’s membership and other authorizations won’t change.',
+    revoke_all: 'Revoke all access',
+    revoke_all_title: 'Revoke all access for {{app}}?',
+    revoke_all_description:
+      'This revokes {{app}}’s access to {{user}}’s account on all devices and clears all organization consents for this app. {{user}} will need to authorize it again.',
+    revoke_organizations_description:
+      'This clears all of {{user}}’s saved organization consents for {{app}}: {{organizations}}.',
+    token_warning: 'Previously issued access tokens may remain valid until they expire.',
+    revoke_organization_access_failed:
+      'Couldn’t revoke {{app}}’s access to {{organization}}. Please try again later.',
+    clear_failed: 'Couldn’t clear organization access. No device grants were revoked.',
+    grants_failed:
+      'Couldn’t revoke {{count}} device authorization for {{app}}. Please try again later.',
+    grants_failed_other:
+      'Couldn’t revoke {{count}} device authorizations for {{app}}. Please try again later.',
+    cleanup_failed: 'A grant for {{app}} was revoked, but session cleanup was incomplete.',
   },
   connections: {
     title: 'Connection',

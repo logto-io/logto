@@ -869,6 +869,10 @@ export default function initOidc(
             enabledExtendedIdTokenClaims: idTokenConfig?.enabledExtendedClaims,
           });
 
+          const oidcConformanceConfig = acceptedClaims.includes('updated_at')
+            ? await logtoConfigs.getOidcConformanceConfig()
+            : undefined;
+
           return snakecaseKeys(
             {
               /**
@@ -878,7 +882,11 @@ export default function initOidc(
                */
               sub,
               ...Object.fromEntries(
-                await getUserClaimsData(user, acceptedClaims, libraries.users, organizations)
+                await getUserClaimsData(user, acceptedClaims, {
+                  userLibrary: libraries.users,
+                  organizationQueries: organizations,
+                  updatedAtInSeconds: oidcConformanceConfig?.updatedAtInSeconds ?? false,
+                })
               ),
             },
             {

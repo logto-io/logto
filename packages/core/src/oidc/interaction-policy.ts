@@ -28,18 +28,18 @@ import { assert, conditional } from '@silverhand/essentials';
 import { errors, interactionPolicy, type KoaContextWithOIDC } from 'oidc-provider';
 
 import { EnvSet } from '#src/env-set/index.js';
+import type Libraries from '#src/tenants/Libraries.js';
+import type Queries from '#src/tenants/Queries.js';
+
+import { shouldTreatAsCimdClient } from './cimd/index.js';
+import { getHealableLegacyRejectedResourceScopes } from './legacy-grant-rejection.js';
 import {
   computeOrganizationConsentScopes,
   getEnabledOrganizationConsentConfig,
   getRequestedResourceIndicators,
   getValidRequestedOrganizationScopes,
   parseRequestedScopes,
-} from '#src/routes/interaction/consent/organization-consent-scopes.js';
-import type Libraries from '#src/tenants/Libraries.js';
-import type Queries from '#src/tenants/Queries.js';
-
-import { shouldTreatAsCimdClient } from './cimd/index.js';
-import { getHealableLegacyRejectedResourceScopes } from './legacy-grant-rejection.js';
+} from './organization-consent-scopes.js';
 import { isThirdPartyApplication } from './resource.js';
 import { readOptionalQueryString } from './utils.js';
 

@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: 'Les autorisations sélectionnées ont été attribuées avec succès à ce rôle',
     deletion_description:
       "Si cette autorisation est supprimée, l'utilisateur concerné ayant ce rôle perdra l'accès accordé par cette autorisation.",
+    m2m_deletion_description:
+      "Si cette autorisation est supprimée, ce rôle ne l'accordera plus aux applications machine-to-machine attribuées. Les applications qui reçoivent cette autorisation d'un autre rôle la conserveront.",
     permission_deleted: 'L\'autorisation "{{name}}" a été supprimée avec succès de ce rôle',
     empty: 'Aucune autorisation disponible',
     management_api_full_access_group: 'Accès complet',
@@ -71,8 +73,6 @@ const role_details = {
     deleted: '{{name}} a été supprimé avec succès de ce rôle',
     assign_title: 'Attribuer des applications machine à machine à {{name}}',
     assign_subtitle:
-      "Trouvez des applications machine à machine appropriées en recherchant par nom, description ou ID d'application.",
-    assign_subtitle_with_union:
       "Trouvez des applications machine à machine appropriées en recherchant par nom, description ou ID d'application. Les applications attribuées à plusieurs rôles reçoivent les autorisations combinées de l'ensemble de ces rôles.",
     assign_field: 'Attribuer des applications machine à machine',
     confirm_assign: 'Attribuer des applications machine à machine',

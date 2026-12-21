@@ -55,6 +55,8 @@ const subscription = {
     how_to_reconsider: '我们做些什么能让您重新考虑？',
   },
   downgrade_modal: {
+    messaging_credits:
+      '您的消息服务余额为 {{balance}}，不会过期。重新升级到 Pro 后即可继续使用。余额不会自动退还，如需退款，请联系支持团队。',
     title: '确认要降级吗？',
     description:
       '如果您选择切换到 <targetName/>，请注意您将不再可以使用以前在 <currentName/> 中的配额和功能。',
@@ -75,7 +77,7 @@ const subscription = {
   },
   billing_customer_modal: {
     title: '选择一个计费账户',
-    description: '请选择为此订阅付款的计费账户，或开始一个新的。你可以在下一页更改付款详情。',
+    description: '选择已有的计费账户或创建新账户。你可以在下一页更改付款详情。',
     account: '计费账户',
     new_account: '新计费账户',
     default_account: '默认',

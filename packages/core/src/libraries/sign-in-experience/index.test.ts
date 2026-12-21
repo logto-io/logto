@@ -29,6 +29,7 @@ import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type { SubscriptionLibrary } from '#src/libraries/subscription.js';
 import { ssoConnectorFactories } from '#src/sso/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockSsoConnectorLibrary } from '#src/test-utils/mock-libraries.js';
 
 import { createConnectorLibrary } from '../connector.js';
@@ -287,6 +288,27 @@ const setIsCloud = (isCloud: boolean) => {
   // eslint-disable-next-line @silverhand/fp/no-mutation -- Switch the environment under test.
   (EnvSet.values as { isCloud: boolean }).isCloud = isCloud;
 };
+
+describe('getFullSignInExperience() showLastSignInMethod', () => {
+  afterEach(resetDevFeaturesEnabled);
+
+  it.each([true, false])(
+    'returns the effective setting when dev features are %s',
+    async (enabled) => {
+      setDevFeaturesEnabled(enabled);
+      findDefaultSignInExperience.mockResolvedValueOnce({
+        ...mockSignInExperience,
+        showLastSignInMethod: true,
+      });
+      getLogtoConnectors.mockResolvedValueOnce([]);
+      findAllCustomProfileFields.mockResolvedValueOnce([]);
+      mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
+
+      const { showLastSignInMethod } = await getFullSignInExperience({ locale: 'en' });
+      expect(showLastSignInMethod).toBe(enabled);
+    }
+  );
+});
 
 describe('getFullSignInExperience() hideLogtoBranding', () => {
   const originalIsCloud = EnvSet.values.isCloud;

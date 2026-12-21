@@ -29,6 +29,7 @@ const connectors: Connector[] = [
     createdAt: 0,
     syncProfile: false,
     enableTokenStorage: false,
+    skipMfa: false,
     connectorId: 'id',
     metadata: {},
   },

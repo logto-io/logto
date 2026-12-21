@@ -57,6 +57,8 @@ const subscription = {
     how_to_reconsider: '다시 고려하시려면 저희가 무엇을 해야 할까요?',
   },
   downgrade_modal: {
+    messaging_credits:
+      '메시지 크레딧 잔액 {{balance}}은 만료되지 않습니다. Pro로 다시 업그레이드하면 사용할 수 있습니다. 자동으로 환불되지 않으므로 환불을 원하시면 지원팀에 문의하세요.',
     title: '다운그레이드하시겠습니까?',
     description:
       '<targetName />으로 전환하는 경우 이전에 <currentName />에 있던 할당량과 기능에 더 이상 액세스할 수 없음을 알려드립니다.',
@@ -78,7 +80,7 @@ const subscription = {
   billing_customer_modal: {
     title: '결제 계정 선택',
     description:
-      '이 구독의 결제를 담당할 계정을 선택하거나 새 계정을 시작하세요. 다음 페이지에서 결제 세부 정보를 변경할 수 있습니다.',
+      '기존 결제 계정을 선택하거나 새 계정을 만드세요. 다음 페이지에서 결제 세부 정보를 변경할 수 있습니다.',
     account: '결제 계정',
     new_account: '새 결제 계정',
     default_account: '기본값',

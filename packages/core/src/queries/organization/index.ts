@@ -322,7 +322,7 @@ export default class OrganizationQueries extends SchemaQueries<
   };
 
   constructor(pool: CommonQueryMethods) {
-    super(pool, Organizations);
+    super(pool, Organizations, { field: 'createdAt', order: 'desc' });
   }
 
   async createRoleWithScopes(

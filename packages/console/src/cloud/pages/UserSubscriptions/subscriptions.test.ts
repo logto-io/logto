@@ -99,7 +99,7 @@ const renderView = (children: ReactNode) =>
   render(
     createElement(
       MemoryRouter,
-      { future: { v7_startTransition: true, v7_relativeSplatPath: true } },
+      null,
       createElement(
         SWRConfig,
         {
@@ -116,7 +116,6 @@ const renderPage = (tab: string) =>
       MemoryRouter,
       {
         initialEntries: [`/subscriptions/${tab}`],
-        future: { v7_startTransition: true, v7_relativeSplatPath: true },
       },
       createElement(
         SWRConfig,

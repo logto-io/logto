@@ -1,6 +1,12 @@
-import { AgreeToTermsPolicy, experience, ExtraParamsKey, SignInMode } from '@logto/schemas';
+import {
+  AgreeToTermsPolicy,
+  experience,
+  ExtraParamsKey,
+  SignInMode,
+  type SignInMethodHint,
+} from '@logto/schemas';
 import { useCallback, useContext } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { Navigate, useSearchParams } from 'react-router-dom';
 
 import LandingPageLayout from '@/Layout/LandingPageLayout';
@@ -10,6 +16,7 @@ import WebAuthnContextProvider from '@/Providers/WebAuthnContextProvider';
 import PasskeySignInButton from '@/components/Button/PasskeySignInButton';
 import Divider from '@/components/Divider';
 import GoogleOneTap from '@/components/GoogleOneTap';
+import LastSignInBadge from '@/components/LastSignInBadge';
 import TextLink from '@/components/TextLink';
 import SocialSignInList from '@/containers/SocialSignInList';
 import TermsAndPrivacyCheckbox from '@/containers/TermsAndPrivacyCheckbox';
@@ -22,8 +29,13 @@ import ErrorPage from '../ErrorPage';
 
 import Main from './Main';
 import styles from './index.module.scss';
+import useLastSignInMethod from './use-last-sign-in-method';
 
-const SignInFooters = () => {
+type FooterProps = {
+  readonly lastSignInMethod?: SignInMethodHint;
+};
+
+const SignInFooters = ({ lastSignInMethod }: FooterProps) => {
   const { t } = useTranslation();
   const { termsValidation, agreeToTermsPolicy } = useTerms();
   const navigate = useNavigateWithPreservedSearchParams();
@@ -47,7 +59,7 @@ const SignInFooters = () => {
     if (agreeToTermsPolicy === AgreeToTermsPolicy.Manual && !(await termsValidation())) {
       return;
     }
-    navigate('/single-sign-on/email');
+    void navigate('/single-sign-on/email');
   }, [agreeToTermsPolicy, navigate, termsValidation]);
 
   /* Hide footers when showing Single Sign On form */
@@ -60,11 +72,15 @@ const SignInFooters = () => {
       {
         // Single Sign On footer
         singleSignOnEnabled && (
-          <>
+          <div className={styles.singleSignOnOptions}>
             <div className={styles.singleSignOn}>
-              {t('description.use')}{' '}
-              <TextLink text="action.single_sign_on" onClick={handleSsoNavigation} />
+              <Trans
+                i18nKey="description.use_single_sign_on"
+                t={t}
+                components={{ a: <TextLink onClick={handleSsoNavigation} /> }}
+              />
             </div>
+            {lastSignInMethod?.type === 'sso' && <LastSignInBadge />}
             {
               /**
                * If only SSO sign-in methods are available, display the agreement checkbox when the agreement policy is `Manual`.
@@ -75,7 +91,7 @@ const SignInFooters = () => {
                   <TermsAndPrivacyCheckbox className={styles.checkboxForSsoOnly} />
                 )
             }
-          </>
+          </div>
         )
       }
       {
@@ -92,19 +108,29 @@ const SignInFooters = () => {
         signInMethods.length > 0 && socialConnectors.length > 0 && (
           <>
             <Divider label="description.or" className={styles.divider} />
-            <SocialSignInList socialConnectors={socialConnectors} className={styles.main} />
+            <SocialSignInList
+              socialConnectors={socialConnectors}
+              className={styles.main}
+              lastUsedConnectorId={
+                lastSignInMethod?.type === 'social' ? lastSignInMethod.connectorId : undefined
+              }
+            />
           </>
         )
       }
-      {passkeySignIn?.enabled && passkeySignIn.showPasskeyButton && <PasskeySignInButton />}
+      {passkeySignIn?.enabled && passkeySignIn.showPasskeyButton && (
+        <PasskeySignInButton isLastUsed={lastSignInMethod?.type === 'passkey'} />
+      )}
     </>
   );
 };
 
 const SignIn = () => {
-  const { signInMethods, socialConnectors, signInMode } = useSieMethods();
+  const methods = useSieMethods();
+  const { signInMode } = methods;
   const { agreeToTermsPolicy } = useTerms();
   const [params] = useSearchParams();
+  const lastSignInMethod = useLastSignInMethod(methods);
 
   if (!signInMode) {
     return <ErrorPage />;
@@ -128,8 +154,8 @@ const SignIn = () => {
       <GoogleOneTap context="signin" />
       <WebAuthnContextProvider>
         <SingleSignOnFormModeContextProvider>
-          <Main signInMethods={signInMethods} socialConnectors={socialConnectors} />
-          <SignInFooters />
+          <Main lastSignInMethod={lastSignInMethod} />
+          <SignInFooters lastSignInMethod={lastSignInMethod} />
         </SingleSignOnFormModeContextProvider>
       </WebAuthnContextProvider>
       {

@@ -196,9 +196,34 @@ const user_details = {
     name_column: 'Nome',
     app_id_column: 'ID da aplicação',
     access_created_at_column: 'Acesso criado em',
+    no_active_device_authorizations: 'Sem autorizações de dispositivo ativas',
     revoke_access_title: 'Revogar acesso?',
     revoke_access_description:
       'Isto irá revogar o acesso da aplicação à conta deste utilizador em todos os dispositivos. O utilizador terá de autorizar novamente para restaurar o acesso. Os tokens de acesso emitidos anteriormente podem permanecer válidos até expirarem.',
+    organizations: 'Organizações:',
+    show_more: 'Mostrar mais {{count}}',
+    show_less: 'Mostrar menos',
+    revoke_organization_access: 'Revogar acesso',
+    revoke_organization_access_title: 'Revogar o acesso de {{app}} a {{organization}}?',
+    revoke_organization_access_description:
+      'Será revogado apenas o consentimento de {{user}} para que {{app}} aceda a {{organization}}. A adesão à organização e as restantes autorizações mantêm-se.',
+    revoke_all: 'Revogar todo o acesso',
+    revoke_all_title: 'Revogar todo o acesso de {{app}}?',
+    revoke_all_description:
+      'Será revogado o acesso de {{app}} à conta de {{user}} em todos os dispositivos e serão removidos todos os consentimentos de organizações para esta aplicação. {{user}} terá de a autorizar novamente.',
+    revoke_organizations_description:
+      'Serão removidos todos os consentimentos de organizações guardados por {{user}} para {{app}}: {{organizations}}.',
+    token_warning: 'Os tokens de acesso já emitidos podem manter-se válidos até expirarem.',
+    revoke_organization_access_failed:
+      'Não foi possível revogar o acesso de {{app}} a {{organization}}. Tente novamente mais tarde.',
+    clear_failed:
+      'Não foi possível remover os consentimentos de organizações. Não foi revogado o acesso em nenhum dispositivo.',
+    grants_failed:
+      'Não foi possível revogar {{count}} autorização de dispositivo para {{app}}. Tente novamente mais tarde.',
+    grants_failed_other:
+      'Não foi possível revogar {{count}} autorizações de dispositivos para {{app}}. Tente novamente mais tarde.',
+    cleanup_failed:
+      'Foi revogada uma autorização de {{app}}, mas a limpeza das sessões ficou incompleta.',
   },
   connections: {
     title: 'Ligação',

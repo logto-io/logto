@@ -61,6 +61,8 @@ const description = {
   continue_with_more_information: 'For added security, please complete below account details.',
   create_your_account: 'Create your account',
   sign_in_to_your_account: 'Sign in to your account',
+  last_used: 'Last used',
+  last_sign_in_method: 'Last signed in with {{method}}',
   device_activation: 'Device activation',
   device_activation_description:
     'Enter the code shown on your device. Make sure it matches, then continue to sign in to this device.',
@@ -99,7 +101,9 @@ const description = {
     number: 'numbers',
     underscore: 'underscores',
   },
+  // Deprecated: kept for backwards compatibility with existing custom phrases validation (`PUT /api/custom-phrases/:languageTag`).
   use: 'Use',
+  use_single_sign_on: 'Use <a>Single Sign-On</a>',
   single_sign_on_email_form: 'Enter your enterprise email address',
   single_sign_on_connectors_list:
     'Your enterprise has enabled Single Sign-On for the email account {{email}}. You can continue to sign in with the following SSO providers.',

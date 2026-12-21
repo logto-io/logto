@@ -100,6 +100,9 @@ const sign_up_and_sign_in = {
       link: '"企業向けSSO"',
       suffix: 'セクションをご覧ください。',
     },
+    show_last_sign_in_method: '前回のサインイン方法を表示',
+    show_last_sign_in_method_description:
+      'このブラウザーで前回使用したサインイン方法にアプリごとに印を付けます。',
     show_sso_branding_before_email_match: 'メールドメインの一致前に SSO コネクタの名前とロゴを表示',
     show_sso_branding_before_email_match_description:
       'オンの場合、メールドメインが一致する前に SSO コネクタの名前とロゴが公開サインイン設定に含まれます。オフの場合、一致後にのみ表示されます。',

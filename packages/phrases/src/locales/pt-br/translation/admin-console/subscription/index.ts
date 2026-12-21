@@ -58,6 +58,8 @@ const subscription = {
     how_to_reconsider: 'O que poderíamos fazer para você reconsiderar?',
   },
   downgrade_modal: {
+    messaging_credits:
+      'Seu saldo de mensagens de {{balance}} não expira. Você poderá usá-lo novamente quando voltar ao Pro. O reembolso não é automático. Entre em contato com o suporte para solicitá-lo.',
     title: 'Tem certeza de que deseja fazer downgrade?',
     description:
       'Se você escolher mudar para o <targetName/>, observe que você não terá mais acesso à cota e aos recursos que estavam anteriormente no <currentName/>.',
@@ -80,7 +82,7 @@ const subscription = {
   billing_customer_modal: {
     title: 'Escolha uma conta de faturamento',
     description:
-      'Selecione a conta de faturamento que paga por esta assinatura ou inicie uma nova. Você pode alterar os detalhes do pagamento na próxima página.',
+      'Selecione uma conta de faturamento existente ou crie uma nova. Você pode alterar os detalhes do pagamento na próxima página.',
     account: 'Conta de faturamento',
     new_account: 'Nova conta de faturamento',
     default_account: 'Padrão',

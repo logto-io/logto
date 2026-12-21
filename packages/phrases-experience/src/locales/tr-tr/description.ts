@@ -61,6 +61,8 @@ const description = {
     'Daha fazla güvenlik için lütfen aşağıdaki hesap ayrıntılarını tamamlayın.',
   create_your_account: 'Hesabını oluştur',
   sign_in_to_your_account: 'Hesabına giriş yap',
+  last_used: 'Son kullanılan',
+  last_sign_in_method: 'Son giriş yöntemi: {{method}}',
   device_activation: 'Cihaz etkinleştirme',
   device_activation_description:
     'Cihazınızda gösterilen kodu girin. Eşleştiğinden emin olun ve bu cihazda oturum açmaya devam edin.',
@@ -97,6 +99,7 @@ const description = {
     underscore: 'alt çizgiler',
   },
   use: 'Kullan',
+  use_single_sign_on: '<a>Tek oturum açma</a> özelliğini kullan',
   single_sign_on_email_form: 'Kurumsal e-posta adresinizi girin',
   single_sign_on_connectors_list:
     'Şirketiniz, {{email}} e-posta hesabı için Tekli Oturum Açmayı (Single Sign-On) etkinleştirdi. Aşağıdaki SSO sağlayıcıları ile oturum açmaya devam edebilirsiniz.',

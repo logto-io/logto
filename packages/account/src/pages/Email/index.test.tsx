@@ -88,10 +88,6 @@ const renderEmail = ({ pageContext, initialEntries = [emailRoute] }: EmailRender
     </LoadingContextProvider>,
     {
       initialEntries,
-      future: {
-        v7_relativeSplatPath: true,
-        v7_startTransition: true,
-      },
     },
     {
       pageContext: {

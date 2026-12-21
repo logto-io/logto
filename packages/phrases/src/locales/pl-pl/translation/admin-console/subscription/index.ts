@@ -57,6 +57,8 @@ const subscription = {
     how_to_reconsider: 'Co moglibyśmy zrobić, abyś ponownie rozważył(a) decyzję?',
   },
   downgrade_modal: {
+    messaging_credits:
+      'Środki na wiadomości w wysokości {{balance}} nie wygasają. Możesz ich ponownie użyć po powrocie do planu Pro. Zwrot nie jest automatyczny. Aby go uzyskać, skontaktuj się z pomocą techniczną.',
     title: 'Czy na pewno chcesz zdegradować?',
     description:
       'Jeśli zdecydujesz się przełączyć na <targetName/>, pamiętaj, że nie będziesz już mieć dostępu do przyznanych wcześniej limitów i funkcji w <currentName/>. ',
@@ -79,7 +81,7 @@ const subscription = {
   billing_customer_modal: {
     title: 'Wybierz konto rozliczeniowe',
     description:
-      'Wybierz konto rozliczeniowe, które płaci za tę subskrypcję, lub rozpocznij nowe. Możesz zmienić szczegóły płatności na następnej stronie.',
+      'Wybierz istniejące konto rozliczeniowe lub utwórz nowe. Możesz zmienić szczegóły płatności na następnej stronie.',
     account: 'Konto rozliczeniowe',
     new_account: 'Nowe konto rozliczeniowe',
     default_account: 'Domyślne',

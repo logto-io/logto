@@ -53,6 +53,8 @@ const description = {
   continue_with_more_information: '為保障你的帳號安全，需要你補充以下信息。',
   create_your_account: '註冊你的帳號',
   sign_in_to_your_account: '登錄你的帳號',
+  last_used: '上次登入',
+  last_sign_in_method: '上次使用{{method}}登入',
   device_activation: '裝置啟用',
   device_activation_description: '輸入你裝置上顯示的代碼。確認代碼匹配後，繼續在此裝置上登入。',
   device_activation_error_description: '輸入你裝置上顯示的代碼。',
@@ -86,6 +88,7 @@ const description = {
     underscore: '底線',
   },
   use: '使用',
+  use_single_sign_on: '使用<a>單點登錄</a>',
   single_sign_on_email_form: '輸入你的企業電子郵件地址',
   single_sign_on_connectors_list:
     '你的企業已為電子郵件帳戶{{email}}啟用單一登入。你可以繼續使用以下的SSO供應商登入。',

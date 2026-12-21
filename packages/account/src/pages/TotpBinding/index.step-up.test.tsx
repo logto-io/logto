@@ -73,7 +73,6 @@ const renderTotpBinding = () =>
     </LoadingContextProvider>,
     {
       initialEntries: [authenticatorAppRoute],
-      future: { v7_relativeSplatPath: true, v7_startTransition: true },
     },
     {
       pageContext: {

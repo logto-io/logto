@@ -21,11 +21,15 @@
                   "connectorId": {
                     "description": "The connector factory ID for creating the connector."
                   },
+                  "skipMfa": {
+                    "default": false,
+                    "description": "Whether to skip standard MFA verification and enrollment for this social connector. Explicit user or organization requirements, Adaptive MFA, and MFA requested by the app still apply."
+                  },
                   "syncProfile": {
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
                   },
                   "config": {
-                    "description": "The connector config object that will be passed to the connector. The config object should be compatible with the connector factory."
+                    "description": "The connector configuration must be valid both before and after Logto removes empty strings, empty arrays, empty objects, and null values."
                   },
                   "metadata": {
                     "description": "Custom connector metadata, will be used to overwrite the default connector factory metadata."
@@ -37,7 +41,21 @@
         },
         "responses": {
           "200": {
-            "description": "The created connector."
+            "description": "The created connector.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "skipMfa": {
+                      "description": "Whether this social connector skips standard MFA verification and enrollment."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request body or connector configuration."
           },
           "403": {
             "description": "The tenant has reached the maximum number of connectors."
@@ -59,7 +77,20 @@
         ],
         "responses": {
           "200": {
-            "description": "An array of connectors."
+            "description": "An array of connectors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "properties": {
+                      "skipMfa": {
+                        "description": "Whether this social connector skips standard MFA verification and enrollment."
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "The target only allows one connector to exist, but there are multiple connectors with this target."
@@ -73,7 +104,18 @@
         "description": "Get connector data by ID",
         "responses": {
           "200": {
-            "description": "The connector data."
+            "description": "The connector data.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "skipMfa": {
+                      "description": "Whether this social connector skips standard MFA verification and enrollment."
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "Connector not found."
@@ -88,11 +130,14 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "skipMfa": {
+                    "description": "Whether to skip standard MFA verification and enrollment for this social connector. Explicit user or organization requirements, Adaptive MFA, and MFA requested by the app still apply."
+                  },
                   "syncProfile": {
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
                   },
                   "config": {
-                    "description": "The connector config object that will be passed to the connector. The config object should be compatible with the connector factory."
+                    "description": "Replaces the entire connector configuration if provided. The configuration must be valid both before and after Logto removes empty strings, empty arrays, empty objects, and null values."
                   },
                   "metadata": {
                     "description": "Custom connector metadata, will be used to overwrite the default connector metadata."
@@ -104,7 +149,18 @@
         },
         "responses": {
           "200": {
-            "description": "The updated connector."
+            "description": "The updated connector.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "skipMfa": {
+                      "description": "Whether this social connector skips standard MFA verification and enrollment."
+                    }
+                  }
+                }
+              }
+            }
           },
           "400": {
             "description": "Invalid request body."

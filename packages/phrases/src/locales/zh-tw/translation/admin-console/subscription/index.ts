@@ -55,6 +55,8 @@ const subscription = {
     how_to_reconsider: '我們做些什麼能讓你重新考慮？',
   },
   downgrade_modal: {
+    messaging_credits:
+      '你的訊息服務餘額為 {{balance}}，不會過期。重新升級至 Pro 後即可繼續使用。餘額不會自動退還，如需退款，請聯絡支援團隊。',
     title: '你確定要降級嗎？',
     description:
       '如果你選擇切換到 <targetName/>，請注意你將不再使用之前在 <currentName/> 中的配額和功能。',
@@ -75,7 +77,7 @@ const subscription = {
   },
   billing_customer_modal: {
     title: '選擇一個付款帳戶',
-    description: '選擇支付該訂閱費用的帳戶，或者開始一個新的帳戶。你可以在下一頁更改付款詳情。',
+    description: '選擇現有的付款帳戶或建立新帳戶。你可以在下一頁更改付款詳情。',
     account: '付款帳戶',
     new_account: '新付款帳戶',
     default_account: '默認',

@@ -8,7 +8,7 @@ import {
 } from '@logto/schemas';
 import { fireEvent, render, screen } from '@testing-library/react';
 
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils, resetMockEnv } from '@/test-utils/env';
 
 import type { DetailedResourceResponse } from '../../types';
 
@@ -64,8 +64,7 @@ describe('ResourceItem', () => {
     resetMockEnv();
   });
 
-  it('groups Management API scopes with read-only shortcut when flag is on', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
+  it('groups Management API scopes with read-only shortcut', () => {
     const onSelectScopes = jest.fn();
     const expectedWriteCount =
       managementApiScopeCatalog.length - readonlyManagementApiScopes.length;
@@ -111,7 +110,6 @@ describe('ResourceItem', () => {
   });
 
   it('switches shortcut label to deselect when all read-only scopes are selected', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
     const readOnlyScopes = allManagementApiScopes.filter(({ name }) => name.startsWith('read:'));
     const onSelectScopes = jest.fn();
 
@@ -134,7 +132,6 @@ describe('ResourceItem', () => {
   });
 
   it('hides read-only shortcut when only a partial search subset is visible', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
     const partialResource: DetailedResourceResponse = {
       ...managementApiBaseResource,
       scopes: allManagementApiScopes.filter(({ name }) => name.endsWith(':users')),
@@ -160,31 +157,7 @@ describe('ResourceItem', () => {
     expect(screen.queryByRole('button', { name: /select_all_read_only_scopes/ })).toBeNull();
   });
 
-  it('renders a flat list without grouping or shortcut when flag is off', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-    const flagOffResource: DetailedResourceResponse = {
-      ...managementApiBaseResource,
-      scopes: [makeScope('scope-all', PredefinedScope.All, managementApiBaseResource)],
-      canToggleAllReadOnlyScopes: false,
-    };
-
-    render(
-      <ResourceItem
-        resource={flagOffResource}
-        selectedScopes={[]}
-        onSelectResource={jest.fn()}
-        onSelectScope={jest.fn()}
-        onSelectScopes={jest.fn()}
-      />
-    );
-
-    expect(screen.getByTitle(PredefinedScope.All)).toBeTruthy();
-    expect(screen.queryByText(/management_api_read_only_group/)).toBeNull();
-    expect(screen.queryByRole('button', { name: /select_all_read_only_scopes/ })).toBeNull();
-  });
-
-  it('does not group custom API resources even when dev features are enabled', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
+  it('does not group custom API resources', () => {
     const customResource: DetailedResourceResponse = {
       ...customApiBaseResource,
       scopes: [makeScope('custom-read', 'read:users', customApiBaseResource)],
@@ -207,7 +180,6 @@ describe('ResourceItem', () => {
   });
 
   it('renders legacy custom Management API scopes under the Other group', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
     const legacyScope = makeScope('scope-legacy', 'custom:legacy', managementApiBaseResource);
     const resourceWithLegacy: DetailedResourceResponse = {
       ...managementApiDetailedResource,
@@ -228,5 +200,57 @@ describe('ResourceItem', () => {
       screen.getByText(/role_details\.permission\.management_api_other_group \(1\)/)
     ).toBeTruthy();
     expect(screen.getByRole('button', { name: legacyScope.name })).toBeTruthy();
+  });
+
+  it('exposes false, mixed, and true aria-checked on parent checkbox by selection', () => {
+    const readOnlyScopes = allManagementApiScopes.filter(({ name }) => name.startsWith('read:'));
+
+    const { rerender } = render(
+      <ResourceItem
+        resource={managementApiDetailedResource}
+        selectedScopes={[]}
+        onSelectResource={jest.fn()}
+        onSelectScope={jest.fn()}
+        onSelectScopes={jest.fn()}
+      />
+    );
+
+    expect(screen.getAllByRole('checkbox')[0]?.getAttribute('aria-checked')).toBe('false');
+
+    rerender(
+      <ResourceItem
+        resource={managementApiDetailedResource}
+        selectedScopes={readOnlyScopes}
+        onSelectResource={jest.fn()}
+        onSelectScope={jest.fn()}
+        onSelectScopes={jest.fn()}
+      />
+    );
+
+    expect(screen.getAllByRole('checkbox')[0]?.getAttribute('aria-checked')).toBe('mixed');
+
+    rerender(
+      <ResourceItem
+        resource={managementApiDetailedResource}
+        selectedScopes={allManagementApiScopes}
+        onSelectResource={jest.fn()}
+        onSelectScope={jest.fn()}
+        onSelectScopes={jest.fn()}
+      />
+    );
+
+    expect(screen.getAllByRole('checkbox')[0]?.getAttribute('aria-checked')).toBe('true');
+
+    rerender(
+      <ResourceItem
+        resource={{ ...managementApiDetailedResource, scopes: [] }}
+        selectedScopes={[]}
+        onSelectResource={jest.fn()}
+        onSelectScope={jest.fn()}
+        onSelectScopes={jest.fn()}
+      />
+    );
+
+    expect(screen.getAllByRole('checkbox')[0]?.getAttribute('aria-checked')).toBe('false');
   });
 });

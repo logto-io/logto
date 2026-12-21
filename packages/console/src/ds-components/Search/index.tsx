@@ -34,20 +34,25 @@ function Search({
 }: Props) {
   const [inputValue, setInputValue] = useState<string>(defaultValue);
   const [minInputWidth, setMinInputWidth] = useState<number>(0);
+  const inputRef = useRef<HTMLInputElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
+  useEffect(() => {
+    setInputValue(defaultValue);
+  }, [defaultValue]);
+
+  const submitSearch = () => {
+    onSearch?.(inputValue);
+  };
+
   const handleSearchKeyPress: KeyboardEventHandler<HTMLInputElement> = (event) => {
-    if (event.key === 'Enter' && inputValue) {
-      onSearch?.(inputValue);
+    if (event.key === 'Enter') {
+      submitSearch();
     }
   };
 
   const handleSearchChange: FormEventHandler<HTMLInputElement> = (event) => {
     setInputValue(event.currentTarget.value);
-  };
-
-  const handleClick = () => {
-    onSearch?.(inputValue);
   };
 
   useEffect(() => {
@@ -64,6 +69,7 @@ function Search({
     <div className={styles.search}>
       <canvas ref={canvasRef} />
       <TextInput
+        ref={inputRef}
         className={inputClassName}
         value={inputValue}
         icon={<SearchIcon className={styles.searchIcon} />}
@@ -72,7 +78,7 @@ function Search({
         onChange={handleSearchChange}
         onKeyPress={handleSearchKeyPress}
       />
-      <Button title="general.search" onClick={handleClick} />
+      <Button title="general.search" onClick={submitSearch} />
       {isClearable && (
         <Button
           size="small"
@@ -80,6 +86,7 @@ function Search({
           title="general.clear_result"
           onClick={() => {
             setInputValue('');
+            inputRef.current?.focus();
             onClearSearch?.();
           }}
         />

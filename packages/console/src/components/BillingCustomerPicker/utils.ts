@@ -6,9 +6,9 @@ export const newBillingCustomer = 'new';
 export const defaultBillingChoice = (customers: readonly BillingCustomer[]) =>
   customers.find(({ isDefault }) => isDefault)?.customerId ?? newBillingCustomer;
 
-/** The default Customer is sent as nothing, since an absent choice already means it. */
+/** Omit the default Customer only when the API would choose it anyway. */
 export const toCustomerChoice = (
-  defaultChoice: string,
+  defaultChoice: string | undefined,
   selected: string
 ): CheckoutCustomerChoice => {
   if (selected === newBillingCustomer) {

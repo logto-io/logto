@@ -188,9 +188,32 @@ const user_details = {
     name_column: 'الاسم',
     app_id_column: 'معرّف التطبيق',
     access_created_at_column: 'تاريخ إنشاء الوصول',
+    no_active_device_authorizations: 'لا توجد تفويضات نشطة للأجهزة',
     revoke_access_title: 'إلغاء الوصول؟',
     revoke_access_description:
       'سيؤدي هذا إلى إلغاء وصول التطبيق إلى حساب هذا المستخدم عبر جميع الأجهزة. يجب على المستخدم إعادة التفويض لاستعادة الوصول. قد تظل رموز الوصول التي أُصدرت سابقًا صالحة حتى انتهاء صلاحيتها.',
+    organizations: 'المؤسسات:',
+    show_more: 'عرض {{count}} إضافية',
+    show_less: 'عرض أقل',
+    revoke_organization_access: 'إلغاء صلاحية الوصول',
+    revoke_organization_access_title: 'إلغاء صلاحية وصول {{app}} إلى {{organization}}؟',
+    revoke_organization_access_description:
+      'سيؤدي هذا إلى إلغاء موافقة {{user}} على وصول {{app}} إلى {{organization}} فقط. لن تتغير العضوية أو الأذونات الأخرى.',
+    revoke_all: 'إلغاء كل صلاحيات الوصول',
+    revoke_all_title: 'إلغاء كل صلاحيات وصول {{app}}؟',
+    revoke_all_description:
+      'سيُلغى وصول {{app}} إلى حساب {{user}} على جميع الأجهزة وستُحذف كل موافقات الوصول إلى المؤسسات لهذا التطبيق. سيحتاج {{user}} إلى منح الإذن مجددًا.',
+    revoke_organizations_description:
+      'ستُحذف كل موافقات {{user}} المحفوظة لوصول {{app}} إلى المؤسسات التالية: {{organizations}}.',
+    token_warning: 'قد تظل رموز الوصول الصادرة سابقًا صالحة حتى انتهاء صلاحيتها.',
+    revoke_organization_access_failed:
+      'تعذر إلغاء صلاحية وصول {{app}} إلى {{organization}}. يُرجى المحاولة مرة أخرى لاحقًا.',
+    clear_failed: 'تعذر حذف موافقات المؤسسات. لم يتم إلغاء أي إذن على الأجهزة.',
+    grants_failed:
+      'تعذر إلغاء بعض أذونات الأجهزة لتطبيق {{app}}. عدد الأذونات التي لم تُلغَ: {{count}}. يُرجى المحاولة مرة أخرى لاحقًا.',
+    grants_failed_other:
+      'تعذر إلغاء بعض أذونات الأجهزة لتطبيق {{app}}. عدد الأذونات التي لم تُلغَ: {{count}}. يُرجى المحاولة مرة أخرى لاحقًا.',
+    cleanup_failed: 'تم إلغاء إذن لتطبيق {{app}}، لكن لم يكتمل تنظيف بيانات الجلسة.',
   },
   connections: {
     title: 'الاتصال',

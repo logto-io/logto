@@ -18,6 +18,18 @@ import { buildInsertIntoWithPool } from '../database/insert-into.js';
 
 const { table, fields } = convertToIdentifiers(Users);
 
+const lowerCaseEachCodePoint = (value: string) =>
+  Array.from(value, (character) => character.toLowerCase()).join('');
+
+/**
+ * Whether two email addresses are equal ignoring letter case. Lower-casing the whole address and
+ * lower-casing each code point on its own differ for a word-final `Σ`, and mail libraries and IDNA
+ * each use one of them, so both must agree.
+ */
+const isSameEmailIgnoringCase = (left: string, right: string) =>
+  left.toLowerCase() === right.toLowerCase() &&
+  lowerCaseEachCodePoint(left) === lowerCaseEachCodePoint(right);
+
 /**
  * The conditions that connected with `and` operator for finding users. It supports the
  * following:
@@ -86,12 +98,17 @@ export const createUserQueries = (pool: CommonQueryMethods) => {
       }
     `);
 
-  const findUserByEmail = async (email: string) =>
-    pool.maybeOne<User>(sql`
+  const findUserByEmail = async (email: string) => {
+    const user = await pool.maybeOne<User>(sql`
       select ${sql.join(Object.values(fields), sql`,`)}
       from ${table}
       where ${fields.primaryEmailLower}=lower(${email})
     `);
+
+    // The database `lower()` depends on its locale and can fold letters that Unicode lower-casing
+    // keeps apart, such as `İ` (U+0130) into `i`.
+    return user?.primaryEmail && isSameEmailIgnoringCase(user.primaryEmail, email) ? user : null;
+  };
 
   /**
    * Find user by phone with exact match.
@@ -397,7 +414,7 @@ export const createUserQueries = (pool: CommonQueryMethods) => {
         )}
         from ${table}
         ${buildUserConditions(conditions)}
-        order by ${fields.createdAt} desc
+        order by ${fields.createdAt} desc, ${fields.id}
         limit ${limit}
         offset ${offset}
       `

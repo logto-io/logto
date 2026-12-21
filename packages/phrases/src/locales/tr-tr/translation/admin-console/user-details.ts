@@ -195,9 +195,34 @@ const user_details = {
     name_column: 'Ad',
     app_id_column: 'Uygulama Kimliği',
     access_created_at_column: 'Erişim oluşturulma zamanı',
+    no_active_device_authorizations: 'Etkin cihaz yetkilendirmesi yok',
     revoke_access_title: 'Erişim iptal edilsin mi?',
     revoke_access_description:
       'Bu işlem uygulamanın bu kullanıcının hesabına tüm cihazlardaki erişimini iptal eder. Erişimi geri yüklemek için kullanıcı yeniden yetkilendirme yapmalıdır. Daha önce verilmiş erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
+    organizations: 'Kuruluşlar:',
+    show_more: '{{count}} tane daha göster',
+    show_less: 'Daha az göster',
+    revoke_organization_access: 'Erişimi iptal et',
+    revoke_organization_access_title:
+      '{{app}} uygulamasının {{organization}} erişimi iptal edilsin mi?',
+    revoke_organization_access_description:
+      'Yalnızca {{user}} tarafından {{app}} uygulamasına verilen {{organization}} erişim izni iptal edilir. Üyelik ve diğer izinler değişmez.',
+    revoke_all: 'Tüm erişimi iptal et',
+    revoke_all_title: '{{app}} için tüm erişim iptal edilsin mi?',
+    revoke_all_description:
+      '{{app}} uygulamasının {{user}} hesabına erişimi tüm cihazlarda iptal edilir ve bu uygulamanın tüm kuruluş izinleri kaldırılır. {{user}} uygulamaya tekrar izin vermelidir.',
+    revoke_organizations_description:
+      '{{user}} tarafından {{app}} için kaydedilen tüm kuruluş izinleri kaldırılır: {{organizations}}.',
+    token_warning: 'Daha önce verilen erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
+    revoke_organization_access_failed:
+      '{{app}} uygulamasının {{organization}} erişimi iptal edilemedi. Lütfen daha sonra tekrar deneyin.',
+    clear_failed: 'Kuruluş izinleri kaldırılamadı. Cihaz erişimi iptal edilmedi.',
+    grants_failed:
+      '{{app}} için {{count}} cihaz izni iptal edilemedi. Lütfen daha sonra tekrar deneyin.',
+    grants_failed_other:
+      '{{app}} için {{count}} cihaz izni iptal edilemedi. Lütfen daha sonra tekrar deneyin.',
+    cleanup_failed:
+      '{{app}} için bir izin iptal edildi ancak oturum bilgileri tamamen temizlenemedi.',
   },
   connections: {
     title: 'Bağlantı',

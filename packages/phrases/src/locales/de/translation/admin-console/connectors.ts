@@ -18,6 +18,28 @@ const connectors = {
   placeholder_description:
     'Logto hat viele weit verbreitete Social-Sign-In-Connectoren bereitgestellt. Inzwischen können Sie mit Standardprotokollen Ihre eigenen erstellen.',
   save_and_done: 'Speichern und fertigstellen',
+  sms: {
+    setup:
+      'Senden Sie Verifizierungscodes per SMS über den integrierten Dienst von Logto oder einen Drittanbieter. <a>Mehr erfahren</a>',
+    external_setup:
+      'Verbinden Sie einen SMS-Anbieter, um Verifizierungscodes zu senden. <a>Mehr erfahren</a>',
+    charge:
+      'Bei diesem Test wird eine echte SMS gesendet. Wir belasten Ihr Prepaid-Guthaben, sobald der Anbieter die SMS annimmt, auch wenn die Zustellung später fehlschlägt.',
+    rate: '{{country}} · {{price}} pro SMS',
+    accepted: 'Vom Anbieter angenommen',
+    test_success: 'Prüfen Sie, ob die Test-SMS auf Ihrem Handy angekommen ist.',
+    paused: 'Der SMS-Versand ist pausiert, da Ihr Tageslimit bei $0 liegt.',
+    limit:
+      'Ihr verbleibendes Tagesbudget reicht für diese SMS nicht aus. Die Tagesausgaben werden um 00:00 UTC zurückgesetzt.',
+    balance: 'Ihr Prepaid-Guthaben reicht für diese SMS nicht aus.',
+    disabled: 'Der SMS-Versand ist für {{country}} nicht aktiviert.',
+    unsupported: 'Der SMS-Versand wird für {{country}} nicht unterstützt.',
+    plan: 'Für den integrierten SMS-Dienst benötigen Sie den Pro- oder Enterprise-Tarif.',
+    admin: 'Bitten Sie einen Mandantenadministrator, diese Einstellung zu ändern.',
+    edit_limit: 'Limit bearbeiten',
+    enable: 'Land aktivieren',
+    coverage: 'Unterstützte Länder anzeigen',
+  },
   type: {
     email: 'E-Mail-Connector',
     sms: 'SMS-Connector',
@@ -59,6 +81,11 @@ const connectors = {
     sync_profile_each_sign_in: 'Bei jeder Anmeldung immer synchronisieren',
     sync_profile_tip:
       'Synchronisieren Sie das Grundprofil vom Social-Provider, z. B. die Namen der Benutzer und ihre Avatare.',
+    skip_mfa: {
+      title: 'MFA überspringen',
+      description:
+        'Die standardmäßige MFA-Prüfung und -Einrichtung für diesen Konnektor überspringen. Explizite Benutzer- oder Organisationsvorgaben, Adaptive MFA und von der App angeforderte MFA gelten weiterhin.',
+    },
     enable_token_storage: {
       title: 'Speicher Tokens für dauerhaften API-Zugriff',
       description:

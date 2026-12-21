@@ -1,3 +1,4 @@
+import { parseScopeString } from './scopes.js';
 import { createTimeoutSignal, getAbortReason, normalizeTimeout } from './timeout.js';
 
 /** Indicates the number of seconds. */
@@ -21,6 +22,15 @@ export type ClientCredentialsOptions = {
   clientSecret: string;
   tokenEndpoint: string;
   tokenParams?: Record<string, string>;
+  /**
+   * When specified, validates that the OIDC token response `scope` is an order-insensitive
+   * non-empty subset of these requested scopes before caching the token.
+   *
+   * Throws `ClientCredentialsError` without caching if the returned scope set is empty or contains
+   * unexpected scopes, and logs a warning once per distinct missing-scope set when some requested
+   * scopes were not granted.
+   */
+  expectedScopes?: readonly string[];
   /**
    * The time in seconds before the access token expires to consider it valid.
    * A value greater than or equal to the token lifetime causes every call to fetch a new token,
@@ -74,6 +84,12 @@ export class ClientCredentials {
 
   private awaitingValidationAfterRefresh = false;
 
+  private readonly expectedScopes?: readonly string[];
+
+  private readonly expectedScopeSet?: ReadonlySet<string>;
+
+  private readonly warnedMissingScopes = new Set<string>();
+
   get accessTokenExpiryLeeway(): Seconds {
     return this.options.accessTokenExpiryLeeway ?? 60;
   }
@@ -82,7 +98,12 @@ export class ClientCredentials {
     return normalizeTimeout(this.options.tokenRequestTimeout);
   }
 
-  constructor(protected options: ClientCredentialsOptions) {}
+  constructor(protected options: ClientCredentialsOptions) {
+    if (options.expectedScopes !== undefined) {
+      this.expectedScopes = [...options.expectedScopes];
+      this.expectedScopeSet = new Set(options.expectedScopes);
+    }
+  }
 
   /**
    * Retrieves the access token, refreshing it if necessary.
@@ -148,7 +169,9 @@ export class ClientCredentials {
 
       try {
         // Guard against Response implementations that do not propagate request aborts to json().
-        return await Promise.race([this.requestAccessToken(signal), abort.promise]);
+        const token = await Promise.race([this.requestAccessToken(signal), abort.promise]);
+        this.validateAccessTokenScope(token);
+        return token;
       } finally {
         abort.clear();
       }
@@ -204,5 +227,42 @@ export class ClientCredentials {
       expiresAt: Math.floor(now.getTime() / 1000) + data.expires_in,
       scope: 'scope' in data && typeof data.scope === 'string' ? data.scope : undefined,
     };
+  }
+
+  private validateAccessTokenScope(token: AccessToken): void {
+    if (!this.expectedScopes || !this.expectedScopeSet) {
+      return;
+    }
+
+    const grantedScopeSet = parseScopeString(token.scope);
+
+    if (grantedScopeSet.size === 0) {
+      throw new ClientCredentialsError(
+        `None of the requested scopes were granted to this application: ${this.expectedScopes.join(' ')}. Check its machine-to-machine roles, see https://a.logto.io/m2m-mapi.`
+      );
+    }
+
+    const unexpectedScopes = [...grantedScopeSet].filter(
+      (scope) => !this.expectedScopeSet?.has(scope)
+    );
+
+    if (unexpectedScopes.length > 0) {
+      throw new ClientCredentialsError(
+        `Token response included unexpected scopes: ${unexpectedScopes.join(' ')}. Expected a non-empty subset of: ${this.expectedScopes.join(' ')}.`
+      );
+    }
+
+    const missingScopes = this.expectedScopes.filter((scope) => !grantedScopeSet.has(scope));
+
+    if (missingScopes.length > 0) {
+      const warningKey = missingScopes.join(' ');
+
+      if (!this.warnedMissingScopes.has(warningKey)) {
+        this.warnedMissingScopes.add(warningKey);
+        console.warn(
+          `The access token was granted a subset of requested scopes. Missing scopes: "${missingScopes.join(' ')}". Granted scopes: "${[...grantedScopeSet].join(' ')}". Requests requiring missing scopes may fail with 403.`
+        );
+      }
+    }
   }
 }

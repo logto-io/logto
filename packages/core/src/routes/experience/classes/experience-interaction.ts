@@ -17,6 +17,7 @@ import {
   type Mfa as MfaSettings,
   MfaFactor,
   MissingProfile,
+  OrganizationRequiredMfaPolicy,
   SignInIdentifier,
   type AuthenticationProof,
   type InteractionAuthenticationContext,
@@ -24,15 +25,23 @@ import {
   type PreRegisterEvent,
   type RequestedAuthenticationContext,
   type SignInExperience,
+  type SignInMethodHint,
   type SubjectProofConnector,
   requestedAuthenticationContextGuard,
   VerificationType,
   type User,
 } from '@logto/schemas';
 import { maskEmail, maskPhone } from '@logto/shared';
-import { conditional, pick, removeUndefinedKeys, trySafe } from '@silverhand/essentials';
+import {
+  conditional,
+  type Nullable,
+  pick,
+  removeUndefinedKeys,
+  trySafe,
+} from '@silverhand/essentials';
 import { z } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { isMfaRequiredByUser } from '#src/libraries/sign-in-experience/mfa-policy.js';
 import { buildUserPasswordPayload } from '#src/libraries/user.utils.js';
@@ -75,6 +84,7 @@ import { CaptchaValidator } from './libraries/captcha-validator.js';
 import { MfaValidator, isMfaVerificationRecord } from './libraries/mfa-validator.js';
 import {
   type MfaVerificationDecision,
+  MfaVerificationReason,
   type MfaVerificationSnapshot,
   filterPairableMfaFactors,
   mfaFactorToVerificationType,
@@ -95,7 +105,7 @@ import { UserUpdateLibrary } from './libraries/user-update-library.js';
 import { Mfa } from './mfa.js';
 import { Profile } from './profile.js';
 import { TrustedDevice } from './trusted-device.js';
-import { toUserSocialIdentityData } from './utils.js';
+import { toSignInMethodHint, toUserSocialIdentityData } from './utils.js';
 import {
   buildVerificationRecord,
   type VerificationRecord,
@@ -695,7 +705,7 @@ export default class ExperienceInteraction {
    * @throws {RequestError} with 404 if the user is not identified or not found
    * @throws {RequestError} with 403 if the mfa verification is required but not verified
    */
-  public async guardMfaVerificationStatus(log?: LogEntry) {
+  public async guardMfaVerificationStatus(log?: LogEntry): Promise<MfaVerificationReason> {
     // A requested `mfa` is a requirement of the relying party, not of the tenant's sign-in MFA
     // policy: `skipMfaOnSignIn`, an adaptive-MFA non-trigger result and a trusted device are all
     // decisions about the tenant's policy, so none of them satisfies a class the client asked for.
@@ -711,26 +721,29 @@ export default class ExperienceInteraction {
 
     if (earlyDecision) {
       log?.append({ mfaVerificationReason: earlyDecision.reason });
-      return;
+      return earlyDecision.reason;
     }
 
     const mfaSettings = await this.signInExperienceValidator.getMfaSettings();
     const adaptiveMfaResult = await this.adaptiveMfaValidator.getResult(log);
     const isRequiredByUser = await isMfaRequiredByUser(this.tenant.queries, mfaSettings, user);
 
-    const snapshot = this.buildMfaVerificationSnapshot({
-      mfaSettings,
-      user,
-      adaptiveMfaResult,
-      isMfaRequiredByUser: isRequiredByUser,
-      pursued,
-      purpose: 'verification',
-    });
+    const snapshot = {
+      ...this.buildMfaVerificationSnapshot({
+        mfaSettings,
+        user,
+        adaptiveMfaResult,
+        isMfaRequiredByUser: isRequiredByUser,
+        pursued,
+        purpose: 'verification',
+      }),
+      skipSocialMfa: await this.shouldSkipSocialMfa(mfaSettings, user, isRequiredByUser),
+    };
     const initialDecision = resolveMfaVerificationRequirement(snapshot);
 
     if (!initialDecision.required) {
       log?.append({ mfaVerificationReason: initialDecision.reason });
-      return;
+      return initialDecision.reason;
     }
 
     // Declared non-proof: a trusted device satisfies the MFA gate but proves nothing now, so it
@@ -747,7 +760,7 @@ export default class ExperienceInteraction {
     log?.append({ mfaVerificationReason: finalDecision.reason });
 
     if (!finalDecision.required) {
-      return;
+      return finalDecision.reason;
     }
 
     throw new RequestError(
@@ -1141,10 +1154,13 @@ export default class ExperienceInteraction {
       return;
     }
 
-    // Verified, only SignIn requires MFA verification, for register, it does not make sense to verify MFA
-    if (this.#interactionEvent === InteractionEvent.SignIn) {
-      await this.guardMfaVerificationStatus(log);
-    }
+    const skipSocialEnrollment =
+      this.#interactionEvent === InteractionEvent.SignIn
+        ? (await this.guardMfaVerificationStatus(log)) === MfaVerificationReason.SocialExempt
+        : await this.shouldSkipSocialMfa(
+            await this.signInExperienceValidator.getMfaSettings(),
+            user
+          );
 
     // Aggregate the authentication context this sign-in or registration achieved from the proofs
     // its touchpoints recorded. The context seeds the OIDC session so the ID token carries `acr` /
@@ -1153,6 +1169,13 @@ export default class ExperienceInteraction {
     const authenticationContext = conditional(
       aggregateAuthenticationContext(this.countedAuthenticationProofs)
     );
+
+    // Last sign-in method
+    const { showLastSignInMethod } = await this.signInExperienceValidator.getSignInExperienceData();
+    const signInMethod =
+      EnvSet.values.isDevFeaturesEnabled && showLastSignInMethod
+        ? this.getSignInMethodHint(user)
+        : undefined;
 
     // Revalidate the new profile data if any
     await this.profile.validateAvailability();
@@ -1187,7 +1210,11 @@ export default class ExperienceInteraction {
         : [];
     const requiresRequestedEnrollment = requestedEnrollmentFactors.length > 0;
 
-    if (!this.hasVerifiedSsoIdentity || isRequestedMfaUnmet || requiresRequestedEnrollment) {
+    if (
+      (!this.hasVerifiedSsoIdentity && !skipSocialEnrollment) ||
+      isRequestedMfaUnmet ||
+      requiresRequestedEnrollment
+    ) {
       await this.mfa.assertMfaFulfilled({
         asNoSkipMandatoryPolicy: isRequestedMfaUnmet || requiresRequestedEnrollment,
         ...conditional(
@@ -1350,7 +1377,7 @@ export default class ExperienceInteraction {
       }
     );
 
-    this.ctx.body = { redirectTo };
+    this.ctx.body = removeUndefinedKeys({ redirectTo, signInMethod });
 
     this.ctx.assignReleaseOnSuccessInteractionHookResult({ userId: user.id });
 
@@ -2296,6 +2323,45 @@ export default class ExperienceInteraction {
     );
   }
 
+  private getSignInMethodHint(user: User): Nullable<SignInMethodHint> {
+    const proof = this.authenticationProofs.proofs.find(
+      ({ role }) =>
+        role === AuthenticationProofRole.Identify || role === AuthenticationProofRole.Create
+    );
+    if (!proof) {
+      // Hosted username/password registration creates the user from the submitted profile
+      // without an identify or create proof.
+      if (
+        this.interactionEvent === InteractionEvent.Register &&
+        user.username &&
+        user.passwordEncrypted &&
+        user.passwordEncryptionMethod
+      ) {
+        return { type: 'identifier', identifier: SignInIdentifier.Username };
+      }
+      return null;
+    }
+
+    const record = this.verificationRecordsArray.find(({ id }) => id === proof.id);
+
+    if (record) {
+      return toSignInMethodHint(record);
+    }
+
+    // Enrollment can replace a code record. A replaced one-time token also proves
+    // email but must never be presented as a reusable email sign-in method.
+    if (
+      proof.factor === AuthenticationFactor.Email &&
+      !this.verificationRecords.has(VerificationType.OneTimeToken)
+    ) {
+      return { type: 'identifier', identifier: SignInIdentifier.Email };
+    }
+    if (proof.factor === AuthenticationFactor.Phone) {
+      return { type: 'identifier', identifier: SignInIdentifier.Phone };
+    }
+    return null;
+  }
+
   private get hasVerifiedSsoIdentity() {
     const ssoVerificationRecord = this.verificationRecords.get(VerificationType.EnterpriseSso);
 
@@ -2309,14 +2375,50 @@ export default class ExperienceInteraction {
   }
 
   private get hasVerifiedSocialIdentity() {
-    const socialVerificationRecord = this.verificationRecords.get(VerificationType.Social);
+    return Boolean(this.verifiedSocialIdentity);
+  }
 
-    return Boolean(
-      socialVerificationRecord?.isVerified &&
-        this.hasAuthenticationProof(socialVerificationRecord.id, [
+  private async shouldSkipSocialMfa(
+    mfaSettings: MfaSettings,
+    user: User,
+    isRequiredByUser?: boolean
+  ): Promise<boolean> {
+    if (!(await this.verifiedSocialIdentity?.shouldSkipMfa(user))) {
+      return false;
+    }
+
+    if (mfaSettings.factors.length === 0) {
+      return true;
+    }
+
+    if (isRequiredByUser ?? (await isMfaRequiredByUser(this.tenant.queries, mfaSettings, user))) {
+      return false;
+    }
+
+    // `isMfaRequiredByUser()` skips organizations when `organizationRequiredMfaPolicy` is not
+    // `Mandatory` (Console omits it in Mandatory and Adaptive modes), so check directly here.
+    if (mfaSettings.organizationRequiredMfaPolicy !== OrganizationRequiredMfaPolicy.Mandatory) {
+      const organizations =
+        await this.tenant.queries.organizations.relations.users.getOrganizationsByUserId(user.id);
+
+      if (organizations.some(({ isMfaRequired }) => isMfaRequired)) {
+        return false;
+      }
+    }
+
+    return true;
+  }
+
+  private get verifiedSocialIdentity() {
+    const record = this.verificationRecords.get(VerificationType.Social);
+
+    return conditional(
+      record?.isVerified &&
+        this.hasAuthenticationProof(record.id, [
           AuthenticationProofRole.Identify,
           AuthenticationProofRole.Create,
-        ])
+        ]) &&
+        record
     );
   }
 

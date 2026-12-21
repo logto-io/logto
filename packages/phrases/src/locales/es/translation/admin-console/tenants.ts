@@ -12,6 +12,68 @@ const tenants = {
     billing_history: 'Historial de facturación',
     license: 'Licencia',
   },
+  messaging: {
+    title: 'Créditos de mensajería',
+    sms_today: 'SMS de hoy',
+    last_top_up: 'Última recarga',
+    edit_limit: 'Editar límite',
+    ready: 'Listo',
+    paused: 'Envío de SMS en pausa. Tu límite diario es de $0.',
+    limit_reached: 'Se alcanzó el límite diario de SMS.',
+    reset: 'Se restablece a las {{time}}',
+    available_today: '{{amount}} disponibles hoy',
+    balance_only: 'Solo puedes gastar tu saldo disponible.',
+    balance: 'Saldo de la cartera',
+    balance_description:
+      'Créditos de prepago para el servicio de SMS integrado. Los créditos pagados no caducan.',
+    top_up: 'Recargar',
+    amount: 'Créditos a añadir (USD)',
+    platform_fee: 'Comisión de la plataforma',
+    total: 'Total antes de impuestos',
+    checkout: 'Continuar al pago',
+    amount_error: 'Introduce un importe entre {{min}} y {{max}}, con hasta dos decimales.',
+    checkout_pending:
+      'Es posible que el pago siga procesándose. Tu saldo se actualizará cuando se confirme el pago.',
+    spend_limits: 'Límites de gasto diarios',
+    spend_limits_description:
+      'Cada límite se restablece a medianoche UTC y solo detiene su propio canal.',
+    sms_limit: 'Límite diario de SMS (USD)',
+    email_limit: 'Límite diario de excedentes de correo electrónico (USD)',
+    unlimited: 'Sin límite',
+    spent_today: 'Gastado hoy: {{amount}}',
+    limit_error: 'Introduce un importe no negativo con hasta dos decimales.',
+    countries: 'Países permitidos para SMS',
+    countries_description:
+      'Solo se pueden enviar SMS a los países seleccionados. Se cobra por cada mensaje aceptado; los mensajes no entregados no son reembolsables.',
+    country: 'País o región',
+    rate: 'Tarifa (USD)',
+    unsupported: 'No compatible',
+    view_pricing: 'Ver países admitidos y precios',
+    pricing: 'Cobertura y precios de SMS',
+    pricing_description:
+      'Pro y Enterprise permiten enviar SMS. Cada mensaje aceptado se cobra por separado. Activa los destinos tras la configuración.',
+    pricing_example:
+      'Recarga mínima: {{minimum}}. Por ejemplo, {{credit}} de saldo más {{fee}} de comisión de plataforma suman {{total}} antes de impuestos.',
+    search_countries: 'Buscar por país, región o prefijo telefónico',
+    enabled_count: 'Habilitados: {{total}}',
+    no_matching_country: 'No hay países ni regiones que coincidan',
+    no_longer_supported:
+      '{{country}} ya no está disponible. Elimina este destino antes de guardar.',
+    no_countries: 'Habilita al menos un país antes de enviar SMS.',
+    empty_balance: 'Tu cartera está vacía. Recarga para enviar SMS.',
+    low_balance:
+      'Tu saldo es inferior a $5. Recarga para evitar interrupciones en el envío de SMS.',
+    manage: 'Gestionar mensajería',
+    history: 'Historial de recargas',
+    credited: 'Créditos añadidos',
+    invoice: 'Ver factura',
+    logs: 'Registros de entrega',
+    cost: 'Coste (USD)',
+    error: 'Error',
+    upsell_title: 'Logto SMS Service',
+    upsell_description:
+      'Envía SMS de verificación sin configurar un proveedor. Disponible en Pro y Enterprise con créditos de prepago.',
+  },
   license: {
     purchase_title: 'PLANES AUTOALOJADOS',
     purchase_description:

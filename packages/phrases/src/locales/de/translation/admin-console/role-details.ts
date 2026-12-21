@@ -37,6 +37,8 @@ const role_details = {
       'Die ausgewählten Berechtigungen wurden dieser Rolle erfolgreich zugewiesen',
     deletion_description:
       'Wenn diese Berechtigung entfernt wird, verliert der betroffene Benutzer mit dieser Rolle den Zugriff, der durch diese Berechtigung gewährt wurde.',
+    m2m_deletion_description:
+      'Wenn diese Berechtigung entfernt wird, gewährt diese Rolle sie zugewiesenen Maschinen-zu-Maschinen-Apps nicht mehr. Apps, die diese Berechtigung über eine andere Rolle erhalten, behalten sie.',
     permission_deleted: 'Die Berechtigung "{{name}}" wurde erfolgreich von dieser Rolle entfernt',
     empty: 'Keine Berechtigung verfügbar',
     management_api_full_access_group: 'Vollzugriff',
@@ -72,8 +74,6 @@ const role_details = {
     deleted: '{{name}} wurde erfolgreich aus dieser Rolle entfernt',
     assign_title: 'Maschinen-zu-Maschinen-Apps zu {{name}} zuweisen',
     assign_subtitle:
-      'Finden Sie geeignete Maschinen-zu-Maschinen-Apps, indem Sie nach Name, Beschreibung oder App-ID suchen.',
-    assign_subtitle_with_union:
       'Finde geeignete Maschine-zu-Maschine-Apps, indem du nach Name, Beschreibung oder App-ID suchst. Anwendungen, denen mehrere Rollen zugewiesen sind, erhalten die kombinierten Berechtigungen aller Rollen.',
     assign_field: 'Maschine-zu-Maschine-Anwendungen zuweisen',
     confirm_assign: 'Maschine-zu-Maschine-Anwendungen zuweisen',

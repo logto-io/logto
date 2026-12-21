@@ -8,6 +8,7 @@ import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import { useSWRConfig } from 'swr';
 
+import { getMessagingWalletKey, useHostedSmsAvailability } from '@/cloud/hooks/use-messaging';
 import BasicForm from '@/components/ConnectorForm/BasicForm';
 import ConfigForm from '@/components/ConnectorForm/ConfigForm';
 import GoogleOneTapCard from '@/components/ConnectorForm/GoogleOneTapCard';
@@ -21,13 +22,13 @@ import { TenantsContext } from '@/contexts/TenantsProvider';
 import useApi from '@/hooks/use-api';
 import { useConnectorFormConfigParser } from '@/hooks/use-connector-form-config-parser';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
-import { SyncProfileMode } from '@/types/connector';
 import type { ConnectorFormType } from '@/types/connector';
-import { convertResponseToForm } from '@/utils/connector-form';
+import { convertResponseToForm, getSocialConnectorSettings } from '@/utils/connector-form';
 import { trySubmitSafe } from '@/utils/form';
 import { removeFalsyValues } from '@/utils/object';
 
 import { getHostedEmailUsageKey } from '../EmailUsage/use-hosted-email-usage';
+import SmsSummary from '../SmsSummary';
 
 import EmailServiceConnectorForm from './EmailServiceConnectorForm';
 
@@ -71,28 +72,28 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
 
   const isSocialConnector = connectorType === ConnectorType.Social;
   const isEmailServiceConnector = connectorId === ServiceConnector.Email;
+  const { isEnabled: isSmsEnabled } = useHostedSmsAvailability();
+  const isSmsServiceConnector = isSmsEnabled && connectorId === ServiceConnector.Sms;
 
   const configParser = useConnectorFormConfigParser();
 
   const onSubmit = handleSubmit(
     trySubmitSafe(async (data) => {
       const { formItems, isStandard, id } = connectorData;
-      const { syncProfile, name, logo, logoDark, target, rawConfig, enableTokenStorage } = data;
+      const { name, logo, logoDark, target, rawConfig } = data;
       // Apply the raw config first to avoid losing data updated from other forms that are not
       // included in the form items.
-      // Explicitly SKIP falsy values removal logic (the last argument of `configParser()` method) for social connectors.
+      // Keep cleared fields in the parsed config (the last argument of `configParser()` method) so
+      // they override the raw config, then remove them along with other falsy values.
       const config = removeFalsyValues({
         ...rawConfig,
-        ...configParser(data, formItems, isSocialConnector),
+        ...configParser(data, formItems, true),
       });
 
-      const payload = isSocialConnector
-        ? {
-            config,
-            syncProfile: syncProfile === SyncProfileMode.EachSignIn,
-            enableTokenStorage,
-          }
-        : { config };
+      const payload = {
+        config,
+        ...conditional(isSocialConnector && getSocialConnectorSettings(data)),
+      };
       const standardConnectorPayload = {
         ...payload,
         metadata: { name: { en: name }, target, ...removeFalsyValues({ logo, logoDark }) },
@@ -120,10 +121,41 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
     if (isCloud && isEmailServiceConnector && currentTenantId) {
       void mutate(getHostedEmailUsageKey(currentTenantId));
     }
+    if (isSmsServiceConnector && currentTenantId) {
+      void mutate(getMessagingWalletKey(currentTenantId));
+    }
     if (connectorData.usage !== undefined) {
       onConnectorUpdated();
     }
-  }, [connectorData, onConnectorUpdated, isEmailServiceConnector, currentTenantId, mutate]);
+  }, [
+    connectorData,
+    onConnectorUpdated,
+    isEmailServiceConnector,
+    isSmsServiceConnector,
+    currentTenantId,
+    mutate,
+  ]);
+
+  const testConnectionCard = !isSocialConnector && !isReadOnly && (
+    <FormCard title="connector_details.test_connection">
+      <ConnectorTester
+        connectorFactoryId={connectorId}
+        connectorType={connectorType}
+        parse={() => configParser(watch(), formItems)}
+        updateUsage={updateUsage}
+      />
+    </FormCard>
+  );
+
+  if (isSmsServiceConnector) {
+    return (
+      <FormProvider {...methods}>
+        <SmsSummary key={currentTenantId} isDeleted={isDeleted}>
+          {testConnectionCard}
+        </SmsSummary>
+      </FormProvider>
+    );
+  }
 
   return (
     <FormProvider {...methods}>
@@ -171,16 +203,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
           </FormCard>
         )}
         {connectorId === GoogleConnector.factoryId && <GoogleOneTapCard />}
-        {!isSocialConnector && !isReadOnly && (
-          <FormCard title="connector_details.test_connection">
-            <ConnectorTester
-              connectorFactoryId={connectorId}
-              connectorType={connectorType}
-              parse={() => configParser(watch(), formItems)}
-              updateUsage={updateUsage}
-            />
-          </FormCard>
-        )}
+        {testConnectionCard}
       </DetailsForm>
       <UnsavedChangesAlertModal hasUnsavedChanges={!isDeleted && isDirty} />
     </FormProvider>

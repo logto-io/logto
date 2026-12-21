@@ -237,11 +237,9 @@ const application_details = {
     assign_button: 'Assign roles',
     delete_description:
       'This action will remove this role from this machine-to-machine app. The role itself will still exist, but it will no longer be associated with this machine-to-machine app.',
-    deleted: '{{name}} was successfully removed from this user.',
+    deleted: '{{name}} was successfully removed from this machine-to-machine app.',
     assign_title: 'Assign roles to {{name}}',
     assign_subtitle:
-      'Machine-to-machine apps must have machine-to-machine type of roles to access related API resources.',
-    assign_subtitle_with_union:
       'Machine-to-machine apps must have machine-to-machine roles to access related API resources. When multiple roles are assigned, the app receives the combined permissions from all of them.',
     assign_role_field: 'Assign roles',
     role_search_placeholder: 'Search by role name',

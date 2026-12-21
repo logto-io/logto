@@ -7,6 +7,12 @@ const oidc_configs = {
     'Um limite absoluto de duração a partir da criação da sessão. Independentemente da atividade, a sessão termina quando essa duração fixa expira.',
   cloud_private_key_rotation_notice:
     'No Logto Cloud, a rotação de chaves privadas entra em vigor após um período de carência de 4 horas.',
+  conformance_card_title: 'Conformidade com o OIDC',
+  conformance_card_description:
+    'Escolha se os tokens de ID e as respostas de userinfo devem seguir rigorosamente o padrão OIDC.',
+  updated_at_in_seconds: 'Retornar `updated_at` em segundos',
+  updated_at_in_seconds_description:
+    'Retorne `updated_at` em segundos desde o início da época Unix, conforme exigido pelo OIDC. Quando essa configuração está desativada, o Logto usa o formato anterior em milissegundos. A alteração dessa configuração também afeta os aplicativos SAML que mapeiam `updated_at`.',
 };
 
 export default Object.freeze(oidc_configs);

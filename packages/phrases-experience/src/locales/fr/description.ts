@@ -64,6 +64,8 @@ const description = {
     'Pour une sécurité accrue, veuillez compléter les détails du compte ci-dessous.',
   create_your_account: 'Créer votre compte',
   sign_in_to_your_account: 'Connectez-vous à votre compte',
+  last_used: 'Dernière connexion',
+  last_sign_in_method: 'Dernier accès · {{method}}',
   device_activation: "Activation de l'appareil",
   device_activation_description:
     "Entrez le code affiché sur votre appareil. Assurez-vous qu'il correspond, puis continuez pour vous connecter à cet appareil.",
@@ -103,6 +105,7 @@ const description = {
     underscore: 'traits de soulignement',
   },
   use: 'Utiliser',
+  use_single_sign_on: 'Utiliser la <a>connexion unique</a>',
   single_sign_on_email_form: "Entrez votre adresse e-mail d'entreprise",
   single_sign_on_connectors_list:
     'Votre entreprise a activé la connexion unique (Single Sign-On) pour le compte email {{email}}. Vous pouvez continuer à vous connecter avec les fournisseurs SSO suivants.',

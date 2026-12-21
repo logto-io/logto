@@ -3,6 +3,8 @@ import {
   type LocalePhraseKey,
 } from '@logto/phrases-experience/lib/types';
 
+import { isDevFeaturesEnabled } from '@/consts/env';
+
 /**
  * List of locale phrase groups that should be hidden from the experience UI language editor.
  *
@@ -40,4 +42,11 @@ export const hiddenLocalePhraseGroups: readonly LocalePhraseGroupKey[] = ['devel
  * ];
  * ```
  */
-export const hiddenLocalePhrases: readonly LocalePhraseKey[] = [];
+export const hiddenLocalePhrases: readonly LocalePhraseKey[] = [
+  // Deprecated phrase kept in built-in locales for existing custom phrases compatibility.
+  'description.use',
+  // Last sign-in method
+  ...(isDevFeaturesEnabled
+    ? []
+    : (['description.last_sign_in_method', 'description.last_used'] as const)),
+];

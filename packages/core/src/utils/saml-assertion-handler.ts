@@ -18,7 +18,8 @@ import assertThat from './assert-that.js';
 export const assignConnectorSessionResultViaJti = async (
   jti: string,
   provider: Provider,
-  connectorSession: ConnectorSession
+  connectorSession: ConnectorSession,
+  connectorId: string
 ) => {
   const interaction = await getInteractionFromProviderByJti(jti, provider);
 
@@ -37,6 +38,13 @@ export const assignConnectorSessionResultViaJti = async (
   );
 
   const { connectorSession: originalConnectorSession, ...rest } = connectorSessionResult.data;
+
+  // The stored session may have been replaced since the connector read it.
+  assertThat(
+    originalConnectorSession.connectorId === connectorId,
+    'session.connector_validation_session_not_found',
+    404
+  );
 
   await assignResultToInteraction(interaction, {
     ...rest,

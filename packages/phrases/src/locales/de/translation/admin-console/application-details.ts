@@ -248,11 +248,9 @@ const application_details = {
     assign_button: 'Rollen von Maschine zu Maschine zuweisen',
     delete_description:
       'Diese Aktion entfernt diese Rolle von dieser Maschinen-zu-Maschinen-App. Die Rolle existiert zwar weiterhin, ist jedoch nicht mehr mit dieser Maschinen-zu-Maschinen-App verknüpft.',
-    deleted: '{{name}} wurde erfolgreich von diesem Benutzer entfernt.',
+    deleted: '{{name}} wurde erfolgreich von dieser Maschinen-zu-Maschinen-App entfernt.',
     assign_title: 'Rollen an {{name}} zuweisen',
     assign_subtitle:
-      'Machine-to-Machine-Apps müssen Rollen vom Typ Machine-to-Machine haben, um auf verwandte API-Ressourcen zuzugreifen.',
-    assign_subtitle_with_union:
       'Maschine-zu-Maschine-Apps müssen über Maschine-zu-Maschine-Rollen verfügen, um auf zugehörige API-Ressourcen zuzugreifen. Wenn mehrere Rollen zugewiesen sind, erhält die App die kombinierten Berechtigungen aller Rollen.',
     assign_role_field: 'Rollen von Maschine zu Maschine zuweisen',
     role_search_placeholder: 'Nach Rollennamen suchen',

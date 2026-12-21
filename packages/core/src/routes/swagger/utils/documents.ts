@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
+import { managementApiScopeCatalog, PredefinedScope } from '@logto/schemas';
 import { condString, condArray } from '@silverhand/essentials';
 import deepmerge from 'deepmerge';
 import { findUp } from 'find-up';
@@ -117,7 +118,10 @@ export const buildManagementApiBaseDocument = (
           clientCredentials: {
             tokenUrl: '/oidc/token',
             scopes: {
-              all: 'All scopes',
+              [PredefinedScope.All]: 'All scopes',
+              ...Object.fromEntries(
+                managementApiScopeCatalog.map(({ name, description }) => [name, description])
+              ),
             },
           },
         },
@@ -183,9 +187,12 @@ export const buildExperienceApiBaseDocument = (
 });
 
 // ID parameters for account API entities.
-const userApiIdentifiableEntityNames = Object.freeze(
-  condArray<string>('profile', 'verification', 'connector', 'session', 'trusted-device', 'grant')
-);
+const getUserApiIdentifiableEntityNames = () =>
+  condArray(
+    ['profile', 'verification', 'connector', 'session', 'trusted-device', 'grant'],
+    // DEV: Incremental organization consent
+    EnvSet.values.isDevFeaturesEnabled && ['application', 'organization']
+  );
 
 export const buildUserApiBaseDocument = (
   pathMap: Map<string, OpenAPIV3.PathItemObject>,
@@ -228,7 +235,7 @@ export const buildUserApiBaseDocument = (
         },
       },
     },
-    parameters: userApiIdentifiableEntityNames.reduce(
+    parameters: getUserApiIdentifiableEntityNames().reduce(
       (previous, entityName) => ({
         ...previous,
         ...buildPathIdParameters(entityName),

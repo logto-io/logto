@@ -1,5 +1,8 @@
+/* eslint-disable max-lines -- Zod-to-OpenAPI converters stay together while grantTtlInDays is dev-feature guarded. */
 import { languages, languageTagGuard } from '@logto/language-kit';
 import {
+  CustomClientMetadataKey,
+  customClientMetadataGuard,
   jsonGuard,
   jsonObjectGuard,
   translationGuard,
@@ -31,6 +34,7 @@ import {
 } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { devFeatureSchemaExtension } from '#src/routes/swagger/utils/general.js';
 
 export const translationSchemas: Record<string, OpenAPIV3.SchemaObject> = {
   TranslationObject: {
@@ -214,6 +218,19 @@ export const zodTypeToSwagger = (
     };
   }
 
+  // DEV: Customizable grant TTL per application
+  const grantTtlInDaysGuard =
+    customClientMetadataGuard.shape[CustomClientMetadataKey.GrantTtlInDays];
+  if (config === grantTtlInDaysGuard) {
+    const grantTtlSchema: OpenAPIV3.SchemaObject & Record<typeof devFeatureSchemaExtension, true> =
+      {
+        ...zodTypeToSwagger(grantTtlInDaysGuard._def.innerType),
+        [devFeatureSchemaExtension]: true,
+      };
+
+    return grantTtlSchema;
+  }
+
   if (config instanceof ZodOptional) {
     return zodTypeToSwagger(config._def.innerType);
   }
@@ -362,3 +379,4 @@ export const zodTypeToSwagger = (
 
   throw new RequestError('swagger.invalid_zod_type', config);
 };
+/* eslint-enable max-lines */

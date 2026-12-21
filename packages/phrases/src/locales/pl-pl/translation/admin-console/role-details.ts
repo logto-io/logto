@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: 'Wybrane uprawnienia zostały pomyślnie przypisane do tej roli',
     deletion_description:
       'Jeśli to uprawnienie zostanie usunięte, dotknięty użytkownik z tą rolą straci dostęp przyznany przez to uprawnienie.',
+    m2m_deletion_description:
+      'Jeśli to uprawnienie zostanie usunięte, ta rola nie będzie go już przyznawać przypisanym aplikacjom machine-to-machine. Aplikacje, które otrzymują to uprawnienie z innej roli, zachowają je.',
     permission_deleted: 'Uprawnienie "{{name}}" zostało pomyślnie usunięte z tej roli',
     empty: 'Brak dostępnych uprawnień',
     management_api_full_access_group: 'Pełny dostęp',
@@ -71,8 +73,6 @@ const role_details = {
     deleted: '{{name}} został pomyślnie usunięty z tej roli',
     assign_title: 'Przypisz aplikacje',
     assign_subtitle:
-      'Przypisz aplikacje do tej roli. Znajdź odpowiednie aplikacje, wyszukując po nazwie, opisie lub identyfikatorze aplikacji.',
-    assign_subtitle_with_union:
       'Znajdź odpowiednie aplikacje maszyna-do-maszyny, wyszukując nazwę, opis lub ID aplikacji. Aplikacje przypisane do wielu ról otrzymują połączone uprawnienia ze wszystkich z nich.',
     assign_field: 'Przypisz aplikacje',
     confirm_assign: 'Przypisz aplikacje',

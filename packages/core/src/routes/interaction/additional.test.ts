@@ -100,6 +100,7 @@ const baseProviderMock = {
 };
 
 const findUserById = jest.fn().mockResolvedValue(mockUser);
+const findDefaultSignInExperience = jest.fn().mockResolvedValue(mockSignInExperience);
 // Provide a permissive activity store so the message rate guard allows sends by default.
 const countActivities = jest.fn().mockResolvedValue(0);
 const insertActivity = jest.fn();
@@ -107,7 +108,7 @@ const tenantContext = new MockTenant(
   createMockProvider(jest.fn().mockResolvedValue(baseProviderMock)),
   {
     signInExperiences: {
-      findDefaultSignInExperience: jest.fn().mockResolvedValue(mockSignInExperience),
+      findDefaultSignInExperience,
     },
     users: {
       findUserById,
@@ -188,6 +189,18 @@ describe('interaction routes', () => {
       const response = await sessionRequest.post(path).send({ email: 'spammed@logto.io' });
 
       expect(response.status).toEqual(429);
+      expect(sendVerificationCodeToIdentifier).not.toBeCalled();
+    });
+
+    it('should not send a verification code without CAPTCHA when it is enabled', async () => {
+      findDefaultSignInExperience.mockResolvedValueOnce({
+        ...mockSignInExperience,
+        captchaPolicy: { enabled: true },
+      });
+
+      const response = await sessionRequest.post(path).send({ email: 'email@logto.io' });
+
+      expect(response.status).toEqual(422);
       expect(sendVerificationCodeToIdentifier).not.toBeCalled();
     });
   });

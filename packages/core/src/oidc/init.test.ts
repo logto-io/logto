@@ -1072,8 +1072,12 @@ describe('RefreshToken TTL', () => {
   });
 });
 
-const findAccount = async (findUserById: () => Promise<typeof mockUser>) => {
-  const provider = createProvider(new MockTenant(undefined, { users: { findUserById } }));
+const findAccount = async (
+  findUserById: () => Promise<typeof mockUser>,
+  tenant = new MockTenant()
+) => {
+  tenant.setPartialKey('queries', 'users', { findUserById });
+  const provider = createProvider(tenant);
   const configuration = getProviderConfiguration(provider);
   return configuration.findAccount(createOidcContext({ provider, route: 'token' }), accountId);
 };
@@ -1084,6 +1088,55 @@ describe('findAccount', () => {
       accountId,
     });
   });
+
+  it.each(['id_token', 'userinfo'])(
+    'keeps milliseconds in %s when the setting is off',
+    async (use) => {
+      const account = await findAccount(async () => mockUser);
+      assert(account);
+
+      expect(await account.claims(use, 'openid profile', {}, [])).toMatchObject({
+        updated_at: mockUser.updatedAt,
+      });
+    }
+  );
+
+  it.each(['id_token', 'userinfo'])(
+    'skips the conformance config read when updated_at is not accepted in %s',
+    async (use) => {
+      const tenant = new MockTenant();
+      const getConfig = jest.spyOn(tenant.logtoConfigs, 'getOidcConformanceConfig');
+      const account = await findAccount(async () => mockUser, tenant);
+      assert(account);
+
+      await account.claims(use, 'openid', {}, []);
+      await account.claims(use, 'openid profile', {}, ['updated_at']);
+      expect(getConfig).not.toHaveBeenCalled();
+    }
+  );
+
+  it.each(['id_token', 'userinfo'])(
+    'returns updated_at in whole seconds and keeps created_at in milliseconds in %s when configured',
+    async (use) => {
+      const tenant = new MockTenant();
+      const getConfig = jest
+        .spyOn(tenant.logtoConfigs, 'getOidcConformanceConfig')
+        .mockResolvedValue({
+          updatedAtInSeconds: true,
+        });
+      const account = await findAccount(
+        async () => ({ ...mockUser, updatedAt: 1_765_785_600_999 }),
+        tenant
+      );
+      assert(account);
+
+      expect(await account.claims(use, 'openid profile', {}, [])).toMatchObject({
+        updated_at: 1_765_785_600,
+        created_at: mockUser.createdAt,
+      });
+      expect(getConfig).toHaveBeenCalledTimes(1);
+    }
+  );
 
   it('should reject when the user cannot be found', async () => {
     await expect(

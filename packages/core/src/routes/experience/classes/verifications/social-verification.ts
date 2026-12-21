@@ -286,6 +286,17 @@ export class SocialVerification implements IdentifierVerificationRecord<Verifica
       : {};
   }
 
+  async shouldSkipMfa({ identities }: User): Promise<boolean> {
+    if (!this.socialUserInfo) {
+      return false;
+    }
+
+    const { dbEntry, metadata } = await this.getConnectorData();
+
+    // A related account identified for linking has not yet bound this identity.
+    return dbEntry.skipMfa && identities[metadata.target]?.userId === this.socialUserInfo.id;
+  }
+
   async getTokenSetSecret(): Promise<SocialConnectorTokenSetSecret | undefined> {
     // Not verified or token set not found
     if (!this.socialUserInfo || !this.encryptedTokenSet) {
@@ -491,7 +502,7 @@ export class SocialVerification implements IdentifierVerificationRecord<Verifica
     return this.libraries.socials.getUserInfoWithOptionalTokenResponse(
       connectorId,
       connectorData,
-      async () => getConnectorSessionResult(ctx, provider),
+      async () => getConnectorSessionResult(ctx, provider, connectorId),
       ctx
     );
   }

@@ -58,6 +58,8 @@ const subscription = {
     how_to_reconsider: 'Cosa potremmo fare per farti riconsiderare?',
   },
   downgrade_modal: {
+    messaging_credits:
+      'Il tuo credito di messaggistica di {{balance}} non scade. Potrai usarlo di nuovo quando tornerai a Pro. Il rimborso non è automatico. Contatta l’assistenza per richiederlo.',
     title: 'Sei sicuro di voler effettuare il degrado?',
     description:
       'Se scegli di passare a <targetName/>, tieni presente che non avrai più accesso al contingente e alle funzionalità che erano presenti in <currentName/>.',
@@ -80,7 +82,7 @@ const subscription = {
   billing_customer_modal: {
     title: 'Scegli un account di fatturazione',
     description:
-      "Seleziona l'account di fatturazione che paga per questo abbonamento o inizia un nuovo account. Puoi modificare i dettagli del pagamento nella pagina successiva.",
+      'Seleziona un account di fatturazione esistente o creane uno nuovo. Puoi modificare i dettagli del pagamento nella pagina successiva.',
     account: 'Account di fatturazione',
     new_account: 'Nuovo account di fatturazione',
     default_account: 'Predefinito',

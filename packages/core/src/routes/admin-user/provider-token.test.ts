@@ -11,7 +11,7 @@ import Sinon from 'sinon';
 
 import { mockUser, mockConnector, mockMetadata, mockLogtoConnector } from '#src/__mocks__/index.js';
 import { EnvSet } from '#src/env-set/index.js';
-import RequestError from '#src/errors/RequestError/index.js';
+import RequestError, { RateLimitRequestError } from '#src/errors/RequestError/index.js';
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
 import koaReadOnlyAccess from '#src/middleware/koa-read-only-access.js';
@@ -169,7 +169,7 @@ it('denies read-only credential access before reading grants or secrets and audi
 it('returns a retry delay only for refresh contention', async () => {
   const { get, retrieveAccessToken, findSecret } = setup();
   retrieveAccessToken
-    .mockRejectedValueOnce(new RequestError({ code: 'request.rate_limited', status: 429 }))
+    .mockRejectedValueOnce(new RateLimitRequestError('request.rate_limited', 1))
     .mockRejectedValueOnce(
       new RequestError({ code: 'connector.social_provider_unreachable', status: 502 })
     );
@@ -178,7 +178,8 @@ it('returns a retry delay only for refresh contention', async () => {
   const upstream = await get().expect(502);
   expect(upstream.headers).not.toHaveProperty('retry-after');
 
-  // The same error outside token retrieval has no known retry delay.
+  // A 429 outside the rate limit group carries no known retry delay, even though it shares the
+  // status and the code.
   findSecret.mockRejectedValueOnce(new RequestError({ code: 'request.rate_limited', status: 429 }));
   const unrelated = await get().expect(429);
   expect(unrelated.headers).not.toHaveProperty('retry-after');

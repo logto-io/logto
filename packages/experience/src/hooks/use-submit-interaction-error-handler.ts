@@ -77,7 +77,7 @@ const useSubmitInteractionErrorHandler = (
        * the continuation is refresh-safe and carries nothing in `location.state`.
        */
       'session.step_up.require_verification': () => {
-        navigate(stepUpRoutes.landing, { replace: true });
+        void navigate(stepUpRoutes.landing, { replace: true });
       },
     }),
     [

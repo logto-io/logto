@@ -1,4 +1,56 @@
+import { ApplicationType } from '@logto/schemas';
 import { type Nullable } from '@silverhand/essentials';
+
+import { formatSearchKeyword } from '@/utils/url';
+
+type ApplicationTab = {
+  readonly isCloud: boolean;
+  readonly isThirdPartyTab: boolean;
+};
+
+export const getApplicationTypes = ({ isCloud, isThirdPartyTab }: ApplicationTab) => {
+  const oidcTypes = [ApplicationType.Native, ApplicationType.SPA, ApplicationType.Traditional];
+
+  if (isThirdPartyTab) {
+    return oidcTypes;
+  }
+
+  return [
+    ...oidcTypes,
+    ApplicationType.MachineToMachine,
+    ...(isCloud ? [ApplicationType.Protected] : []),
+    ApplicationType.SAML,
+  ];
+};
+
+// A filtered tab always starts on page one, even if its type is unavailable on the target tab.
+export const getApplicationTabParameters = ({
+  page,
+  keyword,
+  type,
+  ...tab
+}: ApplicationTab & { page: number; keyword: string; type?: ApplicationType }): Record<
+  string,
+  string
+> => {
+  if (!keyword && !type) {
+    return page > 1 ? { page: String(page) } : {};
+  }
+
+  return {
+    ...(keyword && { keyword }),
+    ...(type && getApplicationTypes(tab).includes(type) && { type }),
+  };
+};
+
+export const getApplicationFilters = (keyword: string, type: string, types: ApplicationType[]) => {
+  const applicationType = types.find((value) => value === type);
+
+  return {
+    ...(keyword.trim() && { search: formatSearchKeyword(keyword.trim()) }),
+    ...(applicationType && { types: applicationType }),
+  };
+};
 
 type ShouldListDynamicAppOptions = {
   readonly isThirdPartyTab: boolean;

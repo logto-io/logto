@@ -60,6 +60,8 @@ const description = {
   continue_with_more_information: 'برای امنیت بیشتر، لطفاً اطلاعات حساب زیر را تکمیل کنید.',
   create_your_account: 'حساب خود را ایجاد کنید',
   sign_in_to_your_account: 'وارد حساب خود شوید',
+  last_used: 'آخرین ورود',
+  last_sign_in_method: 'آخرین ورود با {{method}}',
   device_activation: 'فعال‌سازی دستگاه',
   device_activation_description:
     'کدی که روی دستگاهتان نمایش داده می‌شود را وارد کنید. مطمئن شوید که مطابقت دارد، سپس برای ورود به این دستگاه ادامه دهید.',
@@ -99,6 +101,7 @@ const description = {
     underscore: 'زیرخط',
   },
   use: 'استفاده',
+  use_single_sign_on: 'استفاده از <a>ورود یکپارچه</a>',
   single_sign_on_email_form: 'آدرس ایمیل سازمانی خود را وارد کنید',
   single_sign_on_connectors_list:
     'سازمان شما ورود یکپارچه (SSO) را برای حساب ایمیل {{email}} فعال کرده است. می‌توانید با ارائه‌دهندگان SSO زیر ادامه دهید.',

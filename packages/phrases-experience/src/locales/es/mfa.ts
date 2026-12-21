@@ -1,6 +1,6 @@
 const mfa = {
   totp: 'OTP de la aplicación autenticadora',
-  webauthn: 'Contraseña',
+  webauthn: 'Passkey',
   backup_code: 'Código de respaldo',
   email_verification_code: 'Código de verificación por correo electrónico',
   phone_verification_code: 'Código de verificación por SMS',

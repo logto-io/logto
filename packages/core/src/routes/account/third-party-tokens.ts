@@ -19,7 +19,6 @@ import assertThat from '#src/utils/assert-that.js';
 import { decryptTokens } from '#src/utils/secret-encryption.js';
 
 import { type UserRouter, type RouterInitArgs } from '../types.js';
-import { getProviderAccessToken } from '../utils/get-provider-access-token.js';
 
 import { accountApiPrefix } from './constants.js';
 
@@ -81,7 +80,7 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
         });
       }
 
-      ctx.body = await getProviderAccessToken(ctx, libraries.providerTokens, tokenSetSecret);
+      ctx.body = await libraries.providerTokens.retrieveAccessToken(tokenSetSecret);
 
       return next();
     }
@@ -119,7 +118,7 @@ export default function thirdPartyTokensRoutes<T extends UserRouter>(
         });
       }
 
-      ctx.body = await getProviderAccessToken(ctx, libraries.providerTokens, tokenSetSecret);
+      ctx.body = await libraries.providerTokens.retrieveAccessToken(tokenSetSecret);
 
       return next();
     }

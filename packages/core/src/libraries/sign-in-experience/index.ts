@@ -315,14 +315,6 @@ export const createSignInExperienceLibrary = (
       };
     };
 
-    const getCaptchaConfig = async () => {
-      if (!signInExperience.captchaPolicy.enabled) {
-        return;
-      }
-
-      return findCaptchaPublicConfig();
-    };
-
     /**
      * Generate forgot password object based on available connectors and configured methods.
      *
@@ -370,13 +362,18 @@ export const createSignInExperienceLibrary = (
 
     return {
       ...publicSignInExperience,
+      // Last sign-in method
+      showLastSignInMethod:
+        EnvSet.values.isDevFeaturesEnabled && publicSignInExperience.showLastSignInMethod,
       hideLogtoBranding,
       socialConnectors,
       ssoConnectors,
       forgotPassword: getForgotPassword(),
       isDevelopmentTenant,
       googleOneTap: getGoogleOneTap(),
-      captchaConfig: await getCaptchaConfig(),
+      captchaConfig: signInExperience.captchaPolicy.enabled
+        ? await findCaptchaPublicConfig()
+        : undefined,
       customProfileFields: signUpCustomProfileFields,
       customProfileFieldCatalog: customProfileFields,
     };

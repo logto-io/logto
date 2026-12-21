@@ -188,9 +188,31 @@ const user_details = {
     name_column: 'نام',
     app_id_column: 'شناسه برنامه',
     access_created_at_column: 'دسترسی ایجاد شده در',
+    no_active_device_authorizations: 'هیچ مجوز فعالی برای دستگاه‌ها وجود ندارد',
     revoke_access_title: 'لغو دسترسی؟',
     revoke_access_description:
       'این کار دسترسی برنامه به حساب این کاربر در همه دستگاه‌ها را لغو می‌کند. کاربر باید دوباره مجاز کند تا دسترسی بازیابی شود. توکن‌های دسترسی صادرشده قبلی ممکن است تا زمان انقضا معتبر بمانند.',
+    organizations: 'سازمان‌ها:',
+    show_more: 'نمایش {{count}} مورد دیگر',
+    show_less: 'نمایش کمتر',
+    revoke_organization_access: 'لغو دسترسی',
+    revoke_organization_access_title: 'دسترسی {{app}} به {{organization}} لغو شود؟',
+    revoke_organization_access_description:
+      'فقط مجوزی که {{user}} برای دسترسی {{app}} به {{organization}} داده است لغو می‌شود. عضویت و سایر مجوزها تغییری نمی‌کنند.',
+    revoke_all: 'لغو همهٔ دسترسی‌ها',
+    revoke_all_title: 'همهٔ دسترسی‌های {{app}} لغو شوند؟',
+    revoke_all_description:
+      'دسترسی {{app}} به حساب {{user}} در همهٔ دستگاه‌ها لغو و همهٔ مجوزهای سازمانی این برنامه حذف می‌شود. {{user}} باید دوباره به برنامه مجوز بدهد.',
+    revoke_organizations_description:
+      'همهٔ مجوزهای سازمانی ذخیره‌شدهٔ {{user}} برای {{app}} حذف می‌شوند: {{organizations}}.',
+    token_warning: 'توکن‌های دسترسی صادرشده ممکن است تا زمان انقضا معتبر بمانند.',
+    revoke_organization_access_failed:
+      'لغو دسترسی {{app}} به {{organization}} ممکن نشد. لطفاً بعداً دوباره تلاش کنید.',
+    clear_failed: 'حذف مجوزهای سازمانی ممکن نشد. دسترسی در دستگاه‌ها لغو نشد.',
+    grants_failed: 'لغو {{count}} مجوز دستگاه برای {{app}} ممکن نشد. لطفاً بعداً دوباره تلاش کنید.',
+    grants_failed_other:
+      'لغو {{count}} مجوز دستگاه برای {{app}} ممکن نشد. لطفاً بعداً دوباره تلاش کنید.',
+    cleanup_failed: 'یک مجوز {{app}} لغو شد اما پاک‌سازی اطلاعات نشست کامل نشد.',
   },
   connections: {
     title: 'اتصال',

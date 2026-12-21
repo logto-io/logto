@@ -161,6 +161,21 @@ function BasicForm({
         />
         <div className={styles.tip}>{t('connectors.guide.sync_profile_tip')}</div>
       </FormField>
+      <FormField title="connectors.guide.skip_mfa.title">
+        <Controller
+          name="skipMfa"
+          control={control}
+          defaultValue={false}
+          render={({ field }) => (
+            <Switch
+              aria-label={t('connectors.guide.skip_mfa.title')}
+              description="connectors.guide.skip_mfa.description"
+              checked={field.value}
+              onChange={field.onChange}
+            />
+          )}
+        />
+      </FormField>
       {isTokenStorageSupported && (
         <FormField title="connectors.guide.enable_token_storage.title">
           <Controller

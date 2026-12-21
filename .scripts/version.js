@@ -19,6 +19,9 @@ run(cmd);
 // Manually run lifecycle script since changesets didn't
 run(`pnpm -r run version`);
 
+// Align the Helm chart's `appVersion` with the bumped core version
+run(`node .scripts/helm/sync-chart-version.js`);
+
 // Sanity check for prepublish scripts
 run(`pnpm -r prepack`);
 

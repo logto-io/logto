@@ -195,9 +195,34 @@ const user_details = {
     name_column: 'Nome',
     app_id_column: 'ID app',
     access_created_at_column: 'Accesso creato il',
+    no_active_device_authorizations: 'Nessuna autorizzazione attiva sui dispositivi',
     revoke_access_title: 'Revocare accesso?',
     revoke_access_description:
       "Questa azione revoca l'accesso dell'app all'account di questo utente su tutti i dispositivi. L'utente dovrà autorizzarla di nuovo per ripristinare l'accesso. I token di accesso già emessi potrebbero restare validi fino alla loro scadenza.",
+    organizations: 'Organizzazioni:',
+    show_more: 'Mostra altri {{count}}',
+    show_less: 'Mostra meno',
+    revoke_organization_access: 'Revoca accesso',
+    revoke_organization_access_title: 'Revocare l’accesso di {{app}} a {{organization}}?',
+    revoke_organization_access_description:
+      'Verrà revocato solo il consenso di {{user}} per l’accesso di {{app}} a {{organization}}. L’appartenenza e le altre autorizzazioni non cambieranno.',
+    revoke_all: 'Revoca tutti gli accessi',
+    revoke_all_title: 'Revocare tutti gli accessi di {{app}}?',
+    revoke_all_description:
+      '{{app}} perderà l’accesso all’account di {{user}} su tutti i dispositivi e tutti i consensi per le organizzazioni verranno rimossi per questa app. {{user}} dovrà autorizzarla di nuovo.',
+    revoke_organizations_description:
+      'Verranno rimossi tutti i consensi per le organizzazioni salvati da {{user}} per {{app}}: {{organizations}}.',
+    token_warning: 'I token di accesso già emessi potrebbero restare validi fino alla scadenza.',
+    revoke_organization_access_failed:
+      'Impossibile revocare l’accesso di {{app}} a {{organization}}. Riprova più tardi.',
+    clear_failed:
+      'Impossibile rimuovere i consensi per le organizzazioni. Nessun accesso è stato revocato sui dispositivi.',
+    grants_failed:
+      'Impossibile revocare {{count}} autorizzazione del dispositivo per {{app}}. Riprova più tardi.',
+    grants_failed_other:
+      'Impossibile revocare {{count}} autorizzazioni dei dispositivi per {{app}}. Riprova più tardi.',
+    cleanup_failed:
+      'È stata revocata un’autorizzazione di {{app}}, ma la pulizia delle sessioni è incompleta.',
   },
   connections: {
     title: 'Connessione',

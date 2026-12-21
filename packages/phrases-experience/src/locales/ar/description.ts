@@ -58,6 +58,8 @@ const description = {
   continue_with_more_information: 'لزيادة الأمان، يرجى استكمال تفاصيل الحساب أدناه.',
   create_your_account: 'إنشاء حسابك',
   sign_in_to_your_account: 'تسجيل الدخول إلى حسابك',
+  last_used: 'آخر تسجيل دخول',
+  last_sign_in_method: 'آخر تسجيل دخول باستخدام {{method}}',
   device_activation: 'تفعيل الجهاز',
   device_activation_description:
     'أدخل الرمز المعروض على جهازك. تأكد من تطابقه، ثم تابع لتسجيل الدخول إلى هذا الجهاز.',
@@ -97,6 +99,7 @@ const description = {
     underscore: 'الشرطات السفلية',
   },
   use: 'استخدام',
+  use_single_sign_on: 'استخدام <a>تسجيل الدخول الموحد</a>',
   single_sign_on_email_form: 'أدخل عنوان بريدك الإلكتروني الخاص بالشركة',
   single_sign_on_connectors_list:
     'لقد قامت الشركة بتمكين تسجيل الدخول الموحد لحساب البريد الإلكتروني {{email}}. يمكنك الاستمرار في تسجيل الدخول باستخدام موفرات SSO التالية.',

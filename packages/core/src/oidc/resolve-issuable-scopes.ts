@@ -1,4 +1,5 @@
 import { ReservedResource } from '@logto/core-kit';
+import { splitScope } from '@logto/shared';
 import { type Provider } from 'oidc-provider';
 
 import { EnvSet } from '#src/env-set/index.js';
@@ -205,9 +206,7 @@ export const resolveIssuableOrganizationScopes = async ({
 
   // The refresh-token grant's organization-token branch skips `grant.getResourceScopeFiltered`, and
   // the flat RT scope set can't tell an organization scope from a same-named API or OIDC scope.
-  const grantedScopes = new Set(
-    grant.getResourceScope(ReservedResource.Organization).split(' ').filter(Boolean)
-  );
+  const grantedScopes = new Set(splitScope(grant.getResourceScope(ReservedResource.Organization)));
 
   return allowedScopeNames.filter((name) => grantedScopes.has(name));
 };

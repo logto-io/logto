@@ -94,8 +94,8 @@ const sendMessage =
     // Validate and parse phone number as mainland China number
     const nationalNumber = parseMainlandChinaPhoneNumber(to);
 
-    // Remove locale from payload as it's not needed for MAS API
-    const { locale, ...filteredPayload } = payload;
+    // Remove locale and uiLocales from payload as they are not needed for MAS API
+    const { locale, uiLocales, ...filteredPayload } = payload;
 
     // Logto uses fixed 10-minute expiration time
     // min parameter is used in template: "您的验证码是${code}，有效期${min}分钟，请勿告诉他人。"

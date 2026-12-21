@@ -315,4 +315,22 @@ describe('sendMessage()', () => {
       });
     }
   );
+
+  it('should send a text/plain i18n email template as the text body', async () => {
+    const connector = await createConnector({
+      getConfig,
+      getI18nEmailTemplate: vi
+        .fn()
+        .mockResolvedValue({ ...mockGenericI18nEmailTemplate, contentType: 'text/plain' }),
+    });
+    await connector.sendMessage({
+      to: 'to@email.com',
+      type: TemplateType.Generic,
+      payload: { code: '1234' },
+    });
+    expect(vi.mocked(SESv2Client.prototype.send).mock.lastCall?.[0]).toHaveProperty(
+      'input.Content.Simple.Body',
+      { Text: { Data: 'Verification code is 1234', Charset: 'utf8' } }
+    );
+  });
 });

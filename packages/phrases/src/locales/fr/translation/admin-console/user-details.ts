@@ -197,9 +197,34 @@ const user_details = {
     name_column: 'Nom',
     app_id_column: "ID de l'application",
     access_created_at_column: 'Accès créé le',
+    no_active_device_authorizations: 'Aucune autorisation active sur les appareils',
     revoke_access_title: "Révoquer l'accès ?",
     revoke_access_description:
       "Cette action révoquera l'accès de l'application au compte de cet utilisateur sur tous les appareils. L'utilisateur devra la réautoriser pour rétablir l'accès. Les jetons d'accès déjà émis peuvent rester valides jusqu'à leur expiration.",
+    organizations: 'Organisations :',
+    show_more: 'Afficher {{count}} de plus',
+    show_less: 'Afficher moins',
+    revoke_organization_access: 'Révoquer l’accès',
+    revoke_organization_access_title: 'Révoquer l’accès de {{app}} à {{organization}} ?',
+    revoke_organization_access_description:
+      'Seule l’autorisation accordée par {{user}} à {{app}} pour accéder à {{organization}} sera révoquée. L’adhésion et les autres autorisations restent inchangées.',
+    revoke_all: 'Révoquer tous les accès',
+    revoke_all_title: 'Révoquer tous les accès de {{app}} ?',
+    revoke_all_description:
+      '{{app}} perdra l’accès au compte de {{user}} sur tous les appareils et toutes les autorisations d’organisation de cette application seront supprimées. {{user}} devra l’autoriser à nouveau.',
+    revoke_organizations_description:
+      'Toutes les autorisations d’organisation enregistrées par {{user}} pour {{app}} seront supprimées : {{organizations}}.',
+    token_warning: 'Les jetons d’accès déjà émis peuvent rester valides jusqu’à leur expiration.',
+    revoke_organization_access_failed:
+      'Impossible de révoquer l’accès de {{app}} à {{organization}}. Veuillez réessayer plus tard.',
+    clear_failed:
+      'Impossible de supprimer les autorisations d’organisation. Aucun accès sur les appareils n’a été révoqué.',
+    grants_failed:
+      'Impossible de révoquer {{count}} autorisation d’appareil pour {{app}}. Veuillez réessayer plus tard.',
+    grants_failed_other:
+      'Impossible de révoquer {{count}} autorisations d’appareils pour {{app}}. Veuillez réessayer plus tard.',
+    cleanup_failed:
+      'Une autorisation de {{app}} a été révoquée, mais le nettoyage des sessions est incomplet.',
   },
   connections: {
     title: 'Connexion',

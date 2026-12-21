@@ -1,16 +1,7 @@
-import {
-  managementApiIndicatorPattern,
-  Resources,
-  RolesScopes,
-  Scopes,
-  SearchJointMode,
-  SearchMatchMode,
-} from '@logto/schemas';
+import { RolesScopes, Scopes, SearchJointMode, SearchMatchMode } from '@logto/schemas';
 import { createMockPool, createMockQueryResult, sql } from '@silverhand/slonik';
 
 import { mockScope } from '#src/__mocks__/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
-import { fineGrainedManagementApiScopeNames } from '#src/utils/resource.js';
 import { convertToIdentifiers } from '#src/utils/sql.js';
 import type { QueryType } from '#src/utils/test-utils.js';
 import { expectSqlAssert } from '#src/utils/test-utils.js';
@@ -33,52 +24,39 @@ const {
   searchScopesByScopeIds,
 } = createScopeQueries(pool);
 
-describe('scope queries flag-off Management API scope hiding', () => {
-  const { table, fields } = convertToIdentifiers(Scopes, true);
-  const resources = convertToIdentifiers(Resources, true);
-  const rolesScopes = convertToIdentifiers(RolesScopes, true);
+const { table, fields } = convertToIdentifiers(Scopes, true);
 
-  const emptySearch = {
-    matches: [],
-    joint: SearchJointMode.Or,
-    isCaseSensitive: false,
-  };
+const emptySearch = {
+  matches: [],
+  joint: SearchJointMode.Or,
+  isCaseSensitive: false,
+};
+
+describe('scope queries', () => {
+  const rolesScopes = convertToIdentifiers(RolesScopes, true);
 
   afterEach(() => {
     mockQuery.mockClear();
-    resetDevFeaturesEnabled();
   });
 
-  it('hides built-in Management API scopes in countScopesByResourceId when dev features are off', async () => {
-    setDevFeaturesEnabled(false);
-
+  it('counts scopes by resource ID', async () => {
     const expectSql = sql`
       select count(*)
       from ${table}
-      where ${fields.resourceId}=${'res-1'}
-      and not (
-        ${fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
-        and exists (
-          select 1
-          from ${resources.table}
-          where ${resources.fields.id} = ${fields.resourceId}
-          and ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
-        )
-      )
+      where ${fields.resourceId}=$1
     `;
 
     mockQuery.mockImplementationOnce(async (querySql, values) => {
       expectSqlAssert(querySql, expectSql.sql);
-      expect(values).toEqual(expectSql.values);
+      expect(values).toEqual(['res-1']);
 
-      return createMockQueryResult([{ count: '1' }]);
+      return createMockQueryResult([{ count: '31' }]);
     });
 
-    await expect(countScopesByResourceId('res-1', emptySearch)).resolves.toEqual({ count: 1 });
+    await expect(countScopesByResourceId('res-1', emptySearch)).resolves.toEqual({ count: 31 });
   });
 
-  it('hides built-in Management API scopes and parenthesizes multi-term OR search conditions in searchScopesByResourceId when dev features are off', async () => {
-    setDevFeaturesEnabled(false);
+  it('parenthesizes multi-term OR search conditions in searchScopesByResourceId', async () => {
     const nameKeyword = '%read%';
     const idKeyword = '%';
 
@@ -86,16 +64,8 @@ describe('scope queries flag-off Management API scope hiding', () => {
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       where ${fields.resourceId}=${'res-1'}
-      and not (
-        ${fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
-        and exists (
-          select 1
-          from ${resources.table}
-          where ${resources.fields.id} = ${fields.resourceId}
-          and ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
-        )
-      )
       and ((${sql.identifier(['name'])} ~~* ${nameKeyword}) or (${sql.identifier(['id'])} ~~* ${idKeyword}))
+      order by ${fields.name}, ${fields.id}
       limit ${20}
       offset ${10}
     `;
@@ -124,22 +94,11 @@ describe('scope queries flag-off Management API scope hiding', () => {
     ).resolves.toEqual([mockScope]);
   });
 
-  it('hides built-in Management API scopes in findScopesByResourceId and findScopesByResourceIds when dev features are off', async () => {
-    setDevFeaturesEnabled(false);
-
+  it('queries scopes by resource ID and resource IDs with excludeRoleId', async () => {
     const expectByIdSql = sql`
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       where ${fields.resourceId}=${'res-1'}
-      and not (
-        ${fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
-        and exists (
-          select 1
-          from ${resources.table}
-          where ${resources.fields.id} = ${fields.resourceId}
-          and ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
-        )
-      )
     `;
 
     mockQuery.mockImplementationOnce(async (querySql, values) => {
@@ -155,15 +114,6 @@ describe('scope queries flag-off Management API scope hiding', () => {
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       where ${fields.resourceId} = any(${sql.array(['res-1', 'res-2'], 'varchar')})
-      and not (
-        ${fields.name} = any(${sql.array(fineGrainedManagementApiScopeNames, 'varchar')})
-        and exists (
-          select 1
-          from ${resources.table}
-          where ${resources.fields.id} = ${fields.resourceId}
-          and ${resources.fields.indicator} ~ ${managementApiIndicatorPattern}
-        )
-      )
       and not exists (
         select 1
         from ${rolesScopes.table}
@@ -184,28 +134,7 @@ describe('scope queries flag-off Management API scope hiding', () => {
     ]);
   });
 
-  it('does not add hidden Management API scope filter when dev features are enabled', async () => {
-    setDevFeaturesEnabled(true);
-
-    const expectSql = sql`
-      select count(*)
-      from ${table}
-      where ${fields.resourceId}=$1
-    `;
-
-    mockQuery.mockImplementationOnce(async (querySql, values) => {
-      expectSqlAssert(querySql, expectSql.sql);
-      expect(values).toEqual(['res-1']);
-
-      return createMockQueryResult([{ count: '31' }]);
-    });
-
-    await expect(countScopesByResourceId('res-1', emptySearch)).resolves.toEqual({ count: 31 });
-  });
-
-  it('keeps role-assigned scope queries unfiltered when dev features are off for rollback cleanup', async () => {
-    setDevFeaturesEnabled(false);
-
+  it('queries role-assigned scopes by scope IDs', async () => {
     const expectCountSql = sql`
       select count(*)
       from ${table}
@@ -225,6 +154,7 @@ describe('scope queries flag-off Management API scope hiding', () => {
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       where ${fields.id} in ($1)
+      order by ${fields.name}, ${fields.id}
     `;
 
     mockQuery.mockImplementationOnce(async (querySql, values) => {
@@ -235,5 +165,33 @@ describe('scope queries flag-off Management API scope hiding', () => {
     });
 
     await expect(searchScopesByScopeIds(['scope-1'], emptySearch)).resolves.toEqual([mockScope]);
+  });
+});
+
+describe('scope queries pagination ordering', () => {
+  afterEach(() => {
+    mockQuery.mockClear();
+  });
+
+  it('orders paginated searchScopesByScopeIds deterministically by name and id', async () => {
+    const expectSql = sql`
+      select ${sql.join(Object.values(fields), sql`, `)}
+      from ${table}
+      where ${fields.id} in (${'scope-1'}, ${'scope-2'})
+      order by ${fields.name}, ${fields.id}
+      limit ${20}
+      offset ${20}
+    `;
+
+    mockQuery.mockImplementationOnce(async (querySql, values) => {
+      expectSqlAssert(querySql, expectSql.sql);
+      expect(values).toEqual(expectSql.values);
+
+      return createMockQueryResult([mockScope]);
+    });
+
+    await expect(
+      searchScopesByScopeIds(['scope-1', 'scope-2'], emptySearch, 20, 20)
+    ).resolves.toEqual([mockScope]);
   });
 });

@@ -36,6 +36,8 @@ const role_details = {
     permission_assigned: 'As permissões selecionadas foram atribuídas com sucesso a esta função',
     deletion_description:
       'Se esta permissão for removida, o utilizador afetado com esta função perderá o acesso concedido por esta permissão.',
+    m2m_deletion_description:
+      'Se esta permissão for removida, esta função deixará de a conceder às aplicações entre máquinas atribuídas. As aplicações que recebem esta permissão de outra função mantê-la-ão.',
     permission_deleted: 'A permissão "{{name}}" foi removida com sucesso desta função',
     empty: 'Nenhuma permissão disponível',
     management_api_full_access_group: 'Acesso total',
@@ -71,8 +73,6 @@ const role_details = {
     deleted: '{{name}} foi removido com sucesso desta função',
     assign_title: 'Atribuir aplicações de máquina para máquina a {{name}}',
     assign_subtitle:
-      'Encontre aplicações de máquina para máquina apropriadas pesquisando por nome, descrição ou ID da aplicação.',
-    assign_subtitle_with_union:
       'Encontre aplicações máquina a máquina adequadas pesquisando por nome, descrição ou ID da aplicação. As aplicações atribuídas a várias funções recebem as permissões combinadas de todas elas.',
     assign_field: 'Atribuir aplicações de máquina para máquina',
     confirm_assign: 'Atribuir aplicações de máquina para máquina',

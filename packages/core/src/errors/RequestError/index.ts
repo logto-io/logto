@@ -88,3 +88,14 @@ export default class RequestError extends Error {
     };
   }
 }
+
+/** A rate-limited request error with HTTP status 429 and an optional retry delay in seconds. */
+export class RateLimitRequestError extends RequestError {
+  readonly retryAfter: number | undefined;
+
+  constructor(code: LogtoErrorCode, retryAfter?: number) {
+    super({ code, status: 429 });
+    this.name = 'RateLimitRequestError';
+    this.retryAfter = retryAfter;
+  }
+}

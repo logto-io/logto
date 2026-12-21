@@ -3,6 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { createMockPool, createMockQueryResult } from '@silverhand/slonik';
+import { DatabaseError } from 'pg-protocol';
 import { create } from 'tar';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import yargs from 'yargs';
@@ -13,7 +14,7 @@ import { consoleLog } from '../../../utils.js';
 import install from '../../install/index.js';
 
 import seed, { seedByPool } from './index.js';
-import { seedTables } from './tables.js';
+import { createTables, seedTables } from './tables.js';
 
 vi.mock('../../../database.js', () => ({
   createPoolAndDatabaseIfNeeded: vi.fn(),
@@ -26,7 +27,7 @@ vi.mock('../../../queries/database.js', () => ({
 vi.mock('../../../queries/logto-config.js', () => ({ doesConfigsTableExist: vi.fn() }));
 vi.mock('../alteration/index.js', () => ({ getLatestAlterationTimestamp: async () => 1 }));
 vi.mock('./tables.js', () => ({
-  createTables: async () => ({ password: '' }),
+  createTables: vi.fn(),
   seedTables: vi.fn(),
   seedCloud: vi.fn(),
   seedTest: vi.fn(),
@@ -51,6 +52,7 @@ const parseInstall = async (flags: string[]) =>
     .parseAsync(['init', '--management-api-credentials-file', 'credentials.json', ...flags]);
 
 beforeEach(() => {
+  vi.mocked(createTables).mockResolvedValue({ password: '' });
   vi.mocked(seedTables).mockResolvedValue(credentials);
 });
 
@@ -155,5 +157,28 @@ describe('OSS Management API bootstrapping', () => {
     });
     await expect(parseInstall(['--skip-seed'])).rejects.toThrow('cannot be combined');
     await expect(parseInstall(['--cloud'])).rejects.toThrow('cannot be combined');
+  });
+});
+
+describe('seedByPool()', () => {
+  it('wraps PostgreSQL 42501 CreateRole errors with CREATEROLE guidance', async () => {
+    const originalError = new DatabaseError('permission denied to create role', 0, 'error');
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- `pg-protocol` attaches SQLSTATE fields after construction
+    originalError.code = '42501';
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- `pg-protocol` attaches routine metadata after construction
+    originalError.routine = 'CreateRole';
+
+    vi.mocked(createTables).mockRejectedValueOnce(originalError);
+
+    expect.assertions(4);
+
+    try {
+      await seedByPool(createPool());
+    } catch (error: unknown) {
+      expect(error).toBeInstanceOf(Error);
+      expect((error as Error).cause).toBe(originalError);
+      expect((error as Error).message).toContain('CREATEROLE');
+      expect((error as Error).message).toContain('Cannot seed database "bootstrap_test"');
+    }
   });
 });

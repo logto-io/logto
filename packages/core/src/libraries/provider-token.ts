@@ -7,13 +7,13 @@ import {
 import { conditional } from '@silverhand/essentials';
 
 import { EnvSet } from '#src/env-set/index.js';
-import RequestError from '#src/errors/RequestError/index.js';
+import RequestError, { RateLimitRequestError } from '#src/errors/RequestError/index.js';
 import SecretQueries from '#src/queries/secret.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import assertThat from '#src/utils/assert-that.js';
 import { decryptTokens, encryptTokenResponse } from '#src/utils/secret-encryption.js';
 
-export type ProviderTokenSetSecret = SocialTokenSetSecret | EnterpriseSsoTokenSetSecret;
+type ProviderTokenSetSecret = SocialTokenSetSecret | EnterpriseSsoTokenSetSecret;
 
 export const formatTokenResponse = (
   access_token: string,
@@ -110,7 +110,10 @@ export const createProviderTokenLibrary = (
       return pending;
     }
 
-    assertThat(pendingRefreshes.size < maxConcurrentRefreshes, 'request.rate_limited', 429);
+    // This request has not called the provider, so it is safe to retry once a slot frees up.
+    if (pendingRefreshes.size >= maxConcurrentRefreshes) {
+      throw new RateLimitRequestError('request.rate_limited', 1);
+    }
     const refresh = rotateToken(tokenSetSecret);
     pendingRefreshes.set(id, refresh);
     try {

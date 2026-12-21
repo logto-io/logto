@@ -3,7 +3,7 @@ import { generateStandardId } from '@logto/shared';
 import { UniqueIntegrityConstraintViolationError } from '@silverhand/slonik';
 import { z } from 'zod';
 
-import RequestError from '#src/errors/RequestError/index.js';
+import RequestError, { RateLimitRequestError } from '#src/errors/RequestError/index.js';
 import { type CoreJobQueue } from '#src/job-queue/index.js';
 import {
   serializeWebhookRedeliveryJobPayload,
@@ -95,10 +95,7 @@ export const createRedeliverHookLog =
       countByType: async (limit) => countJobsByType(webhookJobType, limit),
     });
 
-    assertThat(
-      reservation.allowed,
-      new RequestError({ code: 'request.rate_limited', status: 429 })
-    );
+    assertThat(reservation.allowed, new RateLimitRequestError('request.rate_limited'));
 
     try {
       const pendingLog = new LogEntry(`TriggerHook.${body.event}`);

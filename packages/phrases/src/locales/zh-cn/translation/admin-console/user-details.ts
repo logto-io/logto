@@ -177,9 +177,30 @@ const user_details = {
     name_column: '名称',
     app_id_column: '应用 ID',
     access_created_at_column: '授权时间',
+    no_active_device_authorizations: '已无活跃的设备授权',
     revoke_access_title: '撤销访问权限？',
     revoke_access_description:
       '此操作将撤销该应用在所有设备上访问此用户账户的权限。用户必须重新授权才能恢复访问。此前已签发的访问令牌可能在过期前仍然有效。',
+    organizations: '已授权组织：',
+    show_more: '另有 {{count}} 个组织',
+    show_less: '收起组织',
+    revoke_organization_access: '撤销授权',
+    revoke_organization_access_title: '撤销 {{app}} 对 {{organization}} 的访问权限？',
+    revoke_organization_access_description:
+      '仅撤销 {{user}} 授予 {{app}} 访问 {{organization}} 的权限。{{user}} 的组织成员身份和其他授权不变。',
+    revoke_all: '撤销全部授权',
+    revoke_all_title: '撤销 {{app}} 的全部授权？',
+    revoke_all_description:
+      '将撤销 {{app}} 在所有设备上对 {{user}} 账户的访问权限，并清空该应用的全部组织授权。{{user}} 需要重新授权才能恢复访问。',
+    revoke_organizations_description:
+      '将清除 {{user}} 对 {{app}} 保留的全部组织授权：{{organizations}}。',
+    token_warning: '已签发的访问令牌在过期前可能仍然有效。',
+    revoke_organization_access_failed:
+      '未能撤销 {{app}} 对 {{organization}} 的访问权限，请稍后重试。',
+    clear_failed: '未能清空组织授权，未尝试撤销设备授权。',
+    grants_failed: '未能撤销 {{app}} 的 {{count}} 条设备授权，请稍后重试。',
+    grants_failed_other: '未能撤销 {{app}} 的 {{count}} 条设备授权，请稍后重试。',
+    cleanup_failed: '已撤销 {{app}} 的设备授权，但会话信息未完全清理。',
   },
   connections: {
     title: '连接',

@@ -15,6 +15,25 @@ const connectors = {
   placeholder_description:
     'Logto 提供了许多广泛使用的社交登录连接器，同时你还可以使用标准协议创建自己的连接器。',
   save_and_done: '保存并完成',
+  sms: {
+    setup: '使用 Logto 内置服务或第三方服务商发送短信验证码。<a>了解更多</a>',
+    external_setup: '连接短信服务商以发送验证码。<a>了解更多</a>',
+    charge:
+      '此测试会实际发送一条短信。服务商接受发送请求时，我们就会从你的预付余额中扣费，即使短信最终未能送达。',
+    rate: '{{country}} · 每条短信 {{price}}',
+    accepted: '服务商已接受请求',
+    test_success: '请在手机上查收测试短信。',
+    paused: '由于每日限额为 $0，短信发送已暂停。',
+    limit: '今日剩余预算不足以支付这条短信的费用。每日支出会在 UTC 00:00 重置。',
+    balance: '你的预付余额不足以支付这条短信的费用。',
+    disabled: '尚未启用向 {{country}} 发送短信的功能。',
+    unsupported: '不支持向 {{country}} 发送短信。',
+    plan: '使用内置短信服务需要 Pro 或 Enterprise 套餐。',
+    admin: '请联系租户管理员更改此设置。',
+    edit_limit: '编辑限额',
+    enable: '启用该国家',
+    coverage: '查看支持的国家',
+  },
   type: {
     email: '邮件连接器',
     sms: '短信连接器',
@@ -52,6 +71,11 @@ const connectors = {
     sync_profile_only_at_sign_up: '首次注册时同步',
     sync_profile_each_sign_in: '每次登录时同步',
     sync_profile_tip: '同步用户的用户名、头像等个人资料信息',
+    skip_mfa: {
+      title: '跳过 MFA',
+      description:
+        '使用此连接器时，跳过常规 MFA 验证和绑定。用户或组织明确设置的 MFA 要求、自适应 MFA 和应用请求的 MFA 仍然生效。',
+    },
     enable_token_storage: {
       title: '存储令牌以进行持久的 API 访问',
       description:

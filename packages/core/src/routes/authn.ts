@@ -140,9 +140,18 @@ export default function authnRoutes<T extends AnonymousRouter>(
        */
       const { RelayState: jti } = samlAssertionParseResult.data;
 
-      const getSession = async () => getConnectorSessionResultFromJti(jti, provider);
+      const getSession = async () => {
+        const session = await getConnectorSessionResultFromJti(jti, provider);
+
+        assertThat(
+          session.connectorId === connectorId,
+          new RequestError({ code: 'session.connector_validation_session_not_found', status: 404 })
+        );
+
+        return session;
+      };
       const setSession = async (connectorSession: ConnectorSession) =>
-        assignConnectorSessionResultViaJti(jti, provider, connectorSession);
+        assignConnectorSessionResultViaJti(jti, provider, connectorSession, connectorId);
 
       const { validateSamlAssertion } = connector;
       assertThat(

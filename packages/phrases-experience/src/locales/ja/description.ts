@@ -63,6 +63,8 @@ const description = {
     '以下にアカウントの詳細を入力して、セキュリティを高めてください。',
   create_your_account: 'アカウントを作成する',
   sign_in_to_your_account: 'アカウントにサインインする',
+  last_used: '前回のログイン',
+  last_sign_in_method: '前回は{{method}}でサインインしました',
   device_activation: 'デバイスの有効化',
   device_activation_description:
     'デバイスに表示されているコードを入力してください。コードが一致していることを確認し、このデバイスへのサインインを続けてください。',
@@ -97,6 +99,7 @@ const description = {
     underscore: 'アンダースコア',
   },
   use: '使用する',
+  use_single_sign_on: '<a>シングルサインオン</a>を利用する',
   single_sign_on_email_form: '企業のメールアドレスを入力してください',
   single_sign_on_connectors_list:
     'あなたの企業は、メールアカウント{{email}}に対してシングルサインオンを有効にしました。以下のSSOプロバイダーを使用してサインインを続けることができます。',

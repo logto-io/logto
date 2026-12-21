@@ -65,10 +65,12 @@ const logtoConfigQueries = {
     },
   }),
   updateOidcConfigsByKey: jest.fn(),
+  upsertOidcConformanceConfig: jest.fn(),
   getSigningKeyRotationState: jest.fn(),
 };
 
 const logtoConfigLibraries = {
+  getOidcConformanceConfig: jest.fn(async () => ({ updatedAtInSeconds: false })),
   getOidcConfigs: jest.fn(async () => ({
     [LogtoOidcConfigKey.PrivateKeys]: [
       { ...mockPrivateKeys[0]!, status: OidcSigningKeyStatus.Current },
@@ -131,8 +133,7 @@ describe('configs routes', () => {
   });
   Sinon.stub(tenantContext, 'logtoConfigs').value({
     ...tenantContext.logtoConfigs,
-    getOidcConfigs: logtoConfigLibraries.getOidcConfigs,
-    getRedactedOidcKeyResponse: logtoConfigLibraries.getRedactedOidcKeyResponse,
+    ...logtoConfigLibraries,
   });
   Sinon.stub(tenantContext.libraries, 'oidcPrivateKeys').value(oidcPrivateKeyLibraries);
 
@@ -167,6 +168,46 @@ describe('configs routes', () => {
       ...mockAdminConsoleData,
       signInExperienceCustomized,
     });
+  });
+
+  it('GET /configs/oidc-conformance returns the legacy setting for an existing tenant', async () => {
+    const response = await routeRequester.get('/configs/oidc-conformance');
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ updatedAtInSeconds: false });
+  });
+
+  it('PATCH /configs/oidc-conformance preserves the current setting on an empty patch', async () => {
+    const config = { updatedAtInSeconds: true };
+    logtoConfigLibraries.getOidcConformanceConfig.mockResolvedValueOnce(config);
+
+    const response = await routeRequester.patch('/configs/oidc-conformance').send({});
+
+    expect(response.status).toBe(200);
+    expect(logtoConfigQueries.upsertOidcConformanceConfig).toHaveBeenCalledWith(config);
+    expect(response.body).toEqual(config);
+  });
+
+  it('PATCH /configs/oidc-conformance accepts an explicit false', async () => {
+    logtoConfigLibraries.getOidcConformanceConfig.mockResolvedValueOnce({
+      updatedAtInSeconds: true,
+    });
+    const config = { updatedAtInSeconds: false };
+
+    const response = await routeRequester.patch('/configs/oidc-conformance').send(config);
+
+    expect(response.status).toBe(200);
+    expect(logtoConfigQueries.upsertOidcConformanceConfig).toHaveBeenCalledWith(config);
+    expect(response.body).toEqual(config);
+  });
+
+  it('PATCH /configs/oidc-conformance rejects a non-boolean setting', async () => {
+    const response = await routeRequester
+      .patch('/configs/oidc-conformance')
+      .send({ updatedAtInSeconds: 'false' });
+
+    expect(response.status).toBe(400);
+    expect(logtoConfigQueries.upsertOidcConformanceConfig).not.toHaveBeenCalled();
   });
 
   it('GET /configs/oidc/:keyType', async () => {

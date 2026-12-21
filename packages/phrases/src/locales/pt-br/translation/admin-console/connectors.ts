@@ -18,6 +18,28 @@ const connectors = {
   placeholder_description:
     'Logto tem fornecido muitos conectores de login social amplamente utilizados enquanto você pode criar o seu próprio com padrões padrão.',
   save_and_done: 'Salvar e completar',
+  sms: {
+    setup:
+      'Envie códigos de verificação por SMS usando o serviço integrado do Logto ou um provedor externo. <a>Saiba mais</a>',
+    external_setup:
+      'Conecte um provedor de SMS para enviar códigos de verificação. <a>Saiba mais</a>',
+    charge:
+      'Este teste envia um SMS real. Descontamos o valor dos seus créditos pré-pagos assim que o provedor aceita a mensagem, mesmo que a entrega falhe depois.',
+    rate: '{{country}} · {{price}} por SMS',
+    accepted: 'Aceito pelo provedor',
+    test_success: 'Confira se o SMS de teste chegou ao seu celular.',
+    paused: 'O envio de SMS está pausado porque seu limite diário é de $0.',
+    limit:
+      'O orçamento restante de hoje não cobre o custo deste SMS. O gasto diário é zerado às 00:00 UTC.',
+    balance: 'Seu saldo pré-pago não cobre o custo deste SMS.',
+    disabled: 'O envio de SMS não está habilitado para este país: {{country}}.',
+    unsupported: 'Não há suporte para o envio de SMS para este país: {{country}}.',
+    plan: 'O serviço de SMS integrado requer o plano Pro ou Enterprise.',
+    admin: 'Peça a um administrador do inquilino que altere essa configuração.',
+    edit_limit: 'Editar limite',
+    enable: 'Habilitar país',
+    coverage: 'Ver países com suporte',
+  },
   type: {
     email: 'Conector de e-mail',
     sms: 'Conector de SMS',
@@ -58,6 +80,11 @@ const connectors = {
     sync_profile_each_sign_in: 'Sempre sincronizar a cada login',
     sync_profile_tip:
       'Sincronize o perfil básico do provedor social, como os nomes dos usuários e seus avatares.',
+    skip_mfa: {
+      title: 'Pular MFA',
+      description:
+        'Pule a verificação e o cadastro padrão da MFA neste conector. Os requisitos explícitos do usuário ou da organização, o MFA adaptativo e a MFA solicitada pelo aplicativo continuam valendo.',
+    },
     enable_token_storage: {
       title: 'Armazenar tokens para acesso persistente a APIs',
       description:

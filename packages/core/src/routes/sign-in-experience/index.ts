@@ -184,6 +184,7 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
           signUpProfileFields,
           customUiCsp,
           usernamePolicy,
+          showLastSignInMethod,
           ...rest
         },
       } = ctx.guard;
@@ -478,6 +479,11 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
 
       const payload = {
         ...rest,
+        // Last sign-in method
+        ...conditional(
+          EnvSet.values.isDevFeaturesEnabled &&
+            showLastSignInMethod !== undefined && { showLastSignInMethod }
+        ),
         ...conditional(normalizedAdaptiveMfa && { adaptiveMfa: normalizedAdaptiveMfa }),
         ...conditional(
           filteredSocialSignInConnectorTargets && {

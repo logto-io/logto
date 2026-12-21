@@ -101,6 +101,9 @@ const sign_up_and_sign_in = {
       link: '"Enterprise SSO"',
       suffix: 'section to set up more enterprise connectors.',
     },
+    show_last_sign_in_method: 'Show last sign-in method',
+    show_last_sign_in_method_description:
+      'Mark the last sign-in method used in this browser for each application.',
     show_sso_branding_before_email_match: 'Show SSO connector names and logos before email match',
     show_sso_branding_before_email_match_description:
       'When on, SSO connector names and logos are included in the public sign-in configuration before an email domain matches. When off, they are only revealed after a match.',

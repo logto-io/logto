@@ -61,6 +61,8 @@ const description = {
     "Per maggiore sicurezza, completa i dettagli dell'account qui sotto.",
   create_your_account: 'Crea il tuo account',
   sign_in_to_your_account: 'Accedi al tuo account',
+  last_used: 'Ultimo accesso',
+  last_sign_in_method: 'Ultimo accesso con {{method}}',
   device_activation: 'Attivazione dispositivo',
   device_activation_description:
     'Inserisci il codice mostrato sul tuo dispositivo. Assicurati che corrisponda, poi continua per accedere a questo dispositivo.',
@@ -100,6 +102,7 @@ const description = {
     underscore: 'trattini bassi',
   },
   use: 'Utilizzare',
+  use_single_sign_on: 'Utilizzare il <a>Single Sign-On</a>',
   single_sign_on_email_form: 'Inserisci il tuo indirizzo email aziendale',
   single_sign_on_connectors_list:
     "La tua azienda ha abilitato il Single Sign-On per l'account email {{email}}. Puoi continuare ad accedere con i seguenti fornitori di SSO.",

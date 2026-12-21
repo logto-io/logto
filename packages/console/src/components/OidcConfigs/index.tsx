@@ -1,19 +1,14 @@
-import { FormProvider, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import DetailsForm from '@/components/DetailsForm';
+import { FormCardSkeleton } from '@/components/FormCard';
+import RequestDataError from '@/components/RequestDataError';
 import { isCloud } from '@/consts/env';
 import InlineNotification from '@/ds-components/InlineNotification';
 import useUserPreferences from '@/hooks/use-user-preferences';
 
-import SessionsFormCard from './SessionsFormCard';
-import SigningKeysFormCard from './SigningKeysFormCard';
+import OidcConfigsForm from './OidcConfigsForm';
 import styles from './index.module.scss';
-import useSessionConfigForm, { type SessionConfigFormData } from './use-session-config-form';
-
-type OidcConfigFormData = {
-  session: SessionConfigFormData;
-};
+import useOidcConfigs from './use-oidc-configs';
 
 function OidcConfigs() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
@@ -25,13 +20,21 @@ function OidcConfigs() {
   const cloudOidcPrivateKeyRotationNoticeAcknowledged = Boolean(
     userPreferences.cloudOidcPrivateKeyRotationNoticeAcknowledged
   );
-  const formMethods = useForm<OidcConfigFormData>();
-  const { errorMessage, onSubmit } = useSessionConfigForm(formMethods);
+  const { data, error, mutate, saveSession, saveConformance } = useOidcConfigs();
 
-  const {
-    reset,
-    formState: { isDirty, isSubmitting },
-  } = formMethods;
+  if (!data) {
+    if (error) {
+      return <RequestDataError error={error} onRetry={mutate} />;
+    }
+
+    return (
+      <div className={styles.container}>
+        <FormCardSkeleton formFieldCount={1} />
+        <FormCardSkeleton formFieldCount={2} />
+        <FormCardSkeleton formFieldCount={1} />
+      </div>
+    );
+  }
 
   return (
     <div className={styles.container}>
@@ -45,17 +48,11 @@ function OidcConfigs() {
           {t('oidc_configs.cloud_private_key_rotation_notice')}
         </InlineNotification>
       )}
-      <FormProvider {...formMethods}>
-        <DetailsForm
-          isDirty={isDirty}
-          isSubmitting={isSubmitting}
-          onSubmit={onSubmit}
-          onDiscard={reset}
-        >
-          <SessionsFormCard errorMessage={errorMessage} />
-          <SigningKeysFormCard />
-        </DetailsForm>
-      </FormProvider>
+      <OidcConfigsForm
+        data={data}
+        onSaveSession={saveSession}
+        onSaveConformance={saveConformance}
+      />
     </div>
   );
 }

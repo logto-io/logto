@@ -58,6 +58,8 @@ const subscription = {
     how_to_reconsider: '再検討いただくために、私たちに何ができますか？',
   },
   downgrade_modal: {
+    messaging_credits:
+      'メッセージ送信用の残高 {{balance}} に有効期限はありません。Pro に再度アップグレードすると利用を再開できます。自動返金は行われません。返金をご希望の場合はサポートにお問い合わせください。',
     title: 'ダウングレードしますか？',
     description:
       '<targetName/>に切り替える場合、以前の<currentName/>で使用できたクオータや機能は使用できなくなりますので注意してください。',
@@ -80,7 +82,7 @@ const subscription = {
   billing_customer_modal: {
     title: '請求アカウントを選択する',
     description:
-      'このサブスクリプションの支払いをする請求アカウントを選択するか、新しいアカウントを開始します。次のページで支払いの詳細を変更できます。',
+      '既存の請求アカウントを選択するか、新しいアカウントを作成してください。次のページで支払いの詳細を変更できます。',
     account: '請求アカウント',
     new_account: '新しい請求アカウント',
     default_account: 'デフォルト',

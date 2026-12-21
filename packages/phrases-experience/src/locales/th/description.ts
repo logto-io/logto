@@ -60,6 +60,8 @@ const description = {
   continue_with_more_information: 'เพื่อความปลอดภัย กรุณากรอกรายละเอียดบัญชีด้านล่างให้ครบถ้วน',
   create_your_account: 'สร้างบัญชีของคุณ',
   sign_in_to_your_account: 'เข้าสู่บัญชีของคุณ',
+  last_used: 'ใช้ล่าสุด',
+  last_sign_in_method: 'เข้าสู่ระบบครั้งล่าสุดด้วย {{method}}',
   device_activation: 'เปิดใช้งานอุปกรณ์',
   device_activation_description:
     'ป้อนรหัสที่แสดงบนอุปกรณ์ของคุณ ตรวจสอบให้แน่ใจว่าตรงกัน จากนั้นดำเนินการเข้าสู่ระบบบนอุปกรณ์นี้',
@@ -99,6 +101,7 @@ const description = {
     underscore: 'ขีดล่าง',
   },
   use: 'ใช้',
+  use_single_sign_on: 'ใช้<a>การเข้าสู่ระบบ SSO</a>',
   single_sign_on_email_form: 'กรอกอีเมลบริษัทของคุณ',
   single_sign_on_connectors_list:
     'องค์กรของคุณได้เปิดใช้งาน Single Sign-On สำหรับอีเมล {{email}} คุณสามารถเข้าสู่ระบบผ่าน SSO ด้านล่างนี้',
