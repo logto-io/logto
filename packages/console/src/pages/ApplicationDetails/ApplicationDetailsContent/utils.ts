@@ -1,12 +1,86 @@
 import {
   ApplicationType,
   customClientMetadataDefault,
+  customClientMetadataGuard,
   type ApplicationResponse,
 } from '@logto/schemas';
 import { cond, conditional, type DeepPartial } from '@silverhand/essentials';
 
-import { isDevFeaturesEnabled } from '@/consts/env';
 import { isJsonObject } from '@/utils/json';
+
+const { minValue, maxValue } = customClientMetadataGuard.shape.grantTtlInDays._def.innerType;
+export const minGrantTtl = minValue ?? Number.NEGATIVE_INFINITY;
+export const maxGrantTtl = maxValue ?? Number.POSITIVE_INFINITY;
+
+export const isValidGrantTtl = (value: number | undefined): value is number =>
+  value !== undefined && Number.isInteger(value) && value >= minGrantTtl && value <= maxGrantTtl;
+
+export const parseOptionalGrantTtlInput = (rawValue: unknown): number | undefined => {
+  if (rawValue === undefined || rawValue === null) {
+    return;
+  }
+
+  if (typeof rawValue === 'number') {
+    return rawValue;
+  }
+
+  if (typeof rawValue === 'string') {
+    const trimmed = rawValue.trim();
+
+    if (trimmed === '') {
+      return;
+    }
+
+    return /^-?\d+$/.test(trimmed) ? Number(trimmed) : Number.NaN;
+  }
+
+  return Number.NaN;
+};
+
+type GrantTtlNoticeKey =
+  | 'application_details.grant_ttl_greater_than_refresh_token_ttl_spa'
+  | 'application_details.grant_ttl_greater_than_refresh_token_ttl_no_rotation'
+  | 'application_details.grant_ttl_less_than_refresh_token_ttl';
+
+export const getGrantTtlNoticeKey = ({
+  applicationType,
+  grantTtlInDays,
+  refreshTokenTtlInDays,
+  rotateRefreshToken,
+}: {
+  applicationType: ApplicationType;
+  grantTtlInDays: unknown;
+  refreshTokenTtlInDays: unknown;
+  rotateRefreshToken: boolean | undefined;
+}): GrantTtlNoticeKey | undefined => {
+  const parsedGrantTtl = parseOptionalGrantTtlInput(grantTtlInDays);
+
+  if (!isValidGrantTtl(parsedGrantTtl)) {
+    return;
+  }
+
+  const parsedRefreshTokenTtl = parseOptionalGrantTtlInput(refreshTokenTtlInDays);
+  const effectiveRefreshTokenTtlInDays =
+    parsedRefreshTokenTtl !== undefined && parsedRefreshTokenTtl > 0
+      ? parsedRefreshTokenTtl
+      : customClientMetadataDefault.refreshTokenTtlInDays;
+
+  if (parsedGrantTtl < effectiveRefreshTokenTtlInDays) {
+    return 'application_details.grant_ttl_less_than_refresh_token_ttl';
+  }
+
+  if (parsedGrantTtl > effectiveRefreshTokenTtlInDays) {
+    const isRotationEnabled = rotateRefreshToken ?? customClientMetadataDefault.rotateRefreshToken;
+
+    if (!isRotationEnabled) {
+      return 'application_details.grant_ttl_greater_than_refresh_token_ttl_no_rotation';
+    }
+
+    if (applicationType === ApplicationType.SPA) {
+      return 'application_details.grant_ttl_greater_than_refresh_token_ttl_spa';
+    }
+  }
+};
 
 // Management API retrieval of stored provider access tokens.
 export const shouldShowProviderTokenAccessTab = (
@@ -87,7 +161,10 @@ export const applicationFormDataParser = {
       ),
     };
   },
-  toRequestPayload: (data: ApplicationForm): DeepPartial<ApplicationResponse> => {
+  toRequestPayload: (
+    data: ApplicationForm,
+    { isDevFeaturesEnabled = true }: { isDevFeaturesEnabled?: boolean } = {}
+  ): DeepPartial<ApplicationResponse> => {
     const {
       name,
       description,
@@ -114,7 +191,8 @@ export const applicationFormDataParser = {
           },
           customClientMetadata: {
             ...customClientMetadata,
-            // DEV: Customizable grant TTL per application. Hidden fields can retain saved values.
+            // DEV: Customizable grant TTL per application. Hidden fields can retain saved values;
+            // delete this entire line (and the `isDevFeaturesEnabled` option) when graduating.
             ...conditional(!isDevFeaturesEnabled && { grantTtlInDays: undefined }),
             corsAllowedOrigins: mapToUriOriginFormatArrays(
               customClientMetadata?.corsAllowedOrigins

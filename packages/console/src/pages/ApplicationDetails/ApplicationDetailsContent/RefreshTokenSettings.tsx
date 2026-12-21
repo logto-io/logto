@@ -1,8 +1,6 @@
 import {
   type ApplicationApiResponse,
   ApplicationType,
-  customClientMetadataDefault,
-  customClientMetadataGuard,
   defaultGrantTtlInDays,
 } from '@logto/schemas';
 import { useFormContext } from 'react-hook-form';
@@ -18,81 +16,14 @@ import TextInput from '@/ds-components/TextInput';
 import TextLink from '@/ds-components/TextLink';
 
 import styles from './index.module.scss';
-import { type ApplicationForm } from './utils';
-
-const { minValue, maxValue } = customClientMetadataGuard.shape.grantTtlInDays._def.innerType;
-const minGrantTtl = minValue ?? Number.NEGATIVE_INFINITY;
-const maxGrantTtl = maxValue ?? Number.POSITIVE_INFINITY;
-
-const isValidGrantTtl = (value: number | undefined): value is number =>
-  value !== undefined && Number.isInteger(value) && value >= minGrantTtl && value <= maxGrantTtl;
-
-export const parseOptionalGrantTtlInput = (rawValue: unknown): number | undefined => {
-  if (rawValue === undefined || rawValue === null) {
-    return;
-  }
-
-  if (typeof rawValue === 'number') {
-    return rawValue;
-  }
-
-  if (typeof rawValue === 'string') {
-    const trimmed = rawValue.trim();
-
-    if (trimmed === '') {
-      return;
-    }
-
-    return Number(trimmed);
-  }
-
-  return Number.NaN;
-};
-
-type GrantTtlNoticeKey =
-  | 'application_details.grant_ttl_greater_than_refresh_token_ttl_spa'
-  | 'application_details.grant_ttl_greater_than_refresh_token_ttl_no_rotation'
-  | 'application_details.grant_ttl_less_than_refresh_token_ttl';
-
-export const getGrantTtlNoticeKey = ({
-  applicationType,
-  grantTtlInDays,
-  refreshTokenTtlInDays,
-  rotateRefreshToken,
-}: {
-  applicationType: ApplicationType;
-  grantTtlInDays: unknown;
-  refreshTokenTtlInDays: unknown;
-  rotateRefreshToken: boolean | undefined;
-}): GrantTtlNoticeKey | undefined => {
-  const parsedGrantTtl = parseOptionalGrantTtlInput(grantTtlInDays);
-
-  if (!isValidGrantTtl(parsedGrantTtl)) {
-    return;
-  }
-
-  const parsedRefreshTokenTtl = parseOptionalGrantTtlInput(refreshTokenTtlInDays);
-  const effectiveRefreshTokenTtlInDays =
-    parsedRefreshTokenTtl !== undefined && !Number.isNaN(parsedRefreshTokenTtl)
-      ? parsedRefreshTokenTtl
-      : customClientMetadataDefault.refreshTokenTtlInDays;
-
-  if (parsedGrantTtl < effectiveRefreshTokenTtlInDays) {
-    return 'application_details.grant_ttl_less_than_refresh_token_ttl';
-  }
-
-  if (parsedGrantTtl > effectiveRefreshTokenTtlInDays) {
-    const isRotationEnabled = rotateRefreshToken ?? customClientMetadataDefault.rotateRefreshToken;
-
-    if (!isRotationEnabled) {
-      return 'application_details.grant_ttl_greater_than_refresh_token_ttl_no_rotation';
-    }
-
-    if (applicationType === ApplicationType.SPA) {
-      return 'application_details.grant_ttl_greater_than_refresh_token_ttl_spa';
-    }
-  }
-};
+import {
+  type ApplicationForm,
+  getGrantTtlNoticeKey,
+  isValidGrantTtl,
+  maxGrantTtl,
+  minGrantTtl,
+  parseOptionalGrantTtlInput,
+} from './utils';
 
 type GrantTtlFieldProps = {
   readonly applicationType: ApplicationType;
@@ -132,11 +63,7 @@ function GrantTtlField({ applicationType }: GrantTtlFieldProps) {
               return t('errors.should_be_an_integer');
             }
 
-            if (value < minGrantTtl || value > maxGrantTtl) {
-              return grantTtlErrorMessage;
-            }
-
-            return true;
+            return isValidGrantTtl(value) || grantTtlErrorMessage;
           },
         })}
         placeholder={String(defaultGrantTtlInDays)}

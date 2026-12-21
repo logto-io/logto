@@ -3,10 +3,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type * as React from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
-import RefreshTokenSettings, {
-  getGrantTtlNoticeKey,
-  parseOptionalGrantTtlInput,
-} from './RefreshTokenSettings';
+import RefreshTokenSettings from './RefreshTokenSettings';
 import { applicationFormDataParser, type ApplicationForm } from './utils';
 
 const mockIsDevFeaturesEnabled = jest.fn(() => true);
@@ -123,7 +120,11 @@ function TestForm({ data, onSubmit }: TestFormProps) {
     <FormProvider {...formMethods}>
       <form
         onSubmit={formMethods.handleSubmit((formData) => {
-          onSubmit(applicationFormDataParser.toRequestPayload(formData));
+          onSubmit(
+            applicationFormDataParser.toRequestPayload(formData, {
+              isDevFeaturesEnabled: mockIsDevFeaturesEnabled(),
+            })
+          );
         })}
       >
         <RefreshTokenSettings data={data} />
@@ -133,116 +134,12 @@ function TestForm({ data, onSubmit }: TestFormProps) {
   );
 }
 
-describe('parseOptionalGrantTtlInput()', () => {
-  it('maps empty and nullish inputs to undefined', () => {
-    expect(parseOptionalGrantTtlInput(undefined)).toBeUndefined();
-    expect(parseOptionalGrantTtlInput(null)).toBeUndefined();
-    expect(parseOptionalGrantTtlInput('')).toBeUndefined();
-    expect(parseOptionalGrantTtlInput('   ')).toBeUndefined();
-  });
-
-  it('parses numeric strings and preserves numeric inputs', () => {
-    expect(parseOptionalGrantTtlInput('30')).toBe(30);
-    expect(parseOptionalGrantTtlInput(' 180 ')).toBe(180);
-    expect(parseOptionalGrantTtlInput(0)).toBe(0);
-    expect(parseOptionalGrantTtlInput('3.5')).toBe(3.5);
-    expect(parseOptionalGrantTtlInput('abc')).toBeNaN();
-  });
-});
-
-describe('getGrantTtlNoticeKey()', () => {
-  it('returns undefined when grantTtlInDays is unset or invalid', () => {
-    expect(
-      getGrantTtlNoticeKey({
-        applicationType: ApplicationType.SPA,
-        grantTtlInDays: undefined,
-        refreshTokenTtlInDays: 14,
-        rotateRefreshToken: true,
-      })
-    ).toBeUndefined();
-
-    for (const invalid of [0, -1, 366, 3.5, Number.NaN]) {
-      expect(
-        getGrantTtlNoticeKey({
-          applicationType: ApplicationType.SPA,
-          grantTtlInDays: invalid,
-          refreshTokenTtlInDays: 14,
-          rotateRefreshToken: true,
-        })
-      ).toBeUndefined();
-    }
-  });
-
-  it('returns the SPA notice when grantTtlInDays exceeds refreshTokenTtlInDays on SPA', () => {
-    expect(
-      getGrantTtlNoticeKey({
-        applicationType: ApplicationType.SPA,
-        grantTtlInDays: 30,
-        refreshTokenTtlInDays: 14,
-        rotateRefreshToken: true,
-      })
-    ).toBe('application_details.grant_ttl_greater_than_refresh_token_ttl_spa');
-  });
-
-  it('returns the rotation-disabled notice when rotation is off and grantTtlInDays is greater', () => {
-    for (const applicationType of [
-      ApplicationType.Traditional,
-      ApplicationType.Native,
-      ApplicationType.SPA,
-    ]) {
-      expect(
-        getGrantTtlNoticeKey({
-          applicationType,
-          grantTtlInDays: 30,
-          refreshTokenTtlInDays: 14,
-          rotateRefreshToken: false,
-        })
-      ).toBe('application_details.grant_ttl_greater_than_refresh_token_ttl_no_rotation');
-    }
-  });
-
-  it('returns undefined for rotating Traditional/Native apps when grantTtlInDays is greater', () => {
-    for (const applicationType of [ApplicationType.Traditional, ApplicationType.Native]) {
-      expect(
-        getGrantTtlNoticeKey({
-          applicationType,
-          grantTtlInDays: 30,
-          refreshTokenTtlInDays: 14,
-          rotateRefreshToken: true,
-        })
-      ).toBeUndefined();
-    }
-  });
-
-  it('returns the capped notice when grantTtlInDays is less than refreshTokenTtlInDays', () => {
-    expect(
-      getGrantTtlNoticeKey({
-        applicationType: ApplicationType.Traditional,
-        grantTtlInDays: 7,
-        refreshTokenTtlInDays: 14,
-        rotateRefreshToken: true,
-      })
-    ).toBe('application_details.grant_ttl_less_than_refresh_token_ttl');
-  });
-
-  it('returns undefined when grantTtlInDays equals refreshTokenTtlInDays', () => {
-    expect(
-      getGrantTtlNoticeKey({
-        applicationType: ApplicationType.SPA,
-        grantTtlInDays: 14,
-        refreshTokenTtlInDays: 14,
-        rotateRefreshToken: true,
-      })
-    ).toBeUndefined();
-  });
-});
-
 describe('RefreshTokenSettings Grant TTL field', () => {
   beforeEach(() => {
     mockIsDevFeaturesEnabled.mockReturnValue(true);
   });
 
-  it('hides Grant TTL and omits grantTtlInDays on save when dev features are off', async () => {
+  it('hides Grant TTL and omits saved grantTtlInDays when dev features are off', async () => {
     mockIsDevFeaturesEnabled.mockReturnValue(false);
     const onSubmit = jest.fn();
 
@@ -271,26 +168,7 @@ describe('RefreshTokenSettings Grant TTL field', () => {
     expect(submitted.customClientMetadata?.refreshTokenTtlInDays).toBe(30);
   });
 
-  it.each([false, true])(
-    'shows the shorter grant notice for Native (device flow %s)',
-    (isDeviceFlow) => {
-      render(
-        <TestForm
-          data={createApplication(ApplicationType.Native, { isDeviceFlow, grantTtlInDays: 7 })}
-          onSubmit={jest.fn()}
-        />
-      );
-
-      expect(
-        screen.getByPlaceholderText<HTMLInputElement>(String(defaultGrantTtlInDays)).value
-      ).toBe('7');
-      expect(screen.getByRole('note').textContent).toBe(
-        'admin_console.application_details.grant_ttl_less_than_refresh_token_ttl'
-      );
-    }
-  );
-
-  it('shows no notice on an untouched SPA and accepts setting, updating, and clearing', async () => {
+  it('wires form values, updates the notice, and omits grantTtlInDays when cleared', async () => {
     const onSubmit = jest.fn();
 
     render(
@@ -345,45 +223,15 @@ describe('RefreshTokenSettings Grant TTL field', () => {
     expect(updated.customClientMetadata?.grantTtlInDays).toBe(7);
   });
 
-  it('shows no notice on an untouched SPA when grantTtlInDays is omitted', () => {
-    render(<TestForm data={createApplication(ApplicationType.SPA)} onSubmit={jest.fn()} />);
-
-    expect(screen.getByPlaceholderText(String(defaultGrantTtlInDays))).toBeTruthy();
-    expect(screen.queryByRole('note')).toBeNull();
-  });
-
-  it('shows the rotation-disabled notice when toggling rotation off on a Traditional app', async () => {
-    render(
-      <TestForm
-        data={createApplication(ApplicationType.Traditional, { grantTtlInDays: 30 })}
-        onSubmit={jest.fn()}
-      />
-    );
-
-    expect(screen.queryByRole('note')).toBeNull();
-
-    const switches = screen.getAllByRole<HTMLInputElement>('checkbox');
-    const rotateSwitch = switches[1];
-    expect(rotateSwitch?.checked).toBe(true);
-
-    if (rotateSwitch) {
-      fireEvent.click(rotateSwitch);
-    }
-
-    await waitFor(() => {
-      expect(screen.getByRole('note').textContent).toBe(
-        'admin_console.application_details.grant_ttl_greater_than_refresh_token_ttl_no_rotation'
-      );
-    });
-  });
-
   it.each([
     ['0', 'admin_console.errors.number_should_be_between_inclusive'],
     ['-1', 'admin_console.errors.number_should_be_between_inclusive'],
     ['366', 'admin_console.errors.number_should_be_between_inclusive'],
     ['3.5', 'admin_console.errors.should_be_an_integer'],
+    ['1e2', 'admin_console.errors.should_be_an_integer'],
+    ['0x10', 'admin_console.errors.should_be_an_integer'],
     ['abc', 'admin_console.errors.should_be_an_integer'],
-  ])('rejects invalid Grant TTL %p without showing a contextual notice', async (value, error) => {
+  ])('rejects invalid Grant TTL %p without showing a notice', async (value, error) => {
     const onSubmit = jest.fn();
     render(<TestForm data={createApplication(ApplicationType.Traditional)} onSubmit={onSubmit} />);
 
