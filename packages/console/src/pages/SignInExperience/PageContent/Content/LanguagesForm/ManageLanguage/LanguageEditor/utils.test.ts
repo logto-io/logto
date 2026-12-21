@@ -1,7 +1,11 @@
 import en from '@logto/phrases-experience/lib/locales/en';
 
+import type { EnvTestUtils } from '@/test-utils/env';
+
 import { hiddenLocalePhraseGroups } from './constants';
 import { omitStalePhrases } from './utils';
+
+jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 
 describe('omitStalePhrases', () => {
   it('drops nested and top-level keys that are absent from the source', () => {
