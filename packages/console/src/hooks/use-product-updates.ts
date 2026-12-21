@@ -23,10 +23,11 @@ import useUserPreferences from './use-user-preferences';
 export type { ProductUpdateFeedItem, ProductUpdateItem } from './use-product-updates.utils';
 
 export type UseProductUpdatesResult = {
+  readonly userId?: string;
+  readonly language: string;
+  readonly allUpdatesUrl?: string;
   readonly items: readonly ProductUpdateItem[];
-  readonly dismissItem: (id: string) => void;
-  readonly dismissAll: () => void;
-  readonly markItemShown: (id: string) => boolean;
+  readonly markRead: (ids: readonly string[]) => void;
 };
 
 type FeedState = {
@@ -39,24 +40,21 @@ type UserInteractionSnapshot = {
   readonly state: ProductUpdatesInteractionState;
 };
 
-type InteractionIdField = 'dismissedIds' | 'shownIds';
-
 const mergeInteractionStates = (
   first: ProductUpdatesInteractionState,
-  second: ProductUpdatesInteractionState,
-  obsoleteIds?: ReadonlySet<string>
+  second: ProductUpdatesInteractionState
 ): ProductUpdatesInteractionState => {
   const pendingWatermark = pickLaterIsoDate(first.pendingWatermark, second.pendingWatermark);
 
   return {
-    dismissedIds: mergeStoredIds([first.dismissedIds, second.dismissedIds], obsoleteIds),
-    shownIds: mergeStoredIds([first.shownIds, second.shownIds], obsoleteIds),
+    dismissedIds: mergeStoredIds([first.dismissedIds, second.dismissedIds]),
     ...(pendingWatermark ? { pendingWatermark } : {}),
   };
 };
 
 const useProductUpdatesInteractionState = (
   userId: string | undefined,
+  eligibleItems: readonly ProductUpdateItem[],
   obsoleteIds: ReadonlySet<string>
 ) => {
   const fallbackByUserRef = useRef(new Map<string, ProductUpdatesInteractionState>());
@@ -80,36 +78,32 @@ const useProductUpdatesInteractionState = (
     [readLatest, snapshot, userId]
   );
 
-  const appendIds = useCallback(
-    (
-      field: InteractionIdField,
-      ids: readonly string[],
-      getPendingWatermark?: (nextIds: readonly string[]) => string | undefined
-    ) => {
+  const markRead = useCallback(
+    (ids: readonly string[]) => {
       if (!userId || ids.length === 0) {
         return;
       }
 
-      const latest = mergeInteractionStates(currentState, readLatest(userId), obsoleteIds);
-      const nextFieldIds = mergeStoredIds([latest[field], ids], obsoleteIds);
+      const latest = mergeInteractionStates(currentState, readLatest(userId));
+      const dismissedIds = mergeStoredIds([latest.dismissedIds, ids], obsoleteIds);
+      const readIds = new Set(dismissedIds);
+      // A single timestamp cannot represent gaps when updates are opened out of order.
       const pendingWatermark = pickLaterIsoDate(
         latest.pendingWatermark,
-        getPendingWatermark?.(nextFieldIds)
+        eligibleItems.every(({ id }) => readIds.has(id))
+          ? eligibleItems[0]?.publishedDate
+          : undefined
       );
       const next: ProductUpdatesInteractionState = {
-        ...latest,
-        [field]: nextFieldIds,
+        dismissedIds,
         ...(pendingWatermark ? { pendingWatermark } : {}),
       };
 
       fallbackByUserRef.current.set(userId, next);
       writeInteractionState(userId, next);
-
-      if (field === 'dismissedIds') {
-        setSnapshot({ userId, state: next });
-      }
+      setSnapshot({ userId, state: next });
     },
-    [currentState, obsoleteIds, readLatest, userId]
+    [currentState, eligibleItems, obsoleteIds, readLatest, userId]
   );
 
   const clearPendingWatermark = useCallback(
@@ -122,7 +116,6 @@ const useProductUpdatesInteractionState = (
 
       const next: ProductUpdatesInteractionState = {
         dismissedIds: latest.dismissedIds,
-        shownIds: latest.shownIds,
       };
 
       fallbackByUserRef.current.set(targetUserId, next);
@@ -134,8 +127,7 @@ const useProductUpdatesInteractionState = (
 
   return {
     state: currentState,
-    readLatest,
-    appendIds,
+    markRead,
     clearPendingWatermark,
   };
 };
@@ -219,19 +211,18 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
 
   const {
     state: interactionState,
-    readLatest,
-    appendIds,
+    markRead,
     clearPendingWatermark,
-  } = useProductUpdatesInteractionState(activeUserId, obsoleteItemIds);
+  } = useProductUpdatesInteractionState(activeUserId, eligibleItems, obsoleteItemIds);
 
-  const items = useMemo(
-    () => eligibleItems.filter(({ id }) => !interactionState.dismissedIds.includes(id)),
-    [eligibleItems, interactionState.dismissedIds]
-  );
+  const items = useMemo(() => {
+    const readIds = new Set(interactionState.dismissedIds);
+    return eligibleItems.filter(({ id }) => !readIds.has(id));
+  }, [eligibleItems, interactionState.dismissedIds]);
 
   const { pendingWatermark } = interactionState;
 
-  // Reconcile a pending watermark recorded by an explicit stack clear (both immediately and on
+  // Reconcile a pending watermark once all updates are read (both immediately and on
   // subsequent remounts after a transient write failure) without letting stale tabs regress it.
   useEffect(() => {
     if (!isReady || !activeUserId || !pendingWatermark) {
@@ -265,51 +256,15 @@ export const useProductUpdates = (): UseProductUpdatesResult => {
     userPreferences.lastReadUpdateAt,
   ]);
 
-  const getPendingWatermarkIfCleared = useCallback(
-    (nextDismissedIds: readonly string[]) => {
-      if (eligibleItems.length === 0) {
-        return;
-      }
-
-      const dismissedIdSet = new Set(nextDismissedIds);
-      return eligibleItems.every(({ id }) => dismissedIdSet.has(id))
-        ? eligibleItems[0]?.publishedDate
-        : undefined;
-    },
-    [eligibleItems]
-  );
-
-  const dismissItem = useCallback(
-    (id: string) => {
-      appendIds('dismissedIds', [id], getPendingWatermarkIfCleared);
-    },
-    [appendIds, getPendingWatermarkIfCleared]
-  );
-
-  const dismissAll = useCallback(() => {
-    appendIds(
-      'dismissedIds',
-      eligibleItems.map(({ id }) => id),
-      getPendingWatermarkIfCleared
-    );
-  }, [appendIds, eligibleItems, getPendingWatermarkIfCleared]);
-
-  const markItemShown = useCallback(
-    (id: string): boolean => {
-      if (!activeUserId || readLatest(activeUserId).shownIds.includes(id)) {
-        return false;
-      }
-
-      appendIds('shownIds', [id]);
-      return true;
-    },
-    [activeUserId, appendIds, readLatest]
-  );
-
   return {
+    userId: activeUserId,
+    language: userPreferences.language,
+    allUpdatesUrl: getProductUpdatesUrl(
+      userPreferences.language,
+      ['updates'],
+      productUpdatesBaseUrl
+    ),
     items,
-    dismissItem,
-    dismissAll,
-    markItemShown,
+    markRead,
   };
 };

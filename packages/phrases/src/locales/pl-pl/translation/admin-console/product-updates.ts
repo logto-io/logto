@@ -1,8 +1,8 @@
 const product_updates = {
   title: 'Aktualizacje produktu',
-  read_more: 'Czytaj więcej',
-  clear_all: 'Wyczyść wszystko ({{count, number}})',
-  dismiss: 'Odrzuć',
+  unread: 'Nieprzeczytane aktualizacje',
+  all_updates: 'Wszystkie aktualizacje',
+  dismiss: 'Oznacz wszystkie jako przeczytane i zamknij',
 };
 
 export default Object.freeze(product_updates);

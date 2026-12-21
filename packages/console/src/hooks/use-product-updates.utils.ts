@@ -22,7 +22,6 @@ export type FilterUnreadProductUpdatesOptions = {
 
 export type ProductUpdatesInteractionState = {
   readonly dismissedIds: readonly string[];
-  readonly shownIds: readonly string[];
   readonly pendingWatermark?: string;
 };
 
@@ -39,13 +38,11 @@ export const productUpdatesFeedGuard = z.array(productUpdateFeedItemGuard);
 
 const interactionStateGuard = z.object({
   dismissedIds: z.array(z.string()),
-  shownIds: z.array(z.string()),
   pendingWatermark: z.string().optional(),
 }) satisfies z.ZodType<ProductUpdatesInteractionState>;
 
 export const emptyInteractionState: ProductUpdatesInteractionState = {
   dismissedIds: [],
-  shownIds: [],
 };
 
 export const getProductUpdatesStorageKey = (userId: string) =>
