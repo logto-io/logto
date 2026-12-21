@@ -5,6 +5,7 @@ import { mockUser } from '#src/__mocks__/user.js';
 import { EnvSet, getTenantEndpoint } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { SamlSsoConnector } from '#src/sso/SamlSsoConnector/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
 import { EnterpriseSsoVerification } from './enterprise-sso-verification.js';
@@ -14,13 +15,14 @@ const { jest } = import.meta;
 const findUserByEmail = jest.fn();
 const findUserById = jest.fn();
 const findUserSsoIdentityBySsoIdentityId = jest.fn();
+const findUserSsoIdentitiesByUserId = jest.fn();
 const getSsoConnectorById = jest.fn();
 
 const tenant = new MockTenant(
   undefined,
   {
     users: { findUserByEmail, findUserById },
-    userSsoIdentities: { findUserSsoIdentityBySsoIdentityId },
+    userSsoIdentities: { findUserSsoIdentityBySsoIdentityId, findUserSsoIdentitiesByUserId },
   },
   undefined,
   { ssoConnectors: { getSsoConnectorById } }
@@ -175,6 +177,141 @@ describe('EnterpriseSsoVerification', () => {
         })
       );
       expect(findUserById).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('shouldSkipMfa', () => {
+    const usedConnectorId = wellConfiguredSsoConnector.id;
+    const issuer = 'https://foo.com';
+    const linkedThrough = (ssoConnectorId: string, overrides?: Record<string, unknown>) => ({
+      userId: mockUser.id,
+      issuer,
+      ssoConnectorId,
+      ...overrides,
+    });
+
+    /** Connectors other than the listed ones have bypass off. */
+    const mockBypassOn = (...connectorIds: string[]) => {
+      getSsoConnectorById.mockImplementation(async (id: string) => ({
+        ...wellConfiguredSsoConnector,
+        id,
+        bypassMfa: connectorIds.includes(id),
+      }));
+    };
+
+    afterEach(() => {
+      resetDevFeaturesEnabled();
+    });
+
+    it('is true without any lookup when dev features are disabled', async () => {
+      setDevFeaturesEnabled(false);
+      mockBypassOn();
+
+      await expect(createVerification('bar@foo.com').shouldSkipMfa(mockUser, {})).resolves.toBe(
+        true
+      );
+      expect(getSsoConnectorById).not.toHaveBeenCalled();
+      expect(findUserSsoIdentityBySsoIdentityId).not.toHaveBeenCalled();
+      expect(findUserSsoIdentitiesByUserId).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      { used: true, linked: true, expected: true },
+      { used: true, linked: false, expected: false },
+      { used: false, linked: true, expected: false },
+      { used: false, linked: false, expected: false },
+    ])('is $expected with used: $used, linked: $linked', async ({ used, linked, expected }) => {
+      mockBypassOn(...(used ? [usedConnectorId] : []), ...(linked ? ['linked'] : []));
+      findUserSsoIdentityBySsoIdentityId.mockResolvedValue(linkedThrough('linked'));
+
+      await expect(createVerification('bar@foo.com').shouldSkipMfa(mockUser, {})).resolves.toBe(
+        expected
+      );
+      expect(findUserSsoIdentitiesByUserId).not.toHaveBeenCalled();
+    });
+
+    it('needs no other lookup for an identity linked through the used connector', async () => {
+      mockBypassOn(usedConnectorId);
+      findUserSsoIdentityBySsoIdentityId.mockResolvedValue(linkedThrough(usedConnectorId));
+
+      await expect(createVerification('bar@foo.com').shouldSkipMfa(mockUser, {})).resolves.toBe(
+        true
+      );
+      expect(findUserSsoIdentityBySsoIdentityId).toHaveBeenCalledWith(issuer, 'sso-user-id');
+      expect(findUserSsoIdentitiesByUserId).not.toHaveBeenCalled();
+      expect(getSsoConnectorById).toHaveBeenCalledTimes(1);
+    });
+
+    describe.each([
+      { name: 'not linked', found: null },
+      {
+        name: 'linked to another user',
+        found: linkedThrough(usedConnectorId, { userId: 'other-user' }),
+      },
+    ])('with an identity that is $name', ({ found }) => {
+      it.each([
+        { name: 'no identities', identities: [], expected: true },
+        {
+          name: 'every connector of the issuer bypassing MFA',
+          identities: [linkedThrough('on'), linkedThrough(usedConnectorId)],
+          expected: true,
+        },
+        {
+          name: 'one connector of the issuer not bypassing MFA',
+          identities: [linkedThrough('on'), linkedThrough('off')],
+          expected: false,
+        },
+        {
+          name: 'only a connector of another issuer not bypassing MFA',
+          identities: [linkedThrough('off', { issuer: 'https://bar.com' })],
+          expected: true,
+        },
+      ])('is $expected for a user with $name', async ({ identities, expected }) => {
+        mockBypassOn(usedConnectorId, 'on');
+        findUserSsoIdentityBySsoIdentityId.mockResolvedValue(found);
+        findUserSsoIdentitiesByUserId.mockResolvedValue(identities);
+
+        await expect(createVerification('bar@foo.com').shouldSkipMfa(mockUser, {})).resolves.toBe(
+          expected
+        );
+        expect(findUserSsoIdentitiesByUserId).toHaveBeenCalledWith(mockUser.id);
+      });
+    });
+
+    it.each([
+      { stagedConnectorId: usedConnectorId, expected: true },
+      { stagedConnectorId: 'on', expected: true },
+      { stagedConnectorId: 'off', expected: false },
+    ])(
+      'is $expected while a link through $stagedConnectorId is staged',
+      async ({ stagedConnectorId, expected }) => {
+        mockBypassOn(usedConnectorId, 'on');
+        findUserSsoIdentityBySsoIdentityId.mockResolvedValue(null);
+        findUserSsoIdentitiesByUserId.mockResolvedValue([]);
+
+        await expect(
+          createVerification('bar@foo.com').shouldSkipMfa(mockUser, {
+            enterpriseSsoIdentity: {
+              identityId: 'sso-user-id',
+              issuer,
+              ssoConnectorId: stagedConnectorId,
+              detail: {},
+            },
+          })
+        ).resolves.toBe(expected);
+      }
+    );
+
+    it('rejects when the linked connector cannot be loaded', async () => {
+      const error = new RequestError({ code: 'connector.not_found', status: 404 });
+      getSsoConnectorById
+        .mockResolvedValueOnce(wellConfiguredSsoConnector)
+        .mockRejectedValueOnce(error);
+      findUserSsoIdentityBySsoIdentityId.mockResolvedValue(linkedThrough('linked'));
+
+      await expect(
+        createVerification('bar@foo.com').shouldSkipMfa(mockUser, {})
+      ).rejects.toMatchError(error);
     });
   });
 });

@@ -12,8 +12,9 @@ import {
   type SecretEnterpriseSsoConnectorRelationPayload,
 } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
-import { conditional } from '@silverhand/essentials';
+import { conditional, conditionalArray } from '@silverhand/essentials';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import {
   assertSsoIdentityMatchesConnector,
@@ -219,6 +220,54 @@ export class EnterpriseSsoVerification
           ...conditional(avatar && { avatar }),
         }
       : {};
+  }
+
+  /**
+   * Whether the user skips Logto MFA with this identity. OIDC connectors can share an issuer, so
+   * when the identity was linked through another connector, both have to bypass MFA.
+   *
+   * @param profile The profile of the interaction. When it holds an SSO identity to link on
+   * submission, the connector of that identity has to bypass MFA as well.
+   */
+  async shouldSkipMfa(
+    user: User,
+    { enterpriseSsoIdentity }: Pick<InteractionProfile, 'enterpriseSsoIdentity'>
+  ): Promise<boolean> {
+    // The enterprise SSO MFA bypass setting is still in development. Without dev features every
+    // connector bypasses MFA.
+    if (!EnvSet.values.isDevFeaturesEnabled) {
+      return true;
+    }
+
+    const { bypassMfa } = await this.getConnectorData();
+
+    if (!bypassMfa || !this.issuer || !this.enterpriseSsoUserInfo) {
+      return false;
+    }
+
+    const { userSsoIdentities } = this.queries;
+    const linkedIdentity = await userSsoIdentities.findUserSsoIdentityBySsoIdentityId(
+      this.issuer,
+      this.enterpriseSsoUserInfo.id
+    );
+
+    // When this identity is not linked to the user, such as on a first link by email, the
+    // identities that are linked for the same issuer decide.
+    const userIdentities =
+      linkedIdentity?.userId === user.id
+        ? [linkedIdentity]
+        : await userSsoIdentities.findUserSsoIdentitiesByUserId(user.id);
+    const otherConnectorIds = [
+      ...userIdentities.filter(({ issuer }) => issuer === this.issuer),
+      ...conditionalArray(enterpriseSsoIdentity),
+    ]
+      .map(({ ssoConnectorId }) => ssoConnectorId)
+      .filter((id) => id !== this.connectorId);
+    const otherConnectors = await Promise.all(
+      otherConnectorIds.map(async (id) => this.libraries.ssoConnectors.getSsoConnectorById(id))
+    );
+
+    return otherConnectors.every(({ bypassMfa }) => bypassMfa);
   }
 
   getTokenSetSecret(): EnterpriseSsoConnectorTokenSetSecret | undefined {

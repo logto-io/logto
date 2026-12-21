@@ -30,7 +30,7 @@ type MatrixCase = {
   userMfaConfig?: MfaVerificationSnapshot['userMfaConfig'];
   isMfaRequiredByUser?: boolean;
   skipSocialMfa?: boolean;
-  hasVerifiedSsoIdentity?: boolean;
+  skipSsoMfa?: boolean;
   hasVerifiedSignInPasskey?: boolean;
   hasVerifiedMfaRecord?: boolean;
   isTrustedDeviceVerified?: boolean;
@@ -48,7 +48,7 @@ const toSnapshot = ({
   userMfaConfig = {},
   isMfaRequiredByUser = false,
   skipSocialMfa = false,
-  hasVerifiedSsoIdentity = false,
+  skipSsoMfa = false,
   hasVerifiedSignInPasskey = false,
   hasVerifiedMfaRecord = false,
   isTrustedDeviceVerified = false,
@@ -61,7 +61,7 @@ const toSnapshot = ({
   userMfaConfig,
   isMfaRequiredByUser,
   skipSocialMfa,
-  hasVerifiedSsoIdentity,
+  skipSsoMfa,
   hasVerifiedSignInPasskey,
   hasVerifiedMfaRecord,
   isTrustedDeviceVerified,
@@ -234,11 +234,11 @@ const verificationMatrix: MatrixCase[] = [
   },
   // Sign-in exemptions and challenge satisfaction
   {
-    name: 'SSO sign-in exempts even under mandatory/adaptive triggered -> ssoExempt',
+    name: 'SSO sign-in with bypass on exempts even under mandatory/adaptive triggered -> ssoExempt',
     mfaPolicy: MfaPolicy.Mandatory,
     adaptiveMfaResult: adaptiveTriggered,
     isMfaRequiredByUser: true,
-    hasVerifiedSsoIdentity: true,
+    skipSsoMfa: true,
     expectedRequired: false,
     expectedReason: MfaVerificationReason.SsoExempt,
     expectedFactors: [],
@@ -290,7 +290,7 @@ const verificationMatrix: MatrixCase[] = [
     adaptiveMfaResult: adaptiveNotTriggered,
     userFactors: [MfaFactor.EmailVerificationCode, MfaFactor.TOTP],
     userMfaConfig: { enabled: false, skipMfaOnSignIn: true },
-    hasVerifiedSsoIdentity: true,
+    skipSsoMfa: true,
     hasVerifiedMfaRecord: true,
     isTrustedDeviceVerified: true,
     requestedAcr: {
