@@ -1,8 +1,8 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { type ReactNode } from 'react';
 
 import Checkbox from '@/ds-components/Checkbox';
 import { type Identifiable } from '@/types/general';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import styles from './index.module.scss';
 

@@ -1,4 +1,5 @@
 import { type CustomProfileField } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { useForm, useFieldArray } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,6 @@ import { DragDropProvider, DraggableItem } from '@/ds-components/DragDrop';
 import Tag from '@/ds-components/Tag';
 import useApi from '@/hooks/use-api';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
-import { onKeyDownHandler } from '@/utils/a11y';
 import { trySubmitSafe } from '@/utils/form';
 
 import { collectUserProfilePathname } from '../consts';

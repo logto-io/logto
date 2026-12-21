@@ -1,3 +1,4 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import type {
   DetailedHTMLProps,
@@ -11,7 +12,6 @@ import ReactModal from 'react-modal';
 
 import usePosition from '@/hooks/use-position';
 import type { HorizontalAlignment } from '@/types/positioning';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import OverlayScrollbar from '../OverlayScrollbar';
 

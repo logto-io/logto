@@ -1,9 +1,9 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { useRef, useState } from 'react';
 import { ColorPicker as ColorPalette, useColor } from 'react-color-palette';
 
 import { useReadOnlyField } from '@/contexts/ReadOnlyFieldScope';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import Dropdown from '../Dropdown';
 

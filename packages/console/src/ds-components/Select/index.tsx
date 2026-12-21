@@ -1,3 +1,4 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import type { ReactEventHandler, ReactNode } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -10,7 +11,6 @@ import SearchIcon from '@/assets/icons/search.svg?react';
 import Tick from '@/assets/icons/tick.svg?react';
 import { useReadOnlyField } from '@/contexts/ReadOnlyFieldScope';
 import useWindowResize from '@/hooks/use-window-resize';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import Dropdown, { DropdownItem } from '../Dropdown';
 import IconButton from '../IconButton';
