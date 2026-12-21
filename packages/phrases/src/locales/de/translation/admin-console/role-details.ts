@@ -3,6 +3,8 @@ const role_details = {
   identifier: 'Identifikator',
   delete_description:
     'Dadurch werden die mit dieser Rolle verbundenen Berechtigungen von den betroffenen Benutzern entfernt und die Zuordnung zwischen Rollen, Benutzern und Berechtigungen gelöscht.',
+  m2m_delete_description:
+    'Wenn Sie diese Rolle löschen, wird sie aus allen Maschinen-zu-Maschinen-Apps entfernt. Die Apps behalten die Berechtigungen, die ihnen andere Rollen gewähren.',
   role_deleted: '{{name}} wurde erfolgreich gelöscht.',
   general_tab: 'Allgemein',
   users_tab: 'Benutzer',

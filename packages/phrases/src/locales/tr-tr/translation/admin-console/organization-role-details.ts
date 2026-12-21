@@ -3,6 +3,8 @@ const organization_role_details = {
   back_to_org_roles: 'Organizasyon rollerine geri dön',
   delete_confirm:
     'Bunu yapmak, etkilenen kullanıcılardan bu role ilişkilendirilen izinleri kaldıracak ve organizasyon rolleri, organizasyon üyeleri ve organizasyon izinleri arasındaki ilişkileri silecektir.',
+  m2m_delete_confirm:
+    'Bu kuruluş rolünü sildiğinizde rol tüm kuruluşlardaki makineden makineye uygulamalardan kaldırılır. Uygulamalar diğer rollerin sağladığı izinleri korur.',
   deleted: 'Kuruluş rolü {{name}} başarıyla silindi.',
   permissions: {
     tab: 'İzinler',

@@ -3,6 +3,8 @@ const organization_role_details = {
   back_to_org_roles: '返回组织角色',
   delete_confirm:
     '这样做将从受影响的用户中删除与此角色关联的权限，并删除组织角色、组织成员和组织权限之间的关系。',
+  m2m_delete_confirm:
+    '删除此组织角色后，所有组织中已分配此角色的机器对机器应用都将失去该角色。应用仍会保留通过其他角色获得的权限。',
   deleted: '组织角色 {{name}} 已成功删除。',
   permissions: {
     tab: '权限',

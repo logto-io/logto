@@ -3,6 +3,8 @@ const role_details = {
   identifier: 'Identyfikator',
   delete_description:
     'Usunięcie tej roli usunie uprawnienia z nią związane od użytkowników i usunie odwzorowanie między rolami, użytkownikami i uprawnieniami.',
+  m2m_delete_description:
+    'Usunięcie tej roli spowoduje odebranie jej wszystkim aplikacjom machine-to-machine. Aplikacje zachowają uprawnienia nadane przez inne role.',
   role_deleted: '{{name}} został pomyślnie usunięty.',
   general_tab: 'Ogólne',
   users_tab: 'Użytkownicy',

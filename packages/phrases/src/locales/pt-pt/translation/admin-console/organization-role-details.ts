@@ -3,6 +3,8 @@ const organization_role_details = {
   back_to_org_roles: 'Voltar aos papéis da organização',
   delete_confirm:
     'Ao fazê-lo, serão removidas as permissões associadas a esta função dos utilizadores afetados e serão eliminadas as relações entre funções da organização, membros na organização e permissões da organização.',
+  m2m_delete_confirm:
+    'Ao eliminar esta função de organização, a mesma será removida das aplicações entre máquinas de todas as organizações. As aplicações mantêm as permissões concedidas por outras funções.',
   deleted: 'O papel da organização {{name}} foi eliminado com sucesso.',
   permissions: {
     tab: 'Permissões',

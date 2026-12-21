@@ -3,6 +3,8 @@ const role_details = {
   identifier: 'Identifier',
   delete_description:
     'Doing so will remove the permissions associated with this role from the affected users and delete the mapping between roles, users, and permissions.',
+  m2m_delete_description:
+    'Deleting this role removes it from all machine-to-machine apps. Apps keep permissions granted by other roles.',
   role_deleted: '{{name}} was successfully deleted.',
   general_tab: 'General',
   users_tab: 'Users',

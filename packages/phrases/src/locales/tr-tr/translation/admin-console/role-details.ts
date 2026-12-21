@@ -3,6 +3,8 @@ const role_details = {
   identifier: 'Tanımlayıcı',
   delete_description:
     'Bunu yapmak, rolle ilişkili izinleri etkilenen kullanıcılardan kaldırır ve roller, kullanıcılar ve izinler arasındaki eşleştirmeyi siler.',
+  m2m_delete_description:
+    'Bu rolü sildiğinizde rol tüm makineden makineye uygulamalardan kaldırılır. Uygulamalar diğer rollerin sağladığı izinleri korur.',
   role_deleted: '{{name}} başarıyla silindi.',
   general_tab: 'Genel',
   users_tab: 'Kullanıcılar',

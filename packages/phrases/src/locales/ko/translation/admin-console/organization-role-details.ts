@@ -3,6 +3,8 @@ const organization_role_details = {
   back_to_org_roles: '조직 역할로 돌아가기',
   delete_confirm:
     '이렇게 하면 해당 역할과 관련된 사용자의 권한이 제거되고 조직 역할, 조직 구성원 및 조직 권한 간의 관계가 삭제됩니다.',
+  m2m_delete_confirm:
+    '이 조직 역할을 삭제하면 모든 조직의 머신 간 앱에서 이 역할의 할당이 해제돼요. 앱은 다른 역할을 통해 부여받은 권한을 유지해요.',
   deleted: '조직 역할 {{name}} 이(가) 성공적으로 삭제되었습니다.',
   permissions: {
     tab: '권한',

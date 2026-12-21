@@ -3,6 +3,8 @@ const organization_role_details = {
   back_to_org_roles: "Retour aux rôles de l'organisation",
   delete_confirm:
     "Cela supprimera les autorisations associées à ce rôle des utilisateurs concernés et supprimera les relations entre les rôles de l'organisation, les membres de l'organisation et les autorisations de l'organisation.",
+  m2m_delete_confirm:
+    'La suppression de ce rôle d’organisation le retire des applications machine-to-machine de toutes les organisations. Les applications conservent les autorisations accordées par d’autres rôles.',
   deleted: "Le rôle de l'organisation {{name}} a été supprimé avec succès.",
   permissions: {
     tab: 'Autorisations',
