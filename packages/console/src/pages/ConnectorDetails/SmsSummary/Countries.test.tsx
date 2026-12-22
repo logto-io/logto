@@ -2,32 +2,20 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type * as React from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
+import { type MessagingWallet } from '@/cloud/types/messaging';
 import type { EnvTestUtils } from '@/test-utils/env';
 
 import SmsSummary from '.';
 
 const mockPatch = jest.fn();
 const mockCountries = jest.fn();
+const mockWallet = jest.fn<MessagingWallet, never[]>();
 
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/cloud/hooks/use-messaging', () => ({
   useHostedSmsAvailability: () => ({ isEnabled: true, isEligible: true }),
   useMessagingWallet: () => ({
-    data: {
-      hasOwnBillingCustomer: true,
-      paidBalanceMicroUsd: 20_000_000,
-      smsDailySpendMicroUsd: 0,
-      smsDailySpendLimitMicroUsd: 50_000_000,
-      emailDailySpendMicroUsd: 0,
-      emailDailySpendLimitMicroUsd: null,
-      usageDate: '2026-12-14',
-      topUpFee: {
-        topUpMinAmountCents: 1000,
-        topUpMaxAmountCents: 500_000,
-        platformFeeRateBps: 550,
-        platformFeeMinCents: 80,
-      },
-    },
+    data: mockWallet(),
     mutate: jest.fn(),
   }),
   useMessagingCountries: () => mockCountries(),
@@ -58,6 +46,26 @@ jest.mock('@/components/DetailsForm/index.module.scss', () => ({}));
 jest.mock('@/components/SubmitFormChangesActionBar/index.module.scss', () => ({}));
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('react-hot-toast', () => ({ toast: { success: jest.fn() } }));
+
+const defaultWallet: MessagingWallet = {
+  hasOwnBillingCustomer: true,
+  paidBalanceMicroUsd: 20_000_000,
+  smsDailySpendMicroUsd: 0,
+  smsDailySpendLimitMicroUsd: 50_000_000,
+  emailDailySpendMicroUsd: 0,
+  emailDailySpendLimitMicroUsd: null,
+  usageDate: '2026-12-14',
+  topUpFee: {
+    topUpMinAmountCents: 1000,
+    topUpMaxAmountCents: 500_000,
+    platformFeeRateBps: 550,
+    platformFeeMinCents: 80,
+  },
+};
+
+beforeEach(() => {
+  mockWallet.mockReturnValue(defaultWallet);
+});
 
 const renderCountries = (smsAllowedCountries = ['US']) => {
   const countries = {
@@ -128,4 +136,32 @@ it('requires explicit removal of a previously enabled destination that lost cove
       json: { smsAllowedCountries: ['CA'] },
     });
   });
+});
+
+it.each([
+  { limit: 0, spent: 0, warning: 'paused' },
+  { limit: 58_299, spent: 0, warning: 'limit_too_low' },
+  { limit: 58_300, spent: 1, warning: 'limit_reached' },
+])(
+  'shows $warning with a link to edit the limit when the limit is $limit and spend is $spent',
+  ({ limit, spent, warning }) => {
+    mockWallet.mockReturnValue({
+      ...defaultWallet,
+      smsDailySpendLimitMicroUsd: limit,
+      smsDailySpendMicroUsd: spent,
+    });
+    renderCountries(['US', 'CA']);
+    expect(screen.getByText(`admin_console.tenants.messaging.${warning}`)).not.toBeNull();
+    expect(
+      screen
+        .getByRole('link', { name: 'admin_console.tenants.messaging.edit_limit' })
+        .getAttribute('href')
+    ).toBe('/console/tenant-settings/subscription?action=limit#messaging-credits');
+  }
+);
+
+it('stays ready when only some enabled destinations cost more than the limit', () => {
+  mockWallet.mockReturnValue({ ...defaultWallet, smsDailySpendLimitMicroUsd: 60_000 });
+  renderCountries(['US', 'CA']);
+  expect(screen.getByText('admin_console.tenants.messaging.ready')).not.toBeNull();
 });

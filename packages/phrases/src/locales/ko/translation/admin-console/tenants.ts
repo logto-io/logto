@@ -19,6 +19,8 @@ const tenants = {
     ready: '준비됨',
     paused: '일일 한도가 $0이므로 SMS 발송이 중지되었습니다.',
     limit_reached: 'SMS 일일 한도에 도달했습니다.',
+    limit_too_low:
+      '일일 한도가 SMS 1건 요금({{price}})보다 낮습니다. {{minimum}} 이상으로 설정하세요.',
     reset: '매일 {{time}}에 초기화',
     available_today: '오늘 사용 가능한 금액: {{amount}}',
     balance_only: '사용 가능한 잔액만큼만 지출할 수 있습니다.',

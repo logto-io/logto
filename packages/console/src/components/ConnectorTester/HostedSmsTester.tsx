@@ -11,6 +11,7 @@ import {
   useMessagingCountries,
   useMessagingWallet,
 } from '@/cloud/hooks/use-messaging';
+import { type MessagingCountries } from '@/cloud/types/messaging';
 import Button from '@/ds-components/Button';
 import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
@@ -19,7 +20,7 @@ import useApi, { useGlobalRequestErrorHandler } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import { onKeyDownHandler } from '@/utils/a11y';
 import { trySubmitSafe } from '@/utils/form';
-import { formatMicroUsd } from '@/utils/messaging';
+import { formatMicroUsd, getLimitTooLowValues, getLowestSmsPrice } from '@/utils/messaging';
 
 import { getDestination, getServerBlocker, getSmsBlocker } from './hosted-sms';
 import styles from './index.module.scss';
@@ -47,25 +48,34 @@ const actions = {
     action: 'connectors.sms.edit_limit',
     href: '/tenant-settings/subscription?action=limit#messaging-credits',
   },
+  limit_too_low: {
+    action: 'connectors.sms.edit_limit',
+    href: '/tenant-settings/subscription?action=limit#messaging-credits',
+  },
   plan: { action: 'upsell.upgrade_plan', href: '/tenant-settings/subscription' },
 } as const;
 
 function BlockedNotice({
   reason,
   country,
+  rate,
+  countries,
 }: {
   readonly reason: keyof typeof actions;
   readonly country?: string;
+  readonly rate?: MessagingCountries['supportedCountries'][number];
+  readonly countries?: MessagingCountries;
 }) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const {
     access: { canManageTenant },
   } = useCurrentTenantScopes();
+  const price = rate?.priceMicroUsd ?? (countries && getLowestSmsPrice(countries));
   const needsAdmin = !canManageTenant && reason !== 'unsupported';
   return (
     <InlineNotification severity="alert" {...(!needsAdmin && actions[reason])}>
-      {reason === 'no_countries'
-        ? t('tenants.messaging.no_countries')
+      {reason === 'no_countries' || reason === 'limit_too_low'
+        ? t(`tenants.messaging.${reason}`, price === undefined ? {} : getLimitTooLowValues(price))
         : t(`connectors.sms.${reason}`, { country })}
       {needsAdmin && ` ${t('connectors.sms.admin')}`}
     </InlineNotification>
@@ -210,7 +220,9 @@ function HostedSmsTester({ className, updateUsage }: Props) {
             {error.message}
           </InlineNotification>
         )}
-        {reason && <BlockedNotice reason={reason} country={country} />}
+        {reason && (
+          <BlockedNotice reason={reason} country={country} rate={rate} countries={countries.data} />
+        )}
       </div>
     </div>
   );
