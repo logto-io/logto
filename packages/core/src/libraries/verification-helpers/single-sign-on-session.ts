@@ -2,6 +2,7 @@ import { type Context } from 'koa';
 import type { Provider } from 'oidc-provider';
 import { z } from 'zod';
 
+import { updateInteractionResult } from '#src/libraries/session/interaction.js';
 import {
   singleSignOnConnectorSessionGuard,
   singleSignOnInteractionIdentifierResultGuard,
@@ -35,9 +36,7 @@ export const getSingleSignOnSessionResult = async (
 
   // Clear the session after the session data is retrieved
   const { connectorSession, ...rest } = result;
-  await provider.interactionResult(ctx.req, ctx.res, {
-    ...rest,
-  });
+  await updateInteractionResult(ctx, provider, rest);
 
   return singleSignOnSessionResult.data.connectorSession;
 };
@@ -55,7 +54,7 @@ export const assignSingleSignOnSessionResult = async (
   connectorSession: SingleSignOnConnectorSession
 ) => {
   const details = await provider.interactionDetails(ctx.req, ctx.res);
-  await provider.interactionResult(ctx.req, ctx.res, {
+  await updateInteractionResult(ctx, provider, {
     ...details.result,
     connectorSession,
   });

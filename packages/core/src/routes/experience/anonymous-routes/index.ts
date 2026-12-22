@@ -7,7 +7,10 @@ import type Router from 'koa-router';
 import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { assignInteractionResults } from '#src/libraries/session/index.js';
+import {
+  assignInteractionResults,
+  updateInteractionResult,
+} from '#src/libraries/session/interaction.js';
 import { buildSsoConnectorMetadata } from '#src/libraries/sign-in-experience/index.js';
 import { generateWebAuthnAuthenticationOptions } from '#src/libraries/verification-helpers/webauthn.js';
 import koaGuard from '#src/middleware/koa-guard.js';
@@ -125,7 +128,7 @@ export default function experienceAnonymousRoutes<
       });
 
       const details = await provider.interactionDetails(ctx.req, ctx.res);
-      await provider.interactionResult(ctx.req, ctx.res, {
+      await updateInteractionResult(ctx, provider, {
         ...details.result,
         signInPasskey: { authenticationOptions },
       });

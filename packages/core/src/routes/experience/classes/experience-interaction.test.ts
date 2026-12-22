@@ -61,6 +61,7 @@ import { BackupCodeVerification } from './verifications/backup-code-verification
 import {
   EmailCodeVerification,
   MfaEmailCodeVerification,
+  PhoneCodeVerification,
 } from './verifications/code-verification.js';
 import { PasswordVerification } from './verifications/password-verification.js';
 import { SocialVerification } from './verifications/social-verification.js';
@@ -909,7 +910,8 @@ describe('ExperienceInteraction class', () => {
       expect(provider.interactionResult).toHaveBeenCalledWith(
         expect.anything(),
         expect.anything(),
-        {}
+        {},
+        { mergeWithLastSubmission: false }
       );
       expect(experienceInteraction.toJson().authenticationProofs).toEqual([]);
     });
@@ -1009,6 +1011,48 @@ describe('ExperienceInteraction class', () => {
         );
         expect(createUser).not.toHaveBeenCalled();
       });
+
+      it('creates the user on a retry after the action denied the first attempt', async () => {
+        const { experienceInteraction, record, runActionHandler } = createRegisterInteraction();
+        runActionHandler.mockResolvedValueOnce({ action: 'deny' });
+
+        await expect(experienceInteraction.createUser(record.id)).rejects.toMatchObject({
+          code: 'action.registration_denied',
+        });
+        await experienceInteraction.createUser(record.id);
+
+        expect(experienceInteraction.identifiedUserId).toBe('uid');
+      });
+    });
+
+    it.each([
+      { source: 'another verification record', verificationId: 'second_verification_id' },
+      { source: 'the staged profile', verificationId: undefined },
+    ])('refuses to create a second account from $source', async ({ verificationId }) => {
+      const { experienceInteraction, record, runActionHandler, signInTenant } =
+        createRegisterInteraction();
+      const createUser = jest.spyOn(experienceInteraction.provisionLibrary, 'createUser');
+      await experienceInteraction.createUser(record.id);
+
+      experienceInteraction.setVerificationRecord(
+        new PhoneCodeVerification(signInTenant.libraries, signInTenant.queries, {
+          id: 'second_verification_id',
+          type: VerificationType.PhoneVerificationCode,
+          identifier: { type: SignInIdentifier.Phone, value: '12025550123' },
+          templateType: TemplateType.Register,
+          verified: true,
+        })
+      );
+      await experienceInteraction.profile.setProfileWithValidation({ name: 'foo' });
+      const interactionData = experienceInteraction.toJson();
+
+      await expect(experienceInteraction.createUser(verificationId)).rejects.toMatchError(
+        new RequestError({ code: 'session.identity_conflict', status: 409 })
+      );
+
+      expect(runActionHandler).toHaveBeenCalledTimes(1);
+      expect(createUser).toHaveBeenCalledTimes(1);
+      expect(experienceInteraction.toJson()).toEqual(interactionData);
     });
 
     it('updates user when PostSignIn action returns updateUser', async () => {
