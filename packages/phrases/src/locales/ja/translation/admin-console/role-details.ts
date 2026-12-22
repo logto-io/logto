@@ -3,6 +3,8 @@ const role_details = {
   identifier: '識別子',
   delete_description:
     'これを行うと、このロールに関連付けられた許可が影響を受けるユーザーから削除され、ロール、ユーザー、および許可のマッピングが削除されます。',
+  m2m_delete_description:
+    'このロールを削除すると、すべてのマシン対マシンアプリからこのロールの割り当てが解除されます。アプリは他のロールから付与された権限を引き続き保持します。',
   role_deleted: '{{name}} は正常に削除されました。',
   general_tab: '一般',
   users_tab: 'ユーザー',

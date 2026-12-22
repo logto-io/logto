@@ -3,6 +3,8 @@ const role_details = {
   identifier: 'Identificador',
   delete_description:
     'Fazê-lo removerá as permissões associadas a este papel dos usuários afetados e excluirá o mapeamento entre papéis, usuários e permissões.',
+  m2m_delete_description:
+    'Ao excluir este papel, ele será removido de todos os aplicativos máquina-a-máquina. Os aplicativos manterão as permissões concedidas por outros papéis.',
   role_deleted: '{{name}} foi excluído com sucesso.',
   general_tab: 'Geral',
   users_tab: 'Usuários',

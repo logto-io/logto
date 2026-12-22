@@ -3,6 +3,8 @@ const organization_role_details = {
   back_to_org_roles: '返回组织角色',
   delete_confirm:
     '这样做将从受影响的用户中删除与此角色关联的权限，并删除组织角色、组织成员和组织权限之间的关系。',
+  m2m_delete_confirm:
+    '删除此组织角色后，所有组织中已分配此角色的机器对机器应用都将失去该角色。应用仍会保留通过其他角色获得的权限。',
   deleted: '组织角色 {{name}} 已成功删除。',
   permissions: {
     tab: '权限',
@@ -16,6 +18,8 @@ const organization_role_details = {
     assign_permissions: '分配权限',
     remove_permission: '移除权限',
     remove_confirmation: '如果移除此权限，拥有此组织角色的用户将失去此权限授予的访问权限。',
+    m2m_remove_confirmation:
+      '如果移除此权限，此组织角色将不再向所有组织中已分配的机器对机器应用授予该权限。通过其他角色获得此权限的应用仍将保留该权限。',
     removed: '权限 {{name}} 已成功从此组织角色中移除',
     assign_description: '为此组织中的角色分配权限。这些权限可以包括组织权限和 API 权限。',
     organization_permissions: '组织权限',

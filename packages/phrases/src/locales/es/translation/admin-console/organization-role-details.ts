@@ -3,6 +3,8 @@ const organization_role_details = {
   back_to_org_roles: 'Volver a los roles de la organización',
   delete_confirm:
     'Al hacerlo, se eliminarán los permisos asociados con este rol de los usuarios afectados y se borrarán las relaciones entre roles de organización, miembros en la organización y permisos de organización.',
+  m2m_delete_confirm:
+    'Al eliminar este rol de organización, se quitará de las aplicaciones de máquina a máquina de todas las organizaciones. Las aplicaciones conservarán los permisos que les otorguen otros roles.',
   deleted: 'El rol de organización {{name}} se eliminó con éxito.',
   permissions: {
     tab: 'Permisos',
@@ -17,6 +19,8 @@ const organization_role_details = {
     remove_permission: 'Eliminar permiso',
     remove_confirmation:
       'Si este permiso se elimina, el usuario con este rol de organización perderá el acceso otorgado por este permiso.',
+    m2m_remove_confirmation:
+      'Si se elimina este permiso, este rol de organización dejará de otorgarlo a las aplicaciones de máquina a máquina asignadas en todas las organizaciones. Las aplicaciones que reciban este permiso de otro rol lo conservarán.',
     removed: 'El permiso {{name}} se eliminó correctamente de este rol de organización',
     assign_description:
       'Asigne permisos a los roles dentro de esta organización. Estos pueden incluir tanto permisos de organización como permisos de API.',

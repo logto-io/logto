@@ -3,6 +3,8 @@ const role_details = {
   identifier: 'Identificador',
   delete_description:
     'Ao fazê-lo, serão removidas as permissões associadas a esta função dos utilizadores afetados e eliminado o mapeamento entre funções, utilizadores e permissões.',
+  m2m_delete_description:
+    'Ao eliminar esta função, a mesma será removida de todas as aplicações entre máquinas. As aplicações mantêm as permissões concedidas por outras funções.',
   role_deleted: '{{name}} foi eliminada com sucesso.',
   general_tab: 'Geral',
   users_tab: 'Utilizadores',

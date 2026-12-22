@@ -1,4 +1,4 @@
-import { roleTypeToKey, type OrganizationRole } from '@logto/schemas';
+import { RoleType, roleTypeToKey, type OrganizationRole } from '@logto/schemas';
 import classNames from 'classnames';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -103,7 +103,13 @@ function OrganizationRoleDetails() {
             }}
             onConfirm={handleDelete}
           >
-            <DynamicT forKey="organization_role_details.delete_confirm" />
+            <DynamicT
+              forKey={
+                data.type === RoleType.MachineToMachine
+                  ? 'organization_role_details.m2m_delete_confirm'
+                  : 'organization_role_details.delete_confirm'
+              }
+            />
           </ConfirmModal>
           <TabNav>
             <TabNavItem

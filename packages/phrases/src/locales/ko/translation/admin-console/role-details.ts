@@ -3,6 +3,8 @@ const role_details = {
   identifier: '식별자',
   delete_description:
     '이렇게 하면 영향을 받는 사용자에게서 이 역할과 관련된 권한이 제거되고 역할, 사용자 및 권한 간의 매핑이 삭제될 걈에요.',
+  m2m_delete_description:
+    '이 역할을 삭제하면 모든 머신 간 앱에서 이 역할의 할당이 해제돼요. 앱은 다른 역할을 통해 부여받은 권한을 유지해요.',
   role_deleted: '{{name}}이 성공적으로 삭제되었어요.',
   general_tab: '일반',
   users_tab: '사용자',
