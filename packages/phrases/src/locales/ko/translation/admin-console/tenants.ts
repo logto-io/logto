@@ -228,6 +228,8 @@ const tenants = {
     title: '테넌트 삭제',
     description_line1:
       '테넌트 "<span>{{name}}</span>" 을(를) 환경 접미사 태그 "<span>{{tag}}</span>" 와 함께 삭제하시겠습니까? 이 작업은 되돌릴 수 없으며 모든 데이터 및 테넌트 정보가 영구적으로 삭제됩니다.',
+    messaging_credits:
+      '메시지 크레딧이 {{balance}} USD 남아 있습니다. 삭제 후에는 이 크레딧을 사용하거나 콘솔에서 청구서를 볼 수 없습니다. 자동으로 환불되지 않으므로 환불을 원하시면 테넌트를 삭제하기 전에 <supportLink>지원팀에 문의하세요</supportLink>. 먼저 <invoiceLink>청구서를 저장하세요</invoiceLink>.',
     description_line2:
       '테넌트 삭제 전에 도움을 받을 수도 있습니다. <span><a>이메일을 통해 문의하십시오</a></span>',
     description_line3: '확인하려는 테넌트 이름 "<span>{{name}}</span>" 을(를) 입력하십시오.',

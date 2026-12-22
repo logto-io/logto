@@ -243,6 +243,8 @@ const tenants = {
     title: 'Excluir locatário',
     description_line1:
       'Tem certeza de que deseja excluir o seu locatário "<span>{{name}}</span>" com a etiqueta de sufixo de ambiente "<span>{{tag}}</span>"? Esta ação não pode ser desfeita e resultará na exclusão permanente de todos os seus dados e informações do locatário.',
+    messaging_credits:
+      'Você ainda tem {{balance}} USD em créditos de mensagens. Após a exclusão, não será possível usar esses créditos nem ver as faturas no Console. O reembolso não é automático. Para solicitá-lo, <supportLink>entre em contato com o suporte</supportLink> antes de excluir o locatário. <invoiceLink>Salve suas faturas</invoiceLink> primeiro.',
     description_line2:
       'Antes de excluir o locatário, talvez possamos ajudar você. <span><a>Entre em contato conosco por e-mail</a></span>',
     description_line3:
