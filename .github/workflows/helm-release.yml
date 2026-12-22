@@ -3,13 +3,6 @@ name: Helm Release
 on:
   workflow_call:
   workflow_dispatch:
-  push:
-    branches: [master]
-    # A second PR with the same version bump may merge without changing Chart.yaml.
-    paths:
-      - 'charts/logto/**'
-      - '!charts/logto/ci/**'
-      - '!charts/logto/tests/**'
 
 # GHCR allows overwriting tags. Serialize the check and push across all triggers.
 concurrency:

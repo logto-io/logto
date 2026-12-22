@@ -23,17 +23,13 @@ version=$(yq -er '.version' charts/logto/Chart.yaml)
 app_version=$(yq -er '.appVersion' charts/logto/Chart.yaml)
 
 if manifest_exists charts/logto "$version" pull,push; then
-  if [[ $GITHUB_EVENT_NAME == push ]]; then
-    echo "::error::Chart $version already exists. Bump the chart version before publishing changes."
-    exit 1
-  fi
   echo "Chart $version already exists, skipping"
   exit 0
 fi
 
 if ! manifest_exists logto "$app_version" pull; then
-  echo "::warning::logto:$app_version is not published yet, so chart $version was skipped. If the release tag does not include chart $version, run Helm Release on master after the release."
-  exit 0
+  echo "::error::logto:$app_version is not published, so chart $version cannot be released"
+  exit 1
 fi
 
 echo "version=$version" >> "$GITHUB_OUTPUT"
