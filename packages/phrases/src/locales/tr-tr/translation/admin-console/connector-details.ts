@@ -9,6 +9,8 @@ const connector_details = {
     'Hızlı sosyal giriş, sosyal hesap bağlantısı ve API erişimi için üçüncü taraf sağlayıcılarla entegre edin.',
   email_connector_settings_description:
     'E-posta ile kayıt ve giriş özelliklerini etkinleştirmek için e-posta gönderim sağlayıcınızla entegre olun.',
+  email_sync_warning:
+    'E-posta senkronizasyonu açık. Logto, e-posta adresine göre hesapları birbirine bağlayabilir. Sağlayıcının e-posta adreslerinin kullanıcılara ait olduğunu doğruladığından emin olun.',
   parameter_configuration: 'Parametre yapılandırması',
   test_connection: 'Bağlantıyı test et',
   save_error_empty_config: 'Lütfen yapılandırmayı girin',

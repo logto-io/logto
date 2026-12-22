@@ -9,6 +9,8 @@ const connector_details = {
     'Integre proveedores de terceros para inicio de sesión rápido en redes sociales, vinculación de cuentas sociales y acceso a la API.',
   email_connector_settings_description:
     'Integra con tu proveedor de servicios de correo electrónico para habilitar el registro y el inicio de sesión sin contraseña por correo electrónico para los usuarios finales.',
+  email_sync_warning:
+    'La sincronización del correo electrónico está activada. Logto puede vincular cuentas por dirección de correo electrónico. Asegúrate de que el proveedor verifique que las direcciones de correo electrónico pertenecen a los usuarios.',
   parameter_configuration: 'Configuración de parámetros',
   test_connection: 'Prueba',
   save_error_empty_config: 'Por favor, ingrese la configuración',
