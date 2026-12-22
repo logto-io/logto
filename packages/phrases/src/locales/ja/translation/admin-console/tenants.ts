@@ -42,6 +42,8 @@ const tenants = {
     unlimited: '上限なし',
     spent_today: '本日の利用額：{{amount}}',
     limit_error: '0 以上の金額を、小数点以下 2 桁以内で入力してください。',
+    limit_conflict: '編集中に上限が変更されました。現在の上限：{{current}}。下書き：{{draft}}。',
+    reapply_limit: '下書きで置き換える',
     countries: 'SMS 送信を許可する国',
     countries_description:
       'SMS は選択した国にのみ送信できます。送信が受け付けられた SMS 1 通ごとに、Twilio Verify の利用料と通信事業者の配信料を実費で請求します。未配信の SMS も返金対象外です。',

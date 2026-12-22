@@ -5,7 +5,7 @@ import { cloudApi } from '@/consts';
 import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
-import { useStaticApi } from '@/hooks/use-api';
+import { type StaticApiProps, useStaticApi } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import { isPaidPlan } from '@/utils/subscription';
 
@@ -26,7 +26,8 @@ export const useHostedSmsAvailability = () => {
   return { isEnabled, isEligible };
 };
 
-export const useMessagingApi = () => useStaticApi({ resourceIndicator: cloudApi.indicator });
+export const useMessagingApi = (props: Pick<StaticApiProps, 'hideErrorToast'> = {}) =>
+  useStaticApi({ ...props, resourceIndicator: cloudApi.indicator });
 
 export const useMessagingWallet = () => {
   const { currentTenantId, isDevTenant } = useContext(TenantsContext);

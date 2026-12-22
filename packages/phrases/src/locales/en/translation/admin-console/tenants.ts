@@ -41,6 +41,9 @@ const tenants = {
     unlimited: 'No limit',
     spent_today: 'Spent today: {{amount}}',
     limit_error: 'Enter a non-negative amount with up to two decimal places.',
+    limit_conflict:
+      'The limit changed while you were editing. Current limit: {{current}}. Your draft: {{draft}}.',
+    reapply_limit: 'Replace with draft',
     countries: 'SMS allowed countries',
     countries_description:
       'You can send SMS only to selected countries. For each SMS accepted for sending, you pay the Twilio Verify fee and carrier delivery cost with no markup. Undelivered messages are nonrefundable.',

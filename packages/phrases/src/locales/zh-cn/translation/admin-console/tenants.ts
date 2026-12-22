@@ -38,6 +38,8 @@ const tenants = {
     unlimited: '无限额',
     spent_today: '今日已消费：{{amount}}',
     limit_error: '请输入非负金额，最多保留两位小数。',
+    limit_conflict: '编辑期间限额已变更。当前限额：{{current}}。你的草稿：{{draft}}。',
+    reapply_limit: '用草稿替换',
     countries: '允许发送短信的国家',
     countries_description:
       '短信只能发送至所选国家。短信按服务商受理的条数计费，费用包括 Twilio Verify 验证费和运营商短信费，均按成本收取。未送达的短信不予退款。',
