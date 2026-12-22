@@ -3,8 +3,10 @@ import {
   ManagementApiScope,
   applicationSignInExperienceCreateGuard,
 } from '@logto/schemas';
+import { conditional } from '@silverhand/essentials';
 import { object, string } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
@@ -46,8 +48,16 @@ function applicationSignInExperienceRoutes<T extends ManagementApiRouter>(
     async (ctx, next) => {
       const {
         params: { applicationId },
-        body,
+        body: { agreeToTermsPolicy, ...rest },
       } = ctx.guard;
+      const body = {
+        ...rest,
+        ...conditional(
+          // App-level terms configuration is still in development.
+          EnvSet.values.isDevFeaturesEnabled &&
+            agreeToTermsPolicy !== undefined && { agreeToTermsPolicy }
+        ),
+      };
 
       await findApplicationById(applicationId);
 

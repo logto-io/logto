@@ -11,6 +11,7 @@ import {
 } from '#src/api/application-sign-in-experience.js';
 import { createApplication, deleteApplication } from '#src/api/application.js';
 import { expectRejects } from '#src/helpers/index.js';
+import { devFeatureTest } from '#src/utils.js';
 
 describe('application sign in experience', () => {
   const applications = new Map<string, Application>();
@@ -27,7 +28,6 @@ describe('application sign in experience', () => {
     customCss: '.logto_main-content { background-color: #f00 !important; }',
     termsOfUseUrl: 'https://logto.dev/terms-of-use',
     privacyPolicyUrl: 'https://logto.dev/privacy-policy',
-    agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
     displayName: 'Logto Demo',
   };
 
@@ -88,14 +88,12 @@ describe('application sign in experience', () => {
       ...applicationSignInExperiences,
       displayName: '',
       customCss: '',
-      agreeToTermsPolicy: null,
     });
 
     expect(signInExperience).toMatchObject({
       ...applicationSignInExperiences,
       displayName: null,
       customCss: null,
-      agreeToTermsPolicy: null,
       applicationId: application.id,
       tenantId: application.tenantId,
     });
@@ -103,6 +101,26 @@ describe('application sign in experience', () => {
     const getSignInExperience = await getApplicationSignInExperience(application.id);
 
     expect(getSignInExperience).toMatchObject(signInExperience);
+  });
+
+  devFeatureTest.describe('agreeToTermsPolicy', () => {
+    it('should set and clear agreeToTermsPolicy', async () => {
+      const application = applications.get('thirdPartyApp')!;
+
+      const signInExperience = await setApplicationSignInExperience(application.id, {
+        ...applicationSignInExperiences,
+        agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+      });
+      expect(signInExperience.agreeToTermsPolicy).toBe(AgreeToTermsPolicy.Manual);
+
+      const updatedSignInExperience = await setApplicationSignInExperience(application.id, {
+        agreeToTermsPolicy: null,
+      });
+      expect(updatedSignInExperience.agreeToTermsPolicy).toBeNull();
+
+      const getSignInExperience = await getApplicationSignInExperience(application.id);
+      expect(getSignInExperience.agreeToTermsPolicy).toBeNull();
+    });
   });
 
   it('should throw 404 if application sign in experience does not exist', async () => {
