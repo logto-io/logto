@@ -19,6 +19,8 @@ const organization_role_details = {
     remove_permission: '권한 삭제',
     remove_confirmation:
       '이 권한을 제거하면이 조직 역할을하는 사용자는이 권한으로 부여된 액세스를 잃게됩니다.',
+    m2m_remove_confirmation:
+      '이 권한이 제거되면 이 조직 역할은 모든 조직의 할당된 머신 간 앱에 더 이상 이 권한을 부여하지 않아요. 다른 역할로부터 이 권한을 부여받은 앱은 계속 유지돼요.',
     removed: '권한 {{name}}이(가)이 조직 역할에서 성공적으로 제거되었습니다',
     assign_description:
       '이 조직 내의 역할에 권한을 할당합니다. 이는 조직 권한과 API 권한을 모두 포함할 수 있습니다.',

@@ -19,6 +19,8 @@ const organization_role_details = {
     remove_permission: 'Berechtigung entfernen',
     remove_confirmation:
       'Wenn diese Berechtigung entfernt wird, verliert der Benutzer mit dieser Organisationsrolle den Zugriff, der durch diese Berechtigung gewährt wurde.',
+    m2m_remove_confirmation:
+      'Wenn diese Berechtigung entfernt wird, gewährt diese Organisationsrolle sie zugewiesenen Maschinen-zu-Maschinen-Apps in allen Organisationen nicht mehr. Apps, die diese Berechtigung über eine andere Rolle erhalten, behalten sie.',
     removed: 'Die Berechtigung {{name}} wurde erfolgreich aus dieser Organisationsrolle entfernt',
     assign_description:
       'Weisen Sie Berechtigungen den Rollen innerhalb dieser Organisation zu. Diese können sowohl Organisationsberechtigungen als auch API-Berechtigungen umfassen.',

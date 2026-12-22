@@ -19,6 +19,8 @@ const organization_role_details = {
     remove_permission: 'Rimuovi permesso',
     remove_confirmation:
       "Se questo permesso viene rimosso, l'utente con questo ruolo organizzativo perderà l'accesso concessogli da questo permesso.",
+    m2m_remove_confirmation:
+      'Se questa autorizzazione viene rimossa, questo ruolo organizzativo non la concederà più alle applicazioni tra macchine assegnate di tutte le organizzazioni. Le applicazioni che ricevono questa autorizzazione da un altro ruolo la manterranno.',
     removed: 'Il permesso {{name}} è stato rimosso con successo da questo ruolo organizzativo',
     assign_description:
       "Assegna le autorizzazioni ai ruoli all'interno di questa organizzazione. Queste possono includere sia autorizzazioni dell'organizzazione che autorizzazioni API.",

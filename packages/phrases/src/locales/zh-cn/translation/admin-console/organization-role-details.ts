@@ -18,6 +18,8 @@ const organization_role_details = {
     assign_permissions: '分配权限',
     remove_permission: '移除权限',
     remove_confirmation: '如果移除此权限，拥有此组织角色的用户将失去此权限授予的访问权限。',
+    m2m_remove_confirmation:
+      '如果移除此权限，此组织角色将不再向所有组织中已分配的机器对机器应用授予该权限。通过其他角色获得此权限的应用仍将保留该权限。',
     removed: '权限 {{name}} 已成功从此组织角色中移除',
     assign_description: '为此组织中的角色分配权限。这些权限可以包括组织权限和 API 权限。',
     organization_permissions: '组织权限',

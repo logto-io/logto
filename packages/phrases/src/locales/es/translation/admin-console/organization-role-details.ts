@@ -19,6 +19,8 @@ const organization_role_details = {
     remove_permission: 'Eliminar permiso',
     remove_confirmation:
       'Si este permiso se elimina, el usuario con este rol de organización perderá el acceso otorgado por este permiso.',
+    m2m_remove_confirmation:
+      'Si se elimina este permiso, este rol de organización dejará de otorgarlo a las aplicaciones de máquina a máquina asignadas en todas las organizaciones. Las aplicaciones que reciban este permiso de otro rol lo conservarán.',
     removed: 'El permiso {{name}} se eliminó correctamente de este rol de organización',
     assign_description:
       'Asigne permisos a los roles dentro de esta organización. Estos pueden incluir tanto permisos de organización como permisos de API.',

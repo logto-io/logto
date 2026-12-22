@@ -19,6 +19,8 @@ const organization_role_details = {
     remove_permission: 'Supprimer la permission',
     remove_confirmation:
       "Si cette permission est supprimée, l'utilisateur avec ce rôle d'organisation perdra l'accès accordé par cette permission.",
+    m2m_remove_confirmation:
+      "Si cette autorisation est supprimée, ce rôle d'organisation ne l'accordera plus aux applications machine-to-machine attribuées dans toutes les organisations. Les applications qui reçoivent cette autorisation d'un autre rôle la conserveront.",
     removed: "La permission {{name}} a été supprimée avec succès de ce rôle d'organisation",
     assign_description:
       "Attribuez des autorisations aux rôles au sein de cette organisation. Celles-ci peuvent inclure à la fois des autorisations d'organisation et des autorisations d'API.",

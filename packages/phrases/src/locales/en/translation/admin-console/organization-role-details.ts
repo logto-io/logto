@@ -19,6 +19,8 @@ const organization_role_details = {
     remove_permission: 'Remove permission',
     remove_confirmation:
       'If this permission is removed, the user with this organization role will lose the access granted by this permission.',
+    m2m_remove_confirmation:
+      'If this permission is removed, this organization role will no longer grant it to assigned machine-to-machine apps across all organizations. Apps that receive this permission from another role will keep it.',
     removed: 'The permission {{name}} was successfully removed from this organization role',
     assign_description:
       'Assign permissions to the roles within this organization. These can include both organization permissions and API permissions.',

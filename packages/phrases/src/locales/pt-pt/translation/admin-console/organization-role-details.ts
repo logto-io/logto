@@ -19,6 +19,8 @@ const organization_role_details = {
     remove_permission: 'Remover permissão',
     remove_confirmation:
       'Se esta permissão for removida, o utilizador com esta função organizacional perderá o acesso concedido por esta permissão.',
+    m2m_remove_confirmation:
+      'Se esta permissão for removida, esta função de organização deixará de a conceder às aplicações entre máquinas atribuídas em todas as organizações. As aplicações que recebem esta permissão de outra função mantê-la-ão.',
     removed: 'A permissão {{name}} foi removida com sucesso desta função organizacional',
     assign_description:
       'Atribuir permissões aos cargos dentro desta organização. Estas podem incluir permissões de organização e permissões de API.',

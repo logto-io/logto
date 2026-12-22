@@ -19,6 +19,8 @@ const organization_role_details = {
     remove_permission: 'İzni kaldır',
     remove_confirmation:
       'Bu izin kaldırılırsa, bu organizasyon rolüne sahip kullanıcı bu izin tarafından verilen erişimi kaybeder.',
+    m2m_remove_confirmation:
+      'Bu izin kaldırılırsa, bu kuruluş rolü artık tüm kuruluşlardaki atanan makineden makineye uygulamalara bu izni vermeyecektir. Bu izni başka bir rolden alan uygulamalar izni korumaya devam eder.',
     removed: '{{name}} izni bu organizasyon rolünden başarıyla kaldırıldı',
     assign_description:
       'Bu organizasyon içindeki roller için izinleri atayın. Bunlar hem organizasyon izinlerini hem de API izinlerini içerebilir.',
