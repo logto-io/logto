@@ -32,6 +32,7 @@ const connectors = {
       '오늘 남은 예산으로는 이 SMS 요금을 결제할 수 없습니다. 일일 지출액은 매일 00:00 UTC에 초기화됩니다.',
     balance: '이 SMS 요금을 결제하기에 선불 잔액이 부족합니다.',
     disabled: 'SMS 전송이 활성화되지 않은 국가입니다: {{country}}.',
+    unsaved: '테스트 SMS를 보내기 전에 다음 국가의 변경 내용을 저장하거나 취소하세요: {{country}}.',
     unsupported: 'SMS 전송을 지원하지 않는 국가입니다: {{country}}.',
     plan: '기본 SMS 서비스를 사용하려면 Pro 또는 Enterprise 요금제가 필요합니다.',
     admin: '이 설정을 변경하려면 테넌트 관리자에게 요청하세요.',

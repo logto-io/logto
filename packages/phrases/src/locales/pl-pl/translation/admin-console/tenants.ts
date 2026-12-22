@@ -56,6 +56,7 @@ const tenants = {
       'Minimalne doładowanie: {{minimum}}. Na przykład za {{credit}} środków i {{fee}} opłaty platformowej zapłacisz {{total}} przed opodatkowaniem.',
     search_countries: 'Szukaj według kraju, regionu lub numeru kierunkowego',
     enabled_count: 'Włączone: {{total}}',
+    enabled_count_unsaved: 'Włączone: {{total}} (niezapisane)',
     no_matching_country: 'Brak pasującego kraju lub regionu',
     no_longer_supported: '{{country}} nie jest już obsługiwany. Usuń ten wpis przed zapisaniem.',
     no_countries: 'Włącz co najmniej jeden kraj przed wysłaniem SMS-a.',
