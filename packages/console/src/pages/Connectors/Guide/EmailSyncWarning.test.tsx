@@ -23,6 +23,7 @@ jest.mock('@/cloud/hooks/use-cloud-api', () => ({}));
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/hooks/use-api', () => ({ __esModule: true, default: () => ({ post: mockPost }) }));
 jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
+jest.mock('@/components/ConnectorTester', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/ds-components/OverlayScrollbar', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/Markdown', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/components/ImageInputs', () => ({ __esModule: true, default: () => null }));
@@ -42,7 +43,7 @@ const renderGuide = (factory: ConnectorFactoryResponse) => {
   const onClose = jest.fn();
   const onWarning = jest.fn();
   const guide = (connector?: ConnectorFactoryResponse) => (
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <AppDataContext.Provider value={appData}>
         <Profiler
           id="guide"
