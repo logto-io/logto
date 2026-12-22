@@ -12,7 +12,7 @@ export type SearchOptions<Keys extends string> = {
   keyword: string;
 };
 
-const escapeLikePattern = (value: string) => value.replaceAll(/[%\\_]/g, String.raw`\$&`);
+const escapeLikePattern = (value: string) => value.replaceAll(/[\\_]/g, String.raw`\$&`);
 
 /**
  * Build the SQL for searching for a string within a set of fields (case-insensitive) of a

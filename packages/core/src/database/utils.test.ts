@@ -23,7 +23,7 @@ describe('buildSearchSql()', () => {
     expect(result.values).toEqual(['%acme%', '%acme%']);
   });
 
-  it('escapes LIKE wildcard and escape characters in keyword', () => {
+  it('escapes _ and \\ while preserving % in keyword', () => {
     const result = buildSearchSql(
       Organizations,
       {
@@ -36,9 +36,18 @@ describe('buildSearchSql()', () => {
     expect(result.sql).toBe(
       'and ("organizations"."id" ilike $1 or "organizations"."name" ilike $2)'
     );
-    expect(result.values).toEqual([
-      String.raw`%100\%\_test\\path%`,
-      String.raw`%100\%\_test\\path%`,
-    ]);
+    expect(result.values).toEqual([String.raw`%100%\_test\\path%`, String.raw`%100%\_test\\path%`]);
+  });
+
+  it('preserves % wildcards for already-wrapped keywords', () => {
+    const result = buildSearchSql(Organizations, {
+      fields: ['id', 'name'],
+      keyword: '%acme%',
+    });
+
+    expect(result.sql).toBe(
+      'where ("organizations"."id" ilike $1 or "organizations"."name" ilike $2)'
+    );
+    expect(result.values).toEqual(['%%acme%%', '%%acme%%']);
   });
 });

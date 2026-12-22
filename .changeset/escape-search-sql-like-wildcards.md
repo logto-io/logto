@@ -2,4 +2,6 @@
 "@logto/core": patch
 ---
 
-escape `%`, `_`, and `\` in `buildSearchSql` so literal wildcard characters in search queries are matched literally
+match `_` and `\` literally when searching with `q` in the organization Management API endpoints
+
+Previously, `_` matched any single character and `\` was treated as an escape character, so a search could return unrelated results or miss exact matches. `%` still works as a wildcard. If you already escape `_` or `\` in `q`, send the plain value instead.
