@@ -12,7 +12,7 @@ to prepare the database and Secret. For a fresh, empty database, install the cha
 
 ```sh
 helm install logto oci://ghcr.io/logto-io/charts/logto \
-  --version 0.1.2 --namespace logto --wait --timeout 5m \
+  --namespace logto --wait --timeout 5m \
   --set database.existingSecret=logto-db \
   --set database.seedOnInstall=true
 ```
