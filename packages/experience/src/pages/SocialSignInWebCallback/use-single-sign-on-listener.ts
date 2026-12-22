@@ -1,17 +1,16 @@
-import { AgreeToTermsPolicy, SignInMode, VerificationType } from '@logto/schemas';
+import { AgreeToTermsPolicy, InteractionEvent, SignInMode, VerificationType } from '@logto/schemas';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
 
 import { registerWithVerifiedIdentifier, signInWithSso } from '@/apis/experience';
 import useApi from '@/hooks/use-api';
-import useEmailBlockedErrorHandler from '@/hooks/use-email-blocked-error-handler';
 import useErrorHandler from '@/hooks/use-error-handler';
 import useGlobalRedirectTo from '@/hooks/use-global-redirect-to';
 import useNavigateToSignIn from '@/hooks/use-navigate-to-sign-in';
 import useRedirectCallbackValidation from '@/hooks/use-redirect-callback-validation';
-import useRegistrationDeniedErrorHandler from '@/hooks/use-registration-denied-error-handler';
 import { useSieMethods } from '@/hooks/use-sie';
+import useSubmitInteractionErrorHandler from '@/hooks/use-submit-interaction-error-handler';
 import useTerms from '@/hooks/use-terms';
 import { parseQueryParameters } from '@/utils';
 
@@ -22,9 +21,9 @@ type SingleSignOnRegisterOptions = {
 
 const useSingleSignOnRegister = ({ onBlocked }: SingleSignOnRegisterOptions = {}) => {
   const handleError = useErrorHandler();
-  const emailBlockedErrorHandler = useEmailBlockedErrorHandler({ onConfirm: onBlocked });
-  const registrationDeniedErrorHandler = useRegistrationDeniedErrorHandler({
-    onConfirm: onBlocked,
+  const submitErrorHandlers = useSubmitInteractionErrorHandler(InteractionEvent.Register, {
+    replace: true,
+    onBlocked,
   });
 
   const request = useApi(registerWithVerifiedIdentifier);
@@ -48,10 +47,7 @@ const useSingleSignOnRegister = ({ onBlocked }: SingleSignOnRegisterOptions = {}
       const [error, result] = await request(verificationId);
 
       if (error) {
-        await handleError(error, {
-          ...emailBlockedErrorHandler,
-          ...registrationDeniedErrorHandler,
-        });
+        await handleError(error, submitErrorHandlers);
 
         return;
       }
@@ -62,12 +58,11 @@ const useSingleSignOnRegister = ({ onBlocked }: SingleSignOnRegisterOptions = {}
     },
     [
       agreeToTermsPolicy,
-      emailBlockedErrorHandler,
       handleError,
       navigateToSignIn,
-      registrationDeniedErrorHandler,
       redirectTo,
       request,
+      submitErrorHandlers,
       termsValidation,
     ]
   );
@@ -80,7 +75,7 @@ const useSingleSignOnRegister = ({ onBlocked }: SingleSignOnRegisterOptions = {}
  * Read the IdP parameters from the URL and call the Single Sign On authentication API.
  * Forked from @see `useSocialSignInListener`.
  * - SingleSignOn has different API endpoints.
- * - SingleSignOn has different error handling logic.
+ * - SingleSignOn registers an unknown identity directly, without account linking.
  */
 const useSingleSignOnListener = (connectorId: string) => {
   const { t } = useTranslation();
@@ -99,6 +94,10 @@ const useSingleSignOnListener = (connectorId: string) => {
 
   const handleError = useErrorHandler();
   const navigateToSignIn = useNavigateToSignIn();
+  const submitErrorHandlers = useSubmitInteractionErrorHandler(InteractionEvent.SignIn, {
+    replace: true,
+    onBlocked: navigateToSignIn,
+  });
 
   const singleSignOnAuthorizationRequest = useApi(signInWithSso);
 
@@ -129,6 +128,7 @@ const useSingleSignOnListener = (connectorId: string) => {
 
             await registerSingleSignOnIdentity(verificationId);
           },
+          ...submitErrorHandlers,
           // Redirect to sign-in page if error is not handled by the error handlers
           global: async (error) => {
             navigateToSignIn(error.code, { toast: error.message });
@@ -148,6 +148,7 @@ const useSingleSignOnListener = (connectorId: string) => {
       registerSingleSignOnIdentity,
       signInMode,
       singleSignOnAuthorizationRequest,
+      submitErrorHandlers,
     ]
   );
 
