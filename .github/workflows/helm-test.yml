@@ -70,7 +70,7 @@ jobs:
       - uses: azure/setup-helm@v4
         with:
           version: v3.19.0
-      - uses: helm/kind-action@v1.13.0
+      - uses: helm/kind-action@v1.15.2
         with:
           version: v0.30.0
           install_only: true

@@ -38,7 +38,7 @@ jobs:
         if: steps.chart.outputs.version
         with:
           version: v3.19.0
-      - uses: helm/kind-action@v1.13.0
+      - uses: helm/kind-action@v1.15.2
         if: steps.chart.outputs.version
         with:
           version: v0.30.0
