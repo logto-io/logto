@@ -10,9 +10,11 @@ import { type LogtoSkuResponse } from '@/cloud/types/router';
 import SkuName from '@/components/SkuName';
 import { contactEmailLink, storageKeys } from '@/consts';
 import { subscriptionPage } from '@/consts/pages';
+import { featuredPlanIds } from '@/consts/subscriptions';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
-import Button from '@/ds-components/Button';
+import Button, { LinkButton } from '@/ds-components/Button';
+import DynamicT from '@/ds-components/DynamicT';
 import { useConfirmModal } from '@/hooks/use-confirm-modal';
 import useSubscribe from '@/hooks/use-subscribe';
 import { NotEligibleSwitchSkuModalContent } from '@/pages/TenantSettings/components/NotEligibleSwitchPlanModalContent';
@@ -31,66 +33,56 @@ const getCancelFeedbackStorageKey = (tenantId: string) =>
   `${storageKeys.subscriptionCancelFeedbackSubmitted}:${tenantId}`;
 
 type SkuButtonProps = {
-  readonly targetSkuId: string;
+  readonly targetSku: LogtoSkuResponse;
   readonly currentSkuId: string;
   readonly isCurrentEnterprisePlan: boolean;
   readonly loadingSkuId?: string;
-  readonly onClick: (targetSkuId: string, isDowngrade: boolean) => Promise<void>;
+  readonly onClick: (targetSku: LogtoSkuResponse, isDowngrade: boolean) => Promise<void>;
 };
 
 function SkuButton({
-  targetSkuId,
+  targetSku,
   currentSkuId,
   isCurrentEnterprisePlan,
   loadingSkuId,
   onClick,
 }: SkuButtonProps) {
+  const { id: targetSkuId } = targetSku;
   const isCurrentSku = currentSkuId === targetSkuId;
   const isDowngrade = isDowngradePlan(currentSkuId, targetSkuId);
   const isEquivalent = isEquivalentPlan(currentSkuId, targetSkuId);
 
   if (isCurrentEnterprisePlan || isEquivalent) {
-    return (
-      <div>
-        <a href={contactEmailLink} className={styles.buttonLink} rel="noopener">
-          <Button title="general.contact_us_action" />
-        </a>
-      </div>
-    );
+    return <LinkButton href={contactEmailLink} title="general.contact_us_action" />;
   }
 
   return (
-    <div>
-      <Button
-        title={
-          isCurrentSku
-            ? 'subscription.current'
-            : isDowngrade
-              ? 'subscription.downgrade'
-              : 'subscription.upgrade'
-        }
-        type={isDowngrade ? 'default' : 'primary'}
-        disabled={isCurrentSku}
-        isLoading={!isCurrentSku && loadingSkuId === targetSkuId}
-        onClick={() => {
-          void onClick(targetSkuId, isDowngrade);
-        }}
-      />
-    </div>
+    <Button
+      title={
+        isCurrentSku
+          ? 'subscription.current'
+          : isDowngrade
+            ? 'subscription.downgrade'
+            : 'subscription.upgrade'
+      }
+      type={isDowngrade ? 'default' : 'primary'}
+      disabled={isCurrentSku}
+      isLoading={!isCurrentSku && loadingSkuId === targetSkuId}
+      onClick={() => {
+        void onClick(targetSku, isDowngrade);
+      }}
+    />
   );
 }
 
-type Props = {
-  readonly currentSkuId: string;
-  readonly logtoSkus: LogtoSkuResponse[];
-  readonly onSubscriptionUpdated: () => Promise<void>;
-};
-function SwitchPlanActionBar({ onSubscriptionUpdated, currentSkuId, logtoSkus }: Props) {
+function PlanComparisonHeader() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console.subscription' });
   const { currentTenantId } = useContext(TenantsContext);
   const {
     currentSku,
     currentSubscription: { isEnterprisePlan },
+    logtoSkus,
+    onCurrentSubscriptionUpdated,
   } = useContext(SubscriptionDataContext);
   const { subscribe, cancelSubscription } = useSubscribe();
   const wallet = useMessagingWallet();
@@ -127,7 +119,7 @@ function SwitchPlanActionBar({ onSubscriptionUpdated, currentSkuId, logtoSkus }:
       setCurrentLoadingSkuId(targetSkuId);
       if (targetSkuId === ReservedPlanId.Free) {
         await cancelSubscription(currentTenantId);
-        await onSubscriptionUpdated();
+        onCurrentSubscriptionUpdated();
         toast.success(
           <Trans components={{ name: <SkuName skuId={targetSku.id} /> }}>
             {t('downgrade_success')}
@@ -186,19 +178,13 @@ function SwitchPlanActionBar({ onSubscriptionUpdated, currentSkuId, logtoSkus }:
     }
   };
 
-  const handleSubscribe = async (targetSkuId: string, isDowngrade: boolean) => {
+  const handleSubscribe = async (targetSku: LogtoSkuResponse, isDowngrade: boolean) => {
     if (currentLoadingSkuId) {
       return;
     }
 
-    const targetSku = logtoSkus.find(({ id }) => id === targetSkuId);
-
-    if (!targetSku) {
-      return;
-    }
-
     if (
-      targetSkuId === ReservedPlanId.Free &&
+      targetSku.id === ReservedPlanId.Free &&
       !trySafe(() => sessionStorage.getItem(getCancelFeedbackStorageKey(currentTenantId)))
     ) {
       setPreCancelTargetSku(targetSku);
@@ -208,37 +194,46 @@ function SwitchPlanActionBar({ onSubscriptionUpdated, currentSkuId, logtoSkus }:
     await switchSku(targetSku, isDowngrade);
   };
 
+  const loadingSkuId =
+    currentLoadingSkuId ??
+    (wallet.isLoading && currentSku.id !== ReservedPlanId.Free ? ReservedPlanId.Free : undefined);
+
   return (
     <>
-      <div className={styles.container}>
-        <div className={styles.buttonPlaceholder} />
-        {/** Public reserved plan buttons */}
-        {logtoSkus.map(({ id: skuId }) => {
+      <div id="compare-plans" className={styles.container}>
+        <div className={styles.introduction}>
+          <h2>
+            <DynamicT forKey="upsell.compare_plans" />
+          </h2>
+          {t('comparison.monthly_pricing')}
+        </div>
+        {/* Keep each column aligned with the iframe even if a SKU is unavailable. */}
+        {featuredPlanIds.map((skuId) => {
+          const sku = logtoSkus.find(({ id }) => id === skuId);
+          const name = skuId === ReservedPlanId.Free ? t('comparison.free') : t('comparison.pro');
+
           return (
-            <SkuButton
-              key={skuId}
-              targetSkuId={skuId}
-              currentSkuId={currentSkuId}
-              isCurrentEnterprisePlan={isEnterprisePlan}
-              loadingSkuId={
-                currentLoadingSkuId ??
-                (wallet.isLoading && currentSkuId !== ReservedPlanId.Free
-                  ? ReservedPlanId.Free
-                  : undefined)
-              }
-              onClick={handleSubscribe}
-            />
+            <div key={skuId} role="group" aria-label={name} className={styles.plan}>
+              <h3>{name}</h3>
+              {sku && (
+                <SkuButton
+                  targetSku={sku}
+                  currentSkuId={currentSku.id}
+                  isCurrentEnterprisePlan={isEnterprisePlan}
+                  loadingSkuId={loadingSkuId}
+                  onClick={handleSubscribe}
+                />
+              )}
+            </div>
           );
         })}
-        {/** Enterprise plan button */}
-        <div>
-          <a href={contactEmailLink} className={styles.buttonLink} rel="noopener">
-            <Button
-              title={isEnterprisePlan ? 'subscription.current' : 'general.contact_us_action'}
-              type="primary"
-              disabled={isEnterprisePlan}
-            />
-          </a>
+        <div role="group" aria-label={t('comparison.enterprise')} className={styles.plan}>
+          <h3>{t('comparison.enterprise')}</h3>
+          {isEnterprisePlan ? (
+            <Button disabled type="primary" title="subscription.current" />
+          ) : (
+            <LinkButton type="primary" href={contactEmailLink} title="general.contact_us_action" />
+          )}
         </div>
       </div>
       {preCancelTargetSku && (
@@ -277,4 +272,4 @@ function SwitchPlanActionBar({ onSubscriptionUpdated, currentSkuId, logtoSkus }:
   );
 }
 
-export default SwitchPlanActionBar;
+export default PlanComparisonHeader;

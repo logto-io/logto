@@ -15,7 +15,7 @@ export const useSetExtraProfile = (
   const handleError = useErrorHandler();
   const redirectTo = useGlobalRedirectTo();
 
-  const submitErrorHandlers = useSubmitInteractionErrorHandler(interactionEvent);
+  const submitErrorHandlers = useSubmitInteractionErrorHandler(interactionEvent, { replace: true });
 
   const onSubmit = useCallback(
     async (values: Record<string, unknown>) => {

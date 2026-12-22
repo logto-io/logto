@@ -3,6 +3,8 @@ const organization_role_details = {
   back_to_org_roles: 'Voltar para os papéis da organização',
   delete_confirm:
     'Ao fazer isso, os privilégios associados a esta função serão removidos dos usuários afetados e as relações entre funções da organização, membros na organização e permissões da organização serão excluídas.',
+  m2m_delete_confirm:
+    'Ao excluir este papel de organização, ele será removido dos aplicativos máquina-a-máquina de todas as organizações. Os aplicativos manterão as permissões concedidas por outros papéis.',
   deleted: 'O papel da organização {{name}} foi excluído com sucesso.',
   permissions: {
     tab: 'Permissões',
@@ -17,6 +19,8 @@ const organization_role_details = {
     remove_permission: 'Remover permissão',
     remove_confirmation:
       'Se esta permissão for removida, o usuário com essa função organizacional perderá o acesso concedido por esta permissão.',
+    m2m_remove_confirmation:
+      'Se esta permissão for removida, este papel de organização deixará de concedê-la aos aplicativos máquina-a-máquina atribuídos em todas as organizações. Os aplicativos que recebem esta permissão de outro papel a manterão.',
     removed: 'A permissão {{name}} foi removida com sucesso desta função organizacional',
     assign_description:
       'Atribua permissões aos papéis dentro desta organização. Estas podem incluir tanto permissões de organização quanto permissões de API.',

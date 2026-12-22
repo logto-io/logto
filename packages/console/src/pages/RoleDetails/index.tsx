@@ -136,7 +136,9 @@ function RoleDetails() {
             }}
             onConfirm={handleDelete}
           >
-            {t('role_details.delete_description')}
+            {t(
+              isM2mRole ? 'role_details.m2m_delete_description' : 'role_details.delete_description'
+            )}
           </ConfirmModal>
           <TabNav>
             <TabNavItem href={`/roles/${data.id}/${RoleDetailsTabs.Permissions}`}>

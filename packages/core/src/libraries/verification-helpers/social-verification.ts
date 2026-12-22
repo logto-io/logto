@@ -12,6 +12,7 @@ import type { Context } from 'koa';
 import type { Provider } from 'oidc-provider';
 import { z } from 'zod';
 
+import { updateInteractionResult } from '#src/libraries/session/interaction.js';
 import type { WithLogContext } from '#src/middleware/koa-audit-log.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -116,7 +117,7 @@ export const assignConnectorSessionResult = async (
   connectorSession: ConnectorSession
 ) => {
   const details = await provider.interactionDetails(ctx.req, ctx.res);
-  await provider.interactionResult(ctx.req, ctx.res, {
+  await updateInteractionResult(ctx, provider, {
     ...details.result,
     connectorSession,
   });
@@ -138,9 +139,7 @@ export const getConnectorSessionResult = async (
   assertThat(result && signInResult.success, 'session.connector_validation_session_not_found');
 
   const { connectorSession, ...rest } = result;
-  await provider.interactionResult(ctx.req, ctx.res, {
-    ...rest,
-  });
+  await updateInteractionResult(ctx, provider, rest);
 
   const { connectorId: sessionConnectorId } = signInResult.data.connectorSession;
 
