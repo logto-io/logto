@@ -68,7 +68,7 @@ const renderConnector = (connector: ConnectorResponse) => {
   mockUseApi.mockReturnValue({ patch });
   const onConnectorUpdated = jest.fn<void, [ConnectorResponse?]>();
   const page = (data: ConnectorResponse) => (
-    <MemoryRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+    <MemoryRouter>
       <AppDataContext.Provider value={appData}>
         <ConnectorContent
           isDeleted={false}
