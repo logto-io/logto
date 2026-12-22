@@ -9,6 +9,30 @@ const connector_details = {
     'Integra provedores de terceiros para login social rápido, ligação de contas sociais e acesso à API.',
   email_connector_settings_description:
     'Integre com o seu fornecedor de entrega de e-mail para permitir o registo e login sem palavra-passe para os utilizadores finais.',
+  email_sync: {
+    label: 'Desativar a sincronização de e-mails',
+    description:
+      'Ative esta opção para deixar de sincronizar o endereço de e-mail do fornecedor com o perfil do utilizador.',
+    tips: {
+      'amazon-universal':
+        'Amazon não indica se o campo «email» foi verificado. Com a sincronização desativada, o endereço é conservado apenas em «rawData».',
+      'azuread-universal':
+        'O Microsoft Graph não indica se o atributo «mail» foi verificado. Um administrador do diretório pode definir qualquer endereço. Com a sincronização desativada, o endereço é conservado apenas em «rawData».',
+      'dingtalk-web':
+        'DingTalk não indica se o campo «email» foi verificado. Com a sincronização desativada, o endereço é conservado apenas em «rawData».',
+      'facebook-universal':
+        'Facebook não indica se o campo «email» foi verificado. Com a sincronização desativada, o endereço é conservado apenas em «rawData».',
+      'feishu-web':
+        'O Feishu não indica se o campo «email» foi verificado. Um administrador do inquilino importa o endereço como dado de contacto. Com a sincronização desativada, o endereço é conservado apenas em «rawData».',
+      'naver-universal':
+        'O Naver não indica se o campo «email» foi verificado. O utilizador pode definir um endereço externo. Com a sincronização desativada, o endereço é conservado apenas em «rawData».',
+      'wecom-universal':
+        'O WeCom não indica se o campo «email» foi verificado. Um administrador ou a sincronização de contactos pode alterar o endereço. Com a sincronização desativada, o endereço é conservado apenas em «rawData».',
+      oauth2:
+        'O OAuth 2.0 não define uma forma padrão de indicar se o endereço mapeado para «email» a partir do ponto final de informações do utilizador foi verificado. Com a sincronização desativada, o endereço é conservado apenas em «rawData».',
+      saml: 'O SAML não define uma forma padrão de indicar se o atributo associado a «email» no mapeamento do perfil (Profile Mapping) foi verificado. Ao desativar a sincronização, o endereço é excluído do perfil sincronizado.',
+    },
+  },
   email_sync_warning:
     'A sincronização de e-mails está ativa. O Logto pode associar contas pelo endereço de e-mail. Certifique-se de que o fornecedor verifica se os endereços de e-mail pertencem aos utilizadores.',
   parameter_configuration: 'Configuração de parâmetros',

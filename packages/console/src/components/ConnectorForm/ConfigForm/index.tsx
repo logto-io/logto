@@ -1,5 +1,5 @@
 import type { ConnectorConfigFormItem } from '@logto/connector-kit';
-import { ConnectorType } from '@logto/connector-kit';
+import { ConnectorConfigFormItemType, ConnectorType } from '@logto/connector-kit';
 import { appendPath, conditional } from '@silverhand/essentials';
 import { useContext } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
@@ -59,6 +59,32 @@ function ConfigForm({
   ];
   const { getDocumentationUrl } = useDocumentationUrl();
 
+  const localizeEmailSync = (item: ConnectorConfigFormItem): ConnectorConfigFormItem => {
+    if (
+      connectorType !== ConnectorType.Social ||
+      !connectorFactoryId ||
+      item.type !== ConnectorConfigFormItemType.Switch ||
+      item.key !== 'disableEmailSync'
+    ) {
+      return item;
+    }
+
+    const tips: Readonly<Record<string, string>> = t('connector_details.email_sync.tips', {
+      returnObjects: true,
+    });
+
+    if (!Object.hasOwn(tips, connectorFactoryId)) {
+      return item;
+    }
+
+    return {
+      ...item,
+      label: t('connector_details.email_sync.label'),
+      description: t('connector_details.email_sync.description'),
+      tooltip: tips[connectorFactoryId],
+    };
+  };
+
   return (
     <div className={className}>
       {connectorType === ConnectorType.Social && availableDisplayUrls.length > 0 && (
@@ -104,7 +130,7 @@ function ConfigForm({
       )}
       {formItems ? (
         <ConfigFormFields
-          formItems={formItems}
+          formItems={formItems.map((item) => localizeEmailSync(item))}
           isEmailSyncWarningEnabled={connectorType === ConnectorType.Social}
         />
       ) : (
