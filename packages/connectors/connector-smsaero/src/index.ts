@@ -11,6 +11,7 @@ import {
   ConnectorError,
   ConnectorErrorCodes,
   ConnectorType,
+  getConfigTemplateByType,
   replaceSendMessageHandlebars,
   validateConfig,
 } from '@logto/connector-kit';
@@ -26,8 +27,8 @@ function sendMessage(getConfig: GetConnectorConfig): SendMessageFunction {
     const config = inputConfig ?? (await getConfig(defaultMetadata.id));
     validateConfig(config, smsAeroConfigGuard);
 
-    const { email, apiKey, senderName, templates } = config;
-    const template = templates.find((template) => template.usageType === type);
+    const { email, apiKey, senderName } = config;
+    const template = getConfigTemplateByType(type, config);
 
     assert(
       template,

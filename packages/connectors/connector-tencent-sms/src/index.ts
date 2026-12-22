@@ -11,6 +11,7 @@ import {
   ConnectorError,
   ConnectorErrorCodes,
   ConnectorType,
+  getConfigTemplateByType,
   validateConfig,
 } from '@logto/connector-kit';
 
@@ -34,8 +35,8 @@ function sendMessage(getConfig: GetConnectorConfig): SendMessageFunction {
     const { to, type, payload } = data;
     const config = inputConfig ?? (await getConfig(defaultMetadata.id));
     validateConfig(config, SmsConfigGuard);
-    const { accessKeyId, accessKeySecret, signName, templates, sdkAppId, region } = config;
-    const template = templates.find(({ usageType }) => usageType === type);
+    const { accessKeyId, accessKeySecret, signName, sdkAppId, region } = config;
+    const template = getConfigTemplateByType(type, config);
 
     assert(
       template,
