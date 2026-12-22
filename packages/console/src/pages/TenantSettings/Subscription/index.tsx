@@ -10,27 +10,22 @@ import { isCloud } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import useAvailableRegions from '@/hooks/use-available-regions';
-import { pickupFeaturedLogtoSkus } from '@/utils/subscription';
 
 import { MessagingCredits } from '../Messaging';
 import Skeleton from '../components/Skeleton';
 
 import ConsoleEmbeddedPricing from './ConsoleEmbeddedPricing';
 import CurrentPlan from './CurrentPlan';
-import SwitchPlanActionBar from './SwitchPlanActionBar';
 import styles from './index.module.scss';
 
 function Subscription() {
   const cloudApi = useCloudApi();
   const { isEnabled } = useHostedSmsAvailability();
-  const { logtoSkus, currentSku, onCurrentSubscriptionUpdated } =
-    useContext(SubscriptionDataContext);
+  const { onCurrentSubscriptionUpdated } = useContext(SubscriptionDataContext);
 
   const { currentTenant, currentTenantId, updateTenant } = useContext(TenantsContext);
 
   const regions = useAvailableRegions();
-
-  const reservedSkus = pickupFeaturedLogtoSkus(logtoSkus);
 
   const { data: periodicUsage, error: periodicUsageError } = useSWR<
     SubscriptionPeriodicUsage,
@@ -88,26 +83,13 @@ function Subscription() {
   return (
     <div className={styles.container}>
       <PageMeta titleKey={['tenants.tabs.subscription', 'tenants.title']} />
-      <CurrentPlan periodicUsage={periodicUsage} usageAddOnSkus={usageAddOnSkus} />
+      <CurrentPlan
+        periodicUsage={periodicUsage}
+        usageAddOnSkus={usageAddOnSkus}
+        isComparisonVisible={!isPrivateRegionTenant}
+      />
       {isEnabled && <MessagingCredits key={currentTenantId} />}
-      {/* Hide pricing table for private regions */}
-      {!isPrivateRegionTenant && (
-        <>
-          <ConsoleEmbeddedPricing />
-          <SwitchPlanActionBar
-            currentSkuId={currentSku.id}
-            logtoSkus={reservedSkus}
-            onSubscriptionUpdated={async () => {
-              /**
-               * The upcoming billing info is calculated based on the current subscription usage,
-               * and the usage is based on the current subscription plan,
-               * need to manually trigger the usage update while the subscription plan is changed.
-               */
-              onCurrentSubscriptionUpdated();
-            }}
-          />
-        </>
-      )}
+      {!isPrivateRegionTenant && <ConsoleEmbeddedPricing />}
     </div>
   );
 }
