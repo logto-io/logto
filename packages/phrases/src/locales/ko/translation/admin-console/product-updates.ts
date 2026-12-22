@@ -1,8 +1,8 @@
 const product_updates = {
   title: '제품 업데이트',
-  read_more: '자세히 보기',
-  clear_all: '모두 지우기 ({{count, number}})',
-  dismiss: '닫기',
+  unread: '읽지 않은 업데이트',
+  all_updates: '모든 업데이트',
+  dismiss: '모두 읽음으로 표시하고 닫기',
 };
 
 export default Object.freeze(product_updates);

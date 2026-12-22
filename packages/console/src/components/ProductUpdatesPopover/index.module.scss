@@ -1,0 +1,204 @@
+@use '@/scss/underscore' as _;
+
+.container {
+  --gap: #{_.unit(4)};
+  --inset: #{_.unit(5)};
+  --bottom-offset: var(--gap);
+  --surface: color-mix(in srgb, var(--color-float), var(--color-primary-50) 6%);
+  --divider: color-mix(in srgb, var(--color-text-link) 18%, transparent);
+  position: fixed;
+  bottom: var(--bottom-offset);
+  inset-inline-end: var(--gap);
+  @include _.z-index(front);
+  width: 376px;
+  max-width: calc(100vw - 2 * var(--gap));
+  max-height: calc(100dvh - var(--bottom-offset) - var(--gap));
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: _.unit(4);
+  box-shadow: var(--shadow-3), 0 12px 28px -8px rgba(45, 27, 105, 18%);
+  transition: bottom 0.3s ease-out;
+
+  a {
+    text-decoration: none;
+  }
+
+  @media (max-width: 600px) {
+    --gap: #{_.unit(3)};
+    --inset: #{_.unit(4)};
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}
+
+/* stylelint-disable-next-line selector-pseudo-class-no-unknown */
+:global(body:has([data-submit-action-bar-active='true'])) .container {
+  // Keep the popover above the sticky SubmitFormChangesActionBar.
+  --bottom-offset: calc(var(--gap) + 60px);
+}
+
+.header {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: _.unit(2);
+  padding: 14px _.unit(4);
+  padding-inline-start: var(--inset);
+  color: var(--color-static-white);
+  background: linear-gradient(115deg, #4300da, #5d34f2 50%, #7958ff);
+
+  h2 {
+    margin: 0;
+    font: var(--font-title-2);
+    overflow-wrap: anywhere;
+  }
+}
+
+.count {
+  min-width: 20px;
+  padding: 2px 6px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 14%);
+  font: var(--font-label-3);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+.closeButton {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: _.unit(7);
+  height: _.unit(7);
+  margin-inline-start: auto;
+  border: none;
+  border-radius: 50%;
+  color: inherit;
+  background: rgba(25, 0, 100, 24%);
+  cursor: pointer;
+
+  svg {
+    width: _.unit(4);
+    height: _.unit(4);
+  }
+
+  &:hover {
+    background: rgba(25, 0, 100, 48%);
+  }
+
+  &:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+}
+
+.entries {
+  max-height: 348px;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scroll-padding-block: _.unit(9) _.unit(6);
+  // Leave enough room to scroll the final line clear of the fade.
+  padding-bottom: _.unit(4);
+  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+}
+
+.date {
+  display: flex;
+  align-items: center;
+  gap: _.unit(3);
+  margin: 0;
+  padding: _.unit(3) var(--inset) _.unit(1);
+  color: var(--color-text-link);
+  background: var(--surface);
+  font: var(--font-label-3);
+  font-weight: 600;
+
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--divider);
+  }
+}
+
+.group:has(li + li) .date {
+  position: sticky;
+  top: 0;
+  @include _.z-index(front);
+}
+
+.group + .group:has(li:only-child) .date {
+  padding-top: _.unit(5);
+}
+
+.entry {
+  display: block;
+  color: var(--color-text);
+  padding: _.unit(2) calc(var(--inset) - #{_.unit(2)});
+  margin: 0 _.unit(2);
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+
+  &.read {
+    color: var(--color-neutral-variant-40);
+  }
+
+  &:hover {
+    background: var(--color-hover-variant);
+    color: var(--color-text-link);
+  }
+}
+
+.title {
+  font: var(--font-title-3);
+  text-wrap: pretty;
+  @include _.multi-line-ellipsis(2);
+}
+
+.summary {
+  margin-top: _.unit(1);
+  font: var(--font-body-3);
+  color: var(--color-neutral-variant-40);
+  @include _.multi-line-ellipsis(2);
+}
+
+.group:only-child li:only-child .summary {
+  -webkit-line-clamp: unset;
+}
+
+.footer {
+  display: flex;
+  justify-content: center;
+  border-top: 1px solid var(--divider);
+  background: color-mix(in srgb, var(--surface), var(--color-primary-50) 5%);
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: _.unit(3) _.unit(2);
+    color: var(--color-text-link);
+    font: var(--font-label-2);
+
+    &:hover {
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+  }
+}
+
+.container a:focus-visible {
+  outline: 2px solid var(--color-text-link);
+  outline-offset: -3px;
+}

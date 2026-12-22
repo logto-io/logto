@@ -1,8 +1,8 @@
 const product_updates = {
   title: 'به‌روزرسانی‌های محصول',
-  read_more: 'بیشتر بخوانید',
-  clear_all: 'پاک کردن همه ({{count, number}})',
-  dismiss: 'بستن',
+  unread: 'به‌روزرسانی‌های خوانده‌نشده',
+  all_updates: 'همهٔ به‌روزرسانی‌ها',
+  dismiss: 'علامت‌گذاری همه به‌عنوان خوانده‌شده و بستن',
 };
 
 export default Object.freeze(product_updates);

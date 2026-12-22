@@ -4,7 +4,7 @@ import { Navigate, Outlet, useParams } from 'react-router-dom';
 
 import { type SubscriptionCountBasedUsage } from '@/cloud/types/router';
 import AppLoading from '@/components/AppLoading';
-import ProductUpdatesContainer from '@/components/ProductUpdatesCardStack/ProductUpdatesContainer';
+import ProductUpdatesContainer from '@/components/ProductUpdatesPopover/ProductUpdatesContainer';
 import Topbar from '@/components/Topbar';
 import { isCloud } from '@/consts/env';
 import SubscriptionDataProvider from '@/contexts/SubscriptionDataProvider';

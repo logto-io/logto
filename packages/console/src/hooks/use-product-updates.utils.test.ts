@@ -210,14 +210,13 @@ describe('readInteractionState', () => {
     localStorage.clear();
   });
 
-  it('parses interaction state both with and without optional pendingWatermark', () => {
+  it('keeps previous reads and pending watermarks while ignoring legacy card impressions', () => {
     localStorage.setItem(
       getProductUpdatesStorageKey('user-1'),
       JSON.stringify({ dismissedIds: ['a'], shownIds: ['a'] })
     );
     expect(readInteractionState('user-1')).toEqual({
       dismissedIds: ['a'],
-      shownIds: ['a'],
     });
 
     localStorage.setItem(
@@ -230,7 +229,6 @@ describe('readInteractionState', () => {
     );
     expect(readInteractionState('user-1')).toEqual({
       dismissedIds: ['a'],
-      shownIds: ['a'],
       pendingWatermark: '2026-11-22T00:00:00.000Z',
     });
   });
