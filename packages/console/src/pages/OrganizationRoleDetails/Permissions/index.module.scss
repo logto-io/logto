@@ -2,10 +2,8 @@
 
 .filter {
   display: flex;
+  flex-wrap: wrap;
+  gap: _.unit(2);
   justify-content: space-between;
   align-items: center;
-
-  .assignButton {
-    margin-inline-start: _.unit(2);
-  }
 }
