@@ -11,6 +11,7 @@ import {
   useMessagingWallet,
 } from '@/cloud/hooks/use-messaging';
 import { type MessagingCountries, type MessagingWallet } from '@/cloud/types/messaging';
+import { DraftSmsCountriesContext } from '@/components/ConnectorTester/hosted-sms';
 import SmsUpsell from '@/components/CreateConnectorForm/SmsUpsell';
 import DetailsForm from '@/components/DetailsForm';
 import FormCard, { FormCardSkeleton } from '@/components/FormCard';
@@ -205,7 +206,9 @@ function SmsSummary({ isDeleted = false, children }: Props) {
             />
           </div>
         )}
-        {children}
+        <DraftSmsCountriesContext.Provider value={draftAllowed}>
+          {children}
+        </DraftSmsCountriesContext.Provider>
       </DetailsForm>
       <UnsavedChangesAlertModal hasUnsavedChanges={!isDeleted && isDirty} />
     </>

@@ -52,6 +52,7 @@ const tenants = {
       '최소 충전 금액은 {{minimum}}입니다. 예를 들어 크레딧 {{credit}}에 플랫폼 수수료 {{fee}}를 더하면 세전 총액은 {{total}}입니다.',
     search_countries: '국가, 지역 또는 국가번호로 검색',
     enabled_count: '{{total}}개 활성화됨',
+    enabled_count_unsaved: '{{total}}개 활성화됨(저장되지 않음)',
     no_matching_country: '일치하는 국가 또는 지역이 없습니다',
     no_longer_supported: '{{country}}은(는) 더 이상 지원되지 않습니다. 저장하기 전에 삭제하세요.',
     no_countries: 'SMS를 보내기 전에 하나 이상의 국가를 활성화하세요.',

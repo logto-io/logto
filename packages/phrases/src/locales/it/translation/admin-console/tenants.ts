@@ -57,6 +57,7 @@ const tenants = {
       'Ricarica minima: {{minimum}}. Ad esempio, per {{credit}} di credito e {{fee}} di commissione della piattaforma paghi {{total}} al netto delle imposte.',
     search_countries: 'Cerca per paese, regione o prefisso telefonico',
     enabled_count: 'Abilitati: {{total}}',
+    enabled_count_unsaved: 'Abilitati: {{total}} (non salvato)',
     no_matching_country: 'Nessun paese o regione corrispondente',
     no_longer_supported:
       '{{country}} non è più disponibile. Rimuovi questa destinazione prima di salvare.',

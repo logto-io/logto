@@ -33,6 +33,8 @@ const connectors = {
       'Bugün kalan bütçeniz bu SMS’in ücretini karşılamıyor. Günlük harcama tutarı her gün 00:00 UTC’de sıfırlanır.',
     balance: 'Ön ödemeli bakiyeniz bu SMS’in ücretini karşılamıyor.',
     disabled: 'Bu ülkeye SMS gönderimi etkin değil: {{country}}.',
+    unsaved:
+      'Test SMS’i göndermeden önce bu ülkeyle ilgili değişiklikleri kaydedin veya iptal edin: {{country}}.',
     unsupported: 'Bu ülkeye SMS gönderimi desteklenmiyor: {{country}}.',
     plan: 'Yerleşik SMS hizmeti için Pro veya Enterprise planı gerekir.',
     admin: 'Bir kiracı yöneticisinden bu ayarı değiştirmesini isteyin.',
