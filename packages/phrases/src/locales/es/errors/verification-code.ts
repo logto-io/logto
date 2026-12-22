@@ -10,6 +10,8 @@ const verification_code = {
     'El código de verificación ha caducado. Por favor solicite un nuevo código de verificación.',
   exceed_max_try:
     'Se ha superado el límite de intentos de verificación de código. Por favor solicite un nuevo código de verificación.',
+  provider_unavailable:
+    'No se puede comprobar el código de verificación en este momento. Por favor inténtelo de nuevo o solicite un nuevo código de verificación.',
 };
 
 export default Object.freeze(verification_code);

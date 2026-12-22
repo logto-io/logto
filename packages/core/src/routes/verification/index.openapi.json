@@ -129,6 +129,9 @@
           },
           "501": {
             "description": "The connector for sending the verification code is not configured."
+          },
+          "502": {
+            "description": "The service that checks the verification code could not be reached. The code may still be valid."
           }
         }
       }

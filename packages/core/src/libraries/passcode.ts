@@ -1,6 +1,7 @@
 import { appInsights } from '@logto/app-insights/node';
 import type { SendMessagePayload, TemplateType } from '@logto/connector-kit';
 import { templateTypeGuard, ConnectorError, ConnectorErrorCodes } from '@logto/connector-kit';
+import { withTimeout } from '@logto/job-queue';
 import {
   buildBuiltInApplicationDataForTenant,
   defaultVerificationCodePolicy,
@@ -22,7 +23,9 @@ import {
   buildUserContextInfo,
 } from '#src/utils/connectors/extra-information.js';
 import { ConnectorType, type VerificationCodeContextInfo } from '#src/utils/connectors/types.js';
+import { unknownConsole } from '#src/utils/console.js';
 import { buildAppInsightsTelemetry } from '#src/utils/request.js';
+import { sanitizeError } from '#src/utils/sanitize-error.js';
 
 export const passcodeLength = 6;
 const randomCode = customAlphabet('1234567890', passcodeLength);
@@ -31,6 +34,13 @@ const randomCode = customAlphabet('1234567890', passcodeLength);
 export const passcodeExpiration = 10 * 60 * 1000; // 10 minutes.
 /** @deprecated Use tenant-level verification code policy instead. Kept for backward compatibility in tests. */
 export const passcodeMaxTryCount = 10;
+
+/**
+ * How long to wait for a connector to check a code. It is shorter than the 10-second request timeout
+ * of the sign-in page, so that users see the actual error. A service behind the connector must give
+ * up on its own provider even earlier.
+ */
+export const managedVerificationCheckTimeout = 8 * 1000; // 8 seconds.
 
 export type PasscodeLibrary = ReturnType<typeof createPasscodeLibrary>;
 
@@ -60,8 +70,9 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     findUnconsumedPasscodesByIdentifierAndType,
     increasePasscodeTryCount,
     insertPasscode,
+    setPasscodeVerificationReference,
   } = queries.passcodes;
-  const { getMessageConnector } = connectorLibrary;
+  const { getLogtoConnectors, getMessageConnector } = connectorLibrary;
 
   const reportSmsVerificationApproved = async (phone: string): Promise<void> => {
     await trySafe(
@@ -75,6 +86,59 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
         });
       }
     );
+  };
+
+  const getTenantLimits = async () => {
+    const { verificationCodePolicy } =
+      await queries.signInExperiences.findDefaultSignInExperience();
+
+    return { ...defaultVerificationCodePolicy, ...verificationCodePolicy };
+  };
+
+  /**
+   * Get the limits and the check of the connector that sent the code, which may no longer be the
+   * enabled one. Returns `undefined` if Logto generated the code.
+   */
+  const getManagedVerification = async ({
+    phone,
+    connectorId,
+    verificationReference,
+  }: Passcode) => {
+    if (!phone || !verificationReference) {
+      return;
+    }
+
+    const connectors = await getLogtoConnectors();
+    const connector = connectors.find(({ dbEntry }) => dbEntry.id === connectorId);
+
+    if (!connector || !('managedVerification' in connector)) {
+      throw new RequestError('verification_code.not_found');
+    }
+
+    const { managedVerification } = connector;
+
+    return {
+      limits: managedVerification.limits,
+      isApproved: async (code: string) => {
+        try {
+          const result = await withTimeout(
+            managedVerification.check({ to: phone, code, reference: verificationReference }),
+            managedVerificationCheckTimeout,
+            'Timed out checking the verification code.'
+          );
+
+          return result === 'approved';
+        } catch (error: unknown) {
+          const safeError = sanitizeError(error);
+          unknownConsole.error('Failed to check a managed verification code:', safeError);
+          void appInsights.trackException(safeError, {
+            properties: { operation: 'checkManagedVerification' },
+          });
+
+          throw new RequestError({ code: 'verification_code.provider_unavailable', status: 502 });
+        }
+      },
+    };
   };
 
   const createPasscode = async (
@@ -119,20 +183,30 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     const connector = await getMessageConnector(expectType);
     const { dbEntry, metadata } = connector;
 
+    const { ip, ...payloadContext } = contextPayload ?? {};
+    const message = { to: emailOrPhone, type: templateType, ...(ip && { ip }) };
+
+    // Built-in SMS service
+    if (EnvSet.values.isDevFeaturesEnabled && 'managedVerification' in connector) {
+      const response = await connector.managedVerification.send({
+        ...message,
+        payload: payloadContext,
+      });
+      await setPasscodeVerificationReference(passcode.id, dbEntry.id, response.reference);
+
+      return { dbEntry, metadata, response };
+    }
+
     if (!('sendMessage' in connector)) {
       throw new ConnectorError(ConnectorErrorCodes.NotImplemented);
     }
 
-    const { ip, ...payloadContext } = contextPayload ?? {};
-
     const response = await connector.sendMessage({
-      to: emailOrPhone,
-      type: templateType,
+      ...message,
       payload: {
-        code: passcode.code,
+        code: passcode.code ?? undefined,
         ...payloadContext,
       },
-      ...(ip && { ip }),
     });
 
     return { dbEntry, metadata, response };
@@ -166,19 +240,15 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
       throw new RequestError('verification_code.email_mismatch');
     }
 
-    const { verificationCodePolicy } =
-      await queries.signInExperiences.findDefaultSignInExperience();
-    const expirationMs =
-      (verificationCodePolicy.expirationDuration ??
-        defaultVerificationCodePolicy.expirationDuration) * 1000;
-    const maxTryCount =
-      verificationCodePolicy.maxRetryAttempts ?? defaultVerificationCodePolicy.maxRetryAttempts;
+    const managedVerification = await getManagedVerification(passcode);
+    const { expirationDuration, maxRetryAttempts } =
+      managedVerification?.limits ?? (await getTenantLimits());
 
-    if (passcode.createdAt + expirationMs < Date.now()) {
+    if (passcode.createdAt + expirationDuration * 1000 < Date.now()) {
       throw new RequestError('verification_code.expired');
     }
 
-    const attemptedPasscode = await increasePasscodeTryCount(passcode.id, maxTryCount);
+    const attemptedPasscode = await increasePasscodeTryCount(passcode.id, maxRetryAttempts);
 
     if (!attemptedPasscode) {
       // The write also refuses a code consumed or replaced since it was read, so only a code that
@@ -191,7 +261,11 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
       );
     }
 
-    if (code !== passcode.code) {
+    const isApproved = managedVerification
+      ? await managedVerification.isApproved(code)
+      : code === passcode.code;
+
+    if (!isApproved) {
       throw new RequestError('verification_code.code_mismatch');
     }
 
@@ -202,7 +276,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     }
 
     // Built-in SMS service
-    if (EnvSet.values.isDevFeaturesEnabled && 'phone' in payload) {
+    if (EnvSet.values.isDevFeaturesEnabled && 'phone' in payload && !managedVerification) {
       void reportSmsVerificationApproved(payload.phone);
     }
   };

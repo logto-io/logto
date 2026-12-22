@@ -53,6 +53,8 @@ describe('verifyPasscode', () => {
     consumed: false,
     tryCount: 0,
     createdAt: Date.now(),
+    connectorId: null,
+    verificationReference: null,
   } satisfies Passcode;
 
   beforeEach(() => {

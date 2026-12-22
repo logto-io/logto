@@ -6,6 +6,8 @@ const verification_code = {
   code_mismatch: 'کد تأیید نامعتبر است.',
   expired: 'کد تأیید منقضی شده است. لطفاً کد تأیید جدید درخواست کنید.',
   exceed_max_try: 'محدودیت تلاش مجدد کد تأیید تجاوز شد. لطفاً کد تأیید جدید درخواست کنید.',
+  provider_unavailable:
+    'در حال حاضر بررسی کد تأیید ممکن نیست. لطفاً دوباره تلاش کنید یا کد تأیید جدید درخواست کنید.',
 };
 
 export default Object.freeze(verification_code);

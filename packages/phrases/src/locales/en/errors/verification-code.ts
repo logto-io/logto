@@ -7,6 +7,8 @@ const verification_code = {
   expired: 'Verification code has expired. Please request a new verification code.',
   exceed_max_try:
     'Verification code retries limitation exceeded. Please request a new verification code.',
+  provider_unavailable:
+    'Unable to check the verification code right now. Please try again or request a new verification code.',
 };
 
 export default Object.freeze(verification_code);

@@ -10,6 +10,7 @@ import {
 } from '@logto/schemas';
 import { sha256 } from 'hash-wasm';
 
+import RequestError from '#src/errors/RequestError/index.js';
 import { type WithI18nContext } from '#src/middleware/koa-i18next.js';
 import { type WithHookContext } from '#src/middleware/koa-management-api-hooks.js';
 import type Queries from '#src/tenants/Queries.js';
@@ -191,6 +192,18 @@ describe('withSentinel reporting and blocking', () => {
       'wrong password'
     );
     expect(sentinel.lastActivity?.actionResult).toBe(SentinelActionResult.Failed);
+  });
+
+  it('does not count an outage of the code provider as a failed attempt', async () => {
+    // Even a sentinel that would block must not be consulted: an outage is not a wrong code.
+    const sentinel = new CapturingSentinel(SentinelDecision.Blocked);
+    const outage = new RequestError({
+      code: 'verification_code.provider_unavailable',
+      status: 502,
+    });
+
+    await expect(run(sentinel, Promise.reject(outage))).rejects.toBe(outage);
+    expect(sentinel.activities).toHaveLength(0);
   });
 
   it('reports a successful result when the verification resolves', async () => {

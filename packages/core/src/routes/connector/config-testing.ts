@@ -1,10 +1,11 @@
-import { buildRawConnector, notImplemented } from '@logto/cli/lib/connector/index.js';
+import { buildRawConnector } from '@logto/cli/lib/connector/index.js';
 import type { ConnectorFactory } from '@logto/cli/lib/connector/index.js';
 import type CloudRouter from '@logto/cloud/routes';
 import {
   type SmsConnector,
   type ManagedSmsConnector,
   type EmailConnector,
+  type ManagedVerification,
   ConnectorError,
   ConnectorErrorCodes,
   demoConnectorIds,
@@ -17,12 +18,30 @@ import { jsonObjectGuard, ConnectorType } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { string, object } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import assertThat from '#src/utils/assert-that.js';
 import { loadConnectorFactories } from '#src/utils/connectors/index.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
+
+const sendTestMessage = async (
+  connector: SmsConnector | ManagedSmsConnector | EmailConnector,
+  { payload, ...data }: Parameters<ManagedVerification['send']>[0],
+  config: unknown
+) => {
+  // Built-in SMS service
+  if (EnvSet.values.isDevFeaturesEnabled && 'managedVerification' in connector) {
+    return connector.managedVerification.send({ ...data, payload });
+  }
+
+  if (!('sendMessage' in connector)) {
+    throw new ConnectorError(ConnectorErrorCodes.NotImplemented);
+  }
+
+  return connector.sendMessage({ ...data, payload: { ...payload, code: '000000' } }, config);
+};
 
 export default function connectorConfigTestingRoutes<T extends ManagementApiRouter>(
   ...[router, { cloudConnection, connectors }]: RouterInitArgs<T>
@@ -81,26 +100,20 @@ export default function connectorConfigTestingRoutes<T extends ManagementApiRout
         SmsConnector | ManagedSmsConnector | EmailConnector
       >(
         connectorFactory,
-        notImplemented,
+        async () => config,
         conditional(
           serviceConnectorIds.includes(connectorFactory.metadata.id) && getMessagingClient
         ),
         conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate)
       );
 
-      if (!('sendMessage' in rawConnector)) {
-        throw new ConnectorError(ConnectorErrorCodes.NotImplemented);
-      }
-
       try {
-        await rawConnector.sendMessage(
+        await sendTestMessage(
+          rawConnector,
           {
             to: subject,
             type: TemplateType.Generic,
-            payload: {
-              code: '000000',
-              ...conditional(locale && { locale }),
-            },
+            payload: { ...conditional(locale && { locale }) },
             ip: ctx.request.ip,
           },
           config

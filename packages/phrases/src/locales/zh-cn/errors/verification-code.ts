@@ -6,6 +6,7 @@ const verification_code = {
   code_mismatch: '验证码不正确',
   expired: '验证码已过期，请尝试请求新的验证码。',
   exceed_max_try: '超过最大验证次数，请尝试请求新的验证码。',
+  provider_unavailable: '暂时无法校验验证码，请重试或请求新的验证码。',
 };
 
 export default Object.freeze(verification_code);

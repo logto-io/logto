@@ -6,6 +6,7 @@ const verification_code = {
   code_mismatch: '驗證碼不正確',
   expired: '驗證碼已過期，請嘗試請求新的驗證碼。',
   exceed_max_try: '超過最大驗證次數，請嘗試請求新的驗證碼。',
+  provider_unavailable: '暫時無法核對驗證碼，請重試或請求新的驗證碼。',
 };
 
 export default Object.freeze(verification_code);
