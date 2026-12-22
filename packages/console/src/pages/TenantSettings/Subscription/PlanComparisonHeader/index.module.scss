@@ -3,7 +3,7 @@
 .container {
   position: sticky;
   top: 0;
-  z-index: 1;
+  @include _.z-index(front);
   scroll-margin-top: _.unit(4);
   background-color: var(--color-layer-1);
   box-shadow: 0 1px var(--color-divider);
