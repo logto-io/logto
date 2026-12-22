@@ -7,10 +7,12 @@ needs permission to create PostgreSQL roles; check this with your managed databa
 
 ## Install
 
-For a fresh, empty database:
+Follow the [Helm installation guide](https://docs.logto.io/logto-oss/deployment-and-configuration#helm)
+to prepare the database and Secret. For a fresh, empty database, install the chart from GHCR:
 
 ```sh
-helm install logto ./charts/logto --namespace logto --wait --timeout 5m \
+helm install logto oci://ghcr.io/logto-io/charts/logto \
+  --version 0.1.2 --namespace logto --wait --timeout 5m \
   --set database.existingSecret=logto-db \
   --set database.seedOnInstall=true
 ```
@@ -146,8 +148,9 @@ extraEnv:
 
 ## Upgrade
 
-Read the [Logto upgrade guide](https://docs.logto.io/logto-oss/upgrading-oss-version), back up the
-database, and pin the target image version. Pass your values file when upgrading, or use
+Back up the database and follow the [Helm upgrade guide](https://docs.logto.io/logto-oss/upgrading-oss-version#helm).
+`--version` selects the chart. The Logto image defaults to the chart's `appVersion` unless you
+pin `image.tag`. Pass your values file when upgrading, or use
 `--reset-then-reuse-values` (Helm 3.14 or later) to carry forward your overrides while picking up new
 defaults. When the database is not migrated externally,
 `database.migrateOnUpgrade=true` runs a single pre-upgrade Job from the target image and blocks
