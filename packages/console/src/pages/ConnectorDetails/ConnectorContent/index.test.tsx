@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { AppDataContext } from '@/contexts/AppDataProvider';
 import { createMockConnectorFactory, emailSyncSwitch } from '@/test-utils/connector';
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils } from '@/test-utils/env';
 
 import ConnectorContent from '.';
 
@@ -103,11 +103,8 @@ const changeClientId = () => {
 };
 
 beforeEach(() => {
-  mockEnv({ isDevFeaturesEnabled: true });
   mockIsReadOnly.mockReturnValue(false);
 });
-
-afterEach(resetMockEnv);
 
 it('restores the warning state on discard', () => {
   renderConnector(
@@ -144,13 +141,6 @@ it('warns read-only members without enabling the switch', () => {
   renderConnector(createMockConnector({ config: { disableEmailSync: false } }));
   expect(getEmailSyncSwitch().disabled).toBe(true);
   expect(screen.getByText(warning)).toBeTruthy();
-});
-
-it('hides the warning when dev features are off', () => {
-  mockEnv({ isDevFeaturesEnabled: false });
-  renderConnector(createMockConnector({ config: { disableEmailSync: false } }));
-  expect(getEmailSyncSwitch().checked).toBe(false);
-  expect(screen.queryByText(warning)).toBeNull();
 });
 
 it('follows the visibility of a conditional switch', () => {

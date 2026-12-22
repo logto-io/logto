@@ -116,9 +116,19 @@ Logto also provide a `Profile Mapping` field that users can customize the mappin
 
 SAML carries no standard verification state for an email address, so whatever attribute `Profile Mapping` maps to `email` is taken at face value — it is only as trustworthy as the identity provider asserting it.
 
-Logto syncs that address to the user profile, where it serves as a user identifier. This switch stops it from doing so. It is off by default. Turn it on to source the email elsewhere.
+Console hides social SAML from the creation picker. Use enterprise SSO for new SAML integrations.
 
-Consider turning it on when the identity provider does not verify email ownership, or when users can change their email address at the identity provider without re-verifying it.
+**Disable email sync** starts checked on new social SAML forms. Existing connectors and drafts keep their settings.
+
+While the switch is checked, Logto doesn't use the provider's email address as the user's primary email or to match an existing account. Users who sign up without a primary email may create a separate account and won't automatically join organizations by email domain.
+
+Uncheck the switch to allow sync only if you trust the provider to verify email ownership.
+
+The Management API leaves `disableEmailSync` optional. To disable sync, send `config.disableEmailSync: true` on creation and whenever you replace the config. A PATCH without `config` preserves the saved config. Supplying `config` replaces it in full, so omitting `disableEmailSync` can turn sync back on.
+
+Map `profileMap.id` to a stable, unique user identifier. A transient NameID can change at each sign-in. If you use it as the user ID, a returning user may get a separate account or be unable to sign in when registration is closed.
+
+Keep **Disable email sync** checked when the identity provider does not verify email ownership, or when users can change their email address at the identity provider without re-verifying it.
 
 ### Config types
 
@@ -138,7 +148,7 @@ Consider turning it on when the identity provider does not verify email ownershi
 | Name ID Format                | `urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified` \| `urn:oasis:names:tc:SAML:1.1:nameid-format:emailAddress` \| `urn:oasis:names:tc:SAML:1.1:nameid-format:X509SubjectName` \| `urn:oasis:names:tc:SAML:2.0:nameid-format:persistent` \| `urn:oasis:names:tc:SAML:2.0:nameid-format:transient` | false    | `urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified` |
 | Timeout                     | number                                                                                                                                                                                                                                                                                                | false    | 5000                                                    |
 | Profile Mapping                  | ProfileMap                                                                                                                                                                                                                                                                                            | false    |                                                         |
-| Disable Email Sync                     | boolean                                                                                                                                                                                                                                                                                               | false    | false                                                   |
+| Disable Email Sync                     | boolean                                                                                                                                                                                                                                                                                               | false    | `false` at runtime when omitted. The form default is `true`. |
 
 | ProfileMap fields | Type   | Required | Default value |
 | ----------------- | ------ | -------- | ------------- |

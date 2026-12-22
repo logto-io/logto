@@ -79,7 +79,7 @@ export const defaultMetadata: ConnectorMetadata = {
         'Stop syncing the `mail` attribute returned by Microsoft Graph to the user profile. Turn this on if you do not want Microsoft to supply the email address.',
       tooltip:
         'Microsoft Graph reports no verification state for `mail`, and a directory administrator can set it to any value. Turning this on leaves the address in `rawData` only.',
-      defaultValue: false,
+      defaultValue: true,
     },
   ],
 };

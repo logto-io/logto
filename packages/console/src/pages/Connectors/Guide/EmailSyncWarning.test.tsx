@@ -7,7 +7,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { AppDataContext } from '@/contexts/AppDataProvider';
 import { createMockConnectorFactory, emailSyncSwitch } from '@/test-utils/connector';
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils } from '@/test-utils/env';
 
 import Guide from '.';
 
@@ -67,21 +67,21 @@ const renderGuide = (factory: ConnectorFactoryResponse) => {
 
 beforeEach(() => {
   mockPost.mockClear();
-  mockEnv({ isDevFeaturesEnabled: true });
 });
-
-afterEach(resetMockEnv);
 
 it.each([
   { id: 'oauth2', defaultValue: true, toggle: false, expected: true },
   { id: 'oauth2', defaultValue: true, toggle: true, expected: false },
+  { id: 'saml', defaultValue: true, toggle: false, expected: true },
+  { id: 'saml', defaultValue: true, toggle: true, expected: false },
+  { id: 'third-party', defaultValue: true, toggle: false, expected: true },
   { id: 'third-party', defaultValue: false, toggle: false, expected: false },
   { id: 'third-party', defaultValue: undefined, toggle: true, expected: true },
   { id: 'third-party', defaultValue: undefined, toggle: false, expected: undefined },
 ])(
   'submits $expected for $id starting at $defaultValue',
   async ({ id, defaultValue, toggle, expected }) => {
-    const isStandard = id === 'oauth2';
+    const isStandard = id === 'oauth2' || id === 'saml';
     const { onWarning, onClose } = renderGuide(
       createMockConnectorFactory({
         id,
@@ -125,10 +125,3 @@ it.each([
     );
   }
 );
-
-it('hides the setup warning when dev features are off', () => {
-  mockEnv({ isDevFeaturesEnabled: false });
-  renderGuide(createMockConnectorFactory());
-  expect(getEmailSyncSwitch().checked).toBe(false);
-  expect(screen.queryByText(warning)).toBeNull();
-});
