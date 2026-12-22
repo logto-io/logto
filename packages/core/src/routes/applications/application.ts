@@ -242,14 +242,6 @@ export default function applicationRoutes<T extends ManagementApiRouter>(
         throw new RequestError('application.saml.use_saml_app_api');
       }
 
-      // DEV: Customizable grant TTL per application
-      if (
-        !EnvSet.values.isDevFeaturesEnabled &&
-        rest.customClientMetadata?.grantTtlInDays !== undefined
-      ) {
-        throw new RequestError('request.invalid_input');
-      }
-
       await Promise.all([
         rest.type === ApplicationType.MachineToMachine &&
           quota.guardTenantUsageByKey('machineToMachineLimit'),
@@ -392,14 +384,6 @@ export default function applicationRoutes<T extends ManagementApiRouter>(
 
       if (pendingUpdateApplication.type === ApplicationType.SAML) {
         throw new RequestError('application.saml.use_saml_app_api');
-      }
-
-      // DEV: Customizable grant TTL per application
-      if (
-        !EnvSet.values.isDevFeaturesEnabled &&
-        rest.customClientMetadata?.grantTtlInDays !== undefined
-      ) {
-        throw new RequestError('request.invalid_input');
       }
 
       if (rest.appLevelAccessControlEnabled === true) {

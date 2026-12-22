@@ -8,7 +8,6 @@ import { Trans, useTranslation } from 'react-i18next';
 
 import FormCard from '@/components/FormCard';
 import RefreshTokenTtlField from '@/components/RefreshTokenTtlField';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import { applicationGrantTtl } from '@/consts/external-links';
 import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
@@ -144,8 +143,7 @@ function RefreshTokenSettings({ data: { type } }: Props) {
         name="customClientMetadata.refreshTokenTtlInDays"
         tip={t('application_details.refresh_token_ttl_tip')}
       />
-      {/* DEV: Customizable grant TTL per application */}
-      {isDevFeaturesEnabled && <GrantTtlField applicationType={type} />}
+      <GrantTtlField applicationType={type} />
     </FormCard>
   );
 }
