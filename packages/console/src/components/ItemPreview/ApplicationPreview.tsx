@@ -1,8 +1,15 @@
-import { type Application } from '@logto/schemas';
+import { ApplicationType, Theme } from '@logto/schemas';
 import { useTranslation } from 'react-i18next';
 
 import ApplicationIcon from '@/components/ApplicationIcon';
-import { applicationTypeI18nKey, isDynamicAppRow, type DynamicAppRow } from '@/types/applications';
+import ImageWithErrorFallback from '@/ds-components/ImageWithErrorFallback';
+import useTheme from '@/hooks/use-theme';
+import {
+  applicationTypeI18nKey,
+  isDynamicAppRow,
+  type ApplicationWithBranding,
+  type DynamicAppRow,
+} from '@/types/applications';
 
 import ItemPreview from '.';
 import DynamicAppPreview from './DynamicAppPreview';
@@ -13,18 +20,28 @@ const buildDetailsPathname = (id: string) => `${applicationsPathname}/${id}`;
 
 type Props = {
   readonly data:
-    | Pick<Application, 'id' | 'name' | 'isThirdParty' | 'type' | 'customClientMetadata'>
+    | Pick<
+        ApplicationWithBranding,
+        'id' | 'name' | 'isThirdParty' | 'type' | 'customClientMetadata' | 'branding'
+      >
     | DynamicAppRow;
 };
 
 function ApplicationPreview({ data }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const theme = useTheme();
 
   if (isDynamicAppRow(data)) {
     return <DynamicAppPreview />;
   }
 
-  const { id, name, isThirdParty, type, customClientMetadata } = data;
+  const { id, name, isThirdParty, type, customClientMetadata, branding } = data;
+  const { favicon, darkFavicon, logoUrl, darkLogoUrl } =
+    type === ApplicationType.MachineToMachine ? {} : (branding ?? {});
+  const iconUrl =
+    theme === Theme.Dark
+      ? (darkFavicon ?? favicon ?? darkLogoUrl ?? logoUrl)
+      : (favicon ?? darkFavicon ?? logoUrl ?? darkLogoUrl);
 
   const { isDeviceFlow } = customClientMetadata;
   const subtitle = [
@@ -39,11 +56,16 @@ function ApplicationPreview({ data }: Props) {
       title={name}
       subtitle={subtitle}
       icon={
-        <ApplicationIcon
+        <ImageWithErrorFallback
+          key={`${theme}-${iconUrl}`}
+          src={iconUrl}
+          alt=""
+          referrerPolicy="no-referrer"
+          containerClassName={styles.icon}
           className={styles.icon}
-          type={type}
-          isThirdParty={isThirdParty}
-          isDeviceFlow={customClientMetadata.isDeviceFlow}
+          fallbackElement={
+            <ApplicationIcon type={type} isThirdParty={isThirdParty} isDeviceFlow={isDeviceFlow} />
+          }
         />
       }
       to={buildDetailsPathname(id)}

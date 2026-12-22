@@ -1,4 +1,4 @@
-import { ApplicationType, type Application } from '@logto/schemas';
+import { ApplicationType, type ApplicationApiResponse, type Branding } from '@logto/schemas';
 
 import { type Guide } from '@/assets/docs/guides/types';
 
@@ -27,7 +27,9 @@ export const dynamicAppRow: DynamicAppRow = { id: dynamicAppId };
 export const isDynamicAppRow = (row: { id: string }): row is DynamicAppRow =>
   row.id === dynamicAppId;
 
-export type ApplicationListRow = Application | DynamicAppRow;
+export type ApplicationWithBranding = ApplicationApiResponse & { branding?: Branding };
+
+export type ApplicationListRow = ApplicationWithBranding | DynamicAppRow;
 
 export const applicationTypeI18nKey = Object.freeze({
   [ApplicationType.Native]: 'applications.type.native',

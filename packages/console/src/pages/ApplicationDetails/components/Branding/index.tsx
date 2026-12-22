@@ -9,6 +9,7 @@ import { useCallback, useEffect } from 'react';
 import { useForm, FormProvider, useFormContext } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
+import { useSWRConfig } from 'swr';
 
 import DetailsForm from '@/components/DetailsForm';
 import FormCard, { FormCardSkeleton } from '@/components/FormCard';
@@ -23,6 +24,7 @@ import Switch from '@/ds-components/Switch';
 import TextInput from '@/ds-components/TextInput';
 import useApi from '@/hooks/use-api';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
+import { invalidateBrandedApplicationLists } from '@/pages/Applications/utils';
 import { emptyBranding } from '@/types/sign-in-experience';
 import { trySubmitSafe } from '@/utils/form';
 
@@ -117,6 +119,7 @@ function Branding({ application, isActive }: Props) {
   } = formMethods;
 
   const api = useApi();
+  const { mutate: mutateGlobal } = useSWRConfig();
 
   const { data, error, mutate } = useApplicationSignInExperienceSWR(application.id);
   const { data: sieData, error: sieError, mutate: sieMutate } = useSignInExperienceSWR();
@@ -139,6 +142,7 @@ function Branding({ application, isActive }: Props) {
         .json<ApplicationSignInExperience>();
 
       void mutate(response);
+      void invalidateBrandedApplicationLists(mutateGlobal, application.isThirdParty);
       toast.success(t('general.saved'));
     })
   );
