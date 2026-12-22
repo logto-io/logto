@@ -3,6 +3,12 @@ import quota_table from './quota-table.js';
 import usage from './usage.js';
 
 const subscription = {
+  comparison: {
+    monthly_pricing: 'Цены за месяц',
+    free: 'Бесплатно',
+    pro: 'Pro',
+    enterprise: 'Предприятие',
+  },
   free_plan: 'Бесплатный план',
   free_plan_description: 'Для побочных проектов и начальных испытаний Logto. Без кредитной карты.',
   pro_plan: 'Про план',

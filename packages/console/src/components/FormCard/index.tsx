@@ -17,6 +17,7 @@ export type Props = {
   readonly description?: AdminConsoleKey;
   readonly descriptionInterpolation?: Record<string, unknown>;
   readonly learnMoreLink?: LearnMoreProps;
+  readonly introductionAction?: ReactNode;
   readonly children: ReactNode;
   readonly paywall?: PaywallPlanId;
 };
@@ -27,6 +28,7 @@ function FormCard({
   description,
   descriptionInterpolation,
   learnMoreLink,
+  introductionAction,
   children,
   paywall,
 }: Props) {
@@ -45,6 +47,7 @@ function FormCard({
               {learnMoreLink?.href && <LearnMore {...learnMoreLink} />}
             </div>
           )}
+          {introductionAction}
         </>
       }
     >

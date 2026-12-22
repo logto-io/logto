@@ -1,8 +1,5 @@
-@use '@/scss/underscore' as _;
-
 .container {
-  flex: 1;
-  padding: _.unit(4) _.unit(6);
+  padding-top: 0;
 }
 
 .iframe {

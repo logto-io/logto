@@ -6,6 +6,8 @@ import Card from '@/ds-components/Card';
 import useTheme from '@/hooks/use-theme';
 import useUserPreferences from '@/hooks/use-user-preferences';
 
+import PlanComparisonHeader from '../PlanComparisonHeader';
+
 import Skeleton from './Skeleton';
 import styles from './index.module.scss';
 
@@ -50,6 +52,7 @@ function ConsoleEmbeddedPricing() {
       origin
     );
     localizedUrl.searchParams.set('theme', theme);
+    localizedUrl.searchParams.set('hidePlanHeaders', 'true');
 
     return localizedUrl;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -143,6 +146,7 @@ function ConsoleEmbeddedPricing() {
 
   return (
     <Card className={styles.container}>
+      <PlanComparisonHeader />
       {!iframeLoaded && <Skeleton />}
       <iframe
         ref={pricingContentRef}
