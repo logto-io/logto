@@ -1,5 +1,6 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
-import { useMemo, type AnchorHTMLAttributes, type ReactNode } from 'react';
+import { useMemo, type AnchorHTMLAttributes, type KeyboardEvent, type ReactNode } from 'react';
 import type { LinkProps } from 'react-router-dom';
 import { Link } from 'react-router-dom';
 
@@ -27,6 +28,15 @@ export type Props = AnchorHTMLAttributes<HTMLAnchorElement> &
      */
     readonly targetBlank?: boolean | 'noopener';
   };
+
+// Browsers leave an anchor without `href` out of the tab order and ignore key presses on it.
+const actionLinkProps = {
+  role: 'button',
+  tabIndex: 0,
+  onKeyDown: onKeyDownHandler(({ currentTarget }: KeyboardEvent<HTMLAnchorElement>) => {
+    currentTarget.click();
+  }),
+};
 
 function TextLink({
   to,
@@ -61,7 +71,7 @@ function TextLink({
   }
 
   return (
-    <a {...props}>
+    <a {...(!rest.href && rest.onClick && actionLinkProps)} {...props}>
       {icon}
       {children}
     </a>
