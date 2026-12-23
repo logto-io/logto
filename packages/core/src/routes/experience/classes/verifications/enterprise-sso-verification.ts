@@ -12,12 +12,13 @@ import {
   type SecretEnterpriseSsoConnectorRelationPayload,
 } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
-import { conditional, conditionalArray } from '@silverhand/essentials';
+import { conditional } from '@silverhand/essentials';
 
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import {
   assertSsoIdentityMatchesConnector,
+  doOtherSsoConnectorsBypassMfa,
   getSsoAuthorizationUrl,
   isEmailInSsoConnectorDomains,
   verifySsoIdentity,
@@ -245,29 +246,21 @@ export class EnterpriseSsoVerification
       return false;
     }
 
-    const { userSsoIdentities } = this.queries;
-    const linkedIdentity = await userSsoIdentities.findUserSsoIdentityBySsoIdentityId(
+    const linkedIdentity = await this.queries.userSsoIdentities.findUserSsoIdentityBySsoIdentityId(
       this.issuer,
       this.enterpriseSsoUserInfo.id
     );
 
-    // When this identity is not linked to the user, such as on a first link by email, the
-    // identities that are linked for the same issuer decide.
-    const userIdentities =
-      linkedIdentity?.userId === user.id
-        ? [linkedIdentity]
-        : await userSsoIdentities.findUserSsoIdentitiesByUserId(user.id);
-    const otherConnectorIds = [
-      ...userIdentities.filter(({ issuer }) => issuer === this.issuer),
-      ...conditionalArray(enterpriseSsoIdentity),
-    ]
-      .map(({ ssoConnectorId }) => ssoConnectorId)
-      .filter((id) => id !== this.connectorId);
-    const otherConnectors = await Promise.all(
-      otherConnectorIds.map(async (id) => this.libraries.ssoConnectors.getSsoConnectorById(id))
+    return doOtherSsoConnectorsBypassMfa(
+      { queries: this.queries, libraries: this.libraries },
+      {
+        connectorId: this.connectorId,
+        issuer: this.issuer,
+        userId: user.id,
+        linkedIdentity,
+        stagedConnectorId: enterpriseSsoIdentity?.ssoConnectorId,
+      }
     );
-
-    return otherConnectors.every(({ bypassMfa }) => bypassMfa);
   }
 
   getTokenSetSecret(): EnterpriseSsoConnectorTokenSetSecret | undefined {
