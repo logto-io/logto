@@ -8,7 +8,16 @@ needs permission to create PostgreSQL roles; check this with your managed databa
 ## Install
 
 Follow the [Helm installation guide](https://docs.logto.io/logto-oss/deployment-and-configuration#helm)
-to prepare the database and Secret. For a fresh, empty database, install the chart from GHCR:
+to prepare the database. Helm 3.8 or later is required. Create the namespace and the Secret first,
+percent-encoding special characters in the database credentials:
+
+```sh
+kubectl create namespace logto
+kubectl -n logto create secret generic logto-db \
+  --from-literal=DB_URL='postgres://user:password@host:5432/logto'
+```
+
+For a fresh, empty database, install the chart from GHCR:
 
 ```sh
 helm install logto oci://ghcr.io/logto-io/charts/logto \
@@ -16,6 +25,10 @@ helm install logto oci://ghcr.io/logto-io/charts/logto \
   --set database.existingSecret=logto-db \
   --set database.seedOnInstall=true
 ```
+
+If the installation fails or times out, find the cause with `kubectl -n logto describe pods` and
+`kubectl -n logto logs job/logto-seed`. After fixing it, run `helm uninstall logto -n logto` before
+installing again; otherwise Helm reports `cannot re-use a name that is still in use`.
 
 Leave `seedOnInstall` disabled for an existing database. The seed Job uses `--swe` (skip when the
 Logto config table exists); it does not upgrade an older database. Apply any required alterations
@@ -27,10 +40,16 @@ Containers use a read-only root filesystem by default. `/tmp` (including the npm
 alteration-scripts directory are writable. If a custom image needs another writable path, adapt the
 image or set `securityContext.readOnlyRootFilesystem=false`.
 
-For a local check without Ingress:
+For a local check without Ingress, forward both ports and keep the command running:
 
 ```sh
 kubectl -n logto port-forward svc/logto 3001:3001 3002:3002
+```
+
+Then open the Admin Console at `http://localhost:3002`, or check the core service from another
+terminal:
+
+```sh
 curl -fsS http://localhost:3001/api/status
 curl -fsS http://localhost:3001/oidc/.well-known/openid-configuration
 ```
@@ -41,8 +60,9 @@ Pods unready without liveness restarting them. No probe checks the Admin Console
 port 3002; monitor it separately if you expose it.
 
 For Ingress, use a controller already installed in the cluster and provide the public origins.
-The origins must use the matching host and `http` or `https`, with no explicit port, path, or
-trailing slash:
+Set `className` to that controller's class (`kubectl get ingressclass`), and keep your `database`
+settings when you apply these values. The origins must use the matching host and `http` or `https`,
+with no explicit port, path, or trailing slash:
 
 ```yaml
 endpoint: https://login.example.com
@@ -50,7 +70,7 @@ adminEndpoint: https://admin.example.com
 trustProxyHeader: true
 ingress:
   enabled: true
-  className: nginx
+  className: your-ingress-class
   host: login.example.com
   adminHost: admin.example.com
   tls:
@@ -82,7 +102,9 @@ Redis is only a [shared cache](https://docs.logto.io/logto-oss/central-cache).
   existing Redis service if you need TLS or HA. Restart both deployments after rotating the Secret.
 - **External** (`redis.mode=external`): set `redis.existingSecret` to a Secret containing the
   Redis connection URL under `REDIS_URL` (or `redis.urlKey`). Use `rediss://` for TLS, and
-  percent-encode special characters in the credentials. No Redis Pods are created by the chart.
+  percent-encode special characters in the credentials. Logto does not verify the server
+  certificate by default; append `?reject_unauthorized=true` to the URL to require a trusted
+  certificate. No Redis Pods are created by the chart.
 
 Only the Logto application Pods receive the Redis configuration, not the database Jobs. If you
 already set `REDIS_URL` through `extraEnv`, keep `redis.mode=disabled` or move that setting into
@@ -108,7 +130,8 @@ govern Deployment rollouts or protect against involuntary outages.
 ## Optional autoscaling
 
 The Horizontal Pod Autoscaler (HPA) is disabled by default. To enable CPU-based scaling, make
-sure the cluster exposes `metrics.k8s.io` (for example via Metrics Server) and set a CPU request:
+sure the cluster exposes `metrics.k8s.io` (for example via Metrics Server), set a CPU request, and
+limit the database pools:
 
 ```yaml
 autoscaling:
@@ -119,13 +142,19 @@ autoscaling:
 resources:
   requests:
     cpu: 250m
+extraEnv:
+  - name: DATABASE_POOL_SIZE
+    value: "5"
 ```
 
 When enabled, the HPA manages the Logto Deployment's replica count instead of `replicaCount`.
 Size the CPU request with load tests and cap `maxReplicas` to fit the PostgreSQL connection
-budget. When enabling the HPA on an existing release, plan for a possible brief drop to one
-replica as Helm removes the fixed replica count. For a database upgrade that requires downtime,
-disable autoscaling first so the HPA cannot restore the old Pods before the migration.
+[budget](#postgresql-connection-budget): with the default pool size, five Pods can exhaust
+PostgreSQL's default limit of 100 connections. When enabling the HPA on an existing release, plan
+for a possible brief drop to one replica as Helm removes the fixed replica count. For a database
+upgrade that requires downtime, disable autoscaling first and set `replicaCount`. The HPA stops
+scaling a Deployment that has zero replicas, so an upgrade with autoscaling still enabled succeeds
+but leaves Logto at zero Pods.
 
 ## PostgreSQL connection budget
 
@@ -174,9 +203,13 @@ strategy also briefly runs both application versions together. Logto's upgrade g
 alterations as compatible with the **previous** version; verify the exact upgrade path, especially
 if skipping releases. `strategy.type=Recreate` avoids overlap during the application rollout, but
 does **not** stop old Pods before the pre-upgrade hook runs. If the migration is incompatible with
-running old Pods (or compatibility is unknown), schedule downtime: suspend any reconciler or
-autoscaler that would restore replicas, scale the old Deployment to zero and wait for its Pods to
-exit, then run `helm upgrade` with the desired replica count.
+running old Pods (or compatibility is unknown), schedule downtime: suspend any reconciler
+that would restore replicas, disable the HPA, scale the old Deployment to zero and wait for its Pods
+to exit, then run `helm upgrade` with the desired replica count.
+
+If you installed chart 0.1.2 or earlier with Helm 4, switching to `Recreate` fails with
+`spec.strategy.rollingUpdate: Forbidden`. Upgrade to a newer chart with the default strategy first,
+or add `--server-side=false` to the upgrade that switches the strategy.
 
 With `migrateOnUpgrade=false`, apply all required alterations using the target image before
 upgrading. Logto refuses to start on a schema with missing alterations or required row-level
@@ -202,6 +235,8 @@ To run the template tests locally, install the same plugin version as CI and run
 helm plugin install https://github.com/helm-unittest/helm-unittest --version 1.0.3
 helm unittest --strict charts/logto
 ```
+
+With Helm 4, add `--verify=false` to the `helm plugin install` command.
 
 To run the same smoke test locally with Docker, kind, kubectl, and Helm installed, run
 `bash .scripts/helm/smoke.sh` from the repository root. The script uses a separate kubeconfig and
