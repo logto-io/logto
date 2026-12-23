@@ -8,6 +8,7 @@
     "@silverhand/essentials": "^2.9.3",
     "@vonage/auth": "^1.12.0",
     "@vonage/server-sdk": "^3.19.0",
+    "@vonage/sms": "^1.17.0",
     "zod": "3.24.3"
   },
   "main": "./lib/index.js",
@@ -59,6 +60,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^8.56.0",
     "lint-staged": "^15.0.2",
+    "nock": "^14.0.3",
     "prettier": "^3.5.3",
     "supertest": "^7.0.0",
     "tsup": "^8.5.1",

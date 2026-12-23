@@ -10,6 +10,18 @@ export const mockedConfig: GatewayApiSmsConfig = {
   sender: mockedSender,
   templates: [
     {
+      usageType: 'Register',
+      content: 'Your register code is {{code}}.',
+    },
+    {
+      usageType: 'SignIn',
+      content: 'Your sign-in code is {{code}}.',
+    },
+    {
+      usageType: 'ForgotPassword',
+      content: 'Your password reset code is {{code}}.',
+    },
+    {
       usageType: 'Generic',
       content: 'This is for testing purposes only. Your verification code is {{code}}.',
     },
