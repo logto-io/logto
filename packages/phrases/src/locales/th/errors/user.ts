@@ -70,6 +70,10 @@ const user = {
   identity_not_exists_in_current_user:
     'ไม่พบข้อมูลบัญชีที่ระบุในบัญชีผู้ใช้นี้ กรุณาเชื่อมโยงบัญชีก่อนดำเนินการต่อ',
   passkey_preferred: 'สร้าง passkey เพื่อทำให้ขั้นตอนการเข้าสู่ระบบง่ายขึ้น',
+  retention_requires_dev_tenant:
+    'คุณสามารถเก็บรักษาผู้ใช้ไว้ได้เฉพาะในเทนเนนต์สำหรับการพัฒนาเท่านั้น',
+  retention_limit_exceeded:
+    'คุณสามารถเก็บรักษาผู้ใช้ไว้ได้สูงสุด {{limit}} คนต่อเทนเนนต์สำหรับการพัฒนา',
 };
 
 export default Object.freeze(user);

@@ -72,6 +72,8 @@ const user = {
   identity_not_exists_in_current_user:
     'الهوية المحددة غير موجودة في حساب المستخدم الحالي. من فضلك قم بربط الهوية قبل المتابعة.',
   passkey_preferred: 'أنشئ مفتاح مرور لتبسيط عملية تسجيل الدخول الخاصة بك.',
+  retention_requires_dev_tenant: 'لا يمكنك الاحتفاظ بالمستخدمين إلا في مستأجر تطوير.',
+  retention_limit_exceeded: 'يمكنك الاحتفاظ بما يصل إلى {{limit}} مستخدمين لكل مستأجر تطوير.',
 };
 
 export default Object.freeze(user);
