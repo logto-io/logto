@@ -101,7 +101,10 @@ const filterOrganizationConsentConfig = (
   }),
 });
 
-/** On submit, further limit the valid request to scopes listed for the selected organization. */
+/**
+ * Keep enabled organization scopes requested by the app. On submit, also filter by the
+ * selected organization's approved scopes when provided.
+ */
 export const getValidRequestedOrganizationScopes = ({
   enabledConfig,
   requestedScopes,
