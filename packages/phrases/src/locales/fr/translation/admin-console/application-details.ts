@@ -195,6 +195,8 @@ const application_details = {
       'Activez l’expérience de connexion au niveau de l’application et configurez le branding spécifique à l’application. Si désactivée, l’expérience de connexion omni sera utilisée.',
     app_level_sie_switch_with_terms:
       'Activez l’expérience de connexion au niveau de l’application pour personnaliser le branding et les conditions de cette application. Si désactivée, l’expérience de connexion omni sera utilisée.',
+    app_level_sie_no_overrides:
+      'Personnalisez au moins un paramètre ci-dessous pour enregistrer. Pour utiliser l’expérience de connexion omni, désactivez cet interrupteur.',
     more_info: "Plus d'informations",
     more_info_description:
       "Offrez aux utilisateurs plus de détails sur votre application sur l'écran de consentement.",

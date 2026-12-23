@@ -196,6 +196,8 @@ const application_details = {
       'Aktivieren Sie die Anmeldeerfahrung auf App-Ebene und richten Sie app-spezifisches Branding ein. Wenn deaktiviert, wird die Omni-Anmeldeerfahrung verwendet.',
     app_level_sie_switch_with_terms:
       'Aktivieren Sie die Anmeldeerfahrung auf App-Ebene, um Branding und Bedingungen für diese App anzupassen. Wenn deaktiviert, wird die Omni-Anmeldeerfahrung verwendet.',
+    app_level_sie_no_overrides:
+      'Passen Sie unten mindestens eine Einstellung an, um zu speichern. Um die Omni-Anmeldeerfahrung zu verwenden, deaktivieren Sie diesen Schalter.',
     more_info: 'Mehr Infos',
     more_info_description:
       'Bieten Sie den Benutzern auf dem Einwilligungsbildschirm weitere Informationen über Ihre Anwendung.',

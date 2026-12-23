@@ -194,6 +194,8 @@ const application_details = {
       'Abilita l’esperienza di accesso a livello di app e configura il branding specifico dell’app. Se disabilitato, verrà utilizzata l’esperienza di accesso omni.',
     app_level_sie_switch_with_terms:
       'Abilita l’esperienza di accesso a livello di app per personalizzare il branding e i termini di questa app. Se disabilitato, verrà utilizzata l’esperienza di accesso omni.',
+    app_level_sie_no_overrides:
+      'Personalizza almeno un’impostazione qui sotto per salvare. Per usare l’esperienza di accesso omni, disattiva questo interruttore.',
     more_info: 'Maggiori informazioni',
     more_info_description:
       "Offri agli utenti ulteriori dettagli sull'applicazione sullo schermo del consenso.",

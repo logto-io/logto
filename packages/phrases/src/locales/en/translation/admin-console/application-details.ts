@@ -189,6 +189,8 @@ const application_details = {
       'Enable the app-level sign-in experience and set up app-specific branding. If disabled, the omni sign-in experience will be used.',
     app_level_sie_switch_with_terms:
       'Enable the app-level sign-in experience to customize branding and terms for this app. If disabled, the omni sign-in experience will be used.',
+    app_level_sie_no_overrides:
+      'Customize at least one setting below to save. To use the omni sign-in experience, turn off this switch.',
     more_info: 'More info',
     more_info_description: 'Offer users more details about your application on the consent screen.',
     display_name: 'Display name',

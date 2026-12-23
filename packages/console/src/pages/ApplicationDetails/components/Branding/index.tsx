@@ -19,6 +19,7 @@ import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { appSpecificBrandingLink, logtoThirdPartyAppBrandingLink } from '@/consts';
 import { isDevFeaturesEnabled } from '@/consts/env';
 import FormField from '@/ds-components/FormField';
+import InlineNotification from '@/ds-components/InlineNotification';
 import Switch from '@/ds-components/Switch';
 import TextInput from '@/ds-components/TextInput';
 import useApi from '@/hooks/use-api';
@@ -33,6 +34,8 @@ import {
   type ApplicationSignInExperienceForm,
   formatFormToSubmitData,
   getInitialApplicationColor,
+  hasAppLevelOverrides,
+  isMissingAppLevelOverrides,
 } from './utils';
 
 type Props = {
@@ -124,7 +127,13 @@ function Branding({ application, isActive }: Props) {
   const isApplicationSieLoading = !data && !error;
   const isSieLoading = !sieData && !sieError;
   const isLoading = isApplicationSieLoading || isSieLoading;
-  const [isAppLevelSieEnabled, color] = watch(['isAppLevelSieEnabled', 'color']);
+  const formData = watch();
+  const { isAppLevelSieEnabled, color } = formData;
+  const isMissingOverrides = isMissingAppLevelOverrides(
+    formData,
+    application.isThirdParty,
+    sieData?.color
+  );
 
   const onSubmit = handleSubmit(
     trySubmitSafe(async (data) => {
@@ -156,16 +165,7 @@ function Branding({ application, isActive }: Props) {
     reset({
       ...data,
       branding: { ...emptyBranding, ...data.branding },
-      isAppLevelSieEnabled: application.isThirdParty
-        ? true
-        : Object.keys(data.branding).length > 0 ||
-          Object.keys(data.color).length > 0 ||
-          Boolean(data.customCss) ||
-          // App-level terms configuration is still in development.
-          (isDevFeaturesEnabled &&
-            (Boolean(data.termsOfUseUrl) ||
-              Boolean(data.privacyPolicyUrl) ||
-              Boolean(data.agreeToTermsPolicy))),
+      isAppLevelSieEnabled: application.isThirdParty || hasAppLevelOverrides(data),
     });
   }, [application.isThirdParty, data, reset]);
 
@@ -205,6 +205,7 @@ function Branding({ application, isActive }: Props) {
         <DetailsForm
           isDirty={isDirty}
           isSubmitting={isSubmitting}
+          isSubmitDisabled={isMissingOverrides}
           onDiscard={reset}
           onSubmit={onSubmit}
         >
@@ -215,6 +216,11 @@ function Branding({ application, isActive }: Props) {
                 description="application_details.branding.app_level_sie_switch_with_terms"
                 {...register('isAppLevelSieEnabled')}
               />
+              {isMissingOverrides && (
+                <InlineNotification>
+                  {t('application_details.branding.app_level_sie_no_overrides')}
+                </InlineNotification>
+              )}
             </FormCard>
           )}
           {/* App-level terms configuration is still in development. */}

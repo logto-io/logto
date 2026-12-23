@@ -6,6 +6,7 @@ import {
   type ApplicationSignInExperienceForm,
   formatFormToSubmitData,
   getInitialApplicationColor,
+  hasAppLevelOverrides,
 } from './utils';
 
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
@@ -126,5 +127,45 @@ describe('getInitialApplicationColor', () => {
         ...tenantColor,
       })
     ).toEqual({ primaryColor: '#123456', darkPrimaryColor: '#abcdef' });
+  });
+});
+
+describe('hasAppLevelOverrides', () => {
+  const emptyOverrides = {
+    color: {},
+    branding: {},
+    customCss: null,
+    termsOfUseUrl: '',
+    privacyPolicyUrl: null,
+    agreeToTermsPolicy: null,
+  };
+
+  beforeEach(() => {
+    mockEnv({ isDevFeaturesEnabled: true });
+  });
+
+  afterEach(resetMockEnv);
+
+  it('returns false when every setting is empty', () => {
+    expect(hasAppLevelOverrides(emptyOverrides)).toBe(false);
+  });
+
+  it.each([
+    { color: { primaryColor: '#123456' } },
+    { branding: { logoUrl: 'https://example.com/logo.png' } },
+    { customCss: 'body {}' },
+    { termsOfUseUrl: 'https://example.com/terms' },
+    { privacyPolicyUrl: 'https://example.com/privacy' },
+    { agreeToTermsPolicy: AgreeToTermsPolicy.Automatic },
+  ])('returns true for %o', (override) => {
+    expect(hasAppLevelOverrides({ ...emptyOverrides, ...override })).toBe(true);
+  });
+
+  it('ignores terms settings when dev features are disabled', () => {
+    mockEnv({ isDevFeaturesEnabled: false });
+
+    expect(
+      hasAppLevelOverrides({ ...emptyOverrides, termsOfUseUrl: 'https://example.com/terms' })
+    ).toBe(false);
   });
 });

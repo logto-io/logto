@@ -178,6 +178,8 @@ const application_details = {
     app_level_sie_switch: '启用应用级别的登录体验并设置特定品牌。如果禁用，将使用全局登录体验。',
     app_level_sie_switch_with_terms:
       '启用应用级别的登录体验，为此应用自定义品牌和条款。如果禁用，将使用全局登录体验。',
+    app_level_sie_no_overrides:
+      '请至少自定义以下一项设置后再保存。如需使用全局登录体验，请关闭此开关。',
     more_info: '更多信息',
     more_info_description: '在授权屏幕上为用户提供关于您的应用程序的更多详细信息。',
     display_name: '显示名称',

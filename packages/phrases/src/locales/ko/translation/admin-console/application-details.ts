@@ -188,6 +188,8 @@ const application_details = {
       '앱 수준 로그인 경험을 활성화하고 앱별 브랜딩을 설정하세요. 비활성화되면 전체 로그인 경험이 사용됩니다.',
     app_level_sie_switch_with_terms:
       '앱 수준 로그인 경험을 활성화하여 이 앱의 브랜딩 및 약관을 사용자 지정하세요. 비활성화되면 전체 로그인 경험이 사용됩니다.',
+    app_level_sie_no_overrides:
+      '저장하려면 아래 설정을 하나 이상 사용자 지정하세요. 전체 로그인 경험을 사용하려면 이 스위치를 끄세요.',
     more_info: '추가 정보',
     more_info_description: '동의 화면에서 사용자에게 앱에 대한 자세한 정보를 제공하세요.',
     display_name: '표시 이름',
