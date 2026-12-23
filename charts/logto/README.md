@@ -211,5 +211,10 @@ deletes only the cluster it creates.
 
 `appVersion` follows the `@logto/core` version. The Changesets release PR updates it, bumps the
 chart `version` patch, and moves the smoke image pin to the previous release. Other changes to
-packaged chart files need their own `version` bump, which the Helm workflow checks on pull
-requests.
+packaged chart files ship with the next release and need no `version` bump.
+
+To ship an urgent chart fix between releases, raise the chart `version` in the PR and run the
+[Helm Release workflow](../../.github/workflows/helm-release.yml) manually on `master` after
+merging. That run publishes every chart change on `master` since the last release, with the last
+released Logto image, so first check that none of those changes relies on an unreleased Logto
+feature.
