@@ -50,4 +50,13 @@ describe('buildSearchSql()', () => {
     );
     expect(result.values).toEqual(['%%acme%%', '%%acme%%']);
   });
+
+  it.each([String.raw`my\_org`, String.raw`100\%`, String.raw`a\\b`])(
+    'preserves the existing escapes in %s',
+    (keyword) => {
+      const result = buildSearchSql(Organizations, { fields: ['name'], keyword });
+
+      expect(result.values).toEqual([`%${keyword}%`]);
+    }
+  );
 });
