@@ -8,6 +8,28 @@ const connector_details = {
     '整合第三方提供者以快速進行社交登入、社交帳戶連結和 API 存取。',
   email_connector_settings_description:
     '與你的電子郵件傳遞服務提供者整合，以啟用終端用戶的無密碼電子郵件註冊和登錄。',
+  email_sync: {
+    label: '停用電子郵件同步',
+    description: '開啟後，Logto 不會將提供者傳回的電子郵件地址同步至使用者個人資料。',
+    tips: {
+      'amazon-universal':
+        'Amazon 不提供 email 欄位的驗證狀態。停用同步後，此地址只會保留在 rawData 中。',
+      'azuread-universal':
+        'Microsoft Graph 不提供 mail 屬性的驗證狀態，目錄管理員可將其設為任意地址。停用同步後，此地址只會保留在 rawData 中。',
+      'dingtalk-web': '釘釘不提供 email 欄位的驗證狀態。停用同步後，此地址只會保留在 rawData 中。',
+      'facebook-universal':
+        'Facebook 不提供 email 欄位的驗證狀態。停用同步後，此地址只會保留在 rawData 中。',
+      'feishu-web':
+        '飛書不提供 email 欄位的驗證狀態。租戶管理員會將此地址當作聯絡資訊匯入。停用同步後，此地址只會保留在 rawData 中。',
+      'naver-universal':
+        'Naver 不提供 email 欄位的驗證狀態。使用者可以自行設定外部電子郵件地址。停用同步後，此地址只會保留在 rawData 中。',
+      'wecom-universal':
+        '企業微信不提供 email 欄位的驗證狀態。管理員或通訊錄同步作業都可以變更此地址。停用同步後，此地址只會保留在 rawData 中。',
+      oauth2:
+        'OAuth 2.0 沒有標準方式可指出從使用者資訊端點對應至 email 的地址是否經過驗證。停用同步後，此地址只會保留在 rawData 中。',
+      saml: 'SAML 沒有標準方式可指出透過「個人資料對應」（Profile Mapping）對應至 email 的屬性是否經過驗證。停用同步後，同步的個人資料將不包含此地址。',
+    },
+  },
   email_sync_warning:
     '已開啟電子郵件同步。Logto 可能會根據電子郵件地址連結帳號。請確保提供者會驗證電子郵件地址是否屬於使用者本人。',
   parameter_configuration: '參數配置',

@@ -1,12 +1,18 @@
+import resources from '@logto/phrases';
 import { type ConnectorFactoryResponse } from '@logto/schemas';
 import { assert } from '@silverhand/essentials';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import i18next from 'i18next';
 import { Profiler } from 'react';
 import Modal from 'react-modal';
 import { MemoryRouter } from 'react-router-dom';
 
 import { AppDataContext } from '@/contexts/AppDataProvider';
-import { createMockConnectorFactory, emailSyncSwitch } from '@/test-utils/connector';
+import {
+  createMockConnectorFactory,
+  emailSyncSwitch,
+  loadConnectorTranslations,
+} from '@/test-utils/connector';
 import { type EnvTestUtils } from '@/test-utils/env';
 
 import Guide from '.';
@@ -16,7 +22,7 @@ const mockPost = jest.fn(
     json: async () => ({ id: 'created' }),
   })
 );
-const warning = 'admin_console.connector_details.email_sync_warning';
+const warning = resources.en.translation.admin_console.connector_details.email_sync_warning;
 
 jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
 jest.mock('@/cloud/hooks/use-cloud-api', () => ({}));
@@ -32,11 +38,11 @@ jest.mock('@/scss/modal.module.scss', () => ({}));
 
 const appData = { tenantEndpoint: new URL('https://tenant.example.com') };
 
-const getEmailSyncSwitch = () => {
-  const field = screen.getByText(emailSyncSwitch.label).closest<HTMLElement>('.field');
+const getEmailSyncField = (label: string) => {
+  const field = screen.getByText(label).closest<HTMLElement>('.field');
   assert(field, new Error('Missing email sync field'));
 
-  return within(field).getByRole<HTMLInputElement>('checkbox');
+  return within(field);
 };
 
 const renderGuide = (factory: ConnectorFactoryResponse) => {
@@ -66,8 +72,79 @@ const renderGuide = (factory: ConnectorFactoryResponse) => {
   return { onWarning, onClose };
 };
 
+beforeAll(loadConnectorTranslations);
+
 beforeEach(() => {
   mockPost.mockClear();
+});
+
+it('uses the English switch and Amazon help from the Console', () => {
+  renderGuide(
+    createMockConnectorFactory({
+      id: 'amazon-universal',
+      formItems: [{ ...emailSyncSwitch, label: 'Package label', defaultValue: true }],
+    })
+  );
+  const field = getEmailSyncField('Disable Email Sync');
+  expect(field.getByText(/Turn this on.*user profile/)).toBeTruthy();
+  fireEvent.click(field.getByRole('tab'));
+  expect(screen.getByText(/Amazon.*verified.*rawData/)).toBeTruthy();
+});
+
+describe('email sync in Simplified Chinese', () => {
+  beforeAll(async () => {
+    await i18next.changeLanguage('zh-CN');
+  });
+
+  afterAll(async () => {
+    await i18next.changeLanguage('en');
+  });
+
+  it.each([
+    { id: 'amazon-universal', tip: /Amazon.*验证.*rawData/ },
+    { id: 'azuread-universal', tip: /Microsoft Graph.*mail 属性.*目录管理员/ },
+    { id: 'dingtalk-web', tip: /钉钉.*验证.*rawData/ },
+    { id: 'facebook-universal', tip: /Facebook.*验证.*rawData/ },
+    { id: 'feishu-web', tip: /飞书.*租户管理员.*导入/ },
+    { id: 'naver-universal', tip: /Naver.*外部电子邮件地址/ },
+    { id: 'wecom-universal', tip: /企业微信.*管理员.*通讯录同步/ },
+    { id: 'oauth2', tip: /OAuth 2\.0.*用户信息端点.*email/ },
+    { id: 'saml', tip: /SAML.*Profile Mapping.*email.*不含该地址/ },
+  ])('shows the switch, warning and verification guidance for $id', ({ id, tip }) => {
+    renderGuide(
+      createMockConnectorFactory({
+        id,
+        isStandard: id === 'oauth2' || id === 'saml',
+        formItems: [{ ...emailSyncSwitch, defaultValue: true }],
+      })
+    );
+    const field = getEmailSyncField('禁用电子邮件同步');
+    expect(field.getByText(/开启后.*用户资料/)).toBeTruthy();
+    expect(screen.queryByText(/电子邮件同步已开启/)).toBeNull();
+    fireEvent.click(field.getByRole('checkbox'));
+    expect(field.getByText(/电子邮件同步已开启/)).toBeTruthy();
+    fireEvent.click(field.getByRole('tab'));
+    expect(screen.getByText(tip)).toBeTruthy();
+  });
+
+  it('keeps the help supplied by a third-party connector', () => {
+    renderGuide(
+      createMockConnectorFactory({
+        formItems: [
+          {
+            ...emailSyncSwitch,
+            label: 'Custom label',
+            description: 'Custom description',
+            tooltip: 'Custom tip',
+          },
+        ],
+      })
+    );
+    const field = getEmailSyncField('Custom label');
+    expect(field.getByText('Custom description')).toBeTruthy();
+    fireEvent.click(field.getByRole('tab'));
+    expect(screen.getByText('Custom tip')).toBeTruthy();
+  });
 });
 
 it.each([
@@ -90,7 +167,9 @@ it.each([
         formItems: [{ ...emailSyncSwitch, defaultValue }],
       })
     );
-    const checkbox = getEmailSyncSwitch();
+    const checkbox = getEmailSyncField(emailSyncSwitch.label).getByRole<HTMLInputElement>(
+      'checkbox'
+    );
     expect(checkbox.checked).toBe(defaultValue ?? false);
     if (defaultValue) {
       expect(onWarning).not.toHaveBeenCalled();

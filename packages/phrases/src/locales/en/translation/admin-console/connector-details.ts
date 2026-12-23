@@ -9,6 +9,30 @@ const connector_details = {
     'Integrate third-party providers for quick social sign-in, social account linking, and API access.',
   email_connector_settings_description:
     'Integrate with your email delivery provider to enable passwordless email registration and sign-in for end-users.',
+  email_sync: {
+    label: 'Disable Email Sync',
+    description:
+      'Turn this on to stop syncing the email address from the provider to the user profile.',
+    tips: {
+      'amazon-universal':
+        'Amazon does not indicate whether it has verified the email field. With sync off, the address remains only in rawData.',
+      'azuread-universal':
+        'Microsoft Graph does not indicate whether the mail attribute is verified. A directory administrator can set it to any address. With sync off, the address remains only in rawData.',
+      'dingtalk-web':
+        'DingTalk does not indicate whether it has verified the email field. With sync off, the address remains only in rawData.',
+      'facebook-universal':
+        'Facebook does not indicate whether it has verified the email field. With sync off, the address remains only in rawData.',
+      'feishu-web':
+        'Feishu does not report the verification status of the email field. A tenant administrator imports this address as contact information. With sync off, the address remains only in rawData.',
+      'naver-universal':
+        'Naver does not report the verification status of the email field. Users can specify an external address. With sync off, the address remains only in rawData.',
+      'wecom-universal':
+        'WeCom does not report the verification status of the email field. An administrator or a contact sync can change the address. With sync off, the address remains only in rawData.',
+      oauth2:
+        'OAuth 2.0 does not specify how to report whether the address mapped to email from the user info endpoint is verified. With sync off, the address remains only in rawData.',
+      saml: 'SAML defines no standard way to indicate whether the attribute mapped to email in Profile Mapping is verified. Disabling sync excludes the address from the synced profile.',
+    },
+  },
   email_sync_warning:
     'Email sync is on. Logto may link accounts by email. Make sure the provider verifies that users own their email addresses.',
   parameter_configuration: 'Parameter configuration',
