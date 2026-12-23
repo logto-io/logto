@@ -169,8 +169,10 @@ export const sendCode = async ({
         ...(ctx.request.ip && { ip: ctx.request.ip }),
       };
 
-  // Only a registered recipient can have a send refused, so the response must be the same as for a
-  // skipped one. The audit log is the only place that shows the refusal.
+  // A recipient that is not known to exist can be probed by mixing flows: a provider's per-number
+  // cap may be lower than Core's, so a registered number can be refused before Core's guard. Hide
+  // the refusal whenever the code is not for a known user; the audit log is the only place that
+  // shows it.
   const onRefused = (error: unknown) => {
     log.append({
       result: LogResult.Error,
@@ -183,7 +185,7 @@ export const sendCode = async ({
   const send = async () =>
     codeVerification.sendVerificationCode(payload, {
       skipDelivery,
-      ...(hidesRegistration && { onRefused }),
+      ...(!codeVerification.userId && { onRefused }),
     });
 
   const messageRateLimit = {

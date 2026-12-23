@@ -47,9 +47,14 @@ describe('EmailCodeVerification', () => {
 
     await verification.sendVerificationCode({ locale: 'en' }, { skipDelivery: true });
 
-    expect(createPasscode).toHaveBeenCalledWith('verification_id', TemplateType.ForgotPassword, {
-      email: 'foo@example.com',
-    });
+    expect(createPasscode).toHaveBeenCalledWith(
+      'verification_id',
+      TemplateType.ForgotPassword,
+      {
+        email: 'foo@example.com',
+      },
+      { skipCode: true }
+    );
     expect(sendPasscode).not.toHaveBeenCalled();
   });
 });

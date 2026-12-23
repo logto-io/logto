@@ -102,6 +102,18 @@ describe('createPasscode', () => {
     expect(passcode.email).toEqual(email);
   });
 
+  it('should store a null code when the code is skipped', async () => {
+    const phone = '13000000000';
+    const passcode = await createPasscode(
+      'jti',
+      TemplateType.ForgotPassword,
+      { phone },
+      { skipCode: true }
+    );
+    expect(passcode.code).toBeNull();
+    expect(passcode.phone).toEqual(phone);
+  });
+
   it('should remove unconsumed passcode from the same device before sending a new one', async () => {
     const email = 'jony@example.com';
     const jti = 'jti';

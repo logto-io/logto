@@ -95,6 +95,7 @@ const createPasscodeStore = () => {
     [...rows.values()].filter((row) => row.interactionJti === jti && !row.consumed);
 
   return {
+    getPasscodeByJti: (jti: string) => findByJti(jti)[0] ?? null,
     findUnconsumedPasscodesByJtiAndType: async (jti: string) => findByJti(jti),
     findUnconsumedPasscodeByJtiAndType: async (jti: string) => findByJti(jti)[0] ?? null,
     insertPasscode: async (data: Partial<Passcode> & { id: string }) => {
@@ -148,7 +149,12 @@ const setup = (
   {
     isRegistrationDisabled = true,
     subjectUserId,
-  }: { isRegistrationDisabled?: boolean; subjectUserId?: string } = {}
+    identifiedUserId,
+  }: {
+    isRegistrationDisabled?: boolean;
+    subjectUserId?: string;
+    identifiedUserId?: string;
+  } = {}
 ) => {
   const managedVerification = createManagedVerification();
   const connector = {
@@ -159,9 +165,10 @@ const setup = (
     managedVerification,
   };
   const activities: string[] = [];
+  const passcodes = createPasscodeStore();
   const queries = new MockQueries({
     // @ts-expect-error Only the queries of session-based flows are required in these tests.
-    passcodes: createPasscodeStore(),
+    passcodes,
     signInExperiences: {
       findDefaultSignInExperience: async () => ({
         ...mockSignInExperience,
@@ -193,7 +200,7 @@ const setup = (
   } as unknown as Libraries;
   const appendLog = jest.fn();
 
-  const createSession = (phone: string) => {
+  const createSession = (phone: string, sessionEvent = event) => {
     const identifier = { type: SignInIdentifier.Phone, value: phone } as const;
     const record = subjectUserId
       ? createSubjectCodeVerificationRecord(libraries, queries, identifier, {
@@ -203,7 +210,7 @@ const setup = (
           libraries,
           queries,
           identifier,
-          getTemplateTypeByEvent(event)
+          getTemplateTypeByEvent(sessionEvent)
         );
 
     const ctx = {
@@ -211,7 +218,8 @@ const setup = (
       createLog: () => ({ append: appendLog }),
       appendExceptionHookContext: jest.fn(),
       experienceInteraction: {
-        interactionEvent: event,
+        interactionEvent: sessionEvent,
+        ...(identifiedUserId && { identifiedUserId }),
         setVerificationRecord: jest.fn(),
         save: jest.fn(),
         getVerificationRecordByTypeAndId: () => record,
@@ -220,11 +228,12 @@ const setup = (
     } as unknown as ExperienceInteractionRouterContext;
 
     return {
+      id: record.id,
       send: async () =>
         getResponse(
           sendCode({
             identifier,
-            interactionEvent: event,
+            interactionEvent: sessionEvent,
             createVerificationRecord: () => record,
             libraries,
             queries,
@@ -246,7 +255,7 @@ const setup = (
     };
   };
 
-  return { managedVerification, createSession, appendLog };
+  return { managedVerification, passcodes, createSession, appendLog };
 };
 
 const repeat = async (times: number, run: () => Promise<unknown>): Promise<unknown[]> =>
@@ -275,6 +284,14 @@ describe.each([InteractionEvent.ForgotPassword, InteractionEvent.SignIn])(
       const session = createSession(registered);
       await expect(session.send()).resolves.toBe('ok');
       await expect(session.verify(providerCode)).resolves.toBe('ok');
+    });
+
+    it('stores no code for a skipped send', async () => {
+      const { passcodes, createSession } = setup(event);
+      const session = createSession(unregistered);
+
+      await expect(session.send()).resolves.toBe('ok');
+      expect(passcodes.getPasscodeByJti(session.id)?.code).toBeNull();
     });
 
     describe.each([
@@ -323,6 +340,15 @@ describe.each([InteractionEvent.ForgotPassword, InteractionEvent.SignIn])(
         ]);
       });
 
+      it('hides a refused send in another flow after the provider cap is used', async () => {
+        const { createSession } = setup(event);
+
+        await expect(repeat(5, async () => createSession(phone).send())).resolves.toEqual(
+          Array.from({ length: 5 }).fill('ok')
+        );
+        await expect(createSession(phone, InteractionEvent.Register).send()).resolves.toBe('ok');
+      });
+
       it('checks a refused code like a skipped one', async () => {
         const { managedVerification, createSession } = setup(event);
         managedVerification.send.mockRejectedValue(
@@ -363,9 +389,29 @@ describe.each([InteractionEvent.ForgotPassword, InteractionEvent.SignIn])(
 
 it.each([
   ['registration is enabled', { isRegistrationDisabled: false }],
-  ['the code is for the authenticated subject', { subjectUserId: 'subject' }],
-])('returns a refused sign-in send when %s', async (_, options) => {
+  ['the session is identified', { identifiedUserId: 'subject' }],
+])('hides a refused sign-in send when %s', async (_, options) => {
   const { managedVerification, createSession } = setup(InteractionEvent.SignIn, options);
+  managedVerification.send.mockRejectedValue(
+    new HostedMessagingError({ reason: HostedMessagingErrorReason.InsufficientBalance })
+  );
+
+  await expect(createSession(registered).send()).resolves.toBe('ok');
+});
+
+it('hides a refused register send', async () => {
+  const { managedVerification, createSession } = setup(InteractionEvent.Register);
+  managedVerification.send.mockRejectedValue(
+    new HostedMessagingError({ reason: HostedMessagingErrorReason.InsufficientBalance })
+  );
+
+  await expect(createSession(registered).send()).resolves.toBe('ok');
+});
+
+it('returns a refused sign-in send when the code is for the authenticated subject', async () => {
+  const { managedVerification, createSession } = setup(InteractionEvent.SignIn, {
+    subjectUserId: 'subject',
+  });
   managedVerification.send.mockRejectedValue(
     new HostedMessagingError({ reason: HostedMessagingErrorReason.InsufficientBalance })
   );

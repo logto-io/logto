@@ -189,7 +189,8 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
   const createPasscode = async (
     jti: string | undefined,
     type: TemplateType,
-    payload: { phone: string } | { email: string }
+    payload: { phone: string } | { email: string },
+    { skipCode }: { skipCode?: boolean } = {}
   ) => {
     // Disable existing passcodes.
     const passcodes = jti
@@ -206,7 +207,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
       id: nanoid(),
       interactionJti: jti,
       type,
-      code: randomCode(),
+      code: skipCode ? null : randomCode(),
       ...payload,
     });
   };

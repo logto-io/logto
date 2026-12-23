@@ -120,7 +120,8 @@ abstract class CodeVerification<T extends CodeVerificationType>
     const verificationCode = await createPasscode(
       this.id,
       this.templateType,
-      getPasscodeIdentifierPayload(this.identifier)
+      getPasscodeIdentifierPayload(this.identifier),
+      skipDelivery ? { skipCode: true } : undefined
     );
 
     if (skipDelivery) {
