@@ -1,14 +1,17 @@
-import { type Application } from '@logto/schemas';
 import { type Optional } from '@silverhand/essentials';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 
 import { defaultPageSize } from '@/consts';
-import { isCloud } from '@/consts/env';
+import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
 import { type RequestError } from '@/hooks/use-api';
 import useDynamicApp from '@/hooks/use-dynamic-app';
 import useSearchParametersWatcher from '@/hooks/use-search-parameters-watcher';
-import { dynamicAppRow, type ApplicationListRow } from '@/types/applications';
+import {
+  dynamicAppRow,
+  type ApplicationListRow,
+  type ApplicationWithBranding,
+} from '@/types/applications';
 import { buildUrl } from '@/utils/url';
 
 import { getApplicationFilters, getApplicationTypes, shouldListDynamicApp } from '../utils';
@@ -83,34 +86,22 @@ const useApplicationsData = (isThirdParty = false) => {
     }
   }, [page, isThirdParty]);
 
-  const firstPartyApplicationsFetchUrl = useMemo(
-    () =>
-      buildUrl(applicationsEndpoint, {
-        page: String(firstPartyApplicationPage),
-        page_size: String(pageSize),
-        isThirdParty: 'false',
-        ...filters,
-      }),
-    [firstPartyApplicationPage, filters]
+  const getApplicationsUrl = (pageNumber: number, thirdParty: boolean) =>
+    buildUrl(applicationsEndpoint, {
+      page: String(pageNumber),
+      page_size: String(pageSize),
+      isThirdParty: String(thirdParty),
+      ...filters,
+      // DEV: Application list icons
+      ...(isDevFeaturesEnabled && { includeBranding: 'true' }),
+    });
+
+  const firstPartyApplicationsData = useSWR<[ApplicationWithBranding[], number], RequestError>(
+    isThirdParty && isFiltered ? null : getApplicationsUrl(firstPartyApplicationPage, false)
   );
 
-  const thirdPartyApplicationsFetchUrl = useMemo(
-    () =>
-      buildUrl(applicationsEndpoint, {
-        page: String(thirdPartyApplicationPage),
-        page_size: String(pageSize),
-        isThirdParty: 'true',
-        ...filters,
-      }),
-    [thirdPartyApplicationPage, filters]
-  );
-
-  const firstPartyApplicationsData = useSWR<[Application[], number], RequestError>(
-    isThirdParty && isFiltered ? null : firstPartyApplicationsFetchUrl
-  );
-
-  const thirdPartyApplicationsData = useSWR<[Application[], number], RequestError>(
-    !isThirdParty && isFiltered ? null : thirdPartyApplicationsFetchUrl
+  const thirdPartyApplicationsData = useSWR<[ApplicationWithBranding[], number], RequestError>(
+    !isThirdParty && isFiltered ? null : getApplicationsUrl(thirdPartyApplicationPage, true)
   );
 
   const { data, ...applicationsData } = isThirdParty
