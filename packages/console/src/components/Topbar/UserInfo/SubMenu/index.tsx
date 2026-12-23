@@ -1,4 +1,5 @@
 import type { AdminConsoleKey } from '@logto/phrases';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { type ReactNode, useCallback, useState, useRef } from 'react';
 
@@ -10,7 +11,6 @@ import FlipOnRtl from '@/ds-components/FlipOnRtl';
 import OverlayScrollbar from '@/ds-components/OverlayScrollbar';
 import type { Option } from '@/ds-components/Select';
 import Spacer from '@/ds-components/Spacer';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import styles from './index.module.scss';
 

@@ -1,4 +1,5 @@
 import { OrganizationInvitationStatus } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { useContext, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -15,7 +16,6 @@ import Tag from '@/ds-components/Tag';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useUserDefaultTenantId from '@/hooks/use-user-default-tenant-id';
 import useUserInvitations from '@/hooks/use-user-invitations';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import TenantDropdownItem from './TenantDropdownItem';
 import TenantInvitationDropdownItem from './TenantInvitationDropdownItem';

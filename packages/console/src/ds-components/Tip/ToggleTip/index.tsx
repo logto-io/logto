@@ -1,3 +1,4 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import type { ReactNode } from 'react';
 import { useCallback, useState, useRef } from 'react';
@@ -6,7 +7,6 @@ import ReactModal from 'react-modal';
 import usePosition from '@/hooks/use-position';
 import modalStyles from '@/scss/modal.module.scss';
 import type { HorizontalAlignment } from '@/types/positioning';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import type { TipBubblePlacement } from '../TipBubble';
 import TipBubble from '../TipBubble';

@@ -1,10 +1,10 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { useRef, type ComponentProps } from 'react';
 
 import CaretDown from '@/assets/icons/caret-down.svg?react';
 import CaretUp from '@/assets/icons/caret-up.svg?react';
 import { useReadOnlyField } from '@/contexts/ReadOnlyFieldScope';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import styles from './NumericInput.module.scss';
 import TextInput from './index';

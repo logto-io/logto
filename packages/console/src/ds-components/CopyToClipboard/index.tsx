@@ -1,3 +1,4 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import type { TFuncKey } from 'i18next';
 import {
@@ -15,7 +16,6 @@ import { useTranslation } from 'react-i18next';
 import Copy from '@/assets/icons/copy.svg?react';
 import EyeClosed from '@/assets/icons/eye-closed.svg?react';
 import Eye from '@/assets/icons/eye.svg?react';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import IconButton from '../IconButton';
 import { Tooltip } from '../Tip';
