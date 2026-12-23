@@ -1,5 +1,6 @@
 import {
   InteractionEvent,
+  LogResult,
   MfaFactor,
   SentinelActivityAction,
   SignInIdentifier,
@@ -17,6 +18,7 @@ import { buildMessageRateGuard, withMessageRateGuard } from '#src/sentinel/messa
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import { getLogtoCookie } from '#src/utils/cookie.js';
+import { sanitizeError } from '#src/utils/sanitize-error.js';
 
 import type ExperienceInteraction from '../classes/experience-interaction.js';
 import { withSentinel } from '../classes/libraries/sentinel-guard.js';
@@ -91,32 +93,31 @@ const hasUserWithIdentifier = async (
 };
 
 /**
- * Whether to create the passcode record but suppress delivery, for a recipient with no legitimate
- * reason to receive a code (anti-enumeration / anti-spam). The record is still created, so a later
- * verify returns `code_mismatch`, not `not_found`. Two cases:
+ * Whether the flow creates the passcode record but suppresses delivery when no user owns the
+ * identifier, because such a recipient has no legitimate reason to receive a code
+ * (anti-enumeration / anti-spam). The record is still created, so a later verify returns
+ * `code_mismatch`, not `not_found`. Two cases:
  *
- * - Forgot-password to an identifier no user owns (always on).
- * - Sign-in from an unidentified session to an identifier no user owns when registration is
- *   disabled; identified sessions always deliver.
+ * - Forgot-password (always on).
+ * - Sign-in from an unidentified session when registration is disabled; identified sessions always
+ *   deliver, and so does a code for the subject of the interaction, whose identifier is known to
+ *   exist.
  */
-const shouldSkipDelivery = async (
+const canSkipDelivery = async (
   experienceInteraction: ExperienceInteraction,
-  queries: Queries,
-  identifier: VerificationCodeIdentifier,
+  { userId }: CodeVerificationRecord,
   interactionEvent?: InteractionEvent
 ): Promise<boolean> => {
   if (interactionEvent === InteractionEvent.ForgotPassword) {
-    return !(await hasUserWithIdentifier(queries, identifier));
+    return true;
   }
 
-  if (interactionEvent === InteractionEvent.SignIn && !experienceInteraction.identifiedUserId) {
-    const registrationDisabled =
-      await experienceInteraction.signInExperienceValidator.isRegistrationDisabled();
-
-    return registrationDisabled && !(await hasUserWithIdentifier(queries, identifier));
-  }
-
-  return false;
+  return (
+    interactionEvent === InteractionEvent.SignIn &&
+    !experienceInteraction.identifiedUserId &&
+    !userId &&
+    experienceInteraction.signInExperienceValidator.isRegistrationDisabled()
+  );
 };
 
 /**
@@ -152,12 +153,12 @@ export const sendCode = async ({
     await experienceInteraction.signInExperienceValidator.guardEmailBlocklist(codeVerification);
   }
 
-  const skipDelivery = await shouldSkipDelivery(
+  const hidesRegistration = await canSkipDelivery(
     experienceInteraction,
-    queries,
-    identifier,
+    codeVerification,
     interactionEvent
   );
+  const skipDelivery = hidesRegistration && !(await hasUserWithIdentifier(queries, identifier));
 
   const payload = skipDelivery
     ? undefined
@@ -168,16 +169,29 @@ export const sendCode = async ({
         ...(ctx.request.ip && { ip: ctx.request.ip }),
       };
 
-  // Send verification code. When delivery is skipped (see `shouldSkipDelivery`) the passcode record is
+  // Only a registered recipient can have a send refused, so the response must be the same as for a
+  // skipped one. The audit log is the only place that shows the refusal.
+  const onRefused = (error: unknown) => {
+    log.append({
+      result: LogResult.Error,
+      error: { message: String(sanitizeError(error)) },
+    });
+  };
+
+  // Send verification code. When delivery is skipped (see `canSkipDelivery`) the passcode record is
   // still created but nothing is sent.
-  const send = async () => codeVerification.sendVerificationCode(payload, { skipDelivery });
+  const send = async () =>
+    codeVerification.sendVerificationCode(payload, {
+      skipDelivery,
+      ...(hidesRegistration && { onRefused }),
+    });
 
   const messageRateLimit = {
     action: SentinelActivityAction.VerificationCodeSend,
     recipient: identifier.value,
   };
 
-  // The rate guard runs even for suppressed sends: a suppressed send must still count toward the
+  // The rate guard runs even for suppressed and refused sends: both must still count toward the
   // per-recipient cap, otherwise an unknown recipient never hits 429 while a registered one does —
   // leaking registration status (account enumeration) and defeating the point of suppression.
   await withMessageRateGuard(

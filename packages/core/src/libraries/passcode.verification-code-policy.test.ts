@@ -44,7 +44,7 @@ const { verifyPasscode } = createPasscodeLibrary(
     },
   }),
   // @ts-expect-error
-  { getMessageConnector: jest.fn() }
+  { getLogtoConnectors: async () => [] }
 );
 
 afterEach(() => {

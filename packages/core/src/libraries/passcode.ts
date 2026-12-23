@@ -50,6 +50,34 @@ export type SendPasscodeContextPayload = Pick<SendMessagePayload, 'locale' | 'ui
     ip?: string;
   };
 
+export type SendPasscodeOptions = {
+  /**
+   * Handles a send that a managed connector refused, instead of throwing its error. The passcode
+   * then stays without a verification reference, like one whose delivery is skipped.
+   */
+  onRefused?: (error: ConnectorError) => void;
+};
+
+const isSendRefused = (error: unknown): error is ConnectorError =>
+  error instanceof ConnectorError &&
+  (error.code === ConnectorErrorCodes.UsageLimitExceeded ||
+    error.code === ConnectorErrorCodes.RateLimitExceeded);
+
+const handleSendRefusal = async <T>(
+  send: () => Promise<T>,
+  { onRefused }: SendPasscodeOptions
+): Promise<T | undefined> => {
+  try {
+    return await send();
+  } catch (error: unknown) {
+    if (!onRefused || !isSendRefused(error)) {
+      throw error;
+    }
+
+    onRefused(error);
+  }
+};
+
 const resolveTemplateType = (type: string) => {
   const messageTypeResult = templateTypeGuard.safeParse(type);
 
@@ -89,7 +117,23 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     );
   };
 
-  const getTenantLimits = async () => {
+  /**
+   * Get the limits of a passcode without a verification reference. If the enabled SMS connector is
+   * managed, its limits apply to every phone passcode. Otherwise, a skipped or refused send would
+   * expire or run out of attempts at a different time than a delivered one, and reveal whether the
+   * phone number is registered.
+   */
+  const getLocalLimits = async ({ phone }: Passcode) => {
+    // Built-in SMS service
+    if (EnvSet.values.isDevFeaturesEnabled && phone) {
+      const connectors = await getLogtoConnectors();
+      const connector = connectors.find(({ type }) => type === ConnectorType.Sms);
+
+      if (connector && 'managedVerification' in connector) {
+        return connector.managedVerification.limits;
+      }
+    }
+
     const { verificationCodePolicy } =
       await queries.signInExperiences.findDefaultSignInExperience();
 
@@ -172,7 +216,11 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
    * @param {Passcode} passcode The passcode object being sent.
    * @param {SendPasscodeContextPayload} contextPayload The extra context information for the verification code email template.
    */
-  const sendPasscode = async (passcode: Passcode, contextPayload?: SendPasscodeContextPayload) => {
+  const sendPasscode = async (
+    passcode: Passcode,
+    contextPayload?: SendPasscodeContextPayload,
+    options: SendPasscodeOptions = {}
+  ) => {
     const emailOrPhone = passcode.email ?? passcode.phone;
 
     if (!emailOrPhone) {
@@ -192,11 +240,13 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
       // Clear the code before sending so a failed send leaves no code that can match.
       await clearPasscodeCode(passcode.id);
 
-      const response = await connector.managedVerification.send({
-        ...message,
-        payload: payloadContext,
-      });
-      await setPasscodeVerificationReference(passcode.id, dbEntry.id, response.reference);
+      const { managedVerification } = connector;
+      const response = await handleSendRefusal(async () => {
+        const result = await managedVerification.send({ ...message, payload: payloadContext });
+        await setPasscodeVerificationReference(passcode.id, dbEntry.id, result.reference);
+
+        return result;
+      }, options);
 
       return { dbEntry, metadata, response };
     }
@@ -246,7 +296,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
 
     const managedVerification = await getManagedVerification(passcode);
     const { expirationDuration, maxRetryAttempts } =
-      managedVerification?.limits ?? (await getTenantLimits());
+      managedVerification?.limits ?? (await getLocalLimits(passcode));
 
     if (passcode.createdAt + expirationDuration * 1000 < Date.now()) {
       throw new RequestError('verification_code.expired');
