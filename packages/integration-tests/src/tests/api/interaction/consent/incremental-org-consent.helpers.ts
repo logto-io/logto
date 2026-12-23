@@ -33,7 +33,7 @@ type AuthorizeOptions = {
 };
 
 /** Unlike the SDK, send `prompt` only when given, so any other consent comes from the policy. */
-const buildAuthorizationUrl = (
+export const buildAuthorizationUrl = (
   appId: string,
   { scopes, resources = [], organizationId, prompt }: AuthorizeOptions
 ) => {
@@ -196,6 +196,8 @@ export const createIncrementalOrgConsentFixture = async (prefix: string) => {
     ]);
 
   return {
+    username,
+    password,
     user,
     resource1,
     resource2,
