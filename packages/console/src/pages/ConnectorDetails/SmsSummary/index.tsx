@@ -27,6 +27,7 @@ import styles from './index.module.scss';
 
 type Props = {
   readonly isDeleted?: boolean;
+  readonly verificationLimits?: string;
   readonly children?: ReactNode;
 };
 
@@ -77,7 +78,7 @@ const getWalletLink = (warning: ReturnType<typeof getWarning>, canManageTenant: 
   } as const;
 };
 
-function SmsSummary({ isDeleted = false, children }: Props) {
+function SmsSummary({ isDeleted = false, verificationLimits, children }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { currentTenantId } = useContext(TenantsContext);
   const { isEligible } = useHostedSmsAvailability();
@@ -184,6 +185,7 @@ function SmsSummary({ isDeleted = false, children }: Props) {
                 </span>
                 <TextLink to={link.to}>{t(link.label)}</TextLink>
               </div>
+              {verificationLimits && <div>{verificationLimits}</div>}
               {warning && (
                 <InlineNotification severity="alert">
                   {t(`tenants.messaging.${warning}`)}

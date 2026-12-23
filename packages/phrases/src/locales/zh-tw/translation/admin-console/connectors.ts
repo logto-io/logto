@@ -19,7 +19,7 @@ const connectors = {
     setup: '使用 Logto 內建服務或第三方服務供應商傳送簡訊驗證碼。<a>了解更多</a>',
     external_setup: '連接簡訊服務供應商以傳送驗證碼。<a>了解更多</a>',
     charge:
-      '這項測試會實際傳送一則簡訊。服務供應商接受傳送請求時，我們就會從你的預付餘額中扣款，即使簡訊最終未能送達。',
+      '這項測試會實際傳送一則簡訊。服務供應商接受傳送請求時，我們就會從你的預付餘額中扣款，即使簡訊最終未能送達。由於測試驗證碼不會被驗證，Twilio Verify 驗證費稍後會退還。',
     rate: '{{country}} · 每則簡訊 {{price}}',
     accepted: '服務供應商已接受請求',
     test_success: '請在手機上查看測試簡訊。',
@@ -33,6 +33,7 @@ const connectors = {
     edit_limit: '編輯限額',
     enable: '啟用此國家',
     coverage: '查看支援的國家',
+    verification_limits: '驗證碼有效期為 {{duration}}，最多可嘗試 {{attempts}} 次。',
   },
   type: {
     email: '郵件連接器',

@@ -25,7 +25,7 @@ const connectors = {
     external_setup:
       'Connectez un fournisseur de SMS pour envoyer des codes de vérification. <a>En savoir plus</a>',
     charge:
-      'Ce test envoie un vrai SMS. Nous déduisons son coût de vos crédits prépayés dès que le fournisseur l’accepte, même si la livraison échoue par la suite.',
+      'Ce test envoie un vrai SMS. Nous déduisons son coût de vos crédits prépayés dès que le fournisseur l’accepte, même si la livraison échoue par la suite. Les frais de Twilio Verify sont remboursés plus tard, car les codes de test ne sont jamais vérifiés.',
     rate: '{{country}} · {{price}} par SMS',
     accepted: 'Accepté par le fournisseur',
     test_success: 'Vérifiez si vous avez reçu le SMS de test sur votre téléphone.',
@@ -40,6 +40,8 @@ const connectors = {
     edit_limit: 'Modifier le plafond',
     enable: 'Activer le pays',
     coverage: 'Voir les pays pris en charge',
+    verification_limits:
+      'Les codes de vérification ont une validité de {{duration}}, avec {{attempts}} tentatives au maximum.',
   },
   type: {
     email: 'Connecteur Email',

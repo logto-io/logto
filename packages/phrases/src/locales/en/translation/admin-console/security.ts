@@ -142,6 +142,8 @@ const security = {
     card_title: 'Verification code',
     card_description:
       'Configure the expiration duration and maximum retry attempts for verification codes used in sign-in, sign-up, and password reset flows.',
+    managed_sms_notice:
+      'SMS codes follow your SMS connector’s limits: valid for {{duration}}, with up to {{attempts}} attempts. These settings apply only to email codes.',
     enable: {
       title: 'Customize verification code settings',
       description:

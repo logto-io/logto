@@ -1,7 +1,18 @@
-import { type GetUsageFunction } from '@logto/connector-kit';
+import {
+  ConnectorType,
+  type GetUsageFunction,
+  type ManagedSmsConnector,
+} from '@logto/connector-kit';
 
-import { mockAliyunDmConnector } from '#src/__mocks__/connector.js';
+import {
+  mockAliyunDmConnector,
+  mockAliyunSmsConnector,
+  mockLogtoConnector,
+} from '#src/__mocks__/connector.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { type LogtoConnector } from '#src/utils/connectors/types.js';
+
+const { jest } = import.meta;
 
 const { transpileLogtoConnector } = await import('./index.js');
 
@@ -49,4 +60,41 @@ describe('transpileLogtoConnector usage', () => {
     expect(Date.now() - start).toBeGreaterThanOrEqual(2900);
     // Generous Jest budget so the ~3s real-timer wait can't brush the default timeout under CI load.
   }, 8000);
+});
+
+describe('transpileLogtoConnector managedVerificationLimits', () => {
+  const limits = { expirationDuration: 600, maxRetryAttempts: 4 };
+  const { dbEntry, metadata } = mockAliyunSmsConnector;
+  const managedConnector: LogtoConnector<ManagedSmsConnector> = {
+    ...mockLogtoConnector,
+    dbEntry,
+    metadata,
+    type: ConnectorType.Sms,
+    managedVerification: { limits, send: jest.fn(), check: jest.fn() },
+  };
+
+  afterEach(() => {
+    resetDevFeaturesEnabled();
+  });
+
+  it('returns the limits of a managed connector and null for other connectors', async () => {
+    setDevFeaturesEnabled(true);
+
+    await expect(transpileLogtoConnector(managedConnector)).resolves.toHaveProperty(
+      'managedVerificationLimits',
+      limits
+    );
+    await expect(transpileLogtoConnector(mockAliyunSmsConnector)).resolves.toHaveProperty(
+      'managedVerificationLimits',
+      null
+    );
+  });
+
+  it('omits the property when dev features are disabled', async () => {
+    setDevFeaturesEnabled(false);
+
+    await expect(transpileLogtoConnector(managedConnector)).resolves.not.toHaveProperty(
+      'managedVerificationLimits'
+    );
+  });
 });

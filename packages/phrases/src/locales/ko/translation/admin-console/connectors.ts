@@ -23,7 +23,7 @@ const connectors = {
       'Logto 기본 서비스 또는 외부 제공업체를 통해 SMS로 인증 코드를 보내세요. <a>더 알아보기</a>',
     external_setup: 'SMS 제공업체를 연결하여 인증 코드를 보내세요. <a>더 알아보기</a>',
     charge:
-      '이 테스트에서는 실제로 SMS를 보냅니다. 제공업체가 전송 요청을 수락하면 선불 크레딧에서 요금이 차감되며, 이후 전송에 실패해도 요금이 부과됩니다.',
+      '이 테스트에서는 실제로 SMS를 보냅니다. 제공업체가 전송 요청을 수락하면 선불 크레딧에서 요금이 차감되며, 이후 전송에 실패해도 요금이 부과됩니다. 테스트 코드는 인증되지 않으므로 Twilio Verify 이용료는 나중에 환불됩니다.',
     rate: '{{country}} · SMS 건당 {{price}}',
     accepted: '제공업체가 요청을 수락함',
     test_success: '휴대폰에서 테스트 SMS를 확인하세요.',
@@ -38,6 +38,8 @@ const connectors = {
     edit_limit: '한도 수정',
     enable: '국가 활성화',
     coverage: '지원 국가 보기',
+    verification_limits:
+      '인증 코드의 유효 시간은 {{duration}}, 최대 시도 횟수는 {{attempts}}회입니다.',
   },
   type: {
     email: '이메일 연동',

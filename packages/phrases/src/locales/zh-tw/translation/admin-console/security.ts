@@ -133,6 +133,8 @@ const security = {
   verification_code_policy: {
     card_title: '驗證碼',
     card_description: '設定登入、註冊和密碼重設流程中驗證碼的過期時長與最大重試次數。',
+    managed_sms_notice:
+      '簡訊驗證碼的限制由簡訊連接器設定：有效期 {{duration}}，最多嘗試 {{attempts}} 次。以下設定僅適用於郵件驗證碼。',
     enable: {
       title: '自訂驗證碼設定',
       description: '允許自訂驗證碼的過期時長與最大重試次數。',

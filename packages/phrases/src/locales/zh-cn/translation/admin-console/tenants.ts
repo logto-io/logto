@@ -40,14 +40,14 @@ const tenants = {
     limit_error: '请输入非负金额，最多保留两位小数。',
     countries: '允许发送短信的国家',
     countries_description:
-      '短信只能发送至所选国家。短信按服务商受理的条数计费，费用包括 Twilio Verify 验证费和运营商短信费，均按成本收取。未送达的短信不予退款。',
+      '短信只能发送至所选国家。短信按服务商受理的条数计费，费用包括 Twilio Verify 验证费和运营商短信费，均按成本收取。如果验证码未通过验证，Twilio Verify 验证费将会退还。运营商短信费不予退还。',
     country: '国家或地区',
     rate: '单价（USD）',
     unsupported: '不支持',
     view_pricing: '查看支持的国家和地区及价格',
     pricing: '短信覆盖范围和价格',
     pricing_description:
-      'Pro 和 Enterprise 套餐可使用短信服务。短信按服务商受理的条数计费，费用包括 Twilio Verify 验证费和运营商短信费，均按成本收取。配置后需启用目标国家或地区。',
+      'Pro 和 Enterprise 套餐可使用短信服务。短信按服务商受理的条数计费，费用包括 Twilio Verify 验证费和运营商短信费，均按成本收取。如果验证码未通过验证，Twilio Verify 验证费将会退还。配置后需启用目标国家或地区。',
     pricing_example:
       '最低充值金额为 {{minimum}}。例如，充值 {{credit}} 可获得等额点数，另加 {{fee}} 平台费，税前共支付 {{total}}。',
     search_countries: '搜索国家、地区或电话区号',
