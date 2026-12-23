@@ -242,6 +242,8 @@ const tenants = {
     title: 'Kiracıyı Sil',
     description_line1:
       'Kiracınız "<span>{{name}}</span>" ve ortam ek etiketi "<span>{{tag}}</span>" ile kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz ve tüm veri ve kiracı bilgilerinizin kalıcı olarak silinmesine neden olacaktır.',
+    messaging_credits:
+      'Hâlâ {{balance}} USD mesaj krediniz var. Silme işleminden sonra bu kredileri kullanamaz ve faturaları konsolda görüntüleyemezsiniz. Otomatik iade yapılmaz. İade talebi için kiracıyı silmeden önce <supportLink>destek ekibiyle iletişime geçin</supportLink>. Önce <invoiceLink>faturalarınızı kaydedin</invoiceLink>.',
     description_line2:
       'Kiracıyı silmeden önce size yardımcı olabiliriz. <span><a>E-posta yoluyla bizimle iletişime geçin</a></span>',
     description_line3: '"{{name}}" kiracı adını doğrulamak için devam edin',

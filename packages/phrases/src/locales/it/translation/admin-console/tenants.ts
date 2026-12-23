@@ -246,6 +246,8 @@ const tenants = {
     title: 'Elimina locatario',
     description_line1:
       'Sei sicuro di voler eliminare il tuo inquilino "<span>{{name}}</span>" con etichetta di ambiente "<span>{{tag}}</span>"? Questa azione non può essere annullata e comporterà l\'eliminazione permanente di tutti i tuoi dati e informazioni sull\'inquilino.',
+    messaging_credits:
+      'Hai ancora {{balance}} USD di credito messaggi. Dopo l’eliminazione non potrai più usare questo credito né visualizzare le fatture nella Console. Il rimborso non è automatico. Per richiederlo, <supportLink>contatta l’assistenza</supportLink> prima di eliminare l’inquilino. <invoiceLink>Salva prima le tue fatture</invoiceLink>.',
     description_line2:
       "Prima di eliminare l'inquilino, forse possiamo aiutarti. <span><a>Contattaci via Email</a></span>",
     description_line3:

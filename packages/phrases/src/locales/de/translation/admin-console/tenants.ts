@@ -246,6 +246,8 @@ const tenants = {
     title: 'Mieter löschen',
     description_line1:
       'Sind Sie sicher, dass Sie Ihren Mandanten "<span>{{name}}</span>" mit dem Umgebungssuffixtag "<span>{{tag}}</span>" löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden und führt zur dauerhaften Löschung all Ihrer Daten und Mandanteninformationen.',
+    messaging_credits:
+      'Sie haben noch {{balance}} USD Nachrichtenguthaben. Nach dem Löschen können Sie dieses Guthaben nicht mehr nutzen und Rechnungen nicht mehr in der Console ansehen. Erstattungen erfolgen nicht automatisch. <supportLink>Wenden Sie sich dafür an den Support</supportLink>, bevor Sie den Mandanten löschen. <invoiceLink>Speichern Sie zuerst Ihre Rechnungen</invoiceLink>.',
     description_line2:
       'Bevor Sie einen Mandanten löschen, können wir Ihnen vielleicht helfen. <span><a>Kontaktieren Sie uns per E-Mail</a></span>',
     description_line3:
