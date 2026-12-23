@@ -4,7 +4,6 @@ import {
   ApplicationType,
   accountCenterApplicationId,
   adminConsoleApplicationId,
-  adminTenantId,
   demoAppApplicationId,
   deviceDemoAppApplicationId,
 } from '@logto/schemas';
@@ -16,7 +15,7 @@ import snakecaseKeys from 'snakecase-keys';
 
 import { EnvSet } from '#src/env-set/index.js';
 import { getTenantUrls } from '#src/env-set/utils.js';
-import { getDemoAppsConfig } from '#src/libraries/demo-apps.js';
+import { getDemoAppsConfig, isDemoAppAllowedForTenant } from '#src/libraries/demo-apps.js';
 import type Queries from '#src/tenants/Queries.js';
 
 import { appLevelAccessControlMetadataKey } from './application-access-control.js';
@@ -195,10 +194,7 @@ export default function postgresAdapter(
       upsert: reject,
       find: async (id) => {
         if (id === demoAppApplicationId || id === deviceDemoAppApplicationId) {
-          if (
-            envSet.tenantId === adminTenantId &&
-            (id === deviceDemoAppApplicationId || !EnvSet.values.isMultiTenancy)
-          ) {
+          if (!isDemoAppAllowedForTenant(envSet.tenantId, id)) {
             return;
           }
 

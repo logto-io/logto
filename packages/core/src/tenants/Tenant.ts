@@ -1,4 +1,9 @@
-import { adminTenantId, experience } from '@logto/schemas';
+import {
+  adminTenantId,
+  demoAppApplicationId,
+  deviceDemoAppApplicationId,
+  experience,
+} from '@logto/schemas';
 import { ConsoleLog } from '@logto/shared';
 import { once } from '@silverhand/essentials';
 import type { MiddlewareType } from 'koa';
@@ -13,6 +18,7 @@ import { WellKnownCache } from '#src/caches/well-known.js';
 import { AdminApps, EnvSet, UserApps } from '#src/env-set/index.js';
 import { createCloudConnectionLibrary } from '#src/libraries/cloud-connection.js';
 import { createConnectorLibrary } from '#src/libraries/connector.js';
+import { isDemoAppAllowedForTenant } from '#src/libraries/demo-apps.js';
 import { createLogtoConfigLibrary } from '#src/libraries/logto-config.js';
 import koaAccountCenterSsr from '#src/middleware/koa-account-center-ssr.js';
 import koaAutoConsent from '#src/middleware/koa-auto-consent.js';
@@ -230,16 +236,11 @@ export default class Tenant implements TenantContext {
       }
     }
 
-    // In OSS, no need for mounting demo app in the admin tenant since it may cause confusion
-    // while distinguishing "demo app from admin tenant" and "demo app from user tenant";
-    // on the cloud, we need to configure admin tenant sign-in experience, so a preview is needed for
-    // testing without signing out of the admin console.
-    if (id !== adminTenantId || isMultiTenancy) {
+    if (isDemoAppAllowedForTenant(id, demoAppApplicationId)) {
       mountSpaApp(UserApps.DemoApp, 5003);
     }
 
-    // Never mount device demo app on the admin tenant (neither OSS nor Cloud needs it there).
-    if (id !== adminTenantId) {
+    if (isDemoAppAllowedForTenant(id, deviceDemoAppApplicationId)) {
       mountSpaApp(UserApps.DeviceDemoApp, 5005);
     }
 

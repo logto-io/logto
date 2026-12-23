@@ -299,13 +299,16 @@ describe('built-in client tenant isolation', () => {
     'returns undefined for device-demo-app on the admin tenant (isMultiTenancy=%s)',
     async (isMultiTenancy) => {
       const findApplicationById = jest.fn();
+      const getRowsByKeys = jest.fn().mockResolvedValue({ rows: [{ value: { enabled: true } }] });
       const { findClient } = await loadClientAdapter({
         tenantId: adminTenantId,
         isMultiTenancy,
         findApplicationById,
+        getRowsByKeys,
       });
 
       await expect(findClient(deviceDemoAppApplicationId)).resolves.toBeUndefined();
+      expect(getRowsByKeys).not.toHaveBeenCalled();
       expect(findApplicationById).not.toHaveBeenCalled();
     }
   );
@@ -322,17 +325,23 @@ describe('built-in client tenant isolation', () => {
     expect(findApplicationById).not.toHaveBeenCalled();
   });
 
-  it('resolves demo-app on the admin tenant in multi-tenancy mode', async () => {
+  it('respects the demo switch for admin Live Preview in multi-tenancy mode', async () => {
     const findApplicationById = jest.fn();
+    const getRowsByKeys = jest
+      .fn()
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ value: { enabled: false } }] });
     const { findClient } = await loadClientAdapter({
       tenantId: adminTenantId,
       isMultiTenancy: true,
       findApplicationById,
+      getRowsByKeys,
     });
 
     await expect(findClient(demoAppApplicationId)).resolves.toMatchObject({
       client_id: demoAppApplicationId,
     });
+    await expect(findClient(demoAppApplicationId)).resolves.toBeUndefined();
     expect(findApplicationById).not.toHaveBeenCalled();
   });
 });
