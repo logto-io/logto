@@ -27,7 +27,21 @@
         "description": "Get SSO connectors with pagination, sorted by connector name. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.",
         "responses": {
           "200": {
-            "description": "A list of SSO connectors."
+            "description": "A list of SSO connectors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "properties": {
+                      "bypassMfa": {
+                        "x-logto-dev-feature": true,
+                        "description": "Whether users who sign in through this connector skip Logto MFA."
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -41,6 +55,11 @@
                 "properties": {
                   "config": {
                     "description": "The connector config. Its shape depends on the connector's provider. For the `SAML` and `AzureAD` providers, set `disableEmailSync` to `true` to keep the email address from the SAML assertion only on the SSO identity `detail` as `unverifiedEmail`: it is then neither saved as a new user's primary email nor used to link an existing account."
+                  },
+                  "bypassMfa": {
+                    "x-logto-dev-feature": true,
+                    "default": false,
+                    "description": "Whether users who sign in through this connector skip Logto MFA. If `false`, the tenant's MFA settings apply to them, as they do for other sign-in methods. Set it to `true` only if the identity provider enforces MFA."
                   }
                 }
               }
@@ -49,7 +68,19 @@
         },
         "responses": {
           "200": {
-            "description": "The created SSO connector."
+            "description": "The created SSO connector.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "bypassMfa": {
+                      "x-logto-dev-feature": true,
+                      "description": "Whether users who sign in through this connector skip Logto MFA."
+                    }
+                  }
+                }
+              }
+            }
           },
           "422": {
             "description": "At lease one of the given input fields is invalid or IdP connection cannot be verified with the given config."
@@ -63,7 +94,19 @@
         "description": "Get SSO connector data by ID. In addition to the raw SSO connector data, a copy of fetched or parsed IdP configs and a copy of connector provider's data will be attached. Because this triggers live outbound IdP metadata fetches, avoid high-frequency polling.",
         "responses": {
           "200": {
-            "description": "The SSO connector data with the given ID."
+            "description": "The SSO connector data with the given ID.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "bypassMfa": {
+                      "x-logto-dev-feature": true,
+                      "description": "Whether users who sign in through this connector skip Logto MFA."
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "SSO connector not found."
@@ -92,6 +135,10 @@
                 "properties": {
                   "config": {
                     "description": "The connector config. Its shape depends on the connector's provider. For the `SAML` and `AzureAD` providers, set `disableEmailSync` to `true` to keep the email address from the SAML assertion only on the SSO identity `detail` as `unverifiedEmail`: it is then neither saved as a new user's primary email nor used to link an existing account. Unlike the other fields, `config` is not merged: send the complete config, as it replaces the stored one."
+                  },
+                  "bypassMfa": {
+                    "x-logto-dev-feature": true,
+                    "description": "Whether users who sign in through this connector skip Logto MFA. If `false`, the tenant's MFA settings apply to them, as they do for other sign-in methods. Set it to `true` only if the identity provider enforces MFA. Omit it to keep the current value."
                   }
                 }
               }
@@ -100,7 +147,19 @@
         },
         "responses": {
           "200": {
-            "description": "The updated SSO connector."
+            "description": "The updated SSO connector.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "bypassMfa": {
+                      "x-logto-dev-feature": true,
+                      "description": "Whether users who sign in through this connector skip Logto MFA."
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "SSO connector not found."
