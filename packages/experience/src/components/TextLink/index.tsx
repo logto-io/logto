@@ -1,7 +1,5 @@
 import classNames from 'classnames';
-import type { TFuncKey } from 'i18next';
 import { useMemo } from 'react';
-import type { ReactNode, AnchorHTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { LinkProps } from 'react-router-dom';
 import { Link } from 'react-router-dom';
@@ -10,16 +8,10 @@ import { useIframeModal } from '@/Providers/IframeModalProvider';
 import { usePreserveSearchParams } from '@/hooks/use-navigate-with-preserved-search-params';
 import usePlatform from '@/hooks/use-platform';
 import DynamicT from '@/shared/components/DynamicT';
+import BaseTextLink, { type Props as BaseTextLinkProps } from '@/shared/components/TextLink';
+import styles from '@/shared/components/TextLink/index.module.scss';
 
-import styles from './index.module.scss';
-
-export type Props = AnchorHTMLAttributes<HTMLAnchorElement> & {
-  readonly className?: string;
-  readonly children?: ReactNode;
-  readonly text?: TFuncKey;
-  readonly icon?: ReactNode;
-  readonly type?: 'primary' | 'secondary';
-} & Partial<LinkProps>;
+export type Props = BaseTextLinkProps & Partial<LinkProps>;
 
 const TextLink = ({ className, children, text, icon, type = 'primary', to, ...rest }: Props) => {
   const { t } = useTranslation();
@@ -63,14 +55,9 @@ const TextLink = ({ className, children, text, icon, type = 'primary', to, ...re
   }
 
   return (
-    <a
-      className={classNames(styles.link, styles[type], className)}
-      {...hyperLinkProps}
-      rel="noopener"
-    >
-      {icon}
-      {children ?? <DynamicT forKey={text} />}
-    </a>
+    <BaseTextLink className={className} text={text} icon={icon} type={type} {...hyperLinkProps}>
+      {children}
+    </BaseTextLink>
   );
 };
 
