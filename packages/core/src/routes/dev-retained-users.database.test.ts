@@ -119,8 +119,11 @@ describeWithDatabase('retained Dev users', () => {
     });
   });
 
-  it('rejects retention outside Development tenants before looking up the user', async () => {
+  it('allows listing and removal but rejects marking users in Production tenants', async () => {
     await withTenant(TenantTag.Production, async (client) => {
+      await client.get(path).expect(200, { userIds: [] });
+      await client.delete(`${path}/missing`).expect(204);
+
       const response = await client.post(path).send({ userId: 'missing' }).expect(403);
       expect(response.body).toMatchObject({ code: 'user.retention_requires_dev_tenant' });
     });

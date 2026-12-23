@@ -51,7 +51,7 @@ export default function devRetainedUserRoutes<T extends ManagementApiRouter>(
         403
       );
 
-      // The pruner checks the companion link. Core only enforces the local soft limit on new IDs.
+      // Core enforces the soft limit on new IDs without checking the companion link.
       const userIds = await devRetainedUsers.listUserIds();
       if (!userIds.includes(userId)) {
         assertThat(
