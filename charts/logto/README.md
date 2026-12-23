@@ -26,9 +26,12 @@ helm install logto oci://ghcr.io/logto-io/charts/logto \
   --set database.seedOnInstall=true
 ```
 
-If the installation fails or times out, find the cause with `kubectl -n logto describe pods` and
-`kubectl -n logto logs job/logto-seed`. After fixing it, run `helm uninstall logto -n logto` before
-installing again; otherwise Helm reports `cannot re-use a name that is still in use`.
+If the installation fails or times out, distinguish a seed failure from an application startup
+failure. For a seed failure, inspect `kubectl -n logto describe pods` and
+`kubectl -n logto logs job/logto-seed`. The seed Job is deleted after it succeeds, so if Logto
+fails to start, check `kubectl -n logto logs deployment/logto`; add `--previous` after a container
+restart. After fixing the cause, run `helm uninstall logto -n logto` before installing again;
+otherwise Helm reports `cannot re-use a name that is still in use`.
 
 Leave `seedOnInstall` disabled for an existing database. The seed Job uses `--swe` (skip when the
 Logto config table exists); it does not upgrade an older database. Apply any required alterations
@@ -144,36 +147,46 @@ resources:
     cpu: 250m
 extraEnv:
   - name: DATABASE_POOL_SIZE
-    value: "5"
+    value: "4"
 ```
 
 When enabled, the HPA manages the Logto Deployment's replica count instead of `replicaCount`.
 Size the CPU request with load tests and cap `maxReplicas` to fit the PostgreSQL connection
-[budget](#postgresql-connection-budget): with the default pool size, five Pods can exhaust
-PostgreSQL's default limit of 100 connections. When enabling the HPA on an existing release, plan
-for a possible brief drop to one replica as Helm removes the fixed replica count. For a database
-upgrade that requires downtime, disable autoscaling first and set `replicaCount`. The HPA stops
-scaling a Deployment that has zero replicas, so an upgrade with autoscaling still enabled succeeds
-but leaves Logto at zero Pods.
+[budget](#postgresql-connection-budget): at the default pool size, five Pods can exhaust
+PostgreSQL's default limit of 100 connections, so the example sets `DATABASE_POOL_SIZE="4"`.
+When enabling the HPA on an existing release, plan for a possible brief drop to one replica as Helm
+removes the fixed replica count. For a database upgrade that requires downtime, disable the HPA
+(`autoscaling.enabled=false`) and set a fixed `replicaCount` in your values first, then scale the
+Deployment to zero with `kubectl -n logto scale deployment/logto --replicas=0` and wait for all old
+Pods to exit. Then run `helm upgrade` with the desired replica count. Do not add
+`--force-conflicts` by default. Only consider it for a Helm 4 server-side apply conflict if you
+have inspected the conflict and the database migration state and still need to override it; do not
+blindly rerun the migration. See [Upgrade](#upgrade).
 
 ## PostgreSQL connection budget
 
-Each Logto Pod uses one shared pool plus one pool per loaded tenant. The default pool limit is
-`DATABASE_POOL_SIZE=20` for each pool. With both OSS tenants (`default` and `admin`) loaded, the
-configured ceiling is `(1 + 2) × 20 = 60` connections per Pod, or 300 for five Pods. These are
-configured limits, not measurements of concurrent connections. Budget for peak live Pods,
-including rolling-update surge; reserve additional capacity for the migration Job (which uses
-its own CLI pool), PostgreSQL reserved connections, and other clients. Check your server's
-`max_connections` and use `pg_stat_activity` under representative load to check actual usage.
+Each Logto Pod uses one shared pool plus one pool per loaded tenant. With both OSS tenants
+(`default` and `admin`) loaded, that is three pools per Pod. The default pool limit is
+`DATABASE_POOL_SIZE=20` for each pool, so the configured ceiling is `(1 + 2) × 20 = 60`
+connections per Pod, or 300 for five Pods. These are configured limits, not measurements of
+concurrent connections. Budget for peak live Pods, including rolling-update surge; reserve
+additional capacity for the migration Job (which uses its own CLI pool), PostgreSQL reserved
+connections, and other clients. Check your server's `max_connections` and use `pg_stat_activity`
+under representative load to check actual usage.
 
-For example, to cap the application pools at 5 connections each (up to 75 across five standard
-OSS Pods, before surge or other clients), tune the application environment:
+For example, to cap the application pools at 4 connections each, tune the application
+environment:
 
 ```yaml
 extraEnv:
   - name: DATABASE_POOL_SIZE
-    value: "5"
+    value: "4"
 ```
+
+With three pools per Pod, this caps each Pod at 12 connections: up to 60 across five Pods, or 84
+across seven Pods during a rolling update, because the default 25% `maxSurge` rounds up to 2 extra
+Pods. This is a configured budget, not a reservation; leave headroom for terminating Pods, the
+migration Job, and other connections.
 
 ## Upgrade
 
@@ -203,9 +216,18 @@ strategy also briefly runs both application versions together. Logto's upgrade g
 alterations as compatible with the **previous** version; verify the exact upgrade path, especially
 if skipping releases. `strategy.type=Recreate` avoids overlap during the application rollout, but
 does **not** stop old Pods before the pre-upgrade hook runs. If the migration is incompatible with
-running old Pods (or compatibility is unknown), schedule downtime: suspend any reconciler
-that would restore replicas, disable the HPA, scale the old Deployment to zero and wait for its Pods
-to exit, then run `helm upgrade` with the desired replica count.
+running old Pods (or compatibility is unknown), schedule downtime: suspend any reconciler that
+would restore replicas, disable the HPA (`autoscaling.enabled=false`), and set a fixed
+`replicaCount` in your values first. Then scale the old Deployment to zero with
+`kubectl -n logto scale deployment/logto --replicas=0` and wait for all old Pods to exit. Finally,
+run `helm upgrade` with the desired replica count.
+
+Use `kubectl scale` rather than patching the Deployment directly: a direct patch to zero can leave
+another manager owning `spec.replicas`, causing a server-side apply conflict on a Helm 4 upgrade
+after the migration has already succeeded. Do not add `--force-conflicts` by default. Only use it
+for a Helm 4 upgrade that uses server-side apply, after inspecting the conflict and confirming the
+database migration state, and only if you still need to override the conflict. Do not blindly rerun
+the migration.
 
 If you installed chart 0.1.2 or earlier with Helm 4, switching to `Recreate` fails with
 `spec.strategy.rollingUpdate: Forbidden`. Upgrade to a newer chart with the default strategy first,
