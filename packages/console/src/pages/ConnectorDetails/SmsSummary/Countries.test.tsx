@@ -84,7 +84,9 @@ const renderCountries = (smsAllowedCountries = ['US']) => {
   mockPatch.mockReturnValue({ json: async () => countries });
   render(
     <MemoryRouter>
-      <SmsSummary />
+      <SmsSummary>
+        <HostedSmsTester />
+      </SmsSummary>
     </MemoryRouter>
   );
 };
@@ -95,6 +97,16 @@ const search = (value: string) => {
     { target: { value } }
   );
 };
+
+const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
+
+beforeAll(() => {
+  Reflect.set(HTMLElement.prototype, 'scrollIntoView', jest.fn());
+});
+
+afterAll(() => {
+  Reflect.set(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
+});
 
 it('keeps saved destinations first and preserves edits across label and shared calling code searches', () => {
   renderCountries();
@@ -244,4 +256,38 @@ describe('test SMS with unsaved destinations', () => {
     expect(send().disabled).toBe(false);
     expect(screen.queryByText(unsavedNotice)).toBeNull();
   });
+});
+
+it('reveals and focuses the blocked country without changing selections', () => {
+  renderCountries(['US']);
+  toggle('United States (US)');
+  fireEvent.change(phoneInput(), { target: { value: '+16132345678' } });
+  search('typo');
+  fireEvent.click(button('connectors.sms.enable'));
+  const canada = screen.getByRole('checkbox', { name: 'Canada (CA)' });
+  expect(document.activeElement).toBe(canada);
+  expect(canada.getAttribute('aria-checked')).toBe('false');
+  expect(
+    screen.getByRole('checkbox', { name: 'United States (US)' }).getAttribute('aria-checked')
+  ).toBe('false');
+});
+
+it('restores the supported countries for an unsupported recipient and keeps selections', () => {
+  renderCountries();
+  toggle('Canada (CA)');
+  fireEvent.change(phoneInput(), { target: { value: '+4915112345678' } });
+  search('+852');
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  fireEvent.click(button('connectors.sms.coverage'));
+  expect(
+    screen
+      .getAllByRole('checkbox')
+      .map((item) => [item.textContent, item.getAttribute('aria-checked')])
+  ).toEqual([
+    ['United States (US)', 'true'],
+    ['Canada (CA)', 'true'],
+  ]);
+  expect(document.activeElement).toBe(
+    screen.getByRole('textbox', { name: 'admin_console.tenants.messaging.search_countries' })
+  );
 });
