@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Ready',
     paused: 'SMS sending is paused. Your daily limit is $0.',
     limit_reached: 'Daily SMS limit reached.',
+    limit_too_low:
+      'Your daily limit cannot cover one SMS at {{price}}. Set it to at least {{minimum}}.',
     reset: 'Resets at {{time}}',
     available_today: '{{amount}} available today',
     balance_only: 'You can only spend your available balance.',

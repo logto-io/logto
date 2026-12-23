@@ -19,6 +19,7 @@ const tenants = {
     ready: '就绪',
     paused: '每日限额为 $0，短信发送已暂停。',
     limit_reached: '已达到短信每日限额。',
+    limit_too_low: '每日限额低于一条短信的单价（{{price}}）。请将限额设为至少 {{minimum}}。',
     reset: '每天 {{time}} 重置',
     available_today: '今日可用 {{amount}}',
     balance_only: '消费金额不能超过可用余额。',

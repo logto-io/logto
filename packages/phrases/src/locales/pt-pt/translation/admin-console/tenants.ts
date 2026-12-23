@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Pronto',
     paused: 'Envio de SMS suspenso. O limite diário é de 0 $.',
     limit_reached: 'Limite diário de SMS atingido.',
+    limit_too_low:
+      'O seu limite diário não cobre um SMS de {{price}}. Defina-o para, pelo menos, {{minimum}}.',
     reset: 'Reposto às {{time}}',
     available_today: '{{amount}} disponíveis hoje',
     balance_only: 'Só pode gastar o saldo disponível.',

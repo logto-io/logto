@@ -21,6 +21,8 @@ const tenants = {
     ready: 'Pronto',
     paused: 'Invio di SMS sospeso. Il limite giornaliero è di 0 $.',
     limit_reached: 'Limite giornaliero degli SMS raggiunto.',
+    limit_too_low:
+      'Il limite giornaliero non copre un SMS da {{price}}. Impostalo ad almeno {{minimum}}.',
     reset: 'Si azzera alle {{time}}',
     available_today: '{{amount}} disponibili oggi',
     balance_only: 'Puoi spendere solo il saldo disponibile.',

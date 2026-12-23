@@ -22,7 +22,7 @@ import InlineNotification from '@/ds-components/InlineNotification';
 import Tag from '@/ds-components/Tag';
 import TextLink from '@/ds-components/TextLink';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
-import { formatMicroUsd } from '@/utils/messaging';
+import { formatMicroUsd, getLimitTooLowValues, getLowestSmsPrice } from '@/utils/messaging';
 
 import Countries from './Countries';
 import { SmsDestinationsContext } from './SmsDestinationsContext';
@@ -33,21 +33,18 @@ type Props = {
   readonly children?: ReactNode;
 };
 
-const getWarning = (wallet: MessagingWallet, countries: MessagingCountries) => {
+const getWarning = (wallet: MessagingWallet, lowestPrice?: number) => {
   const { smsDailySpendLimitMicroUsd: limit, smsDailySpendMicroUsd, paidBalanceMicroUsd } = wallet;
   if (limit === 0) {
     return 'paused';
   }
-  const enabled = countries.supportedCountries.filter(
-    ({ countryCode }) =>
-      countries.smsAllowedCountries.includes(countryCode) &&
-      !countries.excludedCountries.includes(countryCode)
-  );
-  if (enabled.length === 0) {
+  if (lowestPrice === undefined) {
     return 'no_countries';
   }
-  const minCost = Math.min(...enabled.map(({ priceMicroUsd }) => priceMicroUsd));
-  if (limit !== null && limit - smsDailySpendMicroUsd < minCost) {
+  if (limit !== null && limit < lowestPrice) {
+    return 'limit_too_low';
+  }
+  if (limit !== null && limit - smsDailySpendMicroUsd < lowestPrice) {
     return 'limit_reached';
   }
   if (paidBalanceMicroUsd === 0) {
@@ -62,7 +59,7 @@ const getWalletLink = (warning: ReturnType<typeof getWarning>, canManageTenant: 
   if (!canManageTenant) {
     return { to: '/tenant-settings/messaging', label: 'tenants.messaging.title' } as const;
   }
-  if (warning === 'paused' || warning === 'limit_reached') {
+  if (warning === 'paused' || warning === 'limit_too_low' || warning === 'limit_reached') {
     return {
       to: '/tenant-settings/subscription?action=limit#messaging-credits',
       label: 'tenants.messaging.edit_limit',
@@ -123,7 +120,8 @@ function SmsSummary({ isDeleted = false, children }: Props) {
   }
 
   const error = wallet.error ?? countries.error;
-  const warning = wallet.data && countries.data && getWarning(wallet.data, countries.data);
+  const lowestPrice = countries.data && getLowestSmsPrice(countries.data);
+  const warning = wallet.data && countries.data && getWarning(wallet.data, lowestPrice);
   const link = getWalletLink(warning, canManageTenant);
   const savedAllowed = countries.data?.smsAllowedCountries ?? [];
   const allowed = draftAllowed ?? savedAllowed;
@@ -209,7 +207,10 @@ function SmsSummary({ isDeleted = false, children }: Props) {
               </div>
               {warning && (
                 <InlineNotification severity="alert">
-                  {t(`tenants.messaging.${warning}`)}
+                  {t(
+                    `tenants.messaging.${warning}`,
+                    lowestPrice === undefined ? {} : getLimitTooLowValues(lowestPrice)
+                  )}
                 </InlineNotification>
               )}
             </div>

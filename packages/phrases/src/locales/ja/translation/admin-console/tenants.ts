@@ -20,6 +20,8 @@ const tenants = {
     ready: '準備完了',
     paused: '1 日の上限が $0 のため、SMS 送信を停止しています。',
     limit_reached: 'SMS の 1 日の上限に達しました。',
+    limit_too_low:
+      '1 日の上限が SMS 1 通の料金 ({{price}}) を下回っています。{{minimum}} 以上に設定してください。',
     reset: '毎日 {{time}} にリセット',
     available_today: '本日の利用可能額：{{amount}}',
     balance_only: '利用可能な残高を超えて支払うことはできません。',

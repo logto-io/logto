@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Prêt',
     paused: 'Envoi de SMS suspendu. Votre limite quotidienne est de 0 $.',
     limit_reached: 'Limite quotidienne de SMS atteinte.',
+    limit_too_low:
+      'Votre limite quotidienne ne couvre pas un SMS à {{price}}. Définissez-la à au moins {{minimum}}.',
     reset: 'Réinitialisation à {{time}}',
     available_today: '{{amount}} disponibles aujourd’hui',
     balance_only: 'Vous ne pouvez dépenser que votre solde disponible.',

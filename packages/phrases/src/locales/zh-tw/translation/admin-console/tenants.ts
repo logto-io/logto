@@ -19,6 +19,7 @@ const tenants = {
     ready: '就緒',
     paused: '每日限額為 $0，已暫停傳送簡訊。',
     limit_reached: '已達簡訊每日限額。',
+    limit_too_low: '每日限額低於一則簡訊的單價（{{price}}）。請將限額設為至少 {{minimum}}。',
     reset: '每天 {{time}} 重設',
     available_today: '今日可用 {{amount}}',
     balance_only: '消費金額不能超過可用餘額。',
