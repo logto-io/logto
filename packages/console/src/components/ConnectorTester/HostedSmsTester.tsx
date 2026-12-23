@@ -19,6 +19,7 @@ import InlineNotification from '@/ds-components/InlineNotification';
 import TextInput from '@/ds-components/TextInput';
 import useApi, { useGlobalRequestErrorHandler } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
+import { SmsDestinationsContext } from '@/pages/ConnectorDetails/SmsSummary/SmsDestinationsContext';
 import { trySubmitSafe } from '@/utils/form';
 import { formatMicroUsd, getLimitTooLowValues, getLowestSmsPrice } from '@/utils/messaging';
 
@@ -35,13 +36,11 @@ type Props = {
   readonly updateUsage?: () => void;
 };
 
-const showDestinations = () => document.querySelector('#sms-destinations')?.scrollIntoView();
-
 const actions = {
-  no_countries: { action: 'connectors.sms.enable', onClick: showDestinations },
-  disabled: { action: 'connectors.sms.enable', onClick: showDestinations },
+  no_countries: { action: 'connectors.sms.enable' },
+  disabled: { action: 'connectors.sms.enable' },
   unsaved: {},
-  unsupported: { action: 'connectors.sms.coverage', onClick: showDestinations },
+  unsupported: { action: 'connectors.sms.coverage' },
   balance: {
     action: 'tenants.messaging.top_up',
     href: '/tenant-settings/subscription?action=top-up#messaging-credits',
@@ -64,11 +63,13 @@ const actions = {
 function BlockedNotice({
   reason,
   country,
+  countryCode,
   rate,
   countries,
 }: {
   readonly reason: keyof typeof actions;
   readonly country?: string;
+  readonly countryCode?: string;
   readonly rate?: MessagingCountries['supportedCountries'][number];
   readonly countries?: MessagingCountries;
 }) {
@@ -76,10 +77,22 @@ function BlockedNotice({
   const {
     access: { canManageTenant },
   } = useCurrentTenantScopes();
+  const showDestinations = useContext(SmsDestinationsContext);
   const price = rate?.priceMicroUsd ?? (countries && getLowestSmsPrice(countries));
   const needsAdmin = !canManageTenant && reason !== 'unsupported';
+  const action = actions[reason];
   return (
-    <InlineNotification severity="alert" {...(!needsAdmin && actions[reason])}>
+    <InlineNotification
+      severity="alert"
+      {...(!needsAdmin && action)}
+      onClick={
+        'href' in action
+          ? undefined
+          : () => {
+              showDestinations(reason === 'disabled' ? countryCode : undefined);
+            }
+      }
+    >
       {reason === 'no_countries' || reason === 'limit_too_low'
         ? t(`tenants.messaging.${reason}`, price === undefined ? {} : getLimitTooLowValues(price))
         : t(`connectors.sms.${reason}`, { country })}
@@ -228,7 +241,13 @@ function HostedSmsTester({ className, updateUsage }: Props) {
           </InlineNotification>
         )}
         {reason && (
-          <BlockedNotice reason={reason} country={country} rate={rate} countries={countries.data} />
+          <BlockedNotice
+            reason={reason}
+            country={country}
+            countryCode={destination?.countryCode}
+            rate={rate}
+            countries={countries.data}
+          />
         )}
       </div>
     </div>

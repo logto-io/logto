@@ -189,6 +189,8 @@ const application_details = {
     app_level_sie: 'Uygulama düzeyinde oturum açma deneyimi',
     app_level_sie_switch:
       'Uygulama düzeyinde oturum açma deneyimini etkinleştirin ve uygulamaya özel markalama ayarlayın. Devre dışı bırakılırsa, genel oturum açma deneyimi kullanılacaktır.',
+    app_level_sie_switch_with_terms:
+      'Bu uygulamanın markalamasını ve şartlarını özelleştirmek için uygulama düzeyinde oturum açma deneyimini etkinleştirin. Devre dışı bırakılırsa, genel oturum açma deneyimi kullanılacaktır.',
     more_info: 'Daha fazla bilgi',
     more_info_description:
       'Uygulamanız hakkında kullanıcılara açıklama ekranında daha fazla bilgi sunun.',
@@ -199,6 +201,12 @@ const application_details = {
     brand_color_dark: 'Marka rengi (koyu)',
     terms_of_use_url: 'Kullanım Koşulları URLsi',
     privacy_policy_url: 'Gizlilik Politikası URLsi',
+    terms_and_privacy: 'Şartlar ve gizlilik',
+    terms_and_privacy_description:
+      'Bu uygulamanın kullanım koşulları ve gizlilik politikası bağlantılarını özelleştirin. Boş bırakılırsa, genel oturum açma deneyimi ayarları kullanılır.',
+    use_omni_agree_to_terms_policy: 'Genel oturum açma deneyimi ayarını kullan',
+    agree_to_terms_policy_description:
+      'Bu politika yalnızca bu uygulamanın oturum açma veya kayıt sayfası gösterildiğinde uygulanır. Mevcut oturumu olan kullanıcılar yeniden onay vermeleri istenmeden oturum açabilir.',
   },
   permissions: {
     name: 'İzinler',

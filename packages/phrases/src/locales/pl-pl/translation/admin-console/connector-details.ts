@@ -9,6 +9,30 @@ const connector_details = {
     'Integracja z dostawcami zewnętrznymi w celu szybkiego logowania społecznościowego, łączenia kont społecznościowych i dostępu do API.',
   email_connector_settings_description:
     'Zintegruj się ze swoim dostawcą usług e-mail, aby umożliwić użytkownikom końcowym rejestrację i logowanie bez hasła za pośrednictwem e-maila.',
+  email_sync: {
+    label: 'Wyłącz synchronizację adresów e-mail',
+    description:
+      'Włącz tę opcję, aby przestać synchronizować adres e-mail od dostawcy z profilem użytkownika.',
+    tips: {
+      'amazon-universal':
+        'Amazon nie informuje, czy pole „email” zostało zweryfikowane. Po wyłączeniu synchronizacji adres pozostaje wyłącznie w „rawData”.',
+      'azuread-universal':
+        'Microsoft Graph nie informuje, czy atrybut „mail” został zweryfikowany. Administrator katalogu może ustawić dowolny adres. Po wyłączeniu synchronizacji adres pozostaje wyłącznie w „rawData”.',
+      'dingtalk-web':
+        'DingTalk nie informuje, czy pole „email” zostało zweryfikowane. Po wyłączeniu synchronizacji adres pozostaje wyłącznie w „rawData”.',
+      'facebook-universal':
+        'Facebook nie informuje, czy pole „email” zostało zweryfikowane. Po wyłączeniu synchronizacji adres pozostaje wyłącznie w „rawData”.',
+      'feishu-web':
+        'Feishu nie informuje, czy pole „email” zostało zweryfikowane. Administrator dzierżawy importuje ten adres jako dane kontaktowe. Po wyłączeniu synchronizacji adres pozostaje wyłącznie w „rawData”.',
+      'naver-universal':
+        'Naver nie informuje, czy pole „email” zostało zweryfikowane. Użytkownik może podać adres zewnętrzny. Po wyłączeniu synchronizacji adres pozostaje wyłącznie w „rawData”.',
+      'wecom-universal':
+        'WeCom nie informuje, czy pole „email” zostało zweryfikowane. Adres może się zmienić w wyniku działania administratora lub synchronizacji kontaktów. Po wyłączeniu synchronizacji adres pozostaje wyłącznie w „rawData”.',
+      oauth2:
+        'OAuth 2.0 nie określa standardowego sposobu wskazania, czy adres przypisany do pola „email” z punktu końcowego informacji o użytkowniku został zweryfikowany. Po wyłączeniu synchronizacji adres pozostaje wyłącznie w „rawData”.',
+      saml: 'SAML nie określa standardowego sposobu wskazania, czy atrybut przypisany do pola „email” w mapowaniu profilu (Profile Mapping) został zweryfikowany. Po wyłączeniu synchronizacji adres nie znajdzie się w synchronizowanym profilu.',
+    },
+  },
   email_sync_warning:
     'Synchronizacja adresów e-mail jest włączona. Logto może łączyć konta na podstawie adresu e-mail. Upewnij się, że dostawca sprawdza, czy adresy e-mail należą do użytkowników.',
   parameter_configuration: 'Konfiguracja parametru',

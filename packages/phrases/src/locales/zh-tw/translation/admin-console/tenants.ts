@@ -216,6 +216,8 @@ const tenants = {
     title: '刪除租戶',
     description_line1:
       '您確定要刪除您的租戶 "<span>{{name}}</span>" 以及環境標籤 "<span>{{tag}}</span>" 嗎？此操作無法撤銷，並將導致永久刪除所有資料和租戶資訊。',
+    messaging_credits:
+      '您的訊息服務餘額還有 {{balance}} USD。刪除租戶後，您將無法在控制台中使用餘額或查看發票。餘額不會自動退還，如需退款，請在刪除前<supportLink>聯絡支援團隊</supportLink>。請先<invoiceLink>儲存發票</invoiceLink>。',
     description_line2:
       '在刪除租戶之前，也許我們可以幫助您。 <span><a>透過電子郵件與我們聯繫</a></span>',
     description_line3: '如果確定要繼續，請輸入租戶名稱 "<span>{{name}}</span>" 以確認。',

@@ -11,6 +11,8 @@ create table application_sign_in_experiences (
   custom_css text /* @capability code */,
   terms_of_use_url varchar(2048),
   privacy_policy_url varchar(2048),
+  /** Policy for agreeing to terms of use and privacy policy, or null to fall back to the omni sign-in experience. */
+  agree_to_terms_policy agree_to_terms_policy,
   display_name varchar(256),
   primary key (tenant_id, application_id)
 );

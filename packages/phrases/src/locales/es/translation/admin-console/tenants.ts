@@ -245,6 +245,8 @@ const tenants = {
     title: 'Eliminar inquilino',
     description_line1:
       '¿Está seguro de que desea eliminar su inquilino "<span>{{name}}</span>" con la etiqueta de sufijo de entorno "<span>{{tag}}</span>"? Esta acción no se puede deshacer y resultará en la eliminación permanente de todos sus datos e información del inquilino.',
+    messaging_credits:
+      'Aún tiene {{balance}} USD en créditos de mensajería. Tras la eliminación, no podrá usar estos créditos ni ver las facturas en la consola. El reembolso no es automático. Para solicitarlo, <supportLink>contacte con soporte</supportLink> antes de eliminar el inquilino. <invoiceLink>Guarde sus facturas</invoiceLink> primero.',
     description_line2:
       'Antes de eliminar el inquilino, tal vez podamos ayudarlo. <span><a>Contacte con nosotros por correo electrónico</a></span>',
     description_line3:

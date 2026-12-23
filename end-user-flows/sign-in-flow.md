@@ -140,3 +140,7 @@ Once identified, `ExperienceInteraction.submit()` runs the shared gate sequence 
 - **Social sign-in**: A connector with `skipMfa` can skip tenant MFA verification and enrollment for the identity used to sign in. See the exceptions in [submit-gates.md](./submit-gates.md#entry-exemptions).
 - **Enterprise SSO**: Skips `guardMfaVerificationStatus()` (unless a requested `mfa` ACR is unmet), skips mandatory profile and passkey prompt, and skips `assertMfaFulfilled()` (unless a requested `mfa` ACR is unmet or requested enrollment factors apply).
 - **Passkey sign-in**: Verified sign-in passkey skips `guardMfaVerificationStatus()` unless a requested `mfa` ACR is unmet; subsequent profile, `assertMfaFulfilled()`, trusted-device opt-in, and final ACR gates still apply.
+
+## App-level terms
+
+App-level terms and agreement policy are resolved as part of `FullSignInExperience` when the sign-in experience is rendered for an application. They do not trigger a re-consent for an existing session: first-party apps can reuse an existing session through auto-consent and skip the sign-in page, so the new app's terms are not shown in that case. Requiring per-app re-consent for existing sessions is out of scope.

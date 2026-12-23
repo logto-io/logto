@@ -9,6 +9,30 @@ const connector_details = {
     'Integrieren Sie Drittanbieter für schnelles Sozialeinloggen, Verknüpfen von sozialen Konten und API-Zugriff.',
   email_connector_settings_description:
     'Integriere deinen E-Mail-Anbieter, um eine passwortlose E-Mail-Registrierung und -Anmeldung für Endbenutzer zu ermöglichen.',
+  email_sync: {
+    label: 'E-Mail-Synchronisierung deaktivieren',
+    description:
+      'Aktivieren Sie diese Option, damit die E-Mail-Adresse des Anbieters nicht mit dem Benutzerprofil synchronisiert wird.',
+    tips: {
+      'amazon-universal':
+        'Amazon gibt nicht an, ob das Feld „email“ verifiziert wurde. Bei deaktivierter Synchronisierung bleibt die Adresse nur in „rawData“ erhalten.',
+      'azuread-universal':
+        'Microsoft Graph gibt nicht an, ob das Attribut „mail“ verifiziert wurde. Ein Verzeichnisadministrator kann eine beliebige Adresse eintragen. Bei deaktivierter Synchronisierung bleibt die Adresse nur in „rawData“ erhalten.',
+      'dingtalk-web':
+        'DingTalk gibt nicht an, ob das Feld „email“ verifiziert wurde. Bei deaktivierter Synchronisierung bleibt die Adresse nur in „rawData“ erhalten.',
+      'facebook-universal':
+        'Facebook gibt nicht an, ob das Feld „email“ verifiziert wurde. Bei deaktivierter Synchronisierung bleibt die Adresse nur in „rawData“ erhalten.',
+      'feishu-web':
+        'Feishu meldet keinen Verifizierungsstatus für „email“. Ein Mandantenadministrator importiert die Adresse als Kontaktinformation. Bei deaktivierter Synchronisierung bleibt die Adresse nur in „rawData“ erhalten.',
+      'naver-universal':
+        'Naver meldet keinen Verifizierungsstatus für „email“. Nutzer können eine externe Adresse angeben. Bei deaktivierter Synchronisierung bleibt die Adresse nur in „rawData“ erhalten.',
+      'wecom-universal':
+        'WeCom meldet keinen Verifizierungsstatus für „email“. Ein Administrator oder die Kontaktsynchronisierung kann die Adresse ändern. Bei deaktivierter Synchronisierung bleibt die Adresse nur in „rawData“ erhalten.',
+      oauth2:
+        'OAuth 2.0 sieht keine Standardangabe dazu vor, ob die vom Benutzerinfo-Endpunkt dem Feld „email“ zugeordnete Adresse verifiziert wurde. Bei deaktivierter Synchronisierung bleibt die Adresse nur in „rawData“ erhalten.',
+      saml: 'SAML sieht keine Standardangabe dazu vor, ob das in der Profilzuordnung (Profile Mapping) mit „email“ verknüpfte Attribut verifiziert wurde. Bei deaktivierter Synchronisierung entfällt die Adresse im synchronisierten Profil.',
+    },
+  },
   email_sync_warning:
     'Die E-Mail-Synchronisierung ist aktiviert. Logto kann Konten anhand der E-Mail-Adresse verknüpfen. Stellen Sie sicher, dass der Anbieter prüft, ob die E-Mail-Adressen den jeweiligen Nutzern gehören.',
   parameter_configuration: 'Parameter-Konfiguration',

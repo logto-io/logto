@@ -193,6 +193,8 @@ const application_details = {
     app_level_sie: 'Experiencia de inicio de sesión a nivel de aplicación',
     app_level_sie_switch:
       'Habilita la experiencia de inicio de sesión a nivel de aplicación y configura el branding específico de la aplicación. Si está deshabilitado, se utilizará la experiencia de inicio de sesión omni.',
+    app_level_sie_switch_with_terms:
+      'Habilita la experiencia de inicio de sesión a nivel de aplicación para personalizar el branding y los términos de esta aplicación. Si está deshabilitado, se utilizará la experiencia de inicio de sesión omni.',
     more_info: 'Más información',
     more_info_description:
       'Ofrece a los usuarios más detalles sobre tu aplicación en la pantalla de consentimiento.',
@@ -203,6 +205,13 @@ const application_details = {
     brand_color_dark: 'Color de la marca (oscuro)',
     terms_of_use_url: 'URL de Términos de Uso de la Aplicación',
     privacy_policy_url: 'URL de Política de Privacidad de la Aplicación',
+    terms_and_privacy: 'Términos y privacidad',
+    terms_and_privacy_description:
+      'Personaliza los enlaces de términos de uso y política de privacidad de esta aplicación. Si se deja vacío, se utilizará la configuración de la experiencia de inicio de sesión omni.',
+    use_omni_agree_to_terms_policy:
+      'Usar la configuración de la experiencia de inicio de sesión omni',
+    agree_to_terms_policy_description:
+      'Esta política solo se aplica cuando se muestra la página de inicio de sesión o de registro de esta aplicación. Es posible que los usuarios con una sesión existente inicien sesión sin que se les pida que acepten de nuevo.',
   },
   permissions: {
     name: 'Permisos',

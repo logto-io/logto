@@ -1,5 +1,6 @@
 import { HTTPError } from 'ky';
-import { type ReactNode, useContext, useState } from 'react';
+import { type ReactNode, useCallback, useContext, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -24,6 +25,7 @@ import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import { formatMicroUsd, getLimitTooLowValues, getLowestSmsPrice } from '@/utils/messaging';
 
 import Countries from './Countries';
+import { SmsDestinationsContext } from './SmsDestinationsContext';
 import styles from './index.module.scss';
 
 type Props = {
@@ -87,6 +89,26 @@ function SmsSummary({ isDeleted = false, children }: Props) {
   const countries = useMessagingCountries();
   const [draftAllowed, setDraftAllowed] = useState<string[]>();
   const [isSaving, setIsSaving] = useState(false);
+  const [search, setSearch] = useState('');
+  const destinationsRef = useRef<HTMLDivElement>(null);
+
+  const showDestinations = useCallback((countryCode?: string) => {
+    // Render the unfiltered list first, so the row exists when it is looked up.
+    flushSync(() => {
+      setSearch('');
+    });
+    const destinations = destinationsRef.current;
+    const checkbox =
+      countryCode &&
+      destinations?.querySelector<HTMLElement>(`[data-country="${countryCode}"] [role="checkbox"]`);
+    if (checkbox) {
+      checkbox.scrollIntoView({ block: 'center' });
+      checkbox.focus({ preventScroll: true });
+      return;
+    }
+    destinations?.scrollIntoView();
+    destinations?.querySelector('input')?.focus({ preventScroll: true });
+  }, []);
 
   if (!isEligible) {
     return (
@@ -197,18 +219,22 @@ function SmsSummary({ isDeleted = false, children }: Props) {
           !error && <FormCardSkeleton />
         )}
         {countries.data && (
-          <div id="sms-destinations">
+          <div ref={destinationsRef}>
             <Countries
               countries={countries.data}
               allowed={allowed}
               isManageable={canManageTenant}
               isSaving={isSaving}
+              search={search}
+              onSearch={setSearch}
               onChange={setDraftAllowed}
             />
           </div>
         )}
         <DraftSmsCountriesContext.Provider value={draftAllowed}>
-          {children}
+          <SmsDestinationsContext.Provider value={showDestinations}>
+            {children}
+          </SmsDestinationsContext.Provider>
         </DraftSmsCountriesContext.Provider>
       </DetailsForm>
       <UnsavedChangesAlertModal hasUnsavedChanges={!isDeleted && isDirty} />

@@ -9,6 +9,30 @@ const connector_details = {
     'Hızlı sosyal giriş, sosyal hesap bağlantısı ve API erişimi için üçüncü taraf sağlayıcılarla entegre edin.',
   email_connector_settings_description:
     'E-posta ile kayıt ve giriş özelliklerini etkinleştirmek için e-posta gönderim sağlayıcınızla entegre olun.',
+  email_sync: {
+    label: 'E-posta senkronizasyonunu devre dışı bırak',
+    description:
+      'Sağlayıcıdan gelen e-posta adresinin kullanıcı profiliyle senkronize edilmesini durdurmak için bu seçeneği açın.',
+    tips: {
+      'amazon-universal':
+        'Amazon, “email” alanının doğrulanıp doğrulanmadığını bildirmez. Senkronizasyon kapalıyken adres yalnızca “rawData” içinde kalır.',
+      'azuread-universal':
+        'Microsoft Graph, “mail” özniteliğinin doğrulanıp doğrulanmadığını bildirmez. Dizin yöneticisi herhangi bir adres belirleyebilir. Senkronizasyon kapalıyken adres yalnızca “rawData” içinde kalır.',
+      'dingtalk-web':
+        'DingTalk, “email” alanının doğrulanıp doğrulanmadığını bildirmez. Senkronizasyon kapalıyken adres yalnızca “rawData” içinde kalır.',
+      'facebook-universal':
+        'Facebook, “email” alanının doğrulanıp doğrulanmadığını bildirmez. Senkronizasyon kapalıyken adres yalnızca “rawData” içinde kalır.',
+      'feishu-web':
+        'Feishu, “email” alanının doğrulanıp doğrulanmadığını bildirmez. Kiracı yöneticisi bu adresi iletişim bilgisi olarak içe aktarır. Senkronizasyon kapalıyken adres yalnızca “rawData” içinde kalır.',
+      'naver-universal':
+        'Naver, “email” alanının doğrulanıp doğrulanmadığını bildirmez. Kullanıcı harici bir adres belirleyebilir. Senkronizasyon kapalıyken adres yalnızca “rawData” içinde kalır.',
+      'wecom-universal':
+        'WeCom, “email” alanının doğrulanıp doğrulanmadığını bildirmez. Adres, bir yönetici tarafından veya kişi senkronizasyonu sırasında değiştirilebilir. Senkronizasyon kapalıyken adres yalnızca “rawData” içinde kalır.',
+      oauth2:
+        'OAuth 2.0, kullanıcı bilgileri uç noktasından “email” alanına eşlenen adresin doğrulanıp doğrulanmadığını belirtmek için standart bir yöntem tanımlamaz. Senkronizasyon kapalıyken adres yalnızca “rawData” içinde kalır.',
+      saml: 'SAML, profil eşlemesinde (Profile Mapping) “email” alanına eşlenen özniteliğin doğrulanıp doğrulanmadığını belirtmek için standart bir yöntem tanımlamaz. Senkronizasyon kapatıldığında adres senkronize edilen profile dahil edilmez.',
+    },
+  },
   email_sync_warning:
     'E-posta senkronizasyonu açık. Logto, e-posta adresine göre hesapları birbirine bağlayabilir. Sağlayıcının e-posta adreslerinin kullanıcılara ait olduğunu doğruladığından emin olun.',
   parameter_configuration: 'Parametre yapılandırması',
