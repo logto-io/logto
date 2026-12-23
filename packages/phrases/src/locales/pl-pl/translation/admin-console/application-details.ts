@@ -184,7 +184,8 @@ const application_details = {
   },
   branding: {
     name: 'Branding',
-    description: 'Dostosuj nazwę i logo aplikacji na ekranie zgody.',
+    description:
+      'Dostosuj logo aplikacji i kolor marki dla doświadczenia logowania na poziomie aplikacji.',
     description_third_party: 'Dostosuj nazwę wyświetlaną aplikacji i logo na ekranie zgody.',
     app_logo: 'Logo aplikacji',
     app_level_sie: 'Doświadczenie logowania na poziomie aplikacji',

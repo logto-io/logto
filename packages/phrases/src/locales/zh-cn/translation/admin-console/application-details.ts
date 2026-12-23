@@ -171,7 +171,7 @@ const application_details = {
   },
   branding: {
     name: '品牌化',
-    description: '在授权屏幕上自定义应用程序的显示名称和标识。',
+    description: '为此应用的登录体验自定义应用标识和品牌颜色。',
     description_third_party: '自定义应用程序在同意屏幕上的显示名称和标识。',
     app_logo: '应用标识',
     app_level_sie: '应用级别的登录体验',

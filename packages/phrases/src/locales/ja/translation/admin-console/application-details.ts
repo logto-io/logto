@@ -184,7 +184,8 @@ const application_details = {
   },
   branding: {
     name: 'ブランディング',
-    description: 'Consent 画面上でアプリケーションの表示名とロゴをカスタマイズします。',
+    description:
+      'アプリレベルのサインインエクスペリエンスに使用するアプリのロゴとブランドカラーをカスタマイズします。',
     description_third_party:
       'アプリケーションの同意画面に表示される名前とロゴをカスタマイズします。',
     app_logo: 'アプリのロゴ',
