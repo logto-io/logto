@@ -28,3 +28,7 @@
     padding: _.unit(1) 0;
   }
 }
+
+.terms:has(.checkbox:focus-visible) {
+  outline: solid 1px var(--color-brand-default);
+}
