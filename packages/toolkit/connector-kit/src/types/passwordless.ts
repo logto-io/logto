@@ -137,14 +137,6 @@ export type SendMessageFunction = (data: SendMessageData, config?: unknown) => P
 
 export type GetUsageFunction = (startFrom?: Date) => Promise<number>;
 
-export type ReportVerificationApprovedData = {
-  to: string;
-};
-
-export type ReportVerificationApprovedFunction = (
-  data: ReportVerificationApprovedData
-) => Promise<void>;
-
 export type VerificationCodeCheckResult =
   | 'approved'
   | 'incorrect'
@@ -200,11 +192,6 @@ export type ManagedVerification = {
 
 type BaseSmsConnector = BaseConnector<ConnectorType.Sms> & {
   getUsage?: GetUsageFunction;
-  /**
-   * Called after a phone verification code is verified. It is not awaited, and errors do not affect
-   * the verification. The code may have been sent by a previously configured connector.
-   */
-  reportVerificationApproved?: ReportVerificationApprovedFunction;
 };
 
 /** Delivers the verification code that Logto generates and checks. */

@@ -53,6 +53,21 @@ describe('mapHostedMessagingError()', () => {
     });
   });
 
+  it('maps a rejected send that is not a 429', async () => {
+    const response = new Response(
+      JSON.stringify({ message: 'Rejected.', error: { reason: 'send_rejected' } }),
+      { status: 422, headers: { 'content-type': 'application/json' } }
+    );
+
+    const mapped = await mapHostedMessagingError(new ResponseError(response));
+
+    expect(mapped).toBeInstanceOf(HostedMessagingError);
+    expect(mapped).toMatchObject({
+      code: ConnectorErrorCodes.UsageLimitExceeded,
+      reason: HostedMessagingErrorReason.SendRejected,
+    });
+  });
+
   it('falls back to UsageLimitExceeded ConnectorError on plain 429 responses', async () => {
     const response = new Response(JSON.stringify({ message: 'Service usage limit reached.' }), {
       status: 429,

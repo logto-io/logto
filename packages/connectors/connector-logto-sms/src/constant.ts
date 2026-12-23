@@ -1,8 +1,17 @@
-import type { ConnectorMetadata } from '@logto/connector-kit';
+import type { ConnectorMetadata, ManagedVerification } from '@logto/connector-kit';
 import { ServiceConnector } from '@logto/connector-kit';
 
 export const smsEndpoint = '/services/sms';
-export const smsVerificationApproveEndpoint = '/services/sms/verifications/approve';
+export const smsVerificationCheckEndpoint = '/services/sms/verifications/check';
+
+/**
+ * A code from Twilio Verify is valid for 10 minutes and allows 5 checks. Logto stops at 4, because
+ * using all of them may block new verifications for the same number until the current one expires.
+ */
+export const verificationLimits: ManagedVerification['limits'] = {
+  expirationDuration: 600,
+  maxRetryAttempts: 4,
+};
 
 export const defaultMetadata: ConnectorMetadata = {
   id: ServiceConnector.Sms,
