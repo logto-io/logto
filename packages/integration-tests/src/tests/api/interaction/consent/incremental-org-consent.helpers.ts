@@ -1,6 +1,8 @@
 import { UserScope } from '@logto/core-kit';
 import { Prompt } from '@logto/node';
 import { ApplicationType, type MissingResourceScopes } from '@logto/schemas';
+import { conditional } from '@silverhand/essentials';
+import ky from 'ky';
 
 import { deleteUser } from '#src/api/admin-user.js';
 import { assignUserConsentScopes } from '#src/api/application-user-consent-scope.js';
@@ -8,6 +10,7 @@ import { createApplicationWithSecret, deleteApplication } from '#src/api/applica
 import { createResource, deleteResource } from '#src/api/resource.js';
 import { createScope } from '#src/api/scope.js';
 import { ExperienceClient } from '#src/client/experience/index.js';
+import { logtoUrl } from '#src/constants.js';
 import { initExperienceClient } from '#src/helpers/client.js';
 import { identifyUserWithUsernamePassword } from '#src/helpers/experience/index.js';
 import { createUserByAdmin } from '#src/helpers/index.js';
@@ -21,6 +24,80 @@ import {
 } from '#src/utils.js';
 
 const redirectUri = 'http://example.com';
+
+type AuthorizeOptions = {
+  scopes: string[];
+  resources?: string[];
+  organizationId?: string;
+  prompt?: string;
+};
+
+/** Unlike the SDK, send `prompt` only when given, so any other consent comes from the policy. */
+const buildAuthorizationUrl = (
+  appId: string,
+  { scopes, resources = [], organizationId, prompt }: AuthorizeOptions
+) => {
+  const search = new URLSearchParams({
+    client_id: appId,
+    redirect_uri: redirectUri,
+    response_type: 'code',
+    scope: ['openid', ...scopes].join(' '),
+    state: randomString(),
+    // The codes are never exchanged, so a fixed valid PKCE challenge suffices.
+    code_challenge: 'a'.repeat(43),
+    code_challenge_method: 'S256',
+    ...conditional(organizationId && { organization_id: organizationId }),
+    ...conditional(prompt && { prompt }),
+  });
+
+  for (const resource of resources) {
+    search.append('resource', resource);
+  }
+
+  return new URL(`/oidc/auth?${search.toString()}`, logtoUrl);
+};
+
+export const followRedirect = async (session: ExperienceClient, redirectTo: string) => {
+  const response = await ky.get(redirectTo, {
+    headers: { cookie: session.getCookieHeader(new URL(redirectTo).pathname) },
+    redirect: 'manual',
+    throwHttpErrors: false,
+  });
+  session.mergeRawCookies(response.headers.getSetCookie());
+
+  return response;
+};
+
+export const authorize = async (
+  session: ExperienceClient,
+  appId: string,
+  options: AuthorizeOptions
+) => followRedirect(session, buildAuthorizationUrl(appId, options).href);
+
+const getCallback = (response: Response) => {
+  expect(response.status).toBe(303);
+  const callback = new URL(response.headers.get('location') ?? '');
+  const expected = new URL(redirectUri);
+  expect(callback.origin).toBe(expected.origin);
+  expect(callback.pathname).toBe(expected.pathname);
+
+  return callback.searchParams;
+};
+
+export const expectConsentPage = (response: Response, appId: string) => {
+  expect(response.status).toBe(303);
+  expect(response.headers.get('location')).toBe(`/consent?app_id=${appId}`);
+};
+
+export const expectCode = (response: Response) => {
+  const params = getCallback(response);
+  expect(params.get('error')).toBeNull();
+  expect(params.get('code')).toEqual(expect.any(String));
+};
+
+export const expectError = (response: Response, error: string) => {
+  expect(getCallback(response).get('error')).toBe(error);
+};
 
 export const extractScopeNames = (list: MissingResourceScopes[] | undefined, indicator: string) =>
   list?.find(({ resource }) => resource.indicator === indicator)?.scopes.map(({ name }) => name) ??
@@ -57,8 +134,7 @@ export const startPromptConsent = async (
     sessionClient.getCookieHeader('/oidc/auth')
   );
 
-  expect(authResponse.status).toBe(303);
-  expect(authResponse.headers.get('location')).toBe(`/consent?app_id=${appId}`);
+  expectConsentPage(authResponse, appId);
   nextClient.assignRawCookies([...sessionClient.rawCookies]);
   nextClient.mergeRawCookies(authResponse.headers.getSetCookie());
   return nextClient;

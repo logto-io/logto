@@ -1,6 +1,7 @@
 import { ReservedResource } from '@logto/core-kit';
 import {
   type ApplicationUserConsentOrganization,
+  type ConsentedResourceScopes,
   type MissingResourceScopes,
   type OrganizationScope,
   type PublicOrganization,
@@ -100,23 +101,48 @@ const filterOrganizationConsentConfig = (
   }),
 });
 
-/** Filter enabled organization consent configuration down to scopes requested by the interaction. */
+/** On submit, further limit the valid request to scopes listed for the selected organization. */
 export const getValidRequestedOrganizationScopes = ({
   enabledConfig,
   requestedScopes,
   requestedResourceIndicators,
+  approvedScopes,
 }: {
   enabledConfig: EnabledOrganizationConsentConfig;
   requestedScopes: readonly string[];
   requestedResourceIndicators: ReadonlySet<string>;
+  approvedScopes?: ConsentedResourceScopes;
 }): EnabledOrganizationConsentConfig => {
   const requestedScopeSet = new Set(requestedScopes);
 
   return filterOrganizationConsentConfig(
     enabledConfig,
     (indicator, scopeName) =>
-      requestedResourceIndicators.has(indicator) && requestedScopeSet.has(scopeName)
+      requestedResourceIndicators.has(indicator) &&
+      requestedScopeSet.has(scopeName) &&
+      (!approvedScopes || Boolean(approvedScopes[indicator]?.includes(scopeName)))
   );
+};
+
+/** The user section never lists the reserved organization resource, even if the prompt does. */
+export const getApprovedUserResourceScopes = (
+  validScopes: readonly MissingResourceScopes[],
+  approvedScopes?: ConsentedResourceScopes
+) => {
+  if (!approvedScopes) {
+    return validScopes;
+  }
+
+  return validScopes.flatMap(({ resource, scopes }) => {
+    if (resource.indicator === ReservedResource.Organization) {
+      return [];
+    }
+
+    const approved = scopes.filter(({ name }) =>
+      approvedScopes[resource.indicator]?.includes(name)
+    );
+    return approved.length > 0 ? [{ resource, scopes: approved }] : [];
+  });
 };
 
 /** Convert an organization consent scope configuration into the persisted JSONB column payload. */
@@ -231,16 +257,16 @@ export const computeOrganizationConsentScopes = ({
   };
 };
 
-/** Merge personal missing resource scopes with this request's valid organization scopes for the session `Grant`. */
+/** Merge user-level API scopes and valid organization scopes for the session `Grant`. */
 export const buildIncrementalConsentResourceScopesToGrant = ({
-  personalMissingResourceScopes,
+  userResourceScopes,
   requestedOrgScopes,
 }: {
-  personalMissingResourceScopes: readonly MissingResourceScopes[];
+  userResourceScopes: readonly MissingResourceScopes[];
   requestedOrgScopes: ApplicationUserConsentOrganizationScopes;
 }): Record<string, string[]> => {
   const entries: Array<readonly [string, readonly string[]]> = [
-    ...personalMissingResourceScopes.map(
+    ...userResourceScopes.map(
       ({ resource, scopes }) => [resource.indicator, scopes.map(({ name }) => name)] as const
     ),
     ...(requestedOrgScopes.organizationScopes.length > 0

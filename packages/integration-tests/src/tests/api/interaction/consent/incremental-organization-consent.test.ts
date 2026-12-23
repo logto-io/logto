@@ -12,8 +12,10 @@ import { devFeatureTest, randomString } from '#src/utils.js';
 
 import {
   createIncrementalOrgConsentFixture,
+  expectCode,
   expectSameScopeSet,
   extractScopeNames,
+  followRedirect,
   startPromptConsent,
 } from './incremental-org-consent.helpers.js';
 
@@ -362,9 +364,10 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
 
       const { redirectTo: zeroOrgRedirectTo } = await zeroOrgClient.send(consent, {
         organizationConsent: true,
-        organizationIds: [],
+        approvedScopes: { user: {}, organization: {} },
       });
-      await zeroOrgClient.resumeAuthorization(zeroOrgRedirectTo);
+      // Check the first resume directly: resumeAuthorization can submit a second consent page.
+      expectCode(await followRedirect(zeroOrgClient, zeroOrgRedirectTo));
 
       const [orgA, orgB] = await Promise.all([
         organizationApi.create({ name: `legacy-a:${randomString()}` }),

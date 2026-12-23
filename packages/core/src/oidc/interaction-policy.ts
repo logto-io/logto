@@ -303,8 +303,8 @@ const isRegisteredThirdPartyConsent = async (
  * It reads only `application_user_consent_organizations`, never the membership table, so a
  * non-member and an unconnected member both get `consent_required` under `prompt=none`. An
  * `organization_id` without `UserScope.Organizations` only brands the sign-in and is ignored.
- * Consent submission persists the same valid scopes this check computes, so the resumed pass
- * finds them approved and never loops.
+ * If the application enabled another requested scope after the page loaded, the resumed pass
+ * can ask for that scope because the user has not yet seen it.
  */
 const buildOrganizationConsentCheck = (dependencies: InteractionPolicyDependencies) =>
   new Check(
