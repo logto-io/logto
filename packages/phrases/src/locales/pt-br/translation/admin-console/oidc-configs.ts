@@ -17,7 +17,8 @@ const oidc_configs = {
   enable_demo_apps: 'Ativar aplicativos de demonstração',
   demo_apps_description:
     'Permita que os usuários testem o login na prévia ao vivo e o fluxo de autorização de dispositivos. Desativar essa opção desabilita as duas páginas de demonstração e seus clientes OIDC.',
-  demo_apps_settings: 'Configurar demos',
+  demo_apps_disabled_tip: 'Os aplicativos de demonstração estão desativados para este tenant.',
+  demo_apps_settings: 'Ir para as configurações',
   demo_apps_disabled:
     'A prévia ao vivo está indisponível porque os aplicativos de demonstração estão desativados para este tenant.',
 };

@@ -17,7 +17,8 @@ const oidc_configs = {
   enable_demo_apps: 'Demo uygulamalarını etkinleştir',
   demo_apps_description:
     'Kullanıcıların canlı önizlemede oturum açmayı denemesine ve cihaz yetkilendirme akışını test etmesine izin verin. Bu ayarı kapattığınızda her iki demo sayfası ve OIDC istemcileri devre dışı kalır.',
-  demo_apps_settings: 'Demo ayarları',
+  demo_apps_disabled_tip: 'Bu kiracı için demo uygulamaları devre dışı.',
+  demo_apps_settings: 'Ayarlara git',
   demo_apps_disabled:
     'Bu kiracı için demo uygulamaları devre dışı olduğundan canlı önizleme kullanılamıyor.',
 };

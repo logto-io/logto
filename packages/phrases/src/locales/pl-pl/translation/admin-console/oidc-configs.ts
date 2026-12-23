@@ -17,7 +17,8 @@ const oidc_configs = {
   enable_demo_apps: 'Włącz aplikacje demonstracyjne',
   demo_apps_description:
     'Pozwól użytkownikom wypróbować logowanie w podglądzie na żywo i przetestować przepływ autoryzacji urządzenia. Wyłączenie tej opcji dezaktywuje obie strony demonstracyjne i ich klientów OIDC.',
-  demo_apps_settings: 'Ustawienia wersji demo',
+  demo_apps_disabled_tip: 'Aplikacje demonstracyjne są wyłączone dla tego dzierżawcy.',
+  demo_apps_settings: 'Przejdź do ustawień',
   demo_apps_disabled:
     'Podgląd na żywo jest niedostępny, ponieważ aplikacje demonstracyjne są wyłączone dla tego dzierżawcy.',
 };

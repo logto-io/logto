@@ -17,7 +17,8 @@ const oidc_configs = {
   enable_demo_apps: 'Enable demo apps',
   demo_apps_description:
     'Allow users to try the sign-in experience in Live Preview and test the device authorization flow. Turning this off disables both demo pages and their OIDC clients.',
-  demo_apps_settings: 'Demo app settings',
+  demo_apps_disabled_tip: 'Demo apps are disabled for this tenant.',
+  demo_apps_settings: 'Go to settings',
   demo_apps_disabled: 'Live Preview is unavailable because demo apps are disabled for this tenant.',
 };
 

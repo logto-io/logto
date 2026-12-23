@@ -21,7 +21,7 @@ import { ConnectorsTabs, convertToProductionThresholdDays } from '@/consts';
 import { isCloud } from '@/consts/env';
 import { AppDataContext } from '@/contexts/AppDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
-import { LinkButton } from '@/ds-components/Button';
+import Button, { LinkButton } from '@/ds-components/Button';
 import Card from '@/ds-components/Card';
 import Spacer from '@/ds-components/Spacer';
 import Tag from '@/ds-components/Tag';
@@ -237,11 +237,17 @@ function GetStarted() {
               href="/sign-in-experience"
             />
             <DemoAppEntry>
-              <LinkButton
-                title="get_started.customize.try_now"
-                href={new URL('/demo-app', tenantEndpoint).href}
-                targetBlank="noopener"
-              />
+              {(isDemoDisabled) =>
+                isDemoDisabled ? (
+                  <Button disabled title="get_started.customize.try_now" />
+                ) : (
+                  <LinkButton
+                    title="get_started.customize.try_now"
+                    href={new URL('/demo-app', tenantEndpoint).href}
+                    targetBlank="noopener"
+                  />
+                )
+              }
             </DemoAppEntry>
           </div>
         </div>

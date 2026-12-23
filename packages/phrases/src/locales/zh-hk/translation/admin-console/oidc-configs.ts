@@ -15,7 +15,8 @@ const oidc_configs = {
   enable_demo_apps: '啟用示範應用程式',
   demo_apps_description:
     '允許用戶透過即時預覽體驗登入流程，並測試裝置授權流程。關閉後，兩個示範頁面及其 OIDC 用戶端都會停用。',
-  demo_apps_settings: '示範應用程式設定',
+  demo_apps_disabled_tip: '此租戶已停用示範應用程式。',
+  demo_apps_settings: '前往設定',
   demo_apps_disabled: '此租戶已停用示範應用程式，無法使用即時預覽。',
 };
 

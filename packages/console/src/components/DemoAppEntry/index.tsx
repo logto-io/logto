@@ -1,30 +1,41 @@
 import { type ReactElement } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { TenantSettingsTabs } from '@/consts/page-tabs';
-import { LinkButton, type Props as ButtonProps } from '@/ds-components/Button';
+import TextLink from '@/ds-components/TextLink';
+import { ToggleTip } from '@/ds-components/Tip';
 import useDemoAppsConfig from '@/hooks/use-demo-apps-config';
 
+import styles from './index.module.scss';
+
 type Props = {
-  readonly children: ReactElement;
-  readonly size?: ButtonProps['size'];
-  readonly className?: string;
+  readonly children: (isDemoDisabled: boolean) => ReactElement;
 };
 
-function DemoAppEntry({ children, size, className }: Props) {
+function DemoAppEntry({ children }: Props) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console.oidc_configs' });
   const { data } = useDemoAppsConfig();
 
-  if (data?.enabled === false) {
-    return (
-      <LinkButton
-        size={size}
-        className={className}
-        title="oidc_configs.demo_apps_settings"
-        href={`/tenant-settings/${TenantSettingsTabs.OidcConfigs}#demo-apps`}
-      />
-    );
+  if (data?.enabled !== false) {
+    return children(false);
   }
 
-  return children;
+  return (
+    <ToggleTip
+      anchorClassName={styles.anchor}
+      horizontalAlign="end"
+      content={
+        <>
+          {t('demo_apps_disabled_tip')}{' '}
+          <TextLink to={`/tenant-settings/${TenantSettingsTabs.OidcConfigs}#demo-apps`}>
+            {t('demo_apps_settings')}
+          </TextLink>
+        </>
+      }
+    >
+      {children(true)}
+    </ToggleTip>
+  );
 }
 
 export default DemoAppEntry;

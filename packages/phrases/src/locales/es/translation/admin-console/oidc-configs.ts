@@ -17,7 +17,9 @@ const oidc_configs = {
   enable_demo_apps: 'Activar aplicaciones de demostración',
   demo_apps_description:
     'Permite probar el inicio de sesión en la vista previa en vivo y el flujo de autorización de dispositivos. Si desactivas esta opción, se deshabilitarán ambas páginas de demostración y sus clientes OIDC.',
-  demo_apps_settings: 'Ajustes de las demos',
+  demo_apps_disabled_tip:
+    'Las aplicaciones de demostración están desactivadas para este inquilino.',
+  demo_apps_settings: 'Ir a la configuración',
   demo_apps_disabled:
     'La vista previa en vivo no está disponible porque las aplicaciones de demostración están desactivadas para este inquilino.',
 };

@@ -17,7 +17,8 @@ const oidc_configs = {
   enable_demo_apps: 'Demo-Apps aktivieren',
   demo_apps_description:
     'Nutzer können die Anmeldung in der Live-Vorschau ausprobieren und die Geräteautorisierung testen. Wenn Sie diese Option deaktivieren, werden beide Demoseiten und ihre OIDC-Clients deaktiviert.',
-  demo_apps_settings: 'Demo-App-Einstellungen',
+  demo_apps_disabled_tip: 'Demo-Apps sind für diesen Mandanten deaktiviert.',
+  demo_apps_settings: 'Zu den Einstellungen',
   demo_apps_disabled:
     'Die Live-Vorschau ist nicht verfügbar, da Demo-Apps für diesen Mandanten deaktiviert sind.',
 };

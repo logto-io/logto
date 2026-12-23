@@ -135,20 +135,23 @@ function Settings({ data }: Props) {
               {t('application_details.device_flow_notification')}
             </Trans>
           </span>
-          <DemoAppEntry size="small" className={styles.deviceFlowTryDemoButton}>
-            <Button
-              className={styles.deviceFlowTryDemoButton}
-              size="small"
-              title="application_details.device_flow_try_demo"
-              trailingIcon={
-                <FlipOnRtl>
-                  <ExternalLinkIcon />
-                </FlipOnRtl>
-              }
-              onClick={() => {
-                window.open(new URL('/device-demo-app', tenantEndpoint), '_blank');
-              }}
-            />
+          <DemoAppEntry>
+            {(isDemoDisabled) => (
+              <Button
+                disabled={isDemoDisabled}
+                className={isDemoDisabled ? undefined : styles.deviceFlowTryDemoButton}
+                size="small"
+                title="application_details.device_flow_try_demo"
+                trailingIcon={
+                  <FlipOnRtl>
+                    <ExternalLinkIcon />
+                  </FlipOnRtl>
+                }
+                onClick={() => {
+                  window.open(new URL('/device-demo-app', tenantEndpoint), '_blank');
+                }}
+              />
+            )}
           </DemoAppEntry>
         </div>
       )}

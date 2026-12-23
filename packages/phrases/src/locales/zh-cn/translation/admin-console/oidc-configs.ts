@@ -15,7 +15,8 @@ const oidc_configs = {
   enable_demo_apps: '启用演示应用',
   demo_apps_description:
     '允许用户通过实时预览体验登录流程，并测试设备授权流程。关闭后，两个演示页面及其 OIDC 客户端都将停用。',
-  demo_apps_settings: '演示应用设置',
+  demo_apps_disabled_tip: '此租户已停用演示应用。',
+  demo_apps_settings: '前往设置',
   demo_apps_disabled: '此租户已停用演示应用，无法使用实时预览。',
 };
 

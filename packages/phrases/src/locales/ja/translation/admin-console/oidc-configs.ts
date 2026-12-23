@@ -17,7 +17,8 @@ const oidc_configs = {
   enable_demo_apps: 'デモアプリを有効にする',
   demo_apps_description:
     'ユーザーがライブプレビューでサインイン体験を試し、デバイス認可フローをテストできるようにします。オフにすると、両方のデモページとそれぞれの OIDC クライアントが無効になります。',
-  demo_apps_settings: 'デモアプリの設定',
+  demo_apps_disabled_tip: 'このテナントではデモアプリが無効になっています。',
+  demo_apps_settings: '設定に移動',
   demo_apps_disabled: 'このテナントではデモアプリが無効なため、ライブプレビューを利用できません。',
 };
 

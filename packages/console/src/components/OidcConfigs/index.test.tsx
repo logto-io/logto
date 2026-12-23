@@ -64,7 +64,15 @@ const renderPage = (config: SWRConfiguration, withPreview = false) => {
           <OidcConfigs />
           {withPreview && (
             <DemoAppEntry>
-              <a href="/demo-app">Preview</a>
+              {(isDemoDisabled) =>
+                isDemoDisabled ? (
+                  <button disabled type="button">
+                    Preview
+                  </button>
+                ) : (
+                  <a href="/demo-app">Preview</a>
+                )
+              }
             </DemoAppEntry>
           )}
         </>
@@ -158,9 +166,18 @@ describe('OIDC configs', () => {
       expect(toast.success).toHaveBeenCalledTimes(1);
     });
     expect(toggle.checked).toBe(false);
-    expect(screen.getByRole('link').getAttribute('href')).toBe(
-      '/tenant/tenant-settings/oidc-configs#demo-apps'
-    );
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Preview' }).disabled).toBe(true);
+    expect(screen.queryByRole('link')).toBeNull();
+    fireEvent.keyDown(screen.getByRole('tab', { name: 'Preview' }), { key: 'Enter' });
+    await screen.findByText('admin_console.oidc_configs.demo_apps_disabled_tip');
+    const settings = screen.getByRole('link', {
+      name: 'admin_console.oidc_configs.demo_apps_settings',
+    });
+    expect(settings.getAttribute('href')).toBe('/tenant/tenant-settings/oidc-configs#demo-apps');
+    fireEvent.keyDown(settings, { key: 'Escape', keyCode: 27 });
+    await waitFor(() => {
+      expect(screen.queryByRole('dialog')).toBeNull();
+    });
 
     fireEvent.click(toggle);
     fireEvent.click(save);

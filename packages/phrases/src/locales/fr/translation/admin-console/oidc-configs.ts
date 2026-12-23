@@ -17,7 +17,8 @@ const oidc_configs = {
   enable_demo_apps: 'Activer les applications de démonstration',
   demo_apps_description:
     'Permet aux utilisateurs de tester la connexion dans l’aperçu en direct et le flux d’autorisation des appareils. Désactiver cette option désactive les deux pages de démonstration et leurs clients OIDC.',
-  demo_apps_settings: 'Paramètres des démos',
+  demo_apps_disabled_tip: 'Les applications de démonstration sont désactivées pour ce locataire.',
+  demo_apps_settings: 'Accéder aux paramètres',
   demo_apps_disabled:
     'L’aperçu en direct est indisponible, car les applications de démonstration sont désactivées pour ce locataire.',
 };

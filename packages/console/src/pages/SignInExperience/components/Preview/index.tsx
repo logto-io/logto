@@ -5,7 +5,6 @@ import classNames from 'classnames';
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import DemoAppEntry from '@/components/DemoAppEntry';
 import LivePreviewButton from '@/components/LivePreviewButton';
 import SignInExperiencePreview, { ToggleUiThemeButton } from '@/components/SignInExperiencePreview';
 import { PreviewPlatform } from '@/components/SignInExperiencePreview/types';
@@ -90,9 +89,7 @@ function Preview({
             }}
           />
           {!isLivePreviewEntryInvisible && (
-            <DemoAppEntry size="small">
-              <LivePreviewButton isDisabled={isLivePreviewDisabled} size="small" />
-            </DemoAppEntry>
+            <LivePreviewButton isDisabled={isLivePreviewDisabled} size="small" />
           )}
         </div>
       </div>

@@ -17,7 +17,8 @@ const oidc_configs = {
   enable_demo_apps: 'Abilita le app demo',
   demo_apps_description:
     'Consenti agli utenti di provare l’accesso nell’anteprima dal vivo e di testare il flusso di autorizzazione del dispositivo. Disattivando questa opzione si disabilitano entrambe le pagine demo e i relativi client OIDC.',
-  demo_apps_settings: 'Impostazioni demo',
+  demo_apps_disabled_tip: 'Le app demo sono disabilitate per questo tenant.',
+  demo_apps_settings: 'Vai alle impostazioni',
   demo_apps_disabled:
     'L’anteprima dal vivo non è disponibile perché le app demo sono disabilitate per questo tenant.',
 };
