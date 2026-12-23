@@ -1,9 +1,8 @@
 import type { LanguageTag } from '@logto/language-kit';
 import { languages } from '@logto/language-kit';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { useEffect, useRef } from 'react';
-
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import style from './LanguageItem.module.scss';
 

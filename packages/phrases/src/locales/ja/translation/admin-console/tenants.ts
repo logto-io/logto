@@ -58,6 +58,7 @@ const tenants = {
       '最低チャージ額は {{minimum}} です。例えば、{{credit}} のクレジットにプラットフォーム手数料 {{fee}} が加わり、税抜合計は {{total}} です。',
     search_countries: '国、地域、国際電話番号の国コードで検索',
     enabled_count: '{{total}} 件が有効',
+    enabled_count_unsaved: '{{total}} 件が有効（未保存）',
     no_matching_country: '一致する国または地域がありません',
     no_longer_supported: '{{country}} はサポート対象外になりました。保存する前に削除してください。',
     no_countries: 'SMS を送信する前に、少なくとも 1 つの国を有効にしてください。',

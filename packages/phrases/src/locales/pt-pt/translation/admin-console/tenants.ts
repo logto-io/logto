@@ -58,6 +58,7 @@ const tenants = {
       'Carregamento mínimo: {{minimum}}. Por exemplo, {{credit}} em créditos mais {{fee}} de taxa da plataforma totalizam {{total}} antes de impostos.',
     search_countries: 'Pesquisar por país, região ou indicativo telefónico',
     enabled_count: 'Ativados: {{total}}',
+    enabled_count_unsaved: 'Ativados: {{total}} (não guardado)',
     no_matching_country: 'Nenhum país ou região correspondente',
     no_longer_supported:
       '{{country}} já não está disponível. Remova este destino antes de guardar.',

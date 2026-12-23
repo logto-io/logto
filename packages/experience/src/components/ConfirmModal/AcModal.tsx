@@ -1,3 +1,4 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,7 +7,6 @@ import ReactModal from 'react-modal';
 import CloseIcon from '@/assets/icons/close-icon.svg?react';
 import Button from '@/shared/components/Button';
 import IconButton from '@/shared/components/IconButton';
-import { onKeyDownHandler } from '@/shared/utils/a11y';
 
 import modalStyles from '../../scss/modal.module.scss';
 

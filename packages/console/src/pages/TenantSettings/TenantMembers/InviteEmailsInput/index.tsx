@@ -1,4 +1,5 @@
 import { emailRegEx } from '@logto/core-kit';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { generateStandardShortId } from '@logto/shared/universal';
 import { conditional, type Nullable } from '@silverhand/essentials';
 import classNames from 'classnames';
@@ -8,7 +9,6 @@ import { useFormContext } from 'react-hook-form';
 import Close from '@/assets/icons/close.svg?react';
 import IconButton from '@/ds-components/IconButton';
 import Tag from '@/ds-components/Tag';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import type { InviteeEmailItem } from '../types';
 

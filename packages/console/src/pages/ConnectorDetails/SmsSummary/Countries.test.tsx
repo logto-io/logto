@@ -1,13 +1,16 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type * as React from 'react';
+import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
 import { type MessagingWallet } from '@/cloud/types/messaging';
+import HostedSmsTester from '@/components/ConnectorTester/HostedSmsTester';
 import type { EnvTestUtils } from '@/test-utils/env';
 
 import SmsSummary from '.';
 
 const mockPatch = jest.fn();
+const mockPost = jest.fn();
 const mockCountries = jest.fn();
 const mockWallet = jest.fn<MessagingWallet, never[]>();
 
@@ -35,6 +38,15 @@ jest.mock('@/components/CreateConnectorForm/SmsUpsell', () => ({
   __esModule: true,
   default: () => null,
 }));
+jest.mock('@/hooks/use-api', () => ({
+  __esModule: true,
+  default: () => ({ post: mockPost }),
+  useGlobalRequestErrorHandler: () => ({ handleError: jest.fn() }),
+}));
+jest.mock('@withtyped/client', () => ({ ResponseError: class extends Error {} }), {
+  virtual: true,
+});
+jest.mock('@/components/ConnectorTester/index.module.scss', () => ({}));
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
 jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
 jest.mock('@/components/UnsavedChangesAlertModal', () => ({
@@ -164,4 +176,108 @@ it('stays ready when only some enabled destinations cost more than the limit', (
   mockWallet.mockReturnValue({ ...defaultWallet, smsDailySpendLimitMicroUsd: 60_000 });
   renderCountries(['US', 'CA']);
   expect(screen.getByText('admin_console.tenants.messaging.ready')).not.toBeNull();
+});
+
+const phoneInput = () =>
+  screen.getByRole<HTMLInputElement>('textbox', {
+    name: 'admin_console.connector_details.test_sms_sender',
+  });
+const button = (name: string) =>
+  screen.getByRole<HTMLButtonElement>('button', { name: `admin_console.${name}` });
+const send = () => button('connector_details.send');
+const toggle = (name: string) => {
+  fireEvent.click(screen.getByRole('checkbox', { name }));
+};
+const hasUnsavedCount = () =>
+  screen.queryByText(/admin_console\.tenants\.messaging\.enabled_count_unsaved/) !== null;
+
+describe('test SMS with unsaved destinations', () => {
+  const supportedCountries = [
+    { countryCode: 'US', priceMicroUsd: 58_300 },
+    { countryCode: 'CA', priceMicroUsd: 65_000 },
+  ];
+  const unsavedNotice = 'admin_console.connectors.sms.unsaved';
+
+  const renderTester = (smsAllowedCountries: string[]) => {
+    function Page() {
+      const [data, setData] = useState({
+        smsAllowedCountries,
+        supportedCountries,
+        excludedCountries: [],
+      });
+      mockCountries.mockReturnValue({ data, mutate: setData });
+      return (
+        <SmsSummary>
+          <HostedSmsTester />
+        </SmsSummary>
+      );
+    }
+    mockPatch.mockImplementation((_, { json }: { json: { smsAllowedCountries: string[] } }) => ({
+      json: async () => ({ ...json, supportedCountries, excludedCountries: [] }),
+    }));
+    render(
+      <MemoryRouter>
+        <Page />
+      </MemoryRouter>
+    );
+    fireEvent.change(phoneInput(), { target: { value: '+12025550123' } });
+  };
+
+  beforeEach(() => {
+    mockPost.mockReset();
+  });
+
+  it('blocks sending to a country with an unsaved removal until it is discarded or saved', async () => {
+    renderTester(['US', 'CA']);
+    expect(send().disabled).toBe(false);
+    expect(hasUnsavedCount()).toBe(false);
+
+    toggle('United States (US)');
+    expect(send().disabled).toBe(true);
+    expect(screen.queryByText(unsavedNotice)).not.toBeNull();
+    expect(hasUnsavedCount()).toBe(true);
+    await act(async () => {
+      fireEvent.keyDown(phoneInput(), { key: 'Enter' });
+    });
+    expect(mockPost).not.toHaveBeenCalled();
+
+    fireEvent.click(button('general.discard'));
+    expect(send().disabled).toBe(false);
+    expect(screen.queryByText(unsavedNotice)).toBeNull();
+    expect(hasUnsavedCount()).toBe(false);
+
+    toggle('United States (US)');
+    fireEvent.click(button('general.save_changes'));
+    await screen.findByText('admin_console.connectors.sms.disabled');
+    expect(send().disabled).toBe(true);
+    expect(screen.queryByText(unsavedNotice)).toBeNull();
+    expect(phoneInput().value).toBe('+12025550123');
+  });
+
+  it('allows sending to a newly enabled country only after saving', async () => {
+    renderTester(['CA']);
+    expect(screen.queryByText('admin_console.connectors.sms.disabled')).not.toBeNull();
+
+    toggle('United States (US)');
+    expect(send().disabled).toBe(true);
+    expect(screen.queryByText(unsavedNotice)).not.toBeNull();
+    expect(screen.queryByText('admin_console.connectors.sms.disabled')).toBeNull();
+
+    fireEvent.click(button('general.save_changes'));
+    await waitFor(() => {
+      expect(send().disabled).toBe(false);
+    });
+    await act(async () => {
+      fireEvent.keyDown(phoneInput(), { key: 'Enter' });
+    });
+    expect(mockPost).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps sending available when only another country has unsaved changes', () => {
+    renderTester(['US']);
+    toggle('Canada (CA)');
+    expect(hasUnsavedCount()).toBe(true);
+    expect(send().disabled).toBe(false);
+    expect(screen.queryByText(unsavedNotice)).toBeNull();
+  });
 });

@@ -58,6 +58,7 @@ const tenants = {
       'Recharge minimale : {{minimum}}. Par exemple, pour {{credit}} de crédits et {{fee}} de frais de plateforme, vous payez {{total}} hors taxes.',
     search_countries: 'Rechercher par pays, région ou indicatif',
     enabled_count: 'Activés : {{total}}',
+    enabled_count_unsaved: 'Activés : {{total}} (non enregistré)',
     no_matching_country: 'Aucun pays ni région ne correspond',
     no_longer_supported:
       '{{country}} n’est plus pris en charge. Retirez cette destination avant d’enregistrer.',

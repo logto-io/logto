@@ -84,6 +84,10 @@ function Countries({ countries, allowed, isManageable, isSaving, onChange }: Pro
         <CountryList
           countryRows={countryRows}
           enabledCount={allowed.length - unavailable.length}
+          hasUnsavedCount={countryRows.some(
+            ({ code, price, wasEnabled }) =>
+              price !== undefined && wasEnabled !== allowed.includes(code)
+          )}
           renderLabel={(code, label) => (
             <Checkbox
               checked={allowed.includes(code)}
@@ -103,6 +107,7 @@ function Countries({ countries, allowed, isManageable, isSaving, onChange }: Pro
 type CountryListProps = {
   readonly countryRows: ReturnType<typeof useCountryRows>;
   readonly enabledCount?: number;
+  readonly hasUnsavedCount?: boolean;
   readonly renderLabel?: (code: string, label: string) => ReactNode;
 };
 
@@ -111,7 +116,12 @@ export function CountryRates({ countries }: { readonly countries: MessagingCount
   return <CountryList countryRows={countryRows} />;
 }
 
-function CountryList({ countryRows, enabledCount, renderLabel }: CountryListProps) {
+function CountryList({
+  countryRows,
+  enabledCount,
+  hasUnsavedCount,
+  renderLabel,
+}: CountryListProps) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const [search, setSearch] = useState('');
   const query = search.trim().toLowerCase();
@@ -139,7 +149,11 @@ function CountryList({ countryRows, enabledCount, renderLabel }: CountryListProp
           <span className={renderLabel && styles.selection}>
             {t('tenants.messaging.country')}
             {enabledCount !== undefined &&
-              ` · ${t('tenants.messaging.enabled_count', { total: enabledCount })}`}
+              ` · ${
+                hasUnsavedCount
+                  ? t('tenants.messaging.enabled_count_unsaved', { total: enabledCount })
+                  : t('tenants.messaging.enabled_count', { total: enabledCount })
+              }`}
           </span>
           <span>{t('tenants.messaging.rate')}</span>
         </div>

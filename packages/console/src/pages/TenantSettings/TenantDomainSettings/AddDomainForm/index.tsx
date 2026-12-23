@@ -1,11 +1,11 @@
 import { domainRegEx } from '@logto/core-kit';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import Button from '@/ds-components/Button';
 import TextInput from '@/ds-components/TextInput';
-import { onKeyDownHandler } from '@/utils/a11y';
 import { trySubmitSafe } from '@/utils/form';
 
 import styles from './index.module.scss';

@@ -1,3 +1,4 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { isKeyInObject, trySafe } from '@silverhand/essentials';
 import classNames from 'classnames';
 import { useEffect, useRef, useState } from 'react';
@@ -15,7 +16,6 @@ import Spacer from '@/ds-components/Spacer';
 import TextLink from '@/ds-components/TextLink';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import ContactModal from './ContactModal';
 import EnterpriseSubscriptions from './EnterpriseSubscriptions';

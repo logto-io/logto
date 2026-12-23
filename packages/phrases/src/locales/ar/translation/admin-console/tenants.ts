@@ -55,6 +55,7 @@ const tenants = {
       'الحد الأدنى للشحن {{minimum}}. مثلًا، عند شراء رصيد بقيمة {{credit}} مع رسوم منصة بقيمة {{fee}}، تدفع {{total}} قبل الضريبة.',
     search_countries: 'البحث حسب البلد أو المنطقة أو رمز الاتصال',
     enabled_count: 'المفعّل: {{total}}',
+    enabled_count_unsaved: 'المفعّل: {{total}} (غير محفوظ)',
     no_matching_country: 'لا يوجد بلد أو منطقة مطابقة',
     no_longer_supported: 'لم نعد ندعم الوجهة {{country}}. أزلها قبل الحفظ.',
     no_countries: 'فعّل دولة واحدة على الأقل قبل إرسال رسائل SMS.',

@@ -27,6 +27,7 @@ const connectors = {
     limit: '今日剩餘預算不足以支付這則簡訊的費用。每日支出會在 UTC 00:00 重設。',
     balance: '你的預付餘額不足以支付這則簡訊的費用。',
     disabled: '尚未啟用傳送簡訊至 {{country}} 的功能。',
+    unsaved: '請先儲存或放棄對 {{country}} 的變更，再傳送測試簡訊。',
     unsupported: '不支援傳送簡訊至 {{country}}。',
     plan: '使用內建簡訊服務需要 Pro 或 Enterprise 方案。',
     admin: '請聯絡租戶管理員變更此設定。',

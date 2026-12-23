@@ -57,6 +57,7 @@ const tenants = {
       'Minimum top-up: {{minimum}}. For example, {{credit}} in credits plus a {{fee}} platform fee costs {{total}} before tax.',
     search_countries: 'Search by country, region, or calling code',
     enabled_count: '{{total}} enabled',
+    enabled_count_unsaved: '{{total}} enabled (unsaved)',
     no_matching_country: 'No matching country or region',
     no_longer_supported: '{{country}} is no longer supported. Remove it before saving.',
     no_countries: 'Enable at least one country before sending SMS.',

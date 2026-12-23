@@ -58,6 +58,7 @@ const tenants = {
       'حداقل شارژ {{minimum}} است. برای نمونه، برای {{credit}} اعتبار به‌علاوه {{fee}} کارمزد پلتفرم، پیش از مالیات {{total}} می‌پردازید.',
     search_countries: 'جستجو بر اساس کشور، منطقه یا پیش‌شماره تلفن',
     enabled_count: 'فعال: {{total}}',
+    enabled_count_unsaved: 'فعال: {{total}} (ذخیره‌نشده)',
     no_matching_country: 'کشور یا منطقه‌ای یافت نشد',
     no_longer_supported: 'دیگر از {{country}} پشتیبانی نمی‌شود. پیش از ذخیره آن را حذف کنید.',
     no_countries: 'پیش از ارسال پیامک، حداقل یک کشور را فعال کنید.',

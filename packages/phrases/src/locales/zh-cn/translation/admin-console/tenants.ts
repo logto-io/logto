@@ -53,6 +53,7 @@ const tenants = {
       '最低充值金额为 {{minimum}}。例如，充值 {{credit}} 可获得等额点数，另加 {{fee}} 平台费，税前共支付 {{total}}。',
     search_countries: '搜索国家、地区或电话区号',
     enabled_count: '已启用 {{total}} 个',
+    enabled_count_unsaved: '已启用 {{total}} 个（未保存）',
     no_matching_country: '没有匹配的国家或地区',
     no_longer_supported: '已不再支持 {{country}}，请移除后再保存。',
     no_countries: '发送短信前，请至少启用一个国家。',

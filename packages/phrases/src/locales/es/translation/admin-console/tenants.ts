@@ -58,6 +58,7 @@ const tenants = {
       'Recarga mínima: {{minimum}}. Por ejemplo, {{credit}} de saldo más {{fee}} de comisión de plataforma suman {{total}} antes de impuestos.',
     search_countries: 'Buscar por país, región o prefijo telefónico',
     enabled_count: 'Habilitados: {{total}}',
+    enabled_count_unsaved: 'Habilitados: {{total}} (sin guardar)',
     no_matching_country: 'No hay países ni regiones que coincidan',
     no_longer_supported:
       '{{country}} ya no está disponible. Elimina este destino antes de guardar.',
