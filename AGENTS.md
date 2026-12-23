@@ -27,10 +27,6 @@ When adding `isDevFeaturesEnabled` for a new feature, include a comment that ide
 
 When adding or changing API behavior, update the corresponding OpenAPI document in the same PR. For an in-development API, use `tags: ["Dev feature"]` to guard an entire operation, or set `x-logto-dev-feature: true` on an individual schema property. These markers keep in-development API surfaces out of public OpenAPI output when dev features are disabled.
 
-## Design & Codebase Consistency
-
-Before fixing an edge case or adding behavior, check how sibling features across the codebase handle the same class of problem and align with existing product and technical conventions. Do not invent one-off API contracts, protocols, or interaction patterns to solve an isolated problem in a vacuum unless explicitly required by an approved design.
-
 ## Frontend Forms & State
 
 - Build forms and edit modals across all React apps (`console`, `experience`, `account`, etc.) with `react-hook-form` (`useForm`, paired with existing package helpers where available). Do not hand-roll form values, validation errors, dirty, or submitting state with `useState` or render-time prop-to-state sync.
