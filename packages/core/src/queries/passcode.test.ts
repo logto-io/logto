@@ -32,6 +32,8 @@ const {
   insertPasscode,
   consumePasscode,
   increasePasscodeTryCount,
+  clearPasscodeCode,
+  setPasscodeVerificationReference,
   deletePasscodeById,
   deletePasscodesByIds,
 } = createPasscodeQueries(pool);
@@ -186,6 +188,44 @@ describe('passcode query', () => {
     });
 
     await expect(increasePasscodeTryCount(mockPasscode.id, 10)).resolves.toBeNull();
+  });
+
+  it('clears the code of a passcode', async () => {
+    const expectSql = sql`
+      update ${table}
+      set ${fields.code}=null
+      where ${fields.id}=$1
+    `;
+
+    mockQuery.mockImplementationOnce(async (sql, values) => {
+      expectSqlAssert(sql, expectSql.sql);
+      expect(values).toEqual([mockPasscode.id]);
+
+      return createMockQueryResult([mockPasscode]);
+    });
+
+    await clearPasscodeCode(mockPasscode.id);
+  });
+
+  it('sets the verification reference and clears the code', async () => {
+    const connectorId = 'connector_id';
+    const verificationReference = 'verification_reference';
+    const expectSql = sql`
+      update ${table}
+      set ${fields.code}=null,
+        ${fields.connectorId}=${connectorId},
+        ${fields.verificationReference}=${verificationReference}
+      where ${fields.id}=${mockPasscode.id}
+    `;
+
+    mockQuery.mockImplementationOnce(async (sql, values) => {
+      expectSqlAssert(sql, expectSql.sql);
+      expect(values).toEqual([connectorId, verificationReference, mockPasscode.id]);
+
+      return createMockQueryResult([mockPasscode]);
+    });
+
+    await setPasscodeVerificationReference(mockPasscode.id, connectorId, verificationReference);
   });
 
   it('deletePasscodeById', async () => {

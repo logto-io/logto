@@ -165,6 +165,14 @@ describe('verifyPasscode', () => {
     expect(consumePasscode).not.toHaveBeenCalled();
   });
 
+  it('should fail when the passcode has no code', async () => {
+    findUnconsumedPasscodeByJtiAndType.mockResolvedValue({ ...passcode, code: null });
+    await expect(
+      verifyPasscode(passcode.interactionJti, passcode.type, '1234', { phone: 'phone' })
+    ).rejects.toThrow(new RequestError('verification_code.code_mismatch'));
+    expect(consumePasscode).not.toHaveBeenCalled();
+  });
+
   it('should fail when consumed by another request', async () => {
     findUnconsumedPasscodeByJtiAndType.mockResolvedValue(passcode);
     consumePasscode.mockResolvedValueOnce(null);

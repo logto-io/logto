@@ -77,6 +77,13 @@ export const createPasscodeQueries = (pool: CommonQueryMethods) => {
       returning ${sql.join(Object.values(fields), sql`, `)}
     `);
 
+  const clearPasscodeCode = async (id: string) =>
+    pool.query(sql`
+      update ${table}
+      set ${fields.code}=null
+      where ${fields.id}=${id}
+    `);
+
   /** Hand the check of a passcode over to the connector that sent its code. */
   const setPasscodeVerificationReference = async (
     id: string,
@@ -121,6 +128,7 @@ export const createPasscodeQueries = (pool: CommonQueryMethods) => {
     insertPasscode,
     consumePasscode,
     increasePasscodeTryCount,
+    clearPasscodeCode,
     setPasscodeVerificationReference,
     deletePasscodeById,
     deletePasscodesByIds,

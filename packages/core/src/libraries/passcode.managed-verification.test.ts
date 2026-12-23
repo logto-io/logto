@@ -25,12 +25,14 @@ const passcodeQueries = {
   insertPasscode: jest.fn(),
   consumePasscode: jest.fn(),
   increasePasscodeTryCount: jest.fn(),
+  clearPasscodeCode: jest.fn(),
   setPasscodeVerificationReference: jest.fn(),
 };
 const {
   findUnconsumedPasscodeByJtiAndType,
   consumePasscode,
   increasePasscodeTryCount,
+  clearPasscodeCode,
   setPasscodeVerificationReference,
 } = passcodeQueries;
 
@@ -104,10 +106,16 @@ describe('sendPasscode with a managed connector', () => {
 
   it('sends without a code and stores the connector and the reference', async () => {
     const connector = createManagedConnector('enabled');
+    connector.managedVerification.send.mockImplementationOnce(async () => {
+      expect(clearPasscodeCode).toHaveBeenCalledWith(passcode.id);
+
+      return { reference: 'new_reference' };
+    });
     getMessageConnector.mockResolvedValueOnce(connector);
 
     await sendPasscode(localPasscode, { locale: 'en', ip: '192.168.1.1' });
 
+    expect(clearPasscodeCode).toHaveBeenCalledWith(passcode.id);
     expect(connector.managedVerification.send).toHaveBeenCalledWith({
       to: phone,
       type: TemplateType.SignIn,
@@ -119,6 +127,16 @@ describe('sendPasscode with a managed connector', () => {
       'enabled',
       'new_reference'
     );
+  });
+
+  it('leaves the code cleared when the send fails', async () => {
+    const connector = createManagedConnector('enabled');
+    connector.managedVerification.send.mockRejectedValueOnce(new Error('outage'));
+    getMessageConnector.mockResolvedValueOnce(connector);
+
+    await expect(sendPasscode(localPasscode)).rejects.toThrow('outage');
+    expect(clearPasscodeCode).toHaveBeenCalledWith(passcode.id);
+    expect(setPasscodeVerificationReference).not.toHaveBeenCalled();
   });
 
   it('does not send when dev features are disabled', async () => {

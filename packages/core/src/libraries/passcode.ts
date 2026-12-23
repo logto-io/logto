@@ -70,6 +70,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     findUnconsumedPasscodesByIdentifierAndType,
     increasePasscodeTryCount,
     insertPasscode,
+    clearPasscodeCode,
     setPasscodeVerificationReference,
   } = queries.passcodes;
   const { getLogtoConnectors, getMessageConnector } = connectorLibrary;
@@ -188,6 +189,9 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
 
     // Built-in SMS service
     if (EnvSet.values.isDevFeaturesEnabled && 'managedVerification' in connector) {
+      // Clear the code before sending so a failed send leaves no code that can match.
+      await clearPasscodeCode(passcode.id);
+
       const response = await connector.managedVerification.send({
         ...message,
         payload: payloadContext,
@@ -263,7 +267,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
 
     const isApproved = managedVerification
       ? await managedVerification.isApproved(code)
-      : code === passcode.code;
+      : passcode.code !== null && code === passcode.code;
 
     if (!isApproved) {
       throw new RequestError('verification_code.code_mismatch');
