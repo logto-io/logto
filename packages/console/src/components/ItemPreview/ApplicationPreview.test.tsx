@@ -70,15 +70,10 @@ it('keeps the device flow icon, label and link on error', () => {
   expect(screen.getByText(/application_details.device_flow_tag/)).toBeTruthy();
 });
 
-it('retries a failed image when the URL or theme changes', () => {
+it('retries a failed image when the URL changes', () => {
   const { rerender } = render(preview({ ...app, branding }));
   fireEvent.error(screen.getByAltText(''));
 
-  rerender(preview({ ...app, branding: { logoUrl } }));
-  expect(screen.getByAltText('').getAttribute('src')).toBe(logoUrl);
-  fireEvent.error(screen.getByAltText(''));
-
-  jest.mocked(useTheme).mockReturnValue(Theme.Dark);
   rerender(preview({ ...app, branding: { logoUrl } }));
   expect(screen.getByAltText('').getAttribute('src')).toBe(logoUrl);
 });

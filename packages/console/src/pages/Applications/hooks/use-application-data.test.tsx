@@ -1,12 +1,9 @@
 import { ApplicationType } from '@logto/schemas';
 import { renderHook, waitFor } from '@testing-library/react';
-import { type PropsWithChildren } from 'react';
 import { MemoryRouter } from 'react-router-dom';
-import useSWR, { SWRConfig, useSWRConfig } from 'swr';
+import { SWRConfig } from 'swr';
 
 import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
-
-import { invalidateBrandedApplicationLists } from '../utils';
 
 import useApplicationsData from './use-application-data';
 
@@ -50,44 +47,5 @@ it('keeps search and type on the active third-party page', async () => {
   expect(requests).toEqual([
     'api/applications?page=2&page_size=20&isThirdParty=true&search=%25read%25&types=SPA&includeBranding=true',
     'api/configs/cimd',
-  ]);
-});
-
-it('evicts only the edited tab before the list remounts', async () => {
-  mockEnv({ isDevFeaturesEnabled: true });
-  const previous = { id: 'reader', branding: { favicon: 'https://example.com/old.ico' } };
-  const cleared = { id: 'reader', branding: {} };
-  const fetcher = jest.fn().mockResolvedValue([[previous], 1]);
-  const cache = new Map();
-  const wrapper = ({ children }: PropsWithChildren) => (
-    <SWRConfig value={{ provider: () => cache, fetcher, dedupingInterval: 60_000 }}>
-      <MemoryRouter>{children}</MemoryRouter>
-    </SWRConfig>
-  );
-  const { result: config } = renderHook(useSWRConfig, { wrapper });
-  const mount = () =>
-    renderHook(
-      () => {
-        useSWR('api/applications?page=1&page_size=1&isThirdParty=false&types=SAML');
-        return useApplicationsData().data;
-      },
-      { wrapper }
-    );
-
-  const list = mount();
-  await waitFor(() => {
-    expect(list.result.current).toEqual([[previous], 1]);
-  });
-  list.unmount();
-  fetcher.mockClear().mockResolvedValue([[cleared], 1]);
-  await invalidateBrandedApplicationLists(config.current.mutate, false);
-
-  const { result } = mount();
-  expect(result.current).toBeUndefined();
-  await waitFor(() => {
-    expect(result.current).toEqual([[cleared], 1]);
-  });
-  expect(fetcher.mock.calls).toEqual([
-    ['api/applications?page=1&page_size=20&isThirdParty=false&includeBranding=true'],
   ]);
 });

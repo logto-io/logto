@@ -57,7 +57,7 @@ function ApplicationPreview({ data }: Props) {
       subtitle={subtitle}
       icon={
         <ImageWithErrorFallback
-          key={`${theme}-${iconUrl}`}
+          key={iconUrl}
           src={iconUrl}
           alt=""
           referrerPolicy="no-referrer"

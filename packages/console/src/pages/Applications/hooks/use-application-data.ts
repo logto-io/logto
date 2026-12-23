@@ -14,14 +14,10 @@ import {
 } from '@/types/applications';
 import { buildUrl } from '@/utils/url';
 
-import {
-  applicationsEndpoint,
-  getApplicationFilters,
-  getApplicationTypes,
-  shouldListDynamicApp,
-} from '../utils';
+import { getApplicationFilters, getApplicationTypes, shouldListDynamicApp } from '../utils';
 
 const pageSize = defaultPageSize;
+const applicationsEndpoint = 'api/applications';
 
 /**
  * @typeof {Object} ApplicationData

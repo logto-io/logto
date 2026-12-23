@@ -1,31 +1,7 @@
 import { ApplicationType } from '@logto/schemas';
 import { type Nullable } from '@silverhand/essentials';
-import type { mutate as swrMutate } from 'swr';
 
 import { formatSearchKeyword } from '@/utils/url';
-
-export const applicationsEndpoint = 'api/applications';
-
-export const invalidateBrandedApplicationLists = async (
-  mutate: typeof swrMutate,
-  isThirdParty: boolean
-) =>
-  // Clear unmounted pages too, so a quick return cannot reload a removed image from SWR's cache.
-  mutate(
-    (key) => {
-      if (typeof key !== 'string' || !key.startsWith(`${applicationsEndpoint}?`)) {
-        return false;
-      }
-
-      const parameters = new URLSearchParams(key.split('?')[1]);
-      return (
-        parameters.get('includeBranding') === 'true' &&
-        parameters.get('isThirdParty') === String(isThirdParty)
-      );
-    },
-    undefined,
-    { revalidate: true }
-  );
 
 type ApplicationTab = {
   readonly isCloud: boolean;

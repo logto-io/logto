@@ -24,7 +24,6 @@ import Switch from '@/ds-components/Switch';
 import TextInput from '@/ds-components/TextInput';
 import useApi from '@/hooks/use-api';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
-import { invalidateBrandedApplicationLists } from '@/pages/Applications/utils';
 import { emptyBranding } from '@/types/sign-in-experience';
 import { trySubmitSafe } from '@/utils/form';
 
@@ -142,7 +141,7 @@ function Branding({ application, isActive }: Props) {
         .json<ApplicationSignInExperience>();
 
       void mutate(response);
-      void invalidateBrandedApplicationLists(mutateGlobal, application.isThirdParty);
+      void mutateGlobal((key) => typeof key === 'string' && key.startsWith('api/applications?'));
       toast.success(t('general.saved'));
     })
   );
