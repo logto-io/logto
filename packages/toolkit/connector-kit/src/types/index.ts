@@ -2,7 +2,12 @@ import type Client from '@withtyped/client';
 import type { BaseRoutes, Router } from '@withtyped/server';
 
 import { type EmailTemplateDetails } from './email-template.js';
-import { type SmsConnector, type EmailConnector, type TemplateType } from './passwordless.js';
+import {
+  type SmsConnector,
+  type ManagedSmsConnector,
+  type EmailConnector,
+  type TemplateType,
+} from './passwordless.js';
 import { type SocialConnector } from './social.js';
 
 export * from './config-form.js';
@@ -49,7 +54,7 @@ export type CreateConnector<
   getI18nEmailTemplate?: T extends EmailConnector ? GetI18nEmailTemplate : undefined;
 }) => Promise<T>;
 
-export type AllConnector = SmsConnector | EmailConnector | SocialConnector;
+export type AllConnector = SmsConnector | ManagedSmsConnector | EmailConnector | SocialConnector;
 
 export enum DemoConnector {
   Social = 'logto-social-demo',

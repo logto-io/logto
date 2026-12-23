@@ -145,14 +145,71 @@ export type ReportVerificationApprovedFunction = (
   data: ReportVerificationApprovedData
 ) => Promise<void>;
 
-export type SmsConnector = BaseConnector<ConnectorType.Sms> & {
-  sendMessage: SendMessageFunction;
+export type VerificationCodeCheckResult =
+  | 'approved'
+  | 'incorrect'
+  | 'expired'
+  | 'attempts_exceeded';
+
+/**
+ * The provider generates, sends, and checks the verification code. Logto stores only a reference.
+ *
+ * @remarks
+ * `send` and `check` must read the connector config through `getConfig`. When an admin tests the
+ * connector, `getConfig` returns the unsaved config.
+ */
+export type ManagedVerification = {
+  /**
+   * The provider's limits, which Logto enforces instead of the tenant's verification code policy.
+   * `expirationDuration` is in seconds.
+   */
+  limits: { expirationDuration: number; maxRetryAttempts: number };
+  /**
+   * Sends a code to `to`, and invalidates the code previously sent to the same recipient.
+   *
+   * The reference is opaque to Logto, has at most 128 characters, and is bound to the recipient. A
+   * multi-tenant provider must also bind it to the tenant, so that no tenant can read another
+   * tenant's result.
+   *
+   * @throws {ConnectorError} With `UsageLimitExceeded` for an exhausted usage cap or a send the
+   * provider explicitly rejects and confirms was not sent, such as an invalid phone number or a
+   * risk-control block; with `RateLimitExceeded` for a rate limit. Throw only when the send is
+   * refused and nothing was sent. Any other error means an outage or an unknown outcome.
+   */
+  send: (
+    data: Omit<SendMessageData, 'payload'> & {
+      // `Omit` cannot remove `code` and `link`, because `SendMessagePayload` has an index signature.
+      payload: SendMessagePayload & { code?: never; link?: never };
+    }
+  ) => Promise<{ reference: string }>;
+  /**
+   * Checks the user's input. Once a reference is approved, checking it again returns `expired`.
+   *
+   * @throws Only when the outcome is unknown. A rejected code, including a malformed one, is a
+   * result and not an error.
+   */
+  check: (data: {
+    to: string;
+    code: string;
+    reference: string;
+  }) => Promise<VerificationCodeCheckResult>;
+};
+
+type BaseSmsConnector = BaseConnector<ConnectorType.Sms> & {
   getUsage?: GetUsageFunction;
   /**
    * Called after a phone verification code is verified. It is not awaited, and errors do not affect
    * the verification. The code may have been sent by a previously configured connector.
    */
   reportVerificationApproved?: ReportVerificationApprovedFunction;
+};
+
+/** Delivers the verification code that Logto generates and checks. */
+export type SmsConnector = BaseSmsConnector & { sendMessage: SendMessageFunction };
+
+/** Sends and checks the verification code itself. */
+export type ManagedSmsConnector = BaseSmsConnector & {
+  managedVerification: ManagedVerification;
 };
 
 export type EmailConnector = BaseConnector<ConnectorType.Email> & {

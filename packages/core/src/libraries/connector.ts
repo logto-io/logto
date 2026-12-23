@@ -4,6 +4,7 @@ import type {
   ConnectorPlatform,
   EmailConnector,
   GetI18nEmailTemplate,
+  ManagedSmsConnector,
   SmsConnector,
 } from '@logto/connector-kit';
 import {
@@ -151,7 +152,7 @@ export const createConnectorLibrary = (
   /** Type of the connector that can send message of the given type. */
   type MappedConnectorType = {
     [ConnectorType.Email]: LogtoConnector<EmailConnector>;
-    [ConnectorType.Sms]: LogtoConnector<SmsConnector>;
+    [ConnectorType.Sms]: LogtoConnector<SmsConnector | ManagedSmsConnector>;
   };
 
   const getMessageConnector = async <Type extends keyof MappedConnectorType>(

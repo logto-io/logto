@@ -117,11 +117,15 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     const templateType = resolveTemplateType(passcode.type);
     const expectType = passcode.phone ? ConnectorType.Sms : ConnectorType.Email;
     const connector = await getMessageConnector(expectType);
-    const { dbEntry, metadata, sendMessage } = connector;
+    const { dbEntry, metadata } = connector;
+
+    if (!('sendMessage' in connector)) {
+      throw new ConnectorError(ConnectorErrorCodes.NotImplemented);
+    }
 
     const { ip, ...payloadContext } = contextPayload ?? {};
 
-    const response = await sendMessage({
+    const response = await connector.sendMessage({
       to: emailOrPhone,
       type: templateType,
       payload: {

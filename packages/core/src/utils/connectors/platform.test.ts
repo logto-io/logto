@@ -18,13 +18,13 @@ describe('check social connector target and platform uniqueness', () => {
       {
         dbEntry: mockConnector0,
         metadata: { ...mockMetadata0, target: 'target' },
-        type: ConnectorType.Social,
+        type: ConnectorType.Social as const,
         ...mockLogtoConnector,
       },
       {
         dbEntry: mockConnector1,
         metadata: { ...mockMetadata1, target: 'target' },
-        type: ConnectorType.Social,
+        type: ConnectorType.Social as const,
         ...mockLogtoConnector,
       },
     ];
