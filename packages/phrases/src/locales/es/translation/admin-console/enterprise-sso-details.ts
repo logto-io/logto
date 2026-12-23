@@ -132,6 +132,12 @@ const enterprise_sso_details = {
     'No usar el correo electrónico del IdP como correo principal ni para vincular cuentas',
   disable_email_sync_tip:
     'Las aserciones SAML no incluyen ningún estado de verificación del correo electrónico. Si se activa, el atributo de correo electrónico mapeado arriba se sigue leyendo, pero Logto solo lo conserva en la identidad SSO como `unverifiedEmail`: no se guarda como correo principal ni se usa para vincular una cuenta existente. El primer inicio de sesión crea una cuenta nueva sin dirección de correo electrónico, o se rechaza si el registro está desactivado.',
+  bypass_mfa: {
+    field_name: 'Autenticación multifactor',
+    label: 'Omitir la MFA de Logto',
+    description:
+      'Los usuarios que inician sesión a través de este conector omiten la MFA de Logto. Activa esta opción solo si tu proveedor de identidad exige MFA.',
+  },
   offline_access: {
     label: 'Refrescar token de acceso',
     description:

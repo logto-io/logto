@@ -122,6 +122,12 @@ const enterprise_sso_details = {
   disable_email_sync_label: 'IdP 이메일을 기본 이메일이나 계정 연결에 사용하지 않음',
   disable_email_sync_tip:
     'SAML 어설션에는 이메일 인증 상태가 포함되지 않습니다. 활성화하면 위에서 매핑한 이메일 속성은 계속 읽히지만, Logto는 이를 SSO ID에 `unverifiedEmail`로만 보관합니다. 기본 이메일로 저장되지 않으며 기존 계정을 연결하는 데에도 사용되지 않습니다. 처음 로그인하면 이메일 주소가 없는 새 계정이 생성됩니다. 단, 회원가입이 비활성화된 경우에는 로그인이 거부됩니다.',
+  bypass_mfa: {
+    field_name: '다단계 인증',
+    label: 'Logto MFA 우회',
+    description:
+      '이 커넥터로 로그인하는 사용자는 Logto MFA를 건너뜁니다. 신원 공급자가 MFA를 필수로 요구하는 경우에만 켜세요.',
+  },
   offline_access: {
     label: '액세스 토큰 갱신',
     description:

@@ -115,6 +115,12 @@ const enterprise_sso_details = {
   disable_email_sync_label: '不將 IdP 的電子郵件用作主要電子郵件或用於連結帳戶',
   disable_email_sync_tip:
     'SAML 斷言不包含電子郵件驗證狀態。啟用後，仍會讀取上方映射的電子郵件屬性，但 Logto 只會以 `unverifiedEmail` 將其保留在 SSO 身份中：不會儲存為主要電子郵件，亦不會用它連結現有帳戶。首次登入時會建立一個沒有電子郵件地址的新帳戶；如已停用註冊，則會被拒絕。',
+  bypass_mfa: {
+    field_name: '多重因素驗證',
+    label: '繞過 Logto MFA',
+    description:
+      '透過此連接器登入的用戶會略過 Logto MFA。僅當你的身份提供者強制執行 MFA 時才開啟此選項。',
+  },
   offline_access: {
     label: '刷新訪問令牌',
     description:

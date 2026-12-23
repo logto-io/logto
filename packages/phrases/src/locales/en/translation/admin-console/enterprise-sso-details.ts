@@ -126,6 +126,12 @@ const enterprise_sso_details = {
   disable_email_sync_label: "Don't use the IdP email for the primary email or account linking",
   disable_email_sync_tip:
     'SAML assertions carry no email verification state. When enabled, the email attribute mapped above is still read, but Logto keeps it only on the SSO identity as `unverifiedEmail`: it is not saved as the primary email and not used to link an existing account. A first-time sign-in registers a new account without an email address, or is rejected if registration is disabled.',
+  bypass_mfa: {
+    field_name: 'Multi-factor authentication',
+    label: 'Bypass Logto MFA',
+    description:
+      'Users signing in through this connector skip Logto MFA. Turn this on only if your identity provider enforces MFA.',
+  },
   offline_access: {
     label: 'Refresh access token',
     description:
