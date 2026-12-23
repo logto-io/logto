@@ -56,7 +56,8 @@ export class SsoConnectorApi {
   async createMockOidcConnector(
     domains: string[],
     connectorName?: string,
-    enableTokenStorage?: boolean
+    enableTokenStorage?: boolean,
+    bypassMfa = true
   ) {
     const connector = await this.create({
       providerName: SsoProviderName.OIDC,
@@ -69,12 +70,18 @@ export class SsoConnectorApi {
       },
       syncProfile: true,
       enableTokenStorage,
+      bypassMfa,
     });
 
     return connector;
   }
 
-  async createMockSamlConnector(domains: string[], connectorName?: string, metadata?: string) {
+  async createMockSamlConnector(
+    domains: string[],
+    connectorName?: string,
+    metadata?: string,
+    bypassMfa = true
+  ) {
     const connector = await this.create({
       providerName: SsoProviderName.SAML,
       connectorName: connectorName ?? `test-saml-${randomString()}`,
@@ -83,6 +90,7 @@ export class SsoConnectorApi {
         metadata: metadata ?? metadataXml,
       },
       syncProfile: true,
+      bypassMfa,
     });
 
     return connector;
