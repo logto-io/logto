@@ -155,13 +155,11 @@ Size the CPU request with load tests and cap `maxReplicas` to fit the PostgreSQL
 [budget](#postgresql-connection-budget): at the default pool size, five Pods can exhaust
 PostgreSQL's default limit of 100 connections, so the example sets `DATABASE_POOL_SIZE="4"`.
 When enabling the HPA on an existing release, plan for a possible brief drop to one replica as Helm
-removes the fixed replica count. For a database upgrade that requires downtime, disable the HPA
-(`autoscaling.enabled=false`) and set a fixed `replicaCount` in your values first, then scale the
-Deployment to zero with `kubectl -n logto scale deployment/logto --replicas=0` and wait for all old
-Pods to exit. Then run `helm upgrade` with the desired replica count. Do not add
-`--force-conflicts` by default. Only consider it for a Helm 4 server-side apply conflict if you
-have inspected the conflict and the database migration state and still need to override it; do not
-blindly rerun the migration. See [Upgrade](#upgrade).
+removes the fixed replica count. After a manual scale to zero, the HPA stops scaling the
+Deployment, and with autoscaling still enabled the chart does not render `spec.replicas`;
+`helm upgrade` can succeed while leaving Logto at zero Pods. For a database upgrade that requires
+downtime, disable the HPA (`autoscaling.enabled=false`) and set a fixed `replicaCount`, then follow
+the downtime steps in [Upgrade](#upgrade).
 
 ## PostgreSQL connection budget
 
