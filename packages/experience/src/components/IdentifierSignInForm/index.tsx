@@ -26,13 +26,20 @@ type Props = {
   // eslint-disable-next-line react/boolean-prop-naming
   readonly autoFocus?: boolean;
   readonly signInMethods: SignIn['methods'];
+  /** The ID of the element that describes the identifier input. */
+  readonly identifierDescriptionId?: string;
 };
 
 type FormState = {
   identifier: IdentifierInputValue;
 };
 
-const IdentifierSignInForm = ({ className, autoFocus, signInMethods }: Props) => {
+const IdentifierSignInForm = ({
+  className,
+  autoFocus,
+  signInMethods,
+  identifierDescriptionId,
+}: Props) => {
   const { t } = useTranslation();
   const { errorMessage, clearErrorMessage, onSubmit } = useOnSubmit(signInMethods);
   const { termsValidation, agreeToTermsPolicy } = useTerms();
@@ -140,6 +147,7 @@ const IdentifierSignInForm = ({ className, autoFocus, signInMethods }: Props) =>
             autoFocus={autoFocus}
             className={styles.inputField}
             {...field}
+            aria-describedby={identifierDescriptionId}
             isDanger={!!errors.identifier || !!errorMessage}
             errorMessage={errors.identifier?.message}
             enabledTypes={enabledSignInMethods}
