@@ -82,7 +82,7 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
     ApplicationType.Traditional,
     ApplicationType.Protected,
   ].includes(data.type);
-  const hasProviderTokenAccess = shouldShowProviderTokenAccessTab(data, isDevFeaturesEnabled);
+  const hasProviderTokenAccess = shouldShowProviderTokenAccessTab(data);
   const hasRules = data.type !== ApplicationType.MachineToMachine;
 
   const onSubmit = handleSubmit(

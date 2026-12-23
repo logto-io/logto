@@ -82,14 +82,9 @@ export const getGrantTtlNoticeKey = ({
   }
 };
 
-// Management API retrieval of stored provider access tokens.
 export const shouldShowProviderTokenAccessTab = (
-  application: Pick<ApplicationResponse, 'type' | 'isThirdParty'>,
-  isDevFeaturesEnabled: boolean
-) =>
-  isDevFeaturesEnabled &&
-  application.type === ApplicationType.MachineToMachine &&
-  !application.isThirdParty;
+  application: Pick<ApplicationResponse, 'type' | 'isThirdParty'>
+) => application.type === ApplicationType.MachineToMachine && !application.isThirdParty;
 
 type ProtectedAppMetadataType = ApplicationResponse['protectedAppMetadata'];
 
