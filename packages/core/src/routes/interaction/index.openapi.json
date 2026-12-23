@@ -18,7 +18,7 @@
                     "description": "When organizationConsent is true, limit approvals to the scopes shown in each section. If omitted, all requested scopes that the application still allows remain eligible. An empty map approves no scopes for that section.",
                     "properties": {
                       "user": {
-                        "description": "User-level API scope names by resource indicator. Exclude OIDC and organization scopes."
+                        "description": "User-level API scope names by resource indicator. For registered third-party applications, Logto saves these approvals across sessions separately from organization consent. Exclude OIDC and organization scopes."
                       },
                       "organization": {
                         "description": "New and previously approved scope names for the selected organization by resource indicator. Use urn:logto:resource:organizations for organization permissions. Send an empty map if the user has no organizations; requested organization scopes still go into the session grant only."

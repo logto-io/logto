@@ -14,15 +14,9 @@ import { sql, type CommonQueryMethods } from '@silverhand/slonik';
 import RelationQueries from '#src/utils/RelationQueries.js';
 import { conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
 
-const { table, fields } = convertToIdentifiers(ApplicationUserConsentOrganizations);
-const users = convertToIdentifiers(Users);
+import { lockUserQuery, mergeConsentedResourceScopes } from './application-user-consent-utils.js';
 
-const lockUserQuery = (userId: string) => sql`
-  select id
-  from ${users.table}
-  where ${users.fields.id} = ${userId}
-  for update
-`;
+const { table, fields } = convertToIdentifiers(ApplicationUserConsentOrganizations);
 
 export type ApplicationUserConsentOrganizationScopes = {
   resourceScopes: ConsentedResourceScopes;
@@ -57,26 +51,10 @@ const mergeConsentedScopes = (
     ...incoming.organizationScopes,
   ]).toSorted();
 
-  const resourceIndicators = deduplicate([
-    ...Object.keys(baseResourceScopes),
-    ...Object.keys(incoming.resourceScopes),
-  ]);
-  const resourceScopes = Object.fromEntries(
-    resourceIndicators
-      .map(
-        (indicator) =>
-          [
-            indicator,
-            deduplicate([
-              ...(baseResourceScopes[indicator] ?? []),
-              ...(incoming.resourceScopes[indicator] ?? []),
-            ]).toSorted(),
-          ] as const
-      )
-      .filter(([, scopes]) => scopes.length > 0)
-  );
-
-  return { organizationScopes, resourceScopes };
+  return {
+    organizationScopes,
+    resourceScopes: mergeConsentedResourceScopes(baseResourceScopes, incoming.resourceScopes),
+  };
 };
 
 class ApplicationUserConsentOrganizationsQuery extends RelationQueries<

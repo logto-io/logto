@@ -25,6 +25,7 @@ import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
 
 import { findLegacyRejectedResourceScopes } from './organization-consent.js';
+import { saveUserConsent } from './user-consent.js';
 import { filterAndParseMissingResourceScopes } from './utils.js';
 
 const { InvalidRequest } = errors;
@@ -153,7 +154,7 @@ const validateAndPersistOrganizationConsent = async ({
  */
 export const submitIncrementalOrganizationConsent = async <T extends IRouterParamContext>({
   ctx,
-  tenant: { provider, envSet, queries, libraries },
+  tenant,
   applicationId,
   userId,
   organizationIds,
@@ -170,6 +171,7 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
   missingOIDCScope: string[];
   allMissingResourceScopes: Record<string, string[]>;
 }): Promise<string> => {
+  const { provider, envSet, queries, libraries } = tenant;
   const {
     interactionDetails,
     interactionDetails: {
@@ -210,11 +212,14 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
     boundOrganizationIdParam: boundOrganizationId,
   });
 
+  const userResourceScopes = getApprovedUserResourceScopes(
+    missingUserResourceScopes,
+    approvedScopes?.user
+  );
+  await saveUserConsent(tenant, applicationId, userId, { userResourceScopes });
+
   const resourceScopesToGrant = buildIncrementalConsentResourceScopesToGrant({
-    userResourceScopes: getApprovedUserResourceScopes(
-      missingUserResourceScopes,
-      approvedScopes?.user
-    ),
+    userResourceScopes,
     requestedOrgScopes,
   });
 

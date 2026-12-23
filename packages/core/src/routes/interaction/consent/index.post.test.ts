@@ -48,6 +48,7 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
         missingOIDCScope: [UserScope.Profile],
         missingResourceScopes: {
           [apiResource.indicator]: [personalScope.name, orgApiReadScope.name],
+          [ReservedResource.Organization]: [orgReadScope.name],
         },
       },
     });
@@ -59,6 +60,14 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ redirectTo: 'https://client.example.com/resume' });
+    expect(spies.upsertUserConsentedScopes).toHaveBeenCalledWith({
+      applicationId: thirdPartyApp.id,
+      userId: mockUser.id,
+      resourceScopes: { [apiResource.indicator]: [personalScope.name] },
+    });
+    expect(spies.upsertUserConsentedScopes.mock.invocationCallOrder[0]).toBeLessThan(
+      consentMock.mock.invocationCallOrder[0] ?? 0
+    );
     expect(spies.upsertConsentedScopes).toHaveBeenCalledWith(
       {
         applicationId: thirdPartyApp.id,
@@ -95,7 +104,7 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
   });
 
   it('limits each section to requested, still enabled scopes listed there', async () => {
-    const { requester, spies } = setupConsentRouteTest({
+    const { requester, spies, libraries } = setupConsentRouteTest({
       interactionParams: {
         scope: [
           UserScope.Organizations,
@@ -115,6 +124,10 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
         },
       },
     });
+    // The same API scope is enabled in both sections but approved only for the organization.
+    jest
+      .spyOn(libraries.applications, 'getApplicationUserConsentResourceScopes')
+      .mockResolvedValue([{ resource: apiResource, scopes: [personalScope, orgApiReadScope] }]);
 
     const response = await requester.post('/interaction/consent').send({
       organizationConsent: true,
@@ -133,6 +146,11 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     });
 
     expect(response.status).toBe(200);
+    expect(spies.upsertUserConsentedScopes).toHaveBeenCalledWith({
+      applicationId: thirdPartyApp.id,
+      userId: mockUser.id,
+      resourceScopes: { [apiResource.indicator]: [personalScope.name] },
+    });
     expect(spies.upsertConsentedScopes).toHaveBeenCalledWith(
       expect.objectContaining({
         organizationId: orgA.id,
@@ -175,6 +193,7 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
       organizations: [{ id: orgA.id, missingResourceScopes: [], consentedResourceScopes: [] }],
     });
     expect(spies.upsertConsentedScopes).not.toHaveBeenCalled();
+    expect(spies.upsertUserConsentedScopes).not.toHaveBeenCalled();
 
     const response = await requester.post('/interaction/consent').send({
       organizationConsent: true,
@@ -183,6 +202,11 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     });
 
     expect(response.status).toBe(200);
+    expect(spies.upsertUserConsentedScopes).toHaveBeenCalledWith({
+      applicationId: thirdPartyApp.id,
+      userId: mockUser.id,
+      resourceScopes: {},
+    });
     expect(spies.upsertConsentedScopes).toHaveBeenCalledWith(
       expect.objectContaining({ organizationScopes: [], resourceScopes: {} }),
       expect.anything()
@@ -278,6 +302,7 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     expect(response.status).toBe(403);
     expect(response.body).toMatchObject({ code: 'organization.require_membership' });
     expect(spies.upsertConsentedScopes).not.toHaveBeenCalled();
+    expect(spies.upsertUserConsentedScopes).not.toHaveBeenCalled();
   });
 
   it('leaves organization consent unwritten when a requested resource was deleted before submission', async () => {
@@ -345,6 +370,11 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     });
 
     expect(legacyResponse.status).toBe(200);
+    expect(omitted.spies.upsertUserConsentedScopes).toHaveBeenCalledWith({
+      applicationId: thirdPartyApp.id,
+      userId: mockUser.id,
+      resourceScopes: {},
+    });
     expect(omitted.spies.upsertConsentedScopes).not.toHaveBeenCalled();
     expect(omitted.spies.insertConsentOrganizations).toHaveBeenCalled();
     expect(consentMock).toHaveBeenCalledWith(
@@ -374,6 +404,7 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
 
     expect(flagOffResponse.status).toBe(200);
     expect(flagOff.spies.upsertConsentedScopes).not.toHaveBeenCalled();
+    expect(flagOff.spies.upsertUserConsentedScopes).not.toHaveBeenCalled();
     expect(flagOff.spies.insertConsentOrganizations).toHaveBeenCalled();
   });
 

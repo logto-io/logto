@@ -1,15 +1,23 @@
 import { UserScope } from '@logto/core-kit';
+import { assert, assertEnv } from '@silverhand/essentials';
+import { createInterceptorsPreset, createPool } from '@silverhand/slonik';
 
+import { getUserApplicationGrants } from '#src/api/admin-user.js';
 import { assignUserConsentScopes } from '#src/api/application-user-consent-scope.js';
 import { consent, getConsentInfo } from '#src/api/interaction.js';
 import { assignUsersToRole, createRole, deleteRole } from '#src/api/role.js';
 import { createScope } from '#src/api/scope.js';
+import { findUserConsent } from '#src/helpers/session.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
 import { devFeatureTest, getAccessTokenPayload, randomString } from '#src/utils.js';
 
 import {
+  authorize,
   createIncrementalOrgConsentFixture,
+  expectCode,
+  expectConsentPage,
   extractScopeNames,
+  followRedirect,
 } from './incremental-org-consent.helpers.js';
 
 beforeAll(async () => {
@@ -17,6 +25,69 @@ beforeAll(async () => {
 });
 
 devFeatureTest.describe('incremental organization consent personal scopes', () => {
+  it('keeps organization approval separate and merges legacy and incremental user approvals across sessions', async () => {
+    const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
+    const { user, resource1, scope1Read, scope1Write, app, organizationApi } = fixture;
+    const resources = [resource1.indicator];
+    const pool = await createPool(assertEnv('DB_URL'), {
+      interceptors: createInterceptorsPreset(),
+    });
+    const readConsent = async () => findUserConsent(pool, app.id, user.id);
+
+    try {
+      const engineering = await organizationApi.create({ name: `Engineering:${randomString()}` });
+      await organizationApi.addUsers(engineering.id, [user.id]);
+      const laptop = await fixture.signInToConsent({
+        resources,
+        scopes: [UserScope.Organizations, scope1Read.name],
+      });
+      await expect(readConsent()).resolves.toBeNull();
+      const initial = await laptop.send(consent, {
+        organizationConsent: true,
+        organizationIds: [engineering.id],
+        approvedScopes: { user: {}, organization: { [resource1.indicator]: [scope1Read.name] } },
+      });
+      await laptop.resumeAuthorization(initial.redirectTo);
+
+      const first = await readConsent();
+      const { grants } = await getUserApplicationGrants(user.id, 'thirdParty');
+      const grant = grants.find(({ payload }) => payload.clientId === app.id);
+      assert(first && grant, new Error('Expected both the user consent and the session Grant'));
+      expect(first.resourceScopes).toEqual({});
+      expect(first.createdAt).toBeLessThanOrEqual(grant.payload.iat * 1000);
+
+      // A custom page sends no section lists. The shared Grant already covers read via Engineering.
+      await assignUserConsentScopes(app.id, { resourceScopes: [scope1Read.id, scope1Write.id] });
+      expectConsentPage(
+        await authorize(laptop, app.id, {
+          resources,
+          scopes: [scope1Read.name],
+          prompt: 'consent',
+        }),
+        app.id
+      );
+      const legacy = await laptop.send(consent, {});
+      expectCode(await followRedirect(laptop, legacy.redirectTo));
+      await expect(readConsent()).resolves.toEqual({
+        createdAt: first.createdAt,
+        resourceScopes: { [resource1.indicator]: [scope1Read.name] },
+      });
+
+      const phone = await fixture.signInToConsent({ resources, scopes: [scope1Write.name] });
+      const incremental = await phone.send(consent, {
+        organizationConsent: true,
+        approvedScopes: { user: { [resource1.indicator]: [scope1Write.name] }, organization: {} },
+      });
+      expectCode(await followRedirect(phone, incremental.redirectTo));
+      await expect(readConsent()).resolves.toEqual({
+        createdAt: first.createdAt,
+        resourceScopes: { [resource1.indicator]: [scope1Read.name, scope1Write.name] },
+      });
+    } finally {
+      await Promise.all([pool.end(), fixture.cleanUp()]);
+    }
+  });
+
   it('shows app-enabled personal scopes without a global role so an organization approval never stands in for a personal one', async () => {
     const fixture = await createIncrementalOrgConsentFixture('incremental-org-personal');
     const { user, resource1, app, organizationApi } = fixture;

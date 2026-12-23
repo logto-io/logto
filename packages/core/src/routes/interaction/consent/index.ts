@@ -19,7 +19,7 @@ import koaGuard from '#src/middleware/koa-guard.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
 import { mergeResourceScopeRecords } from '#src/oidc/legacy-grant-rejection.js';
-import { isThirdPartyApplication } from '#src/oidc/resource.js';
+import { resolveIsThirdPartyApplication } from '#src/oidc/resource.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -31,6 +31,7 @@ import {
   findLegacyRejectedResourceScopes,
   resolveOrganizationConsentInfo,
 } from './organization-consent.js';
+import { saveUserConsent } from './user-consent.js';
 import {
   buildResourceScopesToGrant,
   buildResourceScopesToReject,
@@ -76,7 +77,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
 
       const {
         session,
-        params: { client_id: applicationId, redirect_uri: redirectUri, scope },
+        params: { client_id: applicationId, redirect_uri: redirectUri, scope, resource },
         prompt,
       } = interactionDetails;
 
@@ -105,12 +106,12 @@ export default function consentRoutes<T extends IRouterParamContext>(
       });
 
       // DEV: Incremental organization consent
-      if (
+      const isIncrementalConsentEnabled =
         EnvSet.values.isDevFeaturesEnabled &&
-        organizationConsent === true &&
         !treatAsCimdClient &&
-        (await isThirdPartyApplication(queries, applicationId))
-      ) {
+        (await resolveIsThirdPartyApplication(queries, applicationId));
+
+      if (isIncrementalConsentEnabled && organizationConsent === true) {
         ctx.body = {
           redirectTo: await submitIncrementalOrganizationConsent({
             ctx,
@@ -196,6 +197,10 @@ export default function consentRoutes<T extends IRouterParamContext>(
         resourceScopesToGrant,
         treatAsCimdClient
       );
+
+      if (isIncrementalConsentEnabled) {
+        await saveUserConsent(tenant, applicationId, userId, { scope, resource });
+      }
 
       const redirectTo = await consent({
         ctx,
