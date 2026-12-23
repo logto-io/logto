@@ -195,6 +195,8 @@ const application_details = {
       'Habilita la experiencia de inicio de sesión a nivel de aplicación y configura el branding específico de la aplicación. Si está deshabilitado, se utilizará la experiencia de inicio de sesión omni.',
     app_level_sie_switch_with_terms:
       'Habilita la experiencia de inicio de sesión a nivel de aplicación para personalizar el branding y los términos de esta aplicación. Si está deshabilitado, se utilizará la experiencia de inicio de sesión omni.',
+    app_level_sie_no_overrides:
+      'Personaliza al menos una opción a continuación para guardar. Para usar la experiencia de inicio de sesión omni, desactiva este interruptor.',
     more_info: 'Más información',
     more_info_description:
       'Ofrece a los usuarios más detalles sobre tu aplicación en la pantalla de consentimiento.',

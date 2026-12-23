@@ -192,6 +192,8 @@ const application_details = {
       'Włącz doświadczenie logowania na poziomie aplikacji i ustaw branding specyficzny dla aplikacji. Jeśli jest wyłączony, używane będzie doświadczenie omni sign-in.',
     app_level_sie_switch_with_terms:
       'Włącz doświadczenie logowania na poziomie aplikacji, aby dostosować branding i warunki dla tej aplikacji. Jeśli jest wyłączone, używane będzie doświadczenie omni sign-in.',
+    app_level_sie_no_overrides:
+      'Aby zapisać, dostosuj co najmniej jedno ustawienie poniżej. Aby używać doświadczenia omni sign-in, wyłącz ten przełącznik.',
     more_info: 'Więcej informacji',
     more_info_description:
       'Zaoferuj użytkownikom więcej szczegółów na temat Twojej aplikacji na ekranie zgody.',

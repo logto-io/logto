@@ -179,6 +179,8 @@ const application_details = {
       '啟用應用程式級別的登入體驗並設置應用程式特定的品牌推廣。禁用後，將使用全方位的登入體驗。',
     app_level_sie_switch_with_terms:
       '啟用應用程式級別的登入體驗，為此應用程式自訂品牌和條款。如禁用，將使用全方位的登入體驗。',
+    app_level_sie_no_overrides:
+      '請至少自訂以下一項設定後再儲存。如需使用全方位的登入體驗，請關閉此開關。',
     more_info: '更多資訊',
     more_info_description: '在同意屏幕上提供有關您應用程式的更多詳細資訊。',
     display_name: '顯示名稱',

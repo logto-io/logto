@@ -23,6 +23,25 @@ export const getInitialApplicationColor = (color: Color): PartialColor => {
 };
 
 /**
+ * The app-level sign-in experience has no stored on/off state: it is on when any override is set.
+ */
+export const hasAppLevelOverrides = ({
+  branding,
+  color,
+  customCss,
+  termsOfUseUrl,
+  privacyPolicyUrl,
+  agreeToTermsPolicy,
+}: Partial<ApplicationSignInExperience>): boolean =>
+  [
+    ...Object.values(branding ?? {}),
+    ...Object.values(color ?? {}),
+    customCss,
+    // App-level terms configuration is still in development.
+    ...(isDevFeaturesEnabled ? [termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy] : []),
+  ].some(Boolean);
+
+/**
  * Format the form data to match the API request body
  * - Omit `applicationId` and `tenantId` from the request body
  * - Remove the empty `logoUrl` and `darkLogoUrl` fields in the `branding` object
@@ -73,3 +92,17 @@ export const formatFormToSubmitData = (
         }),
   };
 };
+
+/**
+ * Whether the switch is on with nothing customized. Saving in this state would turn it back off.
+ */
+export const isMissingAppLevelOverrides = (
+  data: ApplicationSignInExperienceForm,
+  isThirdParty: boolean,
+  tenantColor?: Color
+): boolean =>
+  // App-level terms configuration is still in development.
+  isDevFeaturesEnabled &&
+  !isThirdParty &&
+  data.isAppLevelSieEnabled &&
+  !hasAppLevelOverrides(formatFormToSubmitData(data, isThirdParty, tenantColor));

@@ -195,6 +195,8 @@ const application_details = {
       'Ative a experiência de login ao nível do aplicativo e configure o branding específico do aplicativo. Se desativado, a experiência de login omnicanal será usada.',
     app_level_sie_switch_with_terms:
       'Ative a experiência de login ao nível do aplicativo para personalizar o branding e os termos deste aplicativo. Se desativado, a experiência de login omnicanal será usada.',
+    app_level_sie_no_overrides:
+      'Personalize pelo menos uma configuração abaixo para salvar. Para usar a experiência de login omnicanal, desative esta opção.',
     more_info: 'Mais informações',
     more_info_description:
       'Ofereça aos usuários mais detalhes sobre sua aplicação na tela de consentimento.',
