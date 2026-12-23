@@ -106,11 +106,9 @@ const defaultWallet: MessagingWallet = {
   emailDailySpendMicroUsd: 0,
   emailDailySpendLimitMicroUsd: null,
   usageDate: '2026-12-14',
-  topUpFee: {
+  topUpLimits: {
     topUpMinAmountCents: 1000,
     topUpMaxAmountCents: 500_000,
-    platformFeeRateBps: 550,
-    platformFeeMinCents: 80,
   },
 };
 
@@ -174,7 +172,6 @@ beforeEach(() => {
             id: 'top-up',
             stripeCheckoutSessionId: 'cs_1',
             amountMicroUsd: 20_000_000,
-            feeMicroUsd: 1_100_000,
             stripeInvoiceId: null,
             createdAt: '2026-12-10T08:30:00Z',
           },

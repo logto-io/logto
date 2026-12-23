@@ -28,8 +28,6 @@ const tenants = {
       'Przedpłacone środki na wbudowaną usługę SMS. Opłacone środki nie wygasają.',
     top_up: 'Doładuj',
     amount: 'Środki do dodania (USD)',
-    platform_fee: 'Opłata za platformę',
-    total: 'Suma przed opodatkowaniem',
     checkout: 'Przejdź do płatności',
     amount_error: 'Wpisz kwotę od {{min}} do {{max}}, z maksymalnie dwoma miejscami po przecinku.',
     checkout_pending:
@@ -52,8 +50,7 @@ const tenants = {
     pricing: 'Zasięg i ceny SMS',
     pricing_description:
       'Plany Pro i Enterprise umożliwiają wysyłanie SMS-ów. Za każdy SMS przyjęty do wysyłki płacisz bez marży za usługę Twilio Verify i dostarczenie wiadomości przez operatora. Po konfiguracji włącz wybrane kraje.',
-    pricing_example:
-      'Minimalne doładowanie: {{minimum}}. Na przykład za {{credit}} środków i {{fee}} opłaty platformowej zapłacisz {{total}} przed opodatkowaniem.',
+    minimum_top_up: 'Minimalne doładowanie: {{minimum}}.',
     search_countries: 'Szukaj według kraju, regionu lub numeru kierunkowego',
     enabled_count: 'Włączone: {{total}}',
     enabled_count_unsaved: 'Włączone: {{total}} (niezapisane)',

@@ -24,11 +24,9 @@ jest.mock('@/cloud/hooks/use-messaging', () => ({
       emailDailySpendMicroUsd: 0,
       emailDailySpendLimitMicroUsd: null,
       usageDate: '2026-12-14',
-      topUpFee: {
+      topUpLimits: {
         topUpMinAmountCents: 1000,
         topUpMaxAmountCents: 500_000,
-        platformFeeRateBps: 550,
-        platformFeeMinCents: 80,
       },
     },
     mutate: jest.fn(),

@@ -28,8 +28,6 @@ const tenants = {
       '組み込み SMS サービス用のプリペイドクレジットです。購入したクレジットに有効期限はありません。',
     top_up: 'チャージ',
     amount: '追加するクレジット（USD）',
-    platform_fee: 'プラットフォーム手数料',
-    total: '税抜合計',
     checkout: '支払いへ進む',
     amount_error: '{{min}} から {{max}} までの金額を、小数点以下 2 桁以内で入力してください。',
     checkout_pending:
@@ -52,8 +50,7 @@ const tenants = {
     pricing: 'SMS の対応地域と料金',
     pricing_description:
       'Pro と Enterprise で SMS を利用できます。送信が受け付けられた SMS 1 通ごとに、Twilio Verify の利用料と通信事業者の配信料を実費で請求します。設定後に送信先を有効にしてください。',
-    pricing_example:
-      '最低チャージ額は {{minimum}} です。例えば、{{credit}} のクレジットにプラットフォーム手数料 {{fee}} が加わり、税抜合計は {{total}} です。',
+    minimum_top_up: '最低チャージ額は {{minimum}} です。',
     search_countries: '国、地域、国際電話番号の国コードで検索',
     enabled_count: '{{total}} 件が有効',
     enabled_count_unsaved: '{{total}} 件が有効（未保存）',

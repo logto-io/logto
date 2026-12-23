@@ -28,8 +28,6 @@ const tenants = {
       'Créditos pré-pagos para o serviço de SMS integrado. Os créditos pagos não expiram.',
     top_up: 'Carregar',
     amount: 'Créditos a adicionar (USD)',
-    platform_fee: 'Taxa da plataforma',
-    total: 'Total antes de impostos',
     checkout: 'Continuar para o pagamento',
     amount_error: 'Introduza um montante entre {{min}} e {{max}}, com até duas casas decimais.',
     checkout_pending:
@@ -52,8 +50,7 @@ const tenants = {
     pricing: 'Cobertura e preços de SMS',
     pricing_description:
       'Os planos Pro e Enterprise permitem enviar SMS. Por cada SMS aceite para envio, paga a taxa do Twilio Verify e o custo de entrega do operador, sem acréscimo. Ative os destinos após a configuração.',
-    pricing_example:
-      'Carregamento mínimo: {{minimum}}. Por exemplo, {{credit}} em créditos mais {{fee}} de taxa da plataforma totalizam {{total}} antes de impostos.',
+    minimum_top_up: 'Carregamento mínimo: {{minimum}}.',
     search_countries: 'Pesquisar por país, região ou indicativo telefónico',
     enabled_count: 'Ativados: {{total}}',
     enabled_count_unsaved: 'Ativados: {{total}} (não guardado)',

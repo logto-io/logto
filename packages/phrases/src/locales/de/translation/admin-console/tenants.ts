@@ -28,8 +28,6 @@ const tenants = {
       'Prepaid-Guthaben für den integrierten SMS-Dienst. Bezahltes Guthaben verfällt nicht.',
     top_up: 'Aufladen',
     amount: 'Guthaben hinzufügen (USD)',
-    platform_fee: 'Plattformgebühr',
-    total: 'Gesamtbetrag vor Steuern',
     checkout: 'Weiter zur Zahlung',
     amount_error:
       'Gib einen Betrag zwischen {{min}} und {{max}} mit bis zu zwei Nachkommastellen ein.',
@@ -53,8 +51,7 @@ const tenants = {
     pricing: 'SMS-Abdeckung und Preise',
     pricing_description:
       'Mit Pro und Enterprise kannst du SMS senden. Für jede zum Versand angenommene SMS zahlst du die Gebühr für Twilio Verify und die Zustellkosten des Mobilfunkanbieters ohne Aufschlag. Aktiviere nach der Einrichtung die Zielländer.',
-    pricing_example:
-      'Mindestaufladung: {{minimum}}. Beispiel: Für {{credit}} Guthaben und {{fee}} Plattformgebühr zahlst du {{total}} vor Steuern.',
+    minimum_top_up: 'Mindestaufladung: {{minimum}}.',
     search_countries: 'Nach Land, Region oder Vorwahl suchen',
     enabled_count: '{{total}} aktiviert',
     enabled_count_unsaved: '{{total}} aktiviert (nicht gespeichert)',

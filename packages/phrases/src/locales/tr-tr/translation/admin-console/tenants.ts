@@ -28,8 +28,6 @@ const tenants = {
       'Yerleşik SMS hizmeti için ön ödemeli krediler. Satın alınan kredilerin süresi dolmaz.',
     top_up: 'Bakiye yükle',
     amount: 'Eklenecek kredi (USD)',
-    platform_fee: 'Platform ücreti',
-    total: 'Vergi öncesi toplam',
     checkout: 'Ödemeye devam et',
     amount_error: '{{min}} ile {{max}} arasında, en fazla iki ondalık basamaklı bir tutar girin.',
     checkout_pending: 'Ödeme hâlâ işleniyor olabilir. Ödeme onaylandığında bakiyeniz güncellenir.',
@@ -51,8 +49,7 @@ const tenants = {
     pricing: 'SMS kapsamı ve fiyatları',
     pricing_description:
       'Pro ve Enterprise planlarında SMS gönderilebilir. Gönderim için kabul edilen her SMS için Twilio Verify ücretini ve operatörün iletim maliyetini ek ücret olmadan ödersiniz. Kurulumdan sonra hedef ülkeleri etkinleştirin.',
-    pricing_example:
-      'Minimum yükleme: {{minimum}}. Örneğin, {{credit}} kredi ve {{fee}} platform ücreti için vergi öncesi toplam {{total}} ödersiniz.',
+    minimum_top_up: 'Minimum yükleme: {{minimum}}.',
     search_countries: 'Ülke, bölge veya telefon koduna göre ara',
     enabled_count: 'Etkin: {{total}}',
     enabled_count_unsaved: 'Etkin: {{total}} (kaydedilmedi)',
