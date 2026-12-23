@@ -1,3 +1,4 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { useState } from 'react';
 
@@ -6,7 +7,6 @@ import CaretFolded from '@/assets/icons/caret-folded.svg?react';
 import Checkbox from '@/ds-components/Checkbox';
 import IconButton from '@/ds-components/IconButton';
 import { Ring as Spinner } from '@/ds-components/Spinner';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import SourceDataItem from '../SourceDataItem';
 import { type DataEntry, type DataGroup, type SelectedDataEntry } from '../type';

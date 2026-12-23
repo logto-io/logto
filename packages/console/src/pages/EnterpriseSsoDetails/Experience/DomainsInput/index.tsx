@@ -1,4 +1,5 @@
 import { type AdminConsoleKey } from '@logto/phrases';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { generateStandardShortId } from '@logto/shared/universal';
 import { conditional, type Nullable } from '@silverhand/essentials';
 import classNames from 'classnames';
@@ -10,7 +11,6 @@ import Close from '@/assets/icons/close.svg?react';
 import { useReadOnlyField } from '@/contexts/ReadOnlyFieldScope';
 import IconButton from '@/ds-components/IconButton';
 import Tag from '@/ds-components/Tag';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import { domainRegExp } from './consts';
 import styles from './index.module.scss';

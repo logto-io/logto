@@ -1,3 +1,4 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { type Nullable } from '@silverhand/essentials';
 import classNames from 'classnames';
 import React, {
@@ -12,7 +13,6 @@ import React, {
 
 import { GuideContext } from '@/components/Guide';
 import useScroll from '@/hooks/use-scroll';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import Sample from '../Sample';
 import { type Props as StepProps } from '../Step';

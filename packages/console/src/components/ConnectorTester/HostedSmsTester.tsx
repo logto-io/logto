@@ -1,4 +1,5 @@
 import { ServiceConnector } from '@logto/connector-kit';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { trySafe } from '@silverhand/essentials';
 import { HTTPError } from 'ky';
 import { useContext, useEffect, useState } from 'react';
@@ -18,7 +19,6 @@ import TextInput from '@/ds-components/TextInput';
 import useApi, { useGlobalRequestErrorHandler } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import { SmsDestinationsContext } from '@/pages/ConnectorDetails/SmsSummary/SmsDestinationsContext';
-import { onKeyDownHandler } from '@/utils/a11y';
 import { trySubmitSafe } from '@/utils/form';
 import { formatMicroUsd } from '@/utils/messaging';
 

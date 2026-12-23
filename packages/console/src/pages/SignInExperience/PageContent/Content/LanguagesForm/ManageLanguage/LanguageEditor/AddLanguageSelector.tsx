@@ -1,5 +1,6 @@
 import type { LanguageTag } from '@logto/language-kit';
 import { languages as uiLanguageNameMapping } from '@logto/language-kit';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import type { ChangeEvent } from 'react';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -10,7 +11,6 @@ import Button from '@/ds-components/Button';
 import DynamicT from '@/ds-components/DynamicT';
 import OverlayScrollbar from '@/ds-components/OverlayScrollbar';
 import TextInput from '@/ds-components/TextInput';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import style from './AddLanguageSelector.module.scss';
 

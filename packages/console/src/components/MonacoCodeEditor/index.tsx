@@ -1,4 +1,5 @@
 import { Theme } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { Editor, useMonaco, type BeforeMount, type OnMount } from '@monaco-editor/react';
 import { type Nullable } from '@silverhand/essentials';
 import classNames from 'classnames';
@@ -7,7 +8,6 @@ import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { useReadOnlyField } from '@/contexts/ReadOnlyFieldScope';
 import CopyToClipboard from '@/ds-components/CopyToClipboard';
 import useTheme from '@/hooks/use-theme';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import CodeRestoreButton from './ActionButton/CodeRestoreButton.js';
 import DashBoard, { type Props as DashboardProps } from './Dashboard';
