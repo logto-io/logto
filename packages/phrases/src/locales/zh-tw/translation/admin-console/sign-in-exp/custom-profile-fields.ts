@@ -80,7 +80,7 @@ const custom_profile_fields = {
     date_format_iso: 'yyyy-MM-dd (國際標準)',
     custom_date_format: '自訂日期格式',
     custom_date_format_placeholder: '輸入自訂日期格式。例如 "MM-dd-yyyy"',
-    custom_date_format_tip: '查看<a>date-fns</a>文件以獲取有效的格式標記。',
+    custom_date_format_tip: '查看<a>date-fns</a>文件以取得有效的格式標記。',
     input_length: '輸入長度',
     value_range: '數值範圍',
     min: '最小值',
