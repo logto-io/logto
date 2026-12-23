@@ -71,6 +71,8 @@ const user = {
   identity_not_exists_in_current_user:
     'The specified identity does not exist in the current user account. Please link the identity before proceeding.',
   passkey_preferred: 'Create a passkey to simplify your sign-in process.',
+  retention_requires_dev_tenant: 'You can only retain users in a Development tenant.',
+  retention_limit_exceeded: 'You can retain up to {{limit}} users per Development tenant.',
 };
 
 export default Object.freeze(user);
