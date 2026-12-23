@@ -1,9 +1,24 @@
 import type { SignIn, SignUp, Mfa } from '@logto/schemas';
-import { ConnectorType, SignInIdentifier, MfaFactor } from '@logto/schemas';
+import {
+  AlternativeSignUpIdentifier,
+  ConnectorType,
+  SignInIdentifier,
+  MfaFactor,
+} from '@logto/schemas';
 
 import RequestError from '#src/errors/RequestError/index.js';
 import assertThat from '#src/utils/assert-that.js';
 import type { LogtoConnector } from '#src/utils/connectors/types.js';
+
+const getSignUpIdentifiers = ({ identifiers, secondaryIdentifiers = [] }: SignUp) =>
+  new Set<SignInIdentifier>([
+    ...identifiers,
+    ...secondaryIdentifiers.flatMap(({ identifier }) =>
+      identifier === AlternativeSignUpIdentifier.EmailOrPhone
+        ? [SignInIdentifier.Email, SignInIdentifier.Phone]
+        : [identifier]
+    ),
+  ]);
 
 export const validateSignIn = (
   signIn: SignIn,
@@ -48,11 +63,17 @@ export const validateSignIn = (
     })
   );
 
+  // Users who sign up without a password can only sign in with a verification code sent to the
+  // identifier they signed up with. Other sign-in identifiers are free to be password-only.
   if (signUp.verify && !signUp.password) {
+    const signUpIdentifiers = getSignUpIdentifiers(signUp);
+
     assertThat(
       signIn.methods.every(
         ({ verificationCode, identifier }) =>
-          verificationCode || identifier === SignInIdentifier.Username
+          verificationCode ||
+          identifier === SignInIdentifier.Username ||
+          !signUpIdentifiers.has(identifier)
       ),
       new RequestError({
         code: 'sign_in_experiences.code_sign_in_must_be_enabled',
