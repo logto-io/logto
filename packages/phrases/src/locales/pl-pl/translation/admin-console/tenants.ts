@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Gotowe',
     paused: 'Wysyłanie SMS-ów wstrzymane. Dzienny limit wynosi 0 USD.',
     limit_reached: 'Osiągnięto dzienny limit SMS-ów.',
+    limit_too_low:
+      'Dzienny limit nie wystarcza na jeden SMS w cenie {{price}}. Ustaw go na co najmniej {{minimum}}.',
     reset: 'Reset o {{time}}',
     available_today: 'Dostępne dzisiaj: {{amount}}',
     balance_only: 'Możesz wydać tylko środki dostępne na koncie.',
@@ -241,6 +243,8 @@ const tenants = {
     title: 'Usuń najemcę',
     description_line1:
       'Czy na pewno chcesz usunąć swojego najemcę "<span>{{name}}</span>" z sufiksem tagu środowiska "<span>{{tag}}</span>"? Tego działania nie można cofnąć i spowoduje ono trwałe usunięcie wszystkich Twoich danych i informacji o najemcy.',
+    messaging_credits:
+      'Masz jeszcze {{balance}} USD środków na wiadomości. Po usunięciu nie będzie można korzystać z tych środków ani wyświetlać faktur w konsoli. Zwrot nie jest automatyczny. Aby go uzyskać, <supportLink>skontaktuj się z pomocą techniczną</supportLink> przed usunięciem najemcy. <invoiceLink>Najpierw zapisz faktury</invoiceLink>.',
     description_line2:
       'Przed usunięciem najemcy, może możemy Ci pomóc. <span><a>Skontaktuj się z nami przez e-mail</a></span>',
     description_line3:

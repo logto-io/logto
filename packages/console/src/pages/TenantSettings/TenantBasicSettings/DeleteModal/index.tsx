@@ -1,10 +1,17 @@
 import classNames from 'classnames';
+import { useContext } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
 
+import { useMessagingWallet } from '@/cloud/hooks/use-messaging';
 import { type TenantResponse } from '@/cloud/types/router';
 import ContactUsPhraseLink from '@/components/ContactUsPhraseLink';
 import { tenantAbbreviatedTagNameMap } from '@/components/TenantEnvTag';
+import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
+import { TenantsContext } from '@/contexts/TenantsProvider';
 import DeleteConfirmModal from '@/ds-components/DeleteConfirmModal';
+import InlineNotification from '@/ds-components/InlineNotification';
+import TextLink from '@/ds-components/TextLink';
+import { formatMicroUsd } from '@/utils/messaging';
 
 import styles from './index.module.scss';
 
@@ -19,6 +26,13 @@ type Props = {
 function DeleteModal({ isOpen, isLoading, onClose, onDelete, tenant }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { name, tag } = tenant;
+  const { isDevTenant } = useContext(TenantsContext);
+  const {
+    currentSubscription: { quotaScope },
+  } = useContext(SubscriptionDataContext);
+  const { data: wallet } = useMessagingWallet();
+  const balanceMicroUsd = wallet?.paidBalanceMicroUsd ?? 0;
+  const hasBillingHistory = !isDevTenant && quotaScope !== 'shared';
 
   return (
     <DeleteConfirmModal
@@ -51,6 +65,29 @@ function DeleteModal({ isOpen, isLoading, onClose, onDelete, tenant }: Props) {
             {t('tenants.delete_modal.description_line2')}
           </Trans>
         </p>
+        {balanceMicroUsd > 0 && (
+          <InlineNotification severity="alert" className={styles.credits}>
+            <Trans
+              components={{
+                supportLink: <ContactUsPhraseLink />,
+                invoiceLink: (
+                  <TextLink
+                    targetBlank
+                    to={
+                      hasBillingHistory
+                        ? '/tenant-settings/billing-history?type=top-ups'
+                        : '/tenant-settings/messaging'
+                    }
+                  />
+                ),
+              }}
+            >
+              {t('tenants.delete_modal.messaging_credits', {
+                balance: formatMicroUsd(balanceMicroUsd),
+              })}
+            </Trans>
+          </InlineNotification>
+        )}
         <p>
           <Trans components={{ span: <span className={styles.bold} /> }}>
             {t('tenants.delete_modal.description_line3', { name })}

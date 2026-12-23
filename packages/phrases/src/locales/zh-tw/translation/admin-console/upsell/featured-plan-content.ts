@@ -7,10 +7,10 @@ const featured_plan_content = {
     free_plan: '{{count, number}} 機器對機器',
     pro_plan: '額外的機器對機器',
   },
-  saml_and_third_party_apps: 'SAML 應用程序和第三方應用程序',
+  saml_and_third_party_apps: 'SAML 應用程式和第三方應用程式',
   third_party_apps: '第三方應用的 IdP',
   mfa: '多因素認證',
-  sso: '企業單點登錄',
+  sso: '企業單點登入',
   role_and_permissions: {
     free_plan: '{{roleCount, number}} 角色和每個角色 {{permissionCount, number}} 權限',
     pro_plan: '無限角色和每個角色權限',

@@ -1,5 +1,6 @@
 import { UserScope } from '@logto/core-kit';
 import {
+  approvedScopesGuard,
   type ConsentInfoResponse,
   consentInfoResponseGuard,
   Organizations,
@@ -40,6 +41,12 @@ import {
 
 const { InvalidClient, InvalidRedirectUri } = errors;
 
+const consentBodyGuard = z.object({
+  organizationIds: z.string().array().optional(),
+  organizationConsent: z.boolean().optional(),
+  approvedScopes: approvedScopesGuard.optional(),
+});
+
 export default function consentRoutes<T extends IRouterParamContext>(
   router: Router<unknown, WithInteractionDetailsContext<T>>,
   tenant: TenantContext
@@ -47,13 +54,15 @@ export default function consentRoutes<T extends IRouterParamContext>(
   const { provider, envSet, queries, libraries } = tenant;
   const consentPath = `${interactionPrefix}/consent`;
 
+  // DEV: Incremental organization consent
+  const body: z.ZodType<z.infer<typeof consentBodyGuard>> = EnvSet.values.isDevFeaturesEnabled
+    ? consentBodyGuard
+    : consentBodyGuard.omit({ approvedScopes: true });
+
   router.post(
     consentPath,
     koaGuard({
-      body: z.object({
-        organizationIds: z.string().array().optional(),
-        organizationConsent: z.boolean().optional(),
-      }),
+      body,
       status: [200, 400, 403, 422],
     }),
     koaAppAccessControl(envSet, libraries),
@@ -61,7 +70,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
       const {
         interactionDetails,
         guard: {
-          body: { organizationIds, organizationConsent },
+          body: { organizationIds, organizationConsent, approvedScopes },
         },
       } = ctx;
 
@@ -109,6 +118,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
             applicationId,
             userId,
             organizationIds,
+            approvedScopes,
             missingOIDCScope,
             allMissingResourceScopes,
           }),

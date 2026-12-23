@@ -1,6 +1,6 @@
 const auth = {
   authorization_header_missing: 'Authorization 請求頭缺失。',
-  authorization_token_type_not_supported: 'Authorization token 類型不支持',
+  authorization_token_type_not_supported: 'Authorization token 類型不支援',
   unauthorized: '未經授權。請檢查憑證及其範圍。',
   forbidden: '禁止訪問。請檢查用戶 role 與權限。',
   expected_role_not_found: '未找到期望的 role。請檢查用戶 role 與權限。',

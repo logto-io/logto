@@ -1,5 +1,6 @@
 import { HTTPError } from 'ky';
-import { type ReactNode, useContext, useState } from 'react';
+import { type ReactNode, useCallback, useContext, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -21,9 +22,10 @@ import InlineNotification from '@/ds-components/InlineNotification';
 import Tag from '@/ds-components/Tag';
 import TextLink from '@/ds-components/TextLink';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
-import { formatMicroUsd } from '@/utils/messaging';
+import { formatMicroUsd, getLimitTooLowValues, getLowestSmsPrice } from '@/utils/messaging';
 
 import Countries from './Countries';
+import { SmsDestinationsContext } from './SmsDestinationsContext';
 import styles from './index.module.scss';
 
 type Props = {
@@ -31,21 +33,18 @@ type Props = {
   readonly children?: ReactNode;
 };
 
-const getWarning = (wallet: MessagingWallet, countries: MessagingCountries) => {
+const getWarning = (wallet: MessagingWallet, lowestPrice?: number) => {
   const { smsDailySpendLimitMicroUsd: limit, smsDailySpendMicroUsd, paidBalanceMicroUsd } = wallet;
   if (limit === 0) {
     return 'paused';
   }
-  const enabled = countries.supportedCountries.filter(
-    ({ countryCode }) =>
-      countries.smsAllowedCountries.includes(countryCode) &&
-      !countries.excludedCountries.includes(countryCode)
-  );
-  if (enabled.length === 0) {
+  if (lowestPrice === undefined) {
     return 'no_countries';
   }
-  const minCost = Math.min(...enabled.map(({ priceMicroUsd }) => priceMicroUsd));
-  if (limit !== null && limit - smsDailySpendMicroUsd < minCost) {
+  if (limit !== null && limit < lowestPrice) {
+    return 'limit_too_low';
+  }
+  if (limit !== null && limit - smsDailySpendMicroUsd < lowestPrice) {
     return 'limit_reached';
   }
   if (paidBalanceMicroUsd === 0) {
@@ -60,7 +59,7 @@ const getWalletLink = (warning: ReturnType<typeof getWarning>, canManageTenant: 
   if (!canManageTenant) {
     return { to: '/tenant-settings/messaging', label: 'tenants.messaging.title' } as const;
   }
-  if (warning === 'paused' || warning === 'limit_reached') {
+  if (warning === 'paused' || warning === 'limit_too_low' || warning === 'limit_reached') {
     return {
       to: '/tenant-settings/subscription?action=limit#messaging-credits',
       label: 'tenants.messaging.edit_limit',
@@ -90,6 +89,26 @@ function SmsSummary({ isDeleted = false, children }: Props) {
   const countries = useMessagingCountries();
   const [draftAllowed, setDraftAllowed] = useState<string[]>();
   const [isSaving, setIsSaving] = useState(false);
+  const [search, setSearch] = useState('');
+  const destinationsRef = useRef<HTMLDivElement>(null);
+
+  const showDestinations = useCallback((countryCode?: string) => {
+    // Render the unfiltered list first, so the row exists when it is looked up.
+    flushSync(() => {
+      setSearch('');
+    });
+    const destinations = destinationsRef.current;
+    const checkbox =
+      countryCode &&
+      destinations?.querySelector<HTMLElement>(`[data-country="${countryCode}"] [role="checkbox"]`);
+    if (checkbox) {
+      checkbox.scrollIntoView({ block: 'center' });
+      checkbox.focus({ preventScroll: true });
+      return;
+    }
+    destinations?.scrollIntoView();
+    destinations?.querySelector('input')?.focus({ preventScroll: true });
+  }, []);
 
   if (!isEligible) {
     return (
@@ -101,7 +120,8 @@ function SmsSummary({ isDeleted = false, children }: Props) {
   }
 
   const error = wallet.error ?? countries.error;
-  const warning = wallet.data && countries.data && getWarning(wallet.data, countries.data);
+  const lowestPrice = countries.data && getLowestSmsPrice(countries.data);
+  const warning = wallet.data && countries.data && getWarning(wallet.data, lowestPrice);
   const link = getWalletLink(warning, canManageTenant);
   const savedAllowed = countries.data?.smsAllowedCountries ?? [];
   const allowed = draftAllowed ?? savedAllowed;
@@ -187,7 +207,10 @@ function SmsSummary({ isDeleted = false, children }: Props) {
               </div>
               {warning && (
                 <InlineNotification severity="alert">
-                  {t(`tenants.messaging.${warning}`)}
+                  {t(
+                    `tenants.messaging.${warning}`,
+                    lowestPrice === undefined ? {} : getLimitTooLowValues(lowestPrice)
+                  )}
                 </InlineNotification>
               )}
             </div>
@@ -196,18 +219,22 @@ function SmsSummary({ isDeleted = false, children }: Props) {
           !error && <FormCardSkeleton />
         )}
         {countries.data && (
-          <div id="sms-destinations">
+          <div ref={destinationsRef}>
             <Countries
               countries={countries.data}
               allowed={allowed}
               isManageable={canManageTenant}
               isSaving={isSaving}
+              search={search}
+              onSearch={setSearch}
               onChange={setDraftAllowed}
             />
           </div>
         )}
         <DraftSmsCountriesContext.Provider value={draftAllowed}>
-          {children}
+          <SmsDestinationsContext.Provider value={showDestinations}>
+            {children}
+          </SmsDestinationsContext.Provider>
         </DraftSmsCountriesContext.Provider>
       </DetailsForm>
       <UnsavedChangesAlertModal hasUnsavedChanges={!isDeleted && isDirty} />

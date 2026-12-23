@@ -19,6 +19,7 @@ const tenants = {
     ready: '就绪',
     paused: '每日限额为 $0，短信发送已暂停。',
     limit_reached: '已达到短信每日限额。',
+    limit_too_low: '每日限额低于一条短信的单价（{{price}}）。请将限额设为至少 {{minimum}}。',
     reset: '每天 {{time}} 重置',
     available_today: '今日可用 {{amount}}',
     balance_only: '消费金额不能超过可用余额。',
@@ -212,6 +213,8 @@ const tenants = {
     title: '删除租户',
     description_line1:
       '您确定要删除您的租户 "<span>{{name}}</span>" 以及环境后缀标签 "<span>{{tag}}</span>" 吗？此操作无法撤销，将永久删除您的所有数据和租户信息。',
+    messaging_credits:
+      '您的消息服务余额还有 {{balance}} USD。删除租户后，您将无法在控制台中使用余额或查看发票。余额不会自动退还，如需退款，请在删除前<supportLink>联系支持团队</supportLink>。请先<invoiceLink>保存发票</invoiceLink>。',
     description_line2:
       '在删除租户之前，也许我们可以帮助您。<span><a>通过电子邮件与我们联系</a></span>',
     description_line3: '如果您确定要继续，请输入租户名称 "<span>{{name}}</span>" 确认。',

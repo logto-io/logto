@@ -3,6 +3,7 @@ import type * as React from 'react';
 import { useState } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
+import { type MessagingWallet } from '@/cloud/types/messaging';
 import HostedSmsTester from '@/components/ConnectorTester/HostedSmsTester';
 import type { EnvTestUtils } from '@/test-utils/env';
 
@@ -11,24 +12,13 @@ import SmsSummary from '.';
 const mockPatch = jest.fn();
 const mockPost = jest.fn();
 const mockCountries = jest.fn();
+const mockWallet = jest.fn<MessagingWallet, never[]>();
 
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/cloud/hooks/use-messaging', () => ({
   useHostedSmsAvailability: () => ({ isEnabled: true, isEligible: true }),
   useMessagingWallet: () => ({
-    data: {
-      hasOwnBillingCustomer: true,
-      paidBalanceMicroUsd: 20_000_000,
-      smsDailySpendMicroUsd: 0,
-      smsDailySpendLimitMicroUsd: 50_000_000,
-      emailDailySpendMicroUsd: 0,
-      emailDailySpendLimitMicroUsd: null,
-      usageDate: '2026-12-14',
-      topUpLimits: {
-        topUpMinAmountCents: 1000,
-        topUpMaxAmountCents: 500_000,
-      },
-    },
+    data: mockWallet(),
     mutate: jest.fn(),
   }),
   useMessagingCountries: () => mockCountries(),
@@ -69,6 +59,24 @@ jest.mock('@/components/SubmitFormChangesActionBar/index.module.scss', () => ({}
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('react-hot-toast', () => ({ toast: { success: jest.fn() } }));
 
+const defaultWallet: MessagingWallet = {
+  hasOwnBillingCustomer: true,
+  paidBalanceMicroUsd: 20_000_000,
+  smsDailySpendMicroUsd: 0,
+  smsDailySpendLimitMicroUsd: 50_000_000,
+  emailDailySpendMicroUsd: 0,
+  emailDailySpendLimitMicroUsd: null,
+  usageDate: '2026-12-14',
+  topUpLimits: {
+    topUpMinAmountCents: 1000,
+    topUpMaxAmountCents: 500_000,
+  },
+};
+
+beforeEach(() => {
+  mockWallet.mockReturnValue(defaultWallet);
+});
+
 const renderCountries = (smsAllowedCountries = ['US']) => {
   const countries = {
     smsAllowedCountries,
@@ -82,7 +90,9 @@ const renderCountries = (smsAllowedCountries = ['US']) => {
   mockPatch.mockReturnValue({ json: async () => countries });
   render(
     <MemoryRouter>
-      <SmsSummary />
+      <SmsSummary>
+        <HostedSmsTester />
+      </SmsSummary>
     </MemoryRouter>
   );
 };
@@ -93,6 +103,16 @@ const search = (value: string) => {
     { target: { value } }
   );
 };
+
+const originalScrollIntoView = HTMLElement.prototype.scrollIntoView;
+
+beforeAll(() => {
+  Reflect.set(HTMLElement.prototype, 'scrollIntoView', jest.fn());
+});
+
+afterAll(() => {
+  Reflect.set(HTMLElement.prototype, 'scrollIntoView', originalScrollIntoView);
+});
 
 it('keeps saved destinations first and preserves edits across label and shared calling code searches', () => {
   renderCountries();
@@ -138,6 +158,36 @@ it('requires explicit removal of a previously enabled destination that lost cove
       json: { smsAllowedCountries: ['CA'] },
     });
   });
+});
+
+it.each([
+  { limit: 0, spent: 0, warning: 'paused' },
+  { limit: 58_299, spent: 0, warning: 'limit_too_low' },
+  { limit: 58_300, spent: 1, warning: 'limit_reached' },
+])(
+  'shows $warning with a link to edit the limit when the limit is $limit and spend is $spent',
+  ({ limit, spent, warning }) => {
+    mockWallet.mockReturnValue({
+      ...defaultWallet,
+      smsDailySpendLimitMicroUsd: limit,
+      smsDailySpendMicroUsd: spent,
+    });
+    renderCountries(['US', 'CA']);
+    expect(
+      screen.getAllByText(`admin_console.tenants.messaging.${warning}`).length
+    ).toBeGreaterThan(0);
+    expect(
+      screen
+        .getByRole('link', { name: 'admin_console.tenants.messaging.edit_limit' })
+        .getAttribute('href')
+    ).toBe('/console/tenant-settings/subscription?action=limit#messaging-credits');
+  }
+);
+
+it('stays ready when only some enabled destinations cost more than the limit', () => {
+  mockWallet.mockReturnValue({ ...defaultWallet, smsDailySpendLimitMicroUsd: 60_000 });
+  renderCountries(['US', 'CA']);
+  expect(screen.getByText('admin_console.tenants.messaging.ready')).not.toBeNull();
 });
 
 const phoneInput = () =>
@@ -242,4 +292,38 @@ describe('test SMS with unsaved destinations', () => {
     expect(send().disabled).toBe(false);
     expect(screen.queryByText(unsavedNotice)).toBeNull();
   });
+});
+
+it('reveals and focuses the blocked country without changing selections', () => {
+  renderCountries(['US']);
+  toggle('United States (US)');
+  fireEvent.change(phoneInput(), { target: { value: '+16132345678' } });
+  search('typo');
+  fireEvent.click(button('connectors.sms.enable'));
+  const canada = screen.getByRole('checkbox', { name: 'Canada (CA)' });
+  expect(document.activeElement).toBe(canada);
+  expect(canada.getAttribute('aria-checked')).toBe('false');
+  expect(
+    screen.getByRole('checkbox', { name: 'United States (US)' }).getAttribute('aria-checked')
+  ).toBe('false');
+});
+
+it('restores the supported countries for an unsupported recipient and keeps selections', () => {
+  renderCountries();
+  toggle('Canada (CA)');
+  fireEvent.change(phoneInput(), { target: { value: '+4915112345678' } });
+  search('+852');
+  expect(screen.queryByRole('checkbox')).toBeNull();
+  fireEvent.click(button('connectors.sms.coverage'));
+  expect(
+    screen
+      .getAllByRole('checkbox')
+      .map((item) => [item.textContent, item.getAttribute('aria-checked')])
+  ).toEqual([
+    ['United States (US)', 'true'],
+    ['Canada (CA)', 'true'],
+  ]);
+  expect(document.activeElement).toBe(
+    screen.getByRole('textbox', { name: 'admin_console.tenants.messaging.search_countries' })
+  );
 });

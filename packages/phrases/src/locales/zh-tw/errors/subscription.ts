@@ -1,6 +1,6 @@
 const subscription = {
   limit_exceeded: '您已達到訂閱計劃的限制。',
-  get_plan_failed: '無法為租戶獲取訂閱計劃。',
+  get_plan_failed: '無法為租戶取得訂閱計劃。',
   tenant_suspended: '租戶已被暫停。 請聯繫您的管理員。',
 };
 

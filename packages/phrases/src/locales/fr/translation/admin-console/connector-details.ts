@@ -9,6 +9,30 @@ const connector_details = {
     "Intégrez des fournisseurs tiers pour une connexion sociale rapide, un lien de compte social, et un accès à l'API.",
   email_connector_settings_description:
     'Intégrez votre fournisseur de services de messagerie pour permettre une inscription et une connexion par e-mail sans mot de passe pour les utilisateurs finaux.',
+  email_sync: {
+    label: 'Désactiver la synchronisation de l’adresse e-mail',
+    description:
+      'Activez cette option pour ne plus synchroniser l’adresse e-mail du fournisseur avec le profil utilisateur.',
+    tips: {
+      'amazon-universal':
+        'Amazon ne précise pas si le champ « email » a été vérifié. Si la synchronisation est désactivée, l’adresse reste uniquement dans « rawData ».',
+      'azuread-universal':
+        'Microsoft Graph ne précise pas si l’attribut « mail » a été vérifié. Un administrateur de l’annuaire peut y saisir n’importe quelle adresse. Si la synchronisation est désactivée, l’adresse reste uniquement dans « rawData ».',
+      'dingtalk-web':
+        'DingTalk ne précise pas si le champ « email » a été vérifié. Si la synchronisation est désactivée, l’adresse reste uniquement dans « rawData ».',
+      'facebook-universal':
+        'Facebook ne précise pas si le champ « email » a été vérifié. Si la synchronisation est désactivée, l’adresse reste uniquement dans « rawData ».',
+      'feishu-web':
+        'Feishu ne précise pas si le champ « email » a été vérifié. Un administrateur du locataire importe cette adresse comme coordonnée. Si la synchronisation est désactivée, l’adresse reste uniquement dans « rawData ».',
+      'naver-universal':
+        'Naver ne précise pas si le champ « email » a été vérifié. L’utilisateur peut indiquer une adresse externe. Si la synchronisation est désactivée, l’adresse reste uniquement dans « rawData ».',
+      'wecom-universal':
+        'WeCom ne précise pas si le champ « email » a été vérifié. Un administrateur ou la synchronisation des contacts peut modifier cette adresse. Si la synchronisation est désactivée, l’adresse reste uniquement dans « rawData ».',
+      oauth2:
+        'OAuth 2.0 ne prévoit aucun moyen standard d’indiquer si l’adresse associée à « email » depuis le point de terminaison des informations utilisateur a été vérifiée. Si la synchronisation est désactivée, l’adresse reste uniquement dans « rawData ».',
+      saml: 'SAML ne prévoit aucun moyen standard d’indiquer si l’attribut associé à « email » dans le mappage du profil (Profile Mapping) a été vérifié. Si la synchronisation est désactivée, l’adresse est exclue du profil synchronisé.',
+    },
+  },
   email_sync_warning:
     'La synchronisation des adresses e-mail est activée. Logto peut associer des comptes par adresse e-mail. Assurez-vous que le fournisseur vérifie que les adresses e-mail appartiennent bien aux utilisateurs.',
   parameter_configuration: 'Configuration des paramètres',

@@ -94,6 +94,104 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     );
   });
 
+  it('limits each section to requested, still enabled scopes listed there', async () => {
+    const { requester, spies } = setupConsentRouteTest({
+      interactionParams: {
+        scope: [
+          UserScope.Organizations,
+          orgReadScope.name,
+          orgWriteScope.name,
+          orgApiReadScope.name,
+          orgApiWriteScope.name,
+          personalScope.name,
+          extraBillingScope.name,
+          'delete:project',
+        ].join(' '),
+      },
+      promptDetails: {
+        missingResourceScopes: {
+          [apiResource.indicator]: [personalScope.name, orgApiReadScope.name],
+          [ReservedResource.Organization]: [orgReadScope.name, orgWriteScope.name],
+        },
+      },
+    });
+
+    const response = await requester.post('/interaction/consent').send({
+      organizationConsent: true,
+      organizationIds: [orgA.id],
+      approvedScopes: {
+        user: {
+          [apiResource.indicator]: [personalScope.name, orgApiWriteScope.name],
+          [ReservedResource.Organization]: [orgWriteScope.name],
+        },
+        organization: {
+          [ReservedResource.Organization]: [orgReadScope.name],
+          [apiResource.indicator]: [orgApiReadScope.name, 'delete:project'],
+          [extraApiResource.indicator]: [extraBillingScope.name],
+        },
+      },
+    });
+
+    expect(response.status).toBe(200);
+    expect(spies.upsertConsentedScopes).toHaveBeenCalledWith(
+      expect.objectContaining({
+        organizationId: orgA.id,
+        organizationScopes: [orgReadScope.name],
+        resourceScopes: { [apiResource.indicator]: [orgApiReadScope.name] },
+      }),
+      expect.anything()
+    );
+    expect(consentMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        resourceScopesToGrant: {
+          [apiResource.indicator]: [personalScope.name, orgApiReadScope.name],
+          [ReservedResource.Organization]: [orgReadScope.name],
+        },
+      })
+    );
+  });
+
+  it('adds no scopes when both sections were empty at GET and scopes are re-enabled before POST', async () => {
+    const { requester, spies, libraries } = setupConsentRouteTest({
+      interactionParams: {
+        scope: `${UserScope.Organizations} ${personalScope.name} ${orgApiReadScope.name}`,
+        organization_id: orgA.id,
+      },
+      promptDetails: {
+        missingResourceScopes: {
+          [apiResource.indicator]: [personalScope.name, orgApiReadScope.name],
+        },
+      },
+    });
+    jest
+      .spyOn(libraries.applications, 'getApplicationUserConsentResourceScopes')
+      .mockResolvedValueOnce([]);
+    jest
+      .spyOn(libraries.applications, 'getApplicationUserConsentOrganizationResourceScopes')
+      .mockResolvedValueOnce([]);
+    const page = await requester.get('/interaction/consent').expect(200);
+    expect(page.body).toMatchObject({
+      missingResourceScopes: [],
+      organizations: [{ id: orgA.id, missingResourceScopes: [], consentedResourceScopes: [] }],
+    });
+    expect(spies.upsertConsentedScopes).not.toHaveBeenCalled();
+
+    const response = await requester.post('/interaction/consent').send({
+      organizationConsent: true,
+      organizationIds: [orgA.id],
+      approvedScopes: { user: {}, organization: {} },
+    });
+
+    expect(response.status).toBe(200);
+    expect(spies.upsertConsentedScopes).toHaveBeenCalledWith(
+      expect.objectContaining({ organizationScopes: [], resourceScopes: {} }),
+      expect.anything()
+    );
+    expect(consentMock).toHaveBeenCalledWith(
+      expect.objectContaining({ resourceScopesToGrant: {}, resourceScopesToReject: {} })
+    );
+  });
+
   it('enforces exact single organization matching organization_id in Bound Mode', async () => {
     const { requester, spies } = setupConsentRouteTest({
       interactionParams: { organization_id: orgA.id },
@@ -153,6 +251,7 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     const zeroOrgResponse = await zeroOrgs.requester.post('/interaction/consent').send({
       organizationConsent: true,
       organizationIds: [],
+      approvedScopes: { user: {}, organization: {} },
     });
 
     expect(zeroOrgResponse.status).toBe(200);
@@ -269,11 +368,26 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     const flagOffResponse = await flagOff.requester.post('/interaction/consent').send({
       organizationConsent: true,
       organizationIds: [orgA.id, orgB.id],
+      // The legacy route must ignore this unknown field, even when it is malformed.
+      approvedScopes: null,
     });
 
     expect(flagOffResponse.status).toBe(200);
     expect(flagOff.spies.upsertConsentedScopes).not.toHaveBeenCalled();
     expect(flagOff.spies.insertConsentOrganizations).toHaveBeenCalled();
+  });
+
+  it('rejects malformed approvedScopes when dev features are enabled', async () => {
+    const { requester, spies } = setupConsentRouteTest();
+    const response = await requester.post('/interaction/consent').send({
+      organizationConsent: true,
+      organizationIds: [orgA.id],
+      approvedScopes: null,
+    });
+
+    expect(response.status).toBe(400);
+    expect(response.body).toMatchObject({ code: 'guard.invalid_input' });
+    expect(spies.upsertConsentedScopes).not.toHaveBeenCalled();
   });
 
   it('grants legacy Grant.rejected scopes the user confirms again', async () => {

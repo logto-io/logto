@@ -4,7 +4,7 @@ const application_details = {
   page_title: '應用詳細資料',
   back_to_applications: '返回全部應用',
   check_guide: '查看指南',
-  settings: '設置',
+  settings: '設定',
   settings_description:
     '「應用程式」是已註冊的軟體或服務，可存取使用者資訊或代表使用者執行操作。應用程式協助 Logto 辨識誰在請求哪些資源，並負責處理登入與授權。請填寫必要欄位以完成驗證。',
   integration: '整合',
@@ -14,7 +14,7 @@ const application_details = {
   service_configuration_description: '在您的服務中完成必要的配置。',
   session: '會話',
   endpoints_and_credentials: '端點與憑證',
-  endpoints_and_credentials_description: '使用以下端點和憑證設置應用程式中的 OIDC 連接。',
+  endpoints_and_credentials_description: '使用以下端點和憑證設定應用程式中的 OIDC 連接。',
   refresh_token_settings: '刷新令牌',
   refresh_token_settings_description: '管理此應用程式的刷新令牌規則。',
   provider_token_access: {
@@ -52,7 +52,7 @@ const application_details = {
   redirect_uri_placeholder: 'https://your.website.com/app',
   redirect_uri_placeholder_native: 'io.logto://callback',
   redirect_uri_tip:
-    '在用戶登錄完成（不論成功與否）後，重新導向的目標 URI。參見 OpenID Connect <a>AuthRequest</a> 以了解更多。',
+    '在用戶登入完成（不論成功與否）後，重新導向的目標 URI。參見 OpenID Connect <a>AuthRequest</a> 以了解更多。',
   mixed_redirect_uri_warning:
     '你的應用程式類型不相容於至少一個重定向 URI。這不符合最佳實踐，我們強烈建議保持重定向 URI 一致。',
   wildcard_redirect_uri_warning:
@@ -65,7 +65,7 @@ const application_details = {
   cors_allowed_origins: 'CORS 允許的來源',
   cors_allowed_origins_placeholder: 'https://your.website.com',
   cors_allowed_origins_tip:
-    '所有重新導向 URI 的來源都將默認被允許。通常不需要對此欄位進行操作。參見 <a>MDN 文件</a> 以了解更多。',
+    '所有重新導向 URI 的來源都將預設被允許。通常不需要對此欄位進行操作。參見 <a>MDN 文件</a> 以了解更多。',
   token_endpoint: 'Token 端點',
   user_info_endpoint: '用戶資訊端點',
   enable_admin_access: '啟用管理訪問',
@@ -76,7 +76,7 @@ const application_details = {
     '啟用此配置將使 Logto 無論在驗證請求中是否提供 prompt=consent，都能始終發放 Refresh Token。然而，除非必要，否則不鼓勵這種做法，因為它與 OpenID Connect 不相容並可能引起問題。',
   refresh_token_ttl: 'Refresh Token 有效期（天數）',
   refresh_token_ttl_tip:
-    'Refresh Token 可用來獲取新的訪問令牌，失效日期之前可用。獲取訪問令牌時，該令牌的期限將被延長至此值。',
+    'Refresh Token 可用來取得新的訪問令牌，失效日期之前可用。取得訪問令牌時，該令牌的期限將被延長至此值。',
   grant_ttl: '授權（Grant）有效期（天）',
   grant_ttl_tip:
     '即使啟用了 Refresh Token 輪換，使用者對此應用程式的授權（Grant）保持有效的最長時間。僅對新建立的授權生效，縮短此值不會縮短或撤銷現有授權。Refresh Token 的實際有效時長取決於以下最先觸發的條件：授權有效期、Refresh Token 有效期、工作階段綁定或明確撤銷。當瀏覽器存在有效的 OIDC 工作階段時，授權有效期不會強制要求定期互動式重新驗證。',
@@ -88,7 +88,7 @@ const application_details = {
     '授權過期後無法繼續使用 Refresh Token，因此 Refresh Token 的實際有效期上限為授權有效期。',
   rotate_refresh_token: '輪換 Refresh Token',
   rotate_refresh_token_label:
-    '啟用此配置將使 Logto 當 Refresh Token 的原始有效期剩下 70% 時或當滿足某些條件時，授予新的 Refresh Token 以獲取新的 Access Token。<a>了解更多</a>',
+    '啟用此配置將使 Logto 當 Refresh Token 的原始有效期剩下 70% 時或當滿足某些條件時，授予新的 Refresh Token 以取得新的 Access Token。<a>了解更多</a>',
   rotate_refresh_token_label_for_public_clients:
     '啟用後，Logto 將為每個令牌請求發放新的刷新令牌。<a>了解更多</a>',
   backchannel_logout: '後台登出',
@@ -115,9 +115,9 @@ const application_details = {
   redirect_uri_required: '至少需要輸入一個重定向 URL。',
   app_domain_description_1: '隨時使用由 Logto 提供動力的 {{domain}} 域，其永久有效。',
   app_domain_description_2: '隨時使用您的域 <domain>{{domain}}</domain>，其永久有效。',
-  custom_rules: '自定義身份驗證規則',
+  custom_rules: '自訂身份驗證規則',
   custom_rules_placeholder: '^/(admin|privacy)/.+$',
-  custom_rules_description: '使用正則表達式設置需要身份驗證的路徑規則。預設: 若留空則全站保護。',
+  custom_rules_description: '使用正則表達式設定需要身份驗證的路徑規則。預設: 若留空則全站保護。',
   authentication_routes: '身份驗證路徑',
   custom_rules_tip:
     "這裡有兩個案例：<ol><li>僅對 '/admin' 和 '/privacy' 路徑進行身份驗證: ^/(admin|privacy)/.*</li><li>排除 JPG 圖片不進行身份驗證: ^(?!.*\\.jpg$).*$</li></ol>",
@@ -125,15 +125,15 @@ const application_details = {
     '使用指定路徑重新導向您的身份驗證按鈕。注意: 這些路徑不可替代。',
   protect_origin_server: '保護您的源伺服器',
   protect_origin_server_description:
-    '確保保護您的源伺服器免受直接訪問。請參閱指南以獲取更多 <a>詳細說明</a>。',
+    '確保保護您的源伺服器免受直接訪問。請參閱指南以取得更多 <a>詳細說明</a>。',
   third_party_settings_description:
-    '使用 OIDC / OAuth 2.0 將第三方應用程序與 Logto 作為你的身份提供者 (IdP) 整合，並提供用戶授權的同意頁面。',
+    '使用 OIDC / OAuth 2.0 將第三方應用程式與 Logto 作為你的身份提供者 (IdP) 整合，並提供用戶授權的同意頁面。',
   session_duration: '會話持續時間（天數）',
   try_it: '試試看',
   no_organization_placeholder: '未找到組織。<a>前往組織</a>',
-  field_custom_data: '自定義資料',
-  field_custom_data_tip: '額外的自定義應用資訊，不在預定義的應用屬性中，例如業務特定的設置和配置。',
-  custom_data_invalid: '自定義資料必須是有效的 JSON 對象',
+  field_custom_data: '自訂資料',
+  field_custom_data_tip: '額外的自訂應用資訊，不在預定義的應用屬性中，例如業務特定的設定和配置。',
+  custom_data_invalid: '自訂資料必須是有效的 JSON 對象',
   access_control: {
     name: '規則',
     title: '存取控制',
@@ -170,12 +170,16 @@ const application_details = {
   },
   branding: {
     name: '品牌',
-    description: '在同意畫面上自訂應用程式的顯示名稱和標誌。',
+    description: '為此應用的登入體驗自訂應用圖標和品牌顏色。',
     description_third_party: '自訂應用程式的顯示名稱和標誌在同意畫面上。',
     app_logo: '應用圖標',
     app_level_sie: '應用層級登入體驗',
     app_level_sie_switch:
-      '啟用應用層級登入體驗，並設置應用特定的品牌。如果禁用，將使用全局登入體驗。',
+      '啟用應用層級登入體驗，並設定應用特定的品牌。如果禁用，將使用全局登入體驗。',
+    app_level_sie_switch_with_terms:
+      '啟用應用層級登入體驗，為此應用程式自訂品牌和條款。如果禁用，將使用全局登入體驗。',
+    app_level_sie_no_overrides:
+      '請至少自訂以下一項設定後再儲存。如需使用全局登入體驗，請關閉此開關。',
     more_info: '更多資訊',
     more_info_description: '在同意畫面上提供有關您的應用程式的更多詳細資訊。',
     display_name: '顯示名稱',
@@ -185,6 +189,12 @@ const application_details = {
     brand_color_dark: '品牌顏色（深色）',
     terms_of_use_url: '應用程式使用條款網址',
     privacy_policy_url: '應用程式隱私政策網址',
+    terms_and_privacy: '條款與隱私',
+    terms_and_privacy_description:
+      '自訂此應用程式的使用條款和隱私政策連結。留空時將使用全局登入體驗設定。',
+    use_omni_agree_to_terms_policy: '使用全局登入體驗設定',
+    agree_to_terms_policy_description:
+      '此策略僅在顯示此應用程式的登入或註冊頁面時生效。已有工作階段的使用者可能會直接登入，而不會再次收到同意提示。',
   },
   permissions: {
     name: '權限',
@@ -235,21 +245,21 @@ const application_details = {
     assign_subtitle:
       '機器對機器應用程式必須具有機器對機器角色才能存取相關的 API 資源。當指派多個角色時，應用程式會獲得所有這些角色的合併權限。',
     assign_role_field: '分配機器對機器角色',
-    role_search_placeholder: '按角色名稱搜索',
+    role_search_placeholder: '按角色名稱搜尋',
     added_text: '{{value, number}} 已添加',
     assigned_app_count: '{{value, number}} 應用程式',
     confirm_assign: '分配機器對機器角色',
     role_assigned: '成功分配角色',
-    search: '按角色名稱、描述或 ID 搜索',
+    search: '按角色名稱、描述或 ID 搜尋',
     empty: '沒有可用的角色',
   },
   secrets: {
     value: '值',
     empty: '應用程式沒有任何秘鑰。',
-    created_at: '創建於',
+    created_at: '建立於',
     expires_at: '到期於',
     never: '從不',
-    create_new_secret: '創建新秘鑰',
+    create_new_secret: '建立新秘鑰',
     delete_confirmation: '此操作無法撤銷。你確定要刪除此秘鑰嗎？',
     deleted: '秘鑰已成功刪除。',
     activated: '秘鑰已成功啟用。',
@@ -258,15 +268,15 @@ const application_details = {
     expired: '已過期',
     expired_tooltip: '此秘鑰已於 {{date}} 過期。',
     create_modal: {
-      title: '創建應用程式秘鑰',
+      title: '建立應用程式秘鑰',
       expiration: '到期',
       expiration_description: '秘鑰將於 {{date}} 到期。',
-      expiration_description_never: '秘鑰不會過期。我們建議設置到期日期以增強安全性。',
+      expiration_description_never: '秘鑰不會過期。我們建議設定到期日期以增強安全性。',
       days: '{{count}} 天',
       days_other: '{{count}} 天',
       years: '{{count}} 年',
       years_other: '{{count}} 年',
-      created: '秘鑰 {{name}} 創建成功。',
+      created: '秘鑰 {{name}} 建立成功。',
     },
     edit_modal: {
       title: '編輯應用程式秘鑰',
@@ -303,9 +313,9 @@ const application_details = {
   saml_idp_authentication: {
     always_force_authn: '始終強制身份驗證',
     always_force_authn_description:
-      '要求使用者每次訪問此應用程式時再次登錄，即使他們已經有 Logto 會話。',
+      '要求使用者每次訪問此應用程式時再次登入，即使他們已經有 Logto 會話。',
     always_force_authn_tip:
-      '啟用時，Logto 總是要求使用者為此應用程式再次登錄。禁用時，除非服務提供者要求新的身份驗證（使用 ForceAuthn），否則會重用現有的 Logto 會話。',
+      '啟用時，Logto 總是要求使用者為此應用程式再次登入。禁用時，除非服務提供者要求新的身份驗證（使用 ForceAuthn），否則會重用現有的 Logto 會話。',
   },
   saml_encryption_config: {
     encrypt_assertion: '加密 SAML 斷言',

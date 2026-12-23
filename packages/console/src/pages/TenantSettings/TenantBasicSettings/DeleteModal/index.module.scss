@@ -11,6 +11,10 @@
     }
   }
 
+  .credits {
+    margin-bottom: _.unit(5);
+  }
+
   .description {
     gap: _.unit(2);
     font: var(--font-body-2);

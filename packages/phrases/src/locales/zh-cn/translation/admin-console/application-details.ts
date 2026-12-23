@@ -171,11 +171,15 @@ const application_details = {
   },
   branding: {
     name: '品牌化',
-    description: '在授权屏幕上自定义应用程序的显示名称和标识。',
+    description: '为此应用的登录体验自定义应用标识和品牌颜色。',
     description_third_party: '自定义应用程序在同意屏幕上的显示名称和标识。',
     app_logo: '应用标识',
     app_level_sie: '应用级别的登录体验',
     app_level_sie_switch: '启用应用级别的登录体验并设置特定品牌。如果禁用，将使用全局登录体验。',
+    app_level_sie_switch_with_terms:
+      '启用应用级别的登录体验，为此应用自定义品牌和条款。如果禁用，将使用全局登录体验。',
+    app_level_sie_no_overrides:
+      '请至少自定义以下一项设置后再保存。如需使用全局登录体验，请关闭此开关。',
     more_info: '更多信息',
     more_info_description: '在授权屏幕上为用户提供关于您的应用程序的更多详细信息。',
     display_name: '显示名称',
@@ -185,6 +189,12 @@ const application_details = {
     brand_color_dark: '品牌颜色（深色）',
     terms_of_use_url: '应用程序使用条款 URL',
     privacy_policy_url: '应用程序隐私政策 URL',
+    terms_and_privacy: '条款与隐私',
+    terms_and_privacy_description:
+      '自定义此应用的使用条款和隐私政策链接。留空时将使用全局登录体验设置。',
+    use_omni_agree_to_terms_policy: '使用全局登录体验设置',
+    agree_to_terms_policy_description:
+      '此策略仅在显示此应用的登录或注册页面时生效。已有会话的用户可能会直接登录，而不会再次收到同意提示。',
   },
   permissions: {
     name: '权限',

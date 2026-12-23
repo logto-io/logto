@@ -17,6 +17,7 @@ import { createMockUtils, pickDefault } from '@logto/shared/esm';
 
 import { mockSocialConnectors } from '#src/__mocks__/connector.js';
 import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
+import { wellConfiguredSsoConnector } from '#src/__mocks__/sso.js';
 import { createMockTrustedDevice } from '#src/__mocks__/trusted-device.js';
 import { mockUser, mockUserWithMfaVerifications } from '#src/__mocks__/user.js';
 import { createMockLogContext } from '#src/test-utils/koa-audit-log.js';
@@ -31,9 +32,11 @@ import { MfaVerificationReason } from './libraries/mfa-verification-decision.js'
 const { jest } = import.meta;
 const { mockEsmWithActual } = createMockUtils(jest);
 
+const mockEnvSetValues = { isDevFeaturesEnabled: false };
+
 await mockEsmWithActual('#src/env-set/index.js', () => ({
   EnvSet: {
-    values: { isDevFeaturesEnabled: false },
+    values: mockEnvSetValues,
   },
 }));
 
@@ -51,6 +54,7 @@ const createInteraction = ({
   headers,
   trustedDeviceValid = false,
   socialConnectorSkipMfa = false,
+  ssoConnectorBypassMfa = true,
 }: {
   user?: User;
   mfa?: Mfa;
@@ -59,6 +63,7 @@ const createInteraction = ({
   headers?: Record<string, string>;
   trustedDeviceValid?: boolean;
   socialConnectorSkipMfa?: boolean;
+  ssoConnectorBypassMfa?: boolean;
 } = {}) => {
   const findDefaultSignInExperience = jest.fn().mockResolvedValue({
     ...mockSignInExperience,
@@ -99,6 +104,18 @@ const createInteraction = ({
     dbEntry: { ...socialConnector.dbEntry, skipMfa: socialConnectorSkipMfa },
   });
 
+  // The setting of the SSO connector only applies with dev features enabled.
+  Reflect.set(mockEnvSetValues, 'isDevFeaturesEnabled', !ssoConnectorBypassMfa);
+  jest
+    .spyOn(tenant.libraries.ssoConnectors, 'getSsoConnectorById')
+    .mockResolvedValue({ ...wellConfiguredSsoConnector, bypassMfa: ssoConnectorBypassMfa });
+  jest
+    .spyOn(tenant.queries.userSsoIdentities, 'findUserSsoIdentityBySsoIdentityId')
+    .mockResolvedValue(null);
+  jest
+    .spyOn(tenant.queries.userSsoIdentities, 'findUserSsoIdentitiesByUserId')
+    .mockResolvedValue([]);
+
   const interactionDetails = {
     jti: 'interaction-id',
     params: { client_id: 'application-id' },
@@ -126,6 +143,42 @@ const createInteraction = ({
   return { experienceInteraction, log, mockAppend };
 };
 
+const ssoInteractionResult = {
+  authenticationProofs: [
+    {
+      id: 'sso-id',
+      factor: AuthenticationFactor.Federated,
+      class: AuthenticationFactorClass.FirstFactor,
+      amr: [AuthenticationMethodReference.Federated],
+      role: AuthenticationProofRole.Identify,
+    },
+  ],
+  verificationRecords: [
+    {
+      id: 'sso-id',
+      type: VerificationType.EnterpriseSso,
+      connectorId: 'sso-connector-id',
+      enterpriseSsoUserInfo: { id: 'sso-user-id' },
+      issuer: 'issuer',
+    },
+  ],
+};
+
+const adaptiveNotTriggeredOptions = {
+  user: { ...mockUserWithMfaVerifications, lastSignInAt: Date.now() },
+  mfa: { policy: MfaPolicy.PromptAtSignInAndSignUpMandatory, factors: [MfaFactor.TOTP] },
+  adaptiveMfaEnabled: true,
+  headers: { 'x-logto-cf-bot-score': '99' },
+};
+
+const optedOutOptions = {
+  user: {
+    ...mockUserWithMfaVerifications,
+    logtoConfig: { [userMfaDataKey]: { skipMfaOnSignIn: true } },
+  },
+  mfa: { policy: MfaPolicy.PromptAtSignInAndSignUp, factors: [MfaFactor.TOTP] },
+};
+
 describe('ExperienceInteraction MFA verification audit log and binding agreement', () => {
   it.each<{
     name: string;
@@ -136,33 +189,47 @@ describe('ExperienceInteraction MFA verification audit log and binding agreement
   }>([
     {
       name: 'ssoExempt: passes both verification and binding',
-      setup: () =>
-        createInteraction({
-          interactionResult: {
-            authenticationProofs: [
-              {
-                id: 'sso-id',
-                factor: AuthenticationFactor.Federated,
-                class: AuthenticationFactorClass.FirstFactor,
-                amr: [AuthenticationMethodReference.Federated],
-                role: AuthenticationProofRole.Identify,
-              },
-            ],
-            verificationRecords: [
-              {
-                id: 'sso-id',
-                type: VerificationType.EnterpriseSso,
-                connectorId: 'sso-connector-id',
-                enterpriseSsoUserInfo: { id: 'sso-user-id' },
-                issuer: 'issuer',
-              },
-            ],
-          },
-        }),
+      setup: () => createInteraction({ interactionResult: ssoInteractionResult }),
       expectedReason: MfaVerificationReason.SsoExempt,
       expectVerificationError: false,
       expectBindingError: false,
     },
+    ...[
+      {
+        name: 'required',
+        options: {},
+        expectedReason: MfaVerificationReason.Required,
+        expectVerificationError: true,
+      },
+      {
+        name: 'userOptedOut',
+        options: optedOutOptions,
+        expectedReason: MfaVerificationReason.UserOptedOut,
+        expectVerificationError: false,
+      },
+      {
+        name: 'adaptiveNotTriggered',
+        options: adaptiveNotTriggeredOptions,
+        expectedReason: MfaVerificationReason.AdaptiveNotTriggered,
+        expectVerificationError: false,
+      },
+      {
+        name: 'trustedDevice',
+        options: { trustedDeviceValid: true },
+        expectedReason: MfaVerificationReason.TrustedDevice,
+        expectVerificationError: false,
+      },
+    ].map(({ name, options, ...expected }) => ({
+      name: `SSO with bypass off follows the tenant policy: ${name}`,
+      setup: () =>
+        createInteraction({
+          ...options,
+          interactionResult: ssoInteractionResult,
+          ssoConnectorBypassMfa: false,
+        }),
+      ...expected,
+      expectBindingError: true,
+    })),
     {
       name: 'socialExempt: passes verification, blocks binding',
       setup: () => {
@@ -257,13 +324,7 @@ describe('ExperienceInteraction MFA verification audit log and binding agreement
     },
     {
       name: 'adaptiveNotTriggered: passes verification, blocks binding',
-      setup: () =>
-        createInteraction({
-          user: { ...mockUserWithMfaVerifications, lastSignInAt: Date.now() },
-          mfa: { policy: MfaPolicy.PromptAtSignInAndSignUpMandatory, factors: [MfaFactor.TOTP] },
-          adaptiveMfaEnabled: true,
-          headers: { 'x-logto-cf-bot-score': '99' },
-        }),
+      setup: () => createInteraction(adaptiveNotTriggeredOptions),
       expectedReason: MfaVerificationReason.AdaptiveNotTriggered,
       expectVerificationError: false,
       expectBindingError: true,
@@ -277,14 +338,7 @@ describe('ExperienceInteraction MFA verification audit log and binding agreement
     },
     {
       name: 'userOptedOut: passes verification, blocks binding',
-      setup: () =>
-        createInteraction({
-          user: {
-            ...mockUserWithMfaVerifications,
-            logtoConfig: { [userMfaDataKey]: { skipMfaOnSignIn: true } },
-          },
-          mfa: { policy: MfaPolicy.PromptAtSignInAndSignUp, factors: [MfaFactor.TOTP] },
-        }),
+      setup: () => createInteraction(optedOutOptions),
       expectedReason: MfaVerificationReason.UserOptedOut,
       expectVerificationError: false,
       expectBindingError: true,

@@ -18,6 +18,8 @@ type Props = {
   readonly allowed: string[];
   readonly isManageable: boolean;
   readonly isSaving: boolean;
+  readonly search: string;
+  readonly onSearch: (search: string) => void;
   readonly onChange: (allowed: string[]) => void;
 };
 
@@ -56,7 +58,15 @@ const useCountryRows = (countries: MessagingCountries) => {
   }, [countries, i18n.language]);
 };
 
-function Countries({ countries, allowed, isManageable, isSaving, onChange }: Props) {
+function Countries({
+  countries,
+  allowed,
+  isManageable,
+  isSaving,
+  search,
+  onSearch,
+  onChange,
+}: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const countryRows = useCountryRows(countries);
   const unavailable = countryRows.filter(
@@ -83,6 +93,7 @@ function Countries({ countries, allowed, isManageable, isSaving, onChange }: Pro
         ))}
         <CountryList
           countryRows={countryRows}
+          search={search}
           enabledCount={allowed.length - unavailable.length}
           hasUnsavedCount={countryRows.some(
             ({ code, price, wasEnabled }) =>
@@ -98,6 +109,7 @@ function Countries({ countries, allowed, isManageable, isSaving, onChange }: Pro
               }}
             />
           )}
+          onSearch={onSearch}
         />
       </div>
     </FormCard>
@@ -106,6 +118,8 @@ function Countries({ countries, allowed, isManageable, isSaving, onChange }: Pro
 
 type CountryListProps = {
   readonly countryRows: ReturnType<typeof useCountryRows>;
+  readonly search: string;
+  readonly onSearch: (search: string) => void;
   readonly enabledCount?: number;
   readonly hasUnsavedCount?: boolean;
   readonly renderLabel?: (code: string, label: string) => ReactNode;
@@ -113,17 +127,19 @@ type CountryListProps = {
 
 export function CountryRates({ countries }: { readonly countries: MessagingCountries }) {
   const countryRows = useCountryRows(countries);
-  return <CountryList countryRows={countryRows} />;
+  const [search, setSearch] = useState('');
+  return <CountryList countryRows={countryRows} search={search} onSearch={setSearch} />;
 }
 
 function CountryList({
   countryRows,
+  search,
+  onSearch,
   enabledCount,
   hasUnsavedCount,
   renderLabel,
 }: CountryListProps) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const [search, setSearch] = useState('');
   const query = search.trim().toLowerCase();
   const callingCodeQuery = query.replace(/^\+/, '');
   const results = countryRows.filter(({ label, callingCode, price }) =>
@@ -140,7 +156,7 @@ function CountryList({
           placeholder={t('tenants.messaging.search_countries')}
           value={search}
           onChange={({ currentTarget }) => {
-            setSearch(currentTarget.value);
+            onSearch(currentTarget.value);
           }}
         />
       </EditableFieldScope>
@@ -168,7 +184,7 @@ function CountryList({
                   type="text"
                   title="general.clear"
                   onClick={() => {
-                    setSearch('');
+                    onSearch('');
                   }}
                 />
               </EditableFieldScope>
@@ -176,7 +192,7 @@ function CountryList({
           </div>
         )}
         {results.map(({ code, label, callingCode, price }) => (
-          <div key={code} className={styles.country}>
+          <div key={code} className={styles.country} data-country={code}>
             <div className={styles.row}>
               {price === undefined ? (
                 <span className={styles.muted}>{label}</span>

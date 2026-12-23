@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Prêt',
     paused: 'Envoi de SMS suspendu. Votre limite quotidienne est de 0 $.',
     limit_reached: 'Limite quotidienne de SMS atteinte.',
+    limit_too_low:
+      'Votre limite quotidienne ne couvre pas un SMS à {{price}}. Définissez-la à au moins {{minimum}}.',
     reset: 'Réinitialisation à {{time}}',
     available_today: '{{amount}} disponibles aujourd’hui',
     balance_only: 'Vous ne pouvez dépenser que votre solde disponible.',
@@ -242,6 +244,8 @@ const tenants = {
     title: 'Supprimer le locataire',
     description_line1:
       'Êtes-vous sûr de vouloir supprimer votre locataire "<span>{{name}}</span>" avec le tag de suffixe d\'environnement "<span>{{tag}}</span>"? Cette action est irréversible et entraînera la suppression permanente de toutes vos données et informations de locataire.',
+    messaging_credits:
+      'Il vous reste {{balance}} USD de crédits de messagerie. Après la suppression, vous ne pourrez plus utiliser ces crédits ni consulter les factures dans la Console. Le remboursement n’est pas automatique. Pour le demander, <supportLink>contactez l’assistance</supportLink> avant de supprimer le locataire. <invoiceLink>Enregistrez d’abord vos factures</invoiceLink>.',
     description_line2:
       'Avant de supprimer le locataire, peut-être pouvons-nous vous aider. <span><a>Contactez-nous par e-mail</a></span>',
     description_line3:

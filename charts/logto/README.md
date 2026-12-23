@@ -12,7 +12,7 @@ to prepare the database and Secret. For a fresh, empty database, install the cha
 
 ```sh
 helm install logto oci://ghcr.io/logto-io/charts/logto \
-  --version 0.1.2 --namespace logto --wait --timeout 5m \
+  --namespace logto --wait --timeout 5m \
   --set database.existingSecret=logto-db \
   --set database.seedOnInstall=true
 ```
@@ -211,5 +211,10 @@ deletes only the cluster it creates.
 
 `appVersion` follows the `@logto/core` version. The Changesets release PR updates it, bumps the
 chart `version` patch, and moves the smoke image pin to the previous release. Other changes to
-packaged chart files need their own `version` bump, which the Helm workflow checks on pull
-requests.
+packaged chart files ship with the next release and need no `version` bump.
+
+To ship an urgent chart fix between releases, raise the chart `version` in the PR and run the
+[Helm Release workflow](../../.github/workflows/helm-release.yml) manually on `master` after
+merging. That run publishes every chart change on `master` since the last release, with the last
+released Logto image, so first check that none of those changes relies on an unreleased Logto
+feature.
