@@ -19,7 +19,7 @@ import type { IdentifierInputValue } from '@/shared/components/InputFields/Smart
 import { getGeneralIdentifierErrorMessage, validateIdentifierField } from '@/utils/form';
 
 import styles from './index.module.scss';
-import useOnSubmit from './use-on-submit';
+import useOnSubmit, { isPasswordFirst } from './use-on-submit';
 
 type Props = {
   readonly className?: string;
@@ -41,6 +41,11 @@ const IdentifierSignInForm = ({ className, autoFocus, signInMethods }: Props) =>
 
   const enabledSignInMethods = useMemo(
     () => signInMethods.map(({ identifier }) => identifier),
+    [signInMethods]
+  );
+
+  const hasDirectVerificationCode = useMemo(
+    () => !signInMethods.every((method) => isPasswordFirst(method)),
     [signInMethods]
   );
 
@@ -163,7 +168,7 @@ const IdentifierSignInForm = ({ className, autoFocus, signInMethods }: Props) =>
         )}
       />
 
-      <CaptchaBox />
+      {hasDirectVerificationCode && <CaptchaBox />}
       <Button
         name="submit"
         title={showSingleSignOnForm ? 'action.single_sign_on' : 'action.sign_in'}
