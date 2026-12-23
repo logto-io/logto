@@ -151,25 +151,37 @@ describe('OIDC configs', () => {
   });
 
   it('saves only the demo setting and restores the preview link when re-enabled', async () => {
-    renderPage({ fetcher: fetchConfig }, true);
+    // Flush the initial requests and form reset before editing the asynchronously loaded switch.
+    await act(async () => {
+      renderPage({ fetcher: fetchConfig }, true);
+    });
 
-    const toggle = await screen.findByRole<HTMLInputElement>('checkbox', {
+    const toggle = screen.getByRole<HTMLInputElement>('checkbox', {
       name: 'admin_console.oidc_configs.enable_demo_apps',
     });
     const save = screen.getByRole('button', { name: 'admin_console.general.save_changes' });
+    const saveToggle = async (enabled: boolean) => {
+      await waitFor(() => {
+        expect(save.closest('[data-submit-action-bar-active]')).not.toBeNull();
+      });
+      fireEvent.click(save);
+      await waitFor(() => {
+        expect(mockPut).toHaveBeenLastCalledWith(demoAppsPath, { json: { enabled } });
+      });
+      await waitFor(() => {
+        expect(save.closest('[data-submit-action-bar-active]')).toBeNull();
+      });
+      expect(toggle.checked).toBe(enabled);
+    };
+
     expect(mockGet).toHaveBeenCalledWith(demoAppsPath, { throwHttpErrors: false });
     expect(toggle.checked).toBe(true);
     fireEvent.click(toggle);
     expect(screen.getByRole('link').getAttribute('href')).toBe('/demo-app');
-    fireEvent.click(save);
+    await saveToggle(false);
 
-    // A success toast can fire before the form and the preview have rendered the saved value.
     const preview = await screen.findByRole<HTMLButtonElement>('button', { name: 'Preview' });
-    await waitFor(() => {
-      expect(save.closest('[data-submit-action-bar-active]')).toBeNull();
-    });
     expect(toast.success).toHaveBeenCalledTimes(1);
-    expect(toggle.checked).toBe(false);
     expect(preview.disabled).toBe(true);
     expect(screen.queryByRole('link')).toBeNull();
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Preview' }), { key: 'Enter' });
@@ -184,18 +196,11 @@ describe('OIDC configs', () => {
     });
 
     fireEvent.click(toggle);
-    fireEvent.click(save);
+    await saveToggle(true);
     const restoredPreview = await screen.findByRole('link', { name: 'Preview' });
-    await waitFor(() => {
-      expect(save.closest('[data-submit-action-bar-active]')).toBeNull();
-    });
     expect(toast.success).toHaveBeenCalledTimes(2);
-    expect(toggle.checked).toBe(true);
     expect(restoredPreview.getAttribute('href')).toBe('/demo-app');
-    expect(mockPut.mock.calls).toEqual([
-      [demoAppsPath, { json: { enabled: false } }],
-      [demoAppsPath, { json: { enabled: true } }],
-    ]);
+    expect(mockPut).toHaveBeenCalledTimes(2);
     expect(mockPatch).not.toHaveBeenCalled();
   });
 
