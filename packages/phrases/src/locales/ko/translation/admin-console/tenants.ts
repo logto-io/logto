@@ -38,8 +38,6 @@ const tenants = {
     unlimited: '한도 없음',
     spent_today: '오늘 지출: {{amount}}',
     limit_error: '0 이상의 금액을 소수점 이하 두 자리까지 입력하세요.',
-    limit_conflict: '수정하는 동안 한도가 변경되었습니다. 현재 한도: {{current}}. 초안: {{draft}}.',
-    reapply_limit: '초안으로 바꾸기',
     countries: 'SMS 허용 국가',
     countries_description:
       '선택한 국가로만 SMS를 보낼 수 있습니다. 발송이 접수된 SMS마다 Twilio Verify 이용료와 통신사 전송료를 실비로 청구합니다. 전달되지 않은 메시지도 환불되지 않습니다.',

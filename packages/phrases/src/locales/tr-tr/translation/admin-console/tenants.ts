@@ -41,9 +41,6 @@ const tenants = {
     unlimited: 'Limitsiz',
     spent_today: 'Bugünkü harcama: {{amount}}',
     limit_error: 'En fazla iki ondalık basamaklı, negatif olmayan bir tutar girin.',
-    limit_conflict:
-      'Siz düzenlerken limit değişti. Geçerli limit: {{current}}. Taslağınız: {{draft}}.',
-    reapply_limit: 'Taslakla değiştir',
     countries: 'SMS gönderimine izin verilen ülkeler',
     countries_description:
       'Yalnızca seçili ülkelere SMS gönderebilirsiniz. Gönderim için kabul edilen her SMS için Twilio Verify ücretini ve operatörün iletim maliyetini ek ücret olmadan ödersiniz. Teslim edilmeyen SMS’lerin ücreti iade edilmez.',

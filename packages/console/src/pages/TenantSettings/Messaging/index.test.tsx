@@ -14,6 +14,7 @@ import SmsSummary from '@/pages/ConnectorDetails/SmsSummary';
 import type { EnvTestUtils } from '@/test-utils/env';
 
 import Messaging, { MessagingCredits } from '.';
+import SpendLimits from './SpendLimits';
 import { getAvailableSmsSpend } from './utils';
 
 const mockIsReadOnly = jest.fn(() => false);
@@ -24,7 +25,6 @@ const mockCountries = jest.fn();
 const mockApiPost = jest.fn();
 const mockApiPatch = jest.fn();
 const mockApiGet = jest.fn();
-const mockHandleError = jest.fn();
 
 jest.mock('react-hot-toast', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
@@ -44,9 +44,6 @@ jest.mock('@/cloud/hooks/use-messaging', () => ({
   getMessagingWalletKey: () => '/wallet',
   getMessagingCountriesKey: () => '/messaging',
   useMessagingApi: () => ({ post: mockApiPost, patch: mockApiPatch, get: mockApiGet }),
-}));
-jest.mock('@/hooks/use-api', () => ({
-  useGlobalRequestErrorHandler: () => ({ handleError: mockHandleError }),
 }));
 jest.mock('@/contexts/TenantsProvider', () => ({
   TenantsContext: jest.requireActual<typeof React>('react').createContext({
@@ -253,6 +250,32 @@ it.each([
   ).toBe(expected);
 });
 
+it('keeps the opening limit and later edits across wallet refreshes until explicit save', async () => {
+  const props = { isManageable: true, onSaved: jest.fn(), onDirtyChange: jest.fn() };
+  const editor = (limit: MessagingWallet['smsDailySpendLimitMicroUsd']) => (
+    <SpendLimits {...props} wallet={{ ...defaultWallet, smsDailySpendLimitMicroUsd: limit }} />
+  );
+  const { rerender } = render(editor(100_000));
+  const input = screen.getByRole<HTMLInputElement>('textbox');
+  const save = screen.getByRole<HTMLButtonElement>('button', {
+    name: 'admin_console.general.save',
+  });
+  rerender(editor(null));
+  expect(input.value).toBe('0.1');
+  expect(save.disabled).toBe(true);
+
+  fireEvent.change(input, { target: { value: '12.34' } });
+  rerender(editor(0));
+  expect(input.value).toBe('12.34');
+  expect(mockApiPatch).not.toHaveBeenCalled();
+  await clickButton('general.save');
+  await waitFor(() => {
+    expect(mockApiPatch).toHaveBeenCalledWith('/wallet/settings', {
+      json: { smsDailySpendLimitMicroUsd: 12_340_000 },
+    });
+  });
+});
+
 it('preserves a zero draft across unlimited toggles and saves only the SMS limit', async () => {
   renderMessaging();
   await clickButton('tenants.messaging.edit_limit');
@@ -269,7 +292,7 @@ it('preserves a zero draft across unlimited toggles and saves only the SMS limit
   await clickButton('general.save');
   await waitFor(() => {
     expect(mockApiPatch).toHaveBeenCalledWith('/wallet/settings', {
-      json: { smsDailySpendLimitMicroUsd: 0, expectedSmsDailySpendLimitMicroUsd: 50_000_000 },
+      json: { smsDailySpendLimitMicroUsd: 0 },
     });
   });
 });
@@ -285,7 +308,7 @@ it('keeps the limit editor open without duplicating the global HTTP error toast'
   fireEvent.change(screen.getByRole('textbox'), { target: { value: '12' } });
   await clickButton('general.save');
   await waitFor(() => {
-    expect(mockHandleError).toHaveBeenCalledTimes(1);
+    expect(mockApiPatch).toHaveBeenCalledTimes(1);
   });
   expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('12');
   expect(toast.error).not.toHaveBeenCalled();

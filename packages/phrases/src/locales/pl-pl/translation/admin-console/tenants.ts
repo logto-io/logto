@@ -42,9 +42,6 @@ const tenants = {
     unlimited: 'Bez limitu',
     spent_today: 'Wydano dzisiaj: {{amount}}',
     limit_error: 'Wpisz nieujemną kwotę z maksymalnie dwoma miejscami po przecinku.',
-    limit_conflict:
-      'Limit zmienił się podczas edycji. Obecny limit: {{current}}. Twoja wersja robocza: {{draft}}.',
-    reapply_limit: 'Zastąp wersją roboczą',
     countries: 'Dozwolone kraje dla SMS',
     countries_description:
       'SMS-y można wysyłać tylko do wybranych krajów. Za każdy SMS przyjęty do wysyłki płacisz bez marży za usługę Twilio Verify i dostarczenie wiadomości przez operatora. Opłaty za niedostarczone SMS-y nie podlegają zwrotowi.',

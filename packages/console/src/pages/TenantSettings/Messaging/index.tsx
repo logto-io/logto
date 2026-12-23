@@ -234,7 +234,6 @@ function WalletControls({ wallet, isEligible, isEditable, onSaved }: WalletContr
               wallet={wallet}
               isManageable={isEditable}
               onDirtyChange={setIsDirty}
-              onRefreshed={onSaved}
               onSaved={(value) => {
                 onSaved(value);
                 setDialog(undefined);

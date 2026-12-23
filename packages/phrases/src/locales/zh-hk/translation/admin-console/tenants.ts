@@ -38,8 +38,6 @@ const tenants = {
     unlimited: '無限額',
     spent_today: '今日已消費：{{amount}}',
     limit_error: '請輸入非負金額，最多保留兩位小數。',
-    limit_conflict: '編輯期間限額已變更。目前限額：{{current}}。你的草稿：{{draft}}。',
-    reapply_limit: '用草稿取代',
     countries: '允許傳送短訊的國家',
     countries_description:
       '短訊只能傳送至所選國家。短訊按供應商受理的數量計費，費用包括 Twilio Verify 驗證費和電訊商傳送費，均按成本收取。未送達的短訊不予退款。',

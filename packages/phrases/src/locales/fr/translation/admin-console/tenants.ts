@@ -42,9 +42,6 @@ const tenants = {
     unlimited: 'Sans limite',
     spent_today: 'Dépenses du jour : {{amount}}',
     limit_error: 'Saisissez un montant positif ou nul avec deux décimales au maximum.',
-    limit_conflict:
-      'La limite a changé pendant votre modification. Limite actuelle : {{current}}. Votre brouillon : {{draft}}.',
-    reapply_limit: 'Remplacer par le brouillon',
     countries: 'Pays autorisés pour les SMS',
     countries_description:
       'Vous ne pouvez envoyer des SMS que vers les pays sélectionnés. Pour chaque SMS accepté pour envoi, vous payez les frais de Twilio Verify et les frais d’acheminement de l’opérateur, sans majoration. Les SMS non délivrés ne sont pas remboursés.',
