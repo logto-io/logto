@@ -554,6 +554,39 @@
         }
       }
     },
+    "/api/configs/demo-apps": {
+      "get": {
+        "summary": "Get built-in demo app settings",
+        "description": "Get the tenant setting for the sign-in experience live preview and the device flow demo. Both remain enabled for existing tenants. New production tenants default to disabled. Development and self-hosted tenants default to enabled. Converting a development tenant to production applies the production default unless an explicit setting was saved.",
+        "responses": {
+          "200": {
+            "description": "The current demo app settings."
+          }
+        }
+      },
+      "put": {
+        "summary": "Update built-in demo app settings",
+        "description": "Enable or disable the built-in demo apps for this tenant. Disabling them makes the demo pages unavailable and prevents their OIDC clients from obtaining new tokens. Existing tokens are not revoked.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "enabled": {
+                    "description": "Whether to allow the sign-in experience live preview and the device flow demo."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated demo app settings."
+          }
+        }
+      }
+    },
     "/api/configs/oidc-conformance": {
       "get": {
         "summary": "Get OIDC conformance configuration",

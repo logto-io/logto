@@ -3,6 +3,7 @@ import {
   adminTenantId,
   demoAppApplicationId,
   deviceDemoAppApplicationId,
+  LogtoTenantConfigKey,
   type Application,
 } from '@logto/schemas';
 import { createMockUtils } from '@logto/shared/esm';
@@ -224,6 +225,7 @@ const loadClientAdapter = async ({
   cimdEnabled = true,
   tenantId = mockEnvSet.tenantId,
   findApplicationById,
+  getRowsByKeys = jest.fn().mockResolvedValue({ rows: [] }),
 }: {
   isSsrfProtectionEnabled?: boolean;
   ssrfAllowedAddresses?: string[];
@@ -231,6 +233,7 @@ const loadClientAdapter = async ({
   cimdEnabled?: boolean;
   tenantId?: string;
   findApplicationById: jest.Mock;
+  getRowsByKeys?: jest.Mock;
 }) => {
   jest.resetModules();
   mockEsm('#src/env-set/index.js', () => ({
@@ -260,7 +263,7 @@ const loadClientAdapter = async ({
   } as EnvSet;
   const adapter = loadedAdapter(
     envSet,
-    new MockQueries({ applications: { findApplicationById } }),
+    new MockQueries({ applications: { findApplicationById }, logtoConfigs: { getRowsByKeys } }),
     'Client'
   );
 
@@ -272,6 +275,26 @@ const loadClientAdapter = async ({
 };
 
 describe('built-in client tenant isolation', () => {
+  it.each([demoAppApplicationId, deviceDemoAppApplicationId])(
+    'rejects %s while disabled without falling through to registered applications',
+    async (id) => {
+      const findApplicationById = jest.fn();
+      const getRowsByKeys = jest
+        .fn()
+        .mockResolvedValueOnce({ rows: [{ value: { enabled: false } }] })
+        .mockResolvedValueOnce({ rows: [{ value: { enabled: true } }] });
+      const { findClient } = await loadClientAdapter({ findApplicationById, getRowsByKeys });
+
+      await expect(findClient(id)).resolves.toBeUndefined();
+      expect(getRowsByKeys).toHaveBeenCalledWith([LogtoTenantConfigKey.DemoApps]);
+      await expect(findClient(accountCenterApplicationId)).resolves.toMatchObject({
+        client_id: accountCenterApplicationId,
+      });
+      await expect(findClient(id)).resolves.toMatchObject({ client_id: id });
+      expect(findApplicationById).not.toHaveBeenCalled();
+    }
+  );
+
   it.each([false, true])(
     'returns undefined for device-demo-app on the admin tenant (isMultiTenancy=%s)',
     async (isMultiTenancy) => {

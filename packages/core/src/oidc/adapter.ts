@@ -16,6 +16,7 @@ import snakecaseKeys from 'snakecase-keys';
 
 import { EnvSet } from '#src/env-set/index.js';
 import { getTenantUrls } from '#src/env-set/utils.js';
+import { getDemoAppsConfig } from '#src/libraries/demo-apps.js';
 import type Queries from '#src/tenants/Queries.js';
 
 import { appLevelAccessControlMetadataKey } from './application-access-control.js';
@@ -193,22 +194,25 @@ export default function postgresAdapter(
     return {
       upsert: reject,
       find: async (id) => {
-        if (id === demoAppApplicationId) {
-          if (envSet.tenantId === adminTenantId && !EnvSet.values.isMultiTenancy) {
+        if (id === demoAppApplicationId || id === deviceDemoAppApplicationId) {
+          if (
+            envSet.tenantId === adminTenantId &&
+            (id === deviceDemoAppApplicationId || !EnvSet.values.isMultiTenancy)
+          ) {
             return;
           }
 
-          return buildDemoAppClientMetadata(envSet);
+          const { enabled } = await getDemoAppsConfig(envSet.tenantId, queries);
+          if (!enabled) {
+            return;
+          }
+
+          return id === demoAppApplicationId
+            ? buildDemoAppClientMetadata(envSet)
+            : buildDeviceDemoAppClientMetadata(envSet);
         }
         if (id === accountCenterApplicationId) {
           return buildAccountCenterClientMetadata(envSet);
-        }
-        if (id === deviceDemoAppApplicationId) {
-          if (envSet.tenantId === adminTenantId) {
-            return;
-          }
-
-          return buildDeviceDemoAppClientMetadata(envSet);
         }
 
         /**

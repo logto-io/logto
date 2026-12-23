@@ -12,6 +12,7 @@ import ExternalLinkIcon from '@/assets/icons/external-link.svg?react';
 import SocialDark from '@/assets/icons/social-dark.svg?react';
 import Social from '@/assets/icons/social.svg?react';
 import ApplicationCreation from '@/components/ApplicationCreation';
+import DemoAppEntry from '@/components/DemoAppEntry';
 import { type SelectedGuide } from '@/components/Guide/GuideCard';
 import GuideCardGroup from '@/components/Guide/GuideCardGroup';
 import { useApiGuideMetadata, useAppGuideMetadata } from '@/components/Guide/hooks';
@@ -235,11 +236,13 @@ function GetStarted() {
               title="get_started.customize.continue_customizing"
               href="/sign-in-experience"
             />
-            <LinkButton
-              title="get_started.customize.try_now"
-              href={new URL('/demo-app', tenantEndpoint).href}
-              targetBlank="noopener"
-            />
+            <DemoAppEntry>
+              <LinkButton
+                title="get_started.customize.try_now"
+                href={new URL('/demo-app', tenantEndpoint).href}
+                targetBlank="noopener"
+              />
+            </DemoAppEntry>
           </div>
         </div>
         <div className={styles.borderBox}>

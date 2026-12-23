@@ -13,6 +13,12 @@ const oidc_configs = {
   updated_at_in_seconds: 'Return `updated_at` in seconds',
   updated_at_in_seconds_description:
     'Return `updated_at` in seconds since the Unix epoch, as OIDC requires. When this setting is off, Logto uses its legacy millisecond format. Changing this setting also affects SAML apps that map `updated_at`.',
+  demo_apps_card_title: 'Built-in demo apps',
+  enable_demo_apps: 'Enable demo apps',
+  demo_apps_description:
+    'Allow users to try the sign-in experience in Live Preview and test the device authorization flow. Turning this off disables both demo pages and their OIDC clients.',
+  demo_apps_settings: 'Demo app settings',
+  demo_apps_disabled: 'Live Preview is unavailable because demo apps are disabled for this tenant.',
 };
 
 export default Object.freeze(oidc_configs);

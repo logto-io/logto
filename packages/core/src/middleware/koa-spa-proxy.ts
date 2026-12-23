@@ -5,7 +5,8 @@ import type { MiddlewareType } from 'koa';
 import proxy from 'koa-proxies';
 import type { IRouterParamContext } from 'koa-router';
 
-import { EnvSet } from '#src/env-set/index.js';
+import { EnvSet, UserApps } from '#src/env-set/index.js';
+import { getDemoAppsConfig } from '#src/libraries/demo-apps.js';
 import serveStatic from '#src/middleware/koa-serve-static.js';
 import type Queries from '#src/tenants/Queries.js';
 import { getConsoleLogFromContext } from '#src/utils/console.js';
@@ -13,6 +14,7 @@ import { getConsoleLogFromContext } from '#src/utils/console.js';
 import serveCustomUiAssets from './koa-serve-custom-ui-assets.js';
 
 type Properties = {
+  readonly tenantId: string;
   readonly mountedApps: string[];
   readonly queries: Queries;
   readonly packagePath?: string;
@@ -21,6 +23,7 @@ type Properties = {
 };
 
 export default function koaSpaProxy<StateT, ContextT extends IRouterParamContext, ResponseBodyT>({
+  tenantId,
   mountedApps,
   packagePath = 'experience',
   port = 5001,
@@ -54,6 +57,14 @@ export default function koaSpaProxy<StateT, ContextT extends IRouterParamContext
     if (!prefix && mountedApps.some((app) => app !== prefix && requestPath.startsWith(`/${app}`))) {
       return next();
     }
+    if (packagePath === UserApps.DemoApp || packagePath === UserApps.DeviceDemoApp) {
+      const { enabled } = await getDemoAppsConfig(tenantId, queries);
+      if (!enabled) {
+        ctx.status = 404;
+        return;
+      }
+    }
+
     const { customUiAssets } = await queries.signInExperiences.findDefaultSignInExperience();
     // If user has uploaded custom UI assets, serve them instead of native experience UI
     if (customUiAssets && packagePath === 'experience') {

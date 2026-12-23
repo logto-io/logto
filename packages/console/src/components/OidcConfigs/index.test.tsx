@@ -7,13 +7,24 @@ import ReactModal from 'react-modal';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { SWRConfig, type SWRConfiguration } from 'swr';
 
+import DemoAppEntry from '@/components/DemoAppEntry';
+import { type EnvTestUtils, resetMockEnv } from '@/test-utils/env';
+
 import OidcConfigs from '.';
 
+const mockGet = jest.fn();
 const mockPatch = jest.fn((_path: string, { json }: { json: unknown }) => ({
   json: async () => json,
 }));
 
-jest.mock('@/hooks/use-api', () => ({ __esModule: true, default: () => ({ patch: mockPatch }) }));
+const mockPut = jest.fn((_path: string, { json }: { json: unknown }) => ({
+  json: async () => json,
+}));
+
+jest.mock('@/hooks/use-api', () => ({
+  __esModule: true,
+  default: () => ({ get: mockGet, patch: mockPatch, put: mockPut }),
+}));
 jest.mock('@/hooks/use-user-preferences', () => ({
   __esModule: true,
   default: () => ({ data: {} }),
@@ -23,14 +34,18 @@ jest.mock('@/hooks/use-current-tenant-scopes', () => ({
   default: () => ({ access: { isReadOnly: false } }),
 }));
 jest.mock('@/hooks/use-theme', () => jest.fn());
-jest.mock('@/hooks/use-tenant-pathname', () => jest.fn());
+jest.mock('@/hooks/use-tenant-pathname', () => ({
+  __esModule: true,
+  default: () => ({ getTo: (path: string) => `/tenant${path}` }),
+}));
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
 jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
 jest.mock('@/scss/modal.module.scss', () => ({}));
-jest.mock('@/consts/env', () => ({ isCloud: false }));
+jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('./SigningKeysFormCard', () => ({ __esModule: true, default: () => null }));
 jest.mock('react-hot-toast', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 
+const demoAppsPath = 'api/configs/demo-apps';
 const sessionPath = 'api/configs/oidc/session';
 const conformancePath = 'api/configs/oidc-conformance';
 
@@ -40,9 +55,21 @@ const fetchConfig = async (path: string) =>
 const fetchUpdatedConfig = async (path: string) =>
   path === sessionPath ? { ttl: 604_800 } : { updatedAtInSeconds: false };
 
-const renderPage = (config: SWRConfiguration) => {
+const renderPage = (config: SWRConfiguration, withPreview = false) => {
   const router = createMemoryRouter([
-    { path: '/', element: <OidcConfigs /> },
+    {
+      path: '/',
+      element: (
+        <>
+          <OidcConfigs />
+          {withPreview && (
+            <DemoAppEntry>
+              <a href="/demo-app">Preview</a>
+            </DemoAppEntry>
+          )}
+        </>
+      ),
+    },
     { path: '/members', element: <div>Members</div> },
   ]);
   const { container } = render(
@@ -62,7 +89,9 @@ const renderConfigs = (ttl = 1_209_637, fetcher?: typeof fetchConfig) => {
 
   return {
     router,
-    toggle: screen.getByRole<HTMLInputElement>('checkbox'),
+    toggle: screen.getByRole<HTMLInputElement>('checkbox', {
+      name: 'admin_console.oidc_configs.updated_at_in_seconds',
+    }),
     ttlInput: screen.getByRole<HTMLInputElement>('textbox'),
     save: screen.getByRole('button', { name: 'admin_console.general.save_changes' }),
   };
@@ -81,7 +110,78 @@ describe('OIDC configs', () => {
   });
 
   beforeEach(() => {
+    resetMockEnv();
     jest.clearAllMocks();
+    mockGet.mockResolvedValue({ ok: true, json: async () => ({ enabled: true }) });
+  });
+
+  it('keeps previews and unsaved edits available when the demo setting fails and retries', async () => {
+    mockGet.mockRejectedValueOnce(new Error('Failed to fetch demo apps'));
+    renderPage({ fetcher: fetchConfig, shouldRetryOnError: false }, true);
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/demo-app');
+
+    await screen.findByText('Failed to fetch demo apps');
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/demo-app');
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    const ttlInput = screen.getByRole<HTMLInputElement>('textbox');
+    fireEvent.change(ttlInput, { target: { value: '21' } });
+    fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.retry' }));
+
+    const toggle = await screen.findByRole<HTMLInputElement>('checkbox', {
+      name: 'admin_console.oidc_configs.enable_demo_apps',
+    });
+    expect(toggle.checked).toBe(true);
+    expect(ttlInput.value).toBe('21');
+    expect(screen.queryByText('Failed to fetch demo apps')).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.save_changes' }));
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledTimes(1);
+    });
+    expect(mockPatch.mock.calls).toEqual([[sessionPath, { json: { ttl: 1_814_400 } }]]);
+    expect(mockPut).not.toHaveBeenCalled();
+  });
+
+  it('saves only the demo setting and updates the preview link in both directions', async () => {
+    renderPage({ fetcher: fetchConfig }, true);
+
+    const toggle = await screen.findByRole<HTMLInputElement>('checkbox', {
+      name: 'admin_console.oidc_configs.enable_demo_apps',
+    });
+    const save = screen.getByRole('button', { name: 'admin_console.general.save_changes' });
+    expect(mockGet).toHaveBeenCalledWith(demoAppsPath, { throwHttpErrors: false });
+    expect(toggle.checked).toBe(true);
+    fireEvent.click(toggle);
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/demo-app');
+    fireEvent.click(save);
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledTimes(1);
+    });
+    expect(toggle.checked).toBe(false);
+    expect(screen.getByRole('link').getAttribute('href')).toBe(
+      '/tenant/tenant-settings/oidc-configs#demo-apps'
+    );
+
+    fireEvent.click(toggle);
+    fireEvent.click(save);
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledTimes(2);
+    });
+    expect(toggle.checked).toBe(true);
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/demo-app');
+    expect(mockPut.mock.calls).toEqual([
+      [demoAppsPath, { json: { enabled: false } }],
+      [demoAppsPath, { json: { enabled: true } }],
+    ]);
+    expect(mockPatch).not.toHaveBeenCalled();
+  });
+
+  it('keeps existing settings usable when Core does not support the switch', async () => {
+    mockGet.mockResolvedValue({ status: 404 });
+    renderPage({ fetcher: fetchConfig }, true);
+    await screen.findByRole('textbox');
+    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
+    expect(screen.getByRole('link').getAttribute('href')).toBe('/demo-app');
   });
 
   it('refreshes cached settings without opening the save bar', async () => {
@@ -133,7 +233,9 @@ describe('OIDC configs', () => {
       expect(screen.queryByRole('checkbox')).toBeNull();
       fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.retry' }));
 
-      const toggle = await screen.findByRole<HTMLInputElement>('checkbox');
+      const toggle = await screen.findByRole<HTMLInputElement>('checkbox', {
+        name: 'admin_console.oidc_configs.updated_at_in_seconds',
+      });
       expect(toggle.checked).toBe(true);
       expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('7');
       expect(screen.queryByText('Failed to fetch')).toBeNull();

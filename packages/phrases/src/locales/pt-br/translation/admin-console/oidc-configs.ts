@@ -13,6 +13,13 @@ const oidc_configs = {
   updated_at_in_seconds: 'Retornar `updated_at` em segundos',
   updated_at_in_seconds_description:
     'Retorne `updated_at` em segundos desde o início da época Unix, conforme exigido pelo OIDC. Quando essa configuração está desativada, o Logto usa o formato anterior em milissegundos. A alteração dessa configuração também afeta os aplicativos SAML que mapeiam `updated_at`.',
+  demo_apps_card_title: 'Aplicativos de demonstração integrados',
+  enable_demo_apps: 'Ativar aplicativos de demonstração',
+  demo_apps_description:
+    'Permita que os usuários testem o login na prévia ao vivo e o fluxo de autorização de dispositivos. Desativar essa opção desabilita as duas páginas de demonstração e seus clientes OIDC.',
+  demo_apps_settings: 'Configurar demos',
+  demo_apps_disabled:
+    'A prévia ao vivo está indisponível porque os aplicativos de demonstração estão desativados para este tenant.',
 };
 
 export default Object.freeze(oidc_configs);

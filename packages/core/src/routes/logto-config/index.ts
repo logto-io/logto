@@ -24,6 +24,7 @@ import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 
 import logtoConfigActionRoutes from './action.js';
 import logtoConfigCimdRoutes from './cimd.js';
+import demoAppsRoutes from './demo-apps.js';
 import idTokenRoutes from './id-token.js';
 import logtoConfigJwtCustomizerRoutes from './jwt-customizer.js';
 import oidcConformanceRoutes from './oidc-conformance.js';
@@ -236,6 +237,7 @@ export default function logtoConfigRoutes<T extends ManagementApiRouter>(
   );
 
   logtoConfigJwtCustomizerRoutes(router, tenant);
+  demoAppsRoutes(router, tenant);
   idTokenRoutes(router, tenant);
   oidcConformanceRoutes(router, tenant);
   logtoConfigActionRoutes(router, tenant);

@@ -20,7 +20,16 @@ function OidcConfigs() {
   const cloudOidcPrivateKeyRotationNoticeAcknowledged = Boolean(
     userPreferences.cloudOidcPrivateKeyRotationNoticeAcknowledged
   );
-  const { data, error, mutate, saveSession, saveConformance } = useOidcConfigs();
+  const {
+    data,
+    error,
+    mutate,
+    saveSession,
+    saveConformance,
+    saveDemoApps,
+    demoAppsError,
+    retryDemoApps,
+  } = useOidcConfigs();
 
   if (!data) {
     if (error) {
@@ -50,9 +59,13 @@ function OidcConfigs() {
       )}
       <OidcConfigsForm
         data={data}
+        onSaveDemoApps={saveDemoApps}
         onSaveSession={saveSession}
         onSaveConformance={saveConformance}
       />
+      {!data.demoApps && demoAppsError && (
+        <RequestDataError error={demoAppsError} onRetry={retryDemoApps} />
+      )}
     </div>
   );
 }

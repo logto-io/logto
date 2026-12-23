@@ -13,6 +13,12 @@ const oidc_configs = {
   updated_at_in_seconds: '`updated_at` を秒単位で返す',
   updated_at_in_seconds_description:
     'OIDC の要件に従い、`updated_at` を Unix エポックからの経過秒数で返します。この設定がオフの場合、Logto は従来のミリ秒形式を使用します。この設定の変更は、`updated_at` をマッピングしている SAML アプリにも影響します。',
+  demo_apps_card_title: '組み込みデモアプリ',
+  enable_demo_apps: 'デモアプリを有効にする',
+  demo_apps_description:
+    'ユーザーがライブプレビューでサインイン体験を試し、デバイス認可フローをテストできるようにします。オフにすると、両方のデモページとそれぞれの OIDC クライアントが無効になります。',
+  demo_apps_settings: 'デモアプリの設定',
+  demo_apps_disabled: 'このテナントではデモアプリが無効なため、ライブプレビューを利用できません。',
 };
 
 export default Object.freeze(oidc_configs);

@@ -207,11 +207,12 @@ export default class Tenant implements TenantContext {
     }
 
     const { isMultiTenancy } = EnvSet.values;
+    const spaOptions = { tenantId: id, mountedApps, queries };
     const mountSpaApp = (appName: AdminApps | UserApps, port: number) => {
       app.use(
         mount(
           '/' + appName,
-          koaSpaProxy({ mountedApps, queries, packagePath: appName, port, prefix: appName })
+          koaSpaProxy({ ...spaOptions, packagePath: appName, port, prefix: appName })
         )
       );
     };
@@ -249,8 +250,7 @@ export default class Tenant implements TenantContext {
         compose([
           koaAccountCenterSsr(this.libraries),
           koaSpaProxy({
-            mountedApps,
-            queries,
+            ...spaOptions,
             packagePath: UserApps.AccountCenter,
             port: 5004,
             prefix: UserApps.AccountCenter,
@@ -273,7 +273,7 @@ export default class Tenant implements TenantContext {
             koaAutoConsent(provider, envSet, queries, this.libraries),
           ])
         ),
-        koaSpaProxy({ mountedApps, queries }),
+        koaSpaProxy(spaOptions),
       ])
     );
 
