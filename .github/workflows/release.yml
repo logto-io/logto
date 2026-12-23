@@ -123,6 +123,14 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
 
+  publish-chart:
+    needs: dockerize
+    if: startsWith(github.ref, 'refs/tags/')
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/helm-release.yml
+
   # Build and push the edge image on every master push
   # Use official docker workflows since we only need to build amd64 images.
   dockerize-edge:
@@ -192,7 +200,7 @@ jobs:
         uses: silverhand-io/actions-node-pnpm-run-steps@v5
         with:
           pnpm-version: 12
-          node-version: ^26.0.0
+          node-version: ^26.15.1
 
       - name: Import GPG key
         uses: crazy-max/ghaction-import-gpg@v6
@@ -225,7 +233,7 @@ jobs:
         uses: silverhand-io/actions-node-pnpm-run-steps@v5
         with:
           pnpm-version: 12
-          node-version: ^26.0.0
+          node-version: ^26.15.1
 
       - name: Build
         run: pnpm -r build

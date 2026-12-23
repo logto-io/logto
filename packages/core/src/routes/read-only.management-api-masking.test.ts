@@ -285,6 +285,12 @@ describe('Read-only Management API credential masking', () => {
       siteKey: 'site',
       secretKey: 'cap_secret',
     },
+    {
+      type: CaptchaType.FCaptcha,
+      endpoint: 'https://fcaptcha.example.com',
+      siteKey: 'site',
+      secretKey: 'fcaptcha_secret',
+    },
     { type: CaptchaType.Geetest, siteKey: 'site', secretKey: 'geetest_secret' },
     { type: CaptchaType.FriendlyCaptcha, siteKey: 'site', secretKey: 'friendly_secret' },
   ];

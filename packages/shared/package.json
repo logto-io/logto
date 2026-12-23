@@ -20,6 +20,10 @@
     "./esm": {
       "import": "./lib/esm/index.js",
       "types": "./lib/esm/index.d.ts"
+    },
+    "./a11y": {
+      "import": "./lib/a11y/index.js",
+      "types": "./lib/a11y/index.d.ts"
     }
   },
   "publishConfig": {
@@ -50,7 +54,7 @@
     "vitest": "^4.1.12"
   },
   "engines": {
-    "node": "^22.23.4 || ^24.22.1 || ^26.12.1"
+    "node": "^22.24.0 || ^24.24.0 || ^26.15.1"
   },
   "eslintConfig": {
     "extends": "@silverhand",

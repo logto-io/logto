@@ -103,7 +103,10 @@ function ConfigForm({
         </FormField>
       )}
       {formItems ? (
-        <ConfigFormFields formItems={formItems} />
+        <ConfigFormFields
+          formItems={formItems}
+          isEmailSyncWarningEnabled={connectorType === ConnectorType.Social}
+        />
       ) : (
         <FormField title="connectors.guide.config">
           <Controller

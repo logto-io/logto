@@ -1,7 +1,7 @@
 import UserAvatar from '@experience/assets/icons/default-user-avatar.svg?react';
 import FlipOnRtl from '@experience/shared/components/FlipOnRtl';
-import { onKeyDownHandler } from '@experience/shared/utils/a11y';
 import { useLogto } from '@logto/react';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { formatToInternationalPhoneNumber, getUserDisplayName } from '@logto/shared/universal';
 import classNames from 'classnames';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';

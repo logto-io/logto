@@ -13,6 +13,7 @@ import useGlobalRedirectTo from '@/hooks/use-global-redirect-to';
 import useNavigateWithPreservedSearchParams from '@/hooks/use-navigate-with-preserved-search-params';
 import useStepUpContext from '@/hooks/use-step-up-context';
 import useStepUpErrorHandler from '@/hooks/use-step-up-error-handler';
+import useSubmitInteractionErrorHandler from '@/hooks/use-submit-interaction-error-handler';
 import ErrorPage from '@/pages/ErrorPage';
 import { UserFlow, UserMfaFlow } from '@/types';
 import { getDisplayedStepUpMethods } from '@/utils/step-up';
@@ -39,6 +40,9 @@ const StepUp = () => {
   const redirectTo = useGlobalRedirectTo();
   const handleError = useErrorHandler();
   const stepUpErrorHandlers = useStepUpErrorHandler();
+  const submitInteractionErrorHandlers = useSubmitInteractionErrorHandler(InteractionEvent.SignIn, {
+    replace: true,
+  });
   const asyncSubmitInteraction = useApi(submitInteraction);
   const { findConnectorById } = useConnectors();
   const hasForwardedRef = useRef(false);
@@ -126,7 +130,9 @@ const StepUp = () => {
         return;
       }
 
-      if (enrollableFactors.length > 0) {
+      // The binding page recovers its state from the context only in a pure step-up. A sign-in gets
+      // that state from the submission error below.
+      if (isPureStepUp && enrollableFactors.length > 0) {
         // eslint-disable-next-line @silverhand/fp/no-mutation -- dispatch enrollment only once per arrival
         hasForwardedRef.current = true;
         void navigate(`/${UserMfaFlow.MfaBinding}`, { replace: true });
@@ -146,6 +152,7 @@ const StepUp = () => {
 
         if (error) {
           await handleError(error, {
+            ...submitInteractionErrorHandlers,
             ...stepUpErrorHandlers,
             'session.step_up.acr_not_satisfied': () => {
               // The submission was rejected because the interaction is not yet satisfied.
@@ -175,6 +182,7 @@ const StepUp = () => {
     resolvedConnectors.length,
     selectMethod,
     stepUpErrorHandlers,
+    submitInteractionErrorHandlers,
   ]);
 
   // The guard renders the invalid-session page when there is no context.

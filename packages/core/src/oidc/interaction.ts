@@ -30,16 +30,17 @@ export const getInteractionFromProviderByJti = async (
 };
 
 /**
- * Assigns the result to an interaction and saves it. Forked from
+ * Assigns the complete result to an interaction and saves it. Forked from
  * `provider.interactionResult` for callers without an OIDC provider context.
+ *
+ * Unlike the original, the last submission is not merged: it would restore the keys the interaction has
+ * cleared, such as the identified user.
  */
 export const assignResultToInteraction = async (
   interaction: Interaction,
   result: InteractionResults
 ) => {
-  const { lastSubmission, exp } = interaction;
-
   // eslint-disable-next-line @silverhand/fp/no-mutation -- forked from oidc-provider; provider mutates interaction.result before save
-  interaction.result = { ...lastSubmission, ...result };
-  await interaction.save(exp - epochTime());
+  interaction.result = result;
+  await interaction.save(interaction.exp - epochTime());
 };

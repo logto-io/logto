@@ -9,6 +9,8 @@ const connector_details = {
     "Integra fornitori terzi per un rapido accesso social, collegamento di account social e accesso all'API.",
   email_connector_settings_description:
     "Integra con il tuo provider di consegna email per abilitare la registrazione e l'accesso senza password tramite email per gli utenti finali.",
+  email_sync_warning:
+    'La sincronizzazione degli indirizzi email è attiva. Logto potrebbe collegare gli account in base all’indirizzo email. Assicurati che il provider verifichi che gli indirizzi email appartengano agli utenti.',
   parameter_configuration: 'Configurazione dei parametri',
   test_connection: 'Test',
   save_error_empty_config: 'Inserisci la configurazione',

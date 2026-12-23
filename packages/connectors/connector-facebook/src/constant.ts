@@ -67,7 +67,7 @@ export const defaultMetadata: ConnectorMetadata = {
         'Stop syncing the `email` field returned by Facebook to the user profile. Turn this on if you do not want Facebook to supply the email address.',
       tooltip:
         'Facebook reports no verification state for `email`. Turning this on leaves the address in `rawData` only.',
-      defaultValue: false,
+      defaultValue: true,
     },
   ],
   isTokenStorageSupported: true,

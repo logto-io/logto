@@ -3,6 +3,8 @@ const role_details = {
   identifier: '識別符',
   delete_description:
     '這樣做將從受影響的用戶中刪除與該角色關聯的權限，並刪除角色、用戶和權限之間的映射關係。',
+  m2m_delete_description:
+    '刪除此角色後，所有獲指派此角色的機器對機器應用程式都會失去該角色。應用程式仍會保留透過其他角色取得的權限。',
   role_deleted: '{{name}} 已成功刪除。',
   general_tab: '常規',
   users_tab: '用戶',

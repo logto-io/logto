@@ -1,8 +1,8 @@
 const product_updates = {
   title: 'Обновления продукта',
-  read_more: 'Подробнее',
-  clear_all: 'Очистить все ({{count, number}})',
-  dismiss: 'Закрыть',
+  unread: 'Непрочитанные обновления',
+  all_updates: 'Все обновления',
+  dismiss: 'Отметить все как прочитанные и закрыть',
 };
 
 export default Object.freeze(product_updates);

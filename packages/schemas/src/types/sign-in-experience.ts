@@ -58,7 +58,7 @@ export type FullSignInExperience = Omit<
   captchaConfig?: {
     type: CaptchaType;
     siteKey: string;
-    /** The Cap Standalone instance URL, only available for {@link CaptchaType.Cap}. */
+    /** The public base URL for Cap or FCaptcha. */
     endpoint?: string;
     domain?: string;
     mode?: RecaptchaEnterpriseMode;

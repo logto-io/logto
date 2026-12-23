@@ -27,6 +27,7 @@ const connectors = {
     limit: '今日剩餘預算不足以支付這則短信的費用。每日開支會在 UTC 00:00 重設。',
     balance: '你的預付餘額不足以支付這則短信的費用。',
     disabled: '尚未啟用向 {{country}} 發送短信的功能。',
+    unsaved: '請先儲存或放棄對 {{country}} 的變更，再發送測試短信。',
     unsupported: '不支援向 {{country}} 發送短信。',
     plan: '使用內置短信服務需要 Pro 或 Enterprise 計劃。',
     admin: '請聯絡租戶管理員更改此設定。',

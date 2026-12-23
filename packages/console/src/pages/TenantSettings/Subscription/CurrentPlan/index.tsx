@@ -1,5 +1,6 @@
 import { useContext, useMemo } from 'react';
 
+import ArrowDown from '@/assets/icons/arrow-down.svg?react';
 import { type TenantUsageAddOnSkus, type SubscriptionPeriodicUsage } from '@/cloud/types/router';
 import BillInfo from '@/components/BillInfo';
 import FormCard from '@/components/FormCard';
@@ -7,7 +8,9 @@ import PlanDescription from '@/components/PlanDescription';
 import PlanUsage from '@/components/PlanUsage';
 import SkuName from '@/components/SkuName';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
+import DynamicT from '@/ds-components/DynamicT';
 import FormField from '@/ds-components/FormField';
+import TextLink from '@/ds-components/TextLink';
 import { isPaidPlan } from '@/utils/subscription';
 import { getUpcomingBillAmount } from '@/utils/upcoming-invoice';
 
@@ -20,9 +23,10 @@ import styles from './index.module.scss';
 type Props = {
   readonly periodicUsage?: SubscriptionPeriodicUsage;
   readonly usageAddOnSkus?: TenantUsageAddOnSkus;
+  readonly isComparisonVisible: boolean;
 };
 
-function CurrentPlan({ periodicUsage, usageAddOnSkus }: Props) {
+function CurrentPlan({ periodicUsage, usageAddOnSkus, isComparisonVisible }: Props) {
   const {
     currentSku: { unitPrice },
     currentSubscription: { upcomingInvoice, isEnterprisePlan, planId, quotaScope },
@@ -42,7 +46,17 @@ function CurrentPlan({ periodicUsage, usageAddOnSkus }: Props) {
   }
 
   return (
-    <FormCard title="subscription.current_plan" description="subscription.current_plan_description">
+    <FormCard
+      title="subscription.current_plan"
+      description="subscription.current_plan_description"
+      introductionAction={
+        isComparisonVisible && (
+          <TextLink isTrailingIcon href="#compare-plans" icon={<ArrowDown />}>
+            <DynamicT forKey="upsell.compare_plans" />
+          </TextLink>
+        )
+      }
+    >
       <div className={styles.planInfo}>
         <div className={styles.name}>
           <SkuName skuId={planId} />

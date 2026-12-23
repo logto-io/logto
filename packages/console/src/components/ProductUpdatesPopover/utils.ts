@@ -1,16 +1,30 @@
-export const maxVisibleCards = 3;
+import { type ProductUpdateItem } from '@/hooks/use-product-updates';
 
-const gradientVariantCount = 4;
+export const groupUpdatesByDay = (updates: readonly ProductUpdateItem[]) => {
+  const groups = new Map<
+    string,
+    { publishedDate: string; items: Array<ProductUpdateItem & { position: number }> }
+  >();
 
-export const getCardGradientIndex = (id: string): number =>
-  [...id].reduce((sum, char) => (sum + (char.codePointAt(0) ?? 0)) % gradientVariantCount, 0);
+  for (const [index, update] of updates.entries()) {
+    const day = new Date(update.publishedDate).toDateString();
+    const group = groups.get(day);
+    // Positions are one-based across the entire list, not within each day.
+    groups.set(day, {
+      publishedDate: group?.publishedDate ?? update.publishedDate,
+      items: [...(group?.items ?? []), { ...update, position: index + 1 }],
+    });
+  }
+
+  return Array.from(groups.values());
+};
 
 const isSameLocalDate = (left: Date, right: Date) =>
   left.getFullYear() === right.getFullYear() &&
   left.getMonth() === right.getMonth() &&
   left.getDate() === right.getDate();
 
-export const formatShortPublishedDate = (
+export const formatPublishedDate = (
   publishedDate: string,
   locale: string,
   todayLabel: string,
@@ -30,13 +44,13 @@ export const formatShortPublishedDate = (
 
   try {
     return new Intl.DateTimeFormat(locale, {
-      month: 'short',
+      month: 'long',
       day: 'numeric',
       ...(isSameYear ? {} : { year: 'numeric' }),
     }).format(parsed);
   } catch {
     return new Intl.DateTimeFormat('en', {
-      month: 'short',
+      month: 'long',
       day: 'numeric',
       ...(isSameYear ? {} : { year: 'numeric' }),
     }).format(parsed);

@@ -1,8 +1,8 @@
 const product_updates = {
   title: 'Ürün güncellemeleri',
-  read_more: 'Devamını oku',
-  clear_all: 'Tümünü temizle ({{count, number}})',
-  dismiss: 'Kapat',
+  unread: 'Okunmamış güncellemeler',
+  all_updates: 'Tüm güncellemeler',
+  dismiss: 'Tümünü okundu olarak işaretle ve kapat',
 };
 
 export default Object.freeze(product_updates);

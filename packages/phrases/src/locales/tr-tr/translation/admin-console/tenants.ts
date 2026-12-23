@@ -55,6 +55,7 @@ const tenants = {
       'Minimum yükleme: {{minimum}}. Örneğin, {{credit}} kredi ve {{fee}} platform ücreti için vergi öncesi toplam {{total}} ödersiniz.',
     search_countries: 'Ülke, bölge veya telefon koduna göre ara',
     enabled_count: 'Etkin: {{total}}',
+    enabled_count_unsaved: 'Etkin: {{total}} (kaydedilmedi)',
     no_matching_country: 'Eşleşen ülke veya bölge yok',
     no_longer_supported: '{{country}} artık desteklenmiyor. Kaydetmeden önce kaldırın.',
     no_countries: 'SMS göndermeden önce en az bir ülkeyi etkinleştirin.',

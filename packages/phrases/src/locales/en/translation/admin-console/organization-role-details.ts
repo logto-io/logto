@@ -3,6 +3,8 @@ const organization_role_details = {
   back_to_org_roles: 'Back to organization roles',
   delete_confirm:
     'Doing so will remove the permissions associated with this role from the affected users and delete the relations among organization roles, members in the organization, and organization permissions.',
+  m2m_delete_confirm:
+    'Deleting this organization role removes it from machine-to-machine apps across all organizations. Apps keep permissions granted by other roles.',
   deleted: 'Organization role {{name}} was successfully deleted.',
   permissions: {
     tab: 'Permissions',
@@ -17,6 +19,8 @@ const organization_role_details = {
     remove_permission: 'Remove permission',
     remove_confirmation:
       'If this permission is removed, the user with this organization role will lose the access granted by this permission.',
+    m2m_remove_confirmation:
+      'If this permission is removed, this organization role will no longer grant it to assigned machine-to-machine apps across all organizations. Apps that receive this permission from another role will keep it.',
     removed: 'The permission {{name}} was successfully removed from this organization role',
     assign_description:
       'Assign permissions to the roles within this organization. These can include both organization permissions and API permissions.',

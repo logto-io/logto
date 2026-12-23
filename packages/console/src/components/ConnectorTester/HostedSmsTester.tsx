@@ -1,7 +1,8 @@
 import { ServiceConnector } from '@logto/connector-kit';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { trySafe } from '@silverhand/essentials';
 import { HTTPError } from 'ky';
-import { useEffect, useState } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
@@ -17,11 +18,15 @@ import InlineNotification from '@/ds-components/InlineNotification';
 import TextInput from '@/ds-components/TextInput';
 import useApi, { useGlobalRequestErrorHandler } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
-import { onKeyDownHandler } from '@/utils/a11y';
 import { trySubmitSafe } from '@/utils/form';
 import { formatMicroUsd } from '@/utils/messaging';
 
-import { getDestination, getServerBlocker, getSmsBlocker } from './hosted-sms';
+import {
+  DraftSmsCountriesContext,
+  getDestination,
+  getServerBlocker,
+  getSmsBlocker,
+} from './hosted-sms';
 import styles from './index.module.scss';
 
 type Props = {
@@ -34,6 +39,7 @@ const showDestinations = () => document.querySelector('#sms-destinations')?.scro
 const actions = {
   no_countries: { action: 'connectors.sms.enable', onClick: showDestinations },
   disabled: { action: 'connectors.sms.enable', onClick: showDestinations },
+  unsaved: {},
   unsupported: { action: 'connectors.sms.coverage', onClick: showDestinations },
   balance: {
     action: 'tenants.messaging.top_up',
@@ -78,6 +84,7 @@ function HostedSmsTester({ className, updateUsage }: Props) {
   const { isEligible } = useHostedSmsAvailability();
   const wallet = useMessagingWallet();
   const countries = useMessagingCountries();
+  const draftCountries = useContext(DraftSmsCountriesContext);
   const api = useApi({ hideErrorToast: true });
   const { handleError } = useGlobalRequestErrorHandler();
   const [result, setResult] = useState<'accepted' | ReturnType<typeof getServerBlocker>>();
@@ -99,7 +106,7 @@ function HostedSmsTester({ className, updateUsage }: Props) {
   const blocker = isEligible
     ? wallet.data &&
       countries.data &&
-      getSmsBlocker(countries.data, wallet.data, destination?.countryCode)
+      getSmsBlocker(countries.data, wallet.data, destination?.countryCode, draftCountries)
     : 'plan';
   const reason = blocker ?? (result === 'accepted' ? undefined : result);
   const canSend = Boolean(!isSubmitting && !error && !reason && wallet.data && rate);

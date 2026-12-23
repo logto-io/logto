@@ -224,7 +224,7 @@ describe('useProductUpdates', () => {
     });
   });
 
-  it('persists intermediate dismissals in localStorage and writes lastReadUpdateAt only when the last card is dismissed', async () => {
+  it('persists out-of-order reads locally and writes lastReadUpdateAt only after the last read', async () => {
     const existingPreferences = {
       language: 'en',
       appearanceMode: Theme.Dark,
@@ -247,33 +247,26 @@ describe('useProductUpdates', () => {
       ]);
     });
 
-    // Dismiss card #1: stored in localStorage, server watermark NOT written yet
     act(() => {
-      firstMount.result.current.dismissItem('update-3');
+      firstMount.result.current.markRead([middle.id]);
     });
-    expect(firstMount.result.current.items.map(({ id }) => id)).toEqual(['update-2', 'update-1']);
+    expect(firstMount.result.current.items.map(({ id }) => id)).toEqual([newest.id, oldest.id]);
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
 
-    // Unmount and remount (tenant switch or full page reload): remaining cards survive
     firstMount.unmount();
     const secondMount = renderHook(() => useProductUpdates());
     await waitFor(() => {
-      expect(secondMount.result.current.items.map(({ id }) => id)).toEqual([
-        'update-2',
-        'update-1',
-      ]);
+      expect(secondMount.result.current.items.map(({ id }) => id)).toEqual([newest.id, oldest.id]);
     });
 
-    // Dismiss card #2: still one card left, watermark still NOT written
     act(() => {
-      secondMount.result.current.dismissItem('update-2');
+      secondMount.result.current.markRead([newest.id]);
     });
     expect(secondMount.result.current.items.map(({ id }) => id)).toEqual(['update-1']);
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
 
-    // Dismiss final card #3: reconciles watermark = newest (eligibleItems[0]) once, preserving other prefs
     act(() => {
-      secondMount.result.current.dismissItem('update-1');
+      secondMount.result.current.markRead([oldest.id]);
     });
     expect(secondMount.result.current.items).toEqual([]);
     await waitFor(() => {
@@ -287,7 +280,7 @@ describe('useProductUpdates', () => {
     });
   });
 
-  it('retries failed watermark reconciliation on remount while keeping cleared cards hidden locally', async () => {
+  it('retries failed watermark reconciliation on remount while keeping read updates hidden locally', async () => {
     const itemA = makeFeedItem('update-a', '2026-11-19T00:00:00.000Z');
     const itemB = makeFeedItem('update-b', '2026-11-21T00:00:00.000Z');
 
@@ -300,7 +293,7 @@ describe('useProductUpdates', () => {
     });
 
     act(() => {
-      firstMount.result.current.dismissAll();
+      firstMount.result.current.markRead([itemA.id, itemB.id]);
     });
     expect(firstMount.result.current.items).toEqual([]);
     await waitFor(() => {
@@ -312,7 +305,7 @@ describe('useProductUpdates', () => {
     expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
     firstMount.unmount();
 
-    // After API recovers, remounting retries reconciliation automatically while cards stay hidden
+    // After the API recovers, remounting retries reconciliation while updates stay hidden.
     mockUpdateCustomData.mockResolvedValue(undefined);
     const secondMount = renderHook(() => useProductUpdates());
     await waitFor(() => {
@@ -338,7 +331,7 @@ describe('useProductUpdates', () => {
     expect(mockUpdateCustomData).toHaveBeenCalledTimes(2);
   });
 
-  it('preserves newer dismissals and shown impressions when a stale tab writes from an older feed snapshot', async () => {
+  it('preserves newer reads when a stale tab writes from an older feed snapshot', async () => {
     const itemA = makeFeedItem('update-a', '2026-11-16T00:00:00.000Z');
     const itemB = makeFeedItem('update-b', '2026-11-19T00:00:00.000Z');
     const itemC = makeFeedItem('update-c', '2026-11-22T00:00:00.000Z');
@@ -360,28 +353,26 @@ describe('useProductUpdates', () => {
         'update-a',
       ]);
     });
-    expect(newerTab.result.current.markItemShown('update-c')).toBe(true);
     act(() => {
-      newerTab.result.current.dismissItem('update-c');
+      newerTab.result.current.markRead([itemC.id]);
     });
 
     // Older tab (without C in its feed snapshot) dismisses B
     act(() => {
-      olderTab.result.current.dismissItem('update-b');
+      olderTab.result.current.markRead([itemB.id]);
     });
     olderTab.unmount();
     newerTab.unmount();
 
-    // Reloading with [A, B, C] keeps C dismissed and shown-deduplicated; only A remains unread
+    // Reloading with [A, B, C] keeps C read; only A remains unread.
     mockFetch.mockResolvedValueOnce({ ok: true, json: async () => [itemA, itemB, itemC] });
     const reloadedTab = renderHook(() => useProductUpdates());
     await waitFor(() => {
       expect(reloadedTab.result.current.items.map(({ id }) => id)).toEqual(['update-a']);
     });
-    expect(reloadedTab.result.current.markItemShown('update-c')).toBe(false);
   });
 
-  it('does not regress lastReadUpdateAt when a stale tab remounts after a newer tab cleared the stack', async () => {
+  it('does not regress lastReadUpdateAt when a stale tab remounts after a newer tab read all updates', async () => {
     const t0 = '2026-11-10T00:00:00.000Z';
     const t1 = '2026-11-16T00:00:00.000Z';
     const t2 = '2026-11-22T00:00:00.000Z';
@@ -407,7 +398,7 @@ describe('useProductUpdates', () => {
     });
 
     act(() => {
-      newerTab.result.current.dismissAll();
+      newerTab.result.current.markRead([itemA.id, itemB.id, itemC.id]);
     });
     await waitFor(() => {
       expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
@@ -452,7 +443,7 @@ describe('useProductUpdates', () => {
     });
 
     act(() => {
-      newerTab.result.current.dismissAll();
+      newerTab.result.current.markRead([itemA.id, itemB.id, itemC.id]);
     });
     await waitFor(() => {
       expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
@@ -493,7 +484,7 @@ describe('useProductUpdates', () => {
     // Server already at T2 >= pendingWatermark T1: clears pendingWatermark with zero PATCH calls
     localStorage.setItem(
       getProductUpdatesStorageKey('user-1'),
-      JSON.stringify({ dismissedIds: [itemA.id], shownIds: [], pendingWatermark: t1 })
+      JSON.stringify({ dismissedIds: [itemA.id], pendingWatermark: t1 })
     );
     mockAuthenticatedUser({
       customData: {
@@ -538,7 +529,7 @@ describe('useProductUpdates', () => {
     });
 
     act(() => {
-      mount.result.current.dismissAll();
+      mount.result.current.markRead([itemA.id]);
     });
     await waitFor(() => {
       expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
@@ -547,7 +538,7 @@ describe('useProductUpdates', () => {
     // Simulate a newer tab writing pendingWatermark = T2 while PATCH(T1) is in flight
     localStorage.setItem(
       getProductUpdatesStorageKey('user-1'),
-      JSON.stringify({ dismissedIds: [itemA.id, 'update-b'], shownIds: [], pendingWatermark: t2 })
+      JSON.stringify({ dismissedIds: [itemA.id, 'update-b'], pendingWatermark: t2 })
     );
 
     await act(async () => {
@@ -585,7 +576,6 @@ describe('useProductUpdates', () => {
       getProductUpdatesStorageKey('user-1'),
       JSON.stringify({
         dismissedIds: [expiredItem.id, coveredItem.id],
-        shownIds: [expiredItem.id, coveredItem.id],
       })
     );
 
@@ -594,20 +584,11 @@ describe('useProductUpdates', () => {
       expect(result.current.items).toHaveLength(55);
     });
 
-    // Showing the top card sweeps expired & watermark-covered IDs out of localStorage
-    expect(result.current.markItemShown(newestItem.id)).toBe(true);
-    expect(result.current.markItemShown(newestItem.id)).toBe(false);
-    expect(JSON.parse(localStorage.getItem(getProductUpdatesStorageKey('user-1')) ?? '{}')).toEqual(
-      {
-        dismissedIds: [],
-        shownIds: [newestItem.id],
-      }
-    );
-
-    // Clear all dismisses all 55 cards with no truncation and writes the watermark once
+    // A single batch writes all 55 IDs without expired or watermark-covered IDs.
     act(() => {
-      result.current.dismissAll();
+      result.current.markRead(activeItems.map(({ id }) => id));
     });
+    expect(readInteractionState('user-1').dismissedIds).toEqual(activeItems.map(({ id }) => id));
     expect(result.current.items).toEqual([]);
     await waitFor(() => {
       expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
@@ -616,7 +597,7 @@ describe('useProductUpdates', () => {
       [consoleUserPreferenceKey]: { lastReadUpdateAt: newestItem.publishedDate },
     });
 
-    // Switching to user-2 isolates dismissed and shown state cleanly
+    // Switching to user-2 isolates read state.
     mockAuthenticatedUser({
       id: 'user-2',
       customData: {
@@ -625,8 +606,6 @@ describe('useProductUpdates', () => {
     });
     rerender();
     expect(result.current.items).toHaveLength(55);
-    expect(result.current.markItemShown(newestItem.id)).toBe(true);
-    expect(result.current.markItemShown(newestItem.id)).toBe(false);
   });
 
   it('degrades gracefully when localStorage contains corrupt JSON or throws', async () => {
@@ -648,11 +627,8 @@ describe('useProductUpdates', () => {
       throw new Error('Quota exceeded');
     });
 
-    expect(result.current.markItemShown('update-2')).toBe(true);
-    expect(result.current.markItemShown('update-2')).toBe(false);
-
     act(() => {
-      result.current.dismissItem('update-2');
+      result.current.markRead([item2.id]);
     });
     expect(result.current.items.map(({ id }) => id)).toEqual(['update-1']);
   });

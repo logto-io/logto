@@ -98,7 +98,7 @@ describe('ProductUpdatesContainer', () => {
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
   });
 
-  it('handles full Cloud lifecycle: passive impression dedup, click, dismiss, and clear all', async () => {
+  it('reports one impression, keeps opened rows in place, and marks the rest read in one batch', async () => {
     mockEnv({
       isCloud: true,
       productUpdatesBaseUrl: 'https://logto.io',
@@ -120,7 +120,6 @@ describe('ProductUpdatesContainer', () => {
 
     const { rerender } = render(<ProductUpdatesContainer />);
 
-    // Passive render shows newest item first and fires console:update_card_shown once
     expect(await screen.findByText(item4.title)).not.toBeNull();
     expect(mockFetch).toHaveBeenCalledTimes(1);
     expect(mockFetch.mock.calls[0]?.[0]).toBe('https://logto.io/updates.json');
@@ -129,60 +128,43 @@ describe('ProductUpdatesContainer', () => {
     );
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
     expect(mockCapture).toHaveBeenCalledTimes(1);
-    expect(mockCapture).toHaveBeenLastCalledWith('console:update_card_shown', {
-      update_id: item4.id,
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_popover_shown', {
+      unread_count: 4,
+      update_ids: [item4.id, item3.id, item2.id, item1.id],
       language: 'en',
     });
 
-    // Re-rendering or temporarily hiding/showing never duplicates console:update_card_shown
     rerender(<ProductUpdatesContainer />);
-    rerender(<ProductUpdatesContainer isHidden />);
-    expect(screen.queryByRole('region', { name: 'Product updates' })).toBeNull();
-    rerender(<ProductUpdatesContainer isHidden={false} />);
-    expect(screen.getByText(item4.title)).not.toBeNull();
+    fireEvent.scroll(screen.getByRole('region', { name: 'Product updates' }));
     expect(mockCapture).toHaveBeenCalledTimes(1);
-    expect(mockUpdateCustomData).not.toHaveBeenCalled();
 
-    // Clicking/opening top card fires update_card_clicked, removes card, shows next card (no premature watermark write)
-    const topLink = screen.getByRole('link');
-    expect(topLink.getAttribute('href')).toBe(item4.url);
-    expect(topLink.getAttribute('target')).toBe('_blank');
-    expect(topLink.getAttribute('rel')).toBe('noopener noreferrer');
-    fireEvent.click(topLink);
-
-    await waitFor(() => {
-      expect(screen.getByText(item3.title)).not.toBeNull();
-    });
-    expect(screen.queryByText(item4.title)).toBeNull();
-    expect(mockUpdateCustomData).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText(item3.title));
+    expect(screen.getByLabelText('Unread updates').textContent).toBe('3');
     expect(mockCapture).toHaveBeenNthCalledWith(2, 'console:update_card_clicked', {
-      update_id: item4.id,
-      language: 'en',
-    });
-    expect(mockCapture).toHaveBeenNthCalledWith(3, 'console:update_card_shown', {
       update_id: item3.id,
+      position: 2,
       language: 'en',
     });
 
-    // Dismissing single card fires update_card_dismissed, removes card, and waits until stack clears
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
-
-    await waitFor(() => {
-      expect(screen.getByText(item2.title)).not.toBeNull();
+    const write = jest.spyOn(Storage.prototype, 'setItem');
+    fireEvent.click(screen.getByText(item3.title));
+    expect(write).not.toHaveBeenCalled();
+    expect(mockCapture).toHaveBeenNthCalledWith(3, 'console:update_card_clicked', {
+      update_id: item3.id,
+      position: 2,
+      language: 'en',
     });
-    expect(screen.queryByText(item3.title)).toBeNull();
+    fireEvent.click(screen.getByText(item1.title));
+    expect(screen.getByLabelText('Unread updates').textContent).toBe('2');
+    expect(screen.getAllByRole('listitem')).toHaveLength(4);
     expect(mockUpdateCustomData).not.toHaveBeenCalled();
-    expect(mockCapture).toHaveBeenNthCalledWith(4, 'console:update_card_dismissed', {
-      update_id: item3.id,
-      language: 'en',
-    });
-    expect(mockCapture).toHaveBeenNthCalledWith(5, 'console:update_card_shown', {
-      update_id: item2.id,
+    expect(mockCapture).toHaveBeenNthCalledWith(4, 'console:update_card_clicked', {
+      update_id: item1.id,
+      position: 4,
       language: 'en',
     });
 
-    // Clear All fires update_dismiss_all, clears stack, and persists watermark = newest card once
-    fireEvent.click(screen.getByRole('button', { name: 'Clear all (2)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all as read and close' }));
 
     await waitFor(() => {
       expect(screen.queryByRole('region', { name: 'Product updates' })).toBeNull();
@@ -194,15 +176,55 @@ describe('ProductUpdatesContainer', () => {
         lastReadUpdateAt: item4.publishedDate,
       },
     });
-    expect(mockCapture).toHaveBeenCalledTimes(6);
-    expect(mockCapture).toHaveBeenNthCalledWith(6, 'console:update_dismiss_all', {
+    expect(mockCapture).toHaveBeenCalledTimes(5);
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_popover_dismissed', {
       count: 2,
-      update_ids: [item2.id, item1.id],
+      update_ids: [item4.id, item2.id],
       language: 'en',
     });
   });
 
-  it('reports user preference language on localized feed events', async () => {
+  it('tracks All updates without changing unread items until the popover is dismissed', async () => {
+    mockEnv({ isCloud: true, productUpdatesBaseUrl: 'https://logto.io' });
+    const newest = makeItem('newest', '2026-11-22T09:00:00.000Z');
+    const middle = makeItem('middle', '2026-11-18T09:00:00.000Z');
+    const oldest = makeItem('oldest', '2026-11-12T09:00:00.000Z');
+    mockFetch.mockResolvedValue({ ok: true, json: async () => [oldest, middle, newest] });
+
+    render(<ProductUpdatesContainer />);
+    fireEvent.click(await screen.findByText(newest.title));
+    expect(screen.getByLabelText('Unread updates').textContent).toBe('2');
+
+    const write = jest.spyOn(Storage.prototype, 'setItem');
+    const link = screen.getByRole('link', { name: 'All updates' });
+    expect(link.getAttribute('href')).toBe('https://logto.io/updates');
+    expect(fireEvent.click(link)).toBe(true);
+    expect(write).not.toHaveBeenCalled();
+    expect(mockUpdateCustomData).not.toHaveBeenCalled();
+    expect(screen.getByLabelText('Unread updates').textContent).toBe('2');
+    expect(mockCapture).toHaveBeenCalledTimes(3);
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_all_clicked', {
+      count: 2,
+      update_ids: [middle.id, oldest.id],
+      language: 'en',
+    });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Mark all as read and close' }));
+    expect(screen.queryByRole('region', { name: 'Product updates' })).toBeNull();
+    await waitFor(() => {
+      expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    });
+    expect(mockUpdateCustomData.mock.calls[0]?.[0]).toMatchObject({
+      [consoleUserPreferenceKey]: { lastReadUpdateAt: newest.publishedDate },
+    });
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_popover_dismissed', {
+      count: 2,
+      update_ids: [middle.id, oldest.id],
+      language: 'en',
+    });
+  });
+
+  it('localizes both links and closes after the final read without reporting a dismissal', async () => {
     mockEnv({
       isCloud: true,
       productUpdatesBaseUrl: 'https://logto.io',
@@ -223,13 +245,32 @@ describe('ProductUpdatesContainer', () => {
     expect((mockFetch.mock.calls[0]?.[1] as RequestInit | undefined)?.signal).toBeInstanceOf(
       AbortSignal
     );
-    expect(mockCapture).toHaveBeenCalledWith('console:update_card_shown', {
+    const allUpdates = screen.getByRole('link', { name: 'All updates' });
+    expect(allUpdates.getAttribute('href')).toBe('https://logto.io/zh-CN/updates');
+    expect(allUpdates.getAttribute('target')).toBe('_blank');
+    const detail = screen.getByRole('link', { name: /Title zh-update/ });
+    expect(detail.getAttribute('href')).toBe('https://logto.io/zh-CN/updates/zh-update');
+    expect(detail.getAttribute('target')).toBe('_blank');
+    expect(detail.getAttribute('rel')).toBe('noopener noreferrer');
+    expect(mockCapture).toHaveBeenCalledWith('console:update_popover_shown', {
+      unread_count: 1,
+      update_ids: [item.id],
+      language: 'zh-CN',
+    });
+    fireEvent.click(detail);
+    await waitFor(() => {
+      expect(screen.queryByRole('region', { name: 'Product updates' })).toBeNull();
+    });
+    expect(mockUpdateCustomData).toHaveBeenCalledTimes(1);
+    expect(mockCapture).toHaveBeenCalledTimes(2);
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_card_clicked', {
       update_id: item.id,
+      position: 1,
       language: 'zh-CN',
     });
   });
 
-  it('isolates dismissals and shown dedup per user.id while persisting across reloads for the same user', async () => {
+  it('isolates reads per user and reports a new impression only when visible', async () => {
     mockEnv({
       isCloud: true,
       productUpdatesBaseUrl: 'https://logto.io',
@@ -240,36 +281,31 @@ describe('ProductUpdatesContainer', () => {
     mockFetch.mockResolvedValue({ ok: true, json: async () => [item1, item2] });
 
     mockUser({ id: 'user-1' });
-    const firstRender = render(<ProductUpdatesContainer />);
-
-    expect(await screen.findByText(item2.title)).not.toBeNull();
-    expect(mockCapture).toHaveBeenCalledTimes(1);
-    expect(mockCapture).toHaveBeenLastCalledWith('console:update_card_shown', {
-      update_id: item2.id,
-      language: 'en',
-    });
-
-    // Dismiss top card as user-1
-    fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
+    const { rerender } = render(<ProductUpdatesContainer isHidden />);
     await waitFor(() => {
-      expect(screen.getByText(item1.title)).not.toBeNull();
+      expect(mockFetch).toHaveBeenCalledTimes(1);
     });
-    expect(mockCapture).toHaveBeenCalledTimes(3);
+    expect(mockCapture).not.toHaveBeenCalled();
+    rerender(<ProductUpdatesContainer />);
+    fireEvent.click(await screen.findByText(item2.title));
 
-    // Switching directly to user-2 isolates storage cleanly
     mockUser({ id: 'user-2' });
-    firstRender.rerender(<ProductUpdatesContainer />);
-    expect(screen.getByText(item2.title)).not.toBeNull();
-    expect(mockCapture).toHaveBeenCalledTimes(4);
-    expect(mockCapture).toHaveBeenLastCalledWith('console:update_card_shown', {
-      update_id: item2.id,
+    rerender(<ProductUpdatesContainer />);
+    expect(screen.getByLabelText('Unread updates').textContent).toBe('2');
+    expect(mockCapture).toHaveBeenNthCalledWith(3, 'console:update_popover_shown', {
+      unread_count: 2,
+      update_ids: [item2.id, item1.id],
       language: 'en',
     });
 
-    // Unmounting and remounting (reload / new session) for user-2 stays deduplicated via localStorage
-    firstRender.unmount();
-    render(<ProductUpdatesContainer />);
-    expect(await screen.findByText(item2.title)).not.toBeNull();
+    mockUser({ id: 'user-1' });
+    rerender(<ProductUpdatesContainer />);
+    expect(screen.queryByText(item2.title)).toBeNull();
     expect(mockCapture).toHaveBeenCalledTimes(4);
+    expect(mockCapture).toHaveBeenLastCalledWith('console:update_popover_shown', {
+      unread_count: 1,
+      update_ids: [item1.id],
+      language: 'en',
+    });
   });
 });

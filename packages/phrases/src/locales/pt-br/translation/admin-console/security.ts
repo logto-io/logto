@@ -51,6 +51,11 @@ const security = {
       description:
         'CAPTCHA de prova de trabalho focado em privacidade e em conformidade com o GDPR, sem quebra-cabeças visuais.',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description:
+        'CAPTCHA auto-hospedado que detecta bots em segundo plano sem interromper os usuários.',
+    },
   },
   captcha_details: {
     back_to_security: 'Voltar para Segurança',
@@ -76,6 +81,10 @@ const security = {
     friendly_captcha_api_endpoint: 'Endpoint da API',
     friendly_captcha_api_endpoint_global: 'Global',
     friendly_captcha_api_endpoint_eu: 'UE',
+    fcaptcha_endpoint: 'Endpoint do FCaptcha',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      'Insira uma URL base HTTP ou HTTPS sem credenciais, parâmetros de consulta, fragmentos ou curingas.',
     deletion_description: 'Tem certeza de que deseja excluir este provedor de CAPTCHA?',
     captcha_deleted: 'Provedor de CAPTCHA excluído com sucesso',
     setup_captcha: 'Configurar CAPTCHA',

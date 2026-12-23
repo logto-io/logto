@@ -3,6 +3,8 @@ const role_details = {
   identifier: 'Identificador',
   delete_description:
     'Al hacerlo, se eliminarán los permisos asociados con este rol de los usuarios afectados y se eliminará la asignación entre roles, usuarios y permisos.',
+  m2m_delete_description:
+    'Al eliminar este rol, se quitará de todas las aplicaciones de máquina a máquina. Las aplicaciones conservarán los permisos que les otorguen otros roles.',
   role_deleted: '{{name}} fue eliminado correctamente.',
   general_tab: 'General',
   users_tab: 'Usuarios',

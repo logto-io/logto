@@ -1,4 +1,9 @@
-import { FriendlyCaptchaApiEndpoint, RecaptchaEnterpriseMode } from '@logto/schemas';
+import {
+  CaptchaType,
+  FriendlyCaptchaApiEndpoint,
+  RecaptchaEnterpriseMode,
+  fCaptchaEndpointGuard,
+} from '@logto/schemas';
 import {
   type UseFormRegister,
   type FieldErrors,
@@ -46,6 +51,8 @@ function CaptchaFormFields({ metadata, errors, register, control }: Props) {
   const mode = useWatch({ control, name: 'mode' });
   const endpoint = useWatch({ control, name: 'endpoint' });
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const isFCaptcha = metadata.type === CaptchaType.FCaptcha;
+  const keyRules = { required: true, pattern: isFCaptcha ? /\S/ : undefined };
 
   return (
     <>
@@ -63,7 +70,10 @@ function CaptchaFormFields({ metadata, errors, register, control }: Props) {
             {...register('endpoint', {
               required: true,
               validate: (value) =>
-                !value || httpUriValidator(value) || t('errors.invalid_uri_format'),
+                isFCaptcha
+                  ? fCaptchaEndpointGuard.safeParse(value).success ||
+                    t('security.captcha_details.fcaptcha_endpoint_error')
+                  : !value || httpUriValidator(value) || t('errors.invalid_uri_format'),
             })}
           />
           {isInsecureHttpUri(endpoint) && (
@@ -104,7 +114,7 @@ function CaptchaFormFields({ metadata, errors, register, control }: Props) {
           <TextInput
             error={Boolean(errors.siteKey)}
             placeholder={String(t(siteKeyField.placeholder))}
-            {...register('siteKey', { required: true })}
+            {...register('siteKey', keyRules)}
           />
         </FormField>
       )}
@@ -113,7 +123,7 @@ function CaptchaFormFields({ metadata, errors, register, control }: Props) {
           <TextInput
             error={Boolean(errors.secretKey)}
             placeholder={String(t(secretKeyField.placeholder))}
-            {...register('secretKey', { required: true })}
+            {...register('secretKey', keyRules)}
           />
         </FormField>
       )}

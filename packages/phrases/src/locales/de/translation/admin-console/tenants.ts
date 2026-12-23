@@ -57,6 +57,7 @@ const tenants = {
       'Mindestaufladung: {{minimum}}. Beispiel: Für {{credit}} Guthaben und {{fee}} Plattformgebühr zahlst du {{total}} vor Steuern.',
     search_countries: 'Nach Land, Region oder Vorwahl suchen',
     enabled_count: '{{total}} aktiviert',
+    enabled_count_unsaved: '{{total}} aktiviert (nicht gespeichert)',
     no_matching_country: 'Kein passendes Land und keine passende Region gefunden',
     no_longer_supported:
       '{{country}} wird nicht mehr unterstützt. Bitte vor dem Speichern entfernen.',

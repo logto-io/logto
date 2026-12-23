@@ -38,6 +38,6 @@ export const storageKeys = Object.freeze({
   manageAccountSelfReconsentAttempted: getStorageKey('manage_account_self_reconsent_attempted'),
   /** Whether this tab session has submitted cancellation feedback for a tenant, suffixed with the tenant ID. */
   subscriptionCancelFeedbackSubmitted: getStorageKey('subscription_cancel_feedback_submitted'),
-  /** Dismissed and shown product update IDs for a user, suffixed with the user ID. */
+  /** Read product update IDs and pending read timestamp, suffixed with the user ID. */
   productUpdates: getStorageKey('product_updates'),
 } satisfies Record<CamelCase<StorageType>, string>);

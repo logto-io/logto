@@ -52,6 +52,10 @@ const security = {
       name: 'Friendly Captcha',
       description: 'Privacy-first, GDPR-compliant proof-of-work CAPTCHA without visual puzzles.',
     },
+    fcaptcha: {
+      name: 'FCaptcha',
+      description: 'Invisible, self-hosted CAPTCHA that detects bots without interrupting users.',
+    },
   },
   captcha_details: {
     back_to_security: 'Back to security',
@@ -77,6 +81,10 @@ const security = {
     friendly_captcha_api_endpoint: 'API endpoint',
     friendly_captcha_api_endpoint_global: 'Global',
     friendly_captcha_api_endpoint_eu: 'EU',
+    fcaptcha_endpoint: 'FCaptcha endpoint',
+    fcaptcha_endpoint_placeholder: 'https://fcaptcha.example.com',
+    fcaptcha_endpoint_error:
+      'Enter an HTTP or HTTPS base URL without credentials, query parameters, fragments, or wildcards.',
     deletion_description: 'Are you sure you want to delete this CAPTCHA provider?',
     captcha_deleted: 'CAPTCHA provider deleted successfully',
     setup_captcha: 'Setup CAPTCHA',

@@ -31,7 +31,7 @@
                 "properties": {
                   "config": {
                     "type": "object",
-                    "description": "The captcha provider config. The `type` must be `RecaptchaEnterprise`, `Turnstile`, `Cap`, `Geetest`, or `FriendlyCaptcha`, together with the provider-specific fields."
+                    "description": "Choose a CAPTCHA provider by `type`: `RecaptchaEnterprise`, `Turnstile`, `Cap`, `Geetest`, `FriendlyCaptcha`, or `FCaptcha`. For `FCaptcha`, provide the public base URL of your instance as `endpoint`, its `siteKey`, and its verification secret as `secretKey`."
                   }
                 }
               }

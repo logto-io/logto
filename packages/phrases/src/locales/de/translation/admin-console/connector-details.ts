@@ -9,6 +9,8 @@ const connector_details = {
     'Integrieren Sie Drittanbieter für schnelles Sozialeinloggen, Verknüpfen von sozialen Konten und API-Zugriff.',
   email_connector_settings_description:
     'Integriere deinen E-Mail-Anbieter, um eine passwortlose E-Mail-Registrierung und -Anmeldung für Endbenutzer zu ermöglichen.',
+  email_sync_warning:
+    'Die E-Mail-Synchronisierung ist aktiviert. Logto kann Konten anhand der E-Mail-Adresse verknüpfen. Stellen Sie sicher, dass der Anbieter prüft, ob die E-Mail-Adressen den jeweiligen Nutzern gehören.',
   parameter_configuration: 'Parameter-Konfiguration',
   test_connection: 'Testen',
   save_error_empty_config: 'Bitte fülle die Konfiguration aus',

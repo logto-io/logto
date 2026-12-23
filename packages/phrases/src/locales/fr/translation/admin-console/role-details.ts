@@ -3,6 +3,8 @@ const role_details = {
   identifier: 'Identificateur',
   delete_description:
     'Cela supprimera les autorisations associées à ce rôle des utilisateurs concernés et supprimera la correspondance entre les rôles, les utilisateurs et les autorisations.',
+  m2m_delete_description:
+    'La suppression de ce rôle le retire de toutes les applications machine-to-machine. Les applications conservent les autorisations accordées par d’autres rôles.',
   role_deleted: '{{name}} a été supprimé avec succès.',
   general_tab: 'Général',
   users_tab: 'Utilisateurs',

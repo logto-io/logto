@@ -52,6 +52,7 @@ const tenants = {
       '最低增值金額為 {{minimum}}。例如，增值 {{credit}} 可獲得等額點數，另加 {{fee}} 平台費，稅前合共支付 {{total}}。',
     search_countries: '搜尋國家、地區或電話區號',
     enabled_count: '已啟用 {{total}} 個',
+    enabled_count_unsaved: '已啟用 {{total}} 個（未儲存）',
     no_matching_country: '沒有符合的國家或地區',
     no_longer_supported: '已不再支援 {{country}}，請移除後再儲存。',
     no_countries: '傳送短訊前，請至少啟用一個國家。',

@@ -43,6 +43,7 @@ import { z } from 'zod';
 
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import { updateInteractionResult } from '#src/libraries/session/interaction.js';
 import { isMfaRequiredByUser } from '#src/libraries/sign-in-experience/mfa-policy.js';
 import { buildUserPasswordPayload } from '#src/libraries/user.utils.js';
 import { type LogEntry } from '#src/middleware/koa-audit-log.js';
@@ -556,6 +557,7 @@ export default class ExperienceInteraction {
    * - id no `verificationId` is provided, directly create a new user with the current profile data.
    *
    * @throws {RequestError} with 403 if the register is not allowed by the sign-in experience settings
+   * @throws {RequestError} with 409 if the current interaction has already created an account
    * @throws {RequestError} with 404 if a `verificationId` is provided but the verification record is not found
    * @throws {RequestError} with 400 if the verification record can not be used for creating a new user or not verified
    * @throws {RequestError} with 422 if the profile data is not unique across users
@@ -567,6 +569,7 @@ export default class ExperienceInteraction {
       this.interactionEvent === InteractionEvent.Register,
       new RequestError({ code: 'session.invalid_interaction_type', status: 400 })
     );
+    assertThat(!this.userId, new RequestError({ code: 'session.identity_conflict', status: 409 }));
 
     if (verificationId) {
       const verificationRecord = this.consumeForCreate(verificationId);
@@ -987,7 +990,7 @@ export default class ExperienceInteraction {
     assertThat(captchaProvider, new RequestError({ code: 'session.captcha_failed', status: 422 }));
 
     const captchaValidator = new CaptchaValidator(captchaProvider, log);
-    const isVerified = await captchaValidator.verifyCaptcha(token);
+    const isVerified = await captchaValidator.verifyCaptcha(token, this.ctx.URL.hostname);
 
     assertThat(isVerified, new RequestError({ code: 'session.captcha_failed', status: 422 }));
 
@@ -2438,10 +2441,9 @@ export default class ExperienceInteraction {
    * Clean up the interaction storage.
    */
   private async cleanUp() {
-    const { provider } = this.tenant;
     // Proofs are interaction-scoped and must never be visible to a subsequent interaction.
     this.authenticationProofs.clear();
-    await provider.interactionResult(this.ctx.req, this.ctx.res, {});
+    await updateInteractionResult(this.ctx, this.tenant.provider, {});
   }
 }
 /* eslint-enable max-lines */

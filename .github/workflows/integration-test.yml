@@ -27,7 +27,7 @@ jobs:
       - uses: logto-io/actions-package-logto-artifact@v3
         with:
           artifact-name: integration-test-${{ github.sha }}-dev-features-${{ matrix.dev-features-enabled }}
-          node-version: ^26.0.0
+          node-version: ^26.15.1
           pnpm-version: 12
 
   run-logto:
@@ -63,7 +63,7 @@ jobs:
           logto-artifact: integration-test-${{ github.sha }}-dev-features-${{ env.DEV_FEATURES_ENABLED }}
           test-target: ${{ matrix.target }}
           pnpm-version: 12
-          node-version: ^26.0.0
+          node-version: ^26.15.1
 
   # Automatically rerun the workflow since the integration tests are moody
   # From this genius: https://github.com/orgs/community/discussions/67654#discussioncomment-8038649

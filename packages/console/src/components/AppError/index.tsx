@@ -1,5 +1,6 @@
 import { useLogto } from '@logto/react';
 import { Theme } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -9,7 +10,6 @@ import ErrorDark from '@/assets/images/error-dark.svg?react';
 import Error from '@/assets/images/error.svg?react';
 import Button from '@/ds-components/Button';
 import useTheme from '@/hooks/use-theme';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import styles from './index.module.scss';
 

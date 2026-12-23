@@ -9,6 +9,8 @@ const connector_details = {
     'Integrate third-party providers for quick social sign-in, social account linking, and API access.',
   email_connector_settings_description:
     'Integrate with your email delivery provider to enable passwordless email registration and sign-in for end-users.',
+  email_sync_warning:
+    'Email sync is on. Logto may link accounts by email. Make sure the provider verifies that users own their email addresses.',
   parameter_configuration: 'Parameter configuration',
   test_connection: 'Test',
   save_error_empty_config: 'Please enter config',
