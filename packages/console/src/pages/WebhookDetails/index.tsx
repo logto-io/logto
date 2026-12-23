@@ -4,7 +4,7 @@ import classNames from 'classnames';
 import { useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation, useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import useSWR from 'swr';
 
 import Delete from '@/assets/icons/delete.svg?react';
@@ -16,6 +16,7 @@ import DetailsPage from '@/components/DetailsPage';
 import DetailsPageHeader from '@/components/DetailsPage/DetailsPageHeader';
 import PageMeta from '@/components/PageMeta';
 import SuccessRate from '@/components/SuccessRate';
+import SuspenseOutlet from '@/components/SuspenseOutlet';
 import { WebhookDetailsTabs } from '@/consts';
 import DynamicT from '@/ds-components/DynamicT';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
@@ -153,7 +154,7 @@ function WebhookDetails() {
               <DynamicT forKey="webhook_details.recent_requests_tab_48h" />
             </TabNavItem>
           </TabNav>
-          <Outlet
+          <SuspenseOutlet
             context={
               {
                 hook: data,

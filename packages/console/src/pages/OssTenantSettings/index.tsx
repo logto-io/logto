@@ -1,5 +1,4 @@
-import { Outlet } from 'react-router-dom';
-
+import SuspenseOutlet from '@/components/SuspenseOutlet';
 import { TenantSettingsTabs } from '@/consts';
 import CardTitle from '@/ds-components/CardTitle';
 import DynamicT from '@/ds-components/DynamicT';
@@ -34,7 +33,7 @@ function OssTenantSettings() {
           <DynamicT forKey="tenants.tabs.license" />
         </TabNavItem>
       </TabNav>
-      <Outlet />
+      <SuspenseOutlet />
     </div>
   );
 }

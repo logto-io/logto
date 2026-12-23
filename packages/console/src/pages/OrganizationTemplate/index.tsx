@@ -1,12 +1,12 @@
 import { cond } from '@silverhand/essentials';
 import classNames from 'classnames';
 import { useCallback, useContext, useState } from 'react';
-import { Outlet } from 'react-router-dom';
 
 import OrganizationEmptyDark from '@/assets/images/organization-empty-dark.svg?react';
 import OrganizationEmpty from '@/assets/images/organization-empty.svg?react';
 import Drawer from '@/components/Drawer';
 import PageMeta from '@/components/PageMeta';
+import SuspenseOutlet from '@/components/SuspenseOutlet';
 import { OrganizationTemplateTabs, organizationTemplateLink } from '@/consts';
 import { isCloud } from '@/consts/env';
 import { subscriptionPage } from '@/consts/pages';
@@ -106,7 +106,7 @@ function OrganizationTemplate() {
               <DynamicT forKey="organization_template.permissions.tab_name" />
             </TabNavItem>
           </TabNav>
-          <Outlet />
+          <SuspenseOutlet />
         </>
       )}
     </div>

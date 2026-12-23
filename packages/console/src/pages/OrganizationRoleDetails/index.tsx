@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation, useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
 
 import Delete from '@/assets/icons/delete.svg?react';
@@ -11,6 +11,7 @@ import OrgRoleIcon from '@/assets/icons/organization-role-feature.svg?react';
 import DetailsPage from '@/components/DetailsPage';
 import DetailsPageHeader from '@/components/DetailsPage/DetailsPageHeader';
 import PageMeta from '@/components/PageMeta';
+import SuspenseOutlet from '@/components/SuspenseOutlet';
 import ThemedIcon from '@/components/ThemedIcon';
 import { OrganizationRoleDetailsTabs, OrganizationTemplateTabs } from '@/consts';
 import ConfirmModal from '@/ds-components/ConfirmModal';
@@ -123,7 +124,7 @@ function OrganizationRoleDetails() {
               <DynamicT forKey="organization_role_details.general.tab" />
             </TabNavItem>
           </TabNav>
-          <Outlet
+          <SuspenseOutlet
             context={
               {
                 organizationRole: data,

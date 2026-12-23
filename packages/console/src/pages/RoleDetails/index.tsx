@@ -4,13 +4,14 @@ import classNames from 'classnames';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Trans, useTranslation } from 'react-i18next';
-import { Outlet, useLocation, useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import useSWR, { useSWRConfig } from 'swr';
 
 import Delete from '@/assets/icons/delete.svg?react';
 import DetailsPage from '@/components/DetailsPage';
 import DetailsPageHeader from '@/components/DetailsPage/DetailsPageHeader';
 import RoleIcon from '@/components/RoleIcon';
+import SuspenseOutlet from '@/components/SuspenseOutlet';
 import { RoleDetailsTabs } from '@/consts/page-tabs';
 import ConfirmModal from '@/ds-components/ConfirmModal';
 import InlineNotification from '@/ds-components/InlineNotification';
@@ -155,7 +156,7 @@ function RoleDetails() {
               {t('role_details.general_tab')}
             </TabNavItem>
           </TabNav>
-          <Outlet
+          <SuspenseOutlet
             context={
               {
                 role: data,

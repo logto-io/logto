@@ -3,7 +3,7 @@ import classNames from 'classnames';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { Outlet, useLocation, useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import useSWR from 'swr';
 
 import Delete from '@/assets/icons/delete.svg?react';
@@ -13,6 +13,7 @@ import Unlock from '@/assets/icons/unlock.svg?react';
 import DetailsPage from '@/components/DetailsPage';
 import DetailsPageHeader from '@/components/DetailsPage/DetailsPageHeader';
 import PageMeta from '@/components/PageMeta';
+import SuspenseOutlet from '@/components/SuspenseOutlet';
 import UserAvatar from '@/components/UserAvatar';
 import { UserDetailsTabs } from '@/consts/page-tabs';
 import ConfirmModal from '@/ds-components/ConfirmModal';
@@ -189,7 +190,7 @@ function UserDetails() {
               {t('user_details.tab_organizations')}
             </TabNavItem>
           </TabNav>
-          <Outlet
+          <SuspenseOutlet
             context={
               {
                 user: data,
