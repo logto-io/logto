@@ -1,5 +1,5 @@
 import type { ConnectorConfigFormItem } from '@logto/connector-kit';
-import { ConnectorConfigFormItemType, ConnectorType } from '@logto/connector-kit';
+import { ConnectorType } from '@logto/connector-kit';
 import { appendPath, conditional } from '@silverhand/essentials';
 import { useContext } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
@@ -15,6 +15,7 @@ import TextLink from '@/ds-components/TextLink';
 import useAvailableDomains from '@/hooks/use-available-domains';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
 import type { ConnectorFormType } from '@/types/connector';
+import { isEmailSyncSwitch } from '@/utils/connector-form';
 import { applyDomain } from '@/utils/url';
 import { jsonValidator } from '@/utils/validator';
 
@@ -58,32 +59,6 @@ function ConfigForm({
     ),
   ];
   const { getDocumentationUrl } = useDocumentationUrl();
-
-  const localizeEmailSync = (item: ConnectorConfigFormItem): ConnectorConfigFormItem => {
-    if (
-      connectorType !== ConnectorType.Social ||
-      !connectorFactoryId ||
-      item.type !== ConnectorConfigFormItemType.Switch ||
-      item.key !== 'disableEmailSync'
-    ) {
-      return item;
-    }
-
-    const tips: Readonly<Record<string, string>> = t('connector_details.email_sync.tips', {
-      returnObjects: true,
-    });
-
-    if (!Object.hasOwn(tips, connectorFactoryId)) {
-      return item;
-    }
-
-    return {
-      ...item,
-      label: t('connector_details.email_sync.label'),
-      description: t('connector_details.email_sync.description'),
-      tooltip: tips[connectorFactoryId],
-    };
-  };
 
   return (
     <div className={className}>
@@ -130,8 +105,11 @@ function ConfigForm({
       )}
       {formItems ? (
         <ConfigFormFields
-          formItems={formItems.map((item) => localizeEmailSync(item))}
-          isEmailSyncWarningEnabled={connectorType === ConnectorType.Social}
+          // BasicForm already renders the social email sync switch. Filter it only here
+          // so the config parser still receives every field when saving.
+          formItems={formItems.filter(
+            (item) => connectorType !== ConnectorType.Social || !isEmailSyncSwitch(item)
+          )}
         />
       ) : (
         <FormField title="connectors.guide.config">

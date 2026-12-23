@@ -1,6 +1,8 @@
 import { ConnectorConfigFormItemType, ConnectorType } from '@logto/connector-kit';
 import resources from '@logto/phrases';
 import { type ConnectorFactoryResponse } from '@logto/schemas';
+import { assert } from '@silverhand/essentials';
+import { screen, within } from '@testing-library/react';
 import i18next from 'i18next';
 
 export const loadConnectorTranslations = () => {
@@ -21,6 +23,13 @@ export const emailSyncSwitch = {
   label: 'Disable Email Sync',
   type: ConnectorConfigFormItemType.Switch,
 } as const;
+
+export const getEmailSyncField = (label: string) => {
+  const field = screen.getByText(label).closest<HTMLElement>('.field');
+  assert(field, new Error('Missing email sync field'));
+
+  return within(field);
+};
 
 export const createMockConnectorFactory = (
   overrides: Partial<ConnectorFactoryResponse> = {}

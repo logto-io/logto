@@ -1,8 +1,4 @@
-import {
-  ServiceConnector,
-  GoogleConnector,
-  ConnectorConfigFormItemType,
-} from '@logto/connector-kit';
+import { ServiceConnector, GoogleConnector } from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import type { ConnectorResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
@@ -27,7 +23,11 @@ import useApi from '@/hooks/use-api';
 import { useConnectorFormConfigParser } from '@/hooks/use-connector-form-config-parser';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import type { ConnectorFormType } from '@/types/connector';
-import { convertResponseToForm, getSocialConnectorSettings } from '@/utils/connector-form';
+import {
+  convertResponseToForm,
+  getSocialConnectorSettings,
+  isEmailSyncSwitch,
+} from '@/utils/connector-form';
 import { trySubmitSafe } from '@/utils/form';
 import { removeFalsyValues } from '@/utils/object';
 
@@ -93,10 +93,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
         ...conditional(
           isSocialConnector &&
             mergedConfig.disableEmailSync === false &&
-            formItems?.some(
-              ({ key, type }) =>
-                key === 'disableEmailSync' && type === ConnectorConfigFormItemType.Switch
-            ) && { disableEmailSync: false }
+            formItems?.some(isEmailSyncSwitch) && { disableEmailSync: false }
         ),
       };
 
@@ -189,6 +186,8 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
             learnMoreLink={{ href: connectors }}
           >
             <BasicForm
+              formItems={formItems}
+              connectorFactoryId={connectorId}
               isStandard={isStandardConnector}
               isTokenStorageSupported={isTokenStorageSupported}
             />
