@@ -129,11 +129,7 @@ function Branding({ application, isActive }: Props) {
   const isLoading = isApplicationSieLoading || isSieLoading;
   const formData = watch();
   const { isAppLevelSieEnabled, color } = formData;
-  const isMissingOverrides = isMissingAppLevelOverrides(
-    formData,
-    application.isThirdParty,
-    sieData?.color
-  );
+  const isMissingOverrides = isMissingAppLevelOverrides(formData, application.isThirdParty);
 
   const onSubmit = handleSubmit(
     trySubmitSafe(async (data) => {
@@ -143,7 +139,7 @@ function Branding({ application, isActive }: Props) {
 
       const response = await api
         .put(`api/applications/${application.id}/sign-in-experience`, {
-          json: formatFormToSubmitData(data, application.isThirdParty, sieData?.color),
+          json: formatFormToSubmitData(data, application.isThirdParty),
         })
         .json<ApplicationSignInExperience>();
 
@@ -179,7 +175,9 @@ function Branding({ application, isActive }: Props) {
     // App-level terms configuration is still in development.
     if (isDevFeaturesEnabled) {
       if (sieData) {
-        setValue('color', getInitialApplicationColor(sieData.color));
+        const seededColor = getInitialApplicationColor(sieData.color);
+        setValue('seededColor', seededColor);
+        setValue('color', seededColor);
       }
 
       return;

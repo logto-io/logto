@@ -29,6 +29,7 @@ const tenantColor = {
   darkPrimaryColor: '#abcdef',
   isDarkModeEnabled: true,
 };
+const seededColor = getInitialApplicationColor(tenantColor);
 
 describe('formatFormToSubmitData', () => {
   beforeEach(() => {
@@ -86,37 +87,34 @@ describe('formatFormToSubmitData', () => {
 
   it('clears a seeded tenant color instead of persisting it as an app-level override', () => {
     const result = formatFormToSubmitData(
-      { ...baseFormData, color: getInitialApplicationColor(tenantColor) },
-      false,
-      tenantColor
+      { ...baseFormData, color: seededColor, seededColor },
+      false
     );
 
     expect(result.color).toEqual({});
+    expect(result).not.toHaveProperty('seededColor');
   });
 
   it('keeps a customized app color', () => {
     const color = { primaryColor: '#654321', darkPrimaryColor: tenantColor.darkPrimaryColor };
 
-    expect(formatFormToSubmitData({ ...baseFormData, color }, false, tenantColor).color).toEqual(
+    expect(formatFormToSubmitData({ ...baseFormData, color, seededColor }, false).color).toEqual(
       color
     );
   });
 
   it('does not clear the color when dev features are disabled', () => {
     mockEnv({ isDevFeaturesEnabled: false });
-    const color = getInitialApplicationColor(tenantColor);
 
-    expect(formatFormToSubmitData({ ...baseFormData, color }, false, tenantColor).color).toEqual(
-      color
-    );
+    expect(
+      formatFormToSubmitData({ ...baseFormData, color: seededColor, seededColor }, false).color
+    ).toEqual(seededColor);
   });
 
   it('does not clear the color for third-party applications', () => {
-    const color = getInitialApplicationColor(tenantColor);
-
-    expect(formatFormToSubmitData({ ...baseFormData, color }, true, tenantColor).color).toEqual(
-      color
-    );
+    expect(
+      formatFormToSubmitData({ ...baseFormData, color: seededColor, seededColor }, true).color
+    ).toEqual(seededColor);
   });
 });
 

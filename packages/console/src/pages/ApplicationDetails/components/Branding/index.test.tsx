@@ -2,6 +2,7 @@ import {
   ApplicationType,
   type ApplicationApiResponse,
   type ApplicationSignInExperience,
+  type ApplicationSignInExperienceCreate,
 } from '@logto/schemas';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type * as React from 'react';
@@ -11,7 +12,9 @@ import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
 import Branding from '.';
 import useApplicationSignInExperienceSWR from './use-application-sign-in-experience-swr';
 
-const mockPut = jest.fn();
+const mockPut = jest.fn<unknown, [string, { json: ApplicationSignInExperienceCreate }]>();
+const matchingColors = { primaryColor: '#123456', darkPrimaryColor: '#abcdef' };
+const mockTenantData = { color: { ...matchingColors, isDarkModeEnabled: true } };
 
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/scss/modal.module.scss', () => ({}));
@@ -54,13 +57,10 @@ jest.mock('./use-application-sign-in-experience-swr', () => ({
   __esModule: true,
   default: jest.fn(),
 }));
-jest.mock('./use-sign-in-experience-swr', () => {
-  const data = {
-    color: { primaryColor: '#123456', darkPrimaryColor: '#abcdef', isDarkModeEnabled: true },
-  };
-
-  return { __esModule: true, default: () => ({ data, mutate: jest.fn() }) };
-});
+jest.mock('./use-sign-in-experience-swr', () => ({
+  __esModule: true,
+  default: () => ({ data: mockTenantData, mutate: jest.fn() }),
+}));
 
 const application: ApplicationApiResponse = {
   tenantId: 'tenant_id',
@@ -109,6 +109,39 @@ describe('app-level sign-in experience switch', () => {
   });
 
   afterEach(resetMockEnv);
+
+  it.each([
+    { source: 'explicit colors matching the tenant', color: matchingColors },
+    { source: 'inherited colors', color: {} },
+  ])('preserves $source when only the privacy URL changes', async ({ color }) => {
+    renderBranding({ ...emptyData, color, privacyPolicyUrl: 'https://example.com/old' });
+    const privacyPolicyUrl = 'https://example.com/privacy';
+
+    fireEvent.change(screen.getByDisplayValue('https://example.com/old'), {
+      target: { value: privacyPolicyUrl },
+    });
+    fireEvent.click(getSaveButton());
+
+    await waitFor(() => {
+      expect(mockPut).toHaveBeenCalledTimes(1);
+    });
+    const submitted = mockPut.mock.calls[0]?.[1].json;
+    expect(submitted?.color).toEqual(color);
+    expect(submitted?.privacyPolicyUrl).toBe(privacyPolicyUrl);
+  });
+
+  it('allows clearing the terms URL when explicit colors match the tenant', () => {
+    renderBranding({
+      ...emptyData,
+      color: matchingColors,
+      termsOfUseUrl: 'https://example.com/terms',
+    });
+
+    fireEvent.change(getTermsInput(), { target: { value: '' } });
+
+    expect(screen.queryByText(noOverridesNotice)).toBeNull();
+    expect(getSaveButton().disabled).toBe(false);
+  });
 
   it('blocks saving until a setting is customized', async () => {
     renderBranding(emptyData);

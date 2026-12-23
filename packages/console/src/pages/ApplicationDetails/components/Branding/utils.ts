@@ -14,6 +14,8 @@ export type ApplicationSignInExperienceForm = ApplicationSignInExperience & {
    * Only effective for non-third-party applications.
    */
   isAppLevelSieEnabled: boolean;
+  /** Only set when the form filled in the colors for an app without saved colors. */
+  seededColor?: PartialColor;
 };
 
 export const getInitialApplicationColor = (color: Color): PartialColor => {
@@ -48,12 +50,12 @@ export const hasAppLevelOverrides = ({
  **/
 export const formatFormToSubmitData = (
   data: ApplicationSignInExperienceForm,
-  isThirdParty: boolean,
-  tenantColor?: Color
+  isThirdParty: boolean
 ): ApplicationSignInExperienceCreate => {
   const {
     branding,
     color,
+    seededColor,
     customCss,
     applicationId,
     tenantId,
@@ -67,9 +69,9 @@ export const formatFormToSubmitData = (
   const shouldInheritTenantColor =
     isDevFeaturesEnabled &&
     !isThirdParty &&
-    tenantColor !== undefined &&
-    color.primaryColor === tenantColor.primaryColor &&
-    color.darkPrimaryColor === tenantColor.darkPrimaryColor;
+    seededColor !== undefined &&
+    color.primaryColor === seededColor.primaryColor &&
+    color.darkPrimaryColor === seededColor.darkPrimaryColor;
 
   return {
     ...rest,
@@ -98,11 +100,10 @@ export const formatFormToSubmitData = (
  */
 export const isMissingAppLevelOverrides = (
   data: ApplicationSignInExperienceForm,
-  isThirdParty: boolean,
-  tenantColor?: Color
+  isThirdParty: boolean
 ): boolean =>
   // App-level terms configuration is still in development.
   isDevFeaturesEnabled &&
   !isThirdParty &&
   data.isAppLevelSieEnabled &&
-  !hasAppLevelOverrides(formatFormToSubmitData(data, isThirdParty, tenantColor));
+  !hasAppLevelOverrides(formatFormToSubmitData(data, isThirdParty));
