@@ -11,7 +11,7 @@ import { createLogtoConfigQueries } from '#src/queries/logto-config.js';
 import createPoolByEnv from './create-pool.js';
 import loadOidcValues from './oidc.js';
 import { throwNotLoadedError } from './throw-errors.js';
-import { getTenantEndpoint } from './utils.js';
+import { getTenantEndpoint, loadSmokeTestTrust } from './utils.js';
 
 /** Apps (also paths) for user tenants. */
 export enum UserApps {
@@ -33,6 +33,7 @@ export enum AdminApps {
 export class EnvSet {
   /** The value set for global configurations.  */
   static values = new GlobalValues();
+  static readonly smokeTestTrust = loadSmokeTestTrust(this.values);
 
   static get dbUrl() {
     return this.values.dbUrl;

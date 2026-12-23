@@ -28,6 +28,7 @@ import {
   validateSupplement,
   validateSwaggerDocument,
 } from './general.js';
+import { buildPaths } from './operation.js';
 import { buildPathIdParameters, customParameters, mergeParameters } from './parameters.js';
 
 // Add more components here to cover more ID parameters in paths. For example, if there is a new API
@@ -107,7 +108,7 @@ export const buildManagementApiBaseDocument = (
       ),
     version: 'Cloud',
   },
-  paths: Object.fromEntries(pathMap),
+  paths: buildPaths(pathMap, origin),
   security: [{ OAuth2: ['all'] }],
   components: {
     securitySchemes: {
@@ -164,7 +165,7 @@ export const buildExperienceApiBaseDocument = (
       ),
     version: 'Cloud',
   },
-  paths: Object.fromEntries(pathMap),
+  paths: buildPaths(pathMap, origin),
   security: [{ cookieAuth: ['all'] }],
   components: {
     schemas: translationSchemas,

@@ -44,6 +44,7 @@ import { z } from 'zod';
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { updateInteractionResult } from '#src/libraries/session/interaction.js';
+import { resolveCaptchaProvider } from '#src/libraries/sign-in-experience/captcha.js';
 import { isMfaRequiredByUser } from '#src/libraries/sign-in-experience/mfa-policy.js';
 import { buildUserPasswordPayload } from '#src/libraries/user.utils.js';
 import { type LogEntry } from '#src/middleware/koa-audit-log.js';
@@ -991,7 +992,10 @@ export default class ExperienceInteraction {
 
     assertThat(captchaProvider, new RequestError({ code: 'session.captcha_failed', status: 422 }));
 
-    const captchaValidator = new CaptchaValidator(captchaProvider, log);
+    const captchaValidator = new CaptchaValidator(
+      await resolveCaptchaProvider(captchaProvider, this.ctx, log),
+      log
+    );
     const isVerified = await captchaValidator.verifyCaptcha(token, this.ctx.URL.hostname);
 
     assertThat(isVerified, new RequestError({ code: 'session.captcha_failed', status: 422 }));
