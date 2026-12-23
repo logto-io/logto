@@ -183,7 +183,8 @@ const application_details = {
   },
   branding: {
     name: 'Markalama',
-    description: 'Uygulamanızın adını ve logosunu açıklama ekranında özelleştirin.',
+    description:
+      'Uygulama düzeyinde oturum açma deneyimi için uygulama logosunu ve marka rengini özelleştirin.',
     description_third_party: 'Uygulamanızın adını ve logosunu onay ekranında özelleştirin.',
     app_logo: 'Uygulama logosu',
     app_level_sie: 'Uygulama düzeyinde oturum açma deneyimi',

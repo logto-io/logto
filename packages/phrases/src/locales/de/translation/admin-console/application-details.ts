@@ -187,7 +187,7 @@ const application_details = {
   branding: {
     name: 'Branding',
     description:
-      'Passen Sie den Anzeigenamen und das Logo Ihrer Anwendung auf dem Einwilligungsbildschirm an.',
+      'Passen Sie das App-Logo und die Markenfarbe für die Anmeldeerfahrung auf App-Ebene an.',
     description_third_party:
       'Passen Sie den Anzeigenamen und das Logo Ihrer Anwendung auf dem Einwilligungsbildschirm an.',
     app_logo: 'App-Logo',

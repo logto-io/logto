@@ -180,7 +180,7 @@ const application_details = {
   },
   branding: {
     name: '브랜딩',
-    description: '동의 화면에서 앱의 표시 이름과 로고를 사용자 정의하세요.',
+    description: '앱 수준 로그인 경험에 사용할 앱 로고와 브랜드 색상을 사용자 정의하세요.',
     description_third_party: '동의 화면에서 애플리케이션의 표시 이름과 로고를 사용자 정의하세요.',
     app_logo: '앱 로고',
     app_level_sie: '앱 수준 로그인 경험',

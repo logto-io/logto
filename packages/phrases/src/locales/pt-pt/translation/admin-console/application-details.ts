@@ -184,7 +184,8 @@ const application_details = {
   },
   branding: {
     name: 'Marca',
-    description: 'Personalize o nome e o logótipo da sua aplicação no ecrã de consentimento.',
+    description:
+      'Personalize o logótipo da aplicação e a cor da marca para a experiência de início de sessão ao nível da aplicação.',
     description_third_party:
       'Personalize o nome e o logotipo da aplicação no ecrã de consentimento.',
     app_logo: 'Logótipo da aplicação',
