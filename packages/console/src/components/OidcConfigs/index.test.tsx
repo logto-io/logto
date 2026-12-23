@@ -150,7 +150,7 @@ describe('OIDC configs', () => {
     expect(mockPut).not.toHaveBeenCalled();
   });
 
-  it('saves only the demo setting and updates the preview link in both directions', async () => {
+  it('saves only the demo setting and restores the preview link when re-enabled', async () => {
     renderPage({ fetcher: fetchConfig }, true);
 
     const toggle = await screen.findByRole<HTMLInputElement>('checkbox', {
@@ -162,11 +162,15 @@ describe('OIDC configs', () => {
     fireEvent.click(toggle);
     expect(screen.getByRole('link').getAttribute('href')).toBe('/demo-app');
     fireEvent.click(save);
+
+    // A success toast can fire before the form and the preview have rendered the saved value.
+    const preview = await screen.findByRole<HTMLButtonElement>('button', { name: 'Preview' });
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledTimes(1);
+      expect(save.closest('[data-submit-action-bar-active]')).toBeNull();
     });
+    expect(toast.success).toHaveBeenCalledTimes(1);
     expect(toggle.checked).toBe(false);
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Preview' }).disabled).toBe(true);
+    expect(preview.disabled).toBe(true);
     expect(screen.queryByRole('link')).toBeNull();
     fireEvent.keyDown(screen.getByRole('tab', { name: 'Preview' }), { key: 'Enter' });
     await screen.findByText('admin_console.oidc_configs.demo_apps_disabled_tip');
@@ -181,11 +185,13 @@ describe('OIDC configs', () => {
 
     fireEvent.click(toggle);
     fireEvent.click(save);
+    const restoredPreview = await screen.findByRole('link', { name: 'Preview' });
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledTimes(2);
+      expect(save.closest('[data-submit-action-bar-active]')).toBeNull();
     });
+    expect(toast.success).toHaveBeenCalledTimes(2);
     expect(toggle.checked).toBe(true);
-    expect(screen.getByRole('link').getAttribute('href')).toBe('/demo-app');
+    expect(restoredPreview.getAttribute('href')).toBe('/demo-app');
     expect(mockPut.mock.calls).toEqual([
       [demoAppsPath, { json: { enabled: false } }],
       [demoAppsPath, { json: { enabled: true } }],
