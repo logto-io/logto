@@ -358,9 +358,6 @@ export const createSignInExperienceLibrary = (
 
     return {
       ...publicSignInExperience,
-      // Last sign-in method
-      showLastSignInMethod:
-        EnvSet.values.isDevFeaturesEnabled && publicSignInExperience.showLastSignInMethod,
       hideLogtoBranding,
       socialConnectors,
       ssoConnectors,
