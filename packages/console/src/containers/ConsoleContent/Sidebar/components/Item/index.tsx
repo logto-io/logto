@@ -89,8 +89,8 @@ function Item({ icon, titleKey, modal, externalLink, path, preload }: Props) {
       onPointerLeave={() => {
         setIsHovered(false);
       }}
-      onFocus={() => {
-        setIsFocused(true);
+      onFocus={({ currentTarget }) => {
+        setIsFocused(currentTarget.matches(':focus-visible'));
       }}
       onBlur={() => {
         setIsFocused(false);

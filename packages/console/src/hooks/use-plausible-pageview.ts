@@ -1,6 +1,6 @@
 import { appendPath } from '@silverhand/essentials';
 import debug from 'debug';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { type RouteObject, useLocation } from 'react-router-dom';
 
 import { getRoutePattern } from '@/utils/route';
@@ -16,9 +16,10 @@ const log = debug('usePlausiblePageview');
 export const usePlausiblePageview = (routes: RouteObject[], prefix: string) => {
   const { pathname } = useLocation();
 
-  useEffect(() => {
-    const routePattern = getRoutePattern(pathname, routes);
+  const routePattern = useMemo(() => getRoutePattern(pathname, routes), [pathname, routes]);
 
+  // Preload callbacks can change without navigation. Different URLs can also share a pattern.
+  useEffect(() => {
     log('pageview', routePattern);
 
     // https://plausible.io/docs/custom-locations#3-specify-a-custom-location
@@ -27,5 +28,5 @@ export const usePlausiblePageview = (routes: RouteObject[], prefix: string) => {
         appendPath(new URL('https://' + window.location.hostname), prefix, routePattern).href +
         window.location.search,
     });
-  }, [pathname, prefix, routes]);
+  }, [pathname, prefix, routePattern]);
 };

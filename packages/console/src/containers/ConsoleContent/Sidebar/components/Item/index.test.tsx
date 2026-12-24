@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
 import Item from '.';
@@ -40,14 +40,33 @@ it('preloads after sustained hover and cancels when the pointer moves away', () 
   expect(preload).toHaveBeenCalledTimes(1);
 });
 
+it('cancels hover when the pointer leaves a mouse-focused link', () => {
+  const { link, preload } = renderItem();
+  jest.spyOn(link, 'matches').mockReturnValue(false);
+
+  fireEvent.pointerEnter(link);
+  act(() => {
+    link.focus();
+  });
+  fireEvent.pointerLeave(link);
+  jest.advanceTimersByTime(100);
+  expect(preload).not.toHaveBeenCalled();
+});
+
 it('cancels brief keyboard focus and shares a timer with hover', () => {
   const { link, preload } = renderItem();
-  fireEvent.focus(link);
-  fireEvent.blur(link);
+  act(() => {
+    link.focus();
+  });
+  act(() => {
+    link.blur();
+  });
   jest.advanceTimersByTime(100);
   expect(preload).not.toHaveBeenCalled();
 
-  fireEvent.focus(link);
+  act(() => {
+    link.focus();
+  });
   jest.advanceTimersByTime(50);
   fireEvent.pointerEnter(link);
   fireEvent.pointerLeave(link);
@@ -57,7 +76,9 @@ it('cancels brief keyboard focus and shares a timer with hover', () => {
 
 it('clears pending preloads when the item unmounts', () => {
   const { link, preload, unmount } = renderItem();
-  fireEvent.focus(link);
+  act(() => {
+    link.focus();
+  });
   unmount();
   jest.advanceTimersByTime(100);
   expect(preload).not.toHaveBeenCalled();
@@ -65,13 +86,17 @@ it('clears pending preloads when the item unmounts', () => {
 
 it('skips the current page but still preloads the list from a detail page', () => {
   const list = renderItem('/users');
-  fireEvent.focus(list.link);
+  act(() => {
+    list.link.focus();
+  });
   jest.advanceTimersByTime(100);
   expect(list.preload).not.toHaveBeenCalled();
   list.unmount();
 
   const details = renderItem('/users/123');
-  fireEvent.focus(details.link);
+  act(() => {
+    details.link.focus();
+  });
   jest.advanceTimersByTime(100);
   expect(details.preload).toHaveBeenCalledTimes(1);
 });
