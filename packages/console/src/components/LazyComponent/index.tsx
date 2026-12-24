@@ -11,7 +11,7 @@ import { safeLazy } from 'react-safe-lazy';
 import Card from '@/ds-components/Card';
 import FormFieldSkeleton from '@/ds-components/FormField/Skeleton';
 
-function PanelSkeleton() {
+export function PanelSkeleton() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
 
   return (

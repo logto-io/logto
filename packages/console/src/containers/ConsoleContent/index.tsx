@@ -1,5 +1,5 @@
-import { Fragment, Suspense, useContext } from 'react';
-import { useOutletContext, useRoutes } from 'react-router-dom';
+import { Fragment, Suspense, useContext, useLayoutEffect } from 'react';
+import { useMatch, useOutletContext, useRoutes } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
 import BuildIntegrityBanner from '@/components/BuildIntegrityBanner';
@@ -27,8 +27,14 @@ const Sidebar = safeLazy(async () => import('./Sidebar'));
 function ConsoleContent() {
   const { scrollableContent } = useOutletContext<AppContentOutletContext>();
   const { currentTenantId } = useContext(TenantsContext);
+  const destination = useMatch('/:tenantId/:destination/*')?.params.destination;
   const routeObjects = useConsoleRoutes();
   const routes = useRoutes(routeObjects);
+
+  // The scrollbar persists across pages. Keep the position for tabs and filters within a page.
+  useLayoutEffect(() => {
+    scrollableContent.current?.scrollIntoView({ block: 'start', inline: 'nearest' });
+  }, [destination, scrollableContent]);
 
   usePlausiblePageview(routeObjects, ':tenantId');
   // Use this hook here to make sure console listens to user tenant scope changes.

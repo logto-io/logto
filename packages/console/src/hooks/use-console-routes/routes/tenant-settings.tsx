@@ -2,7 +2,7 @@ import { condArray } from '@silverhand/essentials';
 import { useContext, useMemo } from 'react';
 import { Navigate, type RouteObject } from 'react-router-dom';
 
-import { lazyPanel } from '@/components/LazyComponent';
+import { lazyPanel, PanelSkeleton } from '@/components/LazyComponent';
 import { TenantSettingsTabs } from '@/consts';
 import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
@@ -36,6 +36,7 @@ const useCloudTenantSettings = () => {
     currentSubscription: { quotaScope },
   } = useContext(SubscriptionDataContext);
   const {
+    isLoading,
     access: { canInviteMember, canManageTenant },
   } = useCurrentTenantScopes();
 
@@ -46,7 +47,9 @@ const useCloudTenantSettings = () => {
       children: condArray(
         {
           index: true,
-          element: (
+          element: isLoading ? (
+            <PanelSkeleton />
+          ) : (
             <Navigate
               replace
               to={canManageTenant ? TenantSettingsTabs.Settings : TenantSettingsTabs.Members}
@@ -79,7 +82,7 @@ const useCloudTenantSettings = () => {
           ]
       ),
     }),
-    [canInviteMember, canManageTenant, isDevTenant, quotaScope]
+    [canInviteMember, canManageTenant, isDevTenant, isLoading, quotaScope]
   );
 
   return tenantSettings;
