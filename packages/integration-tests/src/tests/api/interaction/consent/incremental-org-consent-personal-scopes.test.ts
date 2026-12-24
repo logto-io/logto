@@ -66,6 +66,11 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
         }),
         app.id
       );
+      const userRequest = await laptop.send(getConsentInfo);
+      expect(userRequest.consentedResourceScopes).toEqual([]);
+      expect(extractScopeNames(userRequest.missingResourceScopes, resource1.indicator)).toEqual([
+        scope1Read.name,
+      ]);
       const legacy = await laptop.send(consent, {});
       expectCode(await followRedirect(laptop, legacy.redirectTo));
       await expect(readConsent()).resolves.toEqual({
@@ -73,10 +78,20 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
         resourceScopes: { [resource1.indicator]: [scope1Read.name] },
       });
 
+      // The page also shows prior approvals outside this request.
       const phone = await fixture.signInToConsent({ resources, scopes: [scope1Write.name] });
+      const info = await phone.send(getConsentInfo);
+      expect(info.missingOIDCScope).toEqual([UserScope.Profile]);
+      const missing = extractScopeNames(info.missingResourceScopes, resource1.indicator);
+      const consented = extractScopeNames(info.consentedResourceScopes, resource1.indicator);
+      expect(missing).toEqual([scope1Write.name]);
+      expect(consented).toEqual([scope1Read.name]);
       const incremental = await phone.send(consent, {
         organizationConsent: true,
-        approvedScopes: { user: { [resource1.indicator]: [scope1Write.name] }, organization: {} },
+        approvedScopes: {
+          user: { [resource1.indicator]: [...missing, ...consented] },
+          organization: {},
+        },
       });
       expectCode(await followRedirect(phone, incremental.redirectTo));
       await expect(readConsent()).resolves.toEqual({
@@ -85,6 +100,39 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
       });
     } finally {
       await Promise.all([pool.end(), fixture.cleanUp()]);
+    }
+  });
+
+  it('lets a new session confirm a user scope shown only as previously approved', async () => {
+    const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
+    const { app, resource1, scope1Read } = fixture;
+    const request = { resources: [resource1.indicator], scopes: [scope1Read.name] };
+
+    try {
+      await assignUserConsentScopes(app.id, { resourceScopes: [scope1Read.id] });
+      const laptop = await fixture.signInToConsent(request);
+      const first = await laptop.send(consent, { organizationConsent: true });
+      expectCode(await followRedirect(laptop, first.redirectTo));
+
+      // Approve the SDK's default profile scope first so only the API permission is visible.
+      const phone = await fixture.signInToConsent({ resources: [], scopes: [] });
+      const profile = await phone.send(consent, { organizationConsent: true });
+      await phone.resumeAuthorization(profile.redirectTo);
+      expectConsentPage(await authorize(phone, app.id, request), app.id);
+      const info = await phone.send(getConsentInfo);
+      expect(info.missingOIDCScope ?? []).toEqual([]);
+      expect(info.organizations).toEqual([]);
+      expect(info.missingResourceScopes).toEqual([]);
+      const shown = extractScopeNames(info.consentedResourceScopes, resource1.indicator);
+      expect(shown).toEqual([scope1Read.name]);
+
+      const second = await phone.send(consent, {
+        organizationConsent: true,
+        approvedScopes: { user: { [resource1.indicator]: shown }, organization: {} },
+      });
+      expectCode(await followRedirect(phone, second.redirectTo));
+    } finally {
+      await fixture.cleanUp();
     }
   });
 
