@@ -3,6 +3,7 @@ import { useContext, useMemo } from 'react';
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
+import { lazyPanel } from '@/components/LazyComponent';
 import { TenantSettingsTabs } from '@/consts';
 import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
@@ -12,23 +13,23 @@ import NotFound from '@/pages/NotFound';
 
 const TenantSettings = safeLazy(async () => import('@/pages/TenantSettings'));
 const OssTenantSettings = safeLazy(async () => import('@/pages/OssTenantSettings'));
-const OssTenantLicense = safeLazy(async () => import('@/pages/OssTenantSettings/License'));
-const OssTenantBasicSettings = safeLazy(async () => import('@/pages/OssTenantSettings/Settings'));
-const TenantBasicSettings = safeLazy(
+const OssTenantLicense = lazyPanel(async () => import('@/pages/OssTenantSettings/License'));
+const OssTenantBasicSettings = lazyPanel(async () => import('@/pages/OssTenantSettings/Settings'));
+const TenantBasicSettings = lazyPanel(
   async () => import('@/pages/TenantSettings/TenantBasicSettings')
 );
-const TenantDomainSettings = safeLazy(
+const TenantDomainSettings = lazyPanel(
   async () => import('@/pages/TenantSettings/TenantDomainSettings')
 );
-const TenantMembers = safeLazy(async () => import('@/pages/TenantSettings/TenantMembers'));
-const Invitations = safeLazy(
+const TenantMembers = lazyPanel(async () => import('@/pages/TenantSettings/TenantMembers'));
+const Invitations = lazyPanel(
   async () => import('@/pages/TenantSettings/TenantMembers/Invitations')
 );
-const Members = safeLazy(async () => import('@/pages/TenantSettings/TenantMembers/Members'));
-const BillingHistory = safeLazy(async () => import('@/pages/TenantSettings/BillingHistory'));
-const Subscription = safeLazy(async () => import('@/pages/TenantSettings/Subscription'));
-const Messaging = safeLazy(async () => import('@/pages/TenantSettings/Messaging'));
-const OidcConfigs = safeLazy(async () => import('@/components/OidcConfigs'));
+const Members = lazyPanel(async () => import('@/pages/TenantSettings/TenantMembers/Members'));
+const BillingHistory = lazyPanel(async () => import('@/pages/TenantSettings/BillingHistory'));
+const Subscription = lazyPanel(async () => import('@/pages/TenantSettings/Subscription'));
+const Messaging = lazyPanel(async () => import('@/pages/TenantSettings/Messaging'));
+const OidcConfigs = lazyPanel(async () => import('@/components/OidcConfigs'));
 
 const useCloudTenantSettings = () => {
   const { isDevTenant } = useContext(TenantsContext);
