@@ -81,7 +81,7 @@ const application_details = {
     'Ativar esta configuração permitirá que o Logto emita sempre tokens de atualização, independentemente de "prompt=consent" ser apresentado na solicitação de autenticação. No entanto, essa prática é desencorajada, a menos que seja necessária, pois não é compatível com o OpenID Connect e pode potencialmente causar problemas.',
   refresh_token_ttl: 'Tempo de vida do token de atualização em dias',
   refresh_token_ttl_tip:
-    'A duração para a qual um token de atualização pode ser usado para solicitar novos tokens de acesso antes de expirar e se tornar inválido. As solicitações de token estenderão o TTL do token de atualização para este valor.',
+    'A duração para a qual um token de atualização pode ser usado para solicitar novos tokens de acesso antes de expirar e se tornar inválido.',
   grant_ttl: 'Tempo de vida (TTL) da concessão em dias',
   grant_ttl_tip:
     'A duração máxima em que uma concessão de autorização de usuário permanece válida para este aplicativo, mesmo com a rotação de tokens de atualização ativada. Aplica-se apenas a novas concessões — reduzi-la não encurta nem revoga concessões existentes. O tempo de vida efetivo do token de atualização é limitado pelo que ocorrer primeiro: TTL da concessão, TTL do token de atualização, vinculação à sessão ou revogação explícita. O TTL da concessão não impõe reautenticação interativa periódica enquanto houver uma sessão OIDC ativa no navegador.',

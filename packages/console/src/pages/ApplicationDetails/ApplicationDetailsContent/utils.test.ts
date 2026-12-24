@@ -216,6 +216,30 @@ describe('getGrantTtlNoticeKey()', () => {
     }
   });
 
+  it('falls back to default refresh token TTL only when refreshTokenTtlInDays is undefined', () => {
+    expect(
+      getGrantTtlNoticeKey({
+        applicationType: ApplicationType.SPA,
+        grantTtlInDays: 7,
+        refreshTokenTtlInDays: undefined,
+        rotateRefreshToken: true,
+      })
+    ).toBe('application_details.grant_ttl_less_than_refresh_token_ttl');
+  });
+
+  it('returns undefined when refreshTokenTtlInDays is invalid', () => {
+    for (const invalid of [0, -1, 181, 1.5, '', '   ', 'abc', Number.NaN, null]) {
+      expect(
+        getGrantTtlNoticeKey({
+          applicationType: ApplicationType.SPA,
+          grantTtlInDays: 7,
+          refreshTokenTtlInDays: invalid,
+          rotateRefreshToken: true,
+        })
+      ).toBeUndefined();
+    }
+  });
+
   it('returns the SPA notice when grantTtlInDays exceeds refreshTokenTtlInDays on SPA', () => {
     expect(
       getGrantTtlNoticeKey({

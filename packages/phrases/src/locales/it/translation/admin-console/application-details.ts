@@ -80,7 +80,7 @@ const application_details = {
     'Abilitando questa configurazione, Logto potrà rilasciare sempre token di aggiornamento, anche se `prompt=consent` non viene presentata nella richiesta di autenticazione. Tuttavia, questa pratica è scoraggiata a meno che non sia necessaria, in quanto non è compatibile con OpenID Connect e potrebbe potenzialmente causare problemi.',
   refresh_token_ttl: 'Tempo di vita del token di aggiornamento in giorni',
   refresh_token_ttl_tip:
-    'La durata per cui un token di aggiornamento può essere utilizzato per richiedere nuovi access token prima che scada e diventa non valido, le richieste di token estenderanno il TTL del token di aggiornamento a questo valore.',
+    'La durata per cui un token di aggiornamento può essere utilizzato per richiedere nuovi access token prima che scada e diventi non valido.',
   grant_ttl: 'Durata (TTL) della concessione in giorni',
   grant_ttl_tip:
     "La durata massima per cui una concessione di autorizzazione dell'utente rimane valida per questa applicazione, anche quando la rotazione del token di aggiornamento è abilitata. Si applica solo alle nuove concessioni: ridurla non accorcia né revoca le concessioni esistenti. La durata effettiva del token di aggiornamento è limitata dal primo evento che si verifica: TTL della concessione, TTL del token di aggiornamento, vincolo di sessione o revoca esplicita. Il TTL della concessione non impone la riautenticazione interattiva periodica finché esiste una sessione OIDC attiva nel browser.",

@@ -80,7 +80,7 @@ const application_details = {
     'Al habilitar esta configuración, Logto siempre emitirá Tokens de Refresco, independientemente de si se presenta o no “prompt=consent” en la solicitud de autenticación. Sin embargo, esta práctica no está recomendada a menos que sea necesario, ya que no es compatible con OpenID Connect y puede causar problemas potenciales.',
   refresh_token_ttl: 'Tiempo de vida útil del Token de refresco (TTL) en días',
   refresh_token_ttl_tip:
-    'La duración durante la cual un token de refresco puede ser utilizado para solicitar nuevos tokens de acceso antes de que expire y se vuelva inválido. Las solicitudes de tokens extenderán el TTL del token de refresco a este valor.',
+    'La duración durante la cual un token de refresco puede ser utilizado para solicitar nuevos tokens de acceso antes de que expire y se vuelva inválido.',
   grant_ttl: 'Tiempo de vida (TTL) de la concesión en días',
   grant_ttl_tip:
     'La duración máxima durante la cual una concesión de autorización de usuario permanece válida para esta aplicación, incluso cuando la rotación de tokens de refresco está habilitada. Se aplica solo a nuevas concesiones: acortarla no acorta ni revoca las concesiones existentes. La vida útil efectiva del token de refresco está limitada por lo que ocurra primero: TTL de la concesión, TTL del token de refresco, vinculación a la sesión o revocación explícita. El TTL de la concesión no exige una reautenticación interactiva periódica mientras exista una sesión OIDC activa en el navegador.',

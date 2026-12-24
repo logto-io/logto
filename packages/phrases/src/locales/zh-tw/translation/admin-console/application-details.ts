@@ -75,8 +75,7 @@ const application_details = {
   always_issue_refresh_token_label:
     '啟用此配置將使 Logto 無論在驗證請求中是否提供 prompt=consent，都能始終發放 Refresh Token。然而，除非必要，否則不鼓勵這種做法，因為它與 OpenID Connect 不相容並可能引起問題。',
   refresh_token_ttl: 'Refresh Token 有效期（天數）',
-  refresh_token_ttl_tip:
-    'Refresh Token 可用來取得新的訪問令牌，失效日期之前可用。取得訪問令牌時，該令牌的期限將被延長至此值。',
+  refresh_token_ttl_tip: 'Refresh Token 在失效之前可用來取得新的訪問令牌的持續時間。',
   grant_ttl: '授權（Grant）有效期（天）',
   grant_ttl_tip:
     '即使啟用了 Refresh Token 輪換，使用者對此應用程式的授權（Grant）保持有效的最長時間。僅對新建立的授權生效，縮短此值不會縮短或撤銷現有授權。Refresh Token 的實際有效時長取決於以下最先觸發的條件：授權有效期、Refresh Token 有效期、工作階段綁定或明確撤銷。當瀏覽器存在有效的 OIDC 工作階段時，授權有效期不會強制要求定期互動式重新驗證。',
