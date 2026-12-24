@@ -171,10 +171,7 @@ export const applicationFormDataParser = {
       ),
     };
   },
-  toRequestPayload: (
-    data: ApplicationForm,
-    { isDevFeaturesEnabled = true }: { isDevFeaturesEnabled?: boolean } = {}
-  ): DeepPartial<ApplicationResponse> => {
+  toRequestPayload: (data: ApplicationForm): DeepPartial<ApplicationResponse> => {
     const {
       name,
       description,
@@ -201,9 +198,6 @@ export const applicationFormDataParser = {
           },
           customClientMetadata: {
             ...customClientMetadata,
-            // DEV: Customizable grant TTL per application. Hidden fields can retain saved values;
-            // delete this entire line (and the `isDevFeaturesEnabled` option) when graduating.
-            ...conditional(!isDevFeaturesEnabled && { grantTtlInDays: undefined }),
             corsAllowedOrigins: mapToUriOriginFormatArrays(
               customClientMetadata?.corsAllowedOrigins
             ),

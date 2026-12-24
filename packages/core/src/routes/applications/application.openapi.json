@@ -81,6 +81,9 @@
                     "description": "Custom client metadata of the application. Unknown keys are rejected with a 400 `guard.invalid_input` error whose `data` lists the key.",
                     "properties": {
                       "grantTtlInDays": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 365,
                         "description": "The time-to-live (TTL) in days (1-365) for newly created user authorization grants issued to this application. Defaults to 180 days when omitted."
                       }
                     }
@@ -154,6 +157,9 @@
                     "description": "Custom client metadata of the application. Replaces the entire `customClientMetadata` object when provided — send the full object to preserve existing keys. Unknown keys are rejected with a 400 `guard.invalid_input` error whose `data` lists the key.",
                     "properties": {
                       "grantTtlInDays": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 365,
                         "description": "The time-to-live (TTL) in days (1-365) for newly created user authorization grants issued to this application. Defaults to 180 days; omitting this key when updating `customClientMetadata` resets it to the 180-day default."
                       }
                     }

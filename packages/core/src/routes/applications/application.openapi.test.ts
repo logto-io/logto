@@ -64,54 +64,42 @@ const getCustomClientMetadataProperties = (
 
 describe('application grantTtlInDays OpenAPI', () => {
   it.each(['/.well-known/management.openapi.json', '/swagger.json'])(
-    'omits grantTtlInDays across %s when dev features are disabled',
+    'exposes grantTtlInDays on application endpoints in public %s',
     async (endpoint) => {
       setDevFeaturesEnabled(false);
 
       const response = await createAnonymousRequest().get(endpoint).expect(200);
-      const serialized = JSON.stringify(response.body);
+      const document = response.body as OpenAPIV3.Document;
+      const { paths } = document;
 
-      expect(serialized).not.toContain('grantTtlInDays');
-      expect(serialized).not.toContain(devFeatureSchemaExtension);
+      const schemasToCheck: OpenAPIV3.SchemaObject[] = [
+        getJsonSchema(paths['/api/applications']?.get?.responses['200']),
+        getJsonSchema(paths['/api/applications']?.post?.requestBody),
+        getJsonSchema(paths['/api/applications']?.post?.responses['200']),
+        getJsonSchema(paths['/api/applications/{id}']?.get?.responses['200']),
+        getJsonSchema(paths['/api/applications/{id}']?.patch?.requestBody),
+        getJsonSchema(paths['/api/applications/{id}']?.patch?.responses['200']),
+        getJsonSchema(paths['/api/applications/{id}/legacy-secret']?.delete?.responses['200']),
+        getJsonSchema(paths['/api/roles/{id}/applications']?.get?.responses['200']),
+        getJsonSchema(paths['/api/organizations/{id}/applications']?.get?.responses['200']),
+      ];
+
+      for (const schema of schemasToCheck) {
+        expect(getCustomClientMetadataProperties(schema)).toHaveProperty('grantTtlInDays');
+      }
+
+      for (const container of [
+        paths['/api/applications']?.post?.requestBody,
+        paths['/api/applications/{id}']?.patch?.requestBody,
+      ]) {
+        const property = getCustomClientMetadataProperties(getJsonSchema(container)).grantTtlInDays;
+        expect(property).toMatchObject({ type: 'integer', minimum: 1, maximum: 365 });
+        const description =
+          isObject(property) && 'description' in property ? property.description : undefined;
+        expect(typeof description === 'string' && description.includes('180')).toBe(true);
+      }
+
+      expect(JSON.stringify(document)).not.toContain(devFeatureSchemaExtension);
     }
   );
-
-  it('exposes grantTtlInDays on application endpoints when dev features are enabled', async () => {
-    setDevFeaturesEnabled(true);
-
-    const response = await createAnonymousRequest()
-      .get('/.well-known/management.openapi.json')
-      .expect(200);
-    const document = response.body as OpenAPIV3.Document;
-    const { paths } = document;
-
-    const schemasToCheck: OpenAPIV3.SchemaObject[] = [
-      getJsonSchema(paths['/api/applications']?.get?.responses['200']),
-      getJsonSchema(paths['/api/applications']?.post?.requestBody),
-      getJsonSchema(paths['/api/applications']?.post?.responses['200']),
-      getJsonSchema(paths['/api/applications/{id}']?.get?.responses['200']),
-      getJsonSchema(paths['/api/applications/{id}']?.patch?.requestBody),
-      getJsonSchema(paths['/api/applications/{id}']?.patch?.responses['200']),
-      getJsonSchema(paths['/api/applications/{id}/legacy-secret']?.delete?.responses['200']),
-      getJsonSchema(paths['/api/roles/{id}/applications']?.get?.responses['200']),
-      getJsonSchema(paths['/api/organizations/{id}/applications']?.get?.responses['200']),
-    ];
-
-    for (const schema of schemasToCheck) {
-      expect(getCustomClientMetadataProperties(schema)).toHaveProperty('grantTtlInDays');
-    }
-
-    for (const container of [
-      paths['/api/applications']?.post?.requestBody,
-      paths['/api/applications/{id}']?.patch?.requestBody,
-    ]) {
-      const property = getCustomClientMetadataProperties(getJsonSchema(container)).grantTtlInDays;
-      expect(property).toMatchObject({ type: 'number' });
-      const description =
-        isObject(property) && 'description' in property ? property.description : undefined;
-      expect(typeof description === 'string' && description.includes('180')).toBe(true);
-    }
-
-    expect(JSON.stringify(document)).not.toContain(devFeatureSchemaExtension);
-  });
 });

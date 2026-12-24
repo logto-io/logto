@@ -152,25 +152,6 @@ describe('application grantTtlInDays form serialization', () => {
 
     expect(serialized.customClientMetadata).not.toHaveProperty('grantTtlInDays');
   });
-
-  it('omits saved grantTtlInDays when dev features are disabled', () => {
-    const formData = applicationFormDataParser.fromResponse({
-      ...baseResponse,
-      customClientMetadata: {
-        grantTtlInDays: 7,
-        refreshTokenTtlInDays: 30,
-      },
-    });
-    const payload = applicationFormDataParser.toRequestPayload(formData, {
-      isDevFeaturesEnabled: false,
-    });
-    const serialized = JSON.parse(JSON.stringify(payload)) as {
-      customClientMetadata?: Record<string, unknown>;
-    };
-
-    expect(serialized.customClientMetadata).not.toHaveProperty('grantTtlInDays');
-    expect(serialized.customClientMetadata?.refreshTokenTtlInDays).toBe(30);
-  });
 });
 
 describe('parseOptionalGrantTtlInput()', () => {

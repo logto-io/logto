@@ -7,10 +7,10 @@ import {
   updateApplication,
 } from '#src/api/index.js';
 import { expectRejects } from '#src/helpers/index.js';
-import { devFeatureDisabledTest, devFeatureTest, generateTestName } from '#src/utils.js';
+import { generateTestName } from '#src/utils.js';
 
-devFeatureTest.describe('application grantTtlInDays', () => {
-  devFeatureTest.it('should create application with grantTtlInDays and fetch it', async () => {
+describe('application grantTtlInDays', () => {
+  it('should create application with grantTtlInDays and fetch it', async () => {
     const application = await createApplication(generateTestName(), ApplicationType.Traditional, {
       customClientMetadata: {
         refreshTokenTtlInDays: 30,
@@ -30,7 +30,7 @@ devFeatureTest.describe('application grantTtlInDays', () => {
     }
   });
 
-  devFeatureTest.it('should update grantTtlInDays and clear it when omitted', async () => {
+  it('should update grantTtlInDays and clear it when omitted', async () => {
     const application = await createApplication(generateTestName(), ApplicationType.Traditional, {
       customClientMetadata: { grantTtlInDays: 1 },
     });
@@ -57,7 +57,7 @@ devFeatureTest.describe('application grantTtlInDays', () => {
     }
   });
 
-  devFeatureTest.it('should reject invalid grantTtlInDays values with 400', async () => {
+  it('should reject invalid grantTtlInDays values with 400', async () => {
     const application = await createApplication(generateTestName(), ApplicationType.Traditional);
 
     try {
@@ -83,37 +83,4 @@ devFeatureTest.describe('application grantTtlInDays', () => {
       await deleteApplication(application.id);
     }
   });
-});
-
-devFeatureDisabledTest.describe('application grantTtlInDays (dev features disabled)', () => {
-  devFeatureDisabledTest.it(
-    'should reject grantTtlInDays on POST and PATCH when dev features are disabled',
-    async () => {
-      await expectRejects(
-        createApplication(generateTestName(), ApplicationType.Traditional, {
-          customClientMetadata: { grantTtlInDays: 30 },
-        }),
-        { code: 'request.invalid_input', status: 400 }
-      );
-
-      const application = await createApplication(generateTestName(), ApplicationType.Traditional);
-
-      try {
-        await expectRejects(
-          updateApplication(application.id, {
-            customClientMetadata: { grantTtlInDays: 30 },
-          }),
-          { code: 'request.invalid_input', status: 400 }
-        );
-
-        const updated = await updateApplication(application.id, {
-          customClientMetadata: { refreshTokenTtlInDays: 14 },
-        });
-        expect(updated.customClientMetadata.refreshTokenTtlInDays).toBe(14);
-        expect(updated.customClientMetadata.grantTtlInDays).toBeUndefined();
-      } finally {
-        await deleteApplication(application.id);
-      }
-    }
-  );
 });

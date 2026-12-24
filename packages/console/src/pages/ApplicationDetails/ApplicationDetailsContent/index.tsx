@@ -91,8 +91,7 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
         return;
       }
 
-      // DEV: Customizable grant TTL per application. Remove the option when graduating.
-      const json = applicationFormDataParser.toRequestPayload(formData, { isDevFeaturesEnabled });
+      const json = applicationFormDataParser.toRequestPayload(formData);
 
       const updatedData = await api
         .patch(`api/applications/${data.id}`, {

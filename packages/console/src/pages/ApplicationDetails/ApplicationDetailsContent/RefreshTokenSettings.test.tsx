@@ -11,14 +11,6 @@ import { FormProvider, useForm } from 'react-hook-form';
 import RefreshTokenSettings from './RefreshTokenSettings';
 import { applicationFormDataParser, type ApplicationForm } from './utils';
 
-const mockIsDevFeaturesEnabled = jest.fn(() => true);
-
-jest.mock('@/consts/env', () => ({
-  get isDevFeaturesEnabled() {
-    return mockIsDevFeaturesEnabled();
-  },
-}));
-
 jest.mock('@/components/FormCard', () => ({
   __esModule: true,
   default: ({ children }: { readonly children: React.ReactNode }) => <section>{children}</section>,
@@ -125,11 +117,7 @@ function TestForm({ data, onSubmit }: TestFormProps) {
     <FormProvider {...formMethods}>
       <form
         onSubmit={formMethods.handleSubmit((formData) => {
-          onSubmit(
-            applicationFormDataParser.toRequestPayload(formData, {
-              isDevFeaturesEnabled: mockIsDevFeaturesEnabled(),
-            })
-          );
+          onSubmit(applicationFormDataParser.toRequestPayload(formData));
         })}
       >
         <RefreshTokenSettings data={data} />
@@ -140,39 +128,6 @@ function TestForm({ data, onSubmit }: TestFormProps) {
 }
 
 describe('RefreshTokenSettings Grant TTL field', () => {
-  beforeEach(() => {
-    mockIsDevFeaturesEnabled.mockReturnValue(true);
-  });
-
-  it('hides Grant TTL and omits saved grantTtlInDays when dev features are off', async () => {
-    mockIsDevFeaturesEnabled.mockReturnValue(false);
-    const onSubmit = jest.fn();
-
-    render(
-      <TestForm
-        data={createApplication(ApplicationType.SPA, {
-          grantTtlInDays: 7,
-          refreshTokenTtlInDays: 30,
-        })}
-        onSubmit={onSubmit}
-      />
-    );
-
-    expect(screen.queryByPlaceholderText(String(defaultGrantTtlInDays))).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledTimes(1);
-    });
-
-    const submitted = JSON.parse(JSON.stringify(onSubmit.mock.calls[0]?.[0])) as {
-      customClientMetadata?: Record<string, unknown>;
-    };
-    expect(submitted.customClientMetadata).not.toHaveProperty('grantTtlInDays');
-    expect(submitted.customClientMetadata?.refreshTokenTtlInDays).toBe(30);
-  });
-
   it('wires form values, updates the notice, and omits grantTtlInDays when cleared', async () => {
     const onSubmit = jest.fn();
 

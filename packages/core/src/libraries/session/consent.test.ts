@@ -304,7 +304,6 @@ describe('consent', () => {
 
   describe('per-application grant TTL', () => {
     it('looks up registered app and applies configured expiresIn on new grant', async () => {
-      setDevFeaturesEnabled(true);
       findApplicationById.mockResolvedValueOnce({
         ...mockApplication,
         customClientMetadata: { grantTtlInDays: 30 },
@@ -329,7 +328,6 @@ describe('consent', () => {
     });
 
     it('omits expiresIn to use the provider default when grantTtlInDays is unset', async () => {
-      setDevFeaturesEnabled(true);
       findApplicationById.mockResolvedValueOnce({ ...mockApplication, customClientMetadata: {} });
       const provider = createMockProvider(
         jest.fn().mockResolvedValue(baseInteractionDetails),
@@ -345,24 +343,7 @@ describe('consent', () => {
       });
     });
 
-    it('skips application lookup and omits expiresIn when dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-      const provider = createMockProvider(
-        jest.fn().mockResolvedValue(baseInteractionDetails),
-        Grant
-      );
-
-      await runConsent({ provider });
-      expect(findApplicationById).not.toHaveBeenCalled();
-
-      expect(grantConstructor).toHaveBeenCalledWith({
-        accountId: mockUser.id,
-        clientId: 'clientId',
-      });
-    });
-
     it('preserves existing grant exp without querying applications', async () => {
-      setDevFeaturesEnabled(true);
       const provider = createMockProvider();
       const seededGrant = new provider.Grant({
         accountId: mockUser.id,
@@ -393,7 +374,6 @@ describe('consent', () => {
     it.each([demoAppApplicationId, accountCenterApplicationId, deviceDemoAppApplicationId])(
       'skips applications lookup and Client.find for built-in app %s',
       async (builtInAppId) => {
-        setDevFeaturesEnabled(true);
         const findClient = jest.fn();
         const interactionDetails = {
           ...baseInteractionDetails,
