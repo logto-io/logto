@@ -341,9 +341,13 @@ describe('Turnstile smoke tests', () => {
     { SMOKE_TEST_GITHUB_TRUST: trustConfig({ workflow: '*' }) },
     { SMOKE_TEST_GITHUB_TRUST: trustConfig({ allowedCallers: caller }) },
     { SMOKE_TEST_GITHUB_TRUST: trustConfig({ allowedCallers: ['path/checks.yml'] }) },
-  ])('rejects invalid configuration %j', (options) => {
+  ])('rejects invalid configuration and warns once without logging its contents %j', (options) => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(noop);
     expect(loadSmokeTestTrust(createValues(options))).toBeUndefined();
+    expect(warn).toHaveBeenCalledTimes(1);
+    const warning = JSON.stringify(warn.mock.calls);
+    expect(warning).toContain('SMOKE_TEST_GITHUB_TRUST');
+    expect(warning).not.toContain(repositoryId);
     warn.mockRestore();
   });
 
@@ -352,8 +356,6 @@ describe('Turnstile smoke tests', () => {
     configure({ SMOKE_TEST_GITHUB_TRUST: trustConfig({ allowedCallers: [caller, '*.yml'] }) });
     expect(EnvSet.smokeTestTrust).toBeUndefined();
     expect(warn).toHaveBeenCalledTimes(1);
-    expect(JSON.stringify(warn.mock.calls)).toContain('SMOKE_TEST_GITHUB_TRUST');
-    expect(JSON.stringify(warn.mock.calls)).not.toContain(repositoryId);
     const ctx = { get: jest.fn().mockReturnValue(token), set: jest.fn() };
     await expect(resolveCaptchaProvider(provider, ctx)).resolves.toBe(provider);
     expect(warn).toHaveBeenCalledTimes(1);
