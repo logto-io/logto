@@ -49,6 +49,21 @@ describe('country-code', () => {
     expect(getDefaultCountryCode()).toEqual('KR');
   });
 
+  it.each([
+    { language: 'ar', countryCode: 'EG', countryCallingCode: '20' },
+    { language: 'ar-SA', countryCode: 'SA', countryCallingCode: '966' },
+    { language: 'cs', countryCode: 'CZ', countryCallingCode: '420' },
+    { language: 'sv', countryCode: 'SE', countryCallingCode: '46' },
+  ])(
+    'should default to $countryCode for $language',
+    async ({ language, countryCode, countryCallingCode }) => {
+      await i18next.changeLanguage(language);
+
+      expect(getDefaultCountryCode()).toEqual(countryCode);
+      expect(getDefaultCountryCallingCode()).toEqual(countryCallingCode);
+    }
+  );
+
   it('getDefaultCountryCallingCode', async () => {
     await i18next.changeLanguage('zh');
     expect(getDefaultCountryCallingCode()).toEqual('86');
