@@ -39,3 +39,31 @@ export const successfullyVerifyEnterpriseSsoAuthorization = async (
 
   return verifiedVerificationId;
 };
+
+/** Verify the mock enterprise SSO identity into the interaction, without identifying anyone. */
+export const verifyWithEnterpriseSso = async (
+  client: ExperienceClient,
+  connectorId: string,
+  connectorData: Record<string, unknown>
+) => {
+  const { verificationId } = await successfullyCreateEnterpriseSsoVerification(
+    client,
+    connectorId,
+    { redirectUri: 'http://localhost:3000', state: 'state' }
+  );
+
+  return successfullyVerifyEnterpriseSsoAuthorization(client, connectorId, {
+    verificationId,
+    connectorData,
+  });
+};
+
+/** Verify the mock enterprise SSO identity and identify its user, without submitting. */
+export const identifyWithEnterpriseSso = async (
+  client: ExperienceClient,
+  connectorId: string,
+  connectorData: Record<string, unknown>
+) => {
+  const verificationId = await verifyWithEnterpriseSso(client, connectorId, connectorData);
+  await client.identifyUser({ verificationId });
+};

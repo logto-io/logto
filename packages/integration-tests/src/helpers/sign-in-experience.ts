@@ -4,6 +4,7 @@ import {
   SignInIdentifier,
   MfaFactor,
   MfaPolicy,
+  OrganizationRequiredMfaPolicy,
   ConnectorType,
   defaultUsernamePolicy,
 } from '@logto/schemas';
@@ -185,6 +186,23 @@ export const enableUserControlledMfaWithNoPrompt = async () =>
     mfa: {
       factors: [MfaFactor.TOTP],
       policy: MfaPolicy.NoPrompt,
+    },
+  });
+
+/** Enable TOTP under the given policy, with MFA required for members of organizations that ask for it. */
+export const enableMfaWithTotpAndPolicy = async (policy: MfaPolicy) =>
+  updateSignInExperience({
+    mfa: {
+      factors: [MfaFactor.TOTP],
+      policy,
+      organizationRequiredMfaPolicy: OrganizationRequiredMfaPolicy.Mandatory,
+    },
+    // These policies are only accepted together with adaptive MFA, and the others only without it.
+    adaptiveMfa: {
+      enabled: [
+        MfaPolicy.PromptAtSignInAndSignUpMandatory,
+        MfaPolicy.PromptOnlyAtSignInMandatory,
+      ].includes(policy),
     },
   });
 

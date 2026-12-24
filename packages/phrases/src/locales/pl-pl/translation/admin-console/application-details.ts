@@ -184,12 +184,17 @@ const application_details = {
   },
   branding: {
     name: 'Branding',
-    description: 'Dostosuj nazwę i logo aplikacji na ekranie zgody.',
+    description:
+      'Dostosuj logo aplikacji i kolor marki dla doświadczenia logowania na poziomie aplikacji.',
     description_third_party: 'Dostosuj nazwę wyświetlaną aplikacji i logo na ekranie zgody.',
     app_logo: 'Logo aplikacji',
     app_level_sie: 'Doświadczenie logowania na poziomie aplikacji',
     app_level_sie_switch:
       'Włącz doświadczenie logowania na poziomie aplikacji i ustaw branding specyficzny dla aplikacji. Jeśli jest wyłączony, używane będzie doświadczenie omni sign-in.',
+    app_level_sie_switch_with_terms:
+      'Włącz doświadczenie logowania na poziomie aplikacji, aby dostosować branding i warunki dla tej aplikacji. Jeśli jest wyłączone, używane będzie doświadczenie omni sign-in.',
+    app_level_sie_no_overrides:
+      'Aby zapisać, dostosuj co najmniej jedno ustawienie poniżej. Aby używać doświadczenia omni sign-in, wyłącz ten przełącznik.',
     more_info: 'Więcej informacji',
     more_info_description:
       'Zaoferuj użytkownikom więcej szczegółów na temat Twojej aplikacji na ekranie zgody.',
@@ -200,6 +205,12 @@ const application_details = {
     brand_color_dark: 'Kolor marki (ciemny)',
     terms_of_use_url: 'Adres URL warunków użytkowania aplikacji',
     privacy_policy_url: 'Adres URL polityki prywatności aplikacji',
+    terms_and_privacy: 'Warunki i prywatność',
+    terms_and_privacy_description:
+      'Dostosuj linki do warunków użytkowania i polityki prywatności dla tej aplikacji. Jeśli pozostawisz je puste, zostaną użyte ustawienia doświadczenia omni sign-in.',
+    use_omni_agree_to_terms_policy: 'Użyj ustawienia doświadczenia omni sign-in',
+    agree_to_terms_policy_description:
+      'Ta polityka ma zastosowanie tylko wtedy, gdy wyświetlana jest strona logowania lub rejestracji tej aplikacji. Użytkownicy z istniejącą sesją mogą zostać zalogowani bez ponownego prośby o zgodę.',
   },
   permissions: {
     name: 'Uprawnienia',

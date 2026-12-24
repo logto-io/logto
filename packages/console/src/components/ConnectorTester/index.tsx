@@ -1,6 +1,7 @@
 import { ServiceConnector } from '@logto/connector-kit';
 import { emailRegEx, phoneInputRegEx } from '@logto/core-kit';
 import { ConnectorType } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { parsePhoneNumber } from '@logto/shared/universal';
 import { conditional } from '@silverhand/essentials';
 import { useEffect, useState } from 'react';
@@ -13,7 +14,6 @@ import FormField from '@/ds-components/FormField';
 import TextInput from '@/ds-components/TextInput';
 import { Tooltip } from '@/ds-components/Tip';
 import useApi from '@/hooks/use-api';
-import { onKeyDownHandler } from '@/utils/a11y';
 import { trySubmitSafe } from '@/utils/form';
 
 import HostedSmsTester from './HostedSmsTester';

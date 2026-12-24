@@ -23,7 +23,7 @@ version=$(yq -er '.version' charts/logto/Chart.yaml)
 app_version=$(yq -er '.appVersion' charts/logto/Chart.yaml)
 
 if manifest_exists charts/logto "$version" pull,push; then
-  echo "Chart $version already exists, skipping"
+  echo "::warning::Chart $version already exists, skipping"
   exit 0
 fi
 

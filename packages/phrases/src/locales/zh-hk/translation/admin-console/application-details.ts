@@ -171,12 +171,16 @@ const application_details = {
   },
   branding: {
     name: '品牌推廣',
-    description: '在同意屏幕上自訂您應用程式的顯示名稱和標誌。',
+    description: '為此應用程式的登入體驗自訂應用程式標誌和品牌顏色。',
     description_third_party: '自訂應用程式在同意屏幕上的顯示名稱和標誌。',
     app_logo: '應用程式標誌',
     app_level_sie: '應用程式級別的登入體驗',
     app_level_sie_switch:
       '啟用應用程式級別的登入體驗並設置應用程式特定的品牌推廣。禁用後，將使用全方位的登入體驗。',
+    app_level_sie_switch_with_terms:
+      '啟用應用程式級別的登入體驗，為此應用程式自訂品牌和條款。如禁用，將使用全方位的登入體驗。',
+    app_level_sie_no_overrides:
+      '請至少自訂以下一項設定後再儲存。如需使用全方位的登入體驗，請關閉此開關。',
     more_info: '更多資訊',
     more_info_description: '在同意屏幕上提供有關您應用程式的更多詳細資訊。',
     display_name: '顯示名稱',
@@ -186,6 +190,12 @@ const application_details = {
     brand_color_dark: '品牌顏色（深色模式）',
     terms_of_use_url: '應用程式使用條款網址',
     privacy_policy_url: '應用程式隱私政策網址',
+    terms_and_privacy: '條款與私隱',
+    terms_and_privacy_description:
+      '自訂此應用程式的使用條款和隱私政策連結。留空時將使用全方位的登入體驗設定。',
+    use_omni_agree_to_terms_policy: '使用全方位的登入體驗設定',
+    agree_to_terms_policy_description:
+      '此策略僅在顯示此應用程式的登入或註冊頁面時生效。已有工作階段的使用者可能會直接登入，而不會再次收到同意提示。',
   },
   permissions: {
     name: '權限',

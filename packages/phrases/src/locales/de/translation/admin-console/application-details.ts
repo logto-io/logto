@@ -187,13 +187,17 @@ const application_details = {
   branding: {
     name: 'Branding',
     description:
-      'Passen Sie den Anzeigenamen und das Logo Ihrer Anwendung auf dem Einwilligungsbildschirm an.',
+      'Passen Sie das App-Logo und die Markenfarbe für die Anmeldeerfahrung auf App-Ebene an.',
     description_third_party:
       'Passen Sie den Anzeigenamen und das Logo Ihrer Anwendung auf dem Einwilligungsbildschirm an.',
     app_logo: 'App-Logo',
     app_level_sie: 'Anmeldeerfahrung auf App-Ebene',
     app_level_sie_switch:
       'Aktivieren Sie die Anmeldeerfahrung auf App-Ebene und richten Sie app-spezifisches Branding ein. Wenn deaktiviert, wird die Omni-Anmeldeerfahrung verwendet.',
+    app_level_sie_switch_with_terms:
+      'Aktivieren Sie die Anmeldeerfahrung auf App-Ebene, um Branding und Bedingungen für diese App anzupassen. Wenn deaktiviert, wird die Omni-Anmeldeerfahrung verwendet.',
+    app_level_sie_no_overrides:
+      'Passen Sie unten mindestens eine Einstellung an, um zu speichern. Um die Omni-Anmeldeerfahrung zu verwenden, deaktivieren Sie diesen Schalter.',
     more_info: 'Mehr Infos',
     more_info_description:
       'Bieten Sie den Benutzern auf dem Einwilligungsbildschirm weitere Informationen über Ihre Anwendung.',
@@ -204,6 +208,12 @@ const application_details = {
     brand_color_dark: 'Markenfarbe (dunkel)',
     terms_of_use_url: 'URL der Anwendungsbedingungen',
     privacy_policy_url: 'URL der Anwendungsdatenschutzbestimmungen',
+    terms_and_privacy: 'Bedingungen & Datenschutz',
+    terms_and_privacy_description:
+      'Passen Sie die Links zu den Nutzungsbedingungen und der Datenschutzrichtlinie für diese App an. Wenn Sie die Felder leer lassen, werden die Einstellungen der Omni-Anmeldeerfahrung verwendet.',
+    use_omni_agree_to_terms_policy: 'Einstellung der Omni-Anmeldeerfahrung verwenden',
+    agree_to_terms_policy_description:
+      'Diese Richtlinie gilt nur, wenn die Anmelde- oder Registrierungsseite dieser App angezeigt wird. Benutzer mit einer bestehenden Sitzung werden möglicherweise ohne erneute Aufforderung zur Zustimmung angemeldet.',
   },
   permissions: {
     name: 'Berechtigungen',

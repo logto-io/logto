@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Pronto',
     paused: 'Envio de SMS suspenso. O limite diário é de 0 $.',
     limit_reached: 'Limite diário de SMS atingido.',
+    limit_too_low:
+      'O seu limite diário não cobre um SMS de {{price}}. Defina-o para, pelo menos, {{minimum}}.',
     reset: 'Reposto às {{time}}',
     available_today: '{{amount}} disponíveis hoje',
     balance_only: 'Só pode gastar o saldo disponível.',
@@ -56,6 +58,7 @@ const tenants = {
       'Carregamento mínimo: {{minimum}}. Por exemplo, {{credit}} em créditos mais {{fee}} de taxa da plataforma totalizam {{total}} antes de impostos.',
     search_countries: 'Pesquisar por país, região ou indicativo telefónico',
     enabled_count: 'Ativados: {{total}}',
+    enabled_count_unsaved: 'Ativados: {{total}} (não guardado)',
     no_matching_country: 'Nenhum país ou região correspondente',
     no_longer_supported:
       '{{country}} já não está disponível. Remova este destino antes de guardar.',
@@ -242,6 +245,8 @@ const tenants = {
     title: 'Eliminar inquilino',
     description_line1:
       'Tem a certeza de que deseja eliminar o seu inquilino "<span>{{name}}</span>" com a etiqueta de sufixo de ambiente "<span>{{tag}}</span>"? Esta ação não pode ser desfeita e resultará na eliminação permanente de todos os seus dados e informações do inquilino.',
+    messaging_credits:
+      'Ainda tem {{balance}} USD em créditos de mensagens. Após a eliminação, não poderá utilizar estes créditos nem ver as faturas na consola. O reembolso não é automático. Para o solicitar, <supportLink>contacte o suporte</supportLink> antes de eliminar o inquilino. <invoiceLink>Guarde primeiro as suas faturas</invoiceLink>.',
     description_line2:
       'Antes de excluir o inquilino, talvez possamos ajudá-lo. <span><a>Contacte-nos por email</a></span>',
     description_line3:

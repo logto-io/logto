@@ -1,4 +1,5 @@
 import { type AdminConsoleKey } from '@logto/phrases';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { type Nullable, cond } from '@silverhand/essentials';
 import classNames from 'classnames';
 import { useEffect, useRef, useState } from 'react';
@@ -7,7 +8,6 @@ import { useTranslation } from 'react-i18next';
 import Close from '@/assets/icons/close.svg?react';
 import { useReadOnlyField } from '@/contexts/ReadOnlyFieldScope';
 import { Ring as Spinner } from '@/ds-components/Spinner';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import Dropdown, { DropdownItem } from '../Dropdown';
 import IconButton from '../IconButton';

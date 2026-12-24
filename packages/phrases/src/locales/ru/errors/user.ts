@@ -78,6 +78,9 @@ const user = {
   identity_not_exists_in_current_user:
     'Указанная учетная запись не существует в текущей учетной записи пользователя. Пожалуйста, свяжите учетную запись перед продолжением.',
   passkey_preferred: 'Создайте passkey, чтобы упростить процесс входа.',
+  retention_requires_dev_tenant: 'Сохранять пользователей можно только в тенанте для разработки.',
+  retention_limit_exceeded:
+    'В каждом тенанте для разработки можно сохранить не более {{limit}} пользователей.',
 };
 
 export default Object.freeze(user);

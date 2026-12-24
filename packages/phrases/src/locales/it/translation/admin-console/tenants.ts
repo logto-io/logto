@@ -21,6 +21,8 @@ const tenants = {
     ready: 'Pronto',
     paused: 'Invio di SMS sospeso. Il limite giornaliero è di 0 $.',
     limit_reached: 'Limite giornaliero degli SMS raggiunto.',
+    limit_too_low:
+      'Il limite giornaliero non copre un SMS da {{price}}. Impostalo ad almeno {{minimum}}.',
     reset: 'Si azzera alle {{time}}',
     available_today: '{{amount}} disponibili oggi',
     balance_only: 'Puoi spendere solo il saldo disponibile.',
@@ -57,6 +59,7 @@ const tenants = {
       'Ricarica minima: {{minimum}}. Ad esempio, per {{credit}} di credito e {{fee}} di commissione della piattaforma paghi {{total}} al netto delle imposte.',
     search_countries: 'Cerca per paese, regione o prefisso telefonico',
     enabled_count: 'Abilitati: {{total}}',
+    enabled_count_unsaved: 'Abilitati: {{total}} (non salvato)',
     no_matching_country: 'Nessun paese o regione corrispondente',
     no_longer_supported:
       '{{country}} non è più disponibile. Rimuovi questa destinazione prima di salvare.',
@@ -245,6 +248,8 @@ const tenants = {
     title: 'Elimina locatario',
     description_line1:
       'Sei sicuro di voler eliminare il tuo inquilino "<span>{{name}}</span>" con etichetta di ambiente "<span>{{tag}}</span>"? Questa azione non può essere annullata e comporterà l\'eliminazione permanente di tutti i tuoi dati e informazioni sull\'inquilino.',
+    messaging_credits:
+      'Hai ancora {{balance}} USD di credito messaggi. Dopo l’eliminazione non potrai più usare questo credito né visualizzare le fatture nella Console. Il rimborso non è automatico. Per richiederlo, <supportLink>contatta l’assistenza</supportLink> prima di eliminare l’inquilino. <invoiceLink>Salva prima le tue fatture</invoiceLink>.',
     description_line2:
       "Prima di eliminare l'inquilino, forse possiamo aiutarti. <span><a>Contattaci via Email</a></span>",
     description_line3:

@@ -1,4 +1,5 @@
 import { type PublicUserInfo } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { getUserDisplayName } from '@logto/shared/universal';
 import { useEffect, useState } from 'react';
 
@@ -13,7 +14,6 @@ import ErrorPage from '@/pages/ErrorPage';
 import Button from '@/shared/components/Button';
 import DynamicT from '@/shared/components/DynamicT';
 import LoadingLayer from '@/shared/components/LoadingLayer';
-import { onKeyDownHandler } from '@/shared/utils/a11y';
 
 import styles from './index.module.scss';
 

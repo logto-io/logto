@@ -1,5 +1,5 @@
 import { AgreeToTermsPolicy, type SignInMethodHint } from '@logto/schemas';
-import { useContext } from 'react';
+import { useContext, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import SingleSignOnFormModeContext from '@/Providers/SingleSignOnFormModeContextProvider/SingleSignOnFormModeContext';
@@ -26,6 +26,7 @@ const Main = ({ lastSignInMethod }: Props) => {
   const { signInMethods, socialConnectors, passkeySignIn } = useSieMethods();
   const { agreeToTermsPolicy } = useTerms();
   const { isPasswordOnly } = useIdentifierSignInMethods();
+  const hintId = useId();
 
   if (signInMethods.length === 0 && socialConnectors.length > 0) {
     return (
@@ -68,6 +69,7 @@ const Main = ({ lastSignInMethod }: Props) => {
     }
   };
   const lastMethodName = getLastMethodName();
+  const identifierDescriptionId = lastMethodName && hintId;
   const isSingleIdentifier =
     lastSignInMethod?.type === 'identifier' &&
     signInMethods.every(({ identifier }) => identifier === lastSignInMethod.identifier);
@@ -76,16 +78,25 @@ const Main = ({ lastSignInMethod }: Props) => {
     <>
       {lastMethodName && (
         <div className={styles.identifierHint}>
-          <LastSignInBadge isField methodName={isSingleIdentifier ? undefined : lastMethodName} />
+          <LastSignInBadge
+            isField
+            id={hintId}
+            methodName={isSingleIdentifier ? undefined : lastMethodName}
+          />
         </div>
       )}
       {isPasswordOnly ? (
         <PasswordSignInForm
           className={styles.main}
           signInMethods={signInMethods.map(({ identifier }) => identifier)}
+          identifierDescriptionId={identifierDescriptionId}
         />
       ) : (
-        <IdentifierSignInForm className={styles.main} signInMethods={signInMethods} />
+        <IdentifierSignInForm
+          className={styles.main}
+          signInMethods={signInMethods}
+          identifierDescriptionId={identifierDescriptionId}
+        />
       )}
     </>
   );

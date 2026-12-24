@@ -235,7 +235,12 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
         )}
         {hasBranding && (
           <TabNavItem href={`/applications/${data.id}/${ApplicationDetailsTabs.Branding}`}>
-            {t('application_details.branding.name')}
+            {t(
+              // App-level terms configuration is still in development.
+              data.isThirdParty || !isDevFeaturesEnabled
+                ? 'application_details.branding.name'
+                : 'sign_in_exp.page_title'
+            )}
           </TabNavItem>
         )}
         {hasRules && (

@@ -186,13 +186,17 @@ const application_details = {
   branding: {
     name: 'Branding',
     description:
-      'Personalize o nome e logotipo da exibição de sua aplicação na tela de consentimento.',
+      'Personalize o logo do aplicativo e a cor da marca para a experiência de login ao nível do aplicativo.',
     description_third_party:
       'Personalize o nome e logotipo da exibição da sua aplicação na tela de consentimento.',
     app_logo: 'Logo do aplicativo',
     app_level_sie: 'Experiência de login ao nível do aplicativo',
     app_level_sie_switch:
       'Ative a experiência de login ao nível do aplicativo e configure o branding específico do aplicativo. Se desativado, a experiência de login omnicanal será usada.',
+    app_level_sie_switch_with_terms:
+      'Ative a experiência de login ao nível do aplicativo para personalizar o branding e os termos deste aplicativo. Se desativado, a experiência de login omnicanal será usada.',
+    app_level_sie_no_overrides:
+      'Personalize pelo menos uma configuração abaixo para salvar. Para usar a experiência de login omnicanal, desative esta opção.',
     more_info: 'Mais informações',
     more_info_description:
       'Ofereça aos usuários mais detalhes sobre sua aplicação na tela de consentimento.',
@@ -203,6 +207,12 @@ const application_details = {
     brand_color_dark: 'Cor da marca (escuro)',
     terms_of_use_url: 'URL dos termos de uso da aplicação',
     privacy_policy_url: 'URL da política de privacidade da aplicação',
+    terms_and_privacy: 'Termos e privacidade',
+    terms_and_privacy_description:
+      'Personalize os links de termos de uso e política de privacidade deste aplicativo. Se deixados em branco, serão usadas as configurações da experiência de login omnicanal.',
+    use_omni_agree_to_terms_policy: 'Usar a configuração da experiência de login omnicanal',
+    agree_to_terms_policy_description:
+      'Esta política se aplica somente quando a página de login ou de cadastro deste aplicativo é exibida. Usuários com uma sessão existente podem fazer login sem receber novamente uma solicitação de consentimento.',
   },
   permissions: {
     name: 'Permissões',

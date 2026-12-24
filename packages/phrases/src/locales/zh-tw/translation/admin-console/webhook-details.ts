@@ -12,7 +12,7 @@ const webhook_details = {
   delete_webhook: '刪除 Webhook',
   deletion_reminder: '您正在移除此 Webhook。刪除後，將不會向端點 URL 發送 HTTP 請求。',
   deleted: 'Webhook 已成功刪除。',
-  settings_tab: '設置',
+  settings_tab: '設定',
   recent_requests_tab_48h: '最近的請求 (48h)',
   logs: {
     status: '狀態',
@@ -24,9 +24,9 @@ const webhook_details = {
     redelivery_queued: '已加入重新投遞佇列。',
   },
   settings: {
-    settings: '設置',
+    settings: '設定',
     settings_description:
-      'Webhooks 允許您即時接收特定事件的更新，通過向您的端點 URL 發送 POST 請求。這使您能夠根據接收到的新信息立即採取行動。',
+      'Webhooks 允許您即時接收特定事件的更新，通過向您的端點 URL 發送 POST 請求。這使您能夠根據接收到的新資訊立即採取行動。',
     events: '事件',
     events_description: '選擇觸發 Logto 發送 POST 請求的觸發器事件。',
     name: '名稱',
@@ -39,9 +39,9 @@ const webhook_details = {
     regenerate_key_reminder:
       '您確定要修改簽名密鑰嗎？重新生成將立即生效。請記得同步修改端點中的簽名密鑰。',
     regenerated: '簽名密鑰已重新生成。',
-    custom_headers: '自定義標頭',
+    custom_headers: '自訂標頭',
     custom_headers_tip:
-      '您可以選擇將自定義標頭添加到有效載荷中，以提供有關事件的其他上下文或元數據。',
+      '您可以選擇將自訂標頭添加到有效載荷中，以提供有關事件的其他上下文或元數據。',
     key_duplicated_error: 'Key 不能重複。',
     key_missing_error: '必須填寫 Key。',
     value_missing_error: '未填寫值。',

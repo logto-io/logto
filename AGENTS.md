@@ -27,6 +27,11 @@ When adding `isDevFeaturesEnabled` for a new feature, include a comment that ide
 
 When adding or changing API behavior, update the corresponding OpenAPI document in the same PR. For an in-development API, use `tags: ["Dev feature"]` to guard an entire operation, or set `x-logto-dev-feature: true` on an individual schema property. These markers keep in-development API surfaces out of public OpenAPI output when dev features are disabled.
 
+## Frontend Forms & State
+
+- Build forms and edit modals across all React apps (`console`, `experience`, `account`, etc.) with `react-hook-form` (`useForm`, paired with existing package helpers where available). Do not hand-roll form values, validation errors, dirty, or submitting state with `useState` or render-time prop-to-state sync.
+- Never encode mutable domain values into a React `key` to force-reset component state; reserve `key` for stable entity identities.
+
 ## Localization
 
 When changing copy under `packages/phrases`, sync and translate the corresponding entries for the other locale files in the same PR unless the change is intentionally source-locale only.

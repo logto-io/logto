@@ -186,13 +186,17 @@ const application_details = {
   branding: {
     name: 'Marque',
     description:
-      "Personnalisez le nom d'affichage et le logo de votre application sur l'écran de consentement.",
+      'Personnalisez le logo de l’application et la couleur de la marque pour l’expérience de connexion au niveau de l’application.',
     description_third_party:
       "Personnalisez le nom d'affichage et le logo de votre application sur l'écran de consentement.",
     app_logo: 'Logo de l’application',
     app_level_sie: 'Expérience de connexion au niveau de l’application',
     app_level_sie_switch:
       'Activez l’expérience de connexion au niveau de l’application et configurez le branding spécifique à l’application. Si désactivée, l’expérience de connexion omni sera utilisée.',
+    app_level_sie_switch_with_terms:
+      'Activez l’expérience de connexion au niveau de l’application pour personnaliser le branding et les conditions de cette application. Si désactivée, l’expérience de connexion omni sera utilisée.',
+    app_level_sie_no_overrides:
+      'Personnalisez au moins un paramètre ci-dessous pour enregistrer. Pour utiliser l’expérience de connexion omni, désactivez cet interrupteur.',
     more_info: "Plus d'informations",
     more_info_description:
       "Offrez aux utilisateurs plus de détails sur votre application sur l'écran de consentement.",
@@ -203,6 +207,12 @@ const application_details = {
     brand_color_dark: 'Couleur de la marque (sombre)',
     terms_of_use_url: "URL des conditions d'utilisation de l'application",
     privacy_policy_url: "URL de la politique de confidentialité de l'application",
+    terms_and_privacy: 'Conditions et confidentialité',
+    terms_and_privacy_description:
+      'Personnalisez les liens des conditions d’utilisation et de la politique de confidentialité pour cette application. S’ils sont laissés vides, les paramètres de l’expérience de connexion omni seront utilisés.',
+    use_omni_agree_to_terms_policy: 'Utiliser le paramètre de l’expérience de connexion omni',
+    agree_to_terms_policy_description:
+      'Cette politique s’applique uniquement lorsque la page de connexion ou d’inscription de cette application est affichée. Les utilisateurs disposant d’une session existante peuvent être connectés sans qu’il leur soit demandé d’accepter à nouveau.',
   },
   permissions: {
     name: 'Permissions',

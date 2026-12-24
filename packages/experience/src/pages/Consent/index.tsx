@@ -24,6 +24,7 @@ import {
   getClientIdentifierHost,
   getOrganizationConsentStatus,
   getRedirectUriOrigin,
+  getScopeNamesByResource,
 } from './util';
 
 /**
@@ -62,6 +63,14 @@ const Consent = () => {
   const isIncrementalOrgConsentEnabled = consentData?.organizationConsent === true;
   const [selectedOrganization, setSelectedOrganization] = useState<Organization>();
   const needsSelection = Boolean(consentData?.organizations?.length && !selectedOrganization);
+  // The API includes organization resources in user scopes for compatibility.
+  const userResourceScopes = useMemo(
+    () =>
+      consentData?.missingResourceScopes?.filter(
+        ({ resource }) => resource.id !== ReservedResource.Organization
+      ),
+    [consentData?.missingResourceScopes]
+  );
 
   const consentErrorHandlers: ErrorHandlers = useMemo(
     () => ({
@@ -99,7 +108,16 @@ const Consent = () => {
     const organizationId = selectedOrganization?.id;
     setIsConsentLoading(true);
     const [error, result] = isIncrementalOrgConsentEnabled
-      ? await asyncConsent(organizationId, { organizationConsent: true })
+      ? await asyncConsent(organizationId, {
+          organizationConsent: true,
+          approvedScopes: {
+            user: getScopeNamesByResource(userResourceScopes),
+            organization: getScopeNamesByResource([
+              ...(selectedOrganization?.missingResourceScopes ?? []),
+              ...(selectedOrganization?.consentedResourceScopes ?? []),
+            ]),
+          },
+        })
       : await asyncConsent(organizationId);
     setIsConsentLoading(false);
 
@@ -117,7 +135,8 @@ const Consent = () => {
     handleConsentError,
     isIncrementalOrgConsentEnabled,
     redirectTo,
-    selectedOrganization?.id,
+    selectedOrganization,
+    userResourceScopes,
   ]);
 
   /**
@@ -229,16 +248,12 @@ const Consent = () => {
   const { unregisteredClientHost, applicationName } = getClientDisplayData(consentData);
   const { redirectUri } = consentData;
   const redirectUriOrigin = redirectUri ? getRedirectUriOrigin(redirectUri) : undefined;
-  // The API includes organization resources in user scopes for compatibility.
-  const personalResourceScopes = consentData.missingResourceScopes?.filter(
-    ({ resource }) => resource.id !== ReservedResource.Organization
-  );
   const isAlreadyApproved =
     isIncrementalOrgConsentEnabled &&
     selectedOrganization &&
     getOrganizationConsentStatus(selectedOrganization) === 'consented' &&
     !consentData.missingOIDCScope?.length &&
-    !personalResourceScopes?.length;
+    !userResourceScopes?.length;
 
   return (
     <LandingPageLayout
@@ -257,7 +272,7 @@ const Consent = () => {
       <UserProfile user={consentData.user} />
       <ScopesListCard
         userScopes={consentData.missingOIDCScope}
-        resourceScopes={personalResourceScopes}
+        resourceScopes={userResourceScopes}
         appName={applicationName}
         className={styles.scopesCard}
       />

@@ -19,6 +19,7 @@ const tenants = {
     ready: '就緒',
     paused: '每日限額為 $0，短訊發送已暫停。',
     limit_reached: '已達短訊每日限額。',
+    limit_too_low: '每日限額低於一則短訊的單價（{{price}}）。請將限額設為至少 {{minimum}}。',
     reset: '每日 {{time}} 重設',
     available_today: '今日可用 {{amount}}',
     balance_only: '消費金額不能超過可用餘額。',
@@ -52,6 +53,7 @@ const tenants = {
       '最低增值金額為 {{minimum}}。例如，增值 {{credit}} 可獲得等額點數，另加 {{fee}} 平台費，稅前合共支付 {{total}}。',
     search_countries: '搜尋國家、地區或電話區號',
     enabled_count: '已啟用 {{total}} 個',
+    enabled_count_unsaved: '已啟用 {{total}} 個（未儲存）',
     no_matching_country: '沒有符合的國家或地區',
     no_longer_supported: '已不再支援 {{country}}，請移除後再儲存。',
     no_countries: '傳送短訊前，請至少啟用一個國家。',
@@ -214,6 +216,8 @@ const tenants = {
     title: '刪除租戶',
     description_line1:
       '你確定要刪除你的租戶“<span>{{name}}</span>”和環境後綴標記“<span>{{tag}}</span>” 嗎？此操作無法撤銷，將永久刪除所有你的數據和租戶信息。',
+    messaging_credits:
+      '你的訊息服務餘額還有 {{balance}} USD。刪除租戶後，你將無法在控制台中使用餘額或查看發票。餘額不會自動退還，如需退款，請在刪除前<supportLink>聯絡支援團隊</supportLink>。請先<invoiceLink>儲存發票</invoiceLink>。',
     description_line2:
       '在刪除租戶之前，也許我們可以幫助你。<span><a>通過電子郵件與我們聯繫</a></span>',
     description_line3: '如果你確定要繼續，請輸入租戶名“<span>{{name}}</span>” 以進行確認。',

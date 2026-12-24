@@ -1,9 +1,9 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import type { ForwardedRef } from 'react';
 import { useState, useMemo, forwardRef } from 'react';
 
 import DownArrowIcon from '@/assets/icons/arrow-down.svg?react';
-import { onKeyDownHandler } from '@/shared/utils/a11y';
 import { getCountryList, getDefaultCountryCallingCode } from '@/utils/country-code';
 
 import CountryCodeDropdown from './CountryCodeDropdown';

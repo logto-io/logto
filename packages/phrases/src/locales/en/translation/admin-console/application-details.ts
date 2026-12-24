@@ -187,6 +187,10 @@ const application_details = {
     app_level_sie: 'App-level sign-in experience',
     app_level_sie_switch:
       'Enable the app-level sign-in experience and set up app-specific branding. If disabled, the omni sign-in experience will be used.',
+    app_level_sie_switch_with_terms:
+      'Enable the app-level sign-in experience to customize branding and terms for this app. If disabled, the omni sign-in experience will be used.',
+    app_level_sie_no_overrides:
+      'Customize at least one setting below to save. To use the omni sign-in experience, turn off this switch.',
     more_info: 'More info',
     more_info_description: 'Offer users more details about your application on the consent screen.',
     display_name: 'Display name',
@@ -196,6 +200,12 @@ const application_details = {
     brand_color_dark: 'Brand color (dark)',
     terms_of_use_url: 'Application terms of use URL',
     privacy_policy_url: 'Application privacy policy URL',
+    terms_and_privacy: 'Terms & privacy',
+    terms_and_privacy_description:
+      'Customize the terms of use and privacy policy links for this app. If left empty, the omni sign-in experience settings will be used.',
+    use_omni_agree_to_terms_policy: 'Use omni sign-in experience setting',
+    agree_to_terms_policy_description:
+      "This policy applies only when this app's sign-in or registration page is shown. Users with an existing session may be signed in without being prompted to agree again.",
   },
   permissions: {
     name: 'Permissions',

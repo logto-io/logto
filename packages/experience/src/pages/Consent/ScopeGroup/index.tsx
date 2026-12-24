@@ -1,10 +1,10 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { type Nullable } from '@silverhand/essentials';
 import classNames from 'classnames';
 import { useState, useCallback } from 'react';
 
 import DownArrowIcon from '@/assets/icons/arrow-down.svg?react';
 import CheckMark from '@/assets/icons/check-mark.svg?react';
-import { onKeyDownHandler } from '@/shared/utils/a11y';
 
 import styles from './index.module.scss';
 

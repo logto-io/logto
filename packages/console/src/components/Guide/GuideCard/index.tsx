@@ -1,5 +1,6 @@
 import { type AdminConsoleKey } from '@logto/phrases';
 import { Theme } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { type ReactNode, Suspense, useCallback } from 'react';
 
@@ -9,7 +10,6 @@ import Button from '@/ds-components/Button';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useTheme from '@/hooks/use-theme';
 import { dynamicAppGuideId } from '@/types/applications';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import styles from './index.module.scss';
 

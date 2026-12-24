@@ -1,18 +1,24 @@
 import { ConnectorConfigFormItemType, ConnectorType } from '@logto/connector-kit';
+import resources from '@logto/phrases';
 import { type ConnectorResponse } from '@logto/schemas';
 import { assert } from '@silverhand/essentials';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import i18next from 'i18next';
 import { MemoryRouter } from 'react-router-dom';
 
 import { AppDataContext } from '@/contexts/AppDataProvider';
-import { createMockConnectorFactory, emailSyncSwitch } from '@/test-utils/connector';
+import {
+  createMockConnectorFactory,
+  emailSyncSwitch,
+  loadConnectorTranslations,
+} from '@/test-utils/connector';
 import { type EnvTestUtils } from '@/test-utils/env';
 
 import ConnectorContent from '.';
 
 const mockUseApi = jest.fn();
 const mockIsReadOnly = jest.fn(() => false);
-const warning = 'admin_console.connector_details.email_sync_warning';
+const warning = resources.en.translation.admin_console.connector_details.email_sync_warning;
 
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
@@ -102,8 +108,14 @@ const changeClientId = () => {
   fireEvent.change(screen.getByPlaceholderText('Client ID'), { target: { value: 'new-id' } });
 };
 
+beforeAll(loadConnectorTranslations);
+
 beforeEach(() => {
   mockIsReadOnly.mockReturnValue(false);
+});
+
+afterEach(async () => {
+  await i18next.changeLanguage('en');
 });
 
 it('restores the warning state on discard', () => {
@@ -131,6 +143,26 @@ it('restores a missing email sync choice on discard and keeps it absent on save'
   expect(screen.getByText(warning)).toBeTruthy();
   expect(document.querySelector('[data-submit-action-bar-active]')).toBeNull();
 
+  changeClientId();
+  const body = await saveAndReload();
+  expect(body.config).toStrictEqual({ clientId: 'new-id' });
+});
+
+it('keeps a missing email sync choice across language changes', async () => {
+  const saveAndReload = renderConnector(
+    createMockConnector({ connectorId: 'amazon-universal', config: { clientId: 'original' } })
+  );
+  await act(async () => {
+    await i18next.changeLanguage('zh-CN');
+  });
+  expect(screen.getByText('禁用电子邮件同步')).toBeTruthy();
+  expect(screen.getByText(/电子邮件同步已开启/)).toBeTruthy();
+  expect(getEmailSyncSwitch().checked).toBe(false);
+  await act(async () => {
+    await i18next.changeLanguage('en');
+  });
+  expect(screen.getByText('Disable Email Sync')).toBeTruthy();
+  expect(screen.getByText(/Turn this on.*user profile/)).toBeTruthy();
   changeClientId();
   const body = await saveAndReload();
   expect(body.config).toStrictEqual({ clientId: 'new-id' });

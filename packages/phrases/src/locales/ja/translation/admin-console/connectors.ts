@@ -31,6 +31,7 @@ const connectors = {
       '本日の残り予算ではこの SMS の料金を支払えません。1 日の利用額は毎日 00:00 UTC にリセットされます。',
     balance: 'この SMS の料金を支払うにはプリペイド残高が不足しています。',
     disabled: '{{country}} への SMS 送信は有効になっていません。',
+    unsaved: 'テスト SMS を送信する前に、{{country}} の変更を保存または破棄してください。',
     unsupported: '{{country}} への SMS 送信には対応していません。',
     plan: '組み込みの SMS サービスを利用するには Pro または Enterprise プランが必要です。',
     admin: 'この設定の変更はテナント管理者に依頼してください。',

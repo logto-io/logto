@@ -19,6 +19,8 @@ const tenants = {
     ready: '준비됨',
     paused: '일일 한도가 $0이므로 SMS 발송이 중지되었습니다.',
     limit_reached: 'SMS 일일 한도에 도달했습니다.',
+    limit_too_low:
+      '일일 한도가 SMS 1건 요금({{price}})보다 낮습니다. {{minimum}} 이상으로 설정하세요.',
     reset: '매일 {{time}}에 초기화',
     available_today: '오늘 사용 가능한 금액: {{amount}}',
     balance_only: '사용 가능한 잔액만큼만 지출할 수 있습니다.',
@@ -52,6 +54,7 @@ const tenants = {
       '최소 충전 금액은 {{minimum}}입니다. 예를 들어 크레딧 {{credit}}에 플랫폼 수수료 {{fee}}를 더하면 세전 총액은 {{total}}입니다.',
     search_countries: '국가, 지역 또는 국가번호로 검색',
     enabled_count: '{{total}}개 활성화됨',
+    enabled_count_unsaved: '{{total}}개 활성화됨(저장되지 않음)',
     no_matching_country: '일치하는 국가 또는 지역이 없습니다',
     no_longer_supported: '{{country}}은(는) 더 이상 지원되지 않습니다. 저장하기 전에 삭제하세요.',
     no_countries: 'SMS를 보내기 전에 하나 이상의 국가를 활성화하세요.',
@@ -228,6 +231,8 @@ const tenants = {
     title: '테넌트 삭제',
     description_line1:
       '테넌트 "<span>{{name}}</span>" 을(를) 환경 접미사 태그 "<span>{{tag}}</span>" 와 함께 삭제하시겠습니까? 이 작업은 되돌릴 수 없으며 모든 데이터 및 테넌트 정보가 영구적으로 삭제됩니다.',
+    messaging_credits:
+      '메시지 크레딧이 {{balance}} USD 남아 있습니다. 삭제 후에는 이 크레딧을 사용하거나 콘솔에서 청구서를 볼 수 없습니다. 자동으로 환불되지 않으므로 환불을 원하시면 테넌트를 삭제하기 전에 <supportLink>지원팀에 문의하세요</supportLink>. 먼저 <invoiceLink>청구서를 저장하세요</invoiceLink>.',
     description_line2:
       '테넌트 삭제 전에 도움을 받을 수도 있습니다. <span><a>이메일을 통해 문의하십시오</a></span>',
     description_line3: '확인하려는 테넌트 이름 "<span>{{name}}</span>" 을(를) 입력하십시오.',

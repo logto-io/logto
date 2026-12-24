@@ -184,13 +184,18 @@ const application_details = {
   },
   branding: {
     name: 'ブランディング',
-    description: 'Consent 画面上でアプリケーションの表示名とロゴをカスタマイズします。',
+    description:
+      'アプリレベルのサインインエクスペリエンスに使用するアプリのロゴとブランドカラーをカスタマイズします。',
     description_third_party:
       'アプリケーションの同意画面に表示される名前とロゴをカスタマイズします。',
     app_logo: 'アプリのロゴ',
     app_level_sie: 'アプリレベルのサインインエクスペリエンス',
     app_level_sie_switch:
       'アプリレベルのサインインエクスペリエンスを有効にし、アプリ固有のブランディングを設定します。無効にすると、全体的なサインインエクスペリエンスが使用されます。',
+    app_level_sie_switch_with_terms:
+      'アプリレベルのサインインエクスペリエンスを有効にして、このアプリのブランディングと規約をカスタマイズします。無効にすると、全体的なサインインエクスペリエンスが使用されます。',
+    app_level_sie_no_overrides:
+      '保存するには、以下の設定を少なくとも1つカスタマイズしてください。全体的なサインインエクスペリエンスを使用するには、このスイッチをオフにしてください。',
     more_info: '詳細',
     more_info_description: 'Consent 画面上でアプリケーションに関する追加情報を提供します。',
     display_name: '表示名',
@@ -200,6 +205,12 @@ const application_details = {
     brand_color_dark: 'ブランドカラー（ダーク）',
     terms_of_use_url: 'アプリケーション利用規約 URL',
     privacy_policy_url: 'アプリケーションプライバシーポリシー URL',
+    terms_and_privacy: '利用規約とプライバシー',
+    terms_and_privacy_description:
+      'このアプリの利用規約とプライバシーポリシーのリンクをカスタマイズします。空のままにすると、全体のサインインエクスペリエンス設定が使用されます。',
+    use_omni_agree_to_terms_policy: '全体のサインインエクスペリエンス設定を使用',
+    agree_to_terms_policy_description:
+      'このポリシーは、このアプリのサインインまたは登録ページが表示された場合にのみ適用されます。既存のセッションがあるユーザーは、再度同意を求められずにサインインできる場合があります。',
   },
   permissions: {
     name: '権限',

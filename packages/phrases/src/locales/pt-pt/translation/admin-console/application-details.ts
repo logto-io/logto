@@ -184,13 +184,18 @@ const application_details = {
   },
   branding: {
     name: 'Marca',
-    description: 'Personalize o nome e o logótipo da sua aplicação no ecrã de consentimento.',
+    description:
+      'Personalize o logótipo da aplicação e a cor da marca para a experiência de início de sessão ao nível da aplicação.',
     description_third_party:
       'Personalize o nome e o logotipo da aplicação no ecrã de consentimento.',
     app_logo: 'Logótipo da aplicação',
     app_level_sie: 'Experiência de início de sessão ao nível da aplicação',
     app_level_sie_switch:
       'Ative a experiência de início de sessão ao nível da aplicação e configure a personalização da marca específica da aplicação. Se desativado, será utilizada a experiência de início de sessão omni.',
+    app_level_sie_switch_with_terms:
+      'Ative a experiência de início de sessão ao nível da aplicação para personalizar a marca e os termos desta aplicação. Se desativado, será utilizada a experiência de início de sessão omni.',
+    app_level_sie_no_overrides:
+      'Personalize pelo menos uma definição abaixo para guardar. Para utilizar a experiência de início de sessão omni, desative este interruptor.',
     more_info: 'Mais informações',
     more_info_description:
       'Ofereça aos utilizadores mais detalhes sobre a sua aplicação no ecrã de consentimento.',
@@ -201,6 +206,12 @@ const application_details = {
     brand_color_dark: 'Cor da marca (escura)',
     terms_of_use_url: 'URL dos termos de utilização da aplicação',
     privacy_policy_url: 'URL da política de privacidade da aplicação',
+    terms_and_privacy: 'Termos e privacidade',
+    terms_and_privacy_description:
+      'Personalize as ligações dos termos de utilização e da política de privacidade desta aplicação. Se deixadas vazias, serão utilizadas as definições da experiência de início de sessão omni.',
+    use_omni_agree_to_terms_policy: 'Usar a configuração da experiência de início de sessão omni',
+    agree_to_terms_policy_description:
+      'Esta política só se aplica quando a página de início de sessão ou de registo desta aplicação é apresentada. Os utilizadores com uma sessão existente podem iniciar sessão sem que lhes seja pedido novamente que concordem.',
   },
   permissions: {
     name: 'Permissões',

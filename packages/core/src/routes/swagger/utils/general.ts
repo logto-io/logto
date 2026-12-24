@@ -44,6 +44,7 @@ const tagMap = new Map([
   ['saml', 'SAML applications auth flow'],
   ['one-time-tokens', 'One-time tokens'],
   ['custom-profile-fields', 'Custom profile fields'],
+  ['dev-retained-users', 'Users'],
   ['cimd', 'CIMD'],
 ]);
 
