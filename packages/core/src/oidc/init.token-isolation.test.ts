@@ -12,6 +12,7 @@ import {
   createIsolatedTenant,
   createProvider,
   firstPartyClientId,
+  grantIssuedAt,
   indicator,
   orgAuthScope,
   organizationId,
@@ -98,9 +99,11 @@ describe('getResourceServerInfo token-route context isolation', () => {
       expect(ctx.getUserResourceScopes).not.toHaveBeenCalled();
       expect(ctx.findConsent).not.toHaveBeenCalled();
       if (isCimd) {
+        expect(ctx.findUserConsent).not.toHaveBeenCalled();
         expect(ctx.findApplicationById).not.toHaveBeenCalled();
         expect(ctx.tenant.queries.cimd.organizationResourceScopes.findAll).not.toHaveBeenCalled();
       } else {
+        expect(ctx.findUserConsent).toHaveBeenCalledWith(clientId, accountId, grantIssuedAt);
         expect(ctx.getApplicationUserConsentOrganizationResourceScopes).not.toHaveBeenCalled();
       }
     });
@@ -110,6 +113,7 @@ describe('getResourceServerInfo token-route context isolation', () => {
       expect(await ctx.resolve({ route: 'token', organizationId })).toBe('org:doc');
       expect(ctx.getUserResourceScopes).toHaveBeenCalledWith(accountId, indicator, organizationId);
       expect(ctx.findUserScopesForResourceIndicator).not.toHaveBeenCalled();
+      expect(ctx.findUserConsent).not.toHaveBeenCalled();
       if (isCimd) {
         expect(ctx.findApplicationById).not.toHaveBeenCalled();
         expect(ctx.tenant.queries.cimd.resourceScopes.findAll).not.toHaveBeenCalled();
@@ -250,11 +254,49 @@ describe('getResourceServerInfo token-route context isolation', () => {
     });
   });
 
+  it('limits user tokens to approvals for this API that roles and app settings still allow', async () => {
+    const { resolve, findUserConsent } = setupRegistered();
+    const consent = {
+      tenantId: defaultTenantId,
+      applicationId: registeredClientId,
+      userId: accountId,
+      createdAt: grantIssuedAt * 1000,
+    };
+
+    findUserConsent.mockResolvedValue({ ...consent, resourceScopes: {} });
+    expect(await resolve({ route: 'token' })).toBe('');
+
+    findUserConsent.mockResolvedValue({
+      ...consent,
+      resourceScopes: {
+        [indicator]: ['global:only'],
+        'https://other.example.com': ['global:billing'],
+      },
+    });
+    expect(await resolve({ route: 'token' })).toBe('');
+
+    findUserConsent.mockResolvedValue({
+      ...consent,
+      resourceScopes: { [indicator]: ['global:billing', 'global:only', 'org:only'] },
+    });
+    expect(await resolve({ route: 'token' })).toBe('global:billing');
+  });
+
+  it('skips user consent at issuance when dev features are disabled', async () => {
+    const { resolve, findUserConsent } = setupRegistered();
+    setDevFeaturesEnabled(false);
+    expect(await resolve({ route: 'token' })).toBe('global:billing');
+    expect(findUserConsent).not.toHaveBeenCalled();
+  });
+
   it('keeps first-party application behavior unchanged on token and authorization routes', async () => {
-    const { tenant, findUserScopesForResourceIndicator, findAllOrgScopes, findConsent } =
-      createIsolatedTenant({
-        isThirdParty: false,
-      });
+    const {
+      tenant,
+      findUserScopesForResourceIndicator,
+      findAllOrgScopes,
+      findConsent,
+      findUserConsent,
+    } = createIsolatedTenant({ isThirdParty: false });
     const provider = createProvider(tenant);
     const resolve = async (options: Omit<ContextOptions, 'clientId'>, target = indicator) =>
       resolveScope(provider, { clientId: firstPartyClientId, ...options }, target);
@@ -279,6 +321,7 @@ describe('getResourceServerInfo token-route context isolation', () => {
     );
     expect(findAllOrgScopes).toHaveBeenCalledTimes(1);
     expect(findConsent).not.toHaveBeenCalled();
+    expect(findUserConsent).not.toHaveBeenCalled();
   });
 
   describe('untrimmed consent-stage organization candidates (registered third-party app)', () => {
