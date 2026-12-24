@@ -60,6 +60,7 @@ export default function koaSpaProxy<StateT, ContextT extends IRouterParamContext
     if (packagePath === UserApps.DemoApp || packagePath === UserApps.DeviceDemoApp) {
       const { enabled } = await getDemoAppsConfig(tenantId, queries);
       if (!enabled) {
+        ctx.set('Cache-Control', 'no-store');
         ctx.status = 404;
         return;
       }

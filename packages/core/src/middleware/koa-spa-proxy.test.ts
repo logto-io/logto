@@ -86,7 +86,9 @@ describe('koaSpaProxy middleware', () => {
       await proxy(page, next);
       await proxy(asset, next);
       expect(page.status).toBe(404);
+      expect(page.response.get('Cache-Control')).toBe('no-store');
       expect(asset.status).toBe(404);
+      expect(asset.response.get('Cache-Control')).toBe('no-store');
       expect(mockProxyMiddleware).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
 
