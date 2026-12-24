@@ -6,7 +6,7 @@ import {
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type * as React from 'react';
 
-import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
+import { type EnvTestUtils } from '@/test-utils/env';
 
 import Branding from '.';
 import useApplicationSignInExperienceSWR from './use-application-sign-in-experience-swr';
@@ -121,11 +121,8 @@ const expectSavedBrandingInputs = async () => {
 
 describe('app-level sign-in experience discard', () => {
   beforeEach(() => {
-    mockEnv({ isDevFeaturesEnabled: true });
     mockPut.mockReset().mockReturnValue({ json: async () => savedData });
   });
-
-  afterEach(resetMockEnv);
 
   it('preserves saved branding after turning the switch off and discarding', async () => {
     renderBranding(savedData);

@@ -18,7 +18,6 @@ import DetailsPageHeader from '@/components/DetailsPage/DetailsPageHeader';
 import Drawer from '@/components/Drawer';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { ApplicationDetailsTabs, logtoThirdPartyGuideLink, protectedApp } from '@/consts';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import DeleteConfirmModal from '@/ds-components/DeleteConfirmModal';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
 import TabWrapper from '@/ds-components/TabWrapper';
@@ -234,12 +233,7 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
         )}
         {hasBranding && (
           <TabNavItem href={`/applications/${data.id}/${ApplicationDetailsTabs.Branding}`}>
-            {t(
-              // App-level terms configuration is still in development.
-              data.isThirdParty || !isDevFeaturesEnabled
-                ? 'application_details.branding.name'
-                : 'sign_in_exp.page_title'
-            )}
+            {t(data.isThirdParty ? 'application_details.branding.name' : 'sign_in_exp.page_title')}
           </TabNavItem>
         )}
         {hasRules && (

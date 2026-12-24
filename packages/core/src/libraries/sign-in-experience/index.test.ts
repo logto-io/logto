@@ -30,7 +30,6 @@ import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type { SubscriptionLibrary } from '#src/libraries/subscription.js';
 import { ssoConnectorFactories } from '#src/sso/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockSsoConnectorLibrary } from '#src/test-utils/mock-libraries.js';
 
 import { createConnectorLibrary } from '../connector.js';
@@ -299,12 +298,7 @@ describe('getFullSignInExperience() app-level terms configuration', () => {
     mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
   });
 
-  afterEach(() => {
-    resetDevFeaturesEnabled();
-  });
-
   it('should override the tenant terms links and policy with non-empty app-level values', async () => {
-    setDevFeaturesEnabled(true);
     safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
       isThirdParty: false,
       termsOfUseUrl: 'https://app.example.com/terms',
@@ -325,7 +319,6 @@ describe('getFullSignInExperience() app-level terms configuration', () => {
   it.each([null, ''])(
     'should fall back to the tenant terms links when the app-level value is %p',
     async (emptyValue) => {
-      setDevFeaturesEnabled(true);
       safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
         isThirdParty: false,
         termsOfUseUrl: emptyValue,
@@ -346,27 +339,7 @@ describe('getFullSignInExperience() app-level terms configuration', () => {
     }
   );
 
-  it('should not apply app-level terms links when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
-    safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
-      isThirdParty: false,
-      termsOfUseUrl: 'https://app.example.com/terms',
-      privacyPolicyUrl: 'https://app.example.com/privacy',
-      agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
-    });
-
-    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience({
-      locale: 'en',
-      appId: 'app_id',
-    });
-
-    expect(termsOfUseUrl).toBe(mockSignInExperience.termsOfUseUrl);
-    expect(privacyPolicyUrl).toBe(mockSignInExperience.privacyPolicyUrl);
-    expect(agreeToTermsPolicy).toBe(mockSignInExperience.agreeToTermsPolicy);
-  });
-
   it('should not apply app-level terms links for third-party apps', async () => {
-    setDevFeaturesEnabled(true);
     safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
       isThirdParty: true,
       termsOfUseUrl: 'https://app.example.com/terms',

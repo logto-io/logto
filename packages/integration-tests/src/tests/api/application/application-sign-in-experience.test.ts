@@ -11,7 +11,6 @@ import {
 } from '#src/api/application-sign-in-experience.js';
 import { createApplication, deleteApplication } from '#src/api/application.js';
 import { expectRejects } from '#src/helpers/index.js';
-import { devFeatureTest } from '#src/utils.js';
 
 describe('application sign in experience', () => {
   const applications = new Map<string, Application>();
@@ -103,7 +102,7 @@ describe('application sign in experience', () => {
     expect(getSignInExperience).toMatchObject(signInExperience);
   });
 
-  devFeatureTest.describe('agreeToTermsPolicy', () => {
+  describe('agreeToTermsPolicy', () => {
     it('should set and clear agreeToTermsPolicy', async () => {
       const application = applications.get('thirdPartyApp')!;
 

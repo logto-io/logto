@@ -1,15 +1,11 @@
 import { AgreeToTermsPolicy } from '@logto/schemas';
 
-import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
-
 import {
   type ApplicationSignInExperienceForm,
   formatFormToSubmitData,
   getInitialApplicationColor,
   hasAppLevelOverrides,
 } from './utils';
-
-jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 
 const baseFormData: ApplicationSignInExperienceForm = {
   tenantId: 'tenant_id',
@@ -32,12 +28,6 @@ const tenantColor = {
 const inheritedColor = getInitialApplicationColor(tenantColor);
 
 describe('formatFormToSubmitData', () => {
-  beforeEach(() => {
-    mockEnv({ isDevFeaturesEnabled: true });
-  });
-
-  afterEach(resetMockEnv);
-
   it('keeps terms links when the app-level sign-in experience is enabled', () => {
     expect(formatFormToSubmitData(baseFormData, false)).toMatchObject({
       termsOfUseUrl: baseFormData.termsOfUseUrl,
@@ -46,7 +36,7 @@ describe('formatFormToSubmitData', () => {
     });
   });
 
-  it('clears app-level settings including terms links when disabled with dev features enabled', () => {
+  it('clears app-level settings including terms links when disabled', () => {
     expect(formatFormToSubmitData({ ...baseFormData, isAppLevelSieEnabled: false }, false)).toEqual(
       {
         displayName: baseFormData.displayName,
@@ -58,27 +48,6 @@ describe('formatFormToSubmitData', () => {
         agreeToTermsPolicy: null,
       }
     );
-  });
-
-  it('does not clear terms settings when dev features are disabled', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-
-    expect(formatFormToSubmitData({ ...baseFormData, isAppLevelSieEnabled: false }, false)).toEqual(
-      {
-        displayName: baseFormData.displayName,
-        color: {},
-        branding: {},
-        customCss: '',
-        termsOfUseUrl: baseFormData.termsOfUseUrl,
-        privacyPolicyUrl: baseFormData.privacyPolicyUrl,
-      }
-    );
-  });
-
-  it('does not submit the agreement policy when dev features are disabled', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-
-    expect(formatFormToSubmitData(baseFormData, false)).not.toHaveProperty('agreeToTermsPolicy');
   });
 
   it('does not submit the agreement policy for third-party applications', () => {
@@ -101,15 +70,6 @@ describe('formatFormToSubmitData', () => {
     expect(formatFormToSubmitData({ ...baseFormData, color }, false, inheritedColor).color).toEqual(
       color
     );
-  });
-
-  it('does not clear the color when dev features are disabled', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-
-    expect(
-      formatFormToSubmitData({ ...baseFormData, color: inheritedColor }, false, inheritedColor)
-        .color
-    ).toEqual(inheritedColor);
   });
 
   it('does not clear the color for third-party applications', () => {
@@ -139,12 +99,6 @@ describe('hasAppLevelOverrides', () => {
     agreeToTermsPolicy: null,
   };
 
-  beforeEach(() => {
-    mockEnv({ isDevFeaturesEnabled: true });
-  });
-
-  afterEach(resetMockEnv);
-
   it('returns false when every setting is empty', () => {
     expect(hasAppLevelOverrides(emptyOverrides)).toBe(false);
   });
@@ -158,13 +112,5 @@ describe('hasAppLevelOverrides', () => {
     { agreeToTermsPolicy: AgreeToTermsPolicy.Automatic },
   ])('returns true for %o', (override) => {
     expect(hasAppLevelOverrides({ ...emptyOverrides, ...override })).toBe(true);
-  });
-
-  it('ignores terms settings when dev features are disabled', () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-
-    expect(
-      hasAppLevelOverrides({ ...emptyOverrides, termsOfUseUrl: 'https://example.com/terms' })
-    ).toBe(false);
   });
 });
