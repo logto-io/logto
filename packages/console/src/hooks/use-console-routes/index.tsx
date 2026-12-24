@@ -1,9 +1,13 @@
 import { condArray, joinPath } from '@silverhand/essentials';
 import { useMemo } from 'react';
 import { Navigate, useParams, type RouteObject } from 'react-router-dom';
-import { safeLazy } from 'react-safe-lazy';
 
+import { createLazyComponent } from '@/components/LazyComponent';
+import PageSkeleton from '@/components/PageSkeleton';
+import Card from '@/ds-components/Card';
+import FormFieldSkeleton from '@/ds-components/FormField/Skeleton';
 import useIsActionsEnabled from '@/hooks/use-is-actions-enabled';
+import DashboardSkeleton from '@/pages/Dashboard/components/Skeleton';
 import NotFound from '@/pages/NotFound';
 
 import { actions } from './routes/actions';
@@ -23,8 +27,21 @@ import { useTenantSettings } from './routes/tenant-settings';
 import { users } from './routes/users';
 import { webhooks } from './routes/webhooks';
 
-const Dashboard = safeLazy(async () => import('@/pages/Dashboard'));
-const GetStarted = safeLazy(async () => import('@/pages/GetStarted'));
+const Dashboard = createLazyComponent(
+  <PageSkeleton title="dashboard.title" subtitle="dashboard.description">
+    <DashboardSkeleton />
+  </PageSkeleton>
+)(async () => import('@/pages/Dashboard'));
+const GetStarted = createLazyComponent(
+  <PageSkeleton title="get_started.title" subtitle="get_started.subtitle">
+    <Card>
+      <FormFieldSkeleton formFieldCount={3} />
+    </Card>
+    <Card>
+      <FormFieldSkeleton formFieldCount={2} />
+    </Card>
+  </PageSkeleton>
+)(async () => import('@/pages/GetStarted'));
 
 export const useConsoleRoutes = () => {
   const tenantSettings = useTenantSettings();

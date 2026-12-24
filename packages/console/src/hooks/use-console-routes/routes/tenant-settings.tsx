@@ -1,7 +1,6 @@
 import { condArray } from '@silverhand/essentials';
 import { useContext, useMemo } from 'react';
 import { Navigate, type RouteObject } from 'react-router-dom';
-import { safeLazy } from 'react-safe-lazy';
 
 import { lazyPanel } from '@/components/LazyComponent';
 import { TenantSettingsTabs } from '@/consts';
@@ -10,9 +9,9 @@ import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import NotFound from '@/pages/NotFound';
+import OssTenantSettings from '@/pages/OssTenantSettings';
+import TenantSettings from '@/pages/TenantSettings';
 
-const TenantSettings = safeLazy(async () => import('@/pages/TenantSettings'));
-const OssTenantSettings = safeLazy(async () => import('@/pages/OssTenantSettings'));
 const OssTenantLicense = lazyPanel(async () => import('@/pages/OssTenantSettings/License'));
 const OssTenantBasicSettings = lazyPanel(async () => import('@/pages/OssTenantSettings/Settings'));
 const TenantBasicSettings = lazyPanel(

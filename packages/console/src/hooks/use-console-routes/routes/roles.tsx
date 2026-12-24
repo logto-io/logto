@@ -1,10 +1,18 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
-import { lazyPanel } from '@/components/LazyComponent';
+import { createLazyComponent, lazyPanel } from '@/components/LazyComponent';
+import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { RoleDetailsTabs } from '@/consts/page-tabs';
 
-const Roles = safeLazy(async () => import('@/pages/Roles'));
+const Roles = createLazyComponent(
+  <TablePageSkeleton
+    hasFilter
+    title="roles.title"
+    subtitle="roles.subtitle"
+    columnSpans={[5, 4, 6, 5]}
+  />
+)(async () => import('@/pages/Roles'));
 const RoleDetails = safeLazy(async () => import('@/pages/RoleDetails'));
 const RolePermissions = lazyPanel(async () => import('@/pages/RoleDetails/RolePermissions'));
 const RoleSettings = lazyPanel(async () => import('@/pages/RoleDetails/RoleSettings'));

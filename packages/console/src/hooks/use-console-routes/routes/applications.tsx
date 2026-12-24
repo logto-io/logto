@@ -2,10 +2,20 @@ import { condArray } from '@silverhand/essentials';
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
+import { createLazyComponent } from '@/components/LazyComponent';
+import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { ApplicationDetailsTabs } from '@/consts';
 import { dynamicAppId } from '@/types/applications';
 
-const Applications = safeLazy(async () => import('@/pages/Applications'));
+const Applications = createLazyComponent(
+  <TablePageSkeleton
+    hasTabs
+    hasFilter
+    title="applications.title"
+    subtitle="applications.subtitle"
+    columnSpans={[6, 10]}
+  />
+)(async () => import('@/pages/Applications'));
 const ApplicationDetails = safeLazy(async () => import('@/pages/ApplicationDetails'));
 const DynamicAppDetails = safeLazy(async () => import('@/pages/DynamicAppDetails'));
 const AuditLogDetails = safeLazy(async () => import('@/pages/AuditLogDetails'));

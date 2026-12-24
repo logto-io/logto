@@ -2,10 +2,18 @@ import { condArray } from '@silverhand/essentials';
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
-import { lazyPanel } from '@/components/LazyComponent';
+import { createLazyComponent, lazyPanel } from '@/components/LazyComponent';
+import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { OrganizationDetailsTabs } from '@/pages/OrganizationDetails/types';
 
-const Organizations = safeLazy(async () => import('@/pages/Organizations'));
+const Organizations = createLazyComponent(
+  <TablePageSkeleton
+    hasFilter
+    title="organizations.title"
+    subtitle="organizations.subtitle"
+    columnSpans={[1, 1, 1]}
+  />
+)(async () => import('@/pages/Organizations'));
 const OrganizationDetails = safeLazy(async () => import('@/pages/OrganizationDetails'));
 const MachineToMachine = lazyPanel(
   async () => import('@/pages/OrganizationDetails/MachineToMachine')

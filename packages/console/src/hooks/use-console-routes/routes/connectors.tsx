@@ -1,9 +1,18 @@
 import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
+import { createLazyComponent } from '@/components/LazyComponent';
+import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { ConnectorsTabs } from '@/consts';
 
-const Connectors = safeLazy(async () => import('@/pages/Connectors'));
+const Connectors = createLazyComponent(
+  <TablePageSkeleton
+    hasTabs
+    title="connectors.title"
+    subtitle="connectors.subtitle"
+    columnSpans={[6, 9, 1]}
+  />
+)(async () => import('@/pages/Connectors'));
 const ConnectorDetails = safeLazy(async () => import('@/pages/ConnectorDetails'));
 
 export const connectors = {
