@@ -175,8 +175,6 @@ const application_details = {
     description_third_party: '自訂應用程式在同意屏幕上的顯示名稱和標誌。',
     app_logo: '應用程式標誌',
     app_level_sie: '應用程式級別的登入體驗',
-    app_level_sie_switch:
-      '啟用應用程式級別的登入體驗並設置應用程式特定的品牌推廣。禁用後，將使用全方位的登入體驗。',
     app_level_sie_switch_with_terms:
       '啟用應用程式級別的登入體驗，為此應用程式自訂品牌和條款。如禁用，將使用全方位的登入體驗。',
     app_level_sie_no_overrides:

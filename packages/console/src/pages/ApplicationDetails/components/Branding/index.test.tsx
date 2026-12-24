@@ -126,7 +126,6 @@ const getActiveActionBar = () => getSaveButton().closest('[data-submit-action-ba
 
 describe('app-level sign-in experience switch', () => {
   beforeEach(() => {
-    mockEnv({ isDevFeaturesEnabled: true });
     jest.mocked(useApplicationSignInExperienceSWR).mockReturnValue({
       data: emptyData,
       error: undefined,
@@ -137,8 +136,6 @@ describe('app-level sign-in experience switch', () => {
     mockTenantExperience.mockReturnValue({ data: mockTenantData, mutate: jest.fn() });
     mockPut.mockReset().mockReturnValue({ json: async () => emptyData });
   });
-
-  afterEach(resetMockEnv);
 
   it('hides the action bar after reverting a terms edit with inherited colors', () => {
     const termsOfUseUrl = 'https://example.com/terms';

@@ -3,15 +3,14 @@
     "/api/applications/{applicationId}/sign-in-experience": {
       "put": {
         "summary": "Update application level sign-in experience",
-        "description": "Create or update the application's sign-in experience settings.\n\nFirst-party applications can override the following settings from the omni sign-in experience: branding, color, and custom CSS.\n\nThird-party applications use the configured branding and terms links on the consent screen.",
+        "description": "Create or update the application's sign-in experience settings.\n\nFirst-party applications can override the following settings from the omni sign-in experience: branding, color, custom CSS, terms of use URL, privacy policy URL, and agreement policy.\n\nThird-party applications use the configured branding and terms links on the consent screen.",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "properties": {
                   "agreeToTermsPolicy": {
-                    "description": "How users agree to the terms of use and privacy policy for a first-party application. Omit this field on update to keep the current policy. Set it to `null` to restore the tenant default. A new configuration without a policy inherits the tenant default. Third-party applications ignore this setting.",
-                    "x-logto-dev-feature": true
+                    "description": "How users agree to the terms of use and privacy policy for a first-party application. Omit this field on update to keep the current policy. Set it to `null` to restore the tenant default. A new configuration without a policy inherits the tenant default. Third-party applications ignore this setting."
                   }
                 }
               }
@@ -26,8 +25,7 @@
                 "schema": {
                   "properties": {
                     "agreeToTermsPolicy": {
-                      "description": "How users agree to the terms of use and privacy policy for a first-party application. A value of `null` means the application inherits the tenant default. Third-party applications ignore this setting.",
-                      "x-logto-dev-feature": true
+                      "description": "How users agree to the terms of use and privacy policy for a first-party application. A value of `null` means the application inherits the tenant default. Third-party applications ignore this setting."
                     }
                   }
                 }
@@ -41,8 +39,7 @@
                 "schema": {
                   "properties": {
                     "agreeToTermsPolicy": {
-                      "description": "How users agree to the terms of use and privacy policy for a first-party application. A value of `null` means the application inherits the tenant default. Third-party applications ignore this setting.",
-                      "x-logto-dev-feature": true
+                      "description": "How users agree to the terms of use and privacy policy for a first-party application. A value of `null` means the application inherits the tenant default. Third-party applications ignore this setting."
                     }
                   }
                 }
@@ -56,7 +53,7 @@
       },
       "get": {
         "summary": "Get the application level sign-in experience",
-        "description": "Get the sign-in experience settings saved for the application.\n\nFirst-party applications can override the following settings from the omni sign-in experience: branding, color, and custom CSS.\n\nThird-party applications use the configured branding and terms links on the consent screen.",
+        "description": "Get the sign-in experience settings saved for the application.\n\nFirst-party applications can override the following settings from the omni sign-in experience: branding, color, custom CSS, terms of use URL, privacy policy URL, and agreement policy.\n\nThird-party applications use the configured branding and terms links on the consent screen.",
         "responses": {
           "200": {
             "description": "The application's saved sign-in experience settings.",
@@ -65,8 +62,7 @@
                 "schema": {
                   "properties": {
                     "agreeToTermsPolicy": {
-                      "description": "How users agree to the terms of use and privacy policy for a first-party application. A value of `null` means the application inherits the tenant default. Third-party applications ignore this setting.",
-                      "x-logto-dev-feature": true
+                      "description": "How users agree to the terms of use and privacy policy for a first-party application. A value of `null` means the application inherits the tenant default. Third-party applications ignore this setting."
                     }
                   }
                 }

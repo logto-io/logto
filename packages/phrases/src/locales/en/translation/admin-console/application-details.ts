@@ -185,8 +185,6 @@ const application_details = {
       "Customize your application's display name and logo on the consent screen.",
     app_logo: 'App logo',
     app_level_sie: 'App-level sign-in experience',
-    app_level_sie_switch:
-      'Enable the app-level sign-in experience and set up app-specific branding. If disabled, the omni sign-in experience will be used.',
     app_level_sie_switch_with_terms:
       'Enable the app-level sign-in experience to customize branding and terms for this app. If disabled, the omni sign-in experience will be used.',
     app_level_sie_no_overrides:
