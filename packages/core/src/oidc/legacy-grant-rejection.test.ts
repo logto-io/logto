@@ -2,7 +2,6 @@ import {
   clearLegacyRejectedScopesFromGrant,
   getHealableLegacyRejectedResourceScopes,
   getLegacyRejectedResourceScopesForRequest,
-  mergeResourceScopeRecords,
 } from './legacy-grant-rejection.js';
 
 const apiA = 'https://a.example.com';
@@ -53,20 +52,6 @@ describe('getLegacyRejectedResourceScopesForRequest', () => {
       [apiA]: ['read'],
     });
     expect(getLegacyRejectedResourceScopesForRequest(grant, ['delete'], [apiA, apiB])).toEqual({});
-  });
-});
-
-describe('mergeResourceScopeRecords', () => {
-  it('merges and deduplicates without mutating either input', () => {
-    const first = { [apiA]: ['read'] };
-    const second = { [apiA]: ['read', 'write'], [apiB]: ['read'] };
-
-    expect(mergeResourceScopeRecords(first, second)).toEqual({
-      [apiA]: ['read', 'write'],
-      [apiB]: ['read'],
-    });
-    expect(first).toEqual({ [apiA]: ['read'] });
-    expect(second).toEqual({ [apiA]: ['read', 'write'], [apiB]: ['read'] });
   });
 });
 

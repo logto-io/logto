@@ -15,10 +15,10 @@
                 "properties": {
                   "approvedScopes": {
                     "x-logto-dev-feature": true,
-                    "description": "When organizationConsent is true, limit approvals to the scopes shown in each section. If omitted, all requested scopes that the application still allows remain eligible. An empty map approves no scopes for that section.",
+                    "description": "When organizationConsent is true, limit approvals to the scopes shown in each section. An empty map approves no scopes for that section. If omitted, all requested scopes that the application still allows remain eligible. Confirming a user API scope clears any previous rejection of that scope in the session Grant, even when the page submits an empty body ({}).",
                     "properties": {
                       "user": {
-                        "description": "User-level API scope names by resource indicator. For registered third-party applications, Logto saves these approvals across sessions separately from organization consent. Exclude OIDC and organization scopes."
+                        "description": "Submit both missing and previously approved user-level API scopes by resource indicator. Logto saves only scopes requested for that resource and still enabled for user access, even if the session Grant already includes them through an organization. These approvals apply across sessions. Exclude OIDC and organization scopes."
                       },
                       "organization": {
                         "description": "New and previously approved scope names for the selected organization by resource indicator. Use urn:logto:resource:organizations for organization permissions. Send an empty map if the user has no organizations; requested organization scopes still go into the session grant only."

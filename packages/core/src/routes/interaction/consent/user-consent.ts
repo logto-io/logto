@@ -8,6 +8,7 @@ import {
 } from '#src/oidc/organization-consent-scopes.js';
 import { computeUserConsentScopes } from '#src/oidc/user-consent-scopes.js';
 import type Libraries from '#src/tenants/Libraries.js';
+import type Queries from '#src/tenants/Queries.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 
 import { filterAndParseMissingResourceScopes } from './utils.js';
@@ -61,14 +62,11 @@ export const resolveUserConsentInfo = async (
   });
 };
 
-type LegacyRequest = { scope: unknown; resource: unknown };
-
-// Older pages send no section lists. A scope already in the Grant via an organization
-// is absent from missingResourceScopes, so use the full request and current user config.
-const getLegacyUserScopes = async (
+/** A scope already in the Grant via an organization is absent from the prompt's missing scopes. */
+export const getRequestedUserScopes = async (
   libraries: Libraries,
   applicationId: string,
-  { scope, resource }: LegacyRequest
+  { scope, resource }: { scope: unknown; resource: unknown }
 ) => {
   const indicators = getRequestedResourceIndicators(resource);
 
@@ -90,19 +88,13 @@ const getLegacyUserScopes = async (
 
 /** Save the user section before its scopes are combined with organization scopes in the Grant. */
 export const saveUserConsent = async (
-  { queries, libraries }: TenantContext,
+  queries: Queries,
   applicationId: string,
   userId: string,
-  approval: { userResourceScopes: readonly MissingResourceScopes[] } | LegacyRequest
-) => {
-  const scopes =
-    'userResourceScopes' in approval
-      ? approval.userResourceScopes
-      : await getLegacyUserScopes(libraries, applicationId, approval);
-
-  await queries.applications.userConsentUsers.upsertConsentedScopes({
+  scopes: readonly MissingResourceScopes[]
+) =>
+  queries.applications.userConsentUsers.upsertConsentedScopes({
     applicationId,
     userId,
     resourceScopes: toConsentedResourceScopes(scopes),
   });
-};

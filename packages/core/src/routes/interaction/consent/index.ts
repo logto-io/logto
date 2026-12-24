@@ -3,7 +3,6 @@ import {
   approvedScopesGuard,
   type ConsentInfoResponse,
   consentInfoResponseGuard,
-  isBuiltInApplicationId,
   Organizations,
   publicUserInfoGuard,
 } from '@logto/schemas';
@@ -19,7 +18,10 @@ import koaAppAccessControl from '#src/middleware/koa-app-access-control.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
-import { resolveIsThirdPartyApplication } from '#src/oidc/resource.js';
+import {
+  isIncrementalConsentCandidate,
+  resolveIsThirdPartyApplication,
+} from '#src/oidc/resource.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
 
@@ -31,7 +33,7 @@ import {
   findLegacyRejectedResourceScopes,
   resolveOrganizationConsentInfo,
 } from './organization-consent.js';
-import { resolveUserConsentInfo, saveUserConsent } from './user-consent.js';
+import { getRequestedUserScopes, resolveUserConsentInfo, saveUserConsent } from './user-consent.js';
 import {
   buildResourceScopesToGrant,
   buildResourceScopesToReject,
@@ -47,11 +49,6 @@ const consentBodyGuard = z.object({
   organizationConsent: z.boolean().optional(),
   approvedScopes: approvedScopesGuard.optional(),
 });
-
-// CIMD clients and the built-in device demo are third-party but have no applications row.
-const isIncrementalConsentCandidate = (clientId: string, treatAsCimdClient: boolean) =>
-  // DEV: Incremental user and organization consent
-  EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient && !isBuiltInApplicationId(clientId);
 
 export default function consentRoutes<T extends IRouterParamContext>(
   router: Router<unknown, WithInteractionDetailsContext<T>>,
@@ -124,7 +121,6 @@ export default function consentRoutes<T extends IRouterParamContext>(
             organizationIds,
             approvedScopes,
             missingOIDCScope,
-            allMissingResourceScopes,
           }),
         };
 
@@ -190,8 +186,18 @@ export default function consentRoutes<T extends IRouterParamContext>(
       );
       /* === End rebuild resource scopes === */
 
+      // The provider omits previously rejected scopes from the prompt. Grant the same user
+      // scopes we save so consent() clears their old rejections even on an empty-body POST.
+      const userScopes = isIncrementalConsentEnabled
+        ? await getRequestedUserScopes(libraries, applicationId, { scope, resource })
+        : undefined;
+
+      if (userScopes) {
+        await saveUserConsent(queries, applicationId, userId, userScopes);
+      }
+
       const resourceScopesToGrant = buildResourceScopesToGrant(
-        missingResourceScopes,
+        [...missingResourceScopes, ...(userScopes ?? [])],
         organizationsWithMissingResourceScopes
       );
 
@@ -200,10 +206,6 @@ export default function consentRoutes<T extends IRouterParamContext>(
         resourceScopesToGrant,
         treatAsCimdClient
       );
-
-      if (isIncrementalConsentEnabled) {
-        await saveUserConsent(tenant, applicationId, userId, { scope, resource });
-      }
 
       const redirectTo = await consent({
         ctx,

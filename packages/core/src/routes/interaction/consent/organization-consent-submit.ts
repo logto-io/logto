@@ -6,7 +6,6 @@ import { errors } from 'oidc-provider';
 
 import { consent } from '#src/libraries/session/index.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
-import { mergeResourceScopeRecords } from '#src/oidc/legacy-grant-rejection.js';
 import {
   assertOrganizationMembership,
   buildIncrementalConsentResourceScopesToGrant,
@@ -17,6 +16,7 @@ import {
   parseRequestedScopes,
   toConsentedOrganizationScopePayload,
 } from '#src/oidc/organization-consent-scopes.js';
+import { findResource } from '#src/oidc/resource.js';
 import { readOptionalQueryString } from '#src/oidc/utils.js';
 import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
 import type Libraries from '#src/tenants/Libraries.js';
@@ -24,11 +24,9 @@ import type Queries from '#src/tenants/Queries.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
 
-import { findLegacyRejectedResourceScopes } from './organization-consent.js';
-import { saveUserConsent } from './user-consent.js';
-import { filterAndParseMissingResourceScopes } from './utils.js';
+import { getRequestedUserScopes, saveUserConsent } from './user-consent.js';
 
-const { InvalidRequest } = errors;
+const { InvalidRequest, InvalidTarget } = errors;
 
 const resolveSelectedOrganizationId = async ({
   queries,
@@ -160,7 +158,6 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
   organizationIds,
   approvedScopes,
   missingOIDCScope,
-  allMissingResourceScopes,
 }: {
   ctx: ParameterizedContext<unknown, WithInteractionDetailsContext<T>>;
   tenant: TenantContext;
@@ -169,7 +166,6 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
   organizationIds: string[] | undefined;
   approvedScopes?: ApprovedScopes;
   missingOIDCScope: string[];
-  allMissingResourceScopes: Record<string, string[]>;
 }): Promise<string> => {
   const { provider, envSet, queries, libraries } = tenant;
   const {
@@ -179,26 +175,20 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
     },
   } = ctx;
 
-  // Also grant the requested scopes a pre-launch consent rejected; `consent()` then clears them
-  // from `Grant.rejected`. Remove with `#src/oidc/legacy-grant-rejection.js`.
-  const legacyRejectedResourceScopes = await findLegacyRejectedResourceScopes(
-    provider,
-    interactionDetails
+  // A deleted API disappears from the enabled scopes. Reject it before writing either approval.
+  await Promise.all(
+    [...getRequestedResourceIndicators(resource)].map(async (indicator) => {
+      assertThat(
+        await findResource(queries, indicator),
+        new InvalidTarget(`resource with indicator ${indicator} not found`)
+      );
+    })
   );
 
-  // Resolve user-level scopes first: this throws when a requested resource was deleted, and a failed
-  // submission must not leave the organization consent row written.
-  const missingUserResourceScopes = await filterAndParseMissingResourceScopes({
-    resourceScopes: mergeResourceScopeRecords(
-      allMissingResourceScopes,
-      legacyRejectedResourceScopes
-    ),
-    envSet,
-    queries,
-    libraries,
-    userId,
-    applicationId,
-  });
+  const userResourceScopes = getApprovedUserResourceScopes(
+    await getRequestedUserScopes(libraries, applicationId, { scope, resource }),
+    approvedScopes?.user
+  );
 
   const requestedOrgScopes = await validateAndPersistOrganizationConsent({
     queries,
@@ -212,11 +202,7 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
     boundOrganizationIdParam: boundOrganizationId,
   });
 
-  const userResourceScopes = getApprovedUserResourceScopes(
-    missingUserResourceScopes,
-    approvedScopes?.user
-  );
-  await saveUserConsent(tenant, applicationId, userId, { userResourceScopes });
+  await saveUserConsent(queries, applicationId, userId, userResourceScopes);
 
   const resourceScopesToGrant = buildIncrementalConsentResourceScopesToGrant({
     userResourceScopes,

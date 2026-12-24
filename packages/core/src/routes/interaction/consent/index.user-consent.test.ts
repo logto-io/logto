@@ -39,7 +39,17 @@ it('records an empty approval for an OIDC-only legacy POST', async () => {
   });
 });
 
-it('records requested, enabled user scopes already in the Grant on a legacy POST', async () => {
+it.each([
+  ['a legacy POST', {}],
+  ['an incremental POST without lists', { organizationConsent: true }],
+  [
+    'an incremental POST with both lists',
+    {
+      organizationConsent: true,
+      approvedScopes: { user: { [apiResource.indicator]: [personalScope.name] }, organization: {} },
+    },
+  ],
+])('records requested, enabled user scopes already in the Grant on %s', async (_, body) => {
   const { requester, spies, libraries } = setupConsentRouteTest({
     interactionParams: {
       scope: `openid profile ${personalScope.name} ${orgApiReadScope.name} ${extraBillingScope.name}`,
@@ -52,7 +62,7 @@ it('records requested, enabled user scopes already in the Grant on a legacy POST
     { resource: extraApiResource, scopes: [extraBillingScope] },
   ]);
 
-  await requester.post('/interaction/consent').send({}).expect(200);
+  await requester.post('/interaction/consent').send(body).expect(200);
   expect(spies.upsertUserConsentedScopes).toHaveBeenCalledWith({
     applicationId: thirdPartyApp.id,
     userId: mockUser.id,

@@ -1,6 +1,7 @@
 import { UserScope } from '@logto/core-kit';
+import { defaultTenantId } from '@logto/schemas';
 import { assert, assertEnv } from '@silverhand/essentials';
-import { createInterceptorsPreset, createPool } from '@silverhand/slonik';
+import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 
 import { getUserApplicationGrants } from '#src/api/admin-user.js';
 import { assignUserConsentScopes } from '#src/api/application-user-consent-scope.js';
@@ -16,6 +17,7 @@ import {
   createIncrementalOrgConsentFixture,
   expectCode,
   expectConsentPage,
+  expectError,
   extractScopeNames,
   followRedirect,
 } from './incremental-org-consent.helpers.js';
@@ -25,47 +27,100 @@ beforeAll(async () => {
 });
 
 devFeatureTest.describe('incremental organization consent personal scopes', () => {
+  // eslint-disable-next-line @silverhand/fp/no-let -- The suite shares a pool initialized in beforeAll.
+  let pool: DatabasePool;
+
+  beforeAll(async () => {
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- The suite shares a pool initialized in beforeAll.
+    pool = await createPool(assertEnv('DB_URL'), { interceptors: createInterceptorsPreset() });
+  });
+
+  afterAll(async () => {
+    await pool.end();
+  });
+
+  // Grants from before user consent was recorded have no corresponding approval.
+  const removeUserConsent = async (applicationId: string, userId: string) =>
+    pool.one(sql`
+      delete from application_user_consent_users
+      where tenant_id = ${defaultTenantId} and application_id = ${applicationId} and user_id = ${userId}
+      returning user_id
+    `);
+
+  const approveReadForEngineering = async (
+    fixture: Awaited<ReturnType<typeof createIncrementalOrgConsentFixture>>
+  ) => {
+    const { user, resource1, scope1Read, app, organizationApi } = fixture;
+    const engineering = await organizationApi.create({ name: `Engineering:${randomString()}` });
+    await organizationApi.addUsers(engineering.id, [user.id]);
+    const laptop = await fixture.signInToConsent({
+      resources: [resource1.indicator],
+      scopes: [UserScope.Organizations, scope1Read.name],
+    });
+    await expect(findUserConsent(pool, app.id, user.id)).resolves.toBeNull();
+    const initial = await laptop.send(consent, {
+      organizationConsent: true,
+      organizationIds: [engineering.id],
+      approvedScopes: { user: {}, organization: { [resource1.indicator]: [scope1Read.name] } },
+    });
+    expectCode(await followRedirect(laptop, initial.redirectTo));
+
+    // Without read in the Grant, the provider's native check alone would open consent.
+    const first = await findUserConsent(pool, app.id, user.id);
+    const { grants } = await getUserApplicationGrants(user.id, 'thirdParty');
+    const grant = grants.find(({ payload }) => payload.clientId === app.id);
+    assert(first && grant, new Error('Expected both the user consent and the session Grant'));
+    expect(grant.payload.resources).toEqual({ [resource1.indicator]: scope1Read.name });
+    expect(first.resourceScopes).toEqual({});
+    expect(first.createdAt).toBeLessThanOrEqual(grant.payload.iat * 1000);
+    return { laptop, first, grant };
+  };
+
+  it('asks once for user approval when the Grant already covers read through Engineering', async () => {
+    const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
+    const { user, resource1, scope1Read, app } = fixture;
+    const request = { resources: [resource1.indicator], scopes: [scope1Read.name] };
+
+    try {
+      const { laptop } = await approveReadForEngineering(fixture);
+      await assignUserConsentScopes(app.id, { resourceScopes: [scope1Read.id] });
+      expectError(
+        await authorize(laptop, app.id, { ...request, prompt: 'none' }),
+        'consent_required'
+      );
+      expectConsentPage(await authorize(laptop, app.id, request), app.id);
+      const info = await laptop.send(getConsentInfo);
+      const missing = extractScopeNames(info.missingResourceScopes, resource1.indicator);
+      expect(missing).toEqual([scope1Read.name]);
+      expect(info.consentedResourceScopes).toEqual([]);
+
+      const { redirectTo } = await laptop.send(consent, {
+        organizationConsent: true,
+        approvedScopes: { user: { [resource1.indicator]: missing }, organization: {} },
+      });
+      expectCode(await followRedirect(laptop, redirectTo));
+      await expect(findUserConsent(pool, app.id, user.id)).resolves.toMatchObject({
+        resourceScopes: { [resource1.indicator]: [scope1Read.name] },
+      });
+      expectCode(await authorize(laptop, app.id, request));
+    } finally {
+      await fixture.cleanUp();
+    }
+  });
+
   it('keeps organization approval separate and merges legacy and incremental user approvals across sessions', async () => {
     const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
-    const { user, resource1, scope1Read, scope1Write, app, organizationApi } = fixture;
+    const { user, resource1, scope1Read, scope1Write, app } = fixture;
     const resources = [resource1.indicator];
-    const pool = await createPool(assertEnv('DB_URL'), {
-      interceptors: createInterceptorsPreset(),
-    });
     const readConsent = async () => findUserConsent(pool, app.id, user.id);
 
     try {
-      const engineering = await organizationApi.create({ name: `Engineering:${randomString()}` });
-      await organizationApi.addUsers(engineering.id, [user.id]);
-      const laptop = await fixture.signInToConsent({
-        resources,
-        scopes: [UserScope.Organizations, scope1Read.name],
-      });
-      await expect(readConsent()).resolves.toBeNull();
-      const initial = await laptop.send(consent, {
-        organizationConsent: true,
-        organizationIds: [engineering.id],
-        approvedScopes: { user: {}, organization: { [resource1.indicator]: [scope1Read.name] } },
-      });
-      await laptop.resumeAuthorization(initial.redirectTo);
-
-      const first = await readConsent();
-      const { grants } = await getUserApplicationGrants(user.id, 'thirdParty');
-      const grant = grants.find(({ payload }) => payload.clientId === app.id);
-      assert(first && grant, new Error('Expected both the user consent and the session Grant'));
-      expect(first.resourceScopes).toEqual({});
-      expect(first.createdAt).toBeLessThanOrEqual(grant.payload.iat * 1000);
+      const { laptop, first, grant } = await approveReadForEngineering(fixture);
 
       // A custom page sends no section lists. The shared Grant already covers read via Engineering.
       await assignUserConsentScopes(app.id, { resourceScopes: [scope1Read.id, scope1Write.id] });
-      expectConsentPage(
-        await authorize(laptop, app.id, {
-          resources,
-          scopes: [scope1Read.name],
-          prompt: 'consent',
-        }),
-        app.id
-      );
+      const request = { resources, scopes: [scope1Read.name] };
+      expectConsentPage(await authorize(laptop, app.id, request), app.id);
       const userRequest = await laptop.send(getConsentInfo);
       expect(userRequest.consentedResourceScopes).toEqual([]);
       expect(extractScopeNames(userRequest.missingResourceScopes, resource1.indicator)).toEqual([
@@ -73,6 +128,7 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
       ]);
       const legacy = await laptop.send(consent, {});
       expectCode(await followRedirect(laptop, legacy.redirectTo));
+      expectCode(await authorize(laptop, app.id, request));
       await expect(readConsent()).resolves.toEqual({
         createdAt: first.createdAt,
         resourceScopes: { [resource1.indicator]: [scope1Read.name] },
@@ -94,12 +150,137 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
         },
       });
       expectCode(await followRedirect(phone, incremental.redirectTo));
+      const { grants: updatedGrants } = await getUserApplicationGrants(user.id, 'thirdParty');
+      const phoneGrant = updatedGrants.find(
+        ({ id, payload }) => id !== grant.id && payload.clientId === app.id
+      );
+      expect(phoneGrant?.payload.resources).toEqual({ [resource1.indicator]: scope1Write.name });
       await expect(readConsent()).resolves.toEqual({
         createdAt: first.createdAt,
         resourceScopes: { [resource1.indicator]: [scope1Read.name, scope1Write.name] },
       });
     } finally {
-      await Promise.all([pool.end(), fixture.cleanUp()]);
+      await fixture.cleanUp();
+    }
+  });
+
+  it('keeps older Grants silent after another device consents, but checks same-second Grants', async () => {
+    const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
+    const { user, resource1, scope1Read, app } = fixture;
+
+    try {
+      const { laptop, grant } = await approveReadForEngineering(fixture);
+      const silent = async () =>
+        authorize(laptop, app.id, {
+          scopes: [scope1Read.name],
+          resources: [resource1.indicator],
+          prompt: 'none',
+        });
+
+      await removeUserConsent(app.id, user.id);
+      await assignUserConsentScopes(app.id, { resourceScopes: [scope1Read.id] });
+      expectCode(await silent());
+
+      const phone = await fixture.signInToConsent({ resources: [], scopes: [] });
+      const { redirectTo } = await phone.send(consent, { organizationConsent: true });
+      expectCode(await followRedirect(phone, redirectTo));
+      const first = await findUserConsent(pool, app.id, user.id);
+      assert(first, new Error('Expected a user consent record from the phone'));
+      expect(first.resourceScopes).toEqual({});
+
+      // Set both sides of the cutoff deterministically, without waiting for a clock tick.
+      const setGrantIssuedAt = async (iat: number) =>
+        pool.one(sql`
+          update oidc_model_instances set payload = payload || ${sql.jsonb({ iat })}
+          where tenant_id = ${defaultTenantId} and model_name = 'Grant' and id = ${grant.id}
+          returning id
+        `);
+      const createdAt = Math.floor(first.createdAt / 1000);
+      await setGrantIssuedAt(createdAt - 1);
+      expectCode(await silent());
+      await setGrantIssuedAt(createdAt);
+      expectError(await silent(), 'consent_required');
+    } finally {
+      await fixture.cleanUp();
+    }
+  });
+
+  it('clears a previous user scope rejection after one empty-body submission', async () => {
+    const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
+    const { user, app, resource1, scope1Read, scope1Write } = fixture;
+    const request = { resources: [resource1.indicator], scopes: [scope1Read.name] };
+
+    try {
+      const client = await fixture.signInToConsent({ resources: [], scopes: [] });
+      const initial = await client.send(consent, {});
+      expectCode(await followRedirect(client, initial.redirectTo));
+      const { grants } = await getUserApplicationGrants(user.id, 'thirdParty');
+      const grant = grants.find(({ payload }) => payload.clientId === app.id);
+      assert(grant, new Error('Expected a session Grant'));
+
+      // A pre-launch Grant rejected both permissions. Only read is requested again.
+      await removeUserConsent(app.id, user.id);
+      await pool.one(sql`
+        update oidc_model_instances set payload = payload || ${sql.jsonb({
+          rejected: {
+            resources: { [resource1.indicator]: `${scope1Read.name} ${scope1Write.name}` },
+          },
+        })}
+        where tenant_id = ${defaultTenantId} and model_name = 'Grant' and id = ${grant.id}
+        returning id
+      `);
+      await assignUserConsentScopes(app.id, { resourceScopes: [scope1Read.id, scope1Write.id] });
+      expectConsentPage(await authorize(client, app.id, request), app.id);
+      const { redirectTo } = await client.send(consent, {});
+      expectCode(await followRedirect(client, redirectTo));
+
+      const { grants: updated } = await getUserApplicationGrants(user.id, 'thirdParty');
+      const saved = updated.find(({ id }) => id === grant.id);
+      expect(saved?.payload.resources).toEqual({ [resource1.indicator]: scope1Read.name });
+      expect(saved?.payload.rejected).toEqual({
+        resources: { [resource1.indicator]: scope1Write.name },
+      });
+      await expect(findUserConsent(pool, app.id, user.id)).resolves.toMatchObject({
+        resourceScopes: { [resource1.indicator]: [scope1Read.name] },
+      });
+      expectCode(await authorize(client, app.id, { ...request, prompt: 'none' }));
+    } finally {
+      await fixture.cleanUp();
+    }
+  });
+
+  it('finishes once without organizations when both sections enable a scope after GET', async () => {
+    const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
+    const { app, user, resource1 } = fixture;
+
+    try {
+      const write = await createScope(resource1.id, `write:${randomString()}`);
+      const request = {
+        resources: [resource1.indicator],
+        scopes: [UserScope.Organizations, write.name],
+      };
+      const client = await fixture.signInToConsent(request);
+      const info = await client.send(getConsentInfo);
+      expect(info.organizations).toEqual([]);
+      expect(info.missingResourceScopes).toEqual([]);
+      await assignUserConsentScopes(app.id, {
+        resourceScopes: [write.id],
+        organizationResourceScopes: [write.id],
+      });
+      const { redirectTo } = await client.send(consent, {
+        organizationConsent: true,
+        approvedScopes: { user: {}, organization: {} },
+      });
+      expectCode(await followRedirect(client, redirectTo));
+      const record = await findUserConsent(pool, app.id, user.id);
+      expect(record?.resourceScopes).toEqual({});
+      expectConsentPage(await authorize(client, app.id, request), app.id);
+      const next = await client.send(getConsentInfo);
+      expect(extractScopeNames(next.missingResourceScopes, resource1.indicator)).toEqual([
+        write.name,
+      ]);
+    } finally {
+      await fixture.cleanUp();
     }
   });
 

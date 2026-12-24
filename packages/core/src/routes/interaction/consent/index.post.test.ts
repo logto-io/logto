@@ -33,6 +33,15 @@ const setupConsentRouteTest = createConsentRouteTestSetup(consentRoutes);
 
 describe('POST /interaction/consent (incremental organization consent)', () => {
   const originalIsDevFeaturesEnabled = EnvSet.values.isDevFeaturesEnabled;
+  const scope = [
+    UserScope.Profile,
+    UserScope.Organizations,
+    orgReadScope.name,
+    orgWriteScope.name,
+    orgApiReadScope.name,
+    orgApiWriteScope.name,
+    personalScope.name,
+  ].join(' ');
 
   beforeEach(() => {
     consentMock.mockClear();
@@ -44,13 +53,8 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
 
   it('merges valid requested org scopes into the chosen org and writes zero Grant.rejected in Picker Mode', async () => {
     const { requester, spies } = setupConsentRouteTest({
-      promptDetails: {
-        missingOIDCScope: [UserScope.Profile],
-        missingResourceScopes: {
-          [apiResource.indicator]: [personalScope.name, orgApiReadScope.name],
-          [ReservedResource.Organization]: [orgReadScope.name],
-        },
-      },
+      interactionParams: { scope },
+      promptDetails: { missingOIDCScope: [UserScope.Profile] },
     });
 
     const response = await requester.post('/interaction/consent').send({
@@ -105,36 +109,25 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
 
   it('limits each section to requested, still enabled scopes listed there', async () => {
     const { requester, spies, libraries } = setupConsentRouteTest({
-      interactionParams: {
-        scope: [
-          UserScope.Organizations,
-          orgReadScope.name,
-          orgWriteScope.name,
-          orgApiReadScope.name,
-          orgApiWriteScope.name,
-          personalScope.name,
-          extraBillingScope.name,
-          'delete:project',
-        ].join(' '),
-      },
-      promptDetails: {
-        missingResourceScopes: {
-          [apiResource.indicator]: [personalScope.name, orgApiReadScope.name],
-          [ReservedResource.Organization]: [orgReadScope.name, orgWriteScope.name],
-        },
-      },
+      interactionParams: { scope: `${scope} ${extraBillingScope.name} delete:project` },
     });
-    // The same API scope is enabled in both sections but approved only for the organization.
+    // Read is approved only for the organization. The user list includes an unrequested
+    // scope, a disabled scope, and a scope for an API outside this request.
+    const unrequested = { ...personalScope, name: 'unrequested' };
     jest
       .spyOn(libraries.applications, 'getApplicationUserConsentResourceScopes')
-      .mockResolvedValue([{ resource: apiResource, scopes: [personalScope, orgApiReadScope] }]);
+      .mockResolvedValue([
+        { resource: apiResource, scopes: [personalScope, orgApiReadScope, unrequested] },
+        { resource: extraApiResource, scopes: [extraBillingScope] },
+      ]);
 
     const response = await requester.post('/interaction/consent').send({
       organizationConsent: true,
       organizationIds: [orgA.id],
       approvedScopes: {
         user: {
-          [apiResource.indicator]: [personalScope.name, orgApiWriteScope.name],
+          [apiResource.indicator]: [personalScope.name, orgApiWriteScope.name, unrequested.name],
+          [extraApiResource.indicator]: [extraBillingScope.name],
           [ReservedResource.Organization]: [orgWriteScope.name],
         },
         organization: {
@@ -307,9 +300,7 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
 
   it('leaves organization consent unwritten when a requested resource was deleted before submission', async () => {
     const { requester, spies } = setupConsentRouteTest({
-      promptDetails: {
-        missingResourceScopes: { 'https://deleted.example.com': [personalScope.name] },
-      },
+      interactionParams: { resource: 'https://deleted.example.com' },
     });
 
     const response = await requester.post('/interaction/consent').send({
@@ -319,13 +310,14 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
 
     expect(response.status).toBe(400);
     expect(spies.upsertConsentedScopes).not.toHaveBeenCalled();
+    expect(spies.upsertUserConsentedScopes).not.toHaveBeenCalled();
     expect(consentMock).not.toHaveBeenCalled();
   });
 
   it('rejects organizationIds when organizationConsent=true on personal-only request without organizations scope', async () => {
     const { requester, spies } = setupConsentRouteTest({
       interactionParams: {
-        scope: `${ReservedScope.OpenId} ${UserScope.Profile}`,
+        scope: `${ReservedScope.OpenId} ${UserScope.Profile} ${personalScope.name}`,
         resource: apiResource.indicator,
       },
       promptDetails: {
@@ -421,7 +413,14 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     expect(spies.upsertConsentedScopes).not.toHaveBeenCalled();
   });
 
-  it('grants legacy Grant.rejected scopes the user confirms again', async () => {
+  it.each([
+    ['an empty body', {}, [personalScope.name]],
+    [
+      'an incremental submission',
+      { organizationConsent: true, organizationIds: [orgA.id] },
+      [personalScope.name, orgApiReadScope.name],
+    ],
+  ])('grants legacy Grant.rejected scopes confirmed with %s', async (_, body, granted) => {
     const { requester } = setupConsentRouteTest({
       interactionParams: {
         scope: `${ReservedScope.OpenId} ${UserScope.Organizations} ${personalScope.name} ${orgApiReadScope.name}`,
@@ -433,17 +432,10 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
       },
     });
 
-    const response = await requester.post('/interaction/consent').send({
-      organizationConsent: true,
-      organizationIds: [orgA.id],
-    });
-
-    expect(response.status).toBe(200);
+    await requester.post('/interaction/consent').send(body).expect(200);
     expect(consentMock).toHaveBeenCalledWith(
       expect.objectContaining({
-        resourceScopesToGrant: {
-          [apiResource.indicator]: [personalScope.name, orgApiReadScope.name],
-        },
+        resourceScopesToGrant: { [apiResource.indicator]: granted },
         resourceScopesToReject: {},
       })
     );
