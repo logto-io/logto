@@ -61,6 +61,7 @@ export default function koaExperienceSsr<StateT, ContextT extends WithI18nContex
       libraries.signInExperiences.getFullSignInExperience({
         locale: ctx.locale,
         ...logtoUiCookie,
+        ctx,
       }),
       queries.customPhrases.findAllCustomLanguageTags(),
     ]);

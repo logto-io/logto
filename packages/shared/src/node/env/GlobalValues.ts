@@ -196,6 +196,9 @@ export default class GlobalValues {
   /** If the env explicitly indicates it's in the cloud environment. */
   public readonly isCloud = yes(getEnv('IS_CLOUD'));
 
+  /** Optional JSON with the repository ID and workflow filename trusted for Turnstile smoke tests. */
+  public readonly smokeTestGithubTrust = getEnv('SMOKE_TEST_GITHUB_TRUST');
+
   /**
    * Whether a self-hosted deployment stops sending its usage counts with the license refresh. The
    * refresh itself still runs, and usage is still evaluated locally.

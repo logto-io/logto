@@ -19,7 +19,7 @@ export default function experienceRoutes<T extends AnonymousRouter>(
     }),
     async (ctx, next) => {
       const { organizationId, appId } = ctx.guard.query;
-      ctx.body = await getFullSignInExperience({ locale: ctx.locale, organizationId, appId });
+      ctx.body = await getFullSignInExperience({ locale: ctx.locale, organizationId, appId, ctx });
 
       return next();
     }
