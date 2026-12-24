@@ -18,15 +18,30 @@ const githubKeys = createRemoteJWKSet(new URL('/.well-known/jwks', githubActions
 
 export type CaptchaRequestContext = Pick<Context, 'get' | 'set'>;
 
-const matchesWorkflow = (payload: JWTPayload, workflow: string) => {
-  const { repository, ref } = payload;
+const matchesWorkflow = (
+  payload: JWTPayload,
+  { workflow, allowedCallers = [] }: NonNullable<typeof EnvSet.smokeTestTrust>
+) => {
+  const { repository, ref, workflow_ref: caller, job_workflow_ref: job } = payload;
+  if (
+    payload.event_name !== 'workflow_dispatch' ||
+    typeof repository !== 'string' ||
+    typeof ref !== 'string' ||
+    !ref.startsWith('refs/heads/')
+  ) {
+    return false;
+  }
+
+  const workflowReference = (filename: string) =>
+    `${repository}/.github/workflows/${filename}@${ref}`;
+  const expected = workflowReference(workflow);
+  // Only a direct run may omit job_workflow_ref. An allowed caller must run the trusted workflow.
+  if (caller === expected) {
+    return job === undefined || job === expected;
+  }
+
   return (
-    payload.event_name === 'workflow_dispatch' &&
-    typeof repository === 'string' &&
-    typeof ref === 'string' &&
-    ref.startsWith('refs/heads/') &&
-    payload.workflow_ref === `${repository}/.github/workflows/${workflow}@${ref}` &&
-    (payload.job_workflow_ref === undefined || payload.job_workflow_ref === payload.workflow_ref)
+    job === expected && allowedCallers.some((filename) => caller === workflowReference(filename))
   );
 };
 
@@ -46,7 +61,7 @@ const getTrustedRunId = async (token: string, log?: LogEntry) => {
     const { run_id: runId } = payload;
     if (
       payload.repository_id === trust.repositoryId &&
-      matchesWorkflow(payload, trust.workflow) &&
+      matchesWorkflow(payload, trust) &&
       typeof runId === 'string' &&
       /^[1-9]\d*$/.test(runId)
     ) {

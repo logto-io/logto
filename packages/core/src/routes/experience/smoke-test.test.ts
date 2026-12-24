@@ -36,6 +36,13 @@ const header = 'logto-captcha-test-authorization';
 const repository = 'example/app';
 const reference = 'refs/heads/release/test';
 const workflow = 'smoke.yml';
+const workflowReference = (file: string, gitReference = reference) =>
+  `${repository}/.github/workflows/${file}@${gitReference}`;
+const caller = 'checks.yaml';
+const calledWorkflow = {
+  workflow_ref: workflowReference(caller),
+  job_workflow_ref: workflowReference(workflow),
+};
 const repositoryId = '12345';
 const runId = '9876543210';
 const trust = JSON.stringify({ repositoryId, workflow });
@@ -52,7 +59,7 @@ const sign = async (overrides: JWTPayload = {}) =>
     run_id: runId,
     event_name: 'workflow_dispatch',
     ref: reference,
-    workflow_ref: `${repository}/.github/workflows/${workflow}@${reference}`,
+    workflow_ref: workflowReference(workflow),
     ...overrides,
   })
     .setProtectedHeader({ alg: 'RS256' })
@@ -170,6 +177,53 @@ describe('Turnstile smoke tests', () => {
     expect(ctx.body).not.toContain(token);
   });
 
+  describe('reusable workflows', () => {
+    beforeEach(() => {
+      configure({
+        SMOKE_TEST_GITHUB_TRUST: JSON.stringify({
+          repositoryId,
+          workflow,
+          allowedCallers: ['ci.yml', caller],
+        }),
+      });
+    });
+
+    it.each([
+      {},
+      { job_workflow_ref: workflowReference(workflow) },
+      calledWorkflow,
+      { ...calledWorkflow, workflow_ref: workflowReference('ci.yml') },
+    ])('accepts the trusted workflow run directly or by an allowed caller %j', async (claims) => {
+      const ctx = { get: jest.fn().mockReturnValue(await sign(claims)), set: jest.fn() };
+      await expect(resolveCaptchaProvider(provider, ctx)).resolves.toMatchObject({
+        config: turnstileAlwaysPassConfig,
+      });
+    });
+
+    it.each([
+      { workflow_ref: workflowReference('other.yml') },
+      { workflow_ref: workflowReference(caller, 'refs/heads/other') },
+      { workflow_ref: `fork/app/.github/workflows/${caller}@${reference}` },
+      { job_workflow_ref: undefined },
+      { job_workflow_ref: workflowReference(caller) },
+      { workflow_ref: workflowReference(workflow), job_workflow_ref: workflowReference(caller) },
+      { job_workflow_ref: workflowReference('ci.yml') },
+      { job_workflow_ref: workflowReference(workflow, 'refs/heads/other') },
+      { job_workflow_ref: `fork/app/.github/workflows/${workflow}@${reference}` },
+      { event_name: 'push' },
+      { repository_id: '456' },
+      {
+        ref: 'refs/tags/v1',
+        workflow_ref: workflowReference(caller, 'refs/tags/v1'),
+        job_workflow_ref: workflowReference(workflow, 'refs/tags/v1'),
+      },
+    ])('requires both workflow refs on the same repository and branch %j', async (claims) => {
+      const authorization = await sign({ ...calledWorkflow, ...claims });
+      const ctx = { get: jest.fn().mockReturnValue(authorization), set: jest.fn() };
+      await expect(resolveCaptchaProvider(provider, ctx)).resolves.toBe(provider);
+    });
+  });
+
   it('still calls Siteverify and independently checks trust on each registration', async () => {
     const body = { interactionEvent: InteractionEvent.Register, captchaToken: 'widget-token' };
     await requester.put('/experience').set(header, token).send(body).expect(204);
@@ -248,13 +302,14 @@ describe('Turnstile smoke tests', () => {
     { run_id: undefined },
     { run_id: 'invalid' },
     { event_name: 'pull_request' },
-    { job_workflow_ref: `${repository}/.github/workflows/other.yml@${reference}` },
-    { workflow_ref: `${repository}/.github/workflows/other.yml@${reference}` },
+    calledWorkflow,
+    { job_workflow_ref: workflowReference('other.yml') },
+    { workflow_ref: workflowReference('other.yml') },
     { workflow_ref: `fork/app/.github/workflows/${workflow}@${reference}` },
-    { workflow_ref: `${repository}/.github/workflows/${workflow}@refs/heads/other` },
+    { workflow_ref: workflowReference(workflow, 'refs/heads/other') },
     {
       ref: 'refs/tags/v1',
-      workflow_ref: `${repository}/.github/workflows/${workflow}@refs/tags/v1`,
+      workflow_ref: workflowReference(workflow, 'refs/tags/v1'),
     },
   ])('keeps the original provider for invalid signed claims %j', async (claims) => {
     const ctx = { get: jest.fn().mockReturnValue(await sign(claims)), set: jest.fn() };
@@ -296,6 +351,21 @@ describe('Turnstile smoke tests', () => {
     { SMOKE_TEST_GITHUB_TRUST: JSON.stringify({ repositoryId: 12_345, workflow }) },
     { SMOKE_TEST_GITHUB_TRUST: JSON.stringify({ repositoryId }) },
     { SMOKE_TEST_GITHUB_TRUST: JSON.stringify({ repositoryId, workflow: '*' }) },
+    { SMOKE_TEST_GITHUB_TRUST: JSON.stringify({ repositoryId, workflow, allowedCallers: caller }) },
+    {
+      SMOKE_TEST_GITHUB_TRUST: JSON.stringify({
+        repositoryId,
+        workflow,
+        allowedCallers: [caller, '*.yml'],
+      }),
+    },
+    {
+      SMOKE_TEST_GITHUB_TRUST: JSON.stringify({
+        repositoryId,
+        workflow,
+        allowedCallers: ['path/checks.yml'],
+      }),
+    },
   ])('warns only at startup for invalid configuration %j', async (options) => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(noop);
     configure(options);

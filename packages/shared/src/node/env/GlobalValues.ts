@@ -196,7 +196,7 @@ export default class GlobalValues {
   /** If the env explicitly indicates it's in the cloud environment. */
   public readonly isCloud = yes(getEnv('IS_CLOUD'));
 
-  /** Optional JSON with the repository ID and workflow filename trusted for Turnstile smoke tests. */
+  /** JSON with the repository ID, trusted workflow filename and optional allowedCallers filenames for Turnstile smoke tests. */
   public readonly smokeTestGithubTrust = getEnv('SMOKE_TEST_GITHUB_TRUST');
 
   /**
