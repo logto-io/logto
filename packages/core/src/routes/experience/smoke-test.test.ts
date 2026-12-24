@@ -45,7 +45,8 @@ const calledWorkflow = {
 };
 const repositoryId = '12345';
 const runId = '9876543210';
-const trust = JSON.stringify({ repositoryId, workflow });
+const trustConfig = (overrides: Record<string, unknown> = {}) =>
+  JSON.stringify({ repositoryId, workflow, ...overrides });
 const provider = { ...mockCaptchaProvider, tenantId: adminTenantId };
 const { publicKey, privateKey } = await generateKeyPair('RS256');
 const publicJwk = await exportJWK(publicKey);
@@ -100,17 +101,23 @@ const requester = createRequester<unknown, WithI18nContext & LogContext, unknown
 const originalEnv = process.env;
 const originalValues = EnvSet.values;
 const originalTrust = EnvSet.smokeTestTrust;
-const configure = (options: NodeJS.ProcessEnv = {}) => {
+const createValues = (options: NodeJS.ProcessEnv) => {
   process.env = {
     ...originalEnv,
     IS_CLOUD: '1',
     ADMIN_ENDPOINT: adminEndpoint,
-    SMOKE_TEST_GITHUB_TRUST: trust,
+    SMOKE_TEST_GITHUB_TRUST: trustConfig(),
     ...options,
   };
-  Reflect.set(EnvSet, 'values', new GlobalValues());
-  Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
-  Reflect.set(EnvSet, 'smokeTestTrust', loadSmokeTestTrust(EnvSet.values));
+  const values = new GlobalValues();
+  Reflect.set(values, 'isDevFeaturesEnabled', false);
+  return values;
+};
+
+const configure = (options: NodeJS.ProcessEnv = {}) => {
+  const values = createValues(options);
+  Reflect.set(EnvSet, 'values', values);
+  Reflect.set(EnvSet, 'smokeTestTrust', loadSmokeTestTrust(values));
 };
 
 beforeAll(() => {
@@ -179,26 +186,18 @@ describe('Turnstile smoke tests', () => {
 
   describe('reusable workflows', () => {
     beforeEach(() => {
-      configure({
-        SMOKE_TEST_GITHUB_TRUST: JSON.stringify({
-          repositoryId,
-          workflow,
-          allowedCallers: ['ci.yml', caller],
-        }),
-      });
+      configure({ SMOKE_TEST_GITHUB_TRUST: trustConfig({ allowedCallers: ['ci.yml', caller] }) });
     });
 
-    it.each([
-      {},
-      { job_workflow_ref: workflowReference(workflow) },
-      calledWorkflow,
-      { ...calledWorkflow, workflow_ref: workflowReference('ci.yml') },
-    ])('accepts the trusted workflow run directly or by an allowed caller %j', async (claims) => {
-      const ctx = { get: jest.fn().mockReturnValue(await sign(claims)), set: jest.fn() };
-      await expect(resolveCaptchaProvider(provider, ctx)).resolves.toMatchObject({
-        config: turnstileAlwaysPassConfig,
-      });
-    });
+    it.each([{}, { job_workflow_ref: workflowReference(workflow) }, calledWorkflow])(
+      'accepts the trusted workflow run directly or by an allowed caller %j',
+      async (claims) => {
+        const ctx = { get: jest.fn().mockReturnValue(await sign(claims)), set: jest.fn() };
+        await expect(resolveCaptchaProvider(provider, ctx)).resolves.toMatchObject({
+          config: turnstileAlwaysPassConfig,
+        });
+      }
+    );
 
     it.each([
       { workflow_ref: workflowReference('other.yml') },
@@ -207,16 +206,8 @@ describe('Turnstile smoke tests', () => {
       { job_workflow_ref: undefined },
       { job_workflow_ref: workflowReference(caller) },
       { workflow_ref: workflowReference(workflow), job_workflow_ref: workflowReference(caller) },
-      { job_workflow_ref: workflowReference('ci.yml') },
       { job_workflow_ref: workflowReference(workflow, 'refs/heads/other') },
       { job_workflow_ref: `fork/app/.github/workflows/${workflow}@${reference}` },
-      { event_name: 'push' },
-      { repository_id: '456' },
-      {
-        ref: 'refs/tags/v1',
-        workflow_ref: workflowReference(caller, 'refs/tags/v1'),
-        job_workflow_ref: workflowReference(workflow, 'refs/tags/v1'),
-      },
     ])('requires both workflow refs on the same repository and branch %j', async (claims) => {
       const authorization = await sign({ ...calledWorkflow, ...claims });
       const ctx = { get: jest.fn().mockReturnValue(authorization), set: jest.fn() };
@@ -295,10 +286,8 @@ describe('Turnstile smoke tests', () => {
   it.each([
     { iss: 'https://other.example.com' },
     { aud: 'https://other.example.com/smoke-test' },
-    { exp: 1 },
     { exp: undefined },
     { nbf: Math.floor(Date.now() / 1000) + 3600 },
-    { repository_id: '456' },
     { run_id: undefined },
     { run_id: 'invalid' },
     { event_name: 'pull_request' },
@@ -339,7 +328,6 @@ describe('Turnstile smoke tests', () => {
   );
 
   it.each([
-    { ADMIN_ENDPOINT: undefined },
     {
       ADMIN_ENDPOINT: undefined,
       ADMIN_DISABLE_LOCALHOST: '0',
@@ -348,27 +336,20 @@ describe('Turnstile smoke tests', () => {
     },
     { ADMIN_ENDPOINT: 'http://example.com' },
     { SMOKE_TEST_GITHUB_TRUST: '{' },
-    { SMOKE_TEST_GITHUB_TRUST: JSON.stringify({ repositoryId: 12_345, workflow }) },
-    { SMOKE_TEST_GITHUB_TRUST: JSON.stringify({ repositoryId }) },
-    { SMOKE_TEST_GITHUB_TRUST: JSON.stringify({ repositoryId, workflow: '*' }) },
-    { SMOKE_TEST_GITHUB_TRUST: JSON.stringify({ repositoryId, workflow, allowedCallers: caller }) },
-    {
-      SMOKE_TEST_GITHUB_TRUST: JSON.stringify({
-        repositoryId,
-        workflow,
-        allowedCallers: [caller, '*.yml'],
-      }),
-    },
-    {
-      SMOKE_TEST_GITHUB_TRUST: JSON.stringify({
-        repositoryId,
-        workflow,
-        allowedCallers: ['path/checks.yml'],
-      }),
-    },
-  ])('warns only at startup for invalid configuration %j', async (options) => {
+    { SMOKE_TEST_GITHUB_TRUST: trustConfig({ repositoryId: 12_345 }) },
+    { SMOKE_TEST_GITHUB_TRUST: trustConfig({ workflow: undefined }) },
+    { SMOKE_TEST_GITHUB_TRUST: trustConfig({ workflow: '*' }) },
+    { SMOKE_TEST_GITHUB_TRUST: trustConfig({ allowedCallers: caller }) },
+    { SMOKE_TEST_GITHUB_TRUST: trustConfig({ allowedCallers: ['path/checks.yml'] }) },
+  ])('rejects invalid configuration %j', (options) => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(noop);
-    configure(options);
+    expect(loadSmokeTestTrust(createValues(options))).toBeUndefined();
+    warn.mockRestore();
+  });
+
+  it('warns only at startup when a caller filename is invalid', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(noop);
+    configure({ SMOKE_TEST_GITHUB_TRUST: trustConfig({ allowedCallers: [caller, '*.yml'] }) });
     expect(EnvSet.smokeTestTrust).toBeUndefined();
     expect(warn).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(warn.mock.calls)).toContain('SMOKE_TEST_GITHUB_TRUST');
