@@ -93,7 +93,7 @@ describe('application grantTtlInDays OpenAPI', () => {
         paths['/api/applications/{id}']?.patch?.requestBody,
       ]) {
         const property = getCustomClientMetadataProperties(getJsonSchema(container)).grantTtlInDays;
-        expect(property).toMatchObject({ type: 'number' });
+        expect(property).toMatchObject({ type: 'integer', minimum: 1, maximum: 365 });
         const description =
           isObject(property) && 'description' in property ? property.description : undefined;
         expect(typeof description === 'string' && description.includes('180')).toBe(true);
