@@ -41,7 +41,6 @@ import {
 } from '@silverhand/essentials';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { updateInteractionResult } from '#src/libraries/session/interaction.js';
 import { isMfaRequiredByUser } from '#src/libraries/sign-in-experience/mfa-policy.js';
@@ -1173,12 +1172,8 @@ export default class ExperienceInteraction {
       aggregateAuthenticationContext(this.countedAuthenticationProofs)
     );
 
-    // Last sign-in method
     const { showLastSignInMethod } = await this.signInExperienceValidator.getSignInExperienceData();
-    const signInMethod =
-      EnvSet.values.isDevFeaturesEnabled && showLastSignInMethod
-        ? this.getSignInMethodHint(user)
-        : undefined;
+    const signInMethod = showLastSignInMethod ? this.getSignInMethodHint(user) : undefined;
 
     // Revalidate the new profile data if any
     await this.profile.validateAvailability();
