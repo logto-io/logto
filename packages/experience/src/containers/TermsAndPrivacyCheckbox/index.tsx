@@ -1,6 +1,6 @@
 import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
-import { useCallback } from 'react';
+import { useCallback, useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import Checkbox from '@/components/Checkbox';
@@ -17,8 +17,7 @@ const TermsAndPrivacyCheckbox = ({ className }: Props) => {
   const { termsAgreement, setTermsAgreement, termsOfUseUrl, privacyPolicyUrl, isTermsDisabled } =
     useTerms();
   const { t } = useTranslation();
-
-  const prefix = t('description.agree_with_terms');
+  const checkboxId = useId();
 
   const toggle = useCallback(() => {
     setTermsAgreement((termsAgreement) => !termsAgreement);
@@ -28,32 +27,30 @@ const TermsAndPrivacyCheckbox = ({ className }: Props) => {
     return null;
   }
 
+  const prefix = <span>{t('description.agree_with_terms')}</span>;
+
   return (
-    <div
-      role="radio"
-      aria-checked={termsAgreement}
-      tabIndex={0}
-      className={classNames(styles.terms, className)}
-      onClick={toggle}
-      onKeyDown={onKeyDownHandler({
-        Escape: () => {
-          setTermsAgreement(false);
-        },
-        Enter: toggle,
-        ' ': toggle,
-      })}
-    >
+    <label htmlFor={checkboxId} className={classNames(styles.terms, className)}>
       <Checkbox
+        id={checkboxId}
         name="termsAgreement"
         checked={termsAgreement}
         className={styles.checkbox}
         size="small"
+        onChange={toggle}
+        onKeyDown={onKeyDownHandler({
+          Escape: () => {
+            setTermsAgreement(false);
+          },
+          Enter: toggle,
+          ' ': toggle,
+        })}
       />
       <div className={styles.content}>
-        <span>{prefix}</span>
+        {prefix}
         <TermsLinks inline termsOfUseUrl={termsOfUseUrl} privacyPolicyUrl={privacyPolicyUrl} />
       </div>
-    </div>
+    </label>
   );
 };
 
