@@ -1,5 +1,4 @@
 import { type PublicUserInfo } from '@logto/schemas';
-import { onKeyDownHandler } from '@logto/shared/a11y';
 import { getUserDisplayName } from '@logto/shared/universal';
 import { useEffect, useState } from 'react';
 
@@ -104,11 +103,9 @@ const SelectAccount = () => {
         <TextLink
           className={styles.secondaryLink}
           text="action.sign_in_with_another_account"
-          role="button"
           tabIndex={isSubmitting ? -1 : 0}
           aria-disabled={isSubmitting}
           onClick={handleChooseAnother}
-          onKeyDown={onKeyDownHandler(handleChooseAnother)}
         />
         <div className={styles.helperText}>
           <DynamicT forKey="description.select_account_description" />
