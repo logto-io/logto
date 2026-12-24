@@ -4,7 +4,7 @@ import {
   CaptchaType,
   turnstileAlwaysPassConfig,
 } from '@logto/schemas';
-import { createRemoteJWKSet, type JWTPayload, jwtVerify } from 'jose';
+import { createRemoteJWKSet, errors as joseErrors, type JWTPayload, jwtVerify } from 'jose';
 import type { Context } from 'koa';
 
 import { EnvSet } from '#src/env-set/index.js';
@@ -30,7 +30,7 @@ const matchesWorkflow = (payload: JWTPayload, workflow: string) => {
   );
 };
 
-const getTrustedRunId = async (token: string) => {
+const getTrustedRunId = async (token: string, log?: LogEntry) => {
   const { smokeTestTrust: trust } = EnvSet;
   if (!trust) {
     return;
@@ -52,9 +52,15 @@ const getTrustedRunId = async (token: string) => {
     ) {
       return runId;
     }
-  } catch {
-    // Invalid credentials or unavailable signing keys must leave normal Turnstile validation intact.
+  } catch (error: unknown) {
+    // Some jose errors contain the token payload. Only record the library's error code.
+    log?.append({
+      captchaTrustError: error instanceof joseErrors.JOSEError ? error.code : 'verification_failed',
+    });
+    return;
   }
+
+  log?.append({ captchaTrustError: 'claims_mismatch' });
 };
 
 /** Resolve both Turnstile keys per request without modifying the stored provider. */
@@ -76,7 +82,7 @@ export const resolveCaptchaProvider = async (
     return provider;
   }
 
-  const githubRunId = await getTrustedRunId(token);
+  const githubRunId = await getTrustedRunId(token, log);
   if (!githubRunId) {
     return provider;
   }

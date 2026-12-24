@@ -14,7 +14,7 @@ import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
 import { EnvSet } from '#src/env-set/index.js';
 import { loadSmokeTestTrust } from '#src/env-set/utils.js';
 import { resolveCaptchaProvider } from '#src/libraries/sign-in-experience/captcha.js';
-import koaAuditLog, { type LogContext } from '#src/middleware/koa-audit-log.js';
+import koaAuditLog, { type LogContext, LogEntry } from '#src/middleware/koa-audit-log.js';
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaExperienceSsr from '#src/middleware/koa-experience-ssr.js';
 import koaI18next, { type WithI18nContext } from '#src/middleware/koa-i18next.js';
@@ -186,13 +186,39 @@ describe('Turnstile smoke tests', () => {
     insertLog.mockClear();
     const untrusted = await sign({ repository_id: '456' });
     await requester.put('/experience').set(header, untrusted).send(body).expect(422);
-    expect(getCaptchaLog()).toMatchObject({ success: false });
+    expect(getCaptchaLog()).toMatchObject({ captchaTrustError: 'claims_mismatch', success: false });
     expect(getCaptchaLog()).not.toHaveProperty('captchaTrust');
     expect(getCaptchaLog()).not.toHaveProperty('githubRunId');
+    expect(JSON.stringify(insertLog.mock.calls)).not.toContain(untrusted);
     expect(siteverify).toHaveBeenLastCalledWith({
       secret: provider.config.secretKey,
       response: body.captchaToken,
     });
+  });
+
+  it('logs only the error code for an expired authorization', async () => {
+    const expired = await sign({ exp: 1 });
+    const body = { interactionEvent: InteractionEvent.Register, captchaToken: 'widget-token' };
+    const response = await requester.put('/experience').set(header, expired).send(body).expect(422);
+    expect(response.body).toMatchObject({ code: 'session.captcha_failed' });
+    expect(getCaptchaLog()).toMatchObject({ captchaTrustError: 'ERR_JWT_EXPIRED' });
+    expect(JSON.stringify(insertLog.mock.calls)).not.toContain(expired);
+    expect(JSON.stringify(insertLog.mock.calls)).not.toContain(repository);
+  });
+
+  it('keeps network errors out of the log when fetching signing keys fails', async () => {
+    const ctx = { get: jest.fn().mockReturnValue(token), set: jest.fn() };
+    const log = new LogEntry('Interaction.Create.Captcha');
+    // Advance beyond the shared JWKS cache lifetime so this request must fetch the keys.
+    const clock = jest.spyOn(Date, 'now').mockReturnValue(Date.now() + 60 * 60 * 1000);
+    try {
+      jest.spyOn(globalThis, 'fetch').mockRejectedValueOnce(new Error('private network details'));
+      await expect(resolveCaptchaProvider(provider, ctx, log)).resolves.toBe(provider);
+      expect(log.payload).toMatchObject({ captchaTrustError: 'verification_failed' });
+      expect(JSON.stringify(log.payload)).not.toContain('private network details');
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it('rejects a trusted registration when Siteverify fails', async () => {
@@ -209,6 +235,7 @@ describe('Turnstile smoke tests', () => {
       githubRunId: runId,
       success: false,
     });
+    expect(getCaptchaLog()).not.toHaveProperty('captchaTrustError');
   });
 
   it.each([
@@ -247,7 +274,9 @@ describe('Turnstile smoke tests', () => {
       const warn = jest.spyOn(console, 'warn').mockImplementation(noop);
       configure(options);
       const ctx = { get: jest.fn().mockReturnValue(token), set: jest.fn() };
-      await expect(resolveCaptchaProvider(provider, ctx)).resolves.toBe(provider);
+      const log = new LogEntry('Interaction.Create.Captcha');
+      await expect(resolveCaptchaProvider(provider, ctx, log)).resolves.toBe(provider);
+      expect(log.payload).not.toHaveProperty('captchaTrustError');
       expect(warn).not.toHaveBeenCalled();
       expect(fetch).not.toHaveBeenCalled();
       warn.mockRestore();
