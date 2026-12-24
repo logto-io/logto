@@ -1,4 +1,9 @@
-import { type ApplicationResponse, ApplicationType, defaultGrantTtlInDays } from '@logto/schemas';
+import {
+  type ApplicationResponse,
+  ApplicationType,
+  customClientMetadataDefault,
+  defaultGrantTtlInDays,
+} from '@logto/schemas';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type * as React from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
@@ -245,4 +250,44 @@ describe('RefreshTokenSettings Grant TTL field', () => {
     expect(screen.queryByRole('note')).toBeNull();
     expect(onSubmit).not.toHaveBeenCalled();
   });
+
+  it.each(['0', '', '181', '1.5'])(
+    'hides Grant TTL notice while refresh token TTL is %p and restores it',
+    async (invalidValue) => {
+      const onSubmit = jest.fn();
+
+      render(
+        <TestForm
+          data={createApplication(ApplicationType.SPA, {
+            grantTtlInDays: 7,
+            refreshTokenTtlInDays: 6,
+            rotateRefreshToken: true,
+          })}
+          onSubmit={onSubmit}
+        />
+      );
+
+      expect(screen.getByRole('note').textContent).toBe(
+        'admin_console.application_details.grant_ttl_greater_than_refresh_token_ttl_spa'
+      );
+
+      const refreshTokenTtlInput = screen.getByPlaceholderText(
+        String(customClientMetadataDefault.refreshTokenTtlInDays)
+      );
+
+      fireEvent.change(refreshTokenTtlInput, { target: { value: invalidValue } });
+
+      await waitFor(() => {
+        expect(screen.queryByRole('note')).toBeNull();
+      });
+
+      fireEvent.change(refreshTokenTtlInput, { target: { value: '6' } });
+
+      await waitFor(() => {
+        expect(screen.getByRole('note').textContent).toBe(
+          'admin_console.application_details.grant_ttl_greater_than_refresh_token_ttl_spa'
+        );
+      });
+    }
+  );
 });

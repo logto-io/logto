@@ -80,7 +80,7 @@ const application_details = {
     'Ta konfiguracja umożliwia Logto zawsze wydawanie cewecznych tokenów, niezależnie od tego, czy w żądaniu autoryzacji został przekazany `prompt=consent`. Jednak ta praktyka jest odstraszana, chyba że konieczna, ponieważ nie jest w pełni zgodna z OpenID Connect i potencjalnie może powodować problemy.',
   refresh_token_ttl: 'Czas życia tokena odświeżania w dniach',
   refresh_token_ttl_tip:
-    'Okres, przez który można używać tokena odświeżania do żądania nowych tokenów dostępu, zanim wygaśnie i zostanie unieważniony. Wymaga to przedłużenia czasu życia żądanego tokena.',
+    'Okres, przez który można używać tokena odświeżania do żądania nowych tokenów dostępu, zanim wygaśnie i zostanie unieważniony.',
   grant_ttl: 'Czas życia (TTL) zgody autoryzacyjnej w dniach',
   grant_ttl_tip:
     'Maksymalny czas ważności zgody autoryzacyjnej użytkownika dla tej aplikacji, nawet gdy włączona jest rotacja tokenów odświeżania. Dotyczy wyłącznie nowych zgód — skrócenie tej wartości nie skraca ani nie unieważnia istniejących zgód. Rzeczywisty czas życia tokena odświeżania jest ograniczony przez to, co nastąpi najpierw: TTL zgody, TTL tokena odświeżania, powiązanie z sesją lub jawne unieważnienie. TTL zgody nie wymusza okresowego interaktywnego ponownego uwierzytelniania, dopóki istnieje aktywna sesja OIDC w przeglądarce.',

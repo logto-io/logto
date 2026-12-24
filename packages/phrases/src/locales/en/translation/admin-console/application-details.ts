@@ -79,7 +79,7 @@ const application_details = {
     'When enabled, Logto will always issue refresh tokens, regardless of whether `prompt=consent` is presented in the authentication request. However, this practice is discouraged unless necessary, as it is not compatible with OpenID Connect and may potentially cause issues.',
   refresh_token_ttl: 'Refresh token time to live (TTL) in days',
   refresh_token_ttl_tip:
-    'The duration for which a refresh token can be used to request new access tokens before it expires and becomes invalid. Token requests will extend the TTL of the refresh token to this value.',
+    'The duration for which a refresh token can be used to request new access tokens before it expires and becomes invalid.',
   grant_ttl: 'Grant time to live (TTL) in days',
   grant_ttl_tip:
     'The maximum duration a user authorization grant stays valid for this application, even when refresh token rotation is enabled. Applies to new grants only—shortening it does not shorten or revoke existing grants. Effective refresh token lifetime is bounded by whichever occurs first: Grant TTL, Refresh Token TTL, session binding, or explicit revocation. Grant TTL does not enforce periodic interactive reauthentication while an active browser OIDC session exists.',

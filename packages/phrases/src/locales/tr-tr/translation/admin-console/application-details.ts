@@ -79,7 +79,7 @@ const application_details = {
     "Bu yapılandırmayı etkinleştirmek, Logto'nun OpenID Connect ile uyumlu olmayan ve olası sorunlara neden olabilecek her zaman Yenileme Belirteği çıkarmasına izin verir `prompt=consent` kimlik doğrulama isteğinin sunulup sunulmadığına bakılmaksızın. Ancak, bu uygulama sadece gerekli olduğunda caydırılmayan bir uygulamadır.",
   refresh_token_ttl: 'Yenileme Belirteci süresi (gün cinsinden)',
   refresh_token_ttl_tip:
-    'Yeni erişim belirteği talepleri için Yenileme Belirteği kullanılabilecek süre. Belirteğin süresi dolmadan önce yapılan talepler belirteğin ömrünü uzatacaktır.',
+    'Yenileme belirtecinin süresi dolup geçersiz hale gelmeden önce yeni erişim belirteçleri talep etmek için kullanılabileceği süre.',
   grant_ttl: 'İzin (Grant) geçerlilik süresi (TTL), gün cinsinden',
   grant_ttl_tip:
     'Yenileme belirteci döndürme etkin olsa bile, bu uygulama için bir kullanıcı yetkilendirme izninin geçerli kalacağı maksimum süre. Yalnızca yeni izinler için geçerlidir; bu süreyi kısaltmak mevcut izinleri kısaltmaz veya iptal etmez. Etkin yenileme belirteci ömrü, önce hangisi gerçekleşirse onunla sınırlanır: Grant TTL, Yenileme Belirteci TTL, oturum bağlamı veya açık iptal. Tarayıcıda etkin bir OIDC oturumu bulunduğu sürece Grant TTL periyodik etkileşimli yeniden kimlik doğrulaması zorunlu kılmaz.',

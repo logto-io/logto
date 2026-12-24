@@ -81,7 +81,7 @@ const application_details = {
     'Durch Aktivierung dieser Konfiguration kann Logto immer Auffrischungstoken ausgeben, unabhängig davon, ob "prompt=consent" in der Authentifizierungsanforderung angegeben ist. Diese Praxis wird jedoch nur empfohlen, wenn es notwendig ist, da sie nicht mit OpenID Connect kompatibel ist und möglicherweise Probleme verursachen kann.',
   refresh_token_ttl: 'Ablaufzeit des Auffrischungstokens in Tagen',
   refresh_token_ttl_tip:
-    'Die Zeitdauer, für die ein Auffrischungstoken verwendet werden kann, um neue Zugriffstoken anzufordern, bevor es abläuft und ungültig wird. Tokenanfragen verlängern die Ablaufzeit des Auffrischungstokens auf diesen Wert.',
+    'Die Zeitdauer, für die ein Auffrischungstoken verwendet werden kann, um neue Zugriffstoken anzufordern, bevor es abläuft und ungültig wird.',
   grant_ttl: 'Grant-Gültigkeitsdauer (TTL) in Tagen',
   grant_ttl_tip:
     'Die maximale Dauer, für die eine Benutzerautorisierungs-Grant für diese Anwendung gültig bleibt, selbst wenn die Rotation von Auffrischungstoken aktiviert ist. Gilt nur für neue Grants – eine Verkürzung verkürzt oder widerruft keine bestehenden Grants. Die effektive Lebensdauer eines Auffrischungstokens wird durch das zuerst eintretende Ereignis begrenzt: Grant-TTL, Auffrischungstoken-TTL, Sitzungsbindung oder expliziter Widerruf. Die Grant-TTL erzwingt keine periodische interaktive erneute Authentifizierung, solange eine aktive Browser-OIDC-Sitzung besteht.',

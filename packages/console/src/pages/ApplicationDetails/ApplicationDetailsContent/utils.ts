@@ -8,12 +8,24 @@ import { cond, conditional, type DeepPartial } from '@silverhand/essentials';
 
 import { isJsonObject } from '@/utils/json';
 
-const { minValue, maxValue } = customClientMetadataGuard.shape.grantTtlInDays._def.innerType;
-export const minGrantTtl = minValue ?? Number.NEGATIVE_INFINITY;
-export const maxGrantTtl = maxValue ?? Number.POSITIVE_INFINITY;
+const { minValue: minGrantTtlValue, maxValue: maxGrantTtlValue } =
+  customClientMetadataGuard.shape.grantTtlInDays._def.innerType;
+export const minGrantTtl = minGrantTtlValue ?? Number.NEGATIVE_INFINITY;
+export const maxGrantTtl = maxGrantTtlValue ?? Number.POSITIVE_INFINITY;
+
+const { minValue: minRefreshTokenTtlValue, maxValue: maxRefreshTokenTtlValue } =
+  customClientMetadataGuard.shape.refreshTokenTtlInDays._def.innerType;
+const minRefreshTokenTtl = minRefreshTokenTtlValue ?? Number.NEGATIVE_INFINITY;
+const maxRefreshTokenTtl = maxRefreshTokenTtlValue ?? Number.POSITIVE_INFINITY;
 
 export const isValidGrantTtl = (value: number | undefined): value is number =>
   value !== undefined && Number.isInteger(value) && value >= minGrantTtl && value <= maxGrantTtl;
+
+const isValidRefreshTokenTtl = (value: number | undefined): value is number =>
+  value !== undefined &&
+  Number.isInteger(value) &&
+  value >= minRefreshTokenTtl &&
+  value <= maxRefreshTokenTtl;
 
 export const parseOptionalGrantTtlInput = (rawValue: unknown): number | undefined => {
   if (rawValue === undefined || rawValue === null) {
@@ -59,11 +71,14 @@ export const getGrantTtlNoticeKey = ({
     return;
   }
 
-  const parsedRefreshTokenTtl = parseOptionalGrantTtlInput(refreshTokenTtlInDays);
   const effectiveRefreshTokenTtlInDays =
-    parsedRefreshTokenTtl !== undefined && parsedRefreshTokenTtl > 0
-      ? parsedRefreshTokenTtl
-      : customClientMetadataDefault.refreshTokenTtlInDays;
+    refreshTokenTtlInDays === undefined
+      ? customClientMetadataDefault.refreshTokenTtlInDays
+      : parseOptionalGrantTtlInput(refreshTokenTtlInDays);
+
+  if (!isValidRefreshTokenTtl(effectiveRefreshTokenTtlInDays)) {
+    return;
+  }
 
   if (parsedGrantTtl < effectiveRefreshTokenTtlInDays) {
     return 'application_details.grant_ttl_less_than_refresh_token_ttl';

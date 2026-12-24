@@ -75,8 +75,7 @@ const application_details = {
   always_issue_refresh_token_label:
     '啟用此配置將允許 Logto 發行刷新令牌，無論是否在驗證請求中提供 `prompt=consent`。但是，除非必要，否則不建議這樣做，因為它不兼容 OpenID Connect，可能會引起問題。',
   refresh_token_ttl: '刷新令牌的有效期（天）',
-  refresh_token_ttl_tip:
-    '刷新令牌可用於在其過期之前請求新的訪問權杖的持續時間。訪問令牌將將默認的 TTL 延長到此值。',
+  refresh_token_ttl_tip: '刷新令牌在其過期並失效之前可用於請求新訪問權杖的持續時間。',
   grant_ttl: '授權（Grant）有效期（天）',
   grant_ttl_tip:
     '即使啟用了刷新令牌輪換，用戶對此應用的授權（Grant）保持有效的最長時間。僅對新建立的授權生效，縮短此值不會縮短或撤銷現有授權。刷新令牌的實際有效時長取決於以下最先觸發的條件：授權有效期、刷新令牌有效期、工作階段綁定或明確撤銷。當瀏覽器存在有效的 OIDC 工作階段時，授權有效期不會強制要求定期互動式重新認證。',

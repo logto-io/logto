@@ -75,8 +75,7 @@ const application_details = {
   always_issue_refresh_token_label:
     '启用此配置将允许 Logto 始终颁发刷新令牌，无论身份验证请求中是否呈现 `prompt=consent`。 然而，除非必要，否则不推荐这样做，因为它与 OpenID Connect 不兼容，可能会导致问题。',
   refresh_token_ttl: '刷新令牌有效期（天）',
-  refresh_token_ttl_tip:
-    '可用于请求新访问令牌的刷新令牌在过期之前的时间段。访问令牌请求将把刷新令牌的时效延长到此值。',
+  refresh_token_ttl_tip: '可用于请求新访问令牌的刷新令牌在过期之前的时间段。',
   grant_ttl: '授权（Grant）有效期（天）',
   grant_ttl_tip:
     '即使启用了刷新令牌轮换，用户对此应用的授权（Grant）保持有效的最长时间。仅对新创建的授权生效，缩短该值不会缩短或撤销已有授权。刷新令牌的实际有效时长取决于以下最先触发的条件：授权有效期、刷新令牌有效期、会话绑定或显式撤销。当浏览器存在有效的 OIDC 会话时，授权有效期不会强制要求定期交互式重新认证。',
