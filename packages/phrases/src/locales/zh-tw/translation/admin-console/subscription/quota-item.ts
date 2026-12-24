@@ -157,7 +157,7 @@ const quota_item = {
     name: '自訂 JWT',
     limited: '自訂 JWT',
     unlimited: '自訂 JWT',
-    not_eligible: '移除你的 JWT 声明自訂器',
+    not_eligible: '移除你的 JWT 聲明自訂器',
   },
   impersonation_enabled: {
     name: '模擬',
