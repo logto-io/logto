@@ -417,12 +417,16 @@ describe('account (email and phone)', () => {
     it('should fail if scope is missing', async () => {
       const { user, username, password } = await createDefaultTenantUserWithPassword();
       const api = await signInAndGetUserApi(username, password);
+      const newPhone = generatePhone();
       const verificationRecordId = await createVerificationRecordByPassword(api, password);
 
-      await expectRejects(deletePrimaryPhone(api, verificationRecordId), {
-        code: 'auth.unauthorized',
-        status: 401,
-      });
+      await expectRejects(
+        updatePrimaryPhone(api, newPhone, verificationRecordId, 'new-verification-record-id'),
+        {
+          code: 'auth.unauthorized',
+          status: 401,
+        }
+      );
 
       await deleteDefaultTenantUser(user.id);
     });
@@ -433,11 +437,20 @@ describe('account (email and phone)', () => {
       const api = await signInWithSocialAndGetUserApi(user.id, {
         scopes: [UserScope.Profile, UserScope.Phone],
       });
+      const newPhone = generatePhone();
 
-      await expectRejects(deletePrimaryPhone(api, 'invalid-verification-record-id'), {
-        code: 'verification_record.permission_denied',
-        status: 401,
-      });
+      await expectRejects(
+        updatePrimaryPhone(
+          api,
+          newPhone,
+          'invalid-verification-record-id',
+          'new-verification-record-id'
+        ),
+        {
+          code: 'verification_record.permission_denied',
+          status: 401,
+        }
+      );
 
       await deleteDefaultTenantUser(user.id);
     });
