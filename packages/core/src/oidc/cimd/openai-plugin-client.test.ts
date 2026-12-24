@@ -46,10 +46,7 @@ describe('OpenAI plugin client authentication workaround', () => {
         pluginDocument
       );
 
-      expect(metadata).toMatchObject({
-        token_endpoint_auth_method: 'none',
-        token_endpoint_auth_methods_supported: ['none'],
-      });
+      expect(metadata.token_endpoint_auth_method).toBe('none');
       expect(metadata.token_endpoint_auth_signing_alg).toBeUndefined();
     }
   );

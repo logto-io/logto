@@ -1,4 +1,4 @@
-import { conditional, type Optional } from '@silverhand/essentials';
+import { type Optional } from '@silverhand/essentials';
 import { type AllClientMetadata, type KoaContextWithOIDC } from 'oidc-provider';
 
 /**
@@ -21,27 +21,20 @@ const openAiPluginClientIdRegEx = /^https:\/\/chatgpt\.com\/oauth\/[^#/?]+\/clie
  */
 export const getOpenAiPluginClientAuthOverride = (
   ctx: KoaContextWithOIDC | undefined,
-  metadata: AllClientMetadata
-): Optional<AllClientMetadata> => {
-  const {
-    client_id: clientId,
-    token_endpoint_auth_method: preferredMethod,
+  {
+    client_id: clientId = '',
     token_endpoint_auth_methods_supported: supportedMethods,
-  } = metadata;
+  }: AllClientMetadata
+): Optional<AllClientMetadata> => {
+  const isUnsignedTokenRequest =
+    ctx?.oidc.route === 'token' && ctx.oidc.params?.client_assertion === undefined;
+  const isOpenAiPluginClient = openAiPluginClientIdRegEx.test(clientId);
+  const supportsPublicClient = Array.isArray(supportedMethods) && supportedMethods.includes('none');
 
-  return conditional(
-    ctx?.oidc.route === 'token' &&
-      ctx.oidc.params?.client_assertion === undefined &&
-      clientId !== undefined &&
-      openAiPluginClientIdRegEx.test(clientId) &&
-      preferredMethod === 'private_key_jwt' &&
-      Array.isArray(supportedMethods) &&
-      supportedMethods.includes('none') && {
-        token_endpoint_auth_method: 'none',
-        // Since CIMD draft-03 the provider selects `private_key_jwt` whenever this list has it.
-        token_endpoint_auth_methods_supported: ['none'],
-        // The client schema rejects a signing algorithm on a public client.
-        token_endpoint_auth_signing_alg: undefined,
-      }
-  );
+  if (!isUnsignedTokenRequest || !isOpenAiPluginClient || !supportsPublicClient) {
+    return;
+  }
+
+  // The client schema rejects a signing algorithm on a public client.
+  return { token_endpoint_auth_method: 'none', token_endpoint_auth_signing_alg: undefined };
 };
