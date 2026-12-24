@@ -5,6 +5,8 @@ import { createLazyComponent } from '@/components/LazyComponent';
 import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { ConnectorsTabs } from '@/consts';
 
+import type { ConsoleRoute } from '../types';
+
 const Connectors = createLazyComponent(
   <TablePageSkeleton
     hasTabs
@@ -15,8 +17,9 @@ const Connectors = createLazyComponent(
 )(async () => import('@/pages/Connectors'));
 const ConnectorDetails = safeLazy(async () => import('@/pages/ConnectorDetails'));
 
-export const connectors = {
+export const connectors: ConsoleRoute = {
   path: 'connectors',
+  preload: Connectors.preload,
   children: [
     { index: true, element: <Navigate replace to={ConnectorsTabs.Passwordless} /> },
     { path: ':tab', element: <Connectors /> },

@@ -1,9 +1,11 @@
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
 import { createLazyComponent, lazyPanel } from '@/components/LazyComponent';
 import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { RoleDetailsTabs } from '@/consts/page-tabs';
+
+import type { ConsoleRoute } from '../types';
 
 const Roles = createLazyComponent(
   <TablePageSkeleton
@@ -19,8 +21,9 @@ const RoleSettings = lazyPanel(async () => import('@/pages/RoleDetails/RoleSetti
 const RoleUsers = lazyPanel(async () => import('@/pages/RoleDetails/RoleUsers'));
 const RoleApplications = lazyPanel(async () => import('@/pages/RoleDetails/RoleApplications'));
 
-export const roles: RouteObject = {
+export const roles: ConsoleRoute = {
   path: 'roles',
+  preload: Roles.preload,
   children: [
     { index: true, element: <Roles /> },
     { path: 'create', element: <Roles /> },

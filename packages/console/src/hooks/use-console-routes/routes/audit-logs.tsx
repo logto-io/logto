@@ -1,8 +1,9 @@
-import { type RouteObject } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
 import { createLazyComponent } from '@/components/LazyComponent';
 import { TablePageSkeleton } from '@/components/PageSkeleton';
+
+import type { ConsoleRoute } from '../types';
 
 const AuditLogs = createLazyComponent(
   <TablePageSkeleton
@@ -14,8 +15,9 @@ const AuditLogs = createLazyComponent(
 )(async () => import('@/pages/AuditLogs'));
 const AuditLogDetails = safeLazy(async () => import('@/pages/AuditLogDetails'));
 
-export const auditLogs: RouteObject = {
+export const auditLogs: ConsoleRoute = {
   path: 'audit-logs',
+  preload: AuditLogs.preload,
   children: [
     { index: true, element: <AuditLogs /> },
     { path: ':logId', element: <AuditLogDetails /> },

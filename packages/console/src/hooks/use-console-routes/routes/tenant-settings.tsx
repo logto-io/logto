@@ -1,6 +1,6 @@
 import { condArray } from '@silverhand/essentials';
 import { useContext, useMemo } from 'react';
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 
 import { lazyPanel, PanelSkeleton } from '@/components/LazyComponent';
 import { TenantSettingsTabs } from '@/consts';
@@ -11,6 +11,8 @@ import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import NotFound from '@/pages/NotFound';
 import OssTenantSettings from '@/pages/OssTenantSettings';
 import TenantSettings from '@/pages/TenantSettings';
+
+import type { ConsoleRoute } from '../types';
 
 const OssTenantLicense = lazyPanel(async () => import('@/pages/OssTenantSettings/License'));
 const OssTenantBasicSettings = lazyPanel(async () => import('@/pages/OssTenantSettings/Settings'));
@@ -30,20 +32,29 @@ const Subscription = lazyPanel(async () => import('@/pages/TenantSettings/Subscr
 const Messaging = lazyPanel(async () => import('@/pages/TenantSettings/Messaging'));
 const OidcConfigs = lazyPanel(async () => import('@/components/OidcConfigs'));
 
+const preloadTenantMembers = () => {
+  TenantMembers.preload();
+  Members.preload();
+};
+
 const useCloudTenantSettings = () => {
   const { isDevTenant } = useContext(TenantsContext);
   const {
     currentSubscription: { quotaScope },
   } = useContext(SubscriptionDataContext);
   const {
+    scopes,
     isLoading,
     access: { canInviteMember, canManageTenant },
   } = useCurrentTenantScopes();
 
-  const tenantSettings: RouteObject = useMemo(
+  const preload = scopes && (canManageTenant ? TenantBasicSettings.preload : preloadTenantMembers);
+
+  const tenantSettings: ConsoleRoute = useMemo(
     () => ({
       path: 'tenant-settings',
       element: <TenantSettings />,
+      preload,
       children: condArray(
         {
           index: true,
@@ -82,13 +93,13 @@ const useCloudTenantSettings = () => {
           ]
       ),
     }),
-    [canInviteMember, canManageTenant, isDevTenant, isLoading, quotaScope]
+    [canInviteMember, canManageTenant, isDevTenant, isLoading, preload, quotaScope]
   );
 
   return tenantSettings;
 };
 
-const useOssTenantSettings = (): RouteObject => {
+const useOssTenantSettings = (): ConsoleRoute => {
   const {
     access: { canRemoveMember },
   } = useCurrentTenantScopes();
@@ -97,6 +108,7 @@ const useOssTenantSettings = (): RouteObject => {
     return {
       path: 'tenant-settings',
       element: <OssTenantSettings />,
+      preload: OidcConfigs.preload,
       children: [
         {
           index: true,

@@ -1,9 +1,11 @@
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
 import { createLazyComponent, lazyPanel } from '@/components/LazyComponent';
 import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { WebhookDetailsTabs } from '@/consts';
+
+import type { ConsoleRoute } from '../types';
 
 const WebhookDetails = safeLazy(async () => import('@/pages/WebhookDetails'));
 const AuditLogDetails = safeLazy(async () => import('@/pages/AuditLogDetails'));
@@ -17,8 +19,9 @@ const Webhooks = createLazyComponent(
   />
 )(async () => import('@/pages/Webhooks'));
 
-export const webhooks: RouteObject = {
+export const webhooks: ConsoleRoute = {
   path: 'webhooks',
+  preload: Webhooks.preload,
   children: [
     { index: true, element: <Webhooks /> },
     { path: 'create', element: <Webhooks /> },

@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { isDevFeaturesEnabled } from '@/consts/env';
 import OverlayScrollbar from '@/ds-components/OverlayScrollbar';
-import useMatchTenantPath from '@/hooks/use-tenant-pathname';
+import type { ConsoleRoute } from '@/hooks/use-console-routes/types';
 
 import OssCloudCard from './OssCloudCard';
 import Item from './components/Item';
@@ -15,12 +15,15 @@ export function Skeleton() {
   return <div className={styles.skeleton} />;
 }
 
-function Sidebar() {
+type Props = {
+  readonly routes: readonly ConsoleRoute[];
+};
+
+function Sidebar({ routes }: Props) {
   const { t } = useTranslation(undefined, {
     keyPrefix: 'admin_console.tab_sections',
   });
   const { sections } = useSidebarMenuItems();
-  const { match } = useMatchTenantPath();
 
   return (
     <div className={styles.sidebar}>
@@ -29,13 +32,13 @@ function Sidebar() {
           {sections.map(({ title, items }) => (
             <Section key={title} title={t(title)}>
               {items.map(
-                ({ title, Icon, isHidden, modal, externalLink, path }) =>
+                ({ title, Icon, isHidden, modal, externalLink, path = getPath(title) }) =>
                   !isHidden && (
                     <Item
                       key={title}
                       titleKey={title}
                       icon={<Icon />}
-                      isActive={match('/' + (path ?? getPath(title)))}
+                      preload={routes.find((route) => route.path === path)?.preload}
                       modal={modal}
                       externalLink={externalLink}
                       path={path}

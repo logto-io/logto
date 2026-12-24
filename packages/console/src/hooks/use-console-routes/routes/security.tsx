@@ -1,13 +1,16 @@
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
-import Security from '@/pages/Security';
+import Security, { PasswordPolicy } from '@/pages/Security';
 import { SecurityTabs } from '@/pages/Security/types';
+
+import type { ConsoleRoute } from '../types';
 
 const CaptchaDetails = safeLazy(async () => import('@/pages/CaptchaDetails'));
 
-export const security: RouteObject = {
+export const security: ConsoleRoute = {
   path: 'security',
+  preload: PasswordPolicy.preload,
   children: [
     { index: true, element: <Navigate replace to={SecurityTabs.PasswordPolicy} /> },
     { path: SecurityTabs.Captcha, element: <Security tab={SecurityTabs.Captcha} /> },

@@ -1,3 +1,4 @@
+import { once, trySafe } from '@silverhand/essentials';
 import {
   type Attributes,
   type ComponentType,
@@ -32,7 +33,12 @@ type LazyComponentProps<Props> = Attributes & PropsWithoutRef<Props>;
 export const createLazyComponent =
   (fallback: ReactNode) =>
   <Props,>(load: () => Promise<{ default: ComponentType<Props> }>) => {
-    const Component = safeLazy(load);
+    // Vite skips CSS it has already requested, even if it is still loading or failed.
+    // Share the original promise so navigation waits for CSS and sees any failure.
+    const loadOnce = once(load);
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- react-safe-lazy keys reload attempts by the loader's source.
+    loadOnce.toString = () => load.toString();
+    const Component = safeLazy(loadOnce);
 
     function LazyComponent(props: LazyComponentProps<Props>) {
       return (
@@ -41,6 +47,12 @@ export const createLazyComponent =
         </Suspense>
       );
     }
+
+    // Let safeLazy handle retries and reloads only when the user navigates.
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- This is a static method on a new component.
+    LazyComponent.preload = () => {
+      void trySafe(loadOnce);
+    };
 
     return LazyComponent;
   };

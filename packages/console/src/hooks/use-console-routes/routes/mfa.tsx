@@ -1,8 +1,8 @@
-import { type RouteObject } from 'react-router-dom';
-
 import { createLazyComponent } from '@/components/LazyComponent';
 import PageWrapper from '@/pages/Mfa/PageWrapper';
 import Skeleton from '@/pages/Mfa/Skeleton';
+
+import type { ConsoleRoute } from '../types';
 
 const Mfa = createLazyComponent(
   <PageWrapper>
@@ -10,4 +10,4 @@ const Mfa = createLazyComponent(
   </PageWrapper>
 )(async () => import('@/pages/Mfa'));
 
-export const mfa: RouteObject = { path: 'mfa', element: <Mfa /> };
+export const mfa: ConsoleRoute = { path: 'mfa', preload: Mfa.preload, element: <Mfa /> };
