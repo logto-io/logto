@@ -1,12 +1,16 @@
 import { AccountCenterControlValue, type AccountCenter, type UsernamePolicy } from '@logto/schemas';
 import { fireEvent, waitFor } from '@testing-library/react';
 import { HTTPError, type NormalizedOptions } from 'ky';
-import { Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 
-import type { PageContextType } from '@ac/Providers/PageContextProvider/PageContext';
+import LoadingContext from '@ac/Providers/LoadingContextProvider/LoadingContext';
+import PageContext, { type PageContextType } from '@ac/Providers/PageContextProvider/PageContext';
 import renderWithPageContext, {
+  createMockLoadingContext,
+  createMockPageContext,
   mockAccountCenterSettings,
   mockSignInExperienceSettings,
+  mockUserInfo,
 } from '@ac/__mocks__/RenderWithPageContext';
 
 import { updateUsername } from '../../apis/account';
@@ -261,6 +265,58 @@ describe('<Username />', () => {
       const { getByText, queryByText } = renderUsername();
       expect(getByText('account_center.username.description')).toBeTruthy();
       expect(queryByText('account_center.username.policy_description')).toBeNull();
+    });
+  });
+
+  it('syncs async userInfo username without remounting the input element', async () => {
+    const { container, rerender } = renderUsername({
+      pageContext: { userInfo: undefined },
+    });
+    const initialInput = container.querySelector<HTMLInputElement>('input[name="username"]');
+    expect(initialInput?.value).toBe('');
+
+    rerender(
+      <MemoryRouter initialEntries={['/username']}>
+        <LoadingContext.Provider value={createMockLoadingContext()}>
+          <PageContext.Provider value={createMockPageContext({ userInfo: mockUserInfo })}>
+            <Routes>
+              <Route path="/username" element={<Username />} />
+            </Routes>
+          </PageContext.Provider>
+        </LoadingContext.Provider>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      const updatedInput = container.querySelector<HTMLInputElement>('input[name="username"]');
+      expect(updatedInput).toBe(initialInput);
+      expect(updatedInput?.value).toBe(mockUserInfo.username);
+    });
+  });
+
+  it('preserves dirty username edits when async userInfo finishes loading', async () => {
+    const { container, rerender } = renderUsername({
+      pageContext: { userInfo: undefined },
+    });
+    const input = container.querySelector<HTMLInputElement>('input[name="username"]');
+    fireEvent.change(input!, { target: { value: 'draft_user' } });
+
+    rerender(
+      <MemoryRouter initialEntries={['/username']}>
+        <LoadingContext.Provider value={createMockLoadingContext()}>
+          <PageContext.Provider value={createMockPageContext({ userInfo: mockUserInfo })}>
+            <Routes>
+              <Route path="/username" element={<Username />} />
+            </Routes>
+          </PageContext.Provider>
+        </LoadingContext.Provider>
+      </MemoryRouter>
+    );
+
+    await waitFor(() => {
+      expect(container.querySelector<HTMLInputElement>('input[name="username"]')?.value).toBe(
+        'draft_user'
+      );
     });
   });
 });
