@@ -3,6 +3,7 @@ import {
   adminTenantId,
   demoAppApplicationId,
   deviceDemoAppApplicationId,
+  GrantType,
   LogtoTenantConfigKey,
   type Application,
 } from '@logto/schemas';
@@ -275,9 +276,12 @@ const loadClientAdapter = async ({
 };
 
 describe('built-in client tenant isolation', () => {
-  it.each([demoAppApplicationId, deviceDemoAppApplicationId])(
-    'rejects %s while disabled without falling through to registered applications',
-    async (id) => {
+  it.each([
+    [demoAppApplicationId, GrantType.AuthorizationCode],
+    [deviceDemoAppApplicationId, GrantType.DeviceCode],
+  ])(
+    'keeps %s resolvable without grants while disabled and restores grants when enabled',
+    async (id, grantType) => {
       const findApplicationById = jest.fn();
       const getRowsByKeys = jest
         .fn()
@@ -285,12 +289,19 @@ describe('built-in client tenant isolation', () => {
         .mockResolvedValueOnce({ rows: [{ value: { enabled: true } }] });
       const { findClient } = await loadClientAdapter({ findApplicationById, getRowsByKeys });
 
-      await expect(findClient(id)).resolves.toBeUndefined();
+      await expect(findClient(id)).resolves.toMatchObject({
+        client_id: id,
+        grant_types: [],
+        response_types: [],
+      });
       expect(getRowsByKeys).toHaveBeenCalledWith([LogtoTenantConfigKey.DemoApps]);
       await expect(findClient(accountCenterApplicationId)).resolves.toMatchObject({
         client_id: accountCenterApplicationId,
       });
-      await expect(findClient(id)).resolves.toMatchObject({ client_id: id });
+      await expect(findClient(id)).resolves.toMatchObject({
+        client_id: id,
+        grant_types: [grantType, GrantType.RefreshToken],
+      });
       expect(findApplicationById).not.toHaveBeenCalled();
     }
   );
@@ -341,7 +352,11 @@ describe('built-in client tenant isolation', () => {
     await expect(findClient(demoAppApplicationId)).resolves.toMatchObject({
       client_id: demoAppApplicationId,
     });
-    await expect(findClient(demoAppApplicationId)).resolves.toBeUndefined();
+    await expect(findClient(demoAppApplicationId)).resolves.toMatchObject({
+      client_id: demoAppApplicationId,
+      grant_types: [],
+      response_types: [],
+    });
     expect(findApplicationById).not.toHaveBeenCalled();
   });
 });

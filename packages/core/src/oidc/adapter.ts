@@ -199,13 +199,14 @@ export default function postgresAdapter(
           }
 
           const { enabled } = await getDemoAppsConfig(envSet.tenantId, queries);
-          if (!enabled) {
-            return;
-          }
+          const metadata =
+            id === demoAppApplicationId
+              ? buildDemoAppClientMetadata(envSet)
+              : buildDeviceDemoAppClientMetadata(envSet);
 
-          return id === demoAppApplicationId
-            ? buildDemoAppClientMetadata(envSet)
-            : buildDeviceDemoAppClientMetadata(envSet);
+          // UserInfo and introspection still need the client for previously issued access tokens.
+          // Clear both lists to prevent the provider from defaulting to the authorization code flow.
+          return enabled ? metadata : { ...metadata, grant_types: [], response_types: [] };
         }
         if (id === accountCenterApplicationId) {
           return buildAccountCenterClientMetadata(envSet);

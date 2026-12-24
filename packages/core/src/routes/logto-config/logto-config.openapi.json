@@ -566,7 +566,7 @@
       },
       "put": {
         "summary": "Update built-in demo app settings",
-        "description": "Enable or disable the built-in demo apps for this tenant. Disabling them makes the demo pages unavailable and prevents their OIDC clients from obtaining new tokens. Existing tokens are not revoked.",
+        "description": "Enable or disable the built-in demo apps for this tenant. Disabling them makes the demo pages unavailable and blocks new authorizations and token refreshes. Previously issued access tokens remain valid until they expire or are revoked.",
         "requestBody": {
           "content": {
             "application/json": {
