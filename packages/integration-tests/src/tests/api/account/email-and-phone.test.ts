@@ -124,7 +124,7 @@ describe('account (email and phone)', () => {
         updatePrimaryEmail(api, newEmail, verificationRecordId, 'new-verification-record-id'),
         {
           code: 'auth.unauthorized',
-          status: 400,
+          status: 401,
         }
       );
 
@@ -291,7 +291,7 @@ describe('account (email and phone)', () => {
 
       await expectRejects(deletePrimaryEmail(api, verificationRecordId), {
         code: 'auth.unauthorized',
-        status: 400,
+        status: 401,
       });
 
       await deleteDefaultTenantUser(user.id);
@@ -421,7 +421,7 @@ describe('account (email and phone)', () => {
 
       await expectRejects(deletePrimaryPhone(api, verificationRecordId), {
         code: 'auth.unauthorized',
-        status: 400,
+        status: 401,
       });
 
       await deleteDefaultTenantUser(user.id);
@@ -565,7 +565,7 @@ describe('account (email and phone)', () => {
 
       await expectRejects(deletePrimaryPhone(api, verificationRecordId), {
         code: 'auth.unauthorized',
-        status: 400,
+        status: 401,
       });
 
       await deleteDefaultTenantUser(user.id);

@@ -90,7 +90,7 @@
             "description": "The request body is invalid."
           },
           "401": {
-            "description": "Permission denied, recent user authentication is required to change the username."
+            "description": "Permission denied, recent user authentication is required to change the username or the access token does not include the `profile` scope (or the `custom_data` scope when updating custom data)."
           },
           "422": {
             "description": "The username is already in use."
@@ -152,6 +152,9 @@
         "responses": {
           "200": {
             "description": "The profile was updated successfully."
+          },
+          "401": {
+            "description": "Permission denied, the access token does not include the `profile` scope (or the `address` scope when updating the address)."
           }
         }
       }
@@ -349,7 +352,7 @@
             "description": "Permission denied, the application is a third-party application. The Account API only accepts mutations from first-party applications."
           },
           "401": {
-            "description": "Permission denied, recent user authentication is required."
+            "description": "Permission denied, recent user authentication is required or the access token does not include the `email` scope."
           }
         }
       },
@@ -365,7 +368,7 @@
             "description": "The request would remove the user's last identifier."
           },
           "401": {
-            "description": "Permission denied, recent user authentication is required."
+            "description": "Permission denied, recent user authentication is required or the access token does not include the `email` scope."
           }
         }
       }
@@ -402,7 +405,7 @@
             "description": "Permission denied, the application is a third-party application. The Account API only accepts mutations from first-party applications."
           },
           "401": {
-            "description": "Permission denied, recent user authentication is required."
+            "description": "Permission denied, recent user authentication is required or the access token does not include the `phone` scope."
           }
         }
       },
@@ -418,7 +421,7 @@
             "description": "The request would remove the user's last identifier."
           },
           "401": {
-            "description": "Permission denied, recent user authentication is required."
+            "description": "Permission denied, recent user authentication is required or the access token does not include the `phone` scope."
           }
         }
       }
