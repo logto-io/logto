@@ -1,6 +1,6 @@
 import { useContext } from 'react';
+import { Outlet } from 'react-router-dom';
 
-import SuspenseOutlet from '@/components/SuspenseOutlet';
 import { logtoCloud, TenantSettingsTabs } from '@/consts';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
@@ -57,7 +57,7 @@ function TenantSettings() {
           </>
         )}
       </TabNav>
-      <SuspenseOutlet />
+      <Outlet />
     </div>
   );
 }

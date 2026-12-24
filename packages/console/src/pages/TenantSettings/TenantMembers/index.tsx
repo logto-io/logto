@@ -1,11 +1,11 @@
 import classNames from 'classnames';
 import { startTransition, useContext, useState } from 'react';
+import { Outlet } from 'react-router-dom';
 import { useSWRConfig } from 'swr';
 
 import InvitationIcon from '@/assets/icons/invitation.svg?react';
 import MembersIcon from '@/assets/icons/members.svg?react';
 import PlusIcon from '@/assets/icons/plus.svg?react';
-import SuspenseOutlet from '@/components/SuspenseOutlet';
 import { TenantSettingsTabs } from '@/consts';
 import { isCloud } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
@@ -78,7 +78,7 @@ function TenantMembers() {
           )}
         </div>
       )}
-      <SuspenseOutlet />
+      <Outlet />
       {canInviteMember && (
         <InviteMemberModal
           isOpen={showInviteModal}

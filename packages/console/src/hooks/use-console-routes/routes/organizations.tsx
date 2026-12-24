@@ -2,16 +2,17 @@ import { condArray } from '@silverhand/essentials';
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
+import { lazyPanel } from '@/components/LazyComponent';
 import { OrganizationDetailsTabs } from '@/pages/OrganizationDetails/types';
 
 const Organizations = safeLazy(async () => import('@/pages/Organizations'));
 const OrganizationDetails = safeLazy(async () => import('@/pages/OrganizationDetails'));
-const MachineToMachine = safeLazy(
+const MachineToMachine = lazyPanel(
   async () => import('@/pages/OrganizationDetails/MachineToMachine')
 );
-const Members = safeLazy(async () => import('@/pages/OrganizationDetails/Members'));
-const Settings = safeLazy(async () => import('@/pages/OrganizationDetails/Settings'));
-const Branding = safeLazy(async () => import('@/pages/OrganizationDetails/Branding'));
+const Members = lazyPanel(async () => import('@/pages/OrganizationDetails/Members'));
+const Settings = lazyPanel(async () => import('@/pages/OrganizationDetails/Settings'));
+const Branding = lazyPanel(async () => import('@/pages/OrganizationDetails/Branding'));
 
 export const organizations: RouteObject = {
   path: 'organizations',

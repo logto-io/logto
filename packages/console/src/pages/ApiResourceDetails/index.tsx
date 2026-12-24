@@ -5,7 +5,7 @@ import classNames from 'classnames';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Trans, useTranslation } from 'react-i18next';
-import { useLocation, useParams } from 'react-router-dom';
+import { Outlet, useLocation, useParams } from 'react-router-dom';
 import useSWR from 'swr';
 
 import ApiResourceDark from '@/assets/icons/api-resource-dark.svg?react';
@@ -18,7 +18,6 @@ import DetailsPage from '@/components/DetailsPage';
 import DetailsPageHeader, { type MenuItem } from '@/components/DetailsPage/DetailsPageHeader';
 import Drawer from '@/components/Drawer';
 import PageMeta from '@/components/PageMeta';
-import SuspenseOutlet from '@/components/SuspenseOutlet';
 import { ApiResourceDetailsTabs } from '@/consts/page-tabs';
 import DeleteConfirmModal from '@/ds-components/DeleteConfirmModal';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
@@ -177,7 +176,7 @@ function ApiResourceDetails() {
               {t('api_resource_details.general_tab')}
             </TabNavItem>
           </TabNav>
-          <SuspenseOutlet
+          <Outlet
             context={
               {
                 resource: data,

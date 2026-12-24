@@ -1,14 +1,15 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
+import { lazyPanel } from '@/components/LazyComponent';
 import { UserDetailsTabs } from '@/consts/page-tabs';
 
 const AuditLogDetails = safeLazy(async () => import('@/pages/AuditLogDetails'));
 const UserDetails = safeLazy(async () => import('@/pages/UserDetails'));
-const UserLogs = safeLazy(async () => import('@/pages/UserDetails/UserLogs'));
-const UserOrganizations = safeLazy(async () => import('@/pages/UserDetails/UserOrganizations'));
-const UserRoles = safeLazy(async () => import('@/pages/UserDetails/UserRoles'));
-const UserSettings = safeLazy(async () => import('@/pages/UserDetails/UserSettings'));
+const UserLogs = lazyPanel(async () => import('@/pages/UserDetails/UserLogs'));
+const UserOrganizations = lazyPanel(async () => import('@/pages/UserDetails/UserOrganizations'));
+const UserRoles = lazyPanel(async () => import('@/pages/UserDetails/UserRoles'));
+const UserSettings = lazyPanel(async () => import('@/pages/UserDetails/UserSettings'));
 const Users = safeLazy(async () => import('@/pages/Users'));
 const SocialIdentityDetails = safeLazy(
   async () => import('@/pages/UserIdentityDetails/SocialIdentityDetails')

@@ -1,8 +1,23 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { lazy, Suspense } from 'react';
-import { Link, MemoryRouter, Route, Routes, useOutletContext } from 'react-router-dom';
+import { type lazy, Suspense } from 'react';
+import { Link, MemoryRouter, Outlet, Route, Routes, useOutletContext } from 'react-router-dom';
 
-import SuspenseOutlet from '.';
+import { createLazyComponent, lazyPanel } from '.';
+
+jest.mock('react-safe-lazy', () => ({
+  safeLazy: jest.requireActual<{ lazy: typeof lazy }>('react').lazy,
+}));
+
+it('uses the supplied fallback and forwards component props', async () => {
+  const lazyMessage = createLazyComponent(<span>Loading message</span>);
+  const Message = lazyMessage(async () => ({
+    default: ({ text }: { readonly text: string }) => <div>{text}</div>,
+  }));
+
+  render(<Message text="Ready" />);
+  expect(screen.getByText('Loading message')).not.toBeNull();
+  expect(await screen.findByText('Ready')).not.toBeNull();
+});
 
 function Roles() {
   const { name } = useOutletContext<{ name: string }>();
@@ -11,7 +26,7 @@ function Roles() {
 }
 
 it('keeps the parent visible while switching tabs and forwards the outlet context', async () => {
-  const LazyRoles = lazy(async () => ({ default: Roles }));
+  const LazyRoles = lazyPanel(async () => ({ default: Roles }));
 
   render(
     <MemoryRouter useTransitions={false}>
@@ -22,7 +37,7 @@ it('keeps the parent visible while switching tabs and forwards the outlet contex
               <>
                 <h1>User details</h1>
                 <Link to="/roles">Roles</Link>
-                <SuspenseOutlet context={{ name: 'Alex' }} />
+                <Outlet context={{ name: 'Alex' }} />
               </>
             }
           >

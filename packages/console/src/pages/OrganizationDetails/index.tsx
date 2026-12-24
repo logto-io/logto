@@ -6,7 +6,7 @@ import {
 } from '@logto/schemas';
 import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useParams } from 'react-router-dom';
+import { Outlet, useParams } from 'react-router-dom';
 import useSWR from 'swr';
 
 import Delete from '@/assets/icons/delete.svg?react';
@@ -16,7 +16,6 @@ import DetailsPage from '@/components/DetailsPage';
 import DetailsPageHeader from '@/components/DetailsPage/DetailsPageHeader';
 import Drawer from '@/components/Drawer';
 import PageMeta from '@/components/PageMeta';
-import SuspenseOutlet from '@/components/SuspenseOutlet';
 import ThemedIcon from '@/components/ThemedIcon';
 import DeleteConfirmModal from '@/ds-components/DeleteConfirmModal';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
@@ -143,7 +142,7 @@ function OrganizationDetails() {
                 {t('organizations.branding')}
               </TabNavItem>
             </TabNav>
-            <SuspenseOutlet
+            <Outlet
               context={
                 {
                   data: organization.data,
