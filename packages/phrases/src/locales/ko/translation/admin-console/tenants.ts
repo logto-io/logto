@@ -28,8 +28,6 @@ const tenants = {
     balance_description: '내장 SMS 서비스용 선불 크레딧입니다. 구매한 크레딧은 만료되지 않습니다.',
     top_up: '충전',
     amount: '추가할 크레딧 (USD)',
-    platform_fee: '플랫폼 수수료',
-    total: '세전 합계',
     checkout: '결제 계속하기',
     amount_error: '{{min}}에서 {{max}} 사이의 금액을 소수점 이하 두 자리까지 입력하세요.',
     checkout_pending: '결제가 아직 처리 중일 수 있습니다. 결제가 확인되면 잔액이 업데이트됩니다.',
@@ -50,8 +48,7 @@ const tenants = {
     pricing: 'SMS 지원 지역 및 요금',
     pricing_description:
       'Pro 및 Enterprise에서 SMS를 사용할 수 있습니다. 발송이 접수된 SMS마다 Twilio Verify 이용료와 통신사 전송료를 실비로 청구합니다. 설정 후 수신 지역을 활성화하세요.',
-    pricing_example:
-      '최소 충전 금액은 {{minimum}}입니다. 예를 들어 크레딧 {{credit}}에 플랫폼 수수료 {{fee}}를 더하면 세전 총액은 {{total}}입니다.',
+    minimum_top_up: '최소 충전 금액은 {{minimum}}입니다.',
     search_countries: '국가, 지역 또는 국가번호로 검색',
     enabled_count: '{{total}}개 활성화됨',
     enabled_count_unsaved: '{{total}}개 활성화됨(저장되지 않음)',

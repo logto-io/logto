@@ -30,8 +30,6 @@ const tenants = {
       'Prepaid credits for the built-in SMS service. Paid credits do not expire.',
     top_up: 'Top up',
     amount: 'Credits to add (USD)',
-    platform_fee: 'Platform fee',
-    total: 'Total before tax',
     checkout: 'Continue to payment',
     amount_error: 'Enter an amount between {{min}} and {{max}}, with up to two decimal places.',
     checkout_pending:
@@ -53,8 +51,7 @@ const tenants = {
     pricing: 'SMS coverage and pricing',
     pricing_description:
       'Pro and Enterprise unlock SMS. For each SMS accepted for sending, you pay the Twilio Verify fee and carrier delivery cost with no markup. Enable destinations after setup.',
-    pricing_example:
-      'Minimum top-up: {{minimum}}. For example, {{credit}} in credits plus a {{fee}} platform fee costs {{total}} before tax.',
+    minimum_top_up: 'Minimum top-up: {{minimum}}.',
     search_countries: 'Search by country, region, or calling code',
     enabled_count: '{{total}} enabled',
     enabled_count_unsaved: '{{total}} enabled (unsaved)',

@@ -28,8 +28,6 @@ const tenants = {
     balance_description: 'أرصدة مسبقة الدفع لخدمة SMS المدمجة. الأرصدة المدفوعة لا تنتهي صلاحيتها.',
     top_up: 'شحن الرصيد',
     amount: 'الرصيد المراد إضافته (USD)',
-    platform_fee: 'رسوم المنصة',
-    total: 'الإجمالي قبل الضريبة',
     checkout: 'المتابعة إلى الدفع',
     amount_error: 'أدخل مبلغًا بين {{min}} و{{max}}، بما لا يزيد عن منزلتين عشريتين.',
     checkout_pending:
@@ -51,8 +49,7 @@ const tenants = {
     pricing: 'تغطية الرسائل النصية وأسعارها',
     pricing_description:
       'تتيح خطتا Pro وEnterprise إرسال الرسائل النصية. تدفع عن كل رسالة تُقبل للإرسال رسوم Twilio Verify وتكلفة التوصيل لدى شركة الاتصالات دون أي زيادة. فعّل الوجهات بعد الإعداد.',
-    pricing_example:
-      'الحد الأدنى للشحن {{minimum}}. مثلًا، عند شراء رصيد بقيمة {{credit}} مع رسوم منصة بقيمة {{fee}}، تدفع {{total}} قبل الضريبة.',
+    minimum_top_up: 'الحد الأدنى للشحن {{minimum}}.',
     search_countries: 'البحث حسب البلد أو المنطقة أو رمز الاتصال',
     enabled_count: 'المفعّل: {{total}}',
     enabled_count_unsaved: 'المفعّل: {{total}} (غير محفوظ)',

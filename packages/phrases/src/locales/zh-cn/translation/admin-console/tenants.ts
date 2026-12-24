@@ -27,8 +27,6 @@ const tenants = {
     balance_description: '用于内置短信服务的预付额度。付费购买的额度不会过期。',
     top_up: '充值',
     amount: '充值额度（USD）',
-    platform_fee: '平台服务费',
-    total: '税前总额',
     checkout: '继续付款',
     amount_error: '请输入 {{min}} 至 {{max}} 之间的金额，最多保留两位小数。',
     checkout_pending: '付款可能仍在处理中。付款确认后，您的余额将会更新。',
@@ -49,8 +47,7 @@ const tenants = {
     pricing: '短信覆盖范围和价格',
     pricing_description:
       'Pro 和 Enterprise 套餐可使用短信服务。短信按服务商受理的条数计费，费用包括 Twilio Verify 验证费和运营商短信费，均按成本收取。配置后需启用目标国家或地区。',
-    pricing_example:
-      '最低充值金额为 {{minimum}}。例如，充值 {{credit}} 可获得等额点数，另加 {{fee}} 平台费，税前共支付 {{total}}。',
+    minimum_top_up: '最低充值金额为 {{minimum}}。',
     search_countries: '搜索国家、地区或电话区号',
     enabled_count: '已启用 {{total}} 个',
     enabled_count_unsaved: '已启用 {{total}} 个（未保存）',

@@ -27,8 +27,6 @@ const tenants = {
     balance_description: '用於內建簡訊服務的預付額度。付費購買的額度不會到期。',
     top_up: '儲值',
     amount: '儲值額度（USD）',
-    platform_fee: '平台服務費',
-    total: '稅前總額',
     checkout: '繼續付款',
     amount_error: '請輸入 {{min}} 至 {{max}} 之間的金額，最多保留兩位小數。',
     checkout_pending: '付款可能仍在處理中。付款確認後，您的餘額便會更新。',
@@ -49,8 +47,7 @@ const tenants = {
     pricing: '簡訊涵蓋範圍和價格',
     pricing_description:
       'Pro 和 Enterprise 方案可使用簡訊服務。簡訊依服務商受理的則數計費，費用包含 Twilio Verify 驗證費和電信業者的傳送費，均按成本收取。設定後需啟用目的地。',
-    pricing_example:
-      '最低儲值金額為 {{minimum}}。例如，儲值 {{credit}} 可獲得等額點數，加上 {{fee}} 平台費，稅前共支付 {{total}}。',
+    minimum_top_up: '最低儲值金額為 {{minimum}}。',
     search_countries: '搜尋國家、地區或電話區碼',
     enabled_count: '已啟用 {{total}} 個',
     enabled_count_unsaved: '已啟用 {{total}} 個（未儲存）',
