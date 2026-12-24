@@ -176,8 +176,6 @@ const renderWithList = (
   });
 
 describe('application list after a branding save', () => {
-  afterEach(resetMockEnv);
-
   const oldBranding = { logoUrl: 'https://example.com/old.png' };
   const newBranding = { logoUrl: 'https://example.com/new.png' };
 
@@ -189,7 +187,6 @@ describe('application list after a branding save', () => {
   ])(
     'shows $expected on return with cached branding $cached',
     async ({ isThirdParty, cached, expected }) => {
-      mockEnv({ isDevFeaturesEnabled: true });
       const app = { ...application, isThirdParty };
       const mutate = mockExperience({ ...emptyData, branding: cached ?? oldBranding });
       const branding = isThirdParty ? newBranding : {};
@@ -225,12 +222,7 @@ describe('application list after a branding save', () => {
     }
   );
 
-  it.each([
-    { enabled: true, query: '' },
-    { enabled: false, query: '' },
-    { enabled: false, query: '&includeBranding=true' },
-  ])('skips list refresh for enabled=$enabled, query=$query', async ({ enabled, query }) => {
-    mockEnv({ isDevFeaturesEnabled: enabled });
+  it.each(['', '&includeBranding=false'])('skips list refresh for ?page=1%s', async (query) => {
     const mutate = mockExperience({ ...emptyData, branding: oldBranding });
     mockPut.mockReturnValue({ json: async () => emptyData });
     const fetcher = jest.fn(async () => [[application], 1]);

@@ -4,8 +4,9 @@ import {
   ManagementApiScope,
   readOnlyAccessHeader,
 } from '@logto/schemas';
+import { type OpenAPIV3 } from 'openapi-types';
 
-import { authedAdminApi, authedAdminTenantApi } from '#src/api/api.js';
+import { adminTenantApi, authedAdminApi, authedAdminTenantApi } from '#src/api/api.js';
 import { setApplicationSignInExperience } from '#src/api/application-sign-in-experience.js';
 import { createApplication, deleteApplication, getApplications } from '#src/api/application.js';
 import { createSamlApplication, deleteSamlApplication } from '#src/api/saml-application.js';
@@ -14,7 +15,7 @@ import {
   createScopedM2mClient,
   expectForbiddenWithRequiredScopes,
 } from '#src/helpers/management-api-scopes.js';
-import { devFeatureDisabledTest, devFeatureTest, randomString } from '#src/utils.js';
+import { randomString } from '#src/utils.js';
 
 const branding = {
   favicon: 'https://example.com/favicon.ico',
@@ -35,7 +36,24 @@ afterEach(async () => {
   applicationIds.clear();
 });
 
-devFeatureTest.describe('application list branding', () => {
+describe('application list branding', () => {
+  it('documents the branding option and image fields', async () => {
+    const { paths } = await adminTenantApi
+      .get('.well-known/management.openapi.json')
+      .json<OpenAPIV3.Document>();
+    const operation = paths['/api/applications']?.get;
+
+    expect(operation?.parameters).toContainEqual(
+      expect.objectContaining({ name: 'includeBranding', in: 'query', required: false })
+    );
+    for (const field of Object.keys(branding)) {
+      expect(operation?.responses['200']).toHaveProperty(
+        `content.application/json.schema.items.properties.branding.properties.${field}`,
+        { type: 'string', format: 'url' }
+      );
+    }
+  });
+
   it('adds only saved images and preserves list order', async () => {
     const name = randomString();
     const branded = await createApp(name + '-branded');
@@ -177,12 +195,4 @@ devFeatureTest.describe('application list branding', () => {
       await reader.cleanUp();
     }
   });
-});
-
-devFeatureDisabledTest.it('ignores includeBranding on application lists', async () => {
-  const app = await createApp(randomString());
-  await setApplicationSignInExperience(app.id, { branding });
-  const params = { search: app.id, includeBranding: 'true' };
-  await expect(getApplications(undefined, params)).resolves.toEqual([app]);
-  await expect(getApplications(undefined, { ...params, page: '1' })).resolves.toEqual([app]);
 });

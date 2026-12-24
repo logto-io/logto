@@ -152,32 +152,29 @@ function Branding({ application, isActive }: Props) {
 
       void mutate(response);
 
-      // DEV: Application list icons
-      if (isDevFeaturesEnabled) {
-        // The list is unmounted during edits, so revalidation alone leaves the old icon cached.
-        void mutateGlobal<[ApplicationWithBranding[], number, boolean?]>(
-          (key) =>
-            typeof key === 'string' &&
-            key.startsWith('api/applications?') &&
-            new URLSearchParams(key.split('?')[1]).get('includeBranding') === 'true',
-          (page) => {
-            if (!page) {
-              return;
-            }
-
-            const [applications, ...pagination] = page;
-            return [
-              applications.map((app) =>
-                // Core can omit branding even if the Console requested it.
-                app.id === application.id && app.branding !== undefined
-                  ? { ...app, branding: response.branding }
-                  : app
-              ),
-              ...pagination,
-            ];
+      // The list is unmounted during edits, so revalidation alone leaves the old icon cached.
+      void mutateGlobal<[ApplicationWithBranding[], number, boolean?]>(
+        (key) =>
+          typeof key === 'string' &&
+          key.startsWith('api/applications?') &&
+          new URLSearchParams(key.split('?')[1]).get('includeBranding') === 'true',
+        (page) => {
+          if (!page) {
+            return;
           }
-        );
-      }
+
+          const [applications, ...pagination] = page;
+          return [
+            applications.map((app) =>
+              // Core can omit branding even if the Console requested it.
+              app.id === application.id && app.branding !== undefined
+                ? { ...app, branding: response.branding }
+                : app
+            ),
+            ...pagination,
+          ];
+        }
+      );
 
       toast.success(t('general.saved'));
     })

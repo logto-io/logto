@@ -4,7 +4,6 @@ import { createMockPool, createMockQueryResult, sql } from '@silverhand/slonik';
 import { mockApplication } from '#src/__mocks__/index.js';
 import koaReadOnlyAccess from '#src/middleware/koa-read-only-access.js';
 import createApplicationSignInExperienceQueries from '#src/queries/application-sign-in-experience.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createRequester, expectSqlAssert, type QueryType } from '#src/utils/test-utils.js';
 
@@ -36,8 +35,6 @@ const setup = () => {
   });
   return { request, findApplications, countApplications, query };
 };
-
-afterEach(resetDevFeaturesEnabled);
 
 it('loads only the page IDs in one branding query', async () => {
   const { request, findApplications, countApplications, query } = setup();
@@ -109,13 +106,5 @@ it.each([
   await request.get('/applications?' + params).expect(400);
   expect(findApplications).not.toHaveBeenCalled();
   expect(countApplications).not.toHaveBeenCalled();
-  expect(query).not.toHaveBeenCalled();
-});
-
-it('ignores the opt-in when application list icons are disabled', async () => {
-  setDevFeaturesEnabled(false);
-  const { request, query } = setup();
-  const response = await request.get('/applications?page=1&includeBranding=true').expect(200);
-  expect(response.body[0]).not.toHaveProperty('branding');
   expect(query).not.toHaveBeenCalled();
 });

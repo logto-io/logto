@@ -121,10 +121,7 @@ export default function applicationRoutes<T extends ManagementApiRouter>(
         excludeRoleId: string().optional(),
         excludeOrganizationId: string().optional(),
         isThirdParty: z.union([z.literal('true'), z.literal('false')]).optional(),
-        // DEV: Application list icons
-        ...(EnvSet.values.isDevFeaturesEnabled && {
-          includeBranding: z.enum(['true', 'false']).optional(),
-        }),
+        includeBranding: z.enum(['true', 'false']).optional(),
       }),
       response: applicationResponseGuard.extend({ branding: brandingGuard.optional() }).array(),
       status: [200, 400],
