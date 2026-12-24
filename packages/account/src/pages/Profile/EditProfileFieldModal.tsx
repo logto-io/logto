@@ -171,7 +171,7 @@ const EditProfileFieldForm = ({ field, userInfo, onClose, onUpdated }: FormProps
           <CloseIcon />
         </button>
       </div>
-      <form noValidate onSubmit={onSubmit}>
+      <form onSubmit={onSubmit}>
         <div className={styles.content}>
           {fields.map((editableField, index) => (
             <Controller
@@ -246,14 +246,6 @@ const EditProfileFieldForm = ({ field, userInfo, onClose, onUpdated }: FormProps
                     autoFocus={index === 0}
                     name={editableField.name}
                     label={editableField.label}
-                    type={
-                      editableField.type === CustomProfileFieldType.Number
-                        ? 'number'
-                        : editableField.type === CustomProfileFieldType.Url
-                          ? 'url'
-                          : 'text'
-                    }
-                    step={editableField.type === CustomProfileFieldType.Number ? 'any' : undefined}
                     required={editableField.required}
                     value={getProfileValue(value)}
                     description={editableField.description}
