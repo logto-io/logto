@@ -5,6 +5,7 @@ import {
   type LogtoOidcConfigKeyType,
   type AccessTokenJwtCustomizer,
   type CimdConfig,
+  type DemoAppsConfig,
   type ClientCredentialsJwtCustomizer,
   type JwtCustomizerConfigs,
   type JwtCustomizerTestRequestBody,
@@ -28,6 +29,12 @@ const tenantCacheInvalidationDelay = 2000;
 const waitForTenantCacheInvalidation = async () => {
   await waitFor(tenantCacheInvalidationDelay);
 };
+
+export const getDemoAppsConfig = async () =>
+  authedAdminApi.get('configs/demo-apps').json<DemoAppsConfig>();
+
+export const updateDemoAppsConfig = async (config: DemoAppsConfig) =>
+  authedAdminApi.put('configs/demo-apps', { json: config }).json<DemoAppsConfig>();
 
 export const getAdminConsoleConfig = async () =>
   authedAdminApi.get('configs/admin-console').json<AdminConsoleData>();

@@ -45,7 +45,7 @@
     flex-shrink: 0;
   }
 
-  .deviceFlowTryDemoButton {
+  .deviceFlowTryDemoButton:enabled {
     background: var(--color-success-60);
     color: var(--color-static-white);
     border: none;
@@ -60,7 +60,7 @@
       background: var(--color-success-50);
     }
 
-    &:not(:disabled):not(:active):hover {
+    &:not(:active):hover {
       background: var(--color-success-70);
     }
   }

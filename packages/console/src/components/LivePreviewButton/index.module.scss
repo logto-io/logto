@@ -2,6 +2,6 @@
   color: var(--color-text-secondary);
 }
 
-.disabledDefaultIcon {
+button:disabled .defaultIcon {
   color: var(--color-neutral-70);
 }
