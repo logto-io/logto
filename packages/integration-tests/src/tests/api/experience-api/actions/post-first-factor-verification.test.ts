@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Action scenarios share the gated Action helper and fixtures. */
 import { createServer } from 'node:http';
 
 import {
@@ -40,11 +41,8 @@ const webhookHost = process.env.WEBHOOK_HOST_FOR_APP ?? '127.0.0.1';
 
 const createActionGate = async () => {
   // eslint-disable-next-line no-use-extend-native/no-use-extend-native -- `Promise.withResolvers` is standard since ES2024.
-  const start = Promise.withResolvers<void>();
-  // eslint-disable-next-line no-use-extend-native/no-use-extend-native -- `Promise.withResolvers` is standard since ES2024.
   const release = Promise.withResolvers<void>();
   const server = createServer((_request, response) => {
-    start.resolve();
     void (async () => {
       await release.promise;
       response.writeHead(200);
@@ -59,9 +57,26 @@ const createActionGate = async () => {
   const address = server.address();
   assert(address && typeof address !== 'string', new Error('Missing action gate address'));
 
+  const waitForRequests = async (count: number) => {
+    await new Promise<void>((resolve) => {
+      const watchNext = (remaining: number) => {
+        if (remaining === 0) {
+          resolve();
+          return;
+        }
+
+        server.once('request', () => {
+          watchNext(remaining - 1);
+        });
+      };
+
+      watchNext(count);
+    });
+  };
+
   return {
     endpoint: `http://${webhookHost}:${address.port}`,
-    started: start.promise,
+    waitForRequests,
     release: () => {
       release.resolve();
     },
@@ -76,7 +91,7 @@ const createActionGate = async () => {
   };
 };
 
-const resetDuringActionScript = (endpoint: string, onlyIfNoPassword: boolean) => `
+const gatedUpdateUserScript = (endpoint: string, onlyIfNoPassword: boolean) => `
   const runAction = async ({ event }) => {
     if (!event.user) {
       return;
@@ -321,7 +336,7 @@ describe('action: post first factor verification', () => {
   it('should keep a password set while the action runs when onlyIfNoPassword is set', async () => {
     const gate = await createActionGate();
     await upsertAction(actionKey, {
-      script: resetDuringActionScript(gate.endpoint, true),
+      script: gatedUpdateUserScript(gate.endpoint, true),
       enabled: true,
     });
 
@@ -337,12 +352,13 @@ describe('action: post first factor verification', () => {
 
     try {
       const client = await initExperienceClient();
+      const requestsArrived = gate.waitForRequests(1);
       const signIn = client.verifyPassword({
         identifier: { type: SignInIdentifier.Username, value: username },
         password: legacyPassword,
       });
 
-      await gate.started;
+      await requestsArrived;
       await updateUserPassword(user.id, newPassword);
       gate.release();
 
@@ -378,7 +394,7 @@ describe('action: post first factor verification', () => {
   it('should overwrite a password set while the action runs when onlyIfNoPassword is omitted', async () => {
     const gate = await createActionGate();
     await upsertAction(actionKey, {
-      script: resetDuringActionScript(gate.endpoint, false),
+      script: gatedUpdateUserScript(gate.endpoint, false),
       enabled: true,
     });
 
@@ -394,12 +410,13 @@ describe('action: post first factor verification', () => {
 
     try {
       const client = await initExperienceClient();
+      const requestsArrived = gate.waitForRequests(1);
       const signIn = client.verifyPassword({
         identifier: { type: SignInIdentifier.Username, value: username },
         password: legacyPassword,
       });
 
-      await gate.started;
+      await requestsArrived;
       await updateUserPassword(user.id, newPassword);
       gate.release();
 
@@ -420,4 +437,66 @@ describe('action: post first factor verification', () => {
       await trySafe(deleteUser(user.id));
     }
   });
+
+  it('should complete two concurrent first sign-ins when onlyIfNoPassword is set', async () => {
+    const gate = await createActionGate();
+    await upsertAction(actionKey, {
+      script: gatedUpdateUserScript(gate.endpoint, true),
+      enabled: true,
+    });
+
+    const username = generateUsername();
+    const legacyPassword = generatePassword();
+    const user = await createUserByAdmin({
+      username,
+      name: 'Local Profile',
+      customData: { local: true },
+      profile: { nickname: 'local' },
+    });
+
+    try {
+      const firstClient = await initExperienceClient();
+      const secondClient = await initExperienceClient();
+      const requestsArrived = gate.waitForRequests(2);
+      const firstSignIn = firstClient.verifyPassword({
+        identifier: { type: SignInIdentifier.Username, value: username },
+        password: legacyPassword,
+      });
+      const secondSignIn = secondClient.verifyPassword({
+        identifier: { type: SignInIdentifier.Username, value: username },
+        password: legacyPassword,
+      });
+
+      await requestsArrived;
+      gate.release();
+
+      const [first, second] = await Promise.all([firstSignIn, secondSignIn]);
+      expect(first.verificationId).toBeTruthy();
+      expect(second.verificationId).toBeTruthy();
+
+      const completedSignIns = [
+        [firstClient, first.verificationId],
+        [secondClient, second.verificationId],
+      ] as const;
+
+      await Promise.all(
+        completedSignIns.map(async ([client, verificationId]) => {
+          await client.identifyUser({ verificationId });
+          const { redirectTo } = await client.submitInteraction();
+          await expect(processSession(client, redirectTo)).resolves.toBe(user.id);
+          await logoutClient(client);
+        })
+      );
+
+      const stored = await getUser(user.id);
+      expect(stored.name).toBe('Migrated From Legacy');
+      expect(stored.customData).toMatchObject({ legacySynced: true });
+      expect(stored.profile).toMatchObject({ nickname: 'legacy-synced' });
+    } finally {
+      await gate.close();
+      await trySafe(deleteUser(user.id));
+    }
+  });
 });
+
+/* eslint-enable max-lines */

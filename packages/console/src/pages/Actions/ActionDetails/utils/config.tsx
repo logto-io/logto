@@ -38,7 +38,7 @@ const defaultActionUser: ActionUser = {
     familyName: 'Doe',
     givenName: 'Jane',
   },
-  hasPassword: true,
+  hasPassword: false,
 };
 
 const defaultPostSignInUser: JwtCustomizerUserContext = {
