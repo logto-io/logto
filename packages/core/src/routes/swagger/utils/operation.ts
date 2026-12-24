@@ -6,7 +6,7 @@ import { type IMiddleware } from 'koa-router';
 import { type OpenAPIV3 } from 'openapi-types';
 
 import { EnvSet } from '#src/env-set/index.js';
-import { smokeTestHeader } from '#src/libraries/sign-in-experience/captcha.js';
+import { captchaTestAuthorizationHeader } from '#src/libraries/sign-in-experience/captcha.js';
 import { type WithGuardConfig, isGuardMiddleware } from '#src/middleware/koa-guard.js';
 import {
   isManagementApiPermissionMiddleware,
@@ -241,7 +241,7 @@ export const buildPaths = (
 
   const paths = new Map(pathMap);
   const parameter: OpenAPIV3.ParameterObject = {
-    name: smokeTestHeader,
+    name: captchaTestAuthorizationHeader,
     in: 'header',
     schema: { type: 'string', format: 'jwt' },
     description:

@@ -10,10 +10,11 @@ import type { Context } from 'koa';
 import { EnvSet } from '#src/env-set/index.js';
 import type { LogEntry } from '#src/middleware/koa-audit-log.js';
 
-const issuer = 'https://token.actions.githubusercontent.com';
-export const smokeTestHeader = 'X-Logto-Smoke-Test';
+export const captchaTestAuthorizationHeader = 'logto-captcha-test-authorization';
+
+const githubActionsIssuer = 'https://token.actions.githubusercontent.com';
 // Share the signing key cache across requests. jose only fetches keys on verification.
-const githubKeys = createRemoteJWKSet(new URL('/.well-known/jwks', issuer));
+const githubKeys = createRemoteJWKSet(new URL('/.well-known/jwks', githubActionsIssuer));
 
 export type CaptchaRequestContext = Pick<Context, 'get' | 'set'>;
 
@@ -37,7 +38,7 @@ const getTrustedRunId = async (token: string) => {
 
   try {
     const { payload } = await jwtVerify(token, githubKeys, {
-      issuer,
+      issuer: githubActionsIssuer,
       audience: new URL('/smoke-test', trust.origin).href,
       algorithms: ['RS256'],
       requiredClaims: ['exp'],
@@ -70,7 +71,7 @@ export const resolveCaptchaProvider = async (
     return provider;
   }
 
-  const token = ctx.get(smokeTestHeader);
+  const token = ctx.get(captchaTestAuthorizationHeader);
   if (!token) {
     return provider;
   }

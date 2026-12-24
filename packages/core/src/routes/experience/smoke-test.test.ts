@@ -30,9 +30,9 @@ import { createContextWithRouteParameters, createRequester } from '#src/utils/te
 import experienceRoutes from './index.js';
 
 const { jest } = import.meta;
-const issuer = 'https://token.actions.githubusercontent.com';
+const githubActionsIssuer = 'https://token.actions.githubusercontent.com';
 const adminEndpoint = 'https://example.com';
-const header = 'X-Logto-Smoke-Test';
+const header = 'logto-captcha-test-authorization';
 const repository = 'example/app';
 const reference = 'refs/heads/release/test';
 const workflow = 'smoke.yml';
@@ -44,7 +44,7 @@ const { publicKey, privateKey } = await generateKeyPair('RS256');
 const publicJwk = await exportJWK(publicKey);
 const sign = async (overrides: JWTPayload = {}) =>
   new SignJWT({
-    iss: issuer,
+    iss: githubActionsIssuer,
     aud: `${adminEndpoint}/smoke-test`,
     exp: Math.floor(Date.now() / 1000) + 300,
     repository,
@@ -106,7 +106,7 @@ const configure = (options: NodeJS.ProcessEnv = {}) => {
 
 beforeAll(() => {
   jest.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
-    if (String(input) === `${issuer}/.well-known/jwks`) {
+    if (String(input) === `${githubActionsIssuer}/.well-known/jwks`) {
       return Response.json({ keys: [publicJwk] });
     }
 
