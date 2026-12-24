@@ -5,7 +5,7 @@ import {
   type ApplicationApiResponse,
   type ApplicationSignInExperience,
 } from '@logto/schemas';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useForm, FormProvider, useFormContext } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -99,43 +99,106 @@ function BrandingCardFields({ application, isAppLevelSieEnabled }: BrandingCardF
 }
 
 function Branding({ application, isActive }: Props) {
-  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const { getDocumentationUrl } = useDocumentationUrl();
+  const { data, error, mutate } = useApplicationSignInExperienceSWR(application.id);
+  const { data: sieData, error: sieError, mutate: sieMutate } = useSignInExperienceSWR();
+  const onRetryFetch = useCallback(() => {
+    void mutate();
+    void sieMutate();
+  }, [mutate, sieMutate]);
 
-  const formMethods = useForm<ApplicationSignInExperienceForm>({
-    defaultValues: {
+  const hasSavedColor = Boolean(data && Object.values(data.color).some(Boolean));
+  const isColorInherited = !application.isThirdParty && !hasSavedColor;
+  const initialValues = useMemo((): ApplicationSignInExperienceForm => {
+    // DEV: App-level terms configuration. Show tenant colors without saving them as overrides.
+    const defaultColor = isDevFeaturesEnabled
+      ? sieData && getInitialApplicationColor(sieData.color)
+      : {
+          primaryColor: defaultPrimaryColor,
+          darkPrimaryColor: generateDarkColor(defaultPrimaryColor),
+        };
+
+    return {
       tenantId: application.tenantId,
       applicationId: application.id,
-      isAppLevelSieEnabled: application.isThirdParty,
-      branding: emptyBranding,
-      color: {},
-    },
-  });
+      branding: { ...emptyBranding, ...data?.branding },
+      color: (isColorInherited ? defaultColor : data?.color) ?? {},
+      termsOfUseUrl: data?.termsOfUseUrl ?? '',
+      privacyPolicyUrl: data?.privacyPolicyUrl ?? '',
+      agreeToTermsPolicy: data?.agreeToTermsPolicy ?? null,
+      customCss: data?.customCss ?? '',
+      displayName: data?.displayName ?? '',
+      isAppLevelSieEnabled: application.isThirdParty || hasAppLevelOverrides(data ?? {}),
+    };
+  }, [
+    application.id,
+    application.isThirdParty,
+    application.tenantId,
+    data,
+    isColorInherited,
+    sieData,
+  ]);
 
+  if ((!data && !error) || (!sieData && !sieError)) {
+    return <FormCardSkeleton />;
+  }
+
+  if (error && error.status !== 404) {
+    return <RequestDataError error={error} onRetry={onRetryFetch} />;
+  }
+
+  return (
+    <BrandingForm
+      key={application.id}
+      application={application}
+      isActive={isActive}
+      initialValues={initialValues}
+      isColorInherited={isColorInherited}
+      mutate={mutate}
+    />
+  );
+}
+
+type BrandingFormProps = Props & {
+  readonly initialValues: ApplicationSignInExperienceForm;
+  readonly isColorInherited: boolean;
+  readonly mutate: ReturnType<typeof useApplicationSignInExperienceSWR>['mutate'];
+};
+
+function BrandingForm({
+  application,
+  isActive,
+  initialValues,
+  isColorInherited,
+  mutate,
+}: BrandingFormProps) {
+  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const { getDocumentationUrl } = useDocumentationUrl();
+  const formMethods = useForm<ApplicationSignInExperienceForm>({ defaultValues: initialValues });
   const {
     handleSubmit,
     register,
     reset,
     watch,
-    setValue,
-    formState: { isDirty, isSubmitting },
+    formState: { defaultValues, isDirty, isSubmitting },
   } = formMethods;
 
   const api = useApi();
   const { mutate: mutateGlobal } = useSWRConfig();
 
-  const { data, error, mutate } = useApplicationSignInExperienceSWR(application.id);
-  const { data: sieData, error: sieError, mutate: sieMutate } = useSignInExperienceSWR();
+  useEffect(() => {
+    if (!isDirty) {
+      reset(initialValues);
+    }
+  }, [initialValues, isDirty, reset]);
 
-  const isApplicationSieLoading = !data && !error;
-  const isSieLoading = !sieData && !sieError;
-  const isLoading = isApplicationSieLoading || isSieLoading;
+  // Compare against the colors shown when editing started, even if the tenant refreshes.
+  const inheritedColor = isColorInherited ? defaultValues?.color : undefined;
   const formData = watch();
-  const { isAppLevelSieEnabled, color } = formData;
+  const { isAppLevelSieEnabled } = formData;
   const isMissingOverrides = isMissingAppLevelOverrides(
     formData,
     application.isThirdParty,
-    sieData?.color
+    inheritedColor
   );
 
   const onSubmit = handleSubmit(
@@ -146,10 +209,11 @@ function Branding({ application, isActive }: Props) {
 
       const response = await api
         .put(`api/applications/${application.id}/sign-in-experience`, {
-          json: formatFormToSubmitData(data, application.isThirdParty, sieData?.color),
+          json: formatFormToSubmitData(data, application.isThirdParty, inheritedColor),
         })
         .json<ApplicationSignInExperience>();
 
+      reset(data);
       void mutate(response);
 
       // DEV: Application list icons
@@ -182,53 +246,6 @@ function Branding({ application, isActive }: Props) {
       toast.success(t('general.saved'));
     })
   );
-
-  const onRetryFetch = useCallback(() => {
-    void mutate();
-    void sieMutate();
-  }, [mutate, sieMutate]);
-
-  useEffect(() => {
-    if (!data) {
-      return;
-    }
-
-    reset({
-      ...data,
-      branding: { ...emptyBranding, ...data.branding },
-      isAppLevelSieEnabled: application.isThirdParty || hasAppLevelOverrides(data),
-    });
-  }, [application.isThirdParty, data, reset]);
-
-  // When enabling the app-level sign-in experience for the first time, seed the color fields with
-  // the current tenant colors so a terms-only override does not replace the omni brand color.
-  useEffect(() => {
-    if (!isAppLevelSieEnabled || Object.values(color).some(Boolean)) {
-      return;
-    }
-
-    // App-level terms configuration is still in development.
-    if (isDevFeaturesEnabled) {
-      if (sieData) {
-        setValue('color', getInitialApplicationColor(sieData.color));
-      }
-
-      return;
-    }
-
-    setValue('color', {
-      primaryColor: defaultPrimaryColor,
-      darkPrimaryColor: generateDarkColor(defaultPrimaryColor),
-    });
-  }, [color, isAppLevelSieEnabled, setValue, sieData]);
-
-  if (isLoading) {
-    return <FormCardSkeleton />;
-  }
-
-  if (error && error.status !== 404) {
-    return <RequestDataError error={error} onRetry={onRetryFetch} />;
-  }
 
   return (
     <>
