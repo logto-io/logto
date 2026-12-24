@@ -1,7 +1,6 @@
 import resources from '@logto/phrases';
 import { type ConnectorFactoryResponse } from '@logto/schemas';
-import { assert } from '@silverhand/essentials';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import i18next from 'i18next';
 import { Profiler } from 'react';
 import Modal from 'react-modal';
@@ -11,6 +10,7 @@ import { AppDataContext } from '@/contexts/AppDataProvider';
 import {
   createMockConnectorFactory,
   emailSyncSwitch,
+  getEmailSyncField,
   loadConnectorTranslations,
 } from '@/test-utils/connector';
 import { type EnvTestUtils } from '@/test-utils/env';
@@ -37,13 +37,6 @@ jest.mock('@/ds-components/CodeEditor', () => ({ __esModule: true, default: () =
 jest.mock('@/scss/modal.module.scss', () => ({}));
 
 const appData = { tenantEndpoint: new URL('https://tenant.example.com') };
-
-const getEmailSyncField = (label: string) => {
-  const field = screen.getByText(label).closest<HTMLElement>('.field');
-  assert(field, new Error('Missing email sync field'));
-
-  return within(field);
-};
 
 const renderGuide = (factory: ConnectorFactoryResponse) => {
   const onClose = jest.fn();
@@ -76,6 +69,18 @@ beforeAll(loadConnectorTranslations);
 
 beforeEach(() => {
   mockPost.mockClear();
+});
+
+it('shows the email sync switch once in General settings', () => {
+  renderGuide(createMockConnectorFactory());
+  const block = screen.getByText(emailSyncSwitch.label).closest('.block');
+  expect(block?.textContent).toContain('general_setting');
+});
+
+it('omits email sync when the connector has no switch', () => {
+  renderGuide(createMockConnectorFactory({ formItems: [] }));
+  expect(screen.queryByText(emailSyncSwitch.label)).toBeNull();
+  expect(screen.queryByText(warning)).toBeNull();
 });
 
 it('uses the English switch and Amazon help from the Console', () => {

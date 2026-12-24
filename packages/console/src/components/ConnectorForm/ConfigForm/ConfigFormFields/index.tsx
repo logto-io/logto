@@ -23,7 +23,7 @@ import styles from './index.module.scss';
 
 type Props = {
   readonly formItems: ConnectorConfigFormItem[];
-  readonly isEmailSyncWarningEnabled: boolean;
+  readonly isEmailSyncWarningEnabled?: boolean;
 };
 
 function ConfigFormFields({ formItems, isEmailSyncWarningEnabled }: Props) {
