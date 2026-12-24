@@ -5,6 +5,8 @@ import type Router from 'koa-router';
 import { type IMiddleware } from 'koa-router';
 import { type OpenAPIV3 } from 'openapi-types';
 
+import { EnvSet } from '#src/env-set/index.js';
+import { captchaTestAuthorizationHeader } from '#src/libraries/sign-in-experience/captcha.js';
 import { type WithGuardConfig, isGuardMiddleware } from '#src/middleware/koa-guard.js';
 import {
   isManagementApiPermissionMiddleware,
@@ -226,4 +228,38 @@ export const groupRoutesByPath = (routes: RouteObject[]) => {
   }
 
   return { pathMap, tags };
+};
+
+/** Document the smoke test header only on the configured origin. */
+export const buildPaths = (
+  pathMap: Map<string, OpenAPIV3.PathItemObject>,
+  origin: string | undefined
+) => {
+  if (!origin || origin !== EnvSet.smokeTestTrust?.origin) {
+    return Object.fromEntries(pathMap);
+  }
+
+  const paths = new Map(pathMap);
+  const parameter: OpenAPIV3.ParameterObject = {
+    name: captchaTestAuthorizationHeader,
+    in: 'header',
+    schema: { type: 'string', format: 'jwt' },
+    description:
+      'GitHub Actions OIDC token for a trusted smoke test. Send it on both the settings and interaction requests to use Turnstile test keys. Missing or invalid tokens leave the configured keys in use.',
+  };
+  for (const [path, method] of [
+    ['/api/.well-known/sign-in-exp', 'get'],
+    ['/api/.well-known/experience', 'get'],
+    ['/api/experience', 'put'],
+  ] as const) {
+    const item = paths.get(path);
+    const operation = item?.[method];
+    if (operation) {
+      paths.set(path, {
+        ...item,
+        [method]: { ...operation, parameters: [...(operation.parameters ?? []), parameter] },
+      });
+    }
+  }
+  return Object.fromEntries(paths);
 };

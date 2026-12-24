@@ -1,9 +1,43 @@
 import path from 'node:path';
 
 import { adminTenantId } from '@logto/schemas';
-import type { GlobalValues } from '@logto/shared';
+import { ConsoleLog, type GlobalValues } from '@logto/shared';
 import type { Optional } from '@silverhand/essentials';
 import { deduplicate, trySafe } from '@silverhand/essentials';
+import { z } from 'zod';
+
+import { safeParseJson } from '#src/utils/json.js';
+
+const smokeTestTrustGuard = z
+  .object({
+    repositoryId: z.string().regex(/^[1-9]\d*$/),
+    workflow: z.string().regex(/^[\w.-]+\.ya?ml$/),
+  })
+  .strict();
+
+/** Validate the smoke test configuration once at startup, without logging its contents. */
+export const loadSmokeTestTrust = ({
+  isCloud,
+  smokeTestGithubTrust,
+  adminUrlSet,
+}: GlobalValues) => {
+  if (!isCloud || !smokeTestGithubTrust) {
+    return;
+  }
+
+  const trust = smokeTestTrustGuard.safeParse(safeParseJson(smokeTestGithubTrust));
+  // The implicit localhost URL can also use HTTPS. Never derive the token audience from it.
+  const endpoint = process.env.ADMIN_ENDPOINT ? trySafe(() => adminUrlSet.endpoint) : undefined;
+  if (trust.success && endpoint?.protocol === 'https:') {
+    return { ...trust.data, origin: endpoint.origin };
+  }
+
+  new ConsoleLog('env-set').warn(
+    trust.success
+      ? 'Ignoring SMOKE_TEST_GITHUB_TRUST because ADMIN_ENDPOINT must be an HTTPS URL.'
+      : 'Ignoring invalid SMOKE_TEST_GITHUB_TRUST. Expected JSON with a numeric repositoryId string and a workflow filename.'
+  );
+};
 
 export const getTenantEndpoint = (
   id: string,
