@@ -12,10 +12,10 @@ export type Props = {
 
 const Checkbox = ({ disabled, size = 'default', ...rest }: Props, ref: Ref<HTMLInputElement>) => {
   return (
-    <span className={styles.checkbox}>
+    <div className={styles.checkbox}>
       <input type="checkbox" disabled={disabled} {...rest} ref={ref} readOnly />
       <CheckboxIcon className={classNames(styles.icon, size === 'small' && styles.small)} />
-    </span>
+    </div>
   );
 };
 

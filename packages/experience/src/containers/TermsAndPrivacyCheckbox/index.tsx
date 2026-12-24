@@ -46,10 +46,10 @@ const TermsAndPrivacyCheckbox = ({ className }: Props) => {
           ' ': toggle,
         })}
       />
-      <span className={styles.content}>
+      <div className={styles.content}>
         {prefix}
         <TermsLinks inline termsOfUseUrl={termsOfUseUrl} privacyPolicyUrl={privacyPolicyUrl} />
-      </span>
+      </div>
     </label>
   );
 };
