@@ -15,6 +15,7 @@ import useApplicationSignInExperienceSWR from './use-application-sign-in-experie
 const mockPut = jest.fn<unknown, [string, { json: ApplicationSignInExperienceCreate }]>();
 const matchingColors = { primaryColor: '#123456', darkPrimaryColor: '#abcdef' };
 const mockTenantData = { color: { ...matchingColors, isDarkModeEnabled: true } };
+const mockTenantExperience = jest.fn(() => ({ data: mockTenantData, mutate: jest.fn() }));
 
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/scss/modal.module.scss', () => ({}));
@@ -52,14 +53,22 @@ jest.mock('@/components/UnsavedChangesAlertModal', () => ({
   __esModule: true,
   default: () => null,
 }));
-jest.mock('./NonThirdPartyBrandingForm', () => ({ __esModule: true, default: () => null }));
+jest.mock('@/components/ImageInputs/LogoAndFavicon', () => ({
+  __esModule: true,
+  default: () => null,
+}));
+jest.mock('@/components/CustomCssEditorField', () => ({ __esModule: true, default: () => null }));
+jest.mock('@/ds-components/ColorPicker', () => ({
+  __esModule: true,
+  default: (props: React.ComponentProps<'input'>) => <input type="color" {...props} />,
+}));
 jest.mock('./use-application-sign-in-experience-swr', () => ({
   __esModule: true,
   default: jest.fn(),
 }));
 jest.mock('./use-sign-in-experience-swr', () => ({
   __esModule: true,
-  default: () => ({ data: mockTenantData, mutate: jest.fn() }),
+  default: () => mockTenantExperience(),
 }));
 
 const application: ApplicationApiResponse = {
@@ -101,14 +110,87 @@ const renderBranding = (data: ApplicationSignInExperience) => {
 const getSaveButton = () =>
   screen.getByRole<HTMLButtonElement>('button', { name: 'admin_console.general.save_changes' });
 const getTermsInput = () => screen.getAllByRole<HTMLInputElement>('textbox')[0]!;
+const getActiveActionBar = () => getSaveButton().closest('[data-submit-action-bar-active]');
 
 describe('app-level sign-in experience switch', () => {
   beforeEach(() => {
     mockEnv({ isDevFeaturesEnabled: true });
+    jest.mocked(useApplicationSignInExperienceSWR).mockReturnValue({
+      data: emptyData,
+      error: undefined,
+      isValidating: false,
+      isLoading: false,
+      mutate: jest.fn(),
+    });
+    mockTenantExperience.mockReturnValue({ data: mockTenantData, mutate: jest.fn() });
     mockPut.mockReset().mockReturnValue({ json: async () => emptyData });
   });
 
   afterEach(resetMockEnv);
+
+  it('hides the action bar after reverting a terms edit with inherited colors', () => {
+    const termsOfUseUrl = 'https://example.com/terms';
+    renderBranding({ ...emptyData, termsOfUseUrl });
+
+    fireEvent.change(getTermsInput(), { target: { value: 'https://example.com/new' } });
+    expect(getActiveActionBar()).not.toBeNull();
+    fireEvent.change(getTermsInput(), { target: { value: termsOfUseUrl } });
+    expect(getActiveActionBar()).toBeNull();
+  });
+
+  it.each([200, 404])('stays clean after toggling on and off with no overrides (%i)', (status) => {
+    if (status === 404) {
+      jest.mocked(useApplicationSignInExperienceSWR).mockReturnValue({
+        data: undefined,
+        error: { status, name: 'RequestError', message: 'Not found' },
+        isValidating: false,
+        isLoading: false,
+        mutate: jest.fn(),
+      });
+    }
+    render(<Branding isActive application={application} />);
+
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(screen.getByDisplayValue(matchingColors.primaryColor)).toBeTruthy();
+    expect(screen.getByDisplayValue(matchingColors.darkPrimaryColor)).toBeTruthy();
+    expect(getActiveActionBar()).not.toBeNull();
+    expect(getSaveButton().disabled).toBe(true);
+    fireEvent.click(screen.getByRole('checkbox'));
+    expect(getActiveActionBar()).toBeNull();
+  });
+
+  it('does not save tenant colors when editing a third-party display name', async () => {
+    render(<Branding isActive application={{ ...application, isThirdParty: true }} />);
+
+    fireEvent.change(screen.getByPlaceholderText(application.name), {
+      target: { value: 'New name' },
+    });
+    fireEvent.click(getSaveButton());
+    await waitFor(() => {
+      expect(mockPut).toHaveBeenCalledTimes(1);
+    });
+    expect(mockPut.mock.calls[0]?.[1].json.color).toEqual({});
+  });
+
+  it('keeps unsaved terms and color inheritance when the tenant colors refresh', async () => {
+    const { rerender } = render(<Branding isActive application={application} />);
+    fireEvent.click(screen.getByRole('checkbox'));
+    const termsOfUseUrl = 'https://example.com/new';
+    fireEvent.change(getTermsInput(), { target: { value: termsOfUseUrl } });
+
+    mockTenantExperience.mockReturnValue({
+      data: { color: { ...mockTenantData.color, primaryColor: '#ff0000' } },
+      mutate: jest.fn(),
+    });
+    rerender(<Branding isActive application={application} />);
+
+    expect(getTermsInput().value).toBe(termsOfUseUrl);
+    fireEvent.click(getSaveButton());
+    await waitFor(() => {
+      expect(mockPut).toHaveBeenCalledTimes(1);
+    });
+    expect(mockPut.mock.calls[0]?.[1].json.color).toEqual({});
+  });
 
   it.each([
     { source: 'explicit colors matching the tenant', color: matchingColors },

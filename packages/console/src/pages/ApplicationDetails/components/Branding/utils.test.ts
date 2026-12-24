@@ -29,7 +29,7 @@ const tenantColor = {
   darkPrimaryColor: '#abcdef',
   isDarkModeEnabled: true,
 };
-const seededColor = getInitialApplicationColor(tenantColor);
+const inheritedColor = getInitialApplicationColor(tenantColor);
 
 describe('formatFormToSubmitData', () => {
   beforeEach(() => {
@@ -85,20 +85,20 @@ describe('formatFormToSubmitData', () => {
     expect(formatFormToSubmitData(baseFormData, true)).not.toHaveProperty('agreeToTermsPolicy');
   });
 
-  it('clears a seeded tenant color instead of persisting it as an app-level override', () => {
+  it('does not persist inherited tenant colors as an app-level override', () => {
     const result = formatFormToSubmitData(
-      { ...baseFormData, color: seededColor, seededColor },
-      false
+      { ...baseFormData, color: inheritedColor },
+      false,
+      inheritedColor
     );
 
     expect(result.color).toEqual({});
-    expect(result).not.toHaveProperty('seededColor');
   });
 
   it('keeps a customized app color', () => {
     const color = { primaryColor: '#654321', darkPrimaryColor: tenantColor.darkPrimaryColor };
 
-    expect(formatFormToSubmitData({ ...baseFormData, color, seededColor }, false).color).toEqual(
+    expect(formatFormToSubmitData({ ...baseFormData, color }, false, inheritedColor).color).toEqual(
       color
     );
   });
@@ -107,14 +107,15 @@ describe('formatFormToSubmitData', () => {
     mockEnv({ isDevFeaturesEnabled: false });
 
     expect(
-      formatFormToSubmitData({ ...baseFormData, color: seededColor, seededColor }, false).color
-    ).toEqual(seededColor);
+      formatFormToSubmitData({ ...baseFormData, color: inheritedColor }, false, inheritedColor)
+        .color
+    ).toEqual(inheritedColor);
   });
 
   it('does not clear the color for third-party applications', () => {
     expect(
-      formatFormToSubmitData({ ...baseFormData, color: seededColor, seededColor }, true).color
-    ).toEqual(seededColor);
+      formatFormToSubmitData({ ...baseFormData, color: inheritedColor }, true, inheritedColor).color
+    ).toEqual(inheritedColor);
   });
 });
 
