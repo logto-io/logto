@@ -82,7 +82,7 @@ const application_details = {
     'Refresh 토큰이 만료되어 무효화되기 전까지 새로운 Access 토큰을 요청하는 데 사용할 수 있는 기간입니다.',
   grant_ttl: '권한 부여(Grant) 유효 기간(TTL, 일)',
   grant_ttl_tip:
-    'Refresh 토큰 회전이 활성화된 경우에도 이 애플리케이션의 사용자 권한 부여(Grant)가 유효한 최대 기간입니다. 새로 생성되는 Grant에만 적용되며, 기간을 줄여도 기존 Grant가 단축되거나 취소되지 않습니다. Refresh 토큰의 실질적인 수명은 Grant TTL, Refresh 토큰 TTL, 세션 바인딩, 명시적 취소 중 가장 먼저 도달하는 조건에 의해 제한됩니다. 브라우저에 활성 OIDC 세션이 유지되는 동안 Grant TTL은 주기적인 대화형 재인증을 강제하지 않습니다.',
+    'Refresh 토큰 회전이 활성화된 경우에도 이 애플리케이션의 사용자 권한 부여(Grant)가 유효한 최대 기간입니다. 새 Grant에만 적용되며, 비워 두면 기본값인 180일이 사용됩니다. <a>자세히 보기</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     '싱글 페이지 애플리케이션에서는 Refresh 토큰 회전 시 만료 시간이 연장되지 않으므로, Refresh 토큰은 여전히 Refresh 토큰 TTL이 지나면 만료됩니다.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:

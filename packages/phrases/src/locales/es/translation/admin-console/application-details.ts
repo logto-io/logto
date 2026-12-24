@@ -83,7 +83,7 @@ const application_details = {
     'La duración durante la cual un token de refresco puede ser utilizado para solicitar nuevos tokens de acceso antes de que expire y se vuelva inválido.',
   grant_ttl: 'Tiempo de vida (TTL) de la concesión en días',
   grant_ttl_tip:
-    'La duración máxima durante la cual una concesión de autorización de usuario permanece válida para esta aplicación, incluso cuando la rotación de tokens de refresco está habilitada. Se aplica solo a nuevas concesiones: acortarla no acorta ni revoca las concesiones existentes. La vida útil efectiva del token de refresco está limitada por lo que ocurra primero: TTL de la concesión, TTL del token de refresco, vinculación a la sesión o revocación explícita. El TTL de la concesión no exige una reautenticación interactiva periódica mientras exista una sesión OIDC activa en el navegador.',
+    'La duración máxima durante la cual una concesión de autorización de usuario permanece válida para esta aplicación, incluso con la rotación de tokens de refresco habilitada. Se aplica solo a nuevas concesiones; déjelo en blanco para usar el valor predeterminado de 180 días. <a>Más información</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'Para aplicaciones de una sola página, la rotación de tokens de refresco no extiende la expiración, por lo que los tokens de refresco siguen expirando tras el TTL del token de refresco.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:

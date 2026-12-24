@@ -84,7 +84,7 @@ const application_details = {
     'Die Zeitdauer, für die ein Auffrischungstoken verwendet werden kann, um neue Zugriffstoken anzufordern, bevor es abläuft und ungültig wird.',
   grant_ttl: 'Grant-Gültigkeitsdauer (TTL) in Tagen',
   grant_ttl_tip:
-    'Die maximale Dauer, für die eine Benutzerautorisierungs-Grant für diese Anwendung gültig bleibt, selbst wenn die Rotation von Auffrischungstoken aktiviert ist. Gilt nur für neue Grants – eine Verkürzung verkürzt oder widerruft keine bestehenden Grants. Die effektive Lebensdauer eines Auffrischungstokens wird durch das zuerst eintretende Ereignis begrenzt: Grant-TTL, Auffrischungstoken-TTL, Sitzungsbindung oder expliziter Widerruf. Die Grant-TTL erzwingt keine periodische interaktive erneute Authentifizierung, solange eine aktive Browser-OIDC-Sitzung besteht.',
+    'Die maximale Dauer, für die ein Benutzerautorisierungs-Grant für diese Anwendung gültig bleibt, selbst bei aktivierter Rotation von Auffrischungstoken. Gilt nur für neue Grants; leer lassen, um den Standardwert von 180 Tagen zu verwenden. <a>Erfahren Sie mehr</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'Bei Single-Page-Anwendungen verlängert die Rotation von Auffrischungstoken die Ablaufzeit nicht, sodass Auffrischungstoken weiterhin nach der Auffrischungstoken-TTL ablaufen.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:

@@ -83,7 +83,7 @@ const application_details = {
     'Okres, przez który można używać tokena odświeżania do żądania nowych tokenów dostępu, zanim wygaśnie i zostanie unieważniony.',
   grant_ttl: 'Czas życia (TTL) zgody autoryzacyjnej w dniach',
   grant_ttl_tip:
-    'Maksymalny czas ważności zgody autoryzacyjnej użytkownika dla tej aplikacji, nawet gdy włączona jest rotacja tokenów odświeżania. Dotyczy wyłącznie nowych zgód — skrócenie tej wartości nie skraca ani nie unieważnia istniejących zgód. Rzeczywisty czas życia tokena odświeżania jest ograniczony przez to, co nastąpi najpierw: TTL zgody, TTL tokena odświeżania, powiązanie z sesją lub jawne unieważnienie. TTL zgody nie wymusza okresowego interaktywnego ponownego uwierzytelniania, dopóki istnieje aktywna sesja OIDC w przeglądarce.',
+    'Maksymalny czas ważności zgody autoryzacyjnej użytkownika dla tej aplikacji, nawet przy włączonej rotacji tokenów odświeżania. Dotyczy wyłącznie nowych zgód; pozostaw puste, aby użyć domyślnej wartości 180 dni. <a>Dowiedz się więcej</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'W przypadku aplikacji jednostronicowych (SPA) rotacja tokenów odświeżania nie przedłuża ich wygasania, więc tokeny odświeżania nadal wygasają po upływie ich TTL.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:

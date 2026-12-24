@@ -82,7 +82,7 @@ const application_details = {
     'The duration for which a refresh token can be used to request new access tokens before it expires and becomes invalid.',
   grant_ttl: 'Grant time to live (TTL) in days',
   grant_ttl_tip:
-    'The maximum duration a user authorization grant stays valid for this application, even when refresh token rotation is enabled. Applies to new grants only—shortening it does not shorten or revoke existing grants. Effective refresh token lifetime is bounded by whichever occurs first: Grant TTL, Refresh Token TTL, session binding, or explicit revocation. Grant TTL does not enforce periodic interactive reauthentication while an active browser OIDC session exists.',
+    'The maximum duration a user authorization grant stays valid for this application, even with refresh token rotation enabled. Applies to new grants only; leave blank to use the 180-day default. <a>Learn more</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'For single-page applications, refresh token rotation does not extend expiration, so refresh tokens still expire after the refresh token TTL.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:

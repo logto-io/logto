@@ -82,7 +82,7 @@ const application_details = {
     'Yenileme belirtecinin süresi dolup geçersiz hale gelmeden önce yeni erişim belirteçleri talep etmek için kullanılabileceği süre.',
   grant_ttl: 'İzin (Grant) geçerlilik süresi (TTL), gün cinsinden',
   grant_ttl_tip:
-    'Yenileme belirteci döndürme etkin olsa bile, bu uygulama için bir kullanıcı yetkilendirme izninin geçerli kalacağı maksimum süre. Yalnızca yeni izinler için geçerlidir; bu süreyi kısaltmak mevcut izinleri kısaltmaz veya iptal etmez. Etkin yenileme belirteci ömrü, önce hangisi gerçekleşirse onunla sınırlanır: Grant TTL, Yenileme Belirteci TTL, oturum bağlamı veya açık iptal. Tarayıcıda etkin bir OIDC oturumu bulunduğu sürece Grant TTL periyodik etkileşimli yeniden kimlik doğrulaması zorunlu kılmaz.',
+    'Yenileme belirteci döndürme etkin olsa bile, bu uygulama için bir kullanıcı yetkilendirme izninin geçerli kalacağı maksimum süre. Yalnızca yeni izinler için geçerlidir; 180 günlük varsayılan değeri kullanmak için boş bırakın. <a>Daha fazlasını öğrenin</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'Tek sayfalık uygulamalarda (SPA) yenileme belirteci döndürme süresi uzatmadığından, yenileme belirteçleri yine yenileme belirteci TTL süresinin ardından sona erer.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:
