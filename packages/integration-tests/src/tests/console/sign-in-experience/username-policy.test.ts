@@ -2,27 +2,17 @@ import { defaultUsernamePolicy } from '@logto/schemas';
 import { type ElementHandle } from 'puppeteer';
 
 import { deleteUser, getSignInExperience, updateSignInExperience } from '#src/api/index.js';
-import { logtoConsoleUrl as logtoConsoleUrlString } from '#src/constants.js';
 import { createUserByAdmin } from '#src/helpers/index.js';
 import {
   expectModalWithTitle,
   expectToClickModalAction,
-  expectToClickNavTab,
-  goToAdminConsole,
   waitForToast,
 } from '#src/ui-helpers/index.js';
-import { appendPathname, expectNavigation, generateUsername } from '#src/utils.js';
+import { generateUsername } from '#src/utils.js';
+
+import { navigateToSignInExperience, setupSignInExperienceSuite } from './helpers.js';
 
 await page.setViewport({ width: 1920, height: 1080 });
-
-const logtoConsoleUrl = new URL(logtoConsoleUrlString);
-
-const goToSignUpAndSignInTab = async () => {
-  await expectNavigation(
-    page.goto(appendPathname('/console/sign-in-experience', logtoConsoleUrl).href)
-  );
-  await expectToClickNavTab(page, 'Sign-up and sign-in');
-};
 
 const openUsernamePolicyModal = async () => {
   await expect(page).toClick('div[class$=entry] button', { text: 'Manage' });
@@ -51,16 +41,7 @@ const setLengthInput = async (input: ElementHandle<HTMLInputElement>, value: str
 };
 
 describe('sign-in experience (username policy)', () => {
-  beforeAll(async () => {
-    await goToAdminConsole();
-    await goToSignUpAndSignInTab();
-  });
-
-  afterAll(async () => {
-    // Restore the default policy so other tests on the shared tenant are unaffected. (The conflict
-    // test deletes its own seeded users in a `finally`.)
-    await updateSignInExperience({ usernamePolicy: defaultUsernamePolicy });
-  });
+  setupSignInExperienceSuite({ tab: 'Sign-up and sign-in' });
 
   it('opens the username policy modal from the Manage button', async () => {
     await openUsernamePolicyModal();
@@ -125,7 +106,7 @@ describe('sign-in experience (username policy)', () => {
 
     try {
       // Reload so the modal seeds the case-sensitive policy we just set.
-      await goToSignUpAndSignInTab();
+      await navigateToSignInExperience({ tab: 'Sign-up and sign-in' });
       await openUsernamePolicyModal();
 
       // Toggle the case-sensitive Switch off (the only Switch in the modal); this triggers the

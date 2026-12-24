@@ -1,8 +1,12 @@
 import { logtoConsoleUrl as logtoConsoleUrlString } from '#src/constants.js';
-import { goToAdminConsole } from '#src/ui-helpers/index.js';
-import { expectNavigation, appendPathname, waitFor } from '#src/utils.js';
+import { waitFor } from '#src/utils.js';
 
-import { waitForFormCard, expectToSelectColor, expectToSaveSignInExperience } from './helpers.js';
+import {
+  waitForFormCard,
+  expectToSelectColor,
+  expectToSaveSignInExperience,
+  setupSignInExperienceSuite,
+} from './helpers.js';
 
 const defaultPrimaryColor = '#6139F6';
 const testPrimaryColor = '#5B4D8E';
@@ -12,22 +16,9 @@ await page.setViewport({ width: 1920, height: 1080 });
 describe('sign-in experience: branding', () => {
   const logtoConsoleUrl = new URL(logtoConsoleUrlString);
 
-  beforeAll(async () => {
-    await goToAdminConsole();
-  });
+  setupSignInExperienceSuite({ showGuide: true });
 
-  it('navigate to sign-in experience page', async () => {
-    await expectNavigation(
-      page.goto(appendPathname('/console/sign-in-experience', logtoConsoleUrl).href)
-    );
-
-    await expect(page).toMatchElement(
-      'div[class$=main] div[class$=container] div[class$=cardTitle] div[class$=titleEllipsis]',
-      {
-        text: 'Sign-in & account',
-      }
-    );
-
+  it('complete the welcome guide', async () => {
     // Start & finish guide
     await expect(page).toClick('div[class$=container] div[class$=content] button span', {
       text: 'Get started',

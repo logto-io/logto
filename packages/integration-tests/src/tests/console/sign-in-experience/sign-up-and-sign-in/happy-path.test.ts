@@ -1,18 +1,7 @@
-import { logtoConsoleUrl as logtoConsoleUrlString } from '#src/constants.js';
-import { expectToClickNavTab, goToAdminConsole } from '#src/ui-helpers/index.js';
-import { expectNavigation, appendPathname, waitFor } from '#src/utils.js';
+import { waitFor } from '#src/utils.js';
 
-import { expectToSaveSignInExperience, waitForFormCard } from '../helpers.js';
+import { expectToSaveSignInExperience, setupSignInExperienceSuite } from '../helpers.js';
 
-import {
-  expectToDeletePasswordlessConnector,
-  expectToSetupPasswordlessConnector,
-  testSendgridConnector,
-  testTwilioConnector,
-  expectToSetupSocialConnector,
-  testAppleConnector,
-  expectToDeleteSocialConnector,
-} from './connector-setup-helpers.js';
 import {
   cleanUpSignInAndSignUpIdentifiers,
   expectToAddSignInMethod,
@@ -27,40 +16,7 @@ import {
 await page.setViewport({ width: 1920, height: 1080 });
 
 describe('sign-in experience(happy path): sign-up and sign-in', () => {
-  const logtoConsoleUrl = new URL(logtoConsoleUrlString);
-
-  beforeAll(async () => {
-    await goToAdminConsole();
-    // Email connector
-    await expectToSetupPasswordlessConnector(page, testSendgridConnector);
-    // SMS connector
-    await expectToSetupPasswordlessConnector(page, testTwilioConnector);
-    // Social connector
-    await expectToSetupSocialConnector(page, testAppleConnector);
-  });
-
-  afterAll(async () => {
-    await expectToDeletePasswordlessConnector(page, testSendgridConnector);
-    await expectToDeletePasswordlessConnector(page, testTwilioConnector);
-    await expectToDeleteSocialConnector(page, testAppleConnector);
-  });
-
-  it('navigate to sign-in experience page', async () => {
-    await expectNavigation(
-      page.goto(appendPathname('/console/sign-in-experience', logtoConsoleUrl).href)
-    );
-
-    // Land on branding tab by default
-    expect(page.url()).toBe(new URL(`console/sign-in-experience/branding`, logtoConsoleUrl).href);
-  });
-
-  it('navigate to sign-up and sign-in tab', async () => {
-    await expectToClickNavTab(page, 'Sign-up and sign-in');
-
-    await waitForFormCard(page, 'SIGN UP');
-    await waitForFormCard(page, 'SIGN IN');
-    await waitForFormCard(page, 'SOCIAL SIGN-IN');
-  });
+  setupSignInExperienceSuite({ withConnectors: true, tab: 'Sign-up and sign-in' });
 
   describe('email as sign-up identifier', () => {
     beforeAll(async () => {
