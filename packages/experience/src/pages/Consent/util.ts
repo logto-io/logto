@@ -40,19 +40,38 @@ export const getOrganizationConsentStatus = ({
   return missingResourceScopes?.length ? 'new_permissions_requested' : 'consented';
 };
 
-/** The same resource can appear under both new and already approved permissions. */
-export const getScopeNamesByResource = (groups: readonly MissingResourceScopes[] = []) => {
-  const result = new Map<string, string[]>();
+/** Insert pending permissions first so APIs with only prior approvals come last. */
+export const mergeResourceScopes = (
+  missingResourceScopes: readonly MissingResourceScopes[] = [],
+  consentedResourceScopes: readonly MissingResourceScopes[] = []
+) => {
+  const groups = new Map(
+    missingResourceScopes.map(({ resource, scopes }) => [
+      resource.indicator,
+      { resource, scopes: scopes.map((scope) => ({ ...scope, isConsented: false })) },
+    ])
+  );
 
-  for (const {
-    resource: { indicator },
-    scopes,
-  } of groups) {
-    result.set(indicator, [...(result.get(indicator) ?? []), ...scopes.map(({ name }) => name)]);
+  for (const { resource, scopes } of consentedResourceScopes) {
+    const pending = groups.get(resource.indicator)?.scopes ?? [];
+    groups.set(resource.indicator, {
+      resource,
+      scopes: [...pending, ...scopes.map((scope) => ({ ...scope, isConsented: true }))],
+    });
   }
 
-  return Object.fromEntries(result);
+  return Array.from(groups.values());
 };
+
+export const getScopeNamesByResource = (
+  missingResourceScopes?: readonly MissingResourceScopes[],
+  consentedResourceScopes?: readonly MissingResourceScopes[]
+) =>
+  Object.fromEntries(
+    mergeResourceScopes(missingResourceScopes, consentedResourceScopes).map(
+      ({ resource, scopes }) => [resource.indicator, scopes.map(({ name }) => name)]
+    )
+  );
 
 /**
  * Filter out empty resource scope groups and sort organization scopes (`ReservedResource.Organization`)
