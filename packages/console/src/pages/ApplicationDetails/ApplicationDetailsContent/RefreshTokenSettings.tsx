@@ -9,11 +9,13 @@ import { Trans, useTranslation } from 'react-i18next';
 import FormCard from '@/components/FormCard';
 import RefreshTokenTtlField from '@/components/RefreshTokenTtlField';
 import { isDevFeaturesEnabled } from '@/consts/env';
+import { applicationGrantTtl } from '@/consts/external-links';
 import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
 import Switch from '@/ds-components/Switch';
 import TextInput from '@/ds-components/TextInput';
 import TextLink from '@/ds-components/TextLink';
+import useDocumentationUrl from '@/hooks/use-documentation-url';
 
 import styles from './index.module.scss';
 import {
@@ -36,6 +38,7 @@ function GrantTtlField({ applicationType }: GrantTtlFieldProps) {
     formState: { errors },
   } = useFormContext<ApplicationForm>();
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const { getDocumentationUrl } = useDocumentationUrl();
 
   const grantTtlErrorMessage = t('errors.number_should_be_between_inclusive', {
     min: minGrantTtl,
@@ -50,7 +53,24 @@ function GrantTtlField({ applicationType }: GrantTtlFieldProps) {
   });
 
   return (
-    <FormField title="application_details.grant_ttl" tip={t('application_details.grant_ttl_tip')}>
+    <FormField
+      title="application_details.grant_ttl"
+      tip={(closeTipHandler) => (
+        <Trans
+          components={{
+            a: (
+              <TextLink
+                targetBlank="noopener"
+                href={getDocumentationUrl(applicationGrantTtl)}
+                onClick={closeTipHandler}
+              />
+            ),
+          }}
+        >
+          {t('application_details.grant_ttl_tip')}
+        </Trans>
+      )}
+    >
       <TextInput
         {...register('customClientMetadata.grantTtlInDays', {
           setValueAs: parseOptionalGrantTtlInput,

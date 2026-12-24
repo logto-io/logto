@@ -84,7 +84,7 @@ const application_details = {
     'A duração para a qual um token de atualização pode ser usado para solicitar novos tokens de acesso antes de expirar e se tornar inválido.',
   grant_ttl: 'Tempo de vida (TTL) da concessão em dias',
   grant_ttl_tip:
-    'A duração máxima em que uma concessão de autorização de usuário permanece válida para este aplicativo, mesmo com a rotação de tokens de atualização ativada. Aplica-se apenas a novas concessões — reduzi-la não encurta nem revoga concessões existentes. O tempo de vida efetivo do token de atualização é limitado pelo que ocorrer primeiro: TTL da concessão, TTL do token de atualização, vinculação à sessão ou revogação explícita. O TTL da concessão não impõe reautenticação interativa periódica enquanto houver uma sessão OIDC ativa no navegador.',
+    'A duração máxima em que uma concessão de autorização de usuário permanece válida para este aplicativo, mesmo com a rotação de tokens de atualização ativada. Aplica-se apenas a novas concessões; deixe em branco para usar o padrão de 180 dias. <a>Saiba mais</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'Para aplicativos de página única (SPA), a rotação de tokens de atualização não estende a expiração, portanto os tokens de atualização ainda expiram após o TTL do token de atualização.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:

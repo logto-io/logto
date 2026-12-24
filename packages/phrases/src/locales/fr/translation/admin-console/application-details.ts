@@ -84,7 +84,7 @@ const application_details = {
     "La durée pendant laquelle un Refresh Token peut être utilisé pour demander de nouveaux jetons d'accès avant qu'il n'expire et devienne invalide.",
   grant_ttl: "Durée de vie (TTL) de l'autorisation en jours",
   grant_ttl_tip:
-    "La durée maximale pendant laquelle une autorisation utilisateur reste valide pour cette application, même lorsque la rotation du Refresh Token est activée. S'applique uniquement aux nouvelles autorisations : la raccourcir ne raccourcit ni ne révoque les autorisations existantes. La durée de vie effective d'un Refresh Token est limitée par le premier événement atteint : TTL de l'autorisation, TTL du Refresh Token, liaison à la session ou révocation explicite. Le TTL de l'autorisation n'impose pas de réauthentification interactive périodique tant qu'une session OIDC active existe dans le navigateur.",
+    "La durée maximale pendant laquelle une autorisation utilisateur reste valide pour cette application, même lorsque la rotation du Refresh Token est activée. S'applique uniquement aux nouvelles autorisations ; laissez vide pour utiliser la valeur par défaut de 180 jours. <a>En savoir plus</a>",
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'Pour les applications monopages (SPA), la rotation du Refresh Token ne prolonge pas son expiration ; les Refresh Tokens expirent donc toujours après leur TTL.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:

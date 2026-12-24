@@ -78,7 +78,7 @@ const application_details = {
   refresh_token_ttl_tip: 'Refresh Token 在失效之前可用來取得新的訪問令牌的持續時間。',
   grant_ttl: '授權（Grant）有效期（天）',
   grant_ttl_tip:
-    '即使啟用了 Refresh Token 輪換，使用者對此應用程式的授權（Grant）保持有效的最長時間。僅對新建立的授權生效，縮短此值不會縮短或撤銷現有授權。Refresh Token 的實際有效時長取決於以下最先觸發的條件：授權有效期、Refresh Token 有效期、工作階段綁定或明確撤銷。當瀏覽器存在有效的 OIDC 工作階段時，授權有效期不會強制要求定期互動式重新驗證。',
+    '使用者對此應用程式的授權（Grant）保持有效的最長時間（即使啟用了 Refresh Token 輪換）。僅對新授權生效，留空則使用預設值 180 天。<a>了解更多</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     '對於單頁應用程式（SPA），Refresh Token 輪換不會延長到期時間，因此 Refresh Token 仍會在 Refresh Token 有效期後過期。',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:

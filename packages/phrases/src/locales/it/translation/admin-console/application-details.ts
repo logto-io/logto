@@ -83,7 +83,7 @@ const application_details = {
     'La durata per cui un token di aggiornamento può essere utilizzato per richiedere nuovi access token prima che scada e diventi non valido.',
   grant_ttl: 'Durata (TTL) della concessione in giorni',
   grant_ttl_tip:
-    "La durata massima per cui una concessione di autorizzazione dell'utente rimane valida per questa applicazione, anche quando la rotazione del token di aggiornamento è abilitata. Si applica solo alle nuove concessioni: ridurla non accorcia né revoca le concessioni esistenti. La durata effettiva del token di aggiornamento è limitata dal primo evento che si verifica: TTL della concessione, TTL del token di aggiornamento, vincolo di sessione o revoca esplicita. Il TTL della concessione non impone la riautenticazione interattiva periodica finché esiste una sessione OIDC attiva nel browser.",
+    "La durata massima per cui una concessione di autorizzazione dell'utente rimane valida per questa applicazione, anche con la rotazione del token di aggiornamento abilitata. Si applica solo alle nuove concessioni; lascia vuoto per usare il valore predefinito di 180 giorni. <a>Ulteriori informazioni</a>",
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'Per le applicazioni a pagina singola, la rotazione del token di aggiornamento non ne estende la scadenza, quindi i token di aggiornamento scadono comunque dopo il loro TTL.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:

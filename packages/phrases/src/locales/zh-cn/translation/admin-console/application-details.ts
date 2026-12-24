@@ -78,7 +78,7 @@ const application_details = {
   refresh_token_ttl_tip: '可用于请求新访问令牌的刷新令牌在过期之前的时间段。',
   grant_ttl: '授权（Grant）有效期（天）',
   grant_ttl_tip:
-    '即使启用了刷新令牌轮换，用户对此应用的授权（Grant）保持有效的最长时间。仅对新创建的授权生效，缩短该值不会缩短或撤销已有授权。刷新令牌的实际有效时长取决于以下最先触发的条件：授权有效期、刷新令牌有效期、会话绑定或显式撤销。当浏览器存在有效的 OIDC 会话时，授权有效期不会强制要求定期交互式重新认证。',
+    '用户对此应用的授权（Grant）保持有效的最长时间（即使启用了刷新令牌轮换）。仅对新授权生效，留空则使用默认值 180 天。<a>了解更多</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     '对于单页应用（SPA），刷新令牌轮换不会延长过期时间，因此刷新令牌仍会在刷新令牌有效期后过期。',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:
