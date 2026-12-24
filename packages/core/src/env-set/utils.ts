@@ -8,10 +8,12 @@ import { z } from 'zod';
 
 import { safeParseJson } from '#src/utils/json.js';
 
+const workflowFilenameGuard = z.string().regex(/^[\w.-]+\.ya?ml$/);
 const smokeTestTrustGuard = z
   .object({
     repositoryId: z.string().regex(/^[1-9]\d*$/),
-    workflow: z.string().regex(/^[\w.-]+\.ya?ml$/),
+    workflow: workflowFilenameGuard,
+    allowedCallers: workflowFilenameGuard.array().optional(),
   })
   .strict();
 
@@ -34,8 +36,8 @@ export const loadSmokeTestTrust = ({
 
   new ConsoleLog('env-set').warn(
     trust.success
-      ? 'Ignoring SMOKE_TEST_GITHUB_TRUST because ADMIN_ENDPOINT must be an HTTPS URL.'
-      : 'Ignoring invalid SMOKE_TEST_GITHUB_TRUST. Expected JSON with a numeric repositoryId string and a workflow filename.'
+      ? 'Ignoring `SMOKE_TEST_GITHUB_TRUST` because `ADMIN_ENDPOINT` must be an HTTPS URL.'
+      : 'Ignoring invalid `SMOKE_TEST_GITHUB_TRUST`. Check the JSON format and configuration values.'
   );
 };
 

@@ -245,7 +245,7 @@ export const buildPaths = (
     in: 'header',
     schema: { type: 'string', format: 'jwt' },
     description:
-      'GitHub Actions OIDC token for a trusted smoke test. Send it on both the settings and interaction requests to use Turnstile test keys. Missing or invalid tokens leave the configured keys in use.',
+      'GitHub Actions OIDC token from the trusted workflow, run directly or by an allowed caller on the same branch. Send it on both the settings and interaction requests to use Turnstile test keys. Missing or invalid tokens leave the configured keys in use.',
   };
   for (const [path, method] of [
     ['/api/.well-known/sign-in-exp', 'get'],
