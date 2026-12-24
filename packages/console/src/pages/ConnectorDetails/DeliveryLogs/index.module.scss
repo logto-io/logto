@@ -13,6 +13,7 @@ td .deliveryStatus {
 
 .filter {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: _.unit(4);
 }
