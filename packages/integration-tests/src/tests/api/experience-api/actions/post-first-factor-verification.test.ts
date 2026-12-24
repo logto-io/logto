@@ -1,10 +1,12 @@
+import { createServer } from 'node:http';
+
 import {
   LogtoActionKey,
   MfaFactor,
   SignInIdentifier,
   UsersPasswordEncryptionMethod,
 } from '@logto/schemas';
-import { trySafe } from '@silverhand/essentials';
+import { assert, trySafe } from '@silverhand/essentials';
 import { authenticator } from 'otplib';
 
 import {
@@ -12,15 +14,19 @@ import {
   deleteUser,
   getUser,
   getUserMfaVerifications,
+  updateUserPassword,
 } from '#src/api/admin-user.js';
 import { deleteAction, updateAction, upsertAction } from '#src/api/logto-config.js';
 import { initExperienceClient, logoutClient, processSession } from '#src/helpers/client.js';
-import { identifyUserWithUsernamePassword } from '#src/helpers/experience/index.js';
+import {
+  identifyUserWithUsernamePassword,
+  signInWithPassword,
+} from '#src/helpers/experience/index.js';
 import {
   successfullyCreateAndVerifyTotp,
   successfullyVerifyTotp,
 } from '#src/helpers/experience/totp-verification.js';
-import { expectRejects } from '#src/helpers/index.js';
+import { createUserByAdmin, expectRejects } from '#src/helpers/index.js';
 import {
   enableAllPasswordSignInMethods,
   enableMandatoryMfaWithTotp,
@@ -30,6 +36,66 @@ import { UserApiTest } from '#src/helpers/user.js';
 import { generatePassword, generateUsername } from '#src/utils.js';
 
 const actionKey = LogtoActionKey.PostFirstFactorVerification;
+const webhookHost = process.env.WEBHOOK_HOST_FOR_APP ?? '127.0.0.1';
+
+const createActionGate = async () => {
+  // eslint-disable-next-line no-use-extend-native/no-use-extend-native -- `Promise.withResolvers` is standard since ES2024.
+  const start = Promise.withResolvers<void>();
+  // eslint-disable-next-line no-use-extend-native/no-use-extend-native -- `Promise.withResolvers` is standard since ES2024.
+  const release = Promise.withResolvers<void>();
+  const server = createServer((_request, response) => {
+    start.resolve();
+    void (async () => {
+      await release.promise;
+      response.writeHead(200);
+      response.end('ok');
+    })();
+  });
+
+  await new Promise<void>((resolve) => {
+    server.listen(0, resolve);
+  });
+
+  const address = server.address();
+  assert(address && typeof address !== 'string', new Error('Missing action gate address'));
+
+  return {
+    endpoint: `http://${webhookHost}:${address.port}`,
+    started: start.promise,
+    release: () => {
+      release.resolve();
+    },
+    close: async () => {
+      release.resolve();
+      await new Promise<void>((resolve) => {
+        server.close(() => {
+          resolve();
+        });
+      });
+    },
+  };
+};
+
+const resetDuringActionScript = (endpoint: string, onlyIfNoPassword: boolean) => `
+  const runAction = async ({ event }) => {
+    if (!event.user) {
+      return;
+    }
+
+    await fetch(${JSON.stringify(endpoint)});
+
+    return {
+      action: 'updateUser',
+      user: {
+        name: 'Migrated From Legacy',
+        customData: { legacySynced: true },
+        profile: { nickname: 'legacy-synced' },
+      },
+      passwordVerified: true,
+      ${onlyIfNoPassword ? 'onlyIfNoPassword: true,' : ''}
+    };
+  };
+`;
 
 /**
  * Accepts unknown identifiers (user not found locally) and provisions a new user with profile,
@@ -250,5 +316,108 @@ describe('action: post first factor verification', () => {
     const updated = await getUser(user.id);
     expect(updated.name).toBe('Synced From Legacy');
     expect(updated.customData).toMatchObject({ legacySynced: true });
+  });
+
+  it('should keep a password set while the action runs when onlyIfNoPassword is set', async () => {
+    const gate = await createActionGate();
+    await upsertAction(actionKey, {
+      script: resetDuringActionScript(gate.endpoint, true),
+      enabled: true,
+    });
+
+    const username = generateUsername();
+    const legacyPassword = generatePassword();
+    const newPassword = generatePassword();
+    const user = await createUserByAdmin({
+      username,
+      name: 'Local Profile',
+      customData: { local: true },
+      profile: { nickname: 'local' },
+    });
+
+    try {
+      const client = await initExperienceClient();
+      const signIn = client.verifyPassword({
+        identifier: { type: SignInIdentifier.Username, value: username },
+        password: legacyPassword,
+      });
+
+      await gate.started;
+      await updateUserPassword(user.id, newPassword);
+      gate.release();
+
+      await expectRejects(signIn, {
+        code: 'session.invalid_credentials',
+        status: 422,
+      });
+
+      const stored = await getUser(user.id);
+      expect(stored.name).toBe('Local Profile');
+      expect(stored.customData).toEqual({ local: true });
+      expect(stored.profile).toMatchObject({ nickname: 'local' });
+
+      await signInWithPassword({
+        identifier: { type: SignInIdentifier.Username, value: username },
+        password: newPassword,
+      });
+
+      const failedClient = await initExperienceClient();
+      await expectRejects(
+        failedClient.verifyPassword({
+          identifier: { type: SignInIdentifier.Username, value: username },
+          password: legacyPassword,
+        }),
+        { code: 'session.invalid_credentials', status: 422 }
+      );
+    } finally {
+      await gate.close();
+      await trySafe(deleteUser(user.id));
+    }
+  });
+
+  it('should overwrite a password set while the action runs when onlyIfNoPassword is omitted', async () => {
+    const gate = await createActionGate();
+    await upsertAction(actionKey, {
+      script: resetDuringActionScript(gate.endpoint, false),
+      enabled: true,
+    });
+
+    const username = generateUsername();
+    const legacyPassword = generatePassword();
+    const newPassword = generatePassword();
+    const user = await createUserByAdmin({
+      username,
+      name: 'Local Profile',
+      customData: { local: true },
+      profile: { nickname: 'local' },
+    });
+
+    try {
+      const client = await initExperienceClient();
+      const signIn = client.verifyPassword({
+        identifier: { type: SignInIdentifier.Username, value: username },
+        password: legacyPassword,
+      });
+
+      await gate.started;
+      await updateUserPassword(user.id, newPassword);
+      gate.release();
+
+      const { verificationId } = await signIn;
+      expect(verificationId).toBeTruthy();
+
+      const stored = await getUser(user.id);
+      expect(stored.name).toBe('Migrated From Legacy');
+      expect(stored.customData).toMatchObject({ legacySynced: true });
+      expect(stored.profile).toMatchObject({ nickname: 'legacy-synced' });
+
+      await signInWithPassword({
+        identifier: { type: SignInIdentifier.Username, value: username },
+        password: legacyPassword,
+      });
+    } finally {
+      await gate.close();
+      await trySafe(deleteUser(user.id));
+    }
   });
 });

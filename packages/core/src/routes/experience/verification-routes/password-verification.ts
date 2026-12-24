@@ -55,6 +55,7 @@ const toActionUser = ({
   avatar,
   customData,
   profile,
+  passwordEncrypted,
 }: User): ActionUser => ({
   id,
   username,
@@ -64,6 +65,7 @@ const toActionUser = ({
   avatar,
   customData,
   profile,
+  hasPassword: Boolean(passwordEncrypted),
 });
 
 /**
@@ -242,17 +244,33 @@ const verifyIdentifierPassword = async (
   const mfaVerifications = conditional(
     actionResult.mfaVerifications && { mfaVerifications: actionResult.mfaVerifications }
   );
-  const verifiedUser =
-    actionResult.action === 'createUser'
-      ? await experienceInteraction.provisionLibrary.createUser(userProfile, {
-          checkIdentifierCollision: true,
-          mergeCustomData: true,
-          ...mfaVerifications,
-        })
-      : await experienceInteraction.provisionLibrary.updateUser(actionResult.userId, userProfile, {
-          mergeCustomData: true,
-          ...mfaVerifications,
-        });
+
+  if (actionResult.action === 'createUser') {
+    const verifiedUser = await experienceInteraction.provisionLibrary.createUser(userProfile, {
+      checkIdentifierCollision: true,
+      mergeCustomData: true,
+      ...mfaVerifications,
+    });
+
+    passwordVerification.markAsVerified();
+
+    return { passwordVerification, verifiedUser };
+  }
+
+  const updatedUser = await experienceInteraction.provisionLibrary.updateUser(
+    actionResult.userId,
+    userProfile,
+    {
+      mergeCustomData: true,
+      ...conditional(actionResult.onlyIfNoPassword && { onlyIfNoPassword: true }),
+      ...mfaVerifications,
+    }
+  );
+
+  // The conditional update skips the result when the user gained a password while the Action
+  // ran. Verify the submitted password against the stored one so concurrent first sign-ins
+  // still complete, and reject a stale legacy password.
+  const verifiedUser = updatedUser ?? (await passwordVerification.verify(password));
 
   passwordVerification.markAsVerified();
 

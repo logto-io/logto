@@ -32,6 +32,8 @@ export const actionUserTypeDefinition = `type ${ActionTypeDefinitionKey.ActionUs
   avatar: string | null;
   customData: Record<string, unknown>;
   profile: Record<string, unknown>;
+  /** Whether the user already has a local password when the Action starts. */
+  hasPassword: boolean;
 };`;
 
 export const actionUserPatchTypeDefinition = `type ${ActionTypeDefinitionKey.ActionUserPatch} = {
@@ -79,6 +81,8 @@ export const postFirstFactorVerificationResultTypeDefinition = `type ${ActionTyp
       action: 'updateUser';
       user: ${ActionTypeDefinitionKey.ActionUserPatch};
       passwordVerified: true;
+      /** Only write the result when the user has no local password yet. */
+      onlyIfNoPassword?: boolean;
     };`;
 
 export const postSignInResultTypeDefinition = `type ${ActionTypeDefinitionKey.PostSignInResult} = {

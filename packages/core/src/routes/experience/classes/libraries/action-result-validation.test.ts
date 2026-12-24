@@ -63,6 +63,10 @@ const actionUser: JwtCustomizerUserContext = {
   organizations: [],
   organizationRoles: [],
 };
+const actionUserWithoutPassword: ActionUser = {
+  ...actionUser,
+  hasPassword: false,
+};
 const invalidCredentialsResult: ValidatedPostFirstFactorVerificationActionResult = {
   action: 'rejectInvalidCredentials',
 };
@@ -164,6 +168,113 @@ describe('validatePostFirstFactorVerificationActionResult', () => {
       userId: actionUser.id,
       user: {
         name: 'Jane Doe',
+      },
+    });
+  });
+
+  it('accepts onlyIfNoPassword when the event user has no password', () => {
+    expect(
+      validatePostFirstFactorVerificationActionResult({
+        event: p1Event(actionUserWithoutPassword),
+        result: {
+          action: 'updateUser',
+          passwordVerified: true,
+          onlyIfNoPassword: true,
+          user: {
+            name: 'Jane Doe',
+          },
+        },
+      })
+    ).toEqual({
+      action: 'updateUser',
+      userId: actionUser.id,
+      user: {
+        name: 'Jane Doe',
+      },
+      onlyIfNoPassword: true,
+    });
+  });
+
+  it('accepts false onlyIfNoPassword when the event user has a password', () => {
+    expect(
+      validatePostFirstFactorVerificationActionResult({
+        event: p1Event(actionUser),
+        result: {
+          action: 'updateUser',
+          passwordVerified: true,
+          onlyIfNoPassword: false,
+          user: {
+            name: 'Jane Doe',
+          },
+        },
+      })
+    ).toEqual({
+      action: 'updateUser',
+      userId: actionUser.id,
+      user: {
+        name: 'Jane Doe',
+      },
+    });
+  });
+
+  it('ignores onlyIfNoPassword on createUser', () => {
+    expect(
+      validatePostFirstFactorVerificationActionResult({
+        event: p1Event(null),
+        result: {
+          action: 'createUser',
+          passwordVerified: true,
+          onlyIfNoPassword: true,
+          user: {
+            name: 'Jane Doe',
+          },
+        },
+      })
+    ).toEqual({
+      action: 'createUser',
+      user: {
+        name: 'Jane Doe',
+      },
+    });
+  });
+
+  it('rejects onlyIfNoPassword when the event user already has a password', () => {
+    expect(
+      validateFirstFactorResult({
+        event: p1Event(actionUser),
+        result: {
+          action: 'updateUser',
+          passwordVerified: true,
+          onlyIfNoPassword: true,
+          user: {
+            name: 'Jane Doe',
+          },
+        },
+      })
+    ).toEqual({
+      result: invalidCredentialsResult,
+      rejection: { reason: 'password_already_set' },
+    });
+  });
+
+  it('rejects a non-boolean onlyIfNoPassword as an invalid result with its field path', () => {
+    expect(
+      validateFirstFactorResult({
+        event: p1Event(actionUserWithoutPassword),
+        result: {
+          action: 'updateUser',
+          passwordVerified: true,
+          onlyIfNoPassword: 'yes',
+          user: {
+            name: 'Jane Doe',
+          },
+        },
+      })
+    ).toEqual({
+      result: invalidCredentialsResult,
+      rejection: {
+        reason: 'invalid_result',
+        issues: [{ path: ['onlyIfNoPassword'], code: 'invalid_type' }],
       },
     });
   });

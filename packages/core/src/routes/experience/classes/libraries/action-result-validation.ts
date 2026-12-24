@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Action result validation keeps every result schema check and rejection mapping in one module. */
 import {
   type ActionMfaVerification,
   type ActionResultRejection,
@@ -5,6 +6,7 @@ import {
   type MfaVerification,
   MfaFactor,
   type PostFirstFactorVerificationEvent,
+  type PostFirstFactorVerificationResult,
   postFirstFactorVerificationResultGuard,
   postSignInResultGuard,
   preRegisterResultGuard,
@@ -42,6 +44,7 @@ export type ValidatedPostFirstFactorVerificationActionResult =
       action: 'updateUser';
       userId: string;
       user: ActionProvisioningProfile;
+      onlyIfNoPassword?: boolean;
       mfaVerifications?: MfaVerification[];
     };
 
@@ -236,6 +239,71 @@ const toMfaVerifications = (inputs: ActionMfaVerification[] = []) =>
     { mfaVerifications: [] }
   );
 
+const parsePostFirstFactorPayload = (
+  result: PostFirstFactorVerificationResult
+):
+  | { profile: ActionProvisioningProfile; mfaVerifications: MfaVerification[] }
+  | { rejection: ActionResultRejection } => {
+  const parsedProfile = parseActionProvisioningProfile(result.user);
+
+  if ('rejection' in parsedProfile) {
+    return parsedProfile;
+  }
+
+  const convertedMfaVerifications = toMfaVerifications(result.mfaVerifications);
+
+  if ('rejection' in convertedMfaVerifications) {
+    return convertedMfaVerifications;
+  }
+
+  return {
+    profile: parsedProfile.profile,
+    mfaVerifications: convertedMfaVerifications.mfaVerifications,
+  };
+};
+
+const rejectsExistingPassword = (
+  result: PostFirstFactorVerificationResult,
+  user: PostFirstFactorVerificationEvent['user']
+) =>
+  result.action === 'updateUser' && result.onlyIfNoPassword === true && Boolean(user?.hasPassword);
+
+const buildPostFirstFactorResult = ({
+  result,
+  user,
+  profile,
+  migratedMfaVerifications,
+}: {
+  result: PostFirstFactorVerificationResult;
+  user: PostFirstFactorVerificationEvent['user'];
+  profile: ActionProvisioningProfile;
+  migratedMfaVerifications?: { mfaVerifications: MfaVerification[] };
+}): PostFirstFactorVerificationActionResultValidation => {
+  if (result.action === 'createUser') {
+    return user === null
+      ? {
+          result: {
+            action: 'createUser',
+            user: profile,
+            ...migratedMfaVerifications,
+          },
+        }
+      : identityConflict();
+  }
+
+  return user
+    ? {
+        result: {
+          action: 'updateUser',
+          userId: user.id,
+          user: profile,
+          ...conditional(result.onlyIfNoPassword && { onlyIfNoPassword: true }),
+          ...migratedMfaVerifications,
+        },
+      }
+    : identityConflict();
+};
+
 export const validatePostFirstFactorVerificationActionResult = ({
   event,
   result,
@@ -258,20 +326,17 @@ export const validatePostFirstFactorVerificationActionResult = ({
     });
   }
 
-  const parsedProfile = parseActionProvisioningProfile(parsed.data.user);
-
-  if ('rejection' in parsedProfile) {
-    return rejectInvalidCredentials(parsedProfile.rejection);
+  if (rejectsExistingPassword(parsed.data, event.user)) {
+    return rejectInvalidCredentials({ reason: 'password_already_set' });
   }
 
-  const convertedMfaVerifications = toMfaVerifications(parsed.data.mfaVerifications);
+  const parsedPayload = parsePostFirstFactorPayload(parsed.data);
 
-  if ('rejection' in convertedMfaVerifications) {
-    return rejectInvalidCredentials(convertedMfaVerifications.rejection);
+  if ('rejection' in parsedPayload) {
+    return rejectInvalidCredentials(parsedPayload.rejection);
   }
 
-  const { profile } = parsedProfile;
-  const { mfaVerifications } = convertedMfaVerifications;
+  const { profile, mfaVerifications } = parsedPayload;
 
   if (!doesActionPreserveSignInIdentifier(event.identifier, profile)) {
     return signInIdentifierChanged(event.identifier);
@@ -279,31 +344,12 @@ export const validatePostFirstFactorVerificationActionResult = ({
 
   const migratedMfaVerifications = conditional(mfaVerifications.length > 0 && { mfaVerifications });
 
-  switch (parsed.data.action) {
-    case 'createUser': {
-      if (event.user !== null) {
-        return identityConflict();
-      }
-
-      return {
-        result: { action: 'createUser', user: profile, ...migratedMfaVerifications },
-      };
-    }
-    case 'updateUser': {
-      if (!event.user) {
-        return identityConflict();
-      }
-
-      return {
-        result: {
-          action: 'updateUser',
-          userId: event.user.id,
-          user: profile,
-          ...migratedMfaVerifications,
-        },
-      };
-    }
-  }
+  return buildPostFirstFactorResult({
+    result: parsed.data,
+    user: event.user,
+    profile,
+    migratedMfaVerifications,
+  });
 };
 
 export const validatePostSignInActionResult = ({
@@ -378,3 +424,5 @@ export const validatePreRegisterActionResult = (
 
   return { result: { action: 'deny', ...conditional(message && { message }) } };
 };
+
+/* eslint-enable max-lines */

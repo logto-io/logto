@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Covers every user query helper and its SQL in one place. */
 import { MfaFactor, Users } from '@logto/schemas';
 import { createMockPool, createMockQueryResult, sql } from '@silverhand/slonik';
 
@@ -30,6 +31,7 @@ const {
   hasUserWithIdentity,
   hasUserWithPhone,
   updateUserById,
+  updateUserByIdIfNoPassword,
   updateUserTotpMfaVerificationLastUsed,
   deleteUserById,
   deleteUserIdentity,
@@ -343,6 +345,32 @@ describe('user query', () => {
     await expect(updateUserById(id, { username })).resolves.toEqual(databaseValue);
   });
 
+  it('updateUserByIdIfNoPassword', async () => {
+    const username = 'Joe';
+    const id = 'foo';
+    const expectSql = sql`
+      update ${table}
+      set ${fields.username}=$1
+      where ${fields.id}=$2 and ${fields.passwordEncrypted} is null
+      returning *
+    `;
+
+    mockQuery.mockImplementationOnce(async (sql, values) => {
+      expectSqlAssert(sql, expectSql.sql);
+      expect(values).toEqual([username, id]);
+
+      return createMockQueryResult([databaseValue]);
+    });
+
+    await expect(updateUserByIdIfNoPassword(id, { username })).resolves.toEqual(databaseValue);
+  });
+
+  it('updateUserByIdIfNoPassword returns null when no row matches', async () => {
+    mockQuery.mockImplementationOnce(async () => createMockQueryResult([]));
+
+    await expect(updateUserByIdIfNoPassword('foo', { username: 'Joe' })).resolves.toBeNull();
+  });
+
   it('updateUserTotpMfaVerificationLastUsed', async () => {
     const id = 'foo';
     const mfaVerificationId = 'totp-id';
@@ -486,3 +514,5 @@ describe('user query', () => {
     await expect(countUsers({ customData })).resolves.toEqual({ count: 1 });
   });
 });
+
+/* eslint-enable max-lines */
