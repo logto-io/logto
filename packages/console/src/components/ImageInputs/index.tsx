@@ -109,7 +109,6 @@ function ImageInputs<FormContext extends FieldValues>({
               {...register(field.name, {
                 validate: (value) =>
                   !value || uriValidator(value) || t('errors.invalid_uri_format'),
-                shouldUnregister: true,
               })}
               placeholder={t(`sign_in_exp.branding_uploads.${field.type}.url_placeholder`)}
               error={field.error?.message}
