@@ -15,7 +15,6 @@ import RequestError, { RateLimitRequestError } from '#src/errors/RequestError/in
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
 import koaReadOnlyAccess from '#src/middleware/koa-read-only-access.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { encryptTokenResponse } from '#src/utils/secret-encryption.js';
 import { createRequester } from '#src/utils/test-utils.js';
@@ -109,7 +108,6 @@ beforeEach(() => {
   });
 });
 afterEach(() => {
-  resetDevFeaturesEnabled();
   Sinon.restore();
 });
 
@@ -230,11 +228,4 @@ it('rejects disabled token storage and missing vault records', async () => {
   expect(findSecret).not.toHaveBeenCalled();
   findSecret.mockResolvedValueOnce(null);
   await get().expect(404);
-});
-
-it('does not mount without dev features', async () => {
-  setDevFeaturesEnabled(false);
-  const { get, findSecret } = setup();
-  await get().expect(404);
-  expect(findSecret).not.toHaveBeenCalled();
 });
