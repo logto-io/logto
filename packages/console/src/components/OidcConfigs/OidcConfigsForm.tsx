@@ -25,20 +25,18 @@ function OidcConfigsForm({ data, onSaveSession, onSaveConformance, onSaveDemoApp
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const formMethods = useForm<OidcConfigFormData>({ defaultValues: data });
   const {
+    getFieldState,
     handleSubmit,
     reset,
     resetField,
-    formState: { defaultValues, dirtyFields, isDirty, isSubmitting },
+    formState: { defaultValues, isDirty, isSubmitting },
   } = formMethods;
 
   useEffect(() => {
     if (!isDirty && !isSubmitting) {
       reset(data);
-    } else if (data.demoApps && defaultValues?.demoApps?.enabled === undefined) {
-      // The demo setting can load after edits to other fields, including after a retry.
-      resetField('demoApps.enabled', { defaultValue: data.demoApps.enabled });
     }
-  }, [data, defaultValues?.demoApps?.enabled, isDirty, isSubmitting, reset, resetField]);
+  }, [data, isDirty, isSubmitting, reset]);
 
   const onSubmit = handleSubmit(
     trySubmitSafe(async (formData) => {
@@ -47,15 +45,15 @@ function OidcConfigsForm({ data, onSaveSession, onSaveConformance, onSaveDemoApp
       }
 
       // Each request can succeed independently. Only mark the saved field as clean.
-      if (dirtyFields.session?.ttlInDays) {
+      if (getFieldState('session.ttlInDays').isDirty) {
         const ttlInDays = await onSaveSession(formData.session);
         resetField('session.ttlInDays', { defaultValue: ttlInDays });
       }
-      if (dirtyFields.oidcConformance?.updatedAtInSeconds) {
+      if (getFieldState('oidcConformance.updatedAtInSeconds').isDirty) {
         const updatedAtInSeconds = await onSaveConformance(formData.oidcConformance);
         resetField('oidcConformance.updatedAtInSeconds', { defaultValue: updatedAtInSeconds });
       }
-      if (dirtyFields.demoApps?.enabled && formData.demoApps) {
+      if (formData.demoApps && getFieldState('demoApps.enabled').isDirty) {
         const enabled = await onSaveDemoApps(formData.demoApps);
         resetField('demoApps.enabled', { defaultValue: enabled });
       }
@@ -74,7 +72,7 @@ function OidcConfigsForm({ data, onSaveSession, onSaveConformance, onSaveDemoApp
         <SessionsFormCard />
         <SigningKeysFormCard />
         <ConformanceFormCard />
-        {data.demoApps && <DemoAppsFormCard />}
+        {defaultValues?.demoApps && <DemoAppsFormCard />}
       </DetailsForm>
       <UnsavedChangesAlertModal hasUnsavedChanges={isDirty} />
     </FormProvider>

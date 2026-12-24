@@ -1,5 +1,4 @@
 import { conditional } from '@silverhand/essentials';
-import classNames from 'classnames';
 import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -39,13 +38,7 @@ function LivePreviewButton({ size, type, isDisabled }: Props) {
             trailingIcon={
               <FlipOnRtl>
                 <ExternalLinkIcon
-                  className={conditional(
-                    type !== 'violet' &&
-                      classNames(
-                        styles.defaultIcon,
-                        (isDemoDisabled || isDisabled) && styles.disabledDefaultIcon
-                      )
-                  )}
+                  className={conditional(type !== 'violet' && styles.defaultIcon)}
                 />
               </FlipOnRtl>
             }

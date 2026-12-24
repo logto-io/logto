@@ -92,11 +92,20 @@ const renderPage = (config: SWRConfiguration, withPreview = false) => {
 const renderConfigs = (ttl = 1_209_637, fetcher?: typeof fetchConfig) => {
   const router = renderPage({
     fetcher,
-    fallback: { [sessionPath]: { ttl }, [conformancePath]: { updatedAtInSeconds: true } },
+    // Only refresh the seeded settings in tests that supply updated server data.
+    revalidateOnMount: Boolean(fetcher),
+    fallback: {
+      [sessionPath]: { ttl },
+      [conformancePath]: { updatedAtInSeconds: true },
+      [demoAppsPath]: { enabled: true },
+    },
   });
 
   return {
     router,
+    demoToggle: screen.getByRole<HTMLInputElement>('checkbox', {
+      name: 'admin_console.oidc_configs.enable_demo_apps',
+    }),
     toggle: screen.getByRole<HTMLInputElement>('checkbox', {
       name: 'admin_console.oidc_configs.updated_at_in_seconds',
     }),
@@ -123,25 +132,35 @@ describe('OIDC configs', () => {
     mockGet.mockResolvedValue({ ok: true, json: async () => ({ enabled: true }) });
   });
 
-  it('keeps previews and unsaved edits available when the demo setting fails and retries', async () => {
+  it('waits for the demo setting before showing the form and retries on failure', async () => {
     mockGet.mockRejectedValueOnce(new Error('Failed to fetch demo apps'));
-    renderPage({ fetcher: fetchConfig, shouldRetryOnError: false }, true);
+    renderPage(
+      {
+        fallback: {
+          [sessionPath]: { ttl: 604_800 },
+          [conformancePath]: { updatedAtInSeconds: true },
+        },
+        shouldRetryOnError: false,
+      },
+      true
+    );
+    expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/demo-app');
 
     await screen.findByText('Failed to fetch demo apps');
+    expect(screen.queryByRole('textbox')).toBeNull();
     expect(screen.getByRole('link').getAttribute('href')).toBe('/demo-app');
-    expect(screen.getAllByRole('checkbox')).toHaveLength(1);
-    const ttlInput = screen.getByRole<HTMLInputElement>('textbox');
-    fireEvent.change(ttlInput, { target: { value: '21' } });
     fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.retry' }));
 
-    const toggle = await screen.findByRole<HTMLInputElement>('checkbox', {
+    const ttlInput = await screen.findByRole<HTMLInputElement>('textbox');
+    const toggle = screen.getByRole<HTMLInputElement>('checkbox', {
       name: 'admin_console.oidc_configs.enable_demo_apps',
     });
     expect(toggle.checked).toBe(true);
-    expect(ttlInput.value).toBe('21');
+    expect(ttlInput.value).toBe('7');
     expect(screen.queryByText('Failed to fetch demo apps')).toBeNull();
 
+    fireEvent.change(ttlInput, { target: { value: '21' } });
     fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.save_changes' }));
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledTimes(1);
@@ -151,12 +170,9 @@ describe('OIDC configs', () => {
   });
 
   it('saves only the demo setting and restores the preview link when re-enabled', async () => {
-    // Flush the initial requests and form reset before editing the asynchronously loaded switch.
-    await act(async () => {
-      renderPage({ fetcher: fetchConfig }, true);
-    });
+    renderPage({ fetcher: fetchConfig }, true);
 
-    const toggle = screen.getByRole<HTMLInputElement>('checkbox', {
+    const toggle = await screen.findByRole<HTMLInputElement>('checkbox', {
       name: 'admin_console.oidc_configs.enable_demo_apps',
     });
     const save = screen.getByRole('button', { name: 'admin_console.general.save_changes' });
@@ -207,19 +223,30 @@ describe('OIDC configs', () => {
   it('keeps existing settings usable when Core does not support the switch', async () => {
     mockGet.mockResolvedValue({ status: 404 });
     renderPage({ fetcher: fetchConfig }, true);
-    await screen.findByRole('textbox');
+    const ttlInput = await screen.findByRole('textbox');
     expect(screen.getAllByRole('checkbox')).toHaveLength(1);
     expect(screen.getByRole('link').getAttribute('href')).toBe('/demo-app');
+
+    fireEvent.change(ttlInput, { target: { value: '2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.save_changes' }));
+    await waitFor(() => {
+      expect(toast.success).toHaveBeenCalledTimes(1);
+    });
+    expect(mockPatch.mock.calls).toEqual([[sessionPath, { json: { ttl: 172_800 } }]]);
+    expect(mockPut).not.toHaveBeenCalled();
   });
 
   it('refreshes cached settings without opening the save bar', async () => {
-    const { ttlInput, toggle, save } = renderConfigs(1_209_600, fetchUpdatedConfig);
+    mockGet.mockResolvedValue({ ok: true, json: async () => ({ enabled: false }) });
+    const { ttlInput, toggle, demoToggle, save } = renderConfigs(1_209_600, fetchUpdatedConfig);
     expect(ttlInput.value).toBe('14');
     expect(toggle.checked).toBe(true);
+    expect(demoToggle.checked).toBe(true);
 
     await waitFor(() => {
       expect(ttlInput.value).toBe('7');
       expect(toggle.checked).toBe(false);
+      expect(demoToggle.checked).toBe(false);
     });
     expect(save.closest('[data-submit-action-bar-active]')).toBeNull();
   });
@@ -295,17 +322,20 @@ describe('OIDC configs', () => {
     expect(mockPatch).not.toHaveBeenCalled();
   });
 
-  it('only saves the TTL if the switch was changed back', async () => {
-    const { toggle, ttlInput, save } = renderConfigs();
+  it('only saves the TTL if both switches were changed back', async () => {
+    const { demoToggle, toggle, ttlInput, save } = renderConfigs();
     fireEvent.click(toggle);
+    fireEvent.click(demoToggle);
     fireEvent.change(ttlInput, { target: { value: '7' } });
     fireEvent.click(toggle);
+    fireEvent.click(demoToggle);
     fireEvent.click(save);
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledTimes(1);
     });
     expect(mockPatch.mock.calls).toEqual([[sessionPath, { json: { ttl: 604_800 } }]]);
+    expect(mockPut).not.toHaveBeenCalled();
   });
 
   it('warns before leaving after a partial save and retries only conformance', async () => {
@@ -351,10 +381,11 @@ describe('OIDC configs', () => {
     expect(router.state.location.pathname).toBe('/members');
   });
 
-  it('saves both changes together and discards subsequent edits to the saved values', async () => {
-    const { toggle, ttlInput, save } = renderConfigs();
+  it('saves all three settings together and discards subsequent edits to the saved values', async () => {
+    const { demoToggle, toggle, ttlInput, save } = renderConfigs();
     fireEvent.change(ttlInput, { target: { value: '2' } });
     fireEvent.click(toggle);
+    fireEvent.click(demoToggle);
     fireEvent.click(save);
 
     await waitFor(() => {
@@ -364,12 +395,16 @@ describe('OIDC configs', () => {
     expect(mockPatch).toHaveBeenCalledWith(conformancePath, {
       json: { updatedAtInSeconds: false },
     });
+    expect(mockPut).toHaveBeenCalledWith(demoAppsPath, { json: { enabled: false } });
 
     fireEvent.click(toggle);
+    fireEvent.click(demoToggle);
     fireEvent.change(ttlInput, { target: { value: '5' } });
     fireEvent.click(screen.getByRole('button', { name: 'admin_console.general.discard' }));
     expect(toggle.checked).toBe(false);
+    expect(demoToggle.checked).toBe(false);
     expect(ttlInput.value).toBe('2');
     expect(mockPatch).toHaveBeenCalledTimes(2);
+    expect(mockPut).toHaveBeenCalledTimes(1);
   });
 });

@@ -65,11 +65,11 @@ export default function koaSpaProxy<StateT, ContextT extends IRouterParamContext
       }
     }
 
-    const { customUiAssets } = await queries.signInExperiences.findDefaultSignInExperience();
-    // If user has uploaded custom UI assets, serve them instead of native experience UI
-    if (customUiAssets && packagePath === 'experience') {
-      const serve = serveCustomUiAssets(customUiAssets.id);
-      return serve(ctx, next);
+    if (packagePath === 'experience') {
+      const { customUiAssets } = await queries.signInExperiences.findDefaultSignInExperience();
+      if (customUiAssets) {
+        return serveCustomUiAssets(customUiAssets.id)(ctx, next);
+      }
     }
 
     if (!EnvSet.values.isProduction) {

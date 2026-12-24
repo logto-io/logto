@@ -139,7 +139,7 @@ function Settings({ data }: Props) {
             {(isDemoDisabled) => (
               <Button
                 disabled={isDemoDisabled}
-                className={isDemoDisabled ? undefined : styles.deviceFlowTryDemoButton}
+                className={styles.deviceFlowTryDemoButton}
                 size="small"
                 title="application_details.device_flow_try_demo"
                 trailingIcon={

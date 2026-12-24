@@ -88,11 +88,11 @@ describe('koaSpaProxy middleware', () => {
       expect(page.status).toBe(404);
       expect(asset.status).toBe(404);
       expect(mockProxyMiddleware).not.toHaveBeenCalled();
-      expect(mockFindDefaultSignInExperience).not.toHaveBeenCalled();
       expect(next).not.toHaveBeenCalled();
 
       await proxy(createContextWithRouteParameters(), next);
       expect(mockProxyMiddleware).toHaveBeenCalledTimes(1);
+      expect(mockFindDefaultSignInExperience).not.toHaveBeenCalled();
     }
   );
 

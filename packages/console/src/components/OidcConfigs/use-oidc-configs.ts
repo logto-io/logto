@@ -42,7 +42,7 @@ const useOidcConfigs = () => {
   const { data: demoApps, error: demoAppsError, mutate: mutateDemoApps } = useDemoAppsConfig();
 
   const data = useMemo<OidcConfigFormData | undefined>(() => {
-    if (!session || !conformance) {
+    if (!session || !conformance || demoApps === undefined) {
       return;
     }
 
@@ -79,13 +79,10 @@ const useOidcConfigs = () => {
 
   return {
     data,
-    error: sessionError ?? conformanceError,
+    error: sessionError ?? conformanceError ?? demoAppsError,
     mutate: () => {
       void mutateSession();
       void mutateConformance();
-    },
-    demoAppsError,
-    retryDemoApps: () => {
       void mutateDemoApps();
     },
     saveSession,

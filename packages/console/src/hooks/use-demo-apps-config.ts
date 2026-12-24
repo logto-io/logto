@@ -8,7 +8,8 @@ export const demoAppsEndpoint = 'api/configs/demo-apps';
 
 const useDemoAppsConfig = (shouldFetch = true) => {
   const api = useApi();
-  const { data, error, mutate } = useSWR<Nullable<DemoAppsConfig>, RequestError>(
+
+  return useSWR<Nullable<DemoAppsConfig>, RequestError>(
     shouldFetch ? demoAppsEndpoint : null,
     async () => {
       // Older Core instances can still return a plain-text 404 during a rolling upgrade.
@@ -23,8 +24,6 @@ const useDemoAppsConfig = (shouldFetch = true) => {
       return response.json<DemoAppsConfig>();
     }
   );
-
-  return { data: data ?? undefined, error, mutate };
 };
 
 export default useDemoAppsConfig;
