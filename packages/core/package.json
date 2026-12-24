@@ -101,7 +101,7 @@
     "redis": "^4.6.14",
     "roarr": "^7.11.0",
     "samlify": "^2.13.0",
-    "semver": "^7.3.8",
+    "semver": "^7.8.6",
     "snake-case": "^4.0.0",
     "snakecase-keys": "^8.0.1",
     "tinypool": "^2.1.2",
