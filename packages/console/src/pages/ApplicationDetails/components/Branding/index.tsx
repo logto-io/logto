@@ -25,6 +25,7 @@ import Switch from '@/ds-components/Switch';
 import TextInput from '@/ds-components/TextInput';
 import useApi from '@/hooks/use-api';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
+import { type ApplicationWithBranding } from '@/types/applications';
 import { emptyBranding } from '@/types/sign-in-experience';
 import { trySubmitSafe } from '@/utils/form';
 
@@ -150,7 +151,34 @@ function Branding({ application, isActive }: Props) {
         .json<ApplicationSignInExperience>();
 
       void mutate(response);
-      void mutateGlobal((key) => typeof key === 'string' && key.startsWith('api/applications?'));
+
+      // DEV: Application list icons
+      if (isDevFeaturesEnabled) {
+        // The list is unmounted during edits, so revalidation alone leaves the old icon cached.
+        void mutateGlobal<[ApplicationWithBranding[], number, boolean?]>(
+          (key) =>
+            typeof key === 'string' &&
+            key.startsWith('api/applications?') &&
+            new URLSearchParams(key.split('?')[1]).get('includeBranding') === 'true',
+          (page) => {
+            if (!page) {
+              return;
+            }
+
+            const [applications, ...pagination] = page;
+            return [
+              applications.map((app) =>
+                // Core can omit branding even if the Console requested it.
+                app.id === application.id && app.branding !== undefined
+                  ? { ...app, branding: response.branding }
+                  : app
+              ),
+              ...pagination,
+            ];
+          }
+        );
+      }
+
       toast.success(t('general.saved'));
     })
   );
