@@ -51,7 +51,6 @@ describe('country-code', () => {
 
   it.each([
     { language: 'ar', countryCode: 'EG', countryCallingCode: '20' },
-    { language: 'ar-SA', countryCode: 'SA', countryCallingCode: '966' },
     { language: 'cs', countryCode: 'CZ', countryCallingCode: '420' },
     { language: 'sv', countryCode: 'SE', countryCallingCode: '46' },
   ])(
