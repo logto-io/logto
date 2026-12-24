@@ -131,6 +131,8 @@ const enterprise_sso_details = {
     label: 'Bypass Logto MFA',
     description:
       'Users signing in through this connector skip Logto MFA. Turn this on only if your identity provider enforces MFA.',
+    applies_notice: 'Logto MFA applies to this connector. <a>Contact us</a> to change it.',
+    bypassed_notice: 'This connector bypasses Logto MFA. <a>Contact us</a> to change it.',
   },
   offline_access: {
     label: 'Refresh access token',

@@ -127,6 +127,8 @@ const enterprise_sso_details = {
     label: 'Logto MFA 우회',
     description:
       '이 커넥터로 로그인하는 사용자는 Logto MFA를 건너뜁니다. 신원 공급자가 MFA를 필수로 요구하는 경우에만 켜세요.',
+    applies_notice: '이 커넥터에는 Logto MFA가 적용됩니다. 변경하려면 <a>문의</a>해 주세요.',
+    bypassed_notice: '이 커넥터는 Logto MFA를 우회합니다. 변경하려면 <a>문의</a>해 주세요.',
   },
   offline_access: {
     label: '액세스 토큰 갱신',

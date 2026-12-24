@@ -133,6 +133,10 @@ const enterprise_sso_details = {
     label: 'Logto の MFA をバイパス',
     description:
       'このコネクタでサインインするユーザーは、Logto の MFA をスキップします。アイデンティティプロバイダーが MFA を必須にしている場合にのみオンにしてください。',
+    applies_notice:
+      'このコネクタには Logto の MFA が適用されます。変更するには、<a>お問い合わせ</a>ください。',
+    bypassed_notice:
+      'このコネクタは Logto の MFA をバイパスします。変更するには、<a>お問い合わせ</a>ください。',
   },
   offline_access: {
     label: 'アクセス トークンを更新',

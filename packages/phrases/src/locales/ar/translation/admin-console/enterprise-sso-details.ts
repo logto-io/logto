@@ -131,6 +131,8 @@ const enterprise_sso_details = {
     label: 'تجاوز MFA في Logto',
     description:
       'المستخدمون الذين يسجلون الدخول عبر هذا الموصّل لا يُطلب منهم إكمال MFA في Logto. لا تفعّل هذا الخيار إلا إذا كان موفر الهوية لديك يفرض MFA.',
+    applies_notice: 'تنطبق MFA في Logto على هذا الموصّل. <a>اتصل بنا</a> لتغيير ذلك.',
+    bypassed_notice: 'يتجاوز هذا الموصّل MFA في Logto. <a>اتصل بنا</a> لتغيير ذلك.',
   },
   offline_access: {
     label: 'تحديث رمز الوصول',

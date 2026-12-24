@@ -137,6 +137,8 @@ const enterprise_sso_details = {
     label: 'Omitir la MFA de Logto',
     description:
       'Los usuarios que inician sesión a través de este conector omiten la MFA de Logto. Activa esta opción solo si tu proveedor de identidad exige MFA.',
+    applies_notice: 'La MFA de Logto se aplica a este conector. <a>Contáctanos</a> para cambiarlo.',
+    bypassed_notice: 'Este conector omite la MFA de Logto. <a>Contáctanos</a> para cambiarlo.',
   },
   offline_access: {
     label: 'Refrescar token de acceso',

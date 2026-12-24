@@ -137,6 +137,10 @@ const enterprise_sso_details = {
     label: 'Ignorar a MFA do Logto',
     description:
       'Os usuários que fazem login por este conector pulam a MFA do Logto. Ative esta opção somente se o seu provedor de identidade exigir MFA.',
+    applies_notice:
+      'A MFA do Logto se aplica a este conector. <a>Entre em contato conosco</a> para alterar isso.',
+    bypassed_notice:
+      'Este conector ignora a MFA do Logto. <a>Entre em contato conosco</a> para alterar isso.',
   },
   offline_access: {
     label: 'Atualizar token de acesso',
