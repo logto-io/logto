@@ -59,7 +59,9 @@ const sign = async (overrides: JWTPayload = {}) =>
     .sign(privateKey);
 
 const token = await sign();
-const siteverify = jest.fn();
+const siteverify = jest.fn(
+  ({ secret }: Record<string, string>) => secret === turnstileAlwaysPassConfig.secretKey
+);
 const insertLog = jest.fn<Promise<void>, Parameters<Queries['logs']['insertLog']>>();
 const getCaptchaLog = () =>
   insertLog.mock.calls.find(([entry]) => entry.key === 'Interaction.Create.Captcha')?.[0].payload;
@@ -115,8 +117,7 @@ beforeAll(() => {
       input.url === 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
     ) {
       const form = new URLSearchParams(await input.text());
-      siteverify(Object.fromEntries(form));
-      return Response.json({ success: form.get('secret') === turnstileAlwaysPassConfig.secretKey });
+      return Response.json({ success: siteverify(Object.fromEntries(form)) });
     }
 
     throw new Error('Unexpected fetch');
@@ -194,6 +195,22 @@ describe('Turnstile smoke tests', () => {
     });
   });
 
+  it('rejects a trusted registration when Siteverify fails', async () => {
+    siteverify.mockReturnValueOnce(false);
+    const body = { interactionEvent: InteractionEvent.Register, captchaToken: 'widget-token' };
+    const response = await requester.put('/experience').set(header, token).send(body).expect(422);
+    expect(response.body).toMatchObject({ code: 'session.captcha_failed' });
+    expect(siteverify).toHaveBeenCalledWith({
+      secret: turnstileAlwaysPassConfig.secretKey,
+      response: body.captchaToken,
+    });
+    expect(getCaptchaLog()).toMatchObject({
+      captchaTrust: 'github-smoke-test',
+      githubRunId: runId,
+      success: false,
+    });
+  });
+
   it.each([
     { iss: 'https://other.example.com' },
     { aud: 'https://other.example.com/smoke-test' },
@@ -239,6 +256,12 @@ describe('Turnstile smoke tests', () => {
 
   it.each([
     { ADMIN_ENDPOINT: undefined },
+    {
+      ADMIN_ENDPOINT: undefined,
+      ADMIN_DISABLE_LOCALHOST: '0',
+      HTTPS_CERT_PATH: 'cert.pem',
+      HTTPS_KEY_PATH: 'key.pem',
+    },
     { ADMIN_ENDPOINT: 'http://example.com' },
     { SMOKE_TEST_GITHUB_TRUST: '{' },
     { SMOKE_TEST_GITHUB_TRUST: JSON.stringify({ repositoryId: 12_345, workflow }) },
@@ -247,6 +270,7 @@ describe('Turnstile smoke tests', () => {
   ])('warns only at startup for invalid configuration %j', async (options) => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(noop);
     configure(options);
+    expect(EnvSet.smokeTestTrust).toBeUndefined();
     expect(warn).toHaveBeenCalledTimes(1);
     expect(JSON.stringify(warn.mock.calls)).toContain('SMOKE_TEST_GITHUB_TRUST');
     expect(JSON.stringify(warn.mock.calls)).not.toContain(repositoryId);

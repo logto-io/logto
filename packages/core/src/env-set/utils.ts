@@ -26,7 +26,8 @@ export const loadSmokeTestTrust = ({
   }
 
   const trust = smokeTestTrustGuard.safeParse(safeParseJson(smokeTestGithubTrust));
-  const endpoint = trySafe(() => adminUrlSet.endpoint);
+  // The implicit localhost URL can also use HTTPS. Never derive the token audience from it.
+  const endpoint = process.env.ADMIN_ENDPOINT ? trySafe(() => adminUrlSet.endpoint) : undefined;
   if (trust.success && endpoint?.protocol === 'https:') {
     return { ...trust.data, origin: endpoint.origin };
   }
