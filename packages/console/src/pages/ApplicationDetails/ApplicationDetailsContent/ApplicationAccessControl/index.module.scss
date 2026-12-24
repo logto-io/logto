@@ -131,36 +131,6 @@
   height: 24px;
   margin-inline-end: _.unit(3);
   flex-shrink: 0;
-  border-radius: 6px;
-  @include _.shimmering-animation;
-}
-
-.ruleSkeletonGroupTitle {
-  width: min(140px, 70%);
-  height: 16px;
-  border-radius: 6px;
-  @include _.shimmering-animation;
-}
-
-.ruleSkeletonGroupDescription {
-  width: min(160px, 70%);
-  height: 16px;
-  border-radius: 6px;
-  @include _.shimmering-animation;
-}
-
-.ruleSkeletonTitle {
-  width: min(220px, 70%);
-  height: 16px;
-  border-radius: 6px;
-  @include _.shimmering-animation;
-}
-
-.ruleSkeletonUserId {
-  width: min(260px, 80%);
-  height: 16px;
-  border-radius: 6px;
-  @include _.shimmering-animation;
 }
 
 .ruleSkeletonAssignedEntities {
@@ -180,26 +150,15 @@
   height: 24px;
   position: relative;
   border: 2px solid var(--color-layer-1);
-  border-radius: 6px;
   box-sizing: content-box;
-  @include _.shimmering-animation;
 
   &:not(:last-child) {
     margin-inline-start: _.unit(-2);
   }
 }
 
-.ruleSkeletonCount {
-  width: 72px;
-  height: 16px;
-  border-radius: 6px;
-  @include _.shimmering-animation;
-}
-
 .ruleSkeletonDelete {
   display: inline-block;
   width: 20px;
   height: 20px;
-  border-radius: 6px;
-  @include _.shimmering-animation;
 }

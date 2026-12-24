@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import Search from '@/assets/icons/search.svg?react';
 import EmptyDataPlaceholder from '@/components/EmptyDataPlaceholder';
 import Pagination, { type Props as PaginationProps } from '@/ds-components/Pagination';
+import Skeleton from '@/ds-components/Skeleton';
 import TextInput from '@/ds-components/TextInput';
 import useDebounce from '@/hooks/use-debounce';
 import transferLayout from '@/scss/transfer.module.scss';
@@ -197,10 +198,10 @@ function SourcePanel<TEntry extends DataEntry>({
             {Array.from({ length: skeletonRowCount }).map((_, index) => (
               // eslint-disable-next-line react/no-array-index-key -- Static skeleton placeholders have no stable IDs.
               <div key={index} className={styles.skeletonRow}>
-                <div className={styles.skeletonCheckbox} />
+                <Skeleton className={styles.skeletonCheckbox} />
                 <div className={styles.skeletonGroup}>
                   <div className={styles.skeletonIcon} />
-                  <div className={styles.skeletonContent} />
+                  <Skeleton width="48%" height={16} />
                 </div>
               </div>
             ))}

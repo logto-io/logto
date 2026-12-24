@@ -5,6 +5,7 @@ import useSWR from 'swr';
 import { useCloudApi } from '@/cloud/hooks/use-cloud-api';
 import { useHostedSmsAvailability } from '@/cloud/hooks/use-messaging';
 import { type TenantUsageAddOnSkus, type SubscriptionPeriodicUsage } from '@/cloud/types/router';
+import { FormCardsSkeleton } from '@/components/FormCard/Skeleton';
 import PageMeta from '@/components/PageMeta';
 import { isCloud } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
@@ -12,7 +13,6 @@ import { TenantsContext } from '@/contexts/TenantsProvider';
 import useAvailableRegions from '@/hooks/use-available-regions';
 
 import { MessagingCredits } from '../Messaging';
-import Skeleton from '../components/Skeleton';
 
 import ConsoleEmbeddedPricing from './ConsoleEmbeddedPricing';
 import CurrentPlan from './CurrentPlan';
@@ -77,7 +77,7 @@ function Subscription() {
   }, [currentTenantId, periodicUsage, updateTenant]);
 
   if (isLoading) {
-    return <Skeleton />;
+    return <FormCardsSkeleton fieldCounts={[1, 1]} />;
   }
 
   return (

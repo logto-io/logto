@@ -6,21 +6,19 @@ import {
   type ReactNode,
   Suspense,
 } from 'react';
-import { useTranslation } from 'react-i18next';
 import { safeLazy } from 'react-safe-lazy';
 
 import Card from '@/ds-components/Card';
 import FormFieldSkeleton from '@/ds-components/FormField/Skeleton';
+import { SkeletonGroup } from '@/ds-components/Skeleton';
 
 export function PanelSkeleton() {
-  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-
   return (
-    <div role="status" aria-label={t('general.loading')}>
+    <SkeletonGroup>
       <Card>
         <FormFieldSkeleton formFieldCount={3} />
       </Card>
-    </div>
+    </SkeletonGroup>
   );
 }
 

@@ -3,6 +3,7 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 
+import CodeEditorSkeleton from '@/components/CodeEditorSkeleton';
 import DetailsPage from '@/components/DetailsPage';
 import EmptyDataPlaceholder from '@/components/EmptyDataPlaceholder';
 import PageMeta from '@/components/PageMeta';
@@ -16,7 +17,6 @@ import { actionsPath } from '../utils';
 
 import { CodeEditorLoadingContext } from './CodeEditorLoadingContext';
 import MainContent from './MainContent';
-import PageLoadingSkeleton from './PageLoadingSkeleton';
 import styles from './index.module.scss';
 import { pageParamsGuard } from './type';
 import useDataFetch from './use-data-fetch';
@@ -67,7 +67,7 @@ function Content({ actionType, mode }: ContentProps) {
       }}
     >
       <PageMeta titleKey={titleKey} />
-      {(isLoading || (!shouldShowNotFound && !isMonacoLoaded)) && <PageLoadingSkeleton />}
+      {(isLoading || (!shouldShowNotFound && !isMonacoLoaded)) && <CodeEditorSkeleton />}
       {shouldShowNotFound && <EmptyDataPlaceholder />}
       {!isLoading && !shouldShowNotFound && (
         <CodeEditorLoadingContext.Provider value={codeEditorContextValue}>

@@ -1,34 +1,35 @@
 import Card from '@/ds-components/Card';
+import SkeletonBlock, { SkeletonGroup } from '@/ds-components/Skeleton';
 
 import styles from './index.module.scss';
 
 function Skeleton() {
   return (
-    <div>
+    <SkeletonGroup>
       <div className={styles.blocks}>
         {[...Array.from({ length: 3 }).keys()].map((index) => (
           <Card key={index} className={styles.block}>
-            <div className={styles.title} />
-            <div className={styles.number} />
+            <SkeletonBlock className={styles.title} />
+            <SkeletonBlock height={32} />
           </Card>
         ))}
       </div>
       <Card>
         <div className={styles.dau}>
-          <div className={styles.title} />
-          <div className={styles.number} />
+          <SkeletonBlock className={styles.title} />
+          <SkeletonBlock height={32} />
         </div>
-        <div className={styles.curve} />
+        <SkeletonBlock className={styles.curve} />
         <div className={styles.activeBlocks}>
           {[...Array.from({ length: 2 }).keys()].map((index) => (
             <Card key={index} className={styles.block}>
-              <div className={styles.title} />
-              <div className={styles.number} />
+              <SkeletonBlock className={styles.title} />
+              <SkeletonBlock height={32} />
             </Card>
           ))}
         </div>
       </Card>
-    </div>
+    </SkeletonGroup>
   );
 }
 

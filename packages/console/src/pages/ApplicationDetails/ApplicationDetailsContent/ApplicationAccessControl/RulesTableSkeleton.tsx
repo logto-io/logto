@@ -2,6 +2,8 @@ import { type ApplicationAccessControl } from '@logto/schemas';
 import { Fragment } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import Skeleton from '@/ds-components/Skeleton';
+
 import styles from './index.module.scss';
 import { hasApplicationAccessControlRules } from './utils';
 
@@ -27,11 +29,11 @@ function SkeletonAssignedEntities() {
   return (
     <div className={styles.ruleSkeletonAssignedEntities}>
       <div className={styles.ruleSkeletonAvatars}>
-        <div className={styles.ruleSkeletonAvatar} />
-        <div className={styles.ruleSkeletonAvatar} />
-        <div className={styles.ruleSkeletonAvatar} />
+        <Skeleton className={styles.ruleSkeletonAvatar} />
+        <Skeleton className={styles.ruleSkeletonAvatar} />
+        <Skeleton className={styles.ruleSkeletonAvatar} />
       </div>
-      <div className={styles.ruleSkeletonCount} />
+      <Skeleton width={72} height={16} />
     </div>
   );
 }
@@ -99,13 +101,9 @@ function RulesTableSkeleton({ accessControl }: Props) {
         {groups.map(({ key, title, description, rowCount, rowType }) => (
           <Fragment key={key}>
             <tr className={styles.ruleGroupRow}>
-              <td>{accessControl ? title : <div className={styles.ruleSkeletonGroupTitle} />}</td>
+              <td>{accessControl ? title : <Skeleton width="min(140px, 70%)" height={16} />}</td>
               <td>
-                {accessControl ? (
-                  description
-                ) : (
-                  <div className={styles.ruleSkeletonGroupDescription} />
-                )}
+                {accessControl ? description : <Skeleton width="min(160px, 70%)" height={16} />}
               </td>
               <td />
             </tr>
@@ -113,19 +111,19 @@ function RulesTableSkeleton({ accessControl }: Props) {
               <tr key={`${key}-row-${rowNumber}`}>
                 <td>
                   <div className={styles.ruleSkeletonName}>
-                    {rowType === 'user' && <div className={styles.ruleSkeletonUserAvatar} />}
-                    <div className={styles.ruleSkeletonTitle} />
+                    {rowType === 'user' && <Skeleton className={styles.ruleSkeletonUserAvatar} />}
+                    <Skeleton width="min(220px, 70%)" height={16} />
                   </div>
                 </td>
                 <td>
                   {rowType === 'user' ? (
-                    <div className={styles.ruleSkeletonUserId} />
+                    <Skeleton width="min(260px, 80%)" height={16} />
                   ) : (
                     <SkeletonAssignedEntities />
                   )}
                 </td>
                 <td className={styles.ruleDelete}>
-                  <div className={styles.ruleSkeletonDelete} />
+                  <Skeleton className={styles.ruleSkeletonDelete} />
                 </td>
               </tr>
             ))}

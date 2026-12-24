@@ -20,9 +20,7 @@
   .skeletonCheckbox {
     width: 20px;
     height: 20px;
-    border-radius: 4px;
     flex-shrink: 0;
-    @include _.shimmering-animation;
   }
 
   .skeletonGroup {
@@ -36,12 +34,5 @@
     width: 28px;
     height: 28px;
     flex-shrink: 0;
-  }
-
-  .skeletonContent {
-    width: 48%;
-    height: 16px;
-    border-radius: 6px;
-    @include _.shimmering-animation;
   }
 }

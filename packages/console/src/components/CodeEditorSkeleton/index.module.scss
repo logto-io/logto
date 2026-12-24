@@ -1,0 +1,24 @@
+@use '@/scss/underscore' as _;
+
+.content {
+  display: flex;
+  flex-grow: 1;
+  gap: _.unit(3);
+
+  > * {
+    margin-bottom: _.unit(6);
+
+    &:first-child {
+      flex: 9;
+    }
+  }
+}
+
+.settings {
+  flex: 7;
+}
+
+.settings > :not(:first-child),
+.card > :not(:first-child) {
+  margin-top: _.unit(4);
+}

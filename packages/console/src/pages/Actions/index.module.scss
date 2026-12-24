@@ -126,25 +126,13 @@
   flex-shrink: 0;
   width: 48px;
   height: 48px;
-  border-radius: 12px;
-  @include _.shimmering-animation;
 }
 
 .skeletonContent {
   flex: 1;
-}
-
-.skeletonTitle {
-  width: 45%;
-  height: 24px;
-  @include _.shimmering-animation;
-}
-
-.skeletonDescription {
-  width: 85%;
-  height: 40px;
-  margin-top: _.unit(4);
-  @include _.shimmering-animation;
+  display: flex;
+  flex-direction: column;
+  gap: _.unit(4);
 }
 
 @media screen and (max-width: 960px) {

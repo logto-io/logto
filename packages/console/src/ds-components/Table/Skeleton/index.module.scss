@@ -3,40 +3,27 @@
 .rect {
   height: 26px;
   max-width: 344px;
-  @include _.shimmering-animation;
 }
 
-.row {
-  .itemPreview {
-    display: flex;
-    align-items: center;
+.row .rect {
+  height: 32px;
+}
 
-    .avatar {
-      width: 40px;
-      height: 40px;
-      margin-inline-end: _.unit(4);
-      border-radius: 12px;
-      flex-shrink: 0;
-      @include _.shimmering-animation;
-    }
+.itemPreview {
+  display: flex;
+  align-items: center;
+}
 
-    .content {
-      width: 100%;
+.avatar {
+  width: 40px;
+  height: 40px;
+  margin-inline-end: _.unit(4);
+  flex-shrink: 0;
+}
 
-      .title {
-        height: 12px;
-        @include _.shimmering-animation;
-      }
-
-      .subTitle {
-        height: 8px;
-        margin-top: _.unit(2);
-        @include _.shimmering-animation;
-      }
-    }
-  }
-
-  .rect {
-    height: 32px;
-  }
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: _.unit(2);
+  width: 100%;
 }

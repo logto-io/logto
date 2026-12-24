@@ -11,30 +11,11 @@
   margin: 0 auto;
   gap: _.unit(4);
 
-  .index {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    @include _.shimmering-animation;
-  }
-
   .wrapper {
     flex: 1;
     display: flex;
     flex-direction: column;
-
-    .title {
-      width: 140px;
-      height: 24px;
-      @include _.shimmering-animation;
-    }
-
-    .subtitle {
-      width: 400px;
-      height: 20px;
-      margin-top: _.unit(1);
-      @include _.shimmering-animation;
-    }
+    gap: _.unit(1);
   }
 }
 

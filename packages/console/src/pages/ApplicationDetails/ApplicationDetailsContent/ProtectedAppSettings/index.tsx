@@ -6,7 +6,6 @@ import {
   type SnakeCaseOidcConfig,
 } from '@logto/schemas';
 import { cond } from '@silverhand/essentials';
-import classNames from 'classnames';
 import { useState, useEffect } from 'react';
 import { useFieldArray, useFormContext } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
@@ -25,6 +24,7 @@ import CopyToClipboard from '@/ds-components/CopyToClipboard';
 import FlipOnRtl from '@/ds-components/FlipOnRtl';
 import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
+import Skeleton, { SkeletonGroup } from '@/ds-components/Skeleton';
 import Spacer from '@/ds-components/Spacer';
 import TextInput from '@/ds-components/TextInput';
 import TextLink from '@/ds-components/TextLink';
@@ -186,10 +186,10 @@ function ProtectedAppSettings({ data }: Props) {
         {!!host && (
           <FormField title="protected_app.form.domain_field_label">
             {showCustomDomainLoadingMask && (
-              <div className={styles.loadingSkeleton}>
-                <div className={classNames(styles.bone, styles.title)} />
-                <div className={classNames(styles.bone, styles.description)} />
-              </div>
+              <SkeletonGroup className={styles.loadingSkeleton}>
+                <Skeleton height={20} />
+                <Skeleton height={16} />
+              </SkeletonGroup>
             )}
             {!customDomain && !showCustomDomainLoadingMask && !isReadOnly && (
               <AddDomainForm

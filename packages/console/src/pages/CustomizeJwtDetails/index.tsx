@@ -1,8 +1,9 @@
-import { type LogtoJwtTokenKeyType } from '@logto/schemas';
+import { LogtoJwtTokenKeyType } from '@logto/schemas';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useParams } from 'react-router-dom';
 
+import CodeEditorSkeleton from '@/components/CodeEditorSkeleton';
 import DetailsPage from '@/components/DetailsPage';
 import EmptyDataPlaceholder from '@/components/EmptyDataPlaceholder';
 import { isCloud } from '@/consts/env';
@@ -12,7 +13,6 @@ import { Action } from '@/pages/CustomizeJwt/utils/type';
 
 import { CodeEditorLoadingContext } from './CodeEditorLoadingContext';
 import MainContent from './MainContent';
-import PageLoadingSkeleton from './PageLoadingSkeleton';
 import styles from './index.module.scss';
 import { pageParamsGuard } from './type';
 import useDataFetch from './use-data-fetch';
@@ -42,7 +42,9 @@ function Content({ tokenType, action }: Props) {
       backLinkTitle="jwt_claims.title"
       className={styles.container}
     >
-      {(isLoading || !isMonacoLoaded) && <PageLoadingSkeleton tokenType={tokenType} />}
+      {(isLoading || !isMonacoLoaded) && (
+        <CodeEditorSkeleton hasExtraCard={tokenType === LogtoJwtTokenKeyType.AccessToken} />
+      )}
 
       {!isLoading && (
         <CodeEditorLoadingContext.Provider value={codeEditorContextValue}>

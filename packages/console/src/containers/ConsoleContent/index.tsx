@@ -18,7 +18,7 @@ import { usePlausiblePageview } from '@/hooks/use-plausible-pageview';
 
 import type { AppContentOutletContext } from '../AppContent/types';
 
-import { Skeleton } from './Sidebar';
+import { SidebarSkeleton } from './Sidebar';
 import useTenantScopeListener from './hooks';
 import styles from './index.module.scss';
 
@@ -42,7 +42,7 @@ function ConsoleContent() {
 
   return (
     <div className={styles.content}>
-      <Suspense fallback={<Skeleton />}>
+      <Suspense fallback={<SidebarSkeleton />}>
         <Sidebar routes={routeObjects} />
       </Suspense>
       <OverlayScrollbar className={styles.overlayScrollbarWrapper}>

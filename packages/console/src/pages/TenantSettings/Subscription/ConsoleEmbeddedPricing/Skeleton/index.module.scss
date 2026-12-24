@@ -5,9 +5,3 @@
   flex-direction: column;
   gap: _.unit(4);
 }
-
-.shimmer {
-  height: _.unit(12);
-  border-radius: 8px;
-  @include _.shimmering-animation;
-}

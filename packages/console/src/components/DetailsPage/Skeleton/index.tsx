@@ -1,23 +1,24 @@
 import { FormCardSkeleton } from '@/components/FormCard';
+import SkeletonBlock, { SkeletonGroup } from '@/ds-components/Skeleton';
 import Spacer from '@/ds-components/Spacer';
 
 import styles from './index.module.scss';
 
 function Skeleton() {
   return (
-    <div className={styles.container}>
+    <SkeletonGroup className={styles.container}>
       <div className={styles.header}>
-        <div className={styles.icon} />
+        <SkeletonBlock width={60} height={60} />
         <div className={styles.wrapper}>
-          <div className={styles.title} />
-          <div className={styles.tags} />
+          <SkeletonBlock width={113} height={28} />
+          <SkeletonBlock width={453} height={20} />
         </div>
         <Spacer />
-        <div className={styles.button} />
+        <SkeletonBlock width={158} height={44} />
       </div>
-      <div className={styles.tabBar} />
+      <SkeletonBlock height={28} />
       <FormCardSkeleton />
-    </div>
+    </SkeletonGroup>
   );
 }
 

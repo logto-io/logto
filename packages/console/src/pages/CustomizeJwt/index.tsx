@@ -4,7 +4,8 @@ import { useCallback, useContext, useMemo, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
-import FormCard, { FormCardSkeleton } from '@/components/FormCard';
+import FormCard from '@/components/FormCard';
+import { FormCardsSkeleton } from '@/components/FormCard/Skeleton';
 import SubmitFormChangesActionBar from '@/components/SubmitFormChangesActionBar';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { customIdToken } from '@/consts/external-links';
@@ -109,12 +110,7 @@ function CustomizeJwt() {
       />
       <UpsellNotice isVisible={showPaywall} className={styles.inlineNotice} />
       <div className={styles.container}>
-        {isLoading && (
-          <>
-            <FormCardSkeleton formFieldCount={2} />
-            <FormCardSkeleton formFieldCount={1} />
-          </>
-        )}
+        {isLoading && <FormCardsSkeleton fieldCounts={[2, 1]} />}
         {!isLoading && (
           <>
             <FormCard

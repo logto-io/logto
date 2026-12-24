@@ -71,11 +71,6 @@ jest.mock('./MainContent', () => ({
   default: () => <div>main-content</div>,
 }));
 
-jest.mock('./PageLoadingSkeleton', () => ({
-  __esModule: true,
-  default: () => <div>skeleton</div>,
-}));
-
 jest.mock('./CodeEditorLoadingContext', () => ({
   CodeEditorLoadingContext: {
     Provider: ({ children }: { readonly children: React.ReactNode }) => children,
@@ -128,6 +123,7 @@ describe('ActionDetails', () => {
     ).toBeTruthy();
     expect(screen.queryByText('admin_console.actions.sandbox_warning.description')).toBeNull();
     expect(screen.queryByText('admin_console.actions.security_warning.description')).toBeNull();
+    expect(screen.getByRole('status', { name: 'admin_console.general.loading' })).toBeTruthy();
     expect(screen.getByText('main-content')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'general.delete' })).toBeNull();
   });
