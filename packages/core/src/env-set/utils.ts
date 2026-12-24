@@ -36,8 +36,8 @@ export const loadSmokeTestTrust = ({
 
   new ConsoleLog('env-set').warn(
     trust.success
-      ? 'Ignoring SMOKE_TEST_GITHUB_TRUST because ADMIN_ENDPOINT must be an HTTPS URL.'
-      : 'Ignoring invalid SMOKE_TEST_GITHUB_TRUST. Expected a numeric repositoryId string, a workflow filename and an optional allowedCallers array of workflow filenames.'
+      ? 'Ignoring `SMOKE_TEST_GITHUB_TRUST` because `ADMIN_ENDPOINT` must be an HTTPS URL.'
+      : 'Ignoring invalid `SMOKE_TEST_GITHUB_TRUST`. Expected a numeric `repositoryId` string, a `workflow` filename and an optional `allowedCallers` array of workflow filenames.'
   );
 };
 
