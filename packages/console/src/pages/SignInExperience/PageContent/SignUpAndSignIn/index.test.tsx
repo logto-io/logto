@@ -1,28 +1,26 @@
 import resources from '@logto/phrases';
-import {
-  AgreeToTermsPolicy,
-  CrossOriginOpenerPolicy,
-  MfaFactor,
-  MfaPolicy,
-  SignInIdentifier,
-  SignInMode,
-  defaultUsernamePolicy,
-  type SignInExperience,
-  type SignInIdentifier as SignInIdentifierType,
-} from '@logto/schemas';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { MfaFactor, MfaPolicy, SignInIdentifier } from '@logto/schemas';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import i18next from 'i18next';
 import type { ReactNode } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
-import { MemoryRouter } from 'react-router-dom';
 
 import { type EnvTestUtils } from '@/test-utils/env';
 
-import type { SignInExperienceForm } from '../../types';
-import { sieFormDataParser } from '../utils/parser';
-
-import SignInForm from './SignInForm';
-import SignUpForm from './SignUpForm';
+import {
+  closeTooltip,
+  createSignInExperience,
+  createSignInMethod,
+  emailLabel,
+  emailMfaTip,
+  getSignInMethodCheckbox,
+  getSignUpPasswordCheckbox,
+  phoneLabel,
+  phoneMfaTip,
+  renderForm,
+  showTooltip,
+  verificationCodeLabel,
+  verificationCodeTip,
+} from './test-utils';
 
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/hooks/use-enabled-connector-types', () => ({
@@ -55,160 +53,9 @@ jest.mock('@/pages/SignInExperience/PageContent/components/ProfileFieldsEditBox'
   default: () => null,
 }));
 jest.mock(
-  '@/pages/SignInExperience/PageContent/SignUpAndSignIn/SignUpForm/SignUpIdentifiersEditBox',
-  () => ({ __esModule: true, default: () => null })
-);
-jest.mock(
   '@/pages/SignInExperience/PageContent/SignUpAndSignIn/SignInForm/ForgotPasswordMethodEditBox',
   () => ({ __esModule: true, default: () => null })
 );
-
-const phrases = resources.en.translation.admin_console.sign_in_exp.sign_up_and_sign_in;
-const setPasswordLabel = phrases.sign_up.set_a_password_option;
-const verificationCodeLabel = phrases.sign_in.verification_code_auth;
-const emailLabel = phrases.identifiers_email;
-const phoneLabel = phrases.identifiers_phone;
-const verificationCodeTip = phrases.tip.verification_code_auth;
-const emailMfaTip = phrases.tip.email_mfa_enabled;
-const phoneMfaTip = phrases.tip.phone_mfa_enabled;
-
-const baseSignInExperience: SignInExperience = {
-  tenantId: 'fake_tenant',
-  id: 'foo',
-  color: {
-    primaryColor: '#000000',
-    isDarkModeEnabled: true,
-    darkPrimaryColor: '#ffffff',
-  },
-  branding: {
-    logoUrl: 'https://logto.dev/logo.svg',
-  },
-  hideLogtoBranding: false,
-  showLastSignInMethod: false,
-  termsOfUseUrl: null,
-  privacyPolicyUrl: null,
-  languageInfo: {
-    autoDetect: true,
-    fallbackLanguage: 'en',
-  },
-  signUp: {
-    identifiers: [SignInIdentifier.Username],
-    secondaryIdentifiers: [],
-    password: true,
-    verify: false,
-  },
-  signIn: {
-    methods: [
-      {
-        identifier: SignInIdentifier.Username,
-        password: true,
-        verificationCode: false,
-        isPasswordPrimary: true,
-      },
-    ],
-  },
-  socialSignInConnectorTargets: [],
-  signInMode: SignInMode.SignInAndRegister,
-  customCss: null,
-  customContent: {},
-  agreeToTermsPolicy: AgreeToTermsPolicy.Automatic,
-  customUiAssets: null,
-  customUiCsp: {},
-  crossOriginOpenerPolicy: CrossOriginOpenerPolicy.UnsafeNone,
-  passwordPolicy: {},
-  passwordExpiration: {
-    enabled: false,
-  },
-  usernamePolicy: defaultUsernamePolicy,
-  mfa: {
-    policy: MfaPolicy.PromptAtSignInAndSignUp,
-    factors: [MfaFactor.EmailVerificationCode],
-  },
-  adaptiveMfa: {
-    enabled: false,
-  },
-  trustedDevice: {},
-  singleSignOnEnabled: false,
-  ssoBrandingBeforeEmailMatch: true,
-  socialSignIn: {},
-  supportEmail: null,
-  supportWebsiteUrl: null,
-  unknownSessionRedirectUrl: null,
-  captchaPolicy: {},
-  sentinelPolicy: {},
-  verificationCodePolicy: {},
-  emailBlocklistPolicy: {},
-  forgotPasswordMethods: [],
-  passkeySignIn: {
-    enabled: false,
-    showPasskeyButton: true,
-    allowAutofill: true,
-  },
-  signUpProfileFields: [],
-};
-
-const createSignInExperience = ({
-  signUp,
-  signIn,
-  mfa,
-}: Pick<SignInExperience, 'signUp' | 'signIn' | 'mfa'>): SignInExperience => ({
-  ...baseSignInExperience,
-  signUp,
-  signIn,
-  mfa,
-});
-
-const createSignInMethod = (identifier: SignInIdentifierType) => ({
-  identifier,
-  password: true,
-  verificationCode: false,
-  isPasswordPrimary: true,
-});
-
-function Form({ signInExperience }: { readonly signInExperience: SignInExperience }) {
-  const methods = useForm<SignInExperienceForm>({
-    defaultValues: sieFormDataParser.fromSignInExperience(signInExperience),
-  });
-
-  return (
-    <FormProvider {...methods}>
-      <MemoryRouter>
-        <SignUpForm signInExperience={signInExperience} />
-        <SignInForm signInExperience={signInExperience} />
-      </MemoryRouter>
-    </FormProvider>
-  );
-}
-
-const renderForm = (signInExperience: SignInExperience) =>
-  render(<Form signInExperience={signInExperience} />);
-
-const getCheckboxFromLabel = (labelElement: HTMLElement) => {
-  const checkbox = labelElement.parentElement;
-  expect(checkbox?.getAttribute('role')).toBe('checkbox');
-  return checkbox!;
-};
-
-const getSignUpPasswordCheckbox = () => getCheckboxFromLabel(screen.getByText(setPasswordLabel));
-
-const getSignInMethodCheckbox = (identifierLabel: string, label: string) => {
-  const methodContainer = screen.getByText(identifierLabel).parentElement;
-  return getCheckboxFromLabel(within(methodContainer!).getByText(label));
-};
-
-const showTooltip = (checkbox: HTMLElement) => {
-  const anchor = checkbox.querySelector('svg')?.parentElement;
-  expect(anchor).toBeTruthy();
-  fireEvent.mouseEnter(anchor!);
-};
-
-const closeTooltip = async (checkbox: HTMLElement, expectedText: string) => {
-  const anchor = checkbox.querySelector('svg')?.parentElement;
-  fireEvent.mouseLeave(anchor!);
-  await waitFor(() => {
-    expect(screen.queryByText(expectedText)).toBeNull();
-  });
-};
 
 describe('SignUpAndSignIn passwordless sign-up with MFA', () => {
   beforeAll(() => {
