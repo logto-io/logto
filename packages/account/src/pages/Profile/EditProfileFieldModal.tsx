@@ -115,13 +115,6 @@ const EditProfileFieldForm = ({ field, userInfo, onClose, onUpdated }: FormProps
   const handleError = useErrorHandler();
 
   const fields = useMemo(() => buildEditableFields(field, userInfo, t), [field, t, userInfo]);
-  const defaultValues = useMemo<FormFields>(
-    () => ({
-      fields: buildEditableFields(field, userInfo, t).map(({ value }) => ({ value })),
-    }),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- Capture initial form values once per mounted `field.name`; ignore background `userInfo` refreshes.
-    []
-  );
 
   const {
     control,
@@ -129,7 +122,9 @@ const EditProfileFieldForm = ({ field, userInfo, onClose, onUpdated }: FormProps
     formState: { isSubmitting },
   } = useForm<FormFields>({
     reValidateMode: 'onSubmit',
-    defaultValues,
+    defaultValues: {
+      fields: fields.map(({ value }) => ({ value })),
+    },
   });
 
   const onSubmit = handleSubmit(async (formData) => {
@@ -176,7 +171,7 @@ const EditProfileFieldForm = ({ field, userInfo, onClose, onUpdated }: FormProps
           <CloseIcon />
         </button>
       </div>
-      <form onSubmit={onSubmit}>
+      <form noValidate onSubmit={onSubmit}>
         <div className={styles.content}>
           {fields.map((editableField, index) => (
             <Controller
@@ -258,6 +253,7 @@ const EditProfileFieldForm = ({ field, userInfo, onClose, onUpdated }: FormProps
                           ? 'url'
                           : 'text'
                     }
+                    step={editableField.type === CustomProfileFieldType.Number ? 'any' : undefined}
                     required={editableField.required}
                     value={getProfileValue(value)}
                     description={editableField.description}
