@@ -476,14 +476,9 @@ describe('ExperienceInteraction class', () => {
       });
     });
 
-    it.each([
-      { dev: false, enabled: true },
-      { dev: true, enabled: false },
-      { dev: true, enabled: true },
-    ])(
-      'gates the sign-in method on both settings (dev=$dev, enabled=$enabled)',
-      async ({ dev, enabled }) => {
-        setDevFeaturesEnabled(dev);
+    it.each([true, false])(
+      'returns the sign-in method only when the setting is on (%s)',
+      async (enabled) => {
         const { experienceInteraction, signInContext } = createSignInInteraction({
           signInExperienceOverrides: { showLastSignInMethod: enabled },
           interactionResult: {
@@ -503,10 +498,9 @@ describe('ExperienceInteraction class', () => {
 
         expect(signInContext.body).toStrictEqual({
           redirectTo: 'redirectTo',
-          ...(dev &&
-            enabled && {
-              signInMethod: { type: 'identifier', identifier: SignInIdentifier.Email },
-            }),
+          ...(enabled && {
+            signInMethod: { type: 'identifier', identifier: SignInIdentifier.Email },
+          }),
         });
       }
     );

@@ -33,22 +33,20 @@ jest.mock('@/components/ConvertToProductionModal', () => ({
 jest.mock('@/components/FeatureTag', () => ({ CombinedAddOnAndFeatureTag: () => null }));
 jest.mock('@/scss/modal.module.scss', () => ({}));
 
-it('previews rates and configured fees on demand without upgrade or editing access', async () => {
+it('previews rates and minimum top-up on demand without upgrade or editing access', async () => {
   i18next.addResource(
     'en',
     'translation',
-    'admin_console.tenants.messaging.pricing_example',
-    '{{minimum}} / {{credit}} / {{fee}} / {{total}}'
+    'admin_console.tenants.messaging.minimum_top_up',
+    'Minimum top-up: {{minimum}}'
   );
   mockGet.mockImplementation((key: string) => ({
     json: async () =>
       key === '/wallet'
         ? {
-            topUpFee: {
+            topUpLimits: {
               topUpMinAmountCents: 2500,
               topUpMaxAmountCents: 5000,
-              platformFeeRateBps: 400,
-              platformFeeMinCents: 120,
             },
           }
         : {
@@ -66,7 +64,7 @@ it('previews rates and configured fees on demand without upgrade or editing acce
   expect(mockGet).not.toHaveBeenCalled();
   expect(screen.queryByText('admin_console.upsell.upgrade_plan')).toBeNull();
   fireEvent.click(screen.getByText('admin_console.tenants.messaging.view_pricing'));
-  expect(await screen.findByText('$25.00 / $25.00 / $1.20 / $26.20')).not.toBeNull();
+  expect(await screen.findByText('Minimum top-up: $25.00')).not.toBeNull();
   fireEvent.change(await screen.findByRole('textbox'), { target: { value: '+1' } });
   expect(screen.getByText('$0.0583')).not.toBeNull();
   expect(screen.getByText('Canada (CA)')).not.toBeNull();

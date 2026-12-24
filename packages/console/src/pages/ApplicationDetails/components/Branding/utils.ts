@@ -49,7 +49,7 @@ export const hasAppLevelOverrides = ({
 export const formatFormToSubmitData = (
   data: ApplicationSignInExperienceForm,
   isThirdParty: boolean,
-  tenantColor?: Color
+  inheritedColor?: PartialColor
 ): ApplicationSignInExperienceCreate => {
   const {
     branding,
@@ -67,9 +67,9 @@ export const formatFormToSubmitData = (
   const shouldInheritTenantColor =
     isDevFeaturesEnabled &&
     !isThirdParty &&
-    tenantColor !== undefined &&
-    color.primaryColor === tenantColor.primaryColor &&
-    color.darkPrimaryColor === tenantColor.darkPrimaryColor;
+    inheritedColor !== undefined &&
+    color.primaryColor === inheritedColor.primaryColor &&
+    color.darkPrimaryColor === inheritedColor.darkPrimaryColor;
 
   return {
     ...rest,
@@ -99,10 +99,10 @@ export const formatFormToSubmitData = (
 export const isMissingAppLevelOverrides = (
   data: ApplicationSignInExperienceForm,
   isThirdParty: boolean,
-  tenantColor?: Color
+  inheritedColor?: PartialColor
 ): boolean =>
   // App-level terms configuration is still in development.
   isDevFeaturesEnabled &&
   !isThirdParty &&
   data.isAppLevelSieEnabled &&
-  !hasAppLevelOverrides(formatFormToSubmitData(data, isThirdParty, tenantColor));
+  !hasAppLevelOverrides(formatFormToSubmitData(data, isThirdParty, inheritedColor));

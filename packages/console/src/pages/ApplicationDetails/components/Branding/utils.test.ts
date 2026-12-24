@@ -29,6 +29,7 @@ const tenantColor = {
   darkPrimaryColor: '#abcdef',
   isDarkModeEnabled: true,
 };
+const inheritedColor = getInitialApplicationColor(tenantColor);
 
 describe('formatFormToSubmitData', () => {
   beforeEach(() => {
@@ -84,11 +85,11 @@ describe('formatFormToSubmitData', () => {
     expect(formatFormToSubmitData(baseFormData, true)).not.toHaveProperty('agreeToTermsPolicy');
   });
 
-  it('clears a seeded tenant color instead of persisting it as an app-level override', () => {
+  it('does not persist inherited tenant colors as an app-level override', () => {
     const result = formatFormToSubmitData(
-      { ...baseFormData, color: getInitialApplicationColor(tenantColor) },
+      { ...baseFormData, color: inheritedColor },
       false,
-      tenantColor
+      inheritedColor
     );
 
     expect(result.color).toEqual({});
@@ -97,26 +98,24 @@ describe('formatFormToSubmitData', () => {
   it('keeps a customized app color', () => {
     const color = { primaryColor: '#654321', darkPrimaryColor: tenantColor.darkPrimaryColor };
 
-    expect(formatFormToSubmitData({ ...baseFormData, color }, false, tenantColor).color).toEqual(
+    expect(formatFormToSubmitData({ ...baseFormData, color }, false, inheritedColor).color).toEqual(
       color
     );
   });
 
   it('does not clear the color when dev features are disabled', () => {
     mockEnv({ isDevFeaturesEnabled: false });
-    const color = getInitialApplicationColor(tenantColor);
 
-    expect(formatFormToSubmitData({ ...baseFormData, color }, false, tenantColor).color).toEqual(
-      color
-    );
+    expect(
+      formatFormToSubmitData({ ...baseFormData, color: inheritedColor }, false, inheritedColor)
+        .color
+    ).toEqual(inheritedColor);
   });
 
   it('does not clear the color for third-party applications', () => {
-    const color = getInitialApplicationColor(tenantColor);
-
-    expect(formatFormToSubmitData({ ...baseFormData, color }, true, tenantColor).color).toEqual(
-      color
-    );
+    expect(
+      formatFormToSubmitData({ ...baseFormData, color: inheritedColor }, true, inheritedColor).color
+    ).toEqual(inheritedColor);
   });
 });
 

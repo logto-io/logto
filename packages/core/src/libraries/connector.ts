@@ -4,6 +4,7 @@ import type {
   ConnectorPlatform,
   EmailConnector,
   GetI18nEmailTemplate,
+  ManagedSmsConnector,
   SmsConnector,
 } from '@logto/connector-kit';
 import {
@@ -73,6 +74,8 @@ export const createConnectorLibrary = (
   const getLogtoConnectors = async (): Promise<LogtoConnector[]> => {
     const databaseConnectors = await findAllConnectors();
     const connectorFactories = await loadConnectorFactories();
+    const { sendMessage: _, ...defaultConnectorMethodsWithoutSendMessage } =
+      defaultConnectorMethods;
 
     const logtoConnectors = await Promise.all(
       databaseConnectors.map(async (databaseConnector) => {
@@ -95,14 +98,24 @@ export const createConnectorLibrary = (
             conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate)
           );
 
-          const connector: AllConnector = {
-            ...defaultConnectorMethods,
-            ...rawConnector,
-            metadata: {
-              ...rawMetadata,
-              ...metadata,
-            },
-          };
+          const connector: AllConnector =
+            'managedVerification' in rawConnector
+              ? {
+                  ...defaultConnectorMethodsWithoutSendMessage,
+                  ...rawConnector,
+                  metadata: {
+                    ...rawMetadata,
+                    ...metadata,
+                  },
+                }
+              : {
+                  ...defaultConnectorMethods,
+                  ...rawConnector,
+                  metadata: {
+                    ...rawMetadata,
+                    ...metadata,
+                  },
+                };
 
           return {
             ...connector,
@@ -151,7 +164,7 @@ export const createConnectorLibrary = (
   /** Type of the connector that can send message of the given type. */
   type MappedConnectorType = {
     [ConnectorType.Email]: LogtoConnector<EmailConnector>;
-    [ConnectorType.Sms]: LogtoConnector<SmsConnector>;
+    [ConnectorType.Sms]: LogtoConnector<SmsConnector | ManagedSmsConnector>;
   };
 
   const getMessageConnector = async <Type extends keyof MappedConnectorType>(

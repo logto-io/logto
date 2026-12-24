@@ -391,24 +391,18 @@ const setIsCloud = (isCloud: boolean) => {
 };
 
 describe('getFullSignInExperience() showLastSignInMethod', () => {
-  afterEach(resetDevFeaturesEnabled);
+  it.each([true, false])('returns the tenant setting (%s)', async (enabled) => {
+    findDefaultSignInExperience.mockResolvedValueOnce({
+      ...mockSignInExperience,
+      showLastSignInMethod: enabled,
+    });
+    getLogtoConnectors.mockResolvedValueOnce([]);
+    findAllCustomProfileFields.mockResolvedValueOnce([]);
+    mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
 
-  it.each([true, false])(
-    'returns the effective setting when dev features are %s',
-    async (enabled) => {
-      setDevFeaturesEnabled(enabled);
-      findDefaultSignInExperience.mockResolvedValueOnce({
-        ...mockSignInExperience,
-        showLastSignInMethod: true,
-      });
-      getLogtoConnectors.mockResolvedValueOnce([]);
-      findAllCustomProfileFields.mockResolvedValueOnce([]);
-      mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
-
-      const { showLastSignInMethod } = await getFullSignInExperience({ locale: 'en' });
-      expect(showLastSignInMethod).toBe(enabled);
-    }
-  );
+    const { showLastSignInMethod } = await getFullSignInExperience({ locale: 'en' });
+    expect(showLastSignInMethod).toBe(enabled);
+  });
 });
 
 describe('getFullSignInExperience() hideLogtoBranding', () => {

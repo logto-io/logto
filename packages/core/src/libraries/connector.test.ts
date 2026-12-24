@@ -10,6 +10,12 @@ const { mockEsmWithActual } = createMockUtils(jest);
 
 const loadConnectorFactories = jest.fn();
 const buildRawConnector = jest.fn();
+const defaultConnectorMethods = {
+  getAuthorizationUri: jest.fn(),
+  getUserInfo: jest.fn(),
+  sendMessage: jest.fn(),
+  validateConfig: jest.fn(),
+};
 
 await mockEsmWithActual('#src/utils/connectors/index.js', () => ({
   loadConnectorFactories,
@@ -17,6 +23,7 @@ await mockEsmWithActual('#src/utils/connectors/index.js', () => ({
 
 await mockEsmWithActual('@logto/cli/lib/connector/index.js', () => ({
   buildRawConnector,
+  defaultConnectorMethods,
 }));
 
 const { MockQueries } = await import('#src/test-utils/tenant.js');
@@ -99,5 +106,37 @@ describe('getLogtoConnectors()', () => {
     expect(typeof buildRawConnector.mock.calls[0]?.[2]).toBe('function');
     expect(typeof buildRawConnector.mock.calls[1]?.[2]).toBe('function');
     expect(buildRawConnector.mock.calls[2]?.[2]).toBeUndefined();
+  });
+
+  it('omits the default sendMessage for a managed SMS connector', async () => {
+    const managedSmsFactory = {
+      ...mockConnectorFactory,
+      type: ConnectorType.Sms,
+      metadata: { ...mockMetadata, id: 'managed-sms' },
+    };
+    const managedVerification = {
+      limits: { expirationDuration: 600, maxRetryAttempts: 4 },
+      send: jest.fn(),
+      check: jest.fn(),
+    };
+
+    findAllConnectors.mockResolvedValueOnce([
+      { ...connectors[0]!, id: 'managed-sms-id', connectorId: 'managed-sms' },
+    ]);
+    loadConnectorFactories.mockResolvedValueOnce([managedSmsFactory]);
+    buildRawConnector.mockResolvedValueOnce({
+      rawConnector: {
+        type: ConnectorType.Sms,
+        metadata: managedSmsFactory.metadata,
+        configGuard: {},
+        managedVerification,
+      },
+      rawMetadata: managedSmsFactory.metadata,
+    });
+
+    const [connector] = await getLogtoConnectors();
+
+    expect(connector).toHaveProperty('managedVerification', managedVerification);
+    expect(connector).not.toHaveProperty('sendMessage');
   });
 });

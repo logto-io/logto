@@ -78,7 +78,7 @@ describe('User RBAC', () => {
       text: 'Permissions',
     });
 
-    await expect(page).toClick('div[class$=filter] button[class$=createButton] span', {
+    await expect(page).toClick('div[class$=filter] button span', {
       text: 'Create permission',
     });
 

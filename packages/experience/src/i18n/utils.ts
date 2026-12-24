@@ -16,7 +16,10 @@ const getPhrases = async (language?: string) => {
 
   if (
     isObject(logtoSsr) &&
-    (!preferredLanguage || logtoSsr.phrases.lng === (language ?? uiLocalesFirst))
+    // Without a preferred language, SSR phrases rendered for `uiLocales` belong to another tab's flow.
+    (preferredLanguage
+      ? logtoSsr.phrases.lng === (language ?? uiLocalesFirst)
+      : !logtoSsr.signInExperience.uiLocales)
   ) {
     return { phrases: logtoSsr.phrases.data, lng: logtoSsr.phrases.lng };
   }

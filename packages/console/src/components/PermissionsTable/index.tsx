@@ -203,7 +203,6 @@ function PermissionsTable({
             {!isReadOnly && !isReadOnlyMember && (
               <Button
                 title={createButtonTitle}
-                className={styles.createButton}
                 type="primary"
                 size="large"
                 icon={<Plus />}

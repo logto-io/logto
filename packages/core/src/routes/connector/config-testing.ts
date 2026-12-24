@@ -3,7 +3,10 @@ import type { ConnectorFactory } from '@logto/cli/lib/connector/index.js';
 import type CloudRouter from '@logto/cloud/routes';
 import {
   type SmsConnector,
+  type ManagedSmsConnector,
   type EmailConnector,
+  ConnectorError,
+  ConnectorErrorCodes,
   demoConnectorIds,
   HostedMessagingError,
   serviceConnectorIds,
@@ -55,7 +58,7 @@ export default function connectorConfigTestingRoutes<T extends ManagementApiRout
           (
             factory
           ): factory is
-            | ConnectorFactory<typeof CloudRouter, SmsConnector>
+            | ConnectorFactory<typeof CloudRouter, SmsConnector | ManagedSmsConnector>
             | ConnectorFactory<typeof CloudRouter, EmailConnector> =>
             factory.type === ConnectorType.Email || factory.type === ConnectorType.Sms
         )
@@ -73,9 +76,10 @@ export default function connectorConfigTestingRoutes<T extends ManagementApiRout
 
       assertThat(connectorFactory.type === expectType, 'connector.unexpected_type');
 
-      const {
-        rawConnector: { sendMessage },
-      } = await buildRawConnector<typeof CloudRouter, SmsConnector | EmailConnector>(
+      const { rawConnector } = await buildRawConnector<
+        typeof CloudRouter,
+        SmsConnector | ManagedSmsConnector | EmailConnector
+      >(
         connectorFactory,
         notImplemented,
         conditional(
@@ -84,8 +88,12 @@ export default function connectorConfigTestingRoutes<T extends ManagementApiRout
         conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate)
       );
 
+      if (!('sendMessage' in rawConnector)) {
+        throw new ConnectorError(ConnectorErrorCodes.NotImplemented);
+      }
+
       try {
-        await sendMessage(
+        await rawConnector.sendMessage(
           {
             to: subject,
             type: TemplateType.Generic,

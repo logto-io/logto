@@ -1,6 +1,6 @@
 const hook = {
   missing_events: '你需要至少提供一個事件。',
-  send_test_payload_failed: '無法发送測試内容：{{message}}',
+  send_test_payload_failed: '無法發送測試內容：{{message}}',
   endpoint_responded_with_error: '端點返回了錯誤。',
   disabled: 'Hook 已停用，無法重新投遞事件。',
   log_not_permanently_failed: '僅可重新投遞永久失敗的 Webhook 投遞記錄。',

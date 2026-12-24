@@ -14,6 +14,7 @@ import {
   ServiceConnector,
   type EmailConnector,
   type GetUsageFunction,
+  type ManagedSmsConnector,
   type SmsConnector,
 } from '@logto/connector-kit';
 import type { ConnectorFactoryResponse, ConnectorResponse } from '@logto/schemas';
@@ -27,7 +28,7 @@ import { type LogtoConnector } from './types.js';
 
 const isPasswordlessLogtoConnector = (
   connector: LogtoConnector
-): connector is LogtoConnector<EmailConnector | SmsConnector> =>
+): connector is LogtoConnector<EmailConnector | SmsConnector | ManagedSmsConnector> =>
   connector.type !== ConnectorType.Social;
 
 const isDemoConnector = (connectorId: string) => demoConnectorIds.includes(connectorId);

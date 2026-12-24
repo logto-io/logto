@@ -20,7 +20,7 @@ import {
   enablePasswordExpiration,
 } from '#src/helpers/sign-in-experience.js';
 import { generateNewUser, UserApiTest } from '#src/helpers/user.js';
-import { devFeatureTest, generateEmail, generatePassword, generateUsername } from '#src/utils.js';
+import { generateEmail, generatePassword, generateUsername } from '#src/utils.js';
 
 const identifiersTypeToUserProfile = Object.freeze({
   username: 'username',
@@ -35,7 +35,7 @@ describe('sign-in with password verification happy path', () => {
     await Promise.all([setEmailConnector(), setSmsConnector()]);
   });
 
-  devFeatureTest.it('returns the sign-in method only when the tenant opts in', async () => {
+  it('returns the sign-in method only when the tenant opts in', async () => {
     const { user, userProfile } = await generateNewUser({ username: true, password: true });
 
     try {

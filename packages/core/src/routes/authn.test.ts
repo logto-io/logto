@@ -28,7 +28,7 @@ const validateSamlAssertion = jest.fn();
 const mockSamlLogtoConnector = {
   dbEntry: { ...mockConnector, connectorId: 'saml', id: 'saml_connector' },
   metadata: { ...mockMetadata, isStandard: true, id: 'saml', target: 'saml' },
-  type: ConnectorType.Social,
+  type: ConnectorType.Social as const,
   ...mockLogtoConnector,
   validateSamlAssertion,
 };
