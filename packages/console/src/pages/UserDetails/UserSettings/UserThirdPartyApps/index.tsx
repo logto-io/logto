@@ -8,10 +8,9 @@ import GrantsTable from './GrantsTable';
 
 type Props = {
   readonly userId: string;
-  readonly userName: string;
 };
 
-function UserThirdPartyApps({ userId, userName }: Props) {
+function UserThirdPartyApps({ userId }: Props) {
   const {
     access: { isReadOnly },
   } = useCurrentTenantScopes();
@@ -24,7 +23,7 @@ function UserThirdPartyApps({ userId, userName }: Props) {
       <FormField title="user_details.third_party_apps.field_name">
         {/* DEV: Incremental organization consent */}
         {isDevFeaturesEnabled ? (
-          <ConsentList key={userId} userId={userId} userName={userName} isReadOnly={isReadOnly} />
+          <ConsentList key={userId} userId={userId} isReadOnly={isReadOnly} />
         ) : (
           <GrantsTable userId={userId} isReadOnly={isReadOnly} />
         )}

@@ -206,17 +206,16 @@ const user_details = {
     revoke_organization_access_title:
       '{{app}} uygulamasının {{organization}} erişimi iptal edilsin mi?',
     revoke_organization_access_description:
-      'Yalnızca {{user}} tarafından {{app}} uygulamasına verilen {{organization}} erişim izni iptal edilir. Üyelik ve diğer izinler değişmez.',
+      'Yalnızca bu kullanıcının {{app}} uygulamasına verdiği {{organization}} erişim izni iptal edilir. Kullanıcının kuruluş üyeliği ve diğer izinleri değişmez.',
     revoke_all: 'Tüm erişimi iptal et',
     revoke_all_title: '{{app}} için tüm erişim iptal edilsin mi?',
     revoke_all_description:
-      '{{app}} uygulamasının {{user}} hesabına erişimi tüm cihazlarda iptal edilir ve bu uygulamanın tüm kuruluş izinleri kaldırılır. {{user}} uygulamaya tekrar izin vermelidir.',
-    revoke_organizations_description:
-      '{{user}} tarafından {{app}} için kaydedilen tüm kuruluş izinleri kaldırılır: {{organizations}}.',
+      'Bu kullanıcının {{app}} uygulamasına verdiği tüm erişim izinleri iptal edilir. Erişimi geri yüklemek için kullanıcının uygulamayı yeniden yetkilendirmesi gerekir.',
     token_warning: 'Daha önce verilen erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
     revoke_organization_access_failed:
       '{{app}} uygulamasının {{organization}} erişimi iptal edilemedi. Lütfen daha sonra tekrar deneyin.',
-    clear_failed: 'Kuruluş izinleri kaldırılamadı. Cihaz erişimi iptal edilmedi.',
+    revoke_all_failed:
+      '{{app}} uygulamasının tüm erişim izinleri iptal edilemedi. Lütfen daha sonra tekrar deneyin.',
     grants_failed:
       '{{app}} için {{count}} cihaz izni iptal edilemedi. Lütfen daha sonra tekrar deneyin.',
     grants_failed_other:

@@ -206,18 +206,16 @@ const user_details = {
     revoke_organization_access: 'Zugriff widerrufen',
     revoke_organization_access_title: 'Zugriff von {{app}} auf {{organization}} widerrufen?',
     revoke_organization_access_description:
-      'Damit wird nur die Freigabe von {{user}} für den Zugriff von {{app}} auf {{organization}} widerrufen. Mitgliedschaft und andere Freigaben bleiben unverändert.',
+      'Damit wird nur der Zugriff auf {{organization}} widerrufen, den dieser Benutzer {{app}} gewährt hat. Die Mitgliedschaft des Benutzers und andere Freigaben bleiben unverändert.',
     revoke_all: 'Alle Zugriffe widerrufen',
     revoke_all_title: 'Alle Zugriffe für {{app}} widerrufen?',
     revoke_all_description:
-      '{{app}} verliert auf allen Geräten den Zugriff auf das Konto von {{user}}. Alle Organisationsfreigaben für diese App werden gelöscht. {{user}} muss die App erneut autorisieren.',
-    revoke_organizations_description:
-      'Alle gespeicherten Organisationsfreigaben von {{user}} für {{app}} werden gelöscht: {{organizations}}.',
+      'Dadurch werden alle Zugriffsrechte widerrufen, die dieser Benutzer {{app}} gewährt hat. Um den Zugriff wiederherzustellen, muss der Benutzer die App erneut autorisieren.',
     token_warning: 'Bereits ausgestellte Zugriffstoken können bis zum Ablauf gültig bleiben.',
     revoke_organization_access_failed:
       'Der Zugriff von {{app}} auf {{organization}} konnte nicht widerrufen werden. Bitte versuche es später erneut.',
-    clear_failed:
-      'Organisationsfreigaben konnten nicht gelöscht werden. Keine Gerätezugriffe wurden widerrufen.',
+    revoke_all_failed:
+      'Nicht alle Zugriffsrechte von {{app}} konnten widerrufen werden. Bitte versuche es später erneut.',
     grants_failed:
       '{{count}} Gerätefreigabe für {{app}} konnte nicht widerrufen werden. Bitte versuche es später erneut.',
     grants_failed_other:

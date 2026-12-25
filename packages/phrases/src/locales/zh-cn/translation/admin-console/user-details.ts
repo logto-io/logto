@@ -187,17 +187,15 @@ const user_details = {
     revoke_organization_access: '撤销授权',
     revoke_organization_access_title: '撤销 {{app}} 对 {{organization}} 的访问权限？',
     revoke_organization_access_description:
-      '仅撤销 {{user}} 授予 {{app}} 访问 {{organization}} 的权限。{{user}} 的组织成员身份和其他授权不变。',
+      '仅撤销该用户授予 {{app}} 访问 {{organization}} 的权限。该用户的组织成员身份和其他授权不变。',
     revoke_all: '撤销全部授权',
     revoke_all_title: '撤销 {{app}} 的全部授权？',
     revoke_all_description:
-      '将撤销 {{app}} 在所有设备上对 {{user}} 账户的访问权限，并清空该应用的全部组织授权。{{user}} 需要重新授权才能恢复访问。',
-    revoke_organizations_description:
-      '将清除 {{user}} 对 {{app}} 保留的全部组织授权：{{organizations}}。',
+      '将撤销该用户授予 {{app}} 的全部访问权限。如需恢复访问，需要用户重新授权。',
     token_warning: '已签发的访问令牌在过期前可能仍然有效。',
     revoke_organization_access_failed:
       '未能撤销 {{app}} 对 {{organization}} 的访问权限，请稍后重试。',
-    clear_failed: '未能清空组织授权，未尝试撤销设备授权。',
+    revoke_all_failed: '未能撤销 {{app}} 的全部授权，请稍后重试。',
     grants_failed: '未能撤销 {{app}} 的 {{count}} 条设备授权，请稍后重试。',
     grants_failed_other: '未能撤销 {{app}} 的 {{count}} 条设备授权，请稍后重试。',
     cleanup_failed: '已撤销 {{app}} 的设备授权，但会话信息未完全清理。',

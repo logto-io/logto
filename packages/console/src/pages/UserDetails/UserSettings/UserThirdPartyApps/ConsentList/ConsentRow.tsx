@@ -20,21 +20,20 @@ import type { Organization } from './use-revoke-access';
 
 type Props = {
   readonly app: GrantedThirdPartyAppRow;
-  readonly userName: string;
   readonly isReadOnly: boolean;
   readonly onRevoke: (organization?: Organization) => Promise<void>;
 };
 
 const collapsedCount = 2;
 
-function ConsentRow({ app, userName, isReadOnly, onRevoke }: Props) {
-  const { t, i18n } = useTranslation(undefined, {
+function ConsentRow({ app, isReadOnly, onRevoke }: Props) {
+  const { t } = useTranslation(undefined, {
     keyPrefix: 'admin_console.user_details.third_party_apps',
   });
   const { show } = useConfirmModal();
   const [expanded, setExpanded] = useState(false);
   const [pending, setPending] = useState(false);
-  const { applicationId, applicationName, createdAt, grantIds, organizations } = app;
+  const { applicationId, applicationName, createdAt, organizations } = app;
   const dynamic = isCimdClientId(applicationId);
   const name = dynamic ? getDynamicAppDisplayName(applicationId, applicationName) : applicationName;
   const label = ({ id, name }: Organization) =>
@@ -43,21 +42,7 @@ function ConsentRow({ app, userName, isReadOnly, onRevoke }: Props) {
       : name;
 
   const confirm = async (organization?: Organization) => {
-    const values = { app: name, user: userName, organization: organization?.name };
-    const description = () => {
-      if (organization) {
-        return t('revoke_organization_access_description', values);
-      }
-      if (grantIds.length === 0) {
-        return t('revoke_organizations_description', {
-          ...values,
-          organizations: new Intl.ListFormat(i18n.language).format(
-            organizations.map((item) => label(item))
-          ),
-        });
-      }
-      return t('revoke_all_description', values);
-    };
+    const values = { app: name, organization: organization?.name };
     const [confirmed] = await show({
       title: (
         <DangerousRaw>
@@ -65,15 +50,15 @@ function ConsentRow({ app, userName, isReadOnly, onRevoke }: Props) {
         </DangerousRaw>
       ),
       className: styles.confirmation,
-      ModalContent:
-        organizations.length === 0
-          ? t('revoke_access_description')
-          : () => (
-              <>
-                {description()}
-                <p>{t('token_warning')}</p>
-              </>
-            ),
+      ModalContent: () => (
+        <>
+          {t(
+            organization ? 'revoke_organization_access_description' : 'revoke_all_description',
+            values
+          )}
+          <p>{t('token_warning')}</p>
+        </>
+      ),
       confirmButtonText: organization
         ? 'user_details.third_party_apps.revoke_organization_access'
         : 'user_details.third_party_apps.revoke_all',

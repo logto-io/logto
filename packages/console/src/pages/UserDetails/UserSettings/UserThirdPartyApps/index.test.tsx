@@ -62,11 +62,19 @@ const phone = {
   payload: { clientId: taskBoard.id, iat: 1_701_000_000 },
 };
 const grants = [phone, laptop];
+const notes = { id: 'https://notes.example.com/metadata.json', name: 'Notes' };
+const notesGrants = grants.map((grant) => ({
+  ...grant,
+  application: notes,
+  payload: { ...grant.payload, clientId: notes.id },
+}));
 const applicationConsents = [
   { application: taskBoard, organizations: [engineering, marketing] },
   { application: wiki, organizations: [marketing] },
 ];
-const consentsPath = 'api/applications/app-taskboard/users/user-alice/consent-organizations';
+const consentPath = 'api/applications/app-taskboard/users/user-alice/consent';
+const engineeringPath =
+  'api/applications/app-taskboard/users/user-alice/consent-organizations/org-engineering';
 const grantsPath = 'api/users/user-alice/grants';
 const revokeTaskBoard = 'Revoke all access for TaskBoard?';
 const revokeEngineering = 'Revoke TaskBoard’s access to Engineering?';
@@ -79,7 +87,7 @@ const renderApps = () => {
         value={{ provider: () => new Map(), fetcher: fetchGrants, errorRetryInterval: 10 }}
       >
         <AppConfirmModalProvider>
-          <UserThirdPartyApps userId="user-alice" userName="Alice" />
+          <UserThirdPartyApps userId="user-alice" />
         </AppConfirmModalProvider>
       </SWRConfig>
     </MemoryRouter>
@@ -152,7 +160,9 @@ describe('Alice’s authorized third-party apps', () => {
     renderApps();
     await click(revokeEngineering);
     expect(screen.getByRole('dialog').textContent).toContain(revokeEngineering);
-    expect(screen.getByRole('dialog').textContent).toContain('Alice');
+    expect(screen.getByRole('dialog').textContent).toContain(
+      'only the access this user granted TaskBoard to Engineering'
+    );
     confirm('Cancel');
     expect(mockDelete).not.toHaveBeenCalled();
     await click(revokeEngineering);
@@ -166,7 +176,56 @@ describe('Alice’s authorized third-party apps', () => {
     });
     expect(screen.getByText('Marketing')).toBeTruthy();
     expect(mockPut).not.toHaveBeenCalled();
-    expect(mockDelete.mock.calls).toEqual([[`${consentsPath}/org-engineering`, { retry: 0 }]]);
+    expect(mockDelete.mock.calls).toEqual([[engineeringPath, { retry: 0 }]]);
+  });
+
+  it('keeps TaskBoard after its last organization is removed until Alice’s user consent is revoked', async () => {
+    fetchGrants.mockResolvedValue({
+      grants: [],
+      applicationConsents: [{ application: taskBoard, organizations: [engineering] }],
+    });
+    renderApps();
+    await click(revokeEngineering);
+    fetchGrants.mockResolvedValue({
+      grants: [],
+      applicationConsents: [{ application: taskBoard, organizations: [] }],
+    });
+    confirm('Revoke access');
+    await waitFor(() => {
+      expect(screen.queryByText('Organizations:')).toBeNull();
+    });
+    expect(screen.getByText('No active device authorizations')).toBeTruthy();
+    expect(mockDelete.mock.calls).toEqual([[engineeringPath, { retry: 0 }]]);
+
+    await click(revokeTaskBoard);
+    expect(screen.getByRole('dialog').textContent).toContain(
+      'all access this user has granted to TaskBoard'
+    );
+    fetchGrants.mockResolvedValue({ grants: [], applicationConsents: [] });
+    confirm();
+    await screen.findByText(/has not authorized/);
+    expect(mockPut).not.toHaveBeenCalled();
+    expect(mockDelete.mock.calls).toEqual([
+      [engineeringPath, { retry: 0 }],
+      [consentPath, { retry: 0 }],
+    ]);
+  });
+
+  it('removes Wiki when its last organization was its only authorization', async () => {
+    renderApps();
+    await click('Revoke Wiki’s access to Marketing?');
+    fetchGrants.mockResolvedValue({ grants, applicationConsents: [applicationConsents[0]] });
+    confirm('Revoke access');
+    await waitFor(() => {
+      expect(screen.queryByText('Wiki')).toBeNull();
+    });
+    expect(screen.getByText('TaskBoard')).toBeTruthy();
+    expect(mockDelete.mock.calls).toEqual([
+      [
+        'api/applications/app-wiki/users/user-alice/consent-organizations/org-marketing',
+        { retry: 0 },
+      ],
+    ]);
   });
 
   it('shows a toast and lets admins retry revoking access to Engineering', async () => {
@@ -188,88 +247,66 @@ describe('Alice’s authorized third-party apps', () => {
     });
   });
 
-  it('clears Wiki without deleting any device grant', async () => {
+  it('revokes TaskBoard and all its authorizations in one request without affecting Wiki', async () => {
     renderApps();
-    await click('Revoke all access for Wiki?');
-    expect(screen.getByRole('dialog').textContent).toContain('Marketing');
-    expect(screen.getByRole('dialog').textContent).not.toContain('device');
-    fetchGrants.mockResolvedValue({ grants });
+    await click(revokeTaskBoard);
+    expect(screen.getByRole('dialog').textContent).toContain(
+      'all access this user has granted to TaskBoard'
+    );
+    confirm('Cancel');
+    expect(mockDelete).not.toHaveBeenCalled();
+    await click(revokeTaskBoard);
+    fetchGrants.mockResolvedValue({ grants: [], applicationConsents: [applicationConsents[1]] });
     confirm();
     await waitFor(() => {
-      expect(screen.queryByText('Wiki')).toBeNull();
+      expect(screen.queryByText('TaskBoard')).toBeNull();
     });
-    expect(mockPut).toHaveBeenCalledWith(
-      'api/applications/app-wiki/users/user-alice/consent-organizations',
-      { json: { organizationIds: [] }, retry: 0 }
-    );
-    expect(mockDelete).not.toHaveBeenCalled();
+    expect(screen.getByText('Wiki')).toBeTruthy();
+    expect(mockPut).not.toHaveBeenCalled();
+    expect(mockDelete.mock.calls).toEqual([[consentPath, { retry: 0 }]]);
   });
 
-  it('stops on a failed clear even with no listed organizations, then retries from the clear', async () => {
-    fetchGrants.mockResolvedValue({ grants });
-    mockPut.mockRejectedValueOnce(new Error('Offline'));
-    renderApps();
-    await click(revokeTaskBoard);
-    confirm();
-    await screen.findByText(/TaskBoard: .*No device grants were revoked/);
-    expect(mockDelete).not.toHaveBeenCalled();
-    await click(revokeTaskBoard);
-    fetchGrants.mockResolvedValue({ grants: [] });
-    confirm();
-    await screen.findByText(/has not authorized/);
-    expect(mockPut).toHaveBeenCalledTimes(2);
-    expect(mockDelete).toHaveBeenCalledTimes(2);
-  });
-
-  it('uses the same revoke action for the device still listed after a partial revocation', async () => {
-    const finishClear = jest.fn();
-    mockPut.mockReturnValueOnce(
-      new Promise<void>((resolve) => {
-        finishClear.mockImplementation(resolve);
+  it('shows an error and refreshes the remaining access after a partial revocation', async () => {
+    const failRevoke = jest.fn();
+    mockDelete.mockReturnValueOnce(
+      new Promise<void>((_resolve, reject) => {
+        failRevoke.mockImplementation(reject);
       })
     );
-    mockDelete.mockRejectedValueOnce(new Error('Phone unavailable'));
     renderApps();
     await click(revokeTaskBoard);
     fetchGrants.mockResolvedValue({ grants: [phone] });
     confirm();
     await waitFor(() => {
-      expect(mockPut).toHaveBeenCalledWith(consentsPath, {
-        json: { organizationIds: [] },
-        retry: 0,
-      });
+      expect(mockDelete).toHaveBeenCalledWith(consentPath, { retry: 0 });
     });
-    expect(mockDelete).not.toHaveBeenCalled();
     expect(
       screen.getByRole<HTMLButtonElement>('button', { name: revokeEngineering }).disabled
     ).toBe(true);
-    finishClear();
-    await screen.findByText(
-      'Couldn’t revoke 1 device authorization for TaskBoard. Please try again later.'
-    );
+    failRevoke(new Error('Incomplete revocation'));
+    await screen.findByText('Couldn’t revoke all access for TaskBoard. Please try again later.');
+    await waitFor(() => {
+      expect(screen.queryByText('Engineering')).toBeNull();
+    });
+    expect(mockDelete).toHaveBeenCalledTimes(1);
     expect(screen.getByRole('list').textContent).not.toContain('Couldn’t revoke');
     expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
     await click(revokeTaskBoard);
-    expect(screen.getByRole('dialog').textContent).toContain(revokeTaskBoard);
     fetchGrants.mockResolvedValue({ grants: [] });
     confirm();
     await screen.findByText(/has not authorized/);
-    expect(mockPut).toHaveBeenCalledTimes(2);
-    expect(mockDelete.mock.calls.map(([path]) => path)).toEqual([
-      `${grantsPath}/phone`,
-      `${grantsPath}/laptop`,
-      `${grantsPath}/phone`,
-    ]);
+    expect(mockDelete).toHaveBeenCalledTimes(2);
+    expect(mockDelete).toHaveBeenLastCalledWith(consentPath, { retry: 0 });
   });
 
-  it('reports the number of failed authorizations when both TaskBoard grants remain', async () => {
+  it('reports the number of failed device authorizations for a dynamic app', async () => {
+    fetchGrants.mockResolvedValue({ grants: notesGrants });
     mockDelete.mockRejectedValue(new Error('Offline'));
     renderApps();
-    await click(revokeTaskBoard);
-    fetchGrants.mockResolvedValue({ grants });
+    await click('Revoke all access for Notes?');
     confirm();
     await screen.findByText(
-      'Couldn’t revoke 2 device authorizations for TaskBoard. Please try again later.'
+      'Couldn’t revoke 2 device authorizations for Notes. Please try again later.'
     );
   });
 
@@ -293,11 +330,11 @@ describe('Alice’s authorized third-party apps', () => {
     expect(screen.queryByRole('button', { name: 'Refresh list' })).toBeNull();
     finishRefresh({ grants: [] });
     await screen.findByText(/has not authorized/);
-    expect(mockPut).toHaveBeenCalledTimes(1);
-    expect(mockDelete).toHaveBeenCalledTimes(2);
+    expect(mockDelete.mock.calls).toEqual([[consentPath, { retry: 0 }]]);
   });
 
-  it('shows a cleanup toast even after TaskBoard disappears', async () => {
+  it('shows a cleanup toast even after a dynamic app disappears', async () => {
+    fetchGrants.mockResolvedValue({ grants: [notesGrants[0]] });
     const response = {
       status: 500,
       json: async () => ({ code: 'oidc.failed_to_cleanup_session_authorization' }),
@@ -310,35 +347,32 @@ describe('Alice’s authorized third-party apps', () => {
       )
     );
     renderApps();
-    await click(revokeTaskBoard);
+    await click('Revoke all access for Notes?');
     fetchGrants.mockResolvedValue({ grants: [] });
     confirm();
     await screen.findByText(/has not authorized/);
-    await screen.findByText(/TaskBoard was revoked, but session cleanup was incomplete/);
+    await screen.findByText(/Notes was revoked, but session cleanup was incomplete/);
     expect(screen.queryByRole('button')).toBeNull();
   });
 
-  it('links a dynamic app to its metadata and only revokes the grant', async () => {
-    const clientId = 'https://notes.example.com/metadata.json';
-    fetchGrants.mockResolvedValue({
-      grants: [
-        {
-          ...phone,
-          application: { id: clientId, name: 'Notes' },
-          payload: { ...phone.payload, clientId },
-        },
-      ],
-    });
+  it('links a dynamic app to its metadata and only revokes its device grants', async () => {
+    fetchGrants.mockResolvedValue({ grants: notesGrants });
     renderApps();
     const link = await screen.findByRole('link', { name: 'Notes' });
-    expect(link.getAttribute('href')).toBe(clientId);
+    expect(link.getAttribute('href')).toBe(notes.id);
     expect(screen.queryByText('Organizations:')).toBeNull();
     await click('Revoke all access for Notes?');
+    expect(screen.getByRole('dialog').textContent).toContain(
+      'all access this user has granted to Notes'
+    );
     confirm();
     await waitFor(() => {
       expect(fetchGrants).toHaveBeenCalledTimes(2);
     });
-    expect(mockDelete).toHaveBeenCalledWith(`${grantsPath}/phone`, { retry: 0 });
+    expect(mockDelete.mock.calls).toEqual([
+      [`${grantsPath}/phone`, { retry: 0 }],
+      [`${grantsPath}/laptop`, { retry: 0 }],
+    ]);
     expect(mockPut).not.toHaveBeenCalled();
   });
 

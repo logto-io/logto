@@ -201,17 +201,15 @@ const user_details = {
     revoke_organization_access: 'Revoke access',
     revoke_organization_access_title: 'Revoke {{app}}’s access to {{organization}}?',
     revoke_organization_access_description:
-      'This revokes {{user}}’s consent for {{app}} to access {{organization}}. {{user}}’s membership and other authorizations won’t change.',
+      'This revokes only the access this user granted {{app}} to {{organization}}. The user’s membership and other authorizations won’t change.',
     revoke_all: 'Revoke all access',
     revoke_all_title: 'Revoke all access for {{app}}?',
     revoke_all_description:
-      'This revokes {{app}}’s access to {{user}}’s account on all devices and clears all organization consents for this app. {{user}} will need to authorize it again.',
-    revoke_organizations_description:
-      'This clears all of {{user}}’s saved organization consents for {{app}}: {{organizations}}.',
+      'This revokes all access this user has granted to {{app}}. The user will need to authorize the app again to restore access.',
     token_warning: 'Previously issued access tokens may remain valid until they expire.',
     revoke_organization_access_failed:
       'Couldn’t revoke {{app}}’s access to {{organization}}. Please try again later.',
-    clear_failed: 'Couldn’t clear organization access. No device grants were revoked.',
+    revoke_all_failed: 'Couldn’t revoke all access for {{app}}. Please try again later.',
     grants_failed:
       'Couldn’t revoke {{count}} device authorization for {{app}}. Please try again later.',
     grants_failed_other:
