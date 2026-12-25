@@ -97,10 +97,14 @@ describe('UnsavedChangesAlertModal', () => {
         ],
       },
     ]);
-    const { container } = render(<RouterProvider router={router} useTransitions={false} />);
+    // The blocker registers in effects that can run after the panel's text appears. Load the panel
+    // inside `act` to flush them; a later `act` does not flush effects that are already scheduled.
+    const { container } = await act(async () =>
+      render(<RouterProvider router={router} useTransitions={false} />)
+    );
     ReactModal.setAppElement(container);
 
-    await screen.findByText('Settings panel');
+    expect(screen.getByText('Settings panel')).toBeTruthy();
     fireEvent.click(screen.getByRole('link', { name: 'Roles' }));
     fireEvent.click(
       await screen.findByRole('button', { name: 'admin_console.general.leave_page' })
