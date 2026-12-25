@@ -172,6 +172,8 @@ const tenants = {
     development: '关联开发租户',
     production: '关联生产租户',
     description: '关联开发租户中最多可以保留 10 个测试用户，不受 90 天清理规则限制。',
+    dev_description: '此租户已关联生产租户，最多可保留 10 个测试用户，不受 90 天清理规则限制。',
+    free_description: '关联开发租户需要 Pro 或 Enterprise 套餐。',
     link: '关联租户',
     unlink: '解除关联',
     no_tenants: '暂无可选租户。你只能关联你担任管理员且尚未关联的开发租户。',

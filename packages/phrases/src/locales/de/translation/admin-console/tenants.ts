@@ -194,6 +194,10 @@ const tenants = {
     production: 'Verknüpfter Produktionsmandant',
     description:
       'Im zugehörigen Entwicklungsmandanten kannst du bis zu 10 Testnutzer länger als 90 Tage behalten.',
+    dev_description:
+      'Dieser Mandant ist mit einem Produktionsmandanten verknüpft und kann bis zu 10 Testnutzer länger als 90 Tage behalten.',
+    free_description:
+      'Zum Verknüpfen eines Entwicklungsmandanten ist ein Pro- oder Enterprise-Abo erforderlich.',
     link: 'Mandanten verknüpfen',
     unlink: 'Verknüpfung aufheben',
     no_tenants:

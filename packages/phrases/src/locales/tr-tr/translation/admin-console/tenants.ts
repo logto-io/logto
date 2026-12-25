@@ -190,6 +190,9 @@ const tenants = {
     production: 'Bağlı üretim kiracısı',
     description:
       'Bağlı geliştirme kiracısında en fazla 10 test kullanıcısını 90 günden uzun süre saklayabilirsiniz.',
+    dev_description:
+      'Bu kiracı bir üretim kiracısına bağlıdır ve en fazla 10 test kullanıcısını 90 günden uzun süre saklayabilir.',
+    free_description: 'Bir geliştirme kiracısını bağlamak için Pro veya Enterprise planı gerekir.',
     link: 'Kiracıyı bağla',
     unlink: 'Bağlantıyı kaldır',
     no_tenants:

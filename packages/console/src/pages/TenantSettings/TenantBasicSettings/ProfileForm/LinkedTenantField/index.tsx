@@ -1,10 +1,11 @@
-import { TenantRole, TenantTag } from '@logto/schemas';
+import { ReservedPlanId, TenantRole, TenantTag } from '@logto/schemas';
 import { useContext } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthedCloudApi, useCloudApi } from '@/cloud/hooks/use-cloud-api';
 import TenantInfo from '@/components/TenantInfo';
+import { latestProPlanId } from '@/consts/subscriptions';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
 import DynamicT from '@/ds-components/DynamicT';
@@ -41,21 +42,22 @@ function LinkedTenantField() {
   }
 
   const { linkedTenant, subscription } = currentTenant;
-  const canLink =
+  const isFreeTenant = subscription.planId === ReservedPlanId.Free;
+  const showSelector =
     currentTenant.tag === TenantTag.Production &&
     !currentTenant.isSuspended &&
     subscription.status !== 'canceled' &&
-    isPaidPlan(subscription.planId, subscription.isEnterprisePlan);
+    (isFreeTenant || isPaidPlan(subscription.planId, subscription.isEnterprisePlan));
 
-  if (!linkedTenant && !canLink) {
+  if (!linkedTenant && !showSelector) {
     return null;
   }
 
-  const linkedName = linkedTenant?.name ?? linkedTenant?.id;
   const onSubmit = handleSubmit(
     trySubmitSafe(async ({ devTenantId }) => {
       const params = { tenantId: currentTenant.id };
       if (linkedTenant) {
+        const linkedName = linkedTenant.name ?? linkedTenant.id;
         const devTenant = isDevTenant ? currentTenant.name : linkedName;
         const [confirmed] = await show({
           title: (
@@ -88,7 +90,11 @@ function LinkedTenantField() {
         title={
           isDevTenant ? 'tenants.linked_tenant.production' : 'tenants.linked_tenant.development'
         }
-        description="tenants.linked_tenant.description"
+        description={
+          isDevTenant
+            ? 'tenants.linked_tenant.dev_description'
+            : 'tenants.linked_tenant.description'
+        }
       >
         <div className={styles.linked}>
           <TenantInfo
@@ -112,6 +118,7 @@ function LinkedTenantField() {
   const options = tenants
     .filter(
       (tenant) =>
+        !isFreeTenant &&
         tenant.tag === TenantTag.Development &&
         !tenant.linkedTenant &&
         tenant.roles?.some(({ name }) => name === TenantRole.Admin) &&
@@ -122,15 +129,16 @@ function LinkedTenantField() {
       title: `${name} (${regionName})`,
       dropdownTitle: <TenantInfo name={name} regionName={regionName} tag={tag} />,
     }));
+  const description =
+    canManageTenant && options.length === 0
+      ? 'tenants.linked_tenant.no_tenants'
+      : 'tenants.linked_tenant.description';
 
   return (
     <FormField
       title="tenants.linked_tenant.development"
-      description={
-        canManageTenant && options.length === 0
-          ? 'tenants.linked_tenant.no_tenants'
-          : 'tenants.linked_tenant.description'
-      }
+      featureTag={{ isVisible: isFreeTenant, plan: latestProPlanId }}
+      description={isFreeTenant ? 'tenants.linked_tenant.free_description' : description}
     >
       <div className={styles.row}>
         <Select

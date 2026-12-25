@@ -192,6 +192,10 @@ const tenants = {
     production: 'Inquilino de produção associado',
     description:
       'Pode manter até 10 utilizadores de teste no inquilino de desenvolvimento associado durante mais de 90 dias.',
+    dev_description:
+      'Este inquilino está associado a um inquilino de produção e pode manter até 10 utilizadores de teste durante mais de 90 dias.',
+    free_description:
+      'Para associar um inquilino de desenvolvimento, é necessário um plano Pro ou Enterprise.',
     link: 'Associar inquilino',
     unlink: 'Desassociar',
     no_tenants:

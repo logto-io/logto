@@ -182,6 +182,9 @@ const tenants = {
     production: '연결된 프로덕션 테넌트',
     description:
       '연결된 개발 테넌트에서는 테스트 사용자를 최대 10명까지 90일이 지나도 유지할 수 있습니다.',
+    dev_description:
+      '이 테넌트는 프로덕션 테넌트에 연결되어 있어 테스트 사용자 최대 10명을 90일이 지나도 유지할 수 있습니다.',
+    free_description: '개발 테넌트를 연결하려면 Pro 또는 Enterprise 요금제가 필요합니다.',
     link: '테넌트 연결',
     unlink: '연결 해제',
     no_tenants:

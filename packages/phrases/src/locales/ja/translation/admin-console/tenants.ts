@@ -188,6 +188,9 @@ const tenants = {
     production: 'リンクされた本番テナント',
     description:
       '連携した開発テナントでは、最大 10 人のテストユーザーを 90 日を超えて保持できます。',
+    dev_description:
+      'このテナントは本番テナントにリンクされているため、最大 10 人のテストユーザーを 90 日を超えて保持できます。',
+    free_description: '開発テナントをリンクするには、Pro または Enterprise プランが必要です。',
     link: 'テナントをリンク',
     unlink: 'リンクを解除',
     no_tenants:

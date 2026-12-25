@@ -193,6 +193,10 @@ const tenants = {
     production: 'Locatário de produção vinculado',
     description:
       'Você pode manter até 10 usuários de teste no locatário de desenvolvimento associado por mais de 90 dias.',
+    dev_description:
+      'Este locatário está vinculado a um locatário de produção e pode manter até 10 usuários de teste por mais de 90 dias.',
+    free_description:
+      'Para vincular um locatário de desenvolvimento, é necessário um plano Pro ou Enterprise.',
     link: 'Vincular locatário',
     unlink: 'Desvincular',
     no_tenants:

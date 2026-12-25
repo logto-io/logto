@@ -192,6 +192,10 @@ const tenants = {
     production: 'Inquilino de producción vinculado',
     description:
       'Puedes conservar hasta 10 usuarios de prueba durante más de 90 días en el inquilino de desarrollo asociado.',
+    dev_description:
+      'Este inquilino está vinculado a uno de producción y puede conservar hasta 10 usuarios de prueba durante más de 90 días.',
+    free_description:
+      'Para vincular un inquilino de desarrollo se necesita un plan Pro o Enterprise.',
     link: 'Vincular inquilino',
     unlink: 'Desvincular',
     no_tenants:

@@ -193,6 +193,10 @@ const tenants = {
     production: 'Locataire de production associé',
     description:
       'Vous pouvez conserver jusqu’à 10 utilisateurs de test pendant plus de 90 jours dans le locataire de développement associé.',
+    dev_description:
+      'Ce locataire est associé à un locataire de production et peut conserver jusqu’à 10 utilisateurs de test pendant plus de 90 jours.',
+    free_description:
+      'L’association d’un locataire de développement nécessite un forfait Pro ou Enterprise.',
     link: 'Associer un locataire',
     unlink: 'Dissocier',
     no_tenants:

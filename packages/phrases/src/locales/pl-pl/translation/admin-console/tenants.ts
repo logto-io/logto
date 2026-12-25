@@ -192,6 +192,9 @@ const tenants = {
     production: 'Powiązany najemca produkcyjny',
     description:
       'U powiązanego najemcy deweloperskiego możesz zachować do 10 użytkowników testowych na dłużej niż 90 dni.',
+    dev_description:
+      'Ten najemca jest powiązany z najemcą produkcyjnym i może zachować do 10 użytkowników testowych na dłużej niż 90 dni.',
+    free_description: 'Powiązanie najemcy deweloperskiego wymaga planu Pro lub Enterprise.',
     link: 'Powiąż najemcę',
     unlink: 'Usuń powiązanie',
     no_tenants:

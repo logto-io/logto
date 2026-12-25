@@ -116,6 +116,7 @@ it('links an eligible cross-region tenant and lets its admin unlink from the oth
 
   fireEvent.click(screen.getByText('Open development'));
   expect(screen.getByText(pro.name)).toBeTruthy();
+  expect(screen.getByText('admin_console.tenants.linked_tenant.dev_description')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: unlink }));
   expect(
     await screen.findByText('admin_console.tenants.linked_tenant.unlink_warning')
@@ -133,8 +134,15 @@ it('links an eligible cross-region tenant and lets its admin unlink from the oth
   expect(screen.getByRole('button', { name: link })).toBeTruthy();
 });
 
-it('keeps the selector and link action disabled with an explanation when no tenant qualifies', () => {
-  renderSettings([pro, { ...dev, roles: undefined }]);
+it.each([
+  { planId: ReservedPlanId.Free, candidate: dev, reason: 'free_description' },
+  {
+    planId: ReservedPlanId.Pro202411,
+    candidate: { ...dev, roles: undefined },
+    reason: 'no_tenants',
+  },
+])('disables linking on $planId and explains $reason', ({ planId, candidate, reason }) => {
+  renderSettings([{ ...pro, subscription: { ...pro.subscription, planId } }, candidate]);
   const select = screen.getByRole('button', { name: 'admin_console.general.select' });
   expect(select.getAttribute('aria-disabled')).toBe('true');
   expect(
@@ -142,7 +150,8 @@ it('keeps the selector and link action disabled with an explanation when no tena
       .getByRole('button', { name: 'admin_console.tenants.linked_tenant.link' })
       .hasAttribute('disabled')
   ).toBe(true);
-  expect(screen.getByText('admin_console.tenants.linked_tenant.no_tenants')).toBeTruthy();
+  expect(screen.getByText(`admin_console.tenants.linked_tenant.${reason}`)).toBeTruthy();
+  expect(Boolean(screen.queryByText('pro'))).toBe(planId === ReservedPlanId.Free);
 });
 
 it('shows only the linked tenant ID when the name is absent and hides actions for non-admins', () => {
