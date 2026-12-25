@@ -148,19 +148,29 @@ export const getApprovedUserResourceScopes = (
   });
 };
 
-/** Convert an organization consent scope configuration into the persisted JSONB column payload. */
-export const toConsentedOrganizationScopePayload = (
-  config: EnabledOrganizationConsentConfig
-): ApplicationUserConsentOrganizationScopes => ({
-  organizationScopes: deduplicate(config.organizationScopes.map(({ name }) => name)),
-  resourceScopes: Object.fromEntries(
-    config.organizationResourceScopes
+/** The reserved organization resource belongs in `organization_scopes`, never in `resource_scopes`. */
+export const toConsentedResourceScopes = (
+  resources: ReadonlyArray<{
+    resource: { indicator: string };
+    scopes: ReadonlyArray<{ name: string }>;
+  }>
+): ConsentedResourceScopes =>
+  Object.fromEntries(
+    resources
+      .filter(({ resource }) => resource.indicator !== ReservedResource.Organization)
       .map(
         ({ resource, scopes }) =>
           [resource.indicator, deduplicate(scopes.map(({ name }) => name))] as const
       )
       .filter(([, scopes]) => scopes.length > 0)
-  ),
+  );
+
+/** Convert an organization consent scope configuration into the persisted JSONB column payload. */
+export const toConsentedOrganizationScopePayload = (
+  config: EnabledOrganizationConsentConfig
+): ApplicationUserConsentOrganizationScopes => ({
+  organizationScopes: deduplicate(config.organizationScopes.map(({ name }) => name)),
+  resourceScopes: toConsentedResourceScopes(config.organizationResourceScopes),
 });
 
 const toMissingResourceScopesList = ({

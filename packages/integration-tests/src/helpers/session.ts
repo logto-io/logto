@@ -2,11 +2,14 @@ import { ReservedScope, UserScope } from '@logto/core-kit';
 import { fetchTokenByRefreshToken } from '@logto/js';
 import {
   ApplicationType,
+  defaultTenantId,
   SignInIdentifier,
+  type ApplicationUserConsentUser,
   type CustomClientMetadata,
   type GetUserSessionsResponse,
 } from '@logto/schemas';
 import { assert } from '@silverhand/essentials';
+import { type DatabasePool, sql } from '@silverhand/slonik';
 
 import { assignUserConsentScopes } from '#src/api/application-user-consent-scope.js';
 import { createApplication, createApplicationWithSecret } from '#src/api/application.js';
@@ -38,6 +41,13 @@ type UserSession = GetUserSessionsResponse['sessions'][number];
 
 export const findSessionByAppId = <T extends UserSession>(sessions: T[], appId: string) =>
   sessions.find((session) => session.payload.authorizations?.[appId]);
+
+export const findUserConsent = async (pool: DatabasePool, applicationId: string, userId: string) =>
+  pool.maybeOne<Pick<ApplicationUserConsentUser, 'resourceScopes' | 'createdAt'>>(sql`
+    select resource_scopes, created_at
+    from application_user_consent_users
+    where tenant_id = ${defaultTenantId} and application_id = ${applicationId} and user_id = ${userId}
+  `);
 
 const tokenEndpoint = `${defaultConfig.endpoint}/oidc/token`;
 
