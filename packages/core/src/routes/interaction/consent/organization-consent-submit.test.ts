@@ -42,11 +42,13 @@ const setupSubmitTest = (app: Application) => {
     provider,
     {
       applications: { findApplicationById },
+      resources: { findResourceByIndicator: jest.fn(async () => apiResource) },
       users: { findUserById: jest.fn(async () => mockUser) },
     },
     undefined,
     {
       applications: {
+        getApplicationUserConsentResourceScopes: jest.fn(async () => []),
         getApplicationUserConsentOrganizationScopes: jest.fn(async () => [orgReadScope]),
         getApplicationUserConsentOrganizationResourceScopes: jest.fn(async () => [
           {
@@ -104,7 +106,6 @@ describe('submitIncrementalOrganizationConsent() grant TTL', () => {
       userId: mockUser.id,
       organizationIds: [orgA.id],
       missingOIDCScope: [UserScope.Organizations],
-      allMissingResourceScopes: {},
     });
 
     expect(findApplicationById).toHaveBeenCalledTimes(1);
