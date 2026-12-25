@@ -191,24 +191,21 @@ const tenants = {
     development: 'Inquilino de desenvolvimento associado',
     production: 'Inquilino de produção associado',
     description:
-      'Associe um inquilino de desenvolvimento para manter até 10 utilizadores de teste durante mais de 90 dias.',
-    link: 'Associar',
+      'Pode manter até 10 utilizadores de teste no inquilino de desenvolvimento associado durante mais de 90 dias.',
+    link: 'Associar inquilino',
     unlink: 'Desassociar',
-    link_title: 'Associar um inquilino de desenvolvimento',
-    link_hint:
-      'Escolha um inquilino de desenvolvimento ainda não associado, numa região pública, do qual seja administrador. Os utilizadores e as definições não serão copiados.',
-    no_tenants: 'Não existem inquilinos de desenvolvimento elegíveis.',
-    unlink_title: 'Desassociar os inquilinos?',
+    no_tenants:
+      'Não existem inquilinos disponíveis. Tem de ser administrador de um inquilino de desenvolvimento ainda não associado.',
+    unlink_title: 'Desassociar {{devTenant}} de {{tenant}}?',
     unlink_warning:
-      'Desassociar {{tenant}} não elimina utilizadores nem reinicia o prazo de 90 dias. A próxima limpeza poderá eliminar os utilizadores retidos no inquilino de desenvolvimento que tenham sido criados há mais de 90 dias.',
+      'Na próxima limpeza agendada, o Logto Cloud eliminará todas as contas de utilizador de {{tenant}} criadas há mais de 90 dias.',
     convert:
-      'Após a conversão bem-sucedida, este inquilino será desassociado automaticamente. Todos os utilizadores serão mantidos e a subscrição do outro inquilino não será alterada.',
+      '{{devTenant}} é o inquilino de desenvolvimento associado a {{tenant}}. Quando a conversão for concluída com êxito, a associação terminará automaticamente e todos os utilizadores permanecerão em {{devTenant}}.',
     cancel:
-      'O cancelamento da subscrição desassocia automaticamente o inquilino de desenvolvimento. A regra de limpeza dos 90 dias volta a aplicar-se aos utilizadores retidos.',
-    delete_dev:
-      'A eliminação deste inquilino desassocia-o automaticamente do inquilino de produção, sem alterar a subscrição deste último.',
+      'Quando a sua subscrição terminar, o inquilino de desenvolvimento será automaticamente desassociado.',
+    delete_dev: 'A eliminação deste inquilino desassocia-o automaticamente de {{tenant}}.',
     delete_production:
-      'A eliminação deste inquilino desassocia automaticamente o inquilino de desenvolvimento. A regra de limpeza dos 90 dias volta a aplicar-se aos utilizadores retidos.',
+      'A eliminação deste inquilino desassocia automaticamente o inquilino de desenvolvimento.',
   },
   deletion_card: {
     title: 'ELIMINAR',

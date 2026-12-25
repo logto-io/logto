@@ -189,24 +189,21 @@ const tenants = {
     development: 'Bağlı geliştirme kiracısı',
     production: 'Bağlı üretim kiracısı',
     description:
-      'En fazla 10 test kullanıcısını 90 günden uzun süre saklamak için bir geliştirme kiracısı bağlayın.',
-    link: 'Bağla',
+      'Bağlı geliştirme kiracısında en fazla 10 test kullanıcısını 90 günden uzun süre saklayabilirsiniz.',
+    link: 'Kiracıyı bağla',
     unlink: 'Bağlantıyı kaldır',
-    link_title: 'Geliştirme kiracısı bağla',
-    link_hint:
-      'Herkese açık bir bölgede yöneticisi olduğunuz, henüz bağlanmamış bir geliştirme kiracısı seçin. Kullanıcılar ve ayarlar kopyalanmaz.',
-    no_tenants: 'Uygun geliştirme kiracısı bulunamadı.',
-    unlink_title: 'Kiracıların bağlantısı kaldırılsın mı?',
+    no_tenants:
+      'Kullanılabilir kiracı yok. Henüz bağlanmamış bir geliştirme kiracısının yöneticisi olmanız gerekir.',
+    unlink_title: '{{devTenant}} ile {{tenant}} arasındaki bağlantı kaldırılsın mı?',
     unlink_warning:
-      '{{tenant}} bağlantısını kaldırmak kullanıcıları silmez veya 90 günlük süreyi sıfırlamaz. Geliştirme kiracısında saklanan ve 90 günden önce oluşturulmuş kullanıcılar bir sonraki temizlikte silinebilir.',
+      'Logto Cloud bir sonraki planlı temizlikte {{tenant}} içindeki 90 günden eski tüm kullanıcı hesaplarını silecek.',
     convert:
-      'Dönüştürme başarıyla tamamlandığında bağlantı otomatik olarak kaldırılır. Tüm kullanıcılar korunur ve diğer kiracının aboneliği değişmez.',
+      '{{devTenant}}, {{tenant}} ile bağlantılı geliştirme kiracısıdır. Dönüştürme başarıyla tamamlandığında bağlantı otomatik olarak kaldırılır ve tüm kullanıcılar {{devTenant}} içinde kalır.',
     cancel:
-      'Aboneliği iptal ettiğinizde geliştirme kiracısının bağlantısı otomatik olarak kaldırılır. Saklanan kullanıcılara 90 günlük temizleme kuralı tekrar uygulanır.',
-    delete_dev:
-      'Bu kiracıyı sildiğinizde üretim kiracısıyla bağlantısı otomatik olarak kaldırılır. Üretim kiracısının aboneliği değişmez.',
+      'Aboneliğiniz sona erdiğinde geliştirme kiracısıyla bağlantı otomatik olarak kaldırılır.',
+    delete_dev: 'Bu kiracıyı sildiğinizde {{tenant}} ile bağlantısı otomatik olarak kaldırılır.',
     delete_production:
-      'Bu kiracıyı sildiğinizde geliştirme kiracısının bağlantısı otomatik olarak kaldırılır. Saklanan kullanıcılara 90 günlük temizleme kuralı tekrar uygulanır.',
+      'Bu kiracıyı sildiğinizde geliştirme kiracısıyla bağlantısı otomatik olarak kaldırılır.',
   },
   deletion_card: {
     title: 'SİL',

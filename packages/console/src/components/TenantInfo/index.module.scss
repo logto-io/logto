@@ -1,0 +1,46 @@
+@use '@/scss/underscore' as _;
+
+.info {
+  min-width: 0;
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: _.unit(2);
+
+  .name {
+    font: var(--font-body-2);
+    @include _.text-ellipsis;
+  }
+}
+
+.metadata {
+  margin-top: _.unit(0.5);
+  font: var(--font-body-3);
+  color: var(--color-text-secondary);
+  min-height: 16px;
+  display: flex;
+  align-items: center;
+  gap: _.unit(3);
+
+  .region {
+    display: flex;
+    gap: _.unit(1);
+    align-items: center;
+  }
+
+  > *:not(:last-child) {
+    position: relative;
+
+    &::after {
+      content: '';
+      height: 10px;
+      border-right: 1px solid var(--color-divider);
+      position: absolute;
+      inset-inline-end: _.unit(-1.5);
+      top: 50%;
+      transform: translateY(-50%);
+    }
+  }
+}

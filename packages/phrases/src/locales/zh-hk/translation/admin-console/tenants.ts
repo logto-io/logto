@@ -171,21 +171,18 @@ const tenants = {
   linked_tenant: {
     development: '關聯開發租戶',
     production: '關聯生產租戶',
-    description: '關聯一個開發租戶，即可在該租戶保留最多 10 個測試用戶，不受 90 天清理規則限制。',
-    link: '關聯',
+    description: '關聯開發租戶中最多可保留 10 個測試用戶，不受 90 天清理規則限制。',
+    link: '關聯租戶',
     unlink: '解除關聯',
-    link_title: '關聯開發租戶',
-    link_hint: '請選擇你擔任管理員且尚未關聯的公共區域開發租戶。關聯不會複製用戶或設定。',
-    no_tenants: '沒有符合條件的開發租戶。',
-    unlink_title: '解除租戶關聯？',
+    no_tenants: '暫無可選租戶。你只能關聯你擔任管理員且尚未關聯的開發租戶。',
+    unlink_title: '解除 {{devTenant}} 與 {{tenant}} 的關聯？',
     unlink_warning:
-      '解除與 {{tenant}} 的關聯不會立即刪除用戶，也不會重新計算 90 天期限。下次清理時，開發租戶中已保留但建立超過 90 天的用戶可能會被刪除。',
-    convert: '轉換成功後，系統會自動解除關聯。此租戶的所有用戶都會保留，另一租戶的訂閱不受影響。',
-    cancel:
-      '取消訂閱後，系統會自動解除與開發租戶的關聯。該租戶中已保留的用戶將重新受 90 天清理規則限制。',
-    delete_dev: '刪除此租戶會自動解除與生產租戶的關聯，不會影響生產租戶的訂閱。',
-    delete_production:
-      '刪除此租戶會自動解除與開發租戶的關聯。該租戶中已保留的用戶將重新受 90 天清理規則限制。',
+      'Logto Cloud 將在下次例行清理時刪除 {{tenant}} 中建立已超過 90 天的所有用戶帳戶。',
+    convert:
+      '{{devTenant}} 是 {{tenant}} 的關聯開發租戶。轉換成功後，系統會自動解除關聯，{{devTenant}} 中的所有用戶都會保留。',
+    cancel: '訂閱結束後，系統會自動解除與開發租戶的關聯。',
+    delete_dev: '刪除此租戶會自動解除與 {{tenant}} 的關聯。',
+    delete_production: '刪除此租戶會自動解除與開發租戶的關聯。',
   },
   deletion_card: {
     title: '刪除',

@@ -6,10 +6,11 @@ import { Link, MemoryRouter } from 'react-router-dom';
 
 import { type TenantResponse } from '@/cloud/types/router';
 import { defaultTenantResponse } from '@/consts';
+import AppConfirmModalProvider from '@/contexts/AppConfirmModalProvider';
 import TenantsProvider, { TenantsContext } from '@/contexts/TenantsProvider';
 import { type EnvTestUtils, mockEnv } from '@/test-utils/env';
 
-import LinkedTenantCard from '.';
+import LinkedTenantField from '.';
 
 const mockGet = jest.fn();
 const mockPut = jest.fn();
@@ -18,7 +19,7 @@ const mockCanManage = jest.fn(() => true);
 
 jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
-jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
+jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU', RegionFlag: () => null }));
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('@/ds-components/OverlayScrollbar', () => ({
   __esModule: true,
@@ -61,7 +62,9 @@ function Settings({ tenants }: { readonly tenants: TenantResponse[] }) {
     <>
       <Link to="/dev">Open development</Link>
       <Link to="/pro">Open production</Link>
-      <LinkedTenantCard />
+      <AppConfirmModalProvider>
+        <LinkedTenantField />
+      </AppConfirmModalProvider>
     </>
   );
 }
@@ -95,9 +98,11 @@ it('links an eligible cross-region tenant and lets its admin unlink from the oth
   ]);
   const link = 'admin_console.tenants.linked_tenant.link';
   const unlink = 'admin_console.tenants.linked_tenant.unlink';
-  fireEvent.click(screen.getByRole('button', { name: link }));
   fireEvent.click(screen.getByText('admin_console.general.select'));
+  expect(screen.getByRole('menuitem').textContent).toContain('JP');
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Sand' } });
   fireEvent.click(screen.getByRole('menuitem'));
+  expect(mockPut).not.toHaveBeenCalled();
   mockGet.mockResolvedValueOnce([
     { ...pro, linkedTenant: dev },
     { ...dev, linkedTenant: pro },
@@ -112,7 +117,9 @@ it('links an eligible cross-region tenant and lets its admin unlink from the oth
   fireEvent.click(screen.getByText('Open development'));
   expect(screen.getByText(pro.name)).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: unlink }));
-  expect(screen.getByText('admin_console.tenants.linked_tenant.unlink_warning')).toBeTruthy();
+  expect(
+    await screen.findByText('admin_console.tenants.linked_tenant.unlink_warning')
+  ).toBeTruthy();
   expect(mockDelete).not.toHaveBeenCalled();
   mockGet.mockResolvedValueOnce([pro, dev]);
   fireEvent.click(screen.getByRole('button', { name: unlink }));
@@ -124,6 +131,18 @@ it('links an eligible cross-region tenant and lets its admin unlink from the oth
   });
   fireEvent.click(screen.getByText('Open production'));
   expect(screen.getByRole('button', { name: link })).toBeTruthy();
+});
+
+it('keeps the selector and link action disabled with an explanation when no tenant qualifies', () => {
+  renderSettings([pro, { ...dev, roles: undefined }]);
+  const select = screen.getByRole('button', { name: 'admin_console.general.select' });
+  expect(select.getAttribute('aria-disabled')).toBe('true');
+  expect(
+    screen
+      .getByRole('button', { name: 'admin_console.tenants.linked_tenant.link' })
+      .hasAttribute('disabled')
+  ).toBe(true);
+  expect(screen.getByText('admin_console.tenants.linked_tenant.no_tenants')).toBeTruthy();
 });
 
 it('shows only the linked tenant ID when the name is absent and hides actions for non-admins', () => {

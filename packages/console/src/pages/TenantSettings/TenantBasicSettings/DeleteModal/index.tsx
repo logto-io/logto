@@ -68,10 +68,17 @@ function DeleteModal({ isOpen, isLoading, onClose, onDelete, tenant }: Props) {
         </p>
         {isTenantLinkingEnabled && currentTenant?.linkedTenant && (
           <InlineNotification severity="alert" className={styles.notice}>
-            {t(
-              isDevTenant
-                ? 'tenants.linked_tenant.delete_dev'
-                : 'tenants.linked_tenant.delete_production'
+            {isDevTenant ? (
+              t('tenants.linked_tenant.delete_dev', {
+                tenant: currentTenant.linkedTenant.name ?? currentTenant.linkedTenant.id,
+              })
+            ) : (
+              <>
+                {t('tenants.linked_tenant.delete_production')}{' '}
+                {t('tenants.linked_tenant.unlink_warning', {
+                  tenant: currentTenant.linkedTenant.name ?? currentTenant.linkedTenant.id,
+                })}
+              </>
             )}
           </InlineNotification>
         )}

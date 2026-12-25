@@ -189,27 +189,24 @@ const tenants = {
     hidden: 'Oculto para leitores',
   },
   linked_tenant: {
-    development: 'Locatário de desenvolvimento vinculado',
+    development: 'Locatário de desenvolvimento associado',
     production: 'Locatário de produção vinculado',
     description:
-      'Vincule um locatário de desenvolvimento para manter até 10 usuários de teste por mais de 90 dias.',
-    link: 'Vincular',
+      'Você pode manter até 10 usuários de teste no locatário de desenvolvimento associado por mais de 90 dias.',
+    link: 'Vincular locatário',
     unlink: 'Desvincular',
-    link_title: 'Vincular um locatário de desenvolvimento',
-    link_hint:
-      'Escolha um locatário de desenvolvimento sem vínculo em uma região pública no qual você seja administrador. Os usuários e as configurações não serão copiados.',
-    no_tenants: 'Nenhum locatário de desenvolvimento elegível.',
-    unlink_title: 'Desvincular locatários?',
+    no_tenants:
+      'Nenhum locatário disponível. Você precisa ser administrador de um locatário de desenvolvimento sem vínculo.',
+    unlink_title: 'Desvincular {{devTenant}} de {{tenant}}?',
     unlink_warning:
-      'Desvincular {{tenant}} não exclui usuários nem reinicia o prazo de 90 dias. A próxima limpeza poderá excluir usuários retidos no locatário de desenvolvimento que foram criados há mais de 90 dias.',
+      'Na próxima limpeza programada, o Logto Cloud excluirá todas as contas de usuário em {{tenant}} criadas há mais de 90 dias.',
     convert:
-      'Após a conversão bem-sucedida, este locatário será desvinculado automaticamente. Todos os usuários serão mantidos e a assinatura do outro locatário não mudará.',
+      '{{devTenant}} é o locatário de desenvolvimento associado a {{tenant}}. Quando a conversão for concluída com sucesso, o vínculo será removido automaticamente e todos os usuários permanecerão em {{devTenant}}.',
     cancel:
-      'Cancelar a assinatura desvinculará automaticamente o locatário de desenvolvimento. A regra de limpeza de 90 dias voltará a se aplicar aos usuários retidos.',
-    delete_dev:
-      'Excluir este locatário o desvinculará automaticamente do locatário de produção, sem alterar a assinatura deste último.',
+      'Quando sua assinatura terminar, o locatário de desenvolvimento será desvinculado automaticamente.',
+    delete_dev: 'A exclusão deste locatário o desvinculará automaticamente de {{tenant}}.',
     delete_production:
-      'Excluir este locatário desvinculará automaticamente o locatário de desenvolvimento. A regra de limpeza de 90 dias voltará a se aplicar aos usuários retidos.',
+      'A exclusão deste locatário desvinculará automaticamente o locatário de desenvolvimento.',
   },
   deletion_card: {
     title: 'EXCLUIR',

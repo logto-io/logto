@@ -20,6 +20,8 @@ import styles from './index.module.scss';
 export type Option<T> = {
   value: T;
   title: ReactNode;
+  /** Render a richer menu item while keeping the selected title compact and searchable. */
+  dropdownTitle?: ReactNode;
 };
 
 type Props<T> = {
@@ -199,7 +201,7 @@ function Select<T extends string>({
             />
           </div>
         )}
-        {filteredOptions.map(({ value: optionValue, title }) => (
+        {filteredOptions.map(({ value: optionValue, title, dropdownTitle }) => (
           <DropdownItem
             key={optionValue}
             className={classNames(
@@ -218,7 +220,7 @@ function Select<T extends string>({
               handleSelect(optionValue);
             }}
           >
-            {title}
+            {dropdownTitle ?? title}
           </DropdownItem>
         ))}
       </Dropdown>

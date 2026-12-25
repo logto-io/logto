@@ -130,7 +130,13 @@ function ConvertToProductionModal({ isOpen, onClose }: Props) {
           </div>
           {isTenantLinkingEnabled && currentTenant?.linkedTenant && (
             <InlineNotification>
-              <DynamicT forKey="tenants.linked_tenant.convert" />
+              <DynamicT
+                forKey="tenants.linked_tenant.convert"
+                interpolation={{
+                  devTenant: currentTenant.name,
+                  tenant: currentTenant.linkedTenant.name ?? currentTenant.linkedTenant.id,
+                }}
+              />
             </InlineNotification>
           )}
         </div>

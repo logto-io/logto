@@ -192,24 +192,21 @@ const tenants = {
     development: 'Locataire de développement associé',
     production: 'Locataire de production associé',
     description:
-      'Associez un locataire de développement pour conserver jusqu’à 10 utilisateurs de test au-delà de 90 jours.',
-    link: 'Associer',
+      'Vous pouvez conserver jusqu’à 10 utilisateurs de test pendant plus de 90 jours dans le locataire de développement associé.',
+    link: 'Associer un locataire',
     unlink: 'Dissocier',
-    link_title: 'Associer un locataire de développement',
-    link_hint:
-      'Choisissez un locataire de développement non associé dans une région publique dont vous êtes administrateur. Aucun utilisateur ni paramètre ne sera copié.',
-    no_tenants: 'Aucun locataire de développement éligible.',
-    unlink_title: 'Dissocier les locataires ?',
+    no_tenants:
+      'Aucun locataire disponible. Vous devez administrer un locataire de développement qui n’est pas encore associé.',
+    unlink_title: 'Dissocier {{devTenant}} de {{tenant}} ?',
     unlink_warning:
-      'Dissocier {{tenant}} ne supprime aucun utilisateur et ne réinitialise pas le délai de 90 jours. Le prochain nettoyage peut supprimer les comptes conservés dans le locataire de développement qui ont été créés il y a plus de 90 jours.',
+      'Lors du prochain nettoyage planifié, Logto Cloud supprimera tous les comptes utilisateur de {{tenant}} créés il y a plus de 90 jours.',
     convert:
-      'Une fois la conversion réussie, ce locataire sera automatiquement dissocié. Tous les utilisateurs seront conservés et l’abonnement de l’autre locataire restera inchangé.',
+      '{{devTenant}} est le locataire de développement associé à {{tenant}}. Une fois la conversion réussie, l’association prend fin automatiquement et tous les utilisateurs restent dans {{devTenant}}.',
     cancel:
-      'La résiliation de votre abonnement dissociera automatiquement le locataire de développement. Les utilisateurs conservés seront de nouveau soumis à la règle de nettoyage des 90 jours.',
-    delete_dev:
-      'La suppression de ce locataire le dissociera automatiquement du locataire de production, sans modifier l’abonnement de ce dernier.',
+      'À la fin de votre abonnement, le locataire de développement sera automatiquement dissocié.',
+    delete_dev: 'La suppression de ce locataire le dissociera automatiquement de {{tenant}}.',
     delete_production:
-      'La suppression de ce locataire dissociera automatiquement le locataire de développement. Les utilisateurs conservés seront de nouveau soumis à la règle de nettoyage des 90 jours.',
+      'La suppression de ce locataire dissociera automatiquement le locataire de développement.',
   },
   deletion_card: {
     title: 'SUPPRIMER',

@@ -181,26 +181,22 @@ const tenants = {
     hidden: 'Hidden for viewers',
   },
   linked_tenant: {
-    development: 'Linked development tenant',
+    development: 'Companion development tenant',
     production: 'Linked production tenant',
-    description: 'Link a development tenant to keep up to 10 test users for more than 90 days.',
-    link: 'Link',
+    description: 'A companion development tenant can keep up to 10 test users beyond 90 days.',
+    link: 'Link tenant',
     unlink: 'Unlink',
-    link_title: 'Link a development tenant',
-    link_hint:
-      'Choose an unlinked development tenant in a public region where you’re an admin. Linking won’t copy users or settings.',
-    no_tenants: 'No eligible development tenants found.',
-    unlink_title: 'Unlink tenants?',
+    no_tenants: 'No tenants available. You must be an admin of an unlinked development tenant.',
+    unlink_title: 'Unlink {{devTenant}} from {{tenant}}?',
     unlink_warning:
-      'Unlinking {{tenant}} won’t delete users or reset the 90-day limit. The next cleanup may delete retained users older than 90 days in the development tenant.',
+      'During its next scheduled cleanup, Logto Cloud will delete all user accounts in {{tenant}} that are more than 90 days old.',
     convert:
-      'Once conversion succeeds, this tenant will unlink automatically. All users will stay, and the other tenant’s subscription won’t change.',
+      '{{devTenant}} is the companion development tenant for {{tenant}}. Once the conversion succeeds, the link ends automatically and all users stay in {{devTenant}}.',
     cancel:
-      'Canceling your subscription will automatically unlink the development tenant. Its retained users will be subject to the 90-day cleanup again.',
-    delete_dev:
-      'Deleting this tenant will automatically unlink it from the production tenant. The production tenant’s subscription won’t change.',
+      'When your subscription ends, the companion development tenant will be unlinked automatically.',
+    delete_dev: 'Deleting this tenant will automatically unlink it from {{tenant}}.',
     delete_production:
-      'Deleting this tenant will automatically unlink the development tenant. Its retained users will be subject to the 90-day cleanup again.',
+      'Deleting this tenant will automatically unlink the companion development tenant.',
   },
   deletion_card: {
     title: 'DELETE',

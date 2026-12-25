@@ -191,24 +191,21 @@ const tenants = {
     development: 'Powiązany najemca deweloperski',
     production: 'Powiązany najemca produkcyjny',
     description:
-      'Powiąż najemcę deweloperskiego, aby zachować do 10 użytkowników testowych na dłużej niż 90 dni.',
-    link: 'Powiąż',
+      'U powiązanego najemcy deweloperskiego możesz zachować do 10 użytkowników testowych na dłużej niż 90 dni.',
+    link: 'Powiąż najemcę',
     unlink: 'Usuń powiązanie',
-    link_title: 'Powiąż najemcę deweloperskiego',
-    link_hint:
-      'Wybierz niepowiązanego najemcę deweloperskiego w regionie publicznym, którego jesteś administratorem. Użytkownicy i ustawienia nie zostaną skopiowani.',
-    no_tenants: 'Brak najemców deweloperskich spełniających warunki.',
-    unlink_title: 'Usunąć powiązanie najemców?',
+    no_tenants:
+      'Brak dostępnych najemców. Musisz być administratorem niepowiązanego najemcy deweloperskiego.',
+    unlink_title: 'Usunąć powiązanie między {{devTenant}} a {{tenant}}?',
     unlink_warning:
-      'Usunięcie powiązania z {{tenant}} nie usuwa użytkowników ani nie zeruje okresu 90 dni. Przy następnym czyszczeniu zachowane konta najemcy deweloperskiego utworzone ponad 90 dni temu mogą zostać usunięte.',
+      'Podczas następnego zaplanowanego czyszczenia Logto Cloud usunie z {{tenant}} wszystkie konta użytkowników utworzone ponad 90 dni temu.',
     convert:
-      'Po udanej konwersji powiązanie zostanie automatycznie usunięte. Wszyscy użytkownicy zostaną zachowani, a subskrypcja drugiego najemcy pozostanie bez zmian.',
+      '{{devTenant}} to najemca deweloperski powiązany z {{tenant}}. Po udanej konwersji powiązanie zostanie automatycznie usunięte, a wszyscy użytkownicy pozostaną w {{devTenant}}.',
     cancel:
-      'Anulowanie subskrypcji automatycznie usunie powiązanie z najemcą deweloperskim. Zachowane konta znów będą podlegać czyszczeniu po 90 dniach.',
-    delete_dev:
-      'Usunięcie tego najemcy automatycznie usunie powiązanie z najemcą produkcyjnym. Jego subskrypcja pozostanie bez zmian.',
+      'Po zakończeniu subskrypcji powiązanie z najemcą deweloperskim zostanie automatycznie usunięte.',
+    delete_dev: 'Usunięcie tego najemcy automatycznie usunie powiązanie z {{tenant}}.',
     delete_production:
-      'Usunięcie tego najemcy automatycznie usunie powiązanie z najemcą deweloperskim. Zachowane konta znów będą podlegać czyszczeniu po 90 dniach.',
+      'Usunięcie tego najemcy automatycznie usunie powiązanie z najemcą deweloperskim.',
   },
   deletion_card: {
     title: 'USUWANIE',

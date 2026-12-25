@@ -66,7 +66,10 @@ function DowngradeConfirmModalContent({ currentSku, targetSku, balanceMicroUsd }
         targetSku.id === ReservedPlanId.Free &&
         currentTenant?.linkedTenant && (
           <InlineNotification severity="alert">
-            {t('tenants.linked_tenant.cancel')}
+            {t('tenants.linked_tenant.cancel')}{' '}
+            {t('tenants.linked_tenant.unlink_warning', {
+              tenant: currentTenant.linkedTenant.name ?? currentTenant.linkedTenant.id,
+            })}
           </InlineNotification>
         )}
       {balanceMicroUsd !== undefined && balanceMicroUsd > 0 && (

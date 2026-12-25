@@ -22,7 +22,6 @@ import { trySubmitSafe } from '@/utils/form';
 import DeleteCard from './DeleteCard';
 import DeleteModal from './DeleteModal';
 import LeaveCard from './LeaveCard';
-import LinkedTenantCard from './LinkedTenantCard';
 import ProfileForm from './ProfileForm';
 import { useTenantMfaFeature } from './ProfileForm/TenantMfa/index.js';
 import styles from './index.module.scss';
@@ -159,7 +158,6 @@ function TenantBasicSettings() {
         <FormProvider {...methods}>
           <div className={styles.fields}>
             <ProfileForm currentTenantId={currentTenantId} />
-            {isTenantLinkingEnabled && <LinkedTenantCard />}
             <LeaveCard />
             {canManageTenant && (
               <DeleteCard currentTenantId={currentTenantId} onClick={onClickDeletionButton} />

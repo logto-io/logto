@@ -190,27 +190,25 @@ const tenants = {
     hidden: 'Für Betrachter ausgeblendet',
   },
   linked_tenant: {
-    development: 'Verknüpfter Entwicklungsmandant',
+    development: 'Zugehöriger Entwicklungsmandant',
     production: 'Verknüpfter Produktionsmandant',
     description:
-      'Verknüpfe einen Entwicklungsmandanten, um bis zu 10 Testnutzer länger als 90 Tage zu behalten.',
-    link: 'Verknüpfen',
+      'Im zugehörigen Entwicklungsmandanten kannst du bis zu 10 Testnutzer länger als 90 Tage behalten.',
+    link: 'Mandanten verknüpfen',
     unlink: 'Verknüpfung aufheben',
-    link_title: 'Entwicklungsmandanten verknüpfen',
-    link_hint:
-      'Wähle einen noch nicht verknüpften Entwicklungsmandanten in einer öffentlichen Region, den du als Admin verwaltest. Nutzer und Einstellungen werden nicht kopiert.',
-    no_tenants: 'Keine geeigneten Entwicklungsmandanten gefunden.',
-    unlink_title: 'Verknüpfung aufheben?',
+    no_tenants:
+      'Keine Mandanten verfügbar. Du musst Admin eines noch nicht verknüpften Entwicklungsmandanten sein.',
+    unlink_title: 'Verknüpfung zwischen {{devTenant}} und {{tenant}} aufheben?',
     unlink_warning:
-      'Beim Aufheben der Verknüpfung mit {{tenant}} werden weder Nutzer gelöscht noch die 90 Tage zurückgesetzt. Die nächste Bereinigung kann aufbewahrte Testkonten im Entwicklungsmandanten löschen, die älter als 90 Tage sind.',
+      'Bei der nächsten planmäßigen Bereinigung löscht Logto Cloud alle Nutzerkonten in {{tenant}}, die älter als 90 Tage sind.',
     convert:
-      'Nach erfolgreicher Umstellung wird die Verknüpfung automatisch aufgehoben. Alle Nutzer bleiben erhalten und das Abo des anderen Mandanten bleibt unverändert.',
+      '{{devTenant}} ist der zugehörige Entwicklungsmandant von {{tenant}}. Nach erfolgreicher Umstellung wird die Verknüpfung automatisch aufgehoben. Alle Nutzer bleiben in {{devTenant}} erhalten.',
     cancel:
-      'Die Kündigung hebt die Verknüpfung mit dem Entwicklungsmandanten automatisch auf. Für aufbewahrte Nutzer gilt wieder die 90-Tage-Regel.',
+      'Wenn dein Abo endet, wird die Verknüpfung mit dem Entwicklungsmandanten automatisch aufgehoben.',
     delete_dev:
-      'Das Löschen hebt die Verknüpfung mit dem Produktionsmandanten automatisch auf. Sein Abo bleibt unverändert.',
+      'Beim Löschen dieses Mandanten wird die Verknüpfung mit {{tenant}} automatisch aufgehoben.',
     delete_production:
-      'Das Löschen hebt die Verknüpfung mit dem Entwicklungsmandanten automatisch auf. Für aufbewahrte Nutzer gilt wieder die 90-Tage-Regel.',
+      'Beim Löschen dieses Mandanten wird die Verknüpfung mit dem Entwicklungsmandanten automatisch aufgehoben.',
   },
   deletion_card: {
     title: 'LÖSCHEN',

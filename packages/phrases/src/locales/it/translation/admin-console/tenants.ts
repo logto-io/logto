@@ -190,27 +190,25 @@ const tenants = {
     hidden: 'Nascosto ai visualizzatori',
   },
   linked_tenant: {
-    development: 'Inquilino di sviluppo collegato',
+    development: 'Inquilino di sviluppo associato',
     production: 'Inquilino di produzione collegato',
     description:
-      'Collega un inquilino di sviluppo per conservare fino a 10 utenti di test per più di 90 giorni.',
-    link: 'Collega',
+      'Puoi conservare fino a 10 utenti di test per più di 90 giorni nell’inquilino di sviluppo associato.',
+    link: 'Collega inquilino',
     unlink: 'Scollega',
-    link_title: 'Collega un inquilino di sviluppo',
-    link_hint:
-      'Scegli un inquilino di sviluppo non ancora collegato in una regione pubblica di cui sei amministratore. Utenti e impostazioni non verranno copiati.',
-    no_tenants: 'Nessun inquilino di sviluppo idoneo.',
-    unlink_title: 'Scollegare gli inquilini?',
+    no_tenants:
+      'Nessun inquilino disponibile. Devi essere amministratore di un inquilino di sviluppo non ancora collegato.',
+    unlink_title: 'Scollegare {{devTenant}} da {{tenant}}?',
     unlink_warning:
-      'Scollegare {{tenant}} non elimina gli utenti né azzera il periodo di 90 giorni. La prossima pulizia potrebbe eliminare gli utenti conservati nell’inquilino di sviluppo creati da oltre 90 giorni.',
+      'Durante la prossima pulizia programmata, Logto Cloud eliminerà tutti gli account utente di {{tenant}} creati da più di 90 giorni.',
     convert:
-      'Una volta completata la conversione, questo inquilino verrà scollegato automaticamente. Tutti gli utenti verranno mantenuti e l’abbonamento dell’altro inquilino non cambierà.',
+      '{{devTenant}} è l’inquilino di sviluppo associato a {{tenant}}. Una volta completata la conversione, il collegamento verrà rimosso automaticamente e tutti gli utenti resteranno in {{devTenant}}.',
     cancel:
-      'Annullando l’abbonamento, l’inquilino di sviluppo verrà scollegato automaticamente. Agli utenti conservati si applicherà di nuovo la regola di pulizia dei 90 giorni.',
+      'Al termine dell’abbonamento, l’inquilino di sviluppo verrà scollegato automaticamente.',
     delete_dev:
-      'Eliminando questo inquilino, verrà scollegato automaticamente dall’inquilino di produzione, il cui abbonamento non cambierà.',
+      'Eliminando questo inquilino, il collegamento con {{tenant}} verrà rimosso automaticamente.',
     delete_production:
-      'Eliminando questo inquilino, l’inquilino di sviluppo verrà scollegato automaticamente. Agli utenti conservati si applicherà di nuovo la regola di pulizia dei 90 giorni.',
+      'Eliminando questo inquilino, l’inquilino di sviluppo verrà scollegato automaticamente.',
   },
   deletion_card: {
     title: 'ELIMINA',
