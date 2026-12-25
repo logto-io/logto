@@ -303,11 +303,9 @@ const account_center = {
     revoke_all: 'Revogar todo o acesso',
     revoke_all_title: 'Revogar todo o acesso?',
     revoke_all_description:
-      'O acesso de {{app}} à sua conta será revogado em todos os dispositivos e serão removidos todos os consentimentos de organizações para esta aplicação. A sua sessão continuará ativa. Para restaurar o acesso, terá de autorizar novamente a aplicação.',
-    revoke_personal_description:
-      'O acesso de {{app}} à sua conta será revogado em todos os dispositivos. A sua sessão continuará ativa. Para restaurar o acesso, terá de autorizar novamente a aplicação.',
-    revoke_organizations_description:
-      'Serão removidos todos os consentimentos que concedeu a {{app}} para aceder a organizações: {{organizations}}. Para restaurar o acesso, terá de autorizar novamente a aplicação.',
+      'Serão revogadas todas as permissões que concedeu a {{app}} para aceder à sua conta pessoal e às suas organizações. Para restaurar o acesso, terá de autorizar novamente a aplicação.',
+    revoke_dynamic_app_description:
+      'O acesso de {{app}} à sua conta será revogado em todos os dispositivos. Para restaurar o acesso, terá de autorizar novamente a aplicação.',
     token_warning: 'Os tokens de acesso já emitidos podem manter-se válidos até expirarem.',
     dynamic_app: 'Aplicação dinâmica',
     client_id: 'ID de cliente: {{clientId}}',

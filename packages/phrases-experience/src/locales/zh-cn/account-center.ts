@@ -280,11 +280,9 @@ const account_center = {
     revoke_all: '撤销全部授权',
     revoke_all_title: '撤销全部授权？',
     revoke_all_description:
-      '将撤销 {{app}} 在所有设备上访问你账户的权限，并清除该应用的全部组织授权。你将保持登录状态。如需恢复访问，你需要重新授权。',
-    revoke_personal_description:
-      '将撤销 {{app}} 在所有设备上访问你账户的权限。你将保持登录状态。如需恢复访问，你需要重新授权。',
-    revoke_organizations_description:
-      '将清除你授予 {{app}} 的全部组织访问权限：{{organizations}}。如需恢复访问，你需要重新授权。',
+      '将撤销 {{app}} 对你个人账户和所有已授权组织的访问权限。如需恢复访问，你需要重新授权。',
+    revoke_dynamic_app_description:
+      '将撤销 {{app}} 在所有设备上访问你账户的权限。如需恢复访问，你需要重新授权。',
     token_warning: '此前已签发的访问令牌可能在过期前仍然有效。',
     dynamic_app: '动态应用',
     client_id: '客户端 ID: {{clientId}}',

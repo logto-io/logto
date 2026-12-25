@@ -73,15 +73,8 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
         organization: target.organization.name,
       });
     }
-    if (grantIds.length === 0) {
-      return t('revoke_organizations_description', {
-        app: name,
-        organizations: new Intl.ListFormat(i18n.language).format(
-          organizations.map(({ name }) => name)
-        ),
-      });
-    }
-    return t(organizations.length > 0 ? 'revoke_all_description' : 'revoke_personal_description', {
+
+    return t(isDynamicApp ? 'revoke_dynamic_app_description' : 'revoke_all_description', {
       app: name,
     });
   };

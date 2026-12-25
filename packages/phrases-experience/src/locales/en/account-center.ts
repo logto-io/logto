@@ -302,11 +302,9 @@ const account_center = {
     revoke_all: 'Revoke all access',
     revoke_all_title: 'Revoke all access?',
     revoke_all_description:
-      'This revokes {{app}}’s access to your account on all devices and clears all your organization consents for this app. You’ll stay signed in. You’ll need to authorize the app again to restore access.',
-    revoke_personal_description:
-      'This revokes {{app}}’s access to your account on all devices. You’ll stay signed in. You’ll need to authorize the app again to restore access.',
-    revoke_organizations_description:
-      'This clears all your organization consents for {{app}}: {{organizations}}. You’ll need to authorize the app again to restore access.',
+      'This revokes all access you’ve granted {{app}} to your personal account and organizations. You’ll need to authorize the app again to restore access.',
+    revoke_dynamic_app_description:
+      'This revokes {{app}}’s access to your account on all devices. You’ll need to authorize the app again to restore access.',
     token_warning: 'Previously issued access tokens may remain valid until they expire.',
     dynamic_app: 'Dynamic app',
     client_id: 'Client ID: {{clientId}}',

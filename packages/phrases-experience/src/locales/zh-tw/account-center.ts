@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: '找不到頁面',
@@ -284,11 +283,9 @@ const account_center = {
     revoke_all: '撤銷全部授權',
     revoke_all_title: '撤銷全部授權？',
     revoke_all_description:
-      '將撤銷 {{app}} 在所有裝置上存取你帳戶的權限，並清除這個應用程式的所有組織授權。你將保持登入狀態。如需恢復存取權限，你必須重新授權。',
-    revoke_personal_description:
-      '將撤銷 {{app}} 在所有裝置上存取你帳戶的權限。你將保持登入狀態。如需恢復存取權限，你必須重新授權。',
-    revoke_organizations_description:
-      '將清除你授予 {{app}} 的所有組織存取權限：{{organizations}}。如需恢復存取權限，你必須重新授權。',
+      '將撤銷 {{app}} 存取你個人帳戶和所有已授權組織的權限。如需恢復存取權限，你必須重新授權。',
+    revoke_dynamic_app_description:
+      '將撤銷 {{app}} 在所有裝置上存取你帳戶的權限。如需恢復存取權限，你必須重新授權。',
     token_warning: '先前核發的存取權杖在到期前可能仍然有效。',
     dynamic_app: '動態應用',
     client_id: '客戶端 ID：{{clientId}}',
@@ -301,4 +298,3 @@ const account_center = {
 };
 
 export default Object.freeze(account_center);
-/* eslint-enable max-lines */
