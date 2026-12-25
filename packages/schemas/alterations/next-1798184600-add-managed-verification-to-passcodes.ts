@@ -7,8 +7,8 @@ const alteration: AlterationScript = {
     await connection.query(sql`
       alter table passcodes
         alter column code drop not null,
-        add column if not exists connector_id varchar(128),
-        add column if not exists verification_reference varchar(128);
+        add column connector_id varchar(128),
+        add column verification_reference varchar(128);
     `);
   },
   down: async (connection) => {
