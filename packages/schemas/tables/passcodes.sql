@@ -6,10 +6,15 @@ create table passcodes (
   phone varchar(32),
   email varchar(128),
   type varchar(32) not null,
-  code varchar(6) not null,
+  /** Null when the connector generates and checks the code. */
+  code varchar(6),
   consumed boolean not null default false,
   try_count int2 not null default 0,
   created_at timestamptz not null default(now()),
+  /** The `id` of the connector that checks the code, not its factory ID (`connectors.connector_id`). */
+  connector_id varchar(128),
+  /** The reference the connector returned when it sent the code. */
+  verification_reference varchar(128),
   primary key (id)
 );
 

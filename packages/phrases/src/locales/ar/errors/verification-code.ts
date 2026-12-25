@@ -6,6 +6,8 @@ const verification_code = {
   code_mismatch: 'رمز التحقق غير صالح.',
   expired: 'انتهت صلاحية رمز التحقق. يرجى طلب رمز تحقق جديد.',
   exceed_max_try: 'تجاوز الحد الأقصى لمحاولات رمز التحقق. يرجى طلب رمز تحقق جديد.',
+  provider_unavailable:
+    'يتعذر التحقق من الرمز في الوقت الحالي. يرجى المحاولة مرة أخرى أو طلب رمز تحقق جديد.',
 };
 
 export default Object.freeze(verification_code);

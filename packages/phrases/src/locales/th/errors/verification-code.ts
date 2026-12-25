@@ -6,6 +6,8 @@ const verification_code = {
   code_mismatch: 'รหัสยืนยันไม่ถูกต้อง',
   expired: 'รหัสยืนยันหมดอายุแล้ว กรุณาขอรหัสยืนยันใหม่',
   exceed_max_try: 'เกินจำนวนครั้งที่สามารถพยายามกรอกรหัสยืนยัน กรุณาขอรหัสยืนยันใหม่',
+  provider_unavailable:
+    'ไม่สามารถตรวจสอบรหัสยืนยันได้ในขณะนี้ กรุณาลองอีกครั้งหรือขอรหัสยืนยันใหม่',
 };
 
 export default Object.freeze(verification_code);

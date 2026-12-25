@@ -8,6 +8,8 @@ const verification_code = {
   expired: 'O código de verificação expirou. Por favor, solicite um novo código de verificação.',
   exceed_max_try:
     'Limite máximo de tentativas de verificação excedido. Por favor, solicite um novo código de verificação.',
+  provider_unavailable:
+    'De momento, não é possível validar o código de verificação. Por favor, tente novamente ou solicite um novo código de verificação.',
 };
 
 export default Object.freeze(verification_code);

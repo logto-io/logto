@@ -185,6 +185,9 @@ export type ManagedVerification = {
   /**
    * Checks the user's input. Once a reference is approved, checking it again returns `expired`.
    *
+   * Logto waits at most 8 seconds for the result. The provider should give up earlier, because a
+   * code approved after Logto has given up cannot be verified: checking it again returns `expired`.
+   *
    * @throws Only when the outcome is unknown. A rejected code, including a malformed one, is a
    * result and not an error.
    */

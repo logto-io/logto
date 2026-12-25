@@ -8,6 +8,8 @@ const verification_code = {
   expired: 'Bestätigungscode ist abgelaufen. Bitte fordern Sie einen neuen Bestätigungscode an.',
   exceed_max_try:
     'Die Begrenzung für die Anzahl der Bestätigungscode-Wiederholungen wurde überschritten. Bitte fordern Sie einen neuen Bestätigungscode an.',
+  provider_unavailable:
+    'Der Bestätigungscode kann derzeit nicht überprüft werden. Bitte versuchen Sie es erneut oder fordern Sie einen neuen Bestätigungscode an.',
 };
 
 export default Object.freeze(verification_code);

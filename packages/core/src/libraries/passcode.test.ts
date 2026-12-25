@@ -55,6 +55,8 @@ beforeAll(() => {
       tryCount: 0,
       ...data,
       createdAt: Date.now(),
+      connectorId: null,
+      verificationReference: null,
     };
   });
 });
@@ -69,7 +71,7 @@ describe('createPasscode', () => {
     const passcode = await createPasscode('jti', TemplateType.SignIn, {
       phone,
     });
-    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code)).toBeTruthy();
+    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code ?? '')).toBeTruthy();
     expect(passcode.phone).toEqual(phone);
   });
 
@@ -78,7 +80,7 @@ describe('createPasscode', () => {
     const passcode = await createPasscode('jti', TemplateType.SignIn, {
       email,
     });
-    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code)).toBeTruthy();
+    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code ?? '')).toBeTruthy();
     expect(passcode.email).toEqual(email);
   });
 
@@ -87,7 +89,7 @@ describe('createPasscode', () => {
     const passcode = await createPasscode(undefined, TemplateType.Generic, {
       phone,
     });
-    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code)).toBeTruthy();
+    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code ?? '')).toBeTruthy();
     expect(passcode.phone).toEqual(phone);
   });
 
@@ -96,7 +98,7 @@ describe('createPasscode', () => {
     const passcode = await createPasscode(undefined, TemplateType.Generic, {
       email,
     });
-    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code)).toBeTruthy();
+    expect(new RegExp(`^\\d{${passcodeLength}}$`).test(passcode.code ?? '')).toBeTruthy();
     expect(passcode.email).toEqual(email);
   });
 
@@ -157,6 +159,8 @@ describe('sendPasscode', () => {
       consumed: false,
       tryCount: 0,
       createdAt: Date.now(),
+      connectorId: null,
+      verificationReference: null,
     };
     await expect(sendPasscode(passcode)).rejects.toThrowError(
       new RequestError('verification_code.phone_email_empty')
@@ -193,6 +197,8 @@ describe('sendPasscode', () => {
       consumed: false,
       tryCount: 0,
       createdAt: Date.now(),
+      connectorId: null,
+      verificationReference: null,
     };
     await sendPasscode(passcode, { locale: 'en' });
     expect(sendMessage).toHaveBeenCalledWith({
@@ -235,6 +241,8 @@ describe('sendPasscode', () => {
       consumed: false,
       tryCount: 0,
       createdAt: Date.now(),
+      connectorId: null,
+      verificationReference: null,
     };
     await sendPasscode(passcode, { locale: 'en', ip: '192.168.1.100' });
     expect(sendMessage).toHaveBeenCalledWith({

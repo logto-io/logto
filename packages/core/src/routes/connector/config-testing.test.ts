@@ -6,11 +6,12 @@ import {
   ServiceConnector,
   TemplateType,
 } from '@logto/connector-kit';
-import type { EmailConnector, SmsConnector } from '@logto/connector-kit';
+import type { EmailConnector, ManagedSmsConnector, SmsConnector } from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import { pickDefault, createMockUtils } from '@logto/shared/esm';
 
 import { mockMetadata, mockConnectorFactory } from '#src/__mocks__/index.js';
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
@@ -196,6 +197,59 @@ describe('connector services route', () => {
           reason: HostedMessagingErrorReason.CountryNotAllowed,
           countryCode: 'GB',
         },
+      });
+    });
+
+    describe('managed SMS connector', () => {
+      const { isDevFeaturesEnabled } = EnvSet.values;
+      const send = jest.fn();
+      const testManagedConnector = async () => {
+        const mockedSmsConnectorFactory: ConnectorFactory<typeof router, ManagedSmsConnector> = {
+          ...mockConnectorFactory,
+          metadata: mockMetadata,
+          type: ConnectorType.Sms,
+          createConnector: jest.fn(),
+        };
+        loadConnectorFactories.mockResolvedValueOnce([mockedSmsConnectorFactory]);
+        buildRawConnector.mockImplementationOnce(
+          async (_factory: unknown, getConfig: (id: string) => Promise<unknown>) => ({
+            rawConnector: {
+              managedVerification: {
+                send: async (data: unknown) => send(data, await getConfig('id')),
+              },
+            },
+          })
+        );
+
+        return connectorRequest
+          .post('/connectors/id/test')
+          .send({ phone: '12345678901', config: { unsaved: true }, locale: 'fr' });
+      };
+
+      afterEach(() => {
+        Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', isDevFeaturesEnabled);
+      });
+
+      it('sends without a code and lets the connector read the unsaved config', async () => {
+        Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
+
+        await expect(testManagedConnector()).resolves.toHaveProperty('statusCode', 204);
+        expect(send).toHaveBeenCalledWith(
+          {
+            to: '12345678901',
+            type: TemplateType.Generic,
+            payload: { locale: 'fr' },
+            ip: '127.0.0.1',
+          },
+          { unsaved: true }
+        );
+      });
+
+      it('does not send when dev features are disabled', async () => {
+        Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
+
+        await testManagedConnector();
+        expect(send).not.toHaveBeenCalled();
       });
     });
 

@@ -177,7 +177,7 @@ export default function verificationRoutes<T extends UserRouter>(
       }),
       response: z.object({ verificationRecordId: z.string() }),
       // 501: connector not found
-      status: [200, 400, 403, 501],
+      status: [200, 400, 403, 501, 502],
     }),
     async (ctx, next) => {
       const { identifier, code, verificationId } = ctx.guard.body;

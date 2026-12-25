@@ -6,6 +6,8 @@ const verification_code = {
   code_mismatch: 'Geçersiz doğrulama kodu.',
   expired: 'Doğrulama kodu süresi dolmuştur. Lütfen yeni bir doğrulama kodu isteyin.',
   exceed_max_try: 'Doğrulama kodu deneme sınırı aşıldı. Lütfen yeni bir doğrulama kodu isteyin.',
+  provider_unavailable:
+    'Doğrulama kodu şu anda kontrol edilemiyor. Lütfen tekrar deneyin veya yeni bir doğrulama kodu isteyin.',
 };
 
 export default Object.freeze(verification_code);

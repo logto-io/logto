@@ -178,8 +178,9 @@ export default function verificationCodeRoutes<T extends ExperienceInteractionRo
       response: z.object({
         verificationId: z.string(),
       }),
-      // 403: a pure step-up supplied a raw identifier; 501: connector not found
-      status: [200, 400, 403, 404, 501],
+      // 403: a pure step-up supplied a raw identifier; 501: connector not found; 502: the connector
+      // could not check the code
+      status: [200, 400, 403, 404, 501, 502],
     }),
     async (ctx, next) => {
       const { verificationId, code, identifier: identifierPayload } = ctx.guard.body;
@@ -258,7 +259,8 @@ export default function verificationCodeRoutes<T extends ExperienceInteractionRo
       response: z.object({
         verificationId: z.string(),
       }),
-      status: [200, 400, 404, 501],
+      // 502: the connector could not check the code
+      status: [200, 400, 404, 501, 502],
     }),
     async (ctx, next) => {
       const { verificationId, code, identifierType } = ctx.guard.body;

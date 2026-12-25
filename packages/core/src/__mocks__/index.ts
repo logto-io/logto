@@ -212,6 +212,8 @@ export const mockPasscode: Passcode = {
   consumed: false,
   tryCount: 2,
   createdAt: 10,
+  connectorId: null,
+  verificationReference: null,
 };
 
 export const mockUserRole: UsersRole = {

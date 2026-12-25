@@ -53,6 +53,8 @@ describe('verifyPasscode', () => {
     consumed: false,
     tryCount: 0,
     createdAt: Date.now(),
+    connectorId: null,
+    verificationReference: null,
   } satisfies Passcode;
 
   beforeEach(() => {
@@ -160,6 +162,14 @@ describe('verifyPasscode', () => {
       verifyPasscode(passcode.interactionJti, passcode.type, 'invalid', { phone: 'phone' })
     ).rejects.toThrow(new RequestError('verification_code.code_mismatch'));
     expect(increasePasscodeTryCount).toHaveBeenCalledWith(passcode.id, passcodeMaxTryCount);
+    expect(consumePasscode).not.toHaveBeenCalled();
+  });
+
+  it('should fail when the passcode has no code', async () => {
+    findUnconsumedPasscodeByJtiAndType.mockResolvedValue({ ...passcode, code: null });
+    await expect(
+      verifyPasscode(passcode.interactionJti, passcode.type, '1234', { phone: 'phone' })
+    ).rejects.toThrow(new RequestError('verification_code.code_mismatch'));
     expect(consumePasscode).not.toHaveBeenCalled();
   });
 

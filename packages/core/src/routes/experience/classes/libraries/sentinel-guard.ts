@@ -139,6 +139,9 @@ export const canFoldLockoutTargetCase = async (queries: Queries, value: string):
  * If the user is not blocked, but the verification throws, the promise will be rejected with
  * the error thrown by the verification.
  *
+ * An outage of the provider that checks the code is not a wrong code, so it is not reported to the
+ * sentinel and cannot block the user.
+ *
  * @throws {RequestError} If the user is blocked.
  * @throws original verification error if user is not blocked
  */
@@ -167,6 +170,10 @@ export async function withSentinel<T>(
       return [undefined, error instanceof Error ? error : new Error(String(error))];
     }
   })();
+
+  if (error instanceof RequestError && error.code === 'verification_code.provider_unavailable') {
+    throw error;
+  }
 
   const actionResult = error ? SentinelActionResult.Failed : SentinelActionResult.Success;
   // Resolved into its own statement rather than inline below: an exception while building

@@ -7,6 +7,8 @@ const verification_code = {
   expired: '検証コードの有効期限が切れました。新しい検証コードをリクエストしてください。',
   exceed_max_try:
     '検証コードのリトライ上限を超えました。新しい検証コードをリクエストしてください。',
+  provider_unavailable:
+    '現在、検証コードを確認できません。もう一度お試しになるか、新しい検証コードをリクエストしてください。',
 };
 
 export default Object.freeze(verification_code);
