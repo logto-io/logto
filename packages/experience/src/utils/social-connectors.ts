@@ -26,6 +26,9 @@ export const storeState = (state: string, connectorId: string) => {
   sessionStorage.setItem(`${storageStateKeyPrefix}:${connectorId}`, state);
 };
 
+export const hasStoredState = (connectorId: string) =>
+  sessionStorage.getItem(`${storageStateKeyPrefix}:${connectorId}`) !== null;
+
 const deleteState = (connectorId: string) => {
   const storageKey = `${storageStateKeyPrefix}:${connectorId}`;
   sessionStorage.removeItem(storageKey);
