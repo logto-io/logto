@@ -1,14 +1,14 @@
 const enterprise_subscription = {
   page_title: '訂閱',
   title: '管理你的訂閱',
-  subtitle: '用來管理你的多租戶訂閱和賬單歷史',
+  subtitle: '用來管理你的多租戶訂閱和帳單歷史',
   tab: {
     subscription: '訂閱',
-    billing_history: '賬單歷史',
+    billing_history: '帳單歷史',
   },
   subscription: {
     title: '訂閱',
-    description: '輕鬆跟踪你的使用情況，查看下次賬單，並審查你的原始合約。',
+    description: '輕鬆追蹤你的使用情況，查看下次帳單，並審查你的原始合約。',
     enterprise_plan_title: '企業方案',
     enterprise_plan_description:
       '這是你的企業方案訂閱，配額在租戶間共享。使用情況更新可能會有輕微的延遲。',
@@ -35,7 +35,7 @@ const enterprise_subscription = {
   user_subscriptions: {
     description: '檢視你的個人訂閱與 Enterprise 合約額度，不受目前所選租戶影響。',
     personal_title: '個人訂閱',
-    personal_description: '由你的帳戶支付的有效訂閱。歷史訂閱保留在賬單歷史中。',
+    personal_description: '由你的帳戶支付的有效訂閱。歷史訂閱保留在帳單歷史中。',
     price: '價格',
     next_charge: '下次扣款',
     ends_on: '於 {{date}} 結束',

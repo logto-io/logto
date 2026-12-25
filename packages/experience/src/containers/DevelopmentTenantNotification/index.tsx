@@ -48,7 +48,7 @@ const DevelopmentTenantNotification = () => {
    * since we cannot use CSS selectors to select the icon from its parent node (notification) via inline CSS.
    */
   const iconRef = useRef<HTMLSpanElement>(null);
-  const { experienceSettings, isPreview } = useContext(PageContext);
+  const { experienceSettings, isPreview, platform } = useContext(PageContext);
   const { isDevelopmentTenant } = experienceSettings ?? {};
 
   const styles: Record<string, string> = Object.freeze({
@@ -83,6 +83,26 @@ const DevelopmentTenantNotification = () => {
     applyInlineStylesWithImportant(ref.current, buildPermanentVisibleStyles(styles));
     applyInlineStylesWithImportant(iconRef.current, buildPermanentVisibleStyles(iconStyles));
   }, [iconStyles, isDevelopmentTenant, isPreview, ref, styles]);
+
+  useEffect(() => {
+    const notification = ref.current;
+
+    if (!notification || platform !== 'mobile') {
+      return;
+    }
+
+    // Keep the document viewer below the notification even when its text wraps.
+    const heightProperty = '--development-tenant-notification-height';
+    const observer = new ResizeObserver(() => {
+      document.body.style.setProperty(heightProperty, `${notification.offsetHeight}px`);
+    });
+    observer.observe(notification, { box: 'border-box' });
+
+    return () => {
+      observer.disconnect();
+      document.body.style.removeProperty(heightProperty);
+    };
+  }, [isDevelopmentTenant, isPreview, platform]);
 
   if (!isDevelopmentTenant || isPreview) {
     return null;

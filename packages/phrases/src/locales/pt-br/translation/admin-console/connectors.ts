@@ -33,6 +33,8 @@ const connectors = {
       'O orçamento restante de hoje não cobre o custo deste SMS. O gasto diário é zerado às 00:00 UTC.',
     balance: 'Seu saldo pré-pago não cobre o custo deste SMS.',
     disabled: 'O envio de SMS não está habilitado para este país: {{country}}.',
+    unsaved:
+      'Salve ou descarte as alterações deste país antes de enviar um SMS de teste: {{country}}.',
     unsupported: 'Não há suporte para o envio de SMS para este país: {{country}}.',
     plan: 'O serviço de SMS integrado requer o plano Pro ou Enterprise.',
     admin: 'Peça a um administrador do inquilino que altere essa configuração.',

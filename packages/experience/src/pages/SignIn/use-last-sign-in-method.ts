@@ -2,7 +2,6 @@ import { browserSupportsWebAuthn } from '@simplewebauthn/browser';
 import { useContext, useMemo } from 'react';
 
 import PageContext from '@/Providers/PageContextProvider/PageContext';
-import { isDevFeaturesEnabled } from '@/constants/env';
 import type { useSieMethods } from '@/hooks/use-sie';
 import { getLastSignInMethod } from '@/utils/last-sign-in-method';
 
@@ -27,12 +26,7 @@ const useLastSignInMethod = ({
     Number(Boolean(singleSignOnEnabled)) +
     Number(hasPasskeyOption);
 
-  // Last sign-in method
-  const enabled =
-    isDevFeaturesEnabled &&
-    experienceSettings?.showLastSignInMethod &&
-    !isPreview &&
-    optionCount > 1;
+  const enabled = experienceSettings?.showLastSignInMethod && !isPreview && optionCount > 1;
   const method = useMemo(() => (enabled ? getLastSignInMethod() : undefined), [enabled]);
 
   if (

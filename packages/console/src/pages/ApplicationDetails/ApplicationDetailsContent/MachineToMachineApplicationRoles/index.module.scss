@@ -7,6 +7,8 @@
 
   .filter {
     display: flex;
+    flex-wrap: wrap;
+    gap: _.unit(2);
     justify-content: space-between;
     align-items: center;
   }

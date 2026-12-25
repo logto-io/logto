@@ -1,5 +1,10 @@
 import { defaultConnectorMethods } from '@logto/cli/lib/connector/index.js';
-import { ConnectorType, TemplateType } from '@logto/connector-kit';
+import {
+  ConnectorError,
+  ConnectorErrorCodes,
+  ConnectorType,
+  TemplateType,
+} from '@logto/connector-kit';
 import { type Passcode } from '@logto/schemas';
 import { any } from 'zod';
 
@@ -74,5 +79,41 @@ describe('sendPasscode', () => {
         locale: 'en',
       },
     });
+  });
+
+  it('should throw not implemented for a managed SMS connector', async () => {
+    getMessageConnector.mockResolvedValueOnce({
+      dbEntry: {
+        ...mockConnector,
+        id: 'id0',
+        config: {},
+      },
+      metadata: {
+        ...mockMetadata,
+        platform: null,
+      },
+      type: ConnectorType.Sms,
+      managedVerification: {
+        limits: { expirationDuration: 600, maxRetryAttempts: 4 },
+        send: jest.fn(),
+        check: jest.fn(),
+      },
+    });
+    const passcode: Passcode = {
+      tenantId: 'fake_tenant',
+      id: 'passcode_id',
+      interactionJti: 'jti',
+      phone: '12345678901',
+      email: null,
+      type: TemplateType.SignIn,
+      code: '1234',
+      consumed: false,
+      tryCount: 0,
+      createdAt: Date.now(),
+    };
+
+    await expect(sendPasscode(passcode)).rejects.toMatchError(
+      new ConnectorError(ConnectorErrorCodes.NotImplemented)
+    );
   });
 });

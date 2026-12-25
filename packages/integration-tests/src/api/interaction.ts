@@ -1,4 +1,4 @@
-import type { ConsentInfoResponse } from '@logto/schemas';
+import type { ApprovedScopes, ConsentInfoResponse } from '@logto/schemas';
 
 import api from './api.js';
 
@@ -8,7 +8,11 @@ export type RedirectResponse = {
 
 export const consent = async (
   cookie: string,
-  payload: { organizationIds?: string[]; organizationConsent?: boolean } = {}
+  payload: {
+    organizationIds?: string[];
+    organizationConsent?: boolean;
+    approvedScopes?: ApprovedScopes;
+  } = {}
 ) =>
   api
     .post('interaction/consent', {

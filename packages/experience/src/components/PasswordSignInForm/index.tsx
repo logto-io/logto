@@ -28,6 +28,8 @@ type Props = {
   // eslint-disable-next-line react/boolean-prop-naming
   readonly autoFocus?: boolean;
   readonly signInMethods: SignInIdentifier[];
+  /** The ID of the element that describes the identifier input. */
+  readonly identifierDescriptionId?: string;
 };
 
 export type FormState = {
@@ -35,7 +37,12 @@ export type FormState = {
   password: string;
 };
 
-const PasswordSignInForm = ({ className, autoFocus, signInMethods }: Props) => {
+const PasswordSignInForm = ({
+  className,
+  autoFocus,
+  signInMethods,
+  identifierDescriptionId,
+}: Props) => {
   const { t } = useTranslation();
 
   const { errorMessage, clearErrorMessage, onSubmit } = usePasswordSignIn();
@@ -134,6 +141,7 @@ const PasswordSignInForm = ({ className, autoFocus, signInMethods }: Props) => {
             autoFocus={autoFocus}
             className={styles.inputField}
             {...field}
+            aria-describedby={identifierDescriptionId}
             isDanger={!!errors.identifier}
             errorMessage={errors.identifier?.message}
             enabledTypes={signInMethods}

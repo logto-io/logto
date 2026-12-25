@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Ready',
     paused: 'SMS sending is paused. Your daily limit is $0.',
     limit_reached: 'Daily SMS limit reached.',
+    limit_too_low:
+      'Your daily limit cannot cover one SMS at {{price}}. Set it to at least {{minimum}}.',
     reset: 'Resets at {{time}}',
     available_today: '{{amount}} available today',
     balance_only: 'You can only spend your available balance.',
@@ -28,8 +30,6 @@ const tenants = {
       'Prepaid credits for the built-in SMS service. Paid credits do not expire.',
     top_up: 'Top up',
     amount: 'Credits to add (USD)',
-    platform_fee: 'Platform fee',
-    total: 'Total before tax',
     checkout: 'Continue to payment',
     amount_error: 'Enter an amount between {{min}} and {{max}}, with up to two decimal places.',
     checkout_pending:
@@ -51,10 +51,10 @@ const tenants = {
     pricing: 'SMS coverage and pricing',
     pricing_description:
       'Pro and Enterprise unlock SMS. Each rate includes the carrier fee and the Twilio Verify fee with no markup. We refund the Twilio Verify fee if the code is never verified. Enable destinations after setup.',
-    pricing_example:
-      'Minimum top-up: {{minimum}}. For example, {{credit}} in credits plus a {{fee}} platform fee costs {{total}} before tax.',
+    minimum_top_up: 'Minimum top-up: {{minimum}}.',
     search_countries: 'Search by country, region, or calling code',
     enabled_count: '{{total}} enabled',
+    enabled_count_unsaved: '{{total}} enabled (unsaved)',
     no_matching_country: 'No matching country or region',
     no_longer_supported: '{{country}} is no longer supported. Remove it before saving.',
     no_countries: 'Enable at least one country before sending SMS.',
@@ -232,6 +232,8 @@ const tenants = {
     title: 'Delete tenant',
     description_line1:
       'Are you sure you want to delete your tenant "<span>{{name}}</span>" with environment suffix tag "<span>{{tag}}</span>"? This action cannot be undone, and will result in the permanent deletion of all your data and tenant information.',
+    messaging_credits:
+      'You still have {{balance}} USD in messaging credits. After deletion, you can’t use these credits or view invoices in Console. Refunds aren’t automatic. To request one, <supportLink>contact support</supportLink> before deleting the tenant. <invoiceLink>Save your invoices</invoiceLink> first.',
     description_line2:
       'Before deleting tenant, maybe we can help you. <span><a>Contact us via Email</a></span>',
     description_line3:

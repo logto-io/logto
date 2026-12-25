@@ -97,6 +97,9 @@ export const auditLogEventTitle = Object.freeze({
   'Action.PostFirstFactorVerification': 'Execute post first-factor verification action',
   'Action.PostSignIn': 'Execute post sign-in action',
   'Action.PreRegister': 'Execute pre-register action',
+  'ProviderToken.Grant': 'Grant provider token access',
+  'ProviderToken.Revoke': 'Revoke provider token access',
+  'ProviderToken.Retrieve': 'Retrieve provider access token',
   'TrustedDevice.Created': 'Create trusted device',
   'TrustedDevice.Used': 'Use trusted device',
 } satisfies Partial<Record<Exclude<AuditLogKey, interaction.DeprecatedInteractionLogKey>, string>>);

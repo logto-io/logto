@@ -33,6 +33,8 @@ const connectors = {
       'Ihr verbleibendes Tagesbudget reicht für diese SMS nicht aus. Die Tagesausgaben werden um 00:00 UTC zurückgesetzt.',
     balance: 'Ihr Prepaid-Guthaben reicht für diese SMS nicht aus.',
     disabled: 'Der SMS-Versand ist für {{country}} nicht aktiviert.',
+    unsaved:
+      'Speichern oder verwerfen Sie Ihre Änderungen für {{country}}, bevor Sie eine Test-SMS senden.',
     unsupported: 'Der SMS-Versand wird für {{country}} nicht unterstützt.',
     plan: 'Für den integrierten SMS-Dienst benötigen Sie den Pro- oder Enterprise-Tarif.',
     admin: 'Bitten Sie einen Mandantenadministrator, diese Einstellung zu ändern.',

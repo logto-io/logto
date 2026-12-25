@@ -1,18 +1,15 @@
-import { type ApplicationResponse, ApplicationType, defaultGrantTtlInDays } from '@logto/schemas';
+import {
+  type ApplicationResponse,
+  ApplicationType,
+  customClientMetadataDefault,
+  defaultGrantTtlInDays,
+} from '@logto/schemas';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type * as React from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 
 import RefreshTokenSettings from './RefreshTokenSettings';
 import { applicationFormDataParser, type ApplicationForm } from './utils';
-
-const mockIsDevFeaturesEnabled = jest.fn(() => true);
-
-jest.mock('@/consts/env', () => ({
-  get isDevFeaturesEnabled() {
-    return mockIsDevFeaturesEnabled();
-  },
-}));
 
 jest.mock('@/components/FormCard', () => ({
   __esModule: true,
@@ -120,11 +117,7 @@ function TestForm({ data, onSubmit }: TestFormProps) {
     <FormProvider {...formMethods}>
       <form
         onSubmit={formMethods.handleSubmit((formData) => {
-          onSubmit(
-            applicationFormDataParser.toRequestPayload(formData, {
-              isDevFeaturesEnabled: mockIsDevFeaturesEnabled(),
-            })
-          );
+          onSubmit(applicationFormDataParser.toRequestPayload(formData));
         })}
       >
         <RefreshTokenSettings data={data} />
@@ -135,39 +128,6 @@ function TestForm({ data, onSubmit }: TestFormProps) {
 }
 
 describe('RefreshTokenSettings Grant TTL field', () => {
-  beforeEach(() => {
-    mockIsDevFeaturesEnabled.mockReturnValue(true);
-  });
-
-  it('hides Grant TTL and omits saved grantTtlInDays when dev features are off', async () => {
-    mockIsDevFeaturesEnabled.mockReturnValue(false);
-    const onSubmit = jest.fn();
-
-    render(
-      <TestForm
-        data={createApplication(ApplicationType.SPA, {
-          grantTtlInDays: 7,
-          refreshTokenTtlInDays: 30,
-        })}
-        onSubmit={onSubmit}
-      />
-    );
-
-    expect(screen.queryByPlaceholderText(String(defaultGrantTtlInDays))).toBeNull();
-
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
-
-    await waitFor(() => {
-      expect(onSubmit).toHaveBeenCalledTimes(1);
-    });
-
-    const submitted = JSON.parse(JSON.stringify(onSubmit.mock.calls[0]?.[0])) as {
-      customClientMetadata?: Record<string, unknown>;
-    };
-    expect(submitted.customClientMetadata).not.toHaveProperty('grantTtlInDays');
-    expect(submitted.customClientMetadata?.refreshTokenTtlInDays).toBe(30);
-  });
-
   it('wires form values, updates the notice, and omits grantTtlInDays when cleared', async () => {
     const onSubmit = jest.fn();
 
@@ -245,4 +205,44 @@ describe('RefreshTokenSettings Grant TTL field', () => {
     expect(screen.queryByRole('note')).toBeNull();
     expect(onSubmit).not.toHaveBeenCalled();
   });
+
+  it.each(['0', '', '181', '1.5'])(
+    'hides Grant TTL notice while refresh token TTL is %p and restores it',
+    async (invalidValue) => {
+      const onSubmit = jest.fn();
+
+      render(
+        <TestForm
+          data={createApplication(ApplicationType.SPA, {
+            grantTtlInDays: 7,
+            refreshTokenTtlInDays: 6,
+            rotateRefreshToken: true,
+          })}
+          onSubmit={onSubmit}
+        />
+      );
+
+      expect(screen.getByRole('note').textContent).toBe(
+        'admin_console.application_details.grant_ttl_greater_than_refresh_token_ttl_spa'
+      );
+
+      const refreshTokenTtlInput = screen.getByPlaceholderText(
+        String(customClientMetadataDefault.refreshTokenTtlInDays)
+      );
+
+      fireEvent.change(refreshTokenTtlInput, { target: { value: invalidValue } });
+
+      await waitFor(() => {
+        expect(screen.queryByRole('note')).toBeNull();
+      });
+
+      fireEvent.change(refreshTokenTtlInput, { target: { value: '6' } });
+
+      await waitFor(() => {
+        expect(screen.getByRole('note').textContent).toBe(
+          'admin_console.application_details.grant_ttl_greater_than_refresh_token_ttl_spa'
+        );
+      });
+    }
+  );
 });

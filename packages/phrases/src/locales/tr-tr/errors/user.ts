@@ -72,6 +72,10 @@ const user = {
   identity_not_exists_in_current_user:
     'Belirtilen kimlik mevcut kullanıcı hesabında mevcut değil. Lütfen devam etmeden önce kimliği ekleyin.',
   passkey_preferred: 'Oturum açma sürecini basitleştirmek için bir passkey oluşturun.',
+  retention_requires_dev_tenant:
+    'Kullanıcıları yalnızca geliştirme kiracılarında saklayabilirsiniz.',
+  retention_limit_exceeded:
+    'Her geliştirme kiracısında en fazla {{limit}} kullanıcı saklayabilirsiniz.',
 };
 
 export default Object.freeze(user);

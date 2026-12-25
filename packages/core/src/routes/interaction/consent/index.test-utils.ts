@@ -320,5 +320,5 @@ export const createConsentRouteTestSetup =
     routes(router, tenant);
     koaApp.use(router.routes()).use(router.allowedMethods());
 
-    return { requester: request(koaApp.callback()), spies };
+    return { requester: request(koaApp.callback()), spies, libraries: tenant.libraries };
   };

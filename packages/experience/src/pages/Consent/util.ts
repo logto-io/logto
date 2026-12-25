@@ -40,6 +40,20 @@ export const getOrganizationConsentStatus = ({
   return missingResourceScopes?.length ? 'new_permissions_requested' : 'consented';
 };
 
+/** The same resource can appear under both new and already approved permissions. */
+export const getScopeNamesByResource = (groups: readonly MissingResourceScopes[] = []) => {
+  const result = new Map<string, string[]>();
+
+  for (const {
+    resource: { indicator },
+    scopes,
+  } of groups) {
+    result.set(indicator, [...(result.get(indicator) ?? []), ...scopes.map(({ name }) => name)]);
+  }
+
+  return Object.fromEntries(result);
+};
+
 /**
  * Filter out empty resource scope groups and sort organization scopes (`ReservedResource.Organization`)
  * ahead of API resource scopes.

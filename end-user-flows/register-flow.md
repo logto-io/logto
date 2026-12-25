@@ -120,5 +120,5 @@ flowchart TD
 After creating the user, `ExperienceInteraction.submit()` runs the shared gate sequence in [submit-gates.md](./submit-gates.md):
 
 - **Register**: Runs `guardUnreachableRequestedAcr()` instead of `guardFirstFactor()`, skips `guardMfaVerificationStatus()`, and runs mandatory profile, passkey prompt, `assertMfaFulfilled()`, trusted-device opt-in (when an eligible MFA factor was bound), and final ACR assertion.
-- **Enterprise SSO / Social registration**: Enterprise SSO skips mandatory profile, passkey prompt, and `assertMfaFulfilled()` (unless requested `mfa` ACR or requested enrollment factors apply); Social skips mandatory profile when `skipRequiredIdentifiers` is enabled.
+- **Enterprise SSO / Social registration**: Enterprise SSO skips mandatory profile and passkey prompt. With `bypassMfa` on, it also skips `assertMfaFulfilled()` (unless requested `mfa` ACR or requested enrollment factors apply), see [submit-gates.md](./submit-gates.md#entry-exemptions). Social skips mandatory profile when `skipRequiredIdentifiers` is enabled.
 - **Social MFA**: A connector with `skipMfa` skips tenant MFA enrollment when its identity created the account. User, organization, and requested authentication requirements still apply.

@@ -10,9 +10,9 @@ const signing_keys = {
   rotate_private_keys: '輪換私鑰',
   rotate_cookie_keys: '輪換 Cookie 密鑰',
   rotate_private_keys_description:
-    '此操作將創建一個新的私密簽名密鑰，輪換當前密鑰並刪除之前的密鑰。您的使用當前密鑰簽署的 JWT 憑證在刪除或另一輪輪換之前仍然有效。',
+    '此操作將建立一個新的私密簽名密鑰，輪換目前密鑰並刪除之前的密鑰。您的使用目前密鑰簽署的 JWT 憑證在刪除或另一輪輪換之前仍然有效。',
   rotate_cookie_keys_description:
-    '此操作將創建一個新的 Cookie 密鑰，輪換當前密鑰並刪除之前的密鑰。使用當前密鑰簽署的 Cookie 將在刪除或另一輪輪換之前仍然有效。',
+    '此操作將建立一個新的 Cookie 密鑰，輪換目前密鑰並刪除之前的密鑰。使用目前密鑰簽署的 Cookie 將在刪除或另一輪輪換之前仍然有效。',
   select_private_key_algorithm: '選擇新私鑰的簽名演算法',
   rotate_button: '輪換',
   table_column: {
@@ -23,7 +23,7 @@ const signing_keys = {
   },
   status: {
     next: '待切換',
-    current: '當前的',
+    current: '目前的',
     previous: '舊密鑰',
     effective_in: '將於 {{time}} 後生效',
   },

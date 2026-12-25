@@ -16,16 +16,12 @@ import {
   createVerificationRecordByPassword,
   verifySocialAuthorization,
 } from '#src/api/verification-record.js';
-import { isDevFeaturesEnabled } from '#src/constants.js';
 
 export const expectAccountTokenAuditLogs = async (userId: string, target: string) => {
   const rows = await getAuditLogs(
     new URLSearchParams({ userId, logKey: 'ProviderToken.Retrieve' })
   );
-  if (!isDevFeaturesEnabled) {
-    expect(rows).toHaveLength(0);
-    return;
-  }
+
   expect(rows).toHaveLength(3);
   expect(rows.filter(({ payload }) => payload.method === 'GET')).toHaveLength(2);
   expect(rows.filter(({ payload }) => payload.method === 'PUT')).toHaveLength(1);

@@ -20,7 +20,7 @@ function OidcConfigs() {
   const cloudOidcPrivateKeyRotationNoticeAcknowledged = Boolean(
     userPreferences.cloudOidcPrivateKeyRotationNoticeAcknowledged
   );
-  const { data, error, mutate, saveSession, saveConformance } = useOidcConfigs();
+  const { data, error, mutate, saveSession, saveConformance, saveDemoApps } = useOidcConfigs();
 
   if (!data) {
     if (error) {
@@ -31,6 +31,7 @@ function OidcConfigs() {
       <div className={styles.container}>
         <FormCardSkeleton formFieldCount={1} />
         <FormCardSkeleton formFieldCount={2} />
+        <FormCardSkeleton formFieldCount={1} />
         <FormCardSkeleton formFieldCount={1} />
       </div>
     );
@@ -50,6 +51,7 @@ function OidcConfigs() {
       )}
       <OidcConfigsForm
         data={data}
+        onSaveDemoApps={saveDemoApps}
         onSaveSession={saveSession}
         onSaveConformance={saveConformance}
       />

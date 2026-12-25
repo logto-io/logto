@@ -86,37 +86,30 @@ describe('Tenant', () => {
     }
   });
 
-  it('should mount device-demo-app only for non-admin tenants, even in multi-tenancy mode', async () => {
-    const spaProxyMock = middlewareList.find(([name]) => name === 'spa-proxy')?.[1];
-    expect(spaProxyMock).toBeDefined();
+  it.each([
+    [adminTenantId, false, false, false],
+    [adminTenantId, true, true, false],
+    [defaultTenantId, false, true, true],
+    [defaultTenantId, true, true, true],
+  ] as const)(
+    'mounts the allowed demo apps for tenant %s (isMultiTenancy=%s)',
+    async (id, isMultiTenancy, hasLivePreview, hasDeviceDemo) => {
+      const spaProxyMock = middlewareList.find(([name]) => name === 'spa-proxy')?.[1];
+      const stub = Sinon.stub(EnvSet, 'values').value({ ...EnvSet.values, isMultiTenancy });
 
-    const stub = Sinon.stub(EnvSet, 'values').value({
-      ...EnvSet.values,
-      isMultiTenancy: true,
-    });
+      try {
+        await Tenant.create({ id, redisCache: new RedisCache(), withDefaultTenant });
 
-    try {
-      await Tenant.create({ id: adminTenantId, redisCache: new RedisCache(), withDefaultTenant });
-
-      const adminPackages = spaProxyMock?.mock.calls.map(
-        ([config]: Array<{ packagePath?: string }>) => config?.packagePath
-      );
-      expect(adminPackages).toContain(UserApps.DemoApp);
-      expect(adminPackages).not.toContain(UserApps.DeviceDemoApp);
-
-      jest.clearAllMocks();
-
-      await Tenant.create({ id: defaultTenantId, redisCache: new RedisCache(), withDefaultTenant });
-
-      const defaultPackages = spaProxyMock?.mock.calls.map(
-        ([config]: Array<{ packagePath?: string }>) => config?.packagePath
-      );
-      expect(defaultPackages).toContain(UserApps.DemoApp);
-      expect(defaultPackages).toContain(UserApps.DeviceDemoApp);
-    } finally {
-      stub.restore();
+        const packages = spaProxyMock?.mock.calls.map(
+          ([config]: Array<{ packagePath?: string }>) => config?.packagePath
+        );
+        expect(packages?.includes(UserApps.DemoApp)).toBe(hasLivePreview);
+        expect(packages?.includes(UserApps.DeviceDemoApp)).toBe(hasDeviceDemo);
+      } finally {
+        stub.restore();
+      }
     }
-  });
+  );
 });
 
 describe('Tenant `.run()`', () => {

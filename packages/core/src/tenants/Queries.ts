@@ -13,6 +13,7 @@ import { createCustomPhraseQueries } from '#src/queries/custom-phrase.js';
 import { createCustomProfileFieldsQueries } from '#src/queries/custom-profile-fields.js';
 import { createDailyActiveUsersQueries } from '#src/queries/daily-active-user.js';
 import { createDailyTokenUsageQueries } from '#src/queries/daily-token-usage.js';
+import { createDevRetainedUserQueries } from '#src/queries/dev-retained-users.js';
 import { createDomainsQueries } from '#src/queries/domains.js';
 import { createHooksQueries } from '#src/queries/hooks.js';
 import { createJobQueries } from '#src/queries/jobs.js';
@@ -81,6 +82,7 @@ export default class Queries {
   domains = createDomainsQueries(this.pool);
   dailyActiveUsers = createDailyActiveUsersQueries(this.pool);
   dailyTokenUsage = createDailyTokenUsageQueries(this.pool);
+  devRetainedUsers = createDevRetainedUserQueries(this.pool);
   organizations = new OrganizationQueries(this.pool);
   ssoConnectors = new SsoConnectorQueries(this.pool);
   userSsoIdentities = new UserSsoIdentityQueries(this.pool);

@@ -32,6 +32,8 @@ const connectors = {
       'Pozostały budżet na dziś nie wystarcza na pokrycie kosztu tego SMS-a. Suma dziennych wydatków jest zerowana o 00:00 UTC.',
     balance: 'Na koncie przedpłaconym brakuje środków na pokrycie kosztu tego SMS-a.',
     disabled: 'Wysyłanie SMS-ów do tego kraju nie jest włączone: {{country}}.',
+    unsaved:
+      'Zapisz lub odrzuć zmiany dotyczące tego kraju przed wysłaniem testowego SMS-a: {{country}}.',
     unsupported: 'Wysyłanie SMS-ów do tego kraju nie jest obsługiwane: {{country}}.',
     plan: 'Wbudowana usługa SMS wymaga planu Pro lub Enterprise.',
     admin: 'Poproś administratora najemcy o zmianę tego ustawienia.',

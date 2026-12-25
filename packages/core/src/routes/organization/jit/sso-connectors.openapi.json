@@ -11,7 +11,21 @@
         "description": "Get enterprise SSO connectors for just-in-time provisioning of users in the organization. Paginated results are sorted by ID.",
         "responses": {
           "200": {
-            "description": "A list of SSO connectors."
+            "description": "A list of SSO connectors.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "properties": {
+                      "bypassMfa": {
+                        "x-logto-dev-feature": true,
+                        "description": "Whether users who sign in through this connector skip Logto MFA."
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       },

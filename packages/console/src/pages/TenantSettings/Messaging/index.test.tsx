@@ -106,11 +106,9 @@ const defaultWallet: MessagingWallet = {
   emailDailySpendMicroUsd: 0,
   emailDailySpendLimitMicroUsd: null,
   usageDate: '2026-12-14',
-  topUpFee: {
+  topUpLimits: {
     topUpMinAmountCents: 1000,
     topUpMaxAmountCents: 500_000,
-    platformFeeRateBps: 550,
-    platformFeeMinCents: 80,
   },
 };
 
@@ -174,7 +172,6 @@ beforeEach(() => {
             id: 'top-up',
             stripeCheckoutSessionId: 'cs_1',
             amountMicroUsd: 20_000_000,
-            feeMicroUsd: 1_100_000,
             stripeInvoiceId: null,
             createdAt: '2026-12-10T08:30:00Z',
           },
@@ -250,29 +247,30 @@ it.each([
   ).toBe(expected);
 });
 
-it('follows wallet changes until the user edits the limit', () => {
+it('keeps the opening limit and later edits across wallet refreshes until explicit save', async () => {
   const props = { isManageable: true, onSaved: jest.fn(), onDirtyChange: jest.fn() };
   const editor = (limit: MessagingWallet['smsDailySpendLimitMicroUsd']) => (
     <SpendLimits {...props} wallet={{ ...defaultWallet, smsDailySpendLimitMicroUsd: limit }} />
   );
-  const { rerender } = render(editor(null));
+  const { rerender } = render(editor(100_000));
   const input = screen.getByRole<HTMLInputElement>('textbox');
   const save = screen.getByRole<HTMLButtonElement>('button', {
     name: 'admin_console.general.save',
   });
-  rerender(editor(0));
-  const toggle = screen.getByRole('checkbox');
-  fireEvent.click(toggle);
-  fireEvent.click(toggle);
-  expect(input.value).toBe('0');
+  rerender(editor(null));
+  expect(input.value).toBe('0.1');
   expect(save.disabled).toBe(true);
 
-  fireEvent.change(input, { target: { value: '3.21' } });
-  rerender(editor(50_000_000));
-  expect(input.value).toBe('3.21');
-  expect(save.disabled).toBe(false);
-  rerender(editor(3_210_000));
-  expect(save.disabled).toBe(true);
+  fireEvent.change(input, { target: { value: '12.34' } });
+  rerender(editor(0));
+  expect(input.value).toBe('12.34');
+  expect(mockApiPatch).not.toHaveBeenCalled();
+  await clickButton('general.save');
+  await waitFor(() => {
+    expect(mockApiPatch).toHaveBeenCalledWith('/wallet/settings', {
+      json: { smsDailySpendLimitMicroUsd: 12_340_000 },
+    });
+  });
 });
 
 it('preserves a zero draft across unlimited toggles and saves only the SMS limit', async () => {

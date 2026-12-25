@@ -2,6 +2,8 @@
 
 .search {
   display: flex;
+  flex-wrap: wrap;
+  row-gap: _.unit(2);
   align-items: center;
 
   >:not(:first-child) {

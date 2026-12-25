@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Pronto',
     paused: 'Envio de SMS pausado. Seu limite diário é de US$ 0.',
     limit_reached: 'Limite diário de SMS atingido.',
+    limit_too_low:
+      'Seu limite diário não cobre um SMS de {{price}}. Defina-o em pelo menos {{minimum}}.',
     reset: 'Redefinido às {{time}}',
     available_today: '{{amount}} disponíveis hoje',
     balance_only: 'Você só pode gastar o saldo disponível.',
@@ -28,8 +30,6 @@ const tenants = {
       'Créditos pré-pagos para o serviço de SMS integrado. Os créditos pagos não expiram.',
     top_up: 'Recarregar',
     amount: 'Créditos a adicionar (USD)',
-    platform_fee: 'Taxa da plataforma',
-    total: 'Total antes dos impostos',
     checkout: 'Continuar para o pagamento',
     amount_error: 'Insira um valor entre {{min}} e {{max}}, com até duas casas decimais.',
     checkout_pending:
@@ -52,10 +52,10 @@ const tenants = {
     pricing: 'Cobertura e preços de SMS',
     pricing_description:
       'Os planos Pro e Enterprise permitem enviar SMS. A cada SMS aceito para envio, você paga a taxa do Twilio Verify e o custo de entrega da operadora, sem acréscimo. Se um código não for verificado, a taxa do Twilio Verify será reembolsada. Ative os destinos após a configuração.',
-    pricing_example:
-      'Recarga mínima: {{minimum}}. Por exemplo, {{credit}} em créditos mais {{fee}} de taxa da plataforma totalizam {{total}} antes dos impostos.',
+    minimum_top_up: 'Recarga mínima: {{minimum}}.',
     search_countries: 'Buscar por país, região ou código telefônico',
     enabled_count: 'Ativados: {{total}}',
+    enabled_count_unsaved: 'Ativados: {{total}} (não salvo)',
     no_matching_country: 'Nenhum país ou região correspondente',
     no_longer_supported:
       '{{country}} não está mais disponível. Remova esse destino antes de salvar.',
@@ -243,6 +243,8 @@ const tenants = {
     title: 'Excluir locatário',
     description_line1:
       'Tem certeza de que deseja excluir o seu locatário "<span>{{name}}</span>" com a etiqueta de sufixo de ambiente "<span>{{tag}}</span>"? Esta ação não pode ser desfeita e resultará na exclusão permanente de todos os seus dados e informações do locatário.',
+    messaging_credits:
+      'Você ainda tem {{balance}} USD em créditos de mensagens. Após a exclusão, não será possível usar esses créditos nem ver as faturas no Console. O reembolso não é automático. Para solicitá-lo, <supportLink>entre em contato com o suporte</supportLink> antes de excluir o locatário. <invoiceLink>Salve suas faturas</invoiceLink> primeiro.',
     description_line2:
       'Antes de excluir o locatário, talvez possamos ajudar você. <span><a>Entre em contato conosco por e-mail</a></span>',
     description_line3:

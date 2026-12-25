@@ -1,9 +1,4 @@
-import {
-  AlternativeSignUpIdentifier,
-  SignInIdentifier,
-  MfaFactor,
-  type SignInExperience,
-} from '@logto/schemas';
+import { SignInIdentifier, type SignInExperience } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { useCallback } from 'react';
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form';
@@ -15,7 +10,12 @@ import useEnabledConnectorTypes from '@/hooks/use-enabled-connector-types';
 import type { SignInExperienceForm } from '../../../../types';
 import { signInIdentifiers } from '../../../constants';
 import { identifierRequiredConnectorMapping } from '../../constants';
-import { createSignInMethod, getSignUpIdentifiersRequiredConnectors } from '../../utils';
+import {
+  createSignInMethod,
+  getSignUpIdentifiersRequiredConnectors,
+  isSignUpVerificationRequired,
+  isVerificationCodeDisabledByMfa,
+} from '../../utils';
 
 import AddButton from './AddButton';
 import SignInMethodItem from './SignInMethodItem';
@@ -67,14 +67,7 @@ function SignInMethodEditBox({ signInExperience }: Props) {
         return false;
       }
 
-      // Check if the identifier is already used in MFA factors
-      const mfaFactors = signInExperience.mfa.factors;
-      if (
-        (identifier === SignInIdentifier.Email &&
-          mfaFactors.includes(MfaFactor.EmailVerificationCode)) ||
-        (identifier === SignInIdentifier.Phone &&
-          mfaFactors.includes(MfaFactor.PhoneVerificationCode))
-      ) {
+      if (isVerificationCodeDisabledByMfa(identifier, signInExperience.mfa.factors)) {
         return false;
       }
 
@@ -82,47 +75,38 @@ function SignInMethodEditBox({ signInExperience }: Props) {
         return true;
       }
 
-      // If the email or phone sign-in method is enabled as one of the sign-up identifiers
-      // and password is not required for sign-up, then verification code is required and uncheckable.
-      // This is to ensure new users can sign in without password.
-      const signUpVerificationRequired = signUpIdentifiers.some(
-        (signUpIdentifier) =>
-          signUpIdentifier === identifier ||
-          signUpIdentifier === AlternativeSignUpIdentifier.EmailOrPhone
-      );
-
-      return !signUpVerificationRequired;
+      return !isSignUpVerificationRequired(identifier, signUpIdentifiers);
     },
     [isSignUpPasswordRequired, signUpIdentifiers, signInExperience.mfa.factors]
   );
 
   const getVerificationCodeTooltip = useCallback(
     (identifier: SignInIdentifier) => {
-      // Return the existing tooltip for sign-up required case
       if (isVerificationCodeCheckable(identifier)) {
         return;
       }
 
-      if (!isSignUpPasswordRequired) {
+      // Keep explaining the sign-up restriction first for identifiers used in passwordless sign-up.
+      if (
+        !isSignUpPasswordRequired &&
+        isSignUpVerificationRequired(identifier, signUpIdentifiers)
+      ) {
         return t('sign_in_exp.sign_up_and_sign_in.tip.verification_code_auth');
       }
 
-      // Check if the identifier is already used in MFA factors
-      const mfaFactors = signInExperience.mfa.factors;
-      if (
-        identifier === SignInIdentifier.Email &&
-        mfaFactors.includes(MfaFactor.EmailVerificationCode)
-      ) {
-        return t('sign_in_exp.sign_up_and_sign_in.tip.email_mfa_enabled');
-      }
-      if (
-        identifier === SignInIdentifier.Phone &&
-        mfaFactors.includes(MfaFactor.PhoneVerificationCode)
-      ) {
-        return t('sign_in_exp.sign_up_and_sign_in.tip.phone_mfa_enabled');
+      if (isVerificationCodeDisabledByMfa(identifier, signInExperience.mfa.factors)) {
+        return identifier === SignInIdentifier.Email
+          ? t('sign_in_exp.sign_up_and_sign_in.tip.email_mfa_enabled')
+          : t('sign_in_exp.sign_up_and_sign_in.tip.phone_mfa_enabled');
       }
     },
-    [isVerificationCodeCheckable, isSignUpPasswordRequired, signInExperience.mfa.factors, t]
+    [
+      isVerificationCodeCheckable,
+      isSignUpPasswordRequired,
+      signUpIdentifiers,
+      signInExperience.mfa.factors,
+      t,
+    ]
   );
 
   return (

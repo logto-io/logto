@@ -24,7 +24,7 @@ const errors = {
     'You are creating a new internal role which is forbidden by Logto. Try another name that does not start with "#internal:".',
   should_be_an_integer: 'Should be an integer.',
   number_should_be_between_inclusive:
-    'Then number should be between {{min}} and {{max}} (both inclusive).',
+    'The number should be between {{min}} and {{max}} (both inclusive).',
 };
 
 export default Object.freeze(errors);

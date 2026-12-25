@@ -60,4 +60,8 @@
 
 .country {
   border-top: 1px solid var(--color-divider);
+
+  &[data-country]:focus-within {
+    background: var(--color-hover);
+  }
 }

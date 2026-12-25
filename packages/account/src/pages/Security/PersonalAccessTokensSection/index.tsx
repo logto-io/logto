@@ -5,6 +5,7 @@ import InputField from '@experience/shared/components/InputFields/InputField';
 import type { AccountPersonalAccessTokenResponse } from '@logto/schemas';
 import { AccountCenterControlValue } from '@logto/schemas';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import PageContext from '@ac/Providers/PageContextProvider/PageContext';
@@ -34,6 +35,153 @@ const dayInMs = 24 * 60 * 60 * 1000;
  */
 const clockSkewMarginMs = 60 * 1000;
 
+type CreateTokenFormFields = {
+  tokenName: string;
+  tokenExpiration: string;
+};
+
+type CreatePersonalAccessTokenModalProps = {
+  readonly isLoading: boolean;
+  readonly expirySelectOptions: Array<{ value: string; label: string }>;
+  readonly onSubmit: (name: string, expiryDays: number) => Promise<void>;
+  readonly onCancel: () => void;
+};
+
+const CreatePersonalAccessTokenModal = ({
+  isLoading,
+  expirySelectOptions,
+  onSubmit,
+  onCancel,
+}: CreatePersonalAccessTokenModalProps) => {
+  const { t } = useTranslation();
+  const { control, handleSubmit } = useForm<CreateTokenFormFields>({
+    defaultValues: {
+      tokenName: '',
+      tokenExpiration: String(defaultExpiryDays),
+    },
+  });
+
+  const handleConfirm = handleSubmit(async ({ tokenName, tokenExpiration }) => {
+    const trimmedName = tokenName.trim();
+    if (!trimmedName) {
+      return;
+    }
+
+    await onSubmit(trimmedName, Number(tokenExpiration));
+  });
+
+  return (
+    <ConfirmModal
+      isOpen
+      title="account_center.security.personal_access_tokens.create_modal_title"
+      confirmText="action.create"
+      cancelText="action.cancel"
+      isLoading={isLoading}
+      onConfirm={() => {
+        void handleConfirm();
+      }}
+      onCancel={onCancel}
+    >
+      <div className={styles.modalContent}>
+        <DynamicT forKey="account_center.security.personal_access_tokens.create_modal_description" />
+        <Controller
+          control={control}
+          name="tokenName"
+          render={({ field }) => (
+            <InputField
+              {...field}
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- Focus name input when opening the create dialog.
+              autoFocus
+              label={t('account_center.security.personal_access_tokens.token_name')}
+              placeholder={t(
+                'account_center.security.personal_access_tokens.token_name_placeholder'
+              )}
+            />
+          )}
+        />
+        <Controller
+          control={control}
+          name="tokenExpiration"
+          render={({ field }) => (
+            <SelectField
+              name={field.name}
+              label={t('account_center.security.personal_access_tokens.expiration')}
+              value={field.value}
+              options={expirySelectOptions}
+              onBlur={field.onBlur}
+              onChange={field.onChange}
+            />
+          )}
+        />
+      </div>
+    </ConfirmModal>
+  );
+};
+
+type RenameTokenFormFields = {
+  renameTokenName: string;
+};
+
+type RenamePersonalAccessTokenModalProps = {
+  readonly initialName: string;
+  readonly isLoading: boolean;
+  readonly onSubmit: (name: string) => Promise<void>;
+  readonly onCancel: () => void;
+};
+
+const RenamePersonalAccessTokenModal = ({
+  initialName,
+  isLoading,
+  onSubmit,
+  onCancel,
+}: RenamePersonalAccessTokenModalProps) => {
+  const { t } = useTranslation();
+  const { control, handleSubmit } = useForm<RenameTokenFormFields>({
+    defaultValues: {
+      renameTokenName: initialName,
+    },
+  });
+
+  const handleConfirm = handleSubmit(async ({ renameTokenName }) => {
+    const trimmedName = renameTokenName.trim();
+    if (!trimmedName) {
+      return;
+    }
+
+    await onSubmit(trimmedName);
+  });
+
+  return (
+    <ConfirmModal
+      isOpen
+      title="account_center.security.personal_access_tokens.rename_modal_title"
+      confirmText="action.save"
+      cancelText="action.cancel"
+      isLoading={isLoading}
+      onConfirm={() => {
+        void handleConfirm();
+      }}
+      onCancel={onCancel}
+    >
+      <div className={styles.modalContent}>
+        <DynamicT forKey="account_center.security.personal_access_tokens.rename_modal_description" />
+        <Controller
+          control={control}
+          name="renameTokenName"
+          render={({ field }) => (
+            <InputField
+              {...field}
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- Focus name input when opening the rename dialog.
+              autoFocus
+              label={t('account_center.security.personal_access_tokens.token_name')}
+            />
+          )}
+        />
+      </div>
+    </ConfirmModal>
+  );
+};
+
 const PersonalAccessTokensSection = () => {
   const { t } = useTranslation();
   const { accountCenterSettings, setToast } = useContext(PageContext);
@@ -45,13 +193,10 @@ const PersonalAccessTokensSection = () => {
   const [isScopeUnavailable, setIsScopeUnavailable] = useState(false);
 
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [newTokenName, setNewTokenName] = useState('');
-  const [newTokenExpiryDays, setNewTokenExpiryDays] = useState<number>(defaultExpiryDays);
   const [isCreating, setIsCreating] = useState(false);
   const [createdToken, setCreatedToken] = useState<string>();
 
   const [renameTarget, setRenameTarget] = useState<AccountPersonalAccessTokenResponse>();
-  const [renameValue, setRenameValue] = useState('');
   const [isRenaming, setIsRenaming] = useState(false);
 
   const [revokeTarget, setRevokeTarget] = useState<AccountPersonalAccessTokenResponse>();
@@ -130,8 +275,6 @@ const PersonalAccessTokensSection = () => {
 
       setIsCreating(false);
       setIsCreateModalOpen(false);
-      setNewTokenName('');
-      setNewTokenExpiryDays(defaultExpiryDays);
       setCreatedToken(result?.value);
       await fetchTokens();
     },
@@ -162,7 +305,6 @@ const PersonalAccessTokensSection = () => {
 
       setIsRenaming(false);
       setRenameTarget(undefined);
-      setRenameValue('');
       setToast(t('account_center.security.personal_access_tokens.renamed'));
       await fetchTokens();
     },
@@ -219,45 +361,41 @@ const PersonalAccessTokensSection = () => {
     }
   }, [createToken, renameToken, revokeToken]);
 
-  const handleCreateSubmit = useCallback(async () => {
-    const trimmedName = newTokenName.trim();
-    if (!trimmedName) {
-      return;
-    }
+  const handleCreateSubmit = useCallback(
+    async (name: string, expiryDays: number) => {
+      if (await checkIdentityProof()) {
+        await createToken(name, expiryDays);
+        return;
+      }
 
-    if (await checkIdentityProof()) {
-      await createToken(trimmedName, newTokenExpiryDays);
-      return;
-    }
+      await startStepUp({
+        type: 'create-personal-access-token',
+        name,
+        expiryDays,
+      });
+    },
+    [checkIdentityProof, createToken, startStepUp]
+  );
 
-    const action = {
-      type: 'create-personal-access-token' as const,
-      name: trimmedName,
-      expiryDays: newTokenExpiryDays,
-    };
+  const handleRenameSubmit = useCallback(
+    async (name: string) => {
+      if (!renameTarget) {
+        return;
+      }
 
-    await startStepUp(action);
-  }, [checkIdentityProof, createToken, newTokenExpiryDays, newTokenName, startStepUp]);
+      if (await checkIdentityProof()) {
+        await renameToken(renameTarget.name, name);
+        return;
+      }
 
-  const handleRenameSubmit = useCallback(async () => {
-    const trimmedName = renameValue.trim();
-    if (!renameTarget || !trimmedName) {
-      return;
-    }
-
-    if (await checkIdentityProof()) {
-      await renameToken(renameTarget.name, trimmedName);
-      return;
-    }
-
-    const action = {
-      type: 'rename-personal-access-token' as const,
-      currentName: renameTarget.name,
-      name: trimmedName,
-    };
-
-    await startStepUp(action);
-  }, [checkIdentityProof, renameTarget, renameToken, renameValue, startStepUp]);
+      await startStepUp({
+        type: 'rename-personal-access-token',
+        currentName: renameTarget.name,
+        name,
+      });
+    },
+    [checkIdentityProof, renameTarget, renameToken, startStepUp]
+  );
 
   const handleConfirmRevoke = useCallback(async () => {
     if (!revokeTarget) {
@@ -309,7 +447,6 @@ const PersonalAccessTokensSection = () => {
               isEditable={isEditable}
               onRename={() => {
                 setRenameTarget(token);
-                setRenameValue(token.name);
               }}
               onRevoke={() => {
                 setRevokeTarget(token);
@@ -327,8 +464,6 @@ const PersonalAccessTokensSection = () => {
               type="button"
               className={styles.actionButton}
               onClick={() => {
-                setNewTokenName('');
-                setNewTokenExpiryDays(defaultExpiryDays);
                 setIsCreateModalOpen(true);
               }}
             >
@@ -338,45 +473,18 @@ const PersonalAccessTokensSection = () => {
         )}
       </SecuritySection>
 
-      <ConfirmModal
-        isOpen={isCreateModalOpen}
-        title="account_center.security.personal_access_tokens.create_modal_title"
-        confirmText="action.create"
-        cancelText="action.cancel"
-        isLoading={isCreating}
-        onConfirm={() => {
-          void handleCreateSubmit();
-        }}
-        onCancel={() => {
-          if (!isCreating) {
-            setIsCreateModalOpen(false);
-          }
-        }}
-      >
-        <div className={styles.modalContent}>
-          <DynamicT forKey="account_center.security.personal_access_tokens.create_modal_description" />
-          <InputField
-            // eslint-disable-next-line jsx-a11y/no-autofocus -- Focus name input when opening the create dialog.
-            autoFocus
-            name="tokenName"
-            label={t('account_center.security.personal_access_tokens.token_name')}
-            placeholder={t('account_center.security.personal_access_tokens.token_name_placeholder')}
-            value={newTokenName}
-            onChange={({ currentTarget }) => {
-              setNewTokenName(currentTarget.value);
-            }}
-          />
-          <SelectField
-            name="tokenExpiration"
-            label={t('account_center.security.personal_access_tokens.expiration')}
-            value={String(newTokenExpiryDays)}
-            options={expirySelectOptions}
-            onChange={(value) => {
-              setNewTokenExpiryDays(Number(value));
-            }}
-          />
-        </div>
-      </ConfirmModal>
+      {isCreateModalOpen && (
+        <CreatePersonalAccessTokenModal
+          isLoading={isCreating}
+          expirySelectOptions={expirySelectOptions}
+          onSubmit={handleCreateSubmit}
+          onCancel={() => {
+            if (!isCreating) {
+              setIsCreateModalOpen(false);
+            }
+          }}
+        />
+      )}
 
       <ConfirmModal
         isOpen={Boolean(createdToken)}
@@ -402,35 +510,19 @@ const PersonalAccessTokensSection = () => {
         </div>
       </ConfirmModal>
 
-      <ConfirmModal
-        isOpen={Boolean(renameTarget)}
-        title="account_center.security.personal_access_tokens.rename_modal_title"
-        confirmText="action.save"
-        cancelText="action.cancel"
-        isLoading={isRenaming}
-        onConfirm={() => {
-          void handleRenameSubmit();
-        }}
-        onCancel={() => {
-          if (!isRenaming) {
-            setRenameTarget(undefined);
-          }
-        }}
-      >
-        <div className={styles.modalContent}>
-          <DynamicT forKey="account_center.security.personal_access_tokens.rename_modal_description" />
-          <InputField
-            // eslint-disable-next-line jsx-a11y/no-autofocus -- Focus name input when opening the rename dialog.
-            autoFocus
-            name="renameTokenName"
-            label={t('account_center.security.personal_access_tokens.token_name')}
-            value={renameValue}
-            onChange={({ currentTarget }) => {
-              setRenameValue(currentTarget.value);
-            }}
-          />
-        </div>
-      </ConfirmModal>
+      {renameTarget && (
+        <RenamePersonalAccessTokenModal
+          key={renameTarget.name}
+          initialName={renameTarget.name}
+          isLoading={isRenaming}
+          onSubmit={handleRenameSubmit}
+          onCancel={() => {
+            if (!isRenaming) {
+              setRenameTarget(undefined);
+            }
+          }}
+        />
+      )}
 
       <ConfirmModal
         isOpen={Boolean(revokeTarget)}

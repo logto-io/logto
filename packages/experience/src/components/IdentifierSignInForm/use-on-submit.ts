@@ -13,6 +13,15 @@ import useStartIdentifierPasskeySignInProcessing from '@/hooks/use-start-identif
 import useToast from '@/hooks/use-toast';
 import { UserFlow } from '@/types';
 
+export const isPasswordFirst = ({
+  identifier,
+  password,
+  verificationCode,
+  isPasswordPrimary,
+}: SignIn['methods'][number]) =>
+  identifier === SignInIdentifier.Username ||
+  (password && (isPasswordPrimary || !verificationCode));
+
 const useOnSubmit = (signInMethods: SignIn['methods']) => {
   const navigate = useNavigateWithPreservedSearchParams();
   const { setToast } = useToast();
@@ -47,7 +56,7 @@ const useOnSubmit = (signInMethods: SignIn['methods']) => {
 
       setIdentifierInputValue({ type: identifier, value });
 
-      const { password, isPasswordPrimary, verificationCode } = method;
+      const { password, verificationCode } = method;
 
       // Check if the email is registered with any SSO connectors. If the email is registered with any SSO connectors, we should not proceed to the next step
       if (identifier === SignInIdentifier.Email && ssoConnectors.length > 0) {
@@ -72,19 +81,13 @@ const useOnSubmit = (signInMethods: SignIn['methods']) => {
         // User has no passkeys, continue with other methods
       }
 
-      if (identifier === SignInIdentifier.Username) {
+      if (isPasswordFirst(method)) {
         navigateToPasswordPage();
 
         return;
       }
 
-      if (password && (isPasswordPrimary || !verificationCode)) {
-        navigateToPasswordPage();
-
-        return;
-      }
-
-      if (verificationCode) {
+      if (verificationCode && identifier !== SignInIdentifier.Username) {
         await sendVerificationCode(
           { identifier, value },
           undefined,

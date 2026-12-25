@@ -120,10 +120,15 @@ describe('Consent incremental organization consent', () => {
   });
 
   describe('Bound Mode', () => {
-    it('renders read-only bound org card with separated scopes and submits organizationConsent: true', async () => {
+    it('keeps the bound organization read-only and submits user and organization scopes separately from OIDC scopes', async () => {
       mockedGetConsentInfo.mockResolvedValueOnce({
         ...baseConsentInfo,
         organizationId: 'org_bound',
+        missingOIDCScope: ['email'],
+        missingResourceScopes: [
+          orgScope('write:member', 'Write members'),
+          createScope('projects', 'Projects API', 'read:project', 'Read projects'),
+        ],
         organizations: [
           {
             id: 'org_bound',
@@ -131,6 +136,7 @@ describe('Consent incremental organization consent', () => {
             isOrganizationConsented: true,
             missingResourceScopes: [orgScope('write:member', 'Write members')],
             consentedResourceScopes: [
+              orgScope('read:member', 'Read members'),
               createScope('api_1', 'Billing API', 'read:invoice', 'Read invoices'),
             ],
           },
@@ -148,6 +154,10 @@ describe('Consent incremental organization consent', () => {
       expect(queryByText('description.new_permissions_requested')).not.toBeNull();
       expect(queryByText('description.already_approved_permissions')).not.toBeNull();
       expect(queryByText('Write members')).not.toBeNull();
+      fireEvent.click(getByText('User Scopes'));
+      expect(queryByText('user_scopes.descriptions.email')).not.toBeNull();
+      fireEvent.click(getByText('Projects API'));
+      expect(queryByText('Read projects')).not.toBeNull();
 
       // Clicking the bound org card must not open a picker modal
       fireEvent.click(getByText('Bound Org'));
@@ -155,7 +165,16 @@ describe('Consent incremental organization consent', () => {
 
       fireEvent.click(getByText('action.authorize'));
       await waitFor(() => {
-        expect(mockedConsent).toHaveBeenCalledWith('org_bound', { organizationConsent: true });
+        expect(mockedConsent).toHaveBeenCalledWith('org_bound', {
+          organizationConsent: true,
+          approvedScopes: {
+            user: { 'https://projects.example.com': ['read:project'] },
+            organization: {
+              [ReservedResource.Organization]: ['write:member', 'read:member'],
+              'https://api_1.example.com': ['read:invoice'],
+            },
+          },
+        });
       });
     });
 
@@ -204,7 +223,7 @@ describe('Consent incremental organization consent', () => {
       consentedResourceScopes: [],
     };
 
-    it('keeps a personal permission visible when the selected organization requests it too', async () => {
+    it('keeps a user permission visible when the selected organization requests it too', async () => {
       const sharedScope = createScope('api_1', 'Billing API', 'read:invoice', 'Read invoices');
       mockedGetConsentInfo.mockResolvedValueOnce({
         ...baseConsentInfo,
@@ -231,7 +250,10 @@ describe('Consent incremental organization consent', () => {
       const { findByText } = renderConsent();
       fireEvent.click(await findByText('action.continue'));
       await waitFor(() => {
-        expect(mockedConsent).toHaveBeenCalledWith('a', { organizationConsent: true });
+        expect(mockedConsent).toHaveBeenCalledWith('a', {
+          organizationConsent: true,
+          approvedScopes: { user: {}, organization: {} },
+        });
       });
     });
 
@@ -242,7 +264,7 @@ describe('Consent incremental organization consent', () => {
           createScope('api_1', 'Billing API', 'read:invoice', 'Read invoices'),
         ],
       },
-    ])('still requires authorization for new personal permissions: %o', async (permissions) => {
+    ])('still requires authorization for new user permissions: %o', async (permissions) => {
       mockedGetConsentInfo.mockResolvedValueOnce({
         ...baseConsentInfo,
         ...permissions,
@@ -275,7 +297,13 @@ describe('Consent incremental organization consent', () => {
       expect(getByText('Write members')).toBeTruthy();
       fireEvent.click(getByText('action.authorize'));
       await waitFor(() => {
-        expect(mockedConsent).toHaveBeenCalledWith('a', { organizationConsent: true });
+        expect(mockedConsent).toHaveBeenCalledWith('a', {
+          organizationConsent: true,
+          approvedScopes: {
+            user: {},
+            organization: { [ReservedResource.Organization]: ['write:member'] },
+          },
+        });
       });
       expect(mockedGetConsentInfo).toHaveBeenCalledTimes(1);
     });
@@ -328,7 +356,10 @@ describe('Consent incremental organization consent', () => {
       expect(queryByText('description.authorize_organization_access')).toBeNull();
       fireEvent.click(getByText('action.authorize'));
       await waitFor(() => {
-        expect(mockedConsent).toHaveBeenCalledWith(undefined, { organizationConsent: true });
+        expect(mockedConsent).toHaveBeenCalledWith(undefined, {
+          organizationConsent: true,
+          approvedScopes: { user: {}, organization: {} },
+        });
       });
     });
   });

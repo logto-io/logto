@@ -1,5 +1,6 @@
 import { InkeepModalChat } from '@inkeep/cxkit-react';
 import { Theme } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { type ReactNode, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,6 @@ import AskAiIconDark from '@/assets/icons/logto-ai-bot-dark.svg?react';
 import AskAiIcon from '@/assets/icons/logto-ai-bot.svg?react';
 import useInkeepConfigs from '@/hooks/use-inkeep-configs';
 import useTheme from '@/hooks/use-theme';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import styles from './index.module.scss';
 

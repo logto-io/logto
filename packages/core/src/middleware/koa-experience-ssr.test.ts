@@ -126,6 +126,29 @@ describe('koaExperienceSsr()', () => {
     });
   });
 
+  describe('requested languages from the flow cookie', () => {
+    it('should surface them and render the phrases in the requested language', async () => {
+      const ctx = ctxWithCookie(JSON.stringify({ appId: 'app_123', uiLocales: 'de' }));
+      await koaExperienceSsr(tenant.libraries, tenant.queries)(ctx, next);
+
+      expect(readSsrData(ctx.body)).toMatchObject({
+        signInExperience: { appId: 'app_123', uiLocales: 'de' },
+        phrases: { lng: 'de' },
+      });
+      expect(ctx.set).toHaveBeenCalledWith('Content-Language', 'de');
+    });
+
+    it('should prefer the `lng` query parameter for the phrases', async () => {
+      const ctx = {
+        ...ctxWithCookie(JSON.stringify({ appId: 'app_123', uiLocales: 'de' })),
+        query: { lng: 'fr' },
+      };
+      await koaExperienceSsr(tenant.libraries, tenant.queries)(ctx, next);
+
+      expect(readSsrData(ctx.body)).toMatchObject({ phrases: { lng: 'fr' } });
+    });
+  });
+
   it('should inline custom CSS into the <head> when present', async () => {
     (tenant.libraries.signInExperiences.getFullSignInExperience as jest.Mock).mockResolvedValueOnce(
       { ...mockSignInExperience, customCss: '.foo { color: red; }' }

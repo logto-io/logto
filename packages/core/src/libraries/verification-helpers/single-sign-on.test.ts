@@ -18,6 +18,7 @@ import { OidcSsoConnector } from '#src/sso/OidcSsoConnector/index.js';
 import { SamlSsoConnector } from '#src/sso/SamlSsoConnector/index.js';
 import { ssoConnectorFactories } from '#src/sso/index.js';
 import { type SingleSignOnConnectorData } from '#src/sso/types/connector.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createMockLogContext } from '#src/test-utils/koa-audit-log.js';
 import { createMockProvider } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -30,6 +31,7 @@ const getAuthorizationUrlMock = jest.fn();
 const getIssuerMock = jest.fn();
 const getUserInfoMock = jest.fn();
 const findUserSsoIdentityBySsoIdentityIdMock = jest.fn();
+const findUserSsoIdentitiesByUserIdMock = jest.fn().mockResolvedValue([]);
 const updateUserSsoIdentityMock = jest.fn();
 const insertUserSsoIdentityMock = jest.fn();
 const updateUserMock = jest.fn();
@@ -38,6 +40,11 @@ const hasUserWithEmailMock = jest.fn().mockResolvedValue(false);
 const insertUserMock = jest.fn().mockResolvedValue([{ id: 'foo' }, { organizations: [] }]);
 const generateUserIdMock = jest.fn().mockResolvedValue('foo');
 const getAvailableSsoConnectorsMock = jest.fn();
+const getSsoConnectorByIdMock = jest.fn(async (id: string) => ({
+  ...wellConfiguredSsoConnector,
+  id,
+  bypassMfa: id !== 'bypass-off',
+}));
 
 const findIdpInitiatedSamlSsoSessionMock = jest.fn();
 const deleteIdpInitiatedSamlSsoSessionMock = jest.fn();
@@ -103,6 +110,7 @@ describe('Single sign on util methods tests', () => {
     {
       userSsoIdentities: {
         findUserSsoIdentityBySsoIdentityId: findUserSsoIdentityBySsoIdentityIdMock,
+        findUserSsoIdentitiesByUserId: findUserSsoIdentitiesByUserIdMock,
         updateById: updateUserSsoIdentityMock,
         insert: insertUserSsoIdentityMock,
       },
@@ -127,6 +135,7 @@ describe('Single sign on util methods tests', () => {
       },
       ssoConnectors: {
         getAvailableSsoConnectors: getAvailableSsoConnectorsMock,
+        getSsoConnectorById: getSsoConnectorByIdMock,
       },
     }
   );
@@ -456,6 +465,82 @@ describe('Single sign on util methods tests', () => {
         )
       ).resolves.toBe('foo');
       expect(findUserByEmailMock).toBeCalledWith('Foo@Logto.IO');
+    });
+
+    describe('with another connector of the same issuer', () => {
+      const connector = { ...wellConfiguredSsoConnector, domains: ['logto.io'] };
+      const ssoAuthentication = { issuer: mockIssuer, userInfo: mockSsoUserInfo };
+      const linkedThrough = (ssoConnectorId: string, issuer = mockIssuer) => ({
+        id: 'ssoIdentityId',
+        userId: 'foo',
+        issuer,
+        ssoConnectorId,
+      });
+      const refusal = new RequestError({ code: 'user.sign_in_method_not_enabled', status: 422 });
+
+      afterEach(() => {
+        resetDevFeaturesEnabled();
+      });
+
+      it('should refuse an identity linked through a connector with bypass off', async () => {
+        findUserSsoIdentityBySsoIdentityIdMock.mockResolvedValueOnce(linkedThrough('bypass-off'));
+
+        await expect(
+          handleSsoAuthentication(mockContext, tenant, connector, ssoAuthentication)
+        ).rejects.toMatchError(refusal);
+        expect(updateUserSsoIdentityMock).not.toBeCalled();
+        expect(updateUserMock).not.toBeCalled();
+      });
+
+      it('should refuse to link by email when the user has an identity with bypass off', async () => {
+        findUserSsoIdentityBySsoIdentityIdMock.mockResolvedValueOnce(null);
+        findUserByEmailMock.mockResolvedValueOnce({ id: 'foo' });
+        findUserSsoIdentitiesByUserIdMock.mockResolvedValueOnce([
+          linkedThrough('bypass-on'),
+          linkedThrough('bypass-off'),
+        ]);
+
+        await expect(
+          handleSsoAuthentication(mockContext, tenant, connector, ssoAuthentication)
+        ).rejects.toMatchError(refusal);
+        expect(insertUserSsoIdentityMock).not.toBeCalled();
+        expect(updateUserMock).not.toBeCalled();
+      });
+
+      it('should link by email when only another issuer has bypass off', async () => {
+        findUserSsoIdentityBySsoIdentityIdMock.mockResolvedValueOnce(null);
+        findUserByEmailMock.mockResolvedValueOnce({ id: 'foo' });
+        findUserSsoIdentitiesByUserIdMock.mockResolvedValueOnce([
+          linkedThrough('bypass-on'),
+          linkedThrough('bypass-off', 'https://another-issuer.com'),
+        ]);
+
+        await expect(
+          handleSsoAuthentication(mockContext, tenant, connector, ssoAuthentication)
+        ).resolves.toBe('foo');
+        expect(insertUserSsoIdentityMock).toBeCalledTimes(1);
+      });
+
+      it('should sign in without looking up other connectors when dev features are disabled', async () => {
+        setDevFeaturesEnabled(false);
+        findUserSsoIdentityBySsoIdentityIdMock.mockResolvedValueOnce(linkedThrough('bypass-off'));
+
+        await expect(
+          handleSsoAuthentication(mockContext, tenant, connector, ssoAuthentication)
+        ).resolves.toBe('foo');
+        expect(getSsoConnectorByIdMock).not.toBeCalled();
+      });
+
+      it('should link by email without looking up other connectors when dev features are disabled', async () => {
+        setDevFeaturesEnabled(false);
+        findUserSsoIdentityBySsoIdentityIdMock.mockResolvedValueOnce(null);
+        findUserByEmailMock.mockResolvedValueOnce({ id: 'foo' });
+
+        await expect(
+          handleSsoAuthentication(mockContext, tenant, connector, ssoAuthentication)
+        ).resolves.toBe('foo');
+        expect(findUserSsoIdentitiesByUserIdMock).not.toBeCalled();
+      });
     });
   });
 

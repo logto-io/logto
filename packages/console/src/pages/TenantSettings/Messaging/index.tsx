@@ -100,10 +100,7 @@ export function MessagingCredits() {
             <span>{t('tenants.messaging.last_top_up')}</span>
             <div>
               {formatMicroUsd(latest.amountMicroUsd)}
-              <div className={styles.muted}>
-                {t('tenants.messaging.platform_fee')}: {formatMicroUsd(latest.feeMicroUsd)} ·{' '}
-                {new Date(latest.createdAt).toLocaleDateString()}
-              </div>
+              <div className={styles.muted}>{new Date(latest.createdAt).toLocaleDateString()}</div>
             </div>
             {canManageTenant && <InvoiceButton entryId={latest.id} />}
           </div>
@@ -214,7 +211,7 @@ function WalletControls({ wallet, isEligible, isEditable, onSaved }: WalletContr
       )}
       {dialog === 'top-up' && isEditable && (
         <TopUp
-          fee={wallet.topUpFee}
+          limits={wallet.topUpLimits}
           hasOwnBillingCustomer={wallet.hasOwnBillingCustomer}
           onBeforeLeave={confirmLeave}
           onClose={() => {

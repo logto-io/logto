@@ -1,8 +1,4 @@
-import {
-  ServiceConnector,
-  GoogleConnector,
-  ConnectorConfigFormItemType,
-} from '@logto/connector-kit';
+import { ServiceConnector, GoogleConnector } from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import type { ConnectorResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
@@ -28,7 +24,11 @@ import { useConnectorFormConfigParser } from '@/hooks/use-connector-form-config-
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import type { ConnectorFormType } from '@/types/connector';
 import { formatVerificationLimits } from '@/utils/connector';
-import { convertResponseToForm, getSocialConnectorSettings } from '@/utils/connector-form';
+import {
+  convertResponseToForm,
+  getSocialConnectorSettings,
+  isEmailSyncSwitch,
+} from '@/utils/connector-form';
 import { trySubmitSafe } from '@/utils/form';
 import { removeFalsyValues } from '@/utils/object';
 
@@ -94,10 +94,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
         ...conditional(
           isSocialConnector &&
             mergedConfig.disableEmailSync === false &&
-            formItems?.some(
-              ({ key, type }) =>
-                key === 'disableEmailSync' && type === ConnectorConfigFormItemType.Switch
-            ) && { disableEmailSync: false }
+            formItems?.some(isEmailSyncSwitch) && { disableEmailSync: false }
         ),
       };
 
@@ -160,12 +157,13 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
 
   if (isSmsServiceConnector) {
     const { managedVerificationLimits } = connectorData;
-    const verificationLimits = conditional(
-      managedVerificationLimits &&
-        t(
+    const verificationLimits = managedVerificationLimits && (
+      <div>
+        {t(
           'connectors.sms.verification_limits',
           formatVerificationLimits(managedVerificationLimits, i18n.language)
-        )
+        )}
+      </div>
     );
 
     return (
@@ -203,6 +201,8 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
             learnMoreLink={{ href: connectors }}
           >
             <BasicForm
+              formItems={formItems}
+              connectorFactoryId={connectorId}
               isStandard={isStandardConnector}
               isTokenStorageSupported={isTokenStorageSupported}
             />

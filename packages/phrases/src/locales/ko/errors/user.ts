@@ -72,6 +72,8 @@ const user = {
   identity_not_exists_in_current_user:
     '지정된 아이덴티티는 현재 사용자 계정에 존재하지 않습니다. 진행하기 전에 아이덴티티를 연동해주세요.',
   passkey_preferred: '패스키를 만들어 로그인 과정을 더 간단하게 하세요.',
+  retention_requires_dev_tenant: '개발 테넌트에서만 사용자를 유지할 수 있어요.',
+  retention_limit_exceeded: '개발 테넌트당 최대 {{limit}}명의 사용자를 유지할 수 있어요.',
 };
 
 export default Object.freeze(user);

@@ -20,6 +20,8 @@ const tenants = {
     ready: '準備完了',
     paused: '1 日の上限が $0 のため、SMS 送信を停止しています。',
     limit_reached: 'SMS の 1 日の上限に達しました。',
+    limit_too_low:
+      '1 日の上限が SMS 1 通の料金 ({{price}}) を下回っています。{{minimum}} 以上に設定してください。',
     reset: '毎日 {{time}} にリセット',
     available_today: '本日の利用可能額：{{amount}}',
     balance_only: '利用可能な残高を超えて支払うことはできません。',
@@ -28,8 +30,6 @@ const tenants = {
       '組み込み SMS サービス用のプリペイドクレジットです。購入したクレジットに有効期限はありません。',
     top_up: 'チャージ',
     amount: '追加するクレジット（USD）',
-    platform_fee: 'プラットフォーム手数料',
-    total: '税抜合計',
     checkout: '支払いへ進む',
     amount_error: '{{min}} から {{max}} までの金額を、小数点以下 2 桁以内で入力してください。',
     checkout_pending:
@@ -52,10 +52,10 @@ const tenants = {
     pricing: 'SMS の対応地域と料金',
     pricing_description:
       'Pro と Enterprise で SMS を利用できます。送信が受け付けられた SMS 1 通ごとに、Twilio Verify の利用料と通信事業者の配信料を実費で請求します。コードが認証されなかった場合、Twilio Verify の利用料は返金されます。設定後に送信先を有効にしてください。',
-    pricing_example:
-      '最低チャージ額は {{minimum}} です。例えば、{{credit}} のクレジットにプラットフォーム手数料 {{fee}} が加わり、税抜合計は {{total}} です。',
+    minimum_top_up: '最低チャージ額は {{minimum}} です。',
     search_countries: '国、地域、国際電話番号の国コードで検索',
     enabled_count: '{{total}} 件が有効',
+    enabled_count_unsaved: '{{total}} 件が有効（未保存）',
     no_matching_country: '一致する国または地域がありません',
     no_longer_supported: '{{country}} はサポート対象外になりました。保存する前に削除してください。',
     no_countries: 'SMS を送信する前に、少なくとも 1 つの国を有効にしてください。',
@@ -236,6 +236,8 @@ const tenants = {
     title: 'テナントを削除します',
     description_line1:
       'あなたはテナント "<span>{{name}}</span>" を環境接尾辞タグ "<span>{{tag}}</span>" と共に削除してもよろしいでしょうか？ この操作は取り消すことができず、すべてのデータとテナント情報が永久に削除されます。',
+    messaging_credits:
+      'メッセージ残高が {{balance}} USD 残っています。削除後は、この残高の利用やコンソールでの請求書の表示ができなくなります。自動返金は行われません。返金をご希望の場合は、テナントを削除する前に<supportLink>サポートにお問い合わせください</supportLink>。先に<invoiceLink>請求書を保存</invoiceLink>してください。',
     description_line2:
       'テナントを削除する前に、お手伝いできることがあるかもしれません。 <span><a>電子メールでお問い合わせ</a></span>',
     description_line3:

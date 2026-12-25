@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Bereit',
     paused: 'SMS-Versand pausiert. Dein Tageslimit beträgt $0.',
     limit_reached: 'SMS-Tageslimit erreicht.',
+    limit_too_low:
+      'Ihr Tageslimit reicht nicht für eine SMS zum Preis von {{price}}. Legen Sie es auf mindestens {{minimum}} fest.',
     reset: 'Zurücksetzung um {{time}}',
     available_today: 'Heute verfügbar: {{amount}}',
     balance_only: 'Du kannst nur dein verfügbares Guthaben ausgeben.',
@@ -28,8 +30,6 @@ const tenants = {
       'Prepaid-Guthaben für den integrierten SMS-Dienst. Bezahltes Guthaben verfällt nicht.',
     top_up: 'Aufladen',
     amount: 'Guthaben hinzufügen (USD)',
-    platform_fee: 'Plattformgebühr',
-    total: 'Gesamtbetrag vor Steuern',
     checkout: 'Weiter zur Zahlung',
     amount_error:
       'Gib einen Betrag zwischen {{min}} und {{max}} mit bis zu zwei Nachkommastellen ein.',
@@ -53,10 +53,10 @@ const tenants = {
     pricing: 'SMS-Abdeckung und Preise',
     pricing_description:
       'Mit Pro und Enterprise kannst du SMS senden. Für jede zum Versand angenommene SMS zahlst du die Gebühr für Twilio Verify und die Zustellkosten des Mobilfunkanbieters ohne Aufschlag. Wird ein Code nicht verifiziert, wird die Gebühr für Twilio Verify erstattet. Aktiviere nach der Einrichtung die Zielländer.',
-    pricing_example:
-      'Mindestaufladung: {{minimum}}. Beispiel: Für {{credit}} Guthaben und {{fee}} Plattformgebühr zahlst du {{total}} vor Steuern.',
+    minimum_top_up: 'Mindestaufladung: {{minimum}}.',
     search_countries: 'Nach Land, Region oder Vorwahl suchen',
     enabled_count: '{{total}} aktiviert',
+    enabled_count_unsaved: '{{total}} aktiviert (nicht gespeichert)',
     no_matching_country: 'Kein passendes Land und keine passende Region gefunden',
     no_longer_supported:
       '{{country}} wird nicht mehr unterstützt. Bitte vor dem Speichern entfernen.',
@@ -245,6 +245,8 @@ const tenants = {
     title: 'Mieter löschen',
     description_line1:
       'Sind Sie sicher, dass Sie Ihren Mandanten "<span>{{name}}</span>" mit dem Umgebungssuffixtag "<span>{{tag}}</span>" löschen möchten? Diese Aktion kann nicht rückgängig gemacht werden und führt zur dauerhaften Löschung all Ihrer Daten und Mandanteninformationen.',
+    messaging_credits:
+      'Sie haben noch {{balance}} USD Nachrichtenguthaben. Nach dem Löschen können Sie dieses Guthaben nicht mehr nutzen und Rechnungen nicht mehr in der Console ansehen. Erstattungen erfolgen nicht automatisch. <supportLink>Wenden Sie sich dafür an den Support</supportLink>, bevor Sie den Mandanten löschen. <invoiceLink>Speichern Sie zuerst Ihre Rechnungen</invoiceLink>.',
     description_line2:
       'Bevor Sie einen Mandanten löschen, können wir Ihnen vielleicht helfen. <span><a>Kontaktieren Sie uns per E-Mail</a></span>',
     description_line3:

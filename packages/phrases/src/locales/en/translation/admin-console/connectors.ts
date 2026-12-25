@@ -30,6 +30,7 @@ const connectors = {
     limit: 'Your remaining daily budget cannot cover this SMS. Daily spend resets at 00:00 UTC.',
     balance: 'Your prepaid balance cannot cover this SMS.',
     disabled: 'SMS to {{country}} is not enabled.',
+    unsaved: 'Save or discard your changes to {{country}} before sending a test SMS.',
     unsupported: 'SMS to {{country}} is not supported.',
     plan: 'Built-in SMS requires Pro or Enterprise.',
     admin: 'Ask a tenant admin to change this setting.',

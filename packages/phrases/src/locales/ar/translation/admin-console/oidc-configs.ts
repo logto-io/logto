@@ -13,6 +13,13 @@ const oidc_configs = {
   updated_at_in_seconds: 'إرجاع `updated_at` بالثواني',
   updated_at_in_seconds_description:
     'إرجاع `updated_at` بعدد الثواني المنقضية منذ بداية حقبة Unix وفقًا لمتطلبات OIDC. عندما يكون هذا الإعداد معطّلًا، يستخدم Logto تنسيقه السابق بالملّي ثانية. يؤثر تغيير هذا الإعداد أيضًا في تطبيقات SAML التي تربط `updated_at` بإحدى السمات.',
+  demo_apps_card_title: 'التطبيقات التجريبية المدمجة',
+  enable_demo_apps: 'تفعيل التطبيقات التجريبية',
+  demo_apps_description:
+    'اسمح للمستخدمين بتجربة تسجيل الدخول في المعاينة المباشرة واختبار تدفق تفويض الجهاز. يؤدي إيقاف هذا الخيار إلى تعطيل صفحتَي العرض التجريبي وعميلَي OIDC المرتبطين بهما.',
+  demo_apps_disabled_tip: 'التطبيقات التجريبية معطّلة لهذا المستأجر.',
+  demo_apps_settings: 'الانتقال إلى الإعدادات',
+  demo_apps_disabled: 'المعاينة المباشرة غير متاحة لأن التطبيقات التجريبية معطّلة لهذا المستأجر.',
 };
 
 export default Object.freeze(oidc_configs);

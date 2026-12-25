@@ -53,6 +53,7 @@ export const organizationJit = Object.freeze({
 });
 export const integrateLogto = '/integrate-logto';
 export const applicationDataStructure = '/integrate-logto/application-data-structure';
+export const applicationGrantTtl = '/integrate-logto/application-data-structure#grant-ttl';
 export const thirdPartyApp =
   '/integrate-logto/third-party-applications/oidc-oauth-third-party-applications';
 /** The page is not published yet, it ships together with the dynamic app (CIMD) feature. */

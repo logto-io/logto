@@ -1,9 +1,11 @@
 import { ManagementApiScope, PredefinedScope } from '@logto/schemas';
 import Koa from 'koa';
 import type Router from 'koa-router';
+import Sinon from 'sinon';
 import request from 'supertest';
 import { z } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import { isGuardMiddleware } from '#src/middleware/koa-guard.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
@@ -63,6 +65,7 @@ const allOnlyGetAllowlist = new Set<string>([
  */
 const allowedDomainsByFirstSegment: Readonly<Record<string, readonly string[]>> = Object.freeze({
   users: ['users'],
+  'dev-retained-users': ['users'],
   organizations: ['organizations'],
   'organization-invitations': ['organizations'],
   'organization-roles': ['organization_roles'],
@@ -198,8 +201,13 @@ const assertAllOnlyGetAllowlisted = (
   }
 };
 
-describe('Management API route-stack policy validation', () => {
+describe.each([false, true])('Management API route policies (isCloud=%s)', (isCloud) => {
+  beforeEach(() => {
+    Sinon.stub(EnvSet.values, 'isCloud').value(isCloud);
+  });
+
   afterEach(() => {
+    Sinon.restore();
     resetDevFeaturesEnabled();
   });
 

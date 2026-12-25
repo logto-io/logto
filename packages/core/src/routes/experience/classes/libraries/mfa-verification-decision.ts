@@ -43,7 +43,7 @@ export type MfaVerificationSnapshot = {
   userMfaConfig: Pick<UserMfaData, 'enabled' | 'skipMfaOnSignIn'>;
   isMfaRequiredByUser: boolean;
   skipSocialMfa?: boolean;
-  hasVerifiedSsoIdentity: boolean;
+  skipSsoMfa: boolean;
   hasVerifiedSignInPasskey: boolean;
   hasVerifiedMfaRecord: boolean;
   isTrustedDeviceVerified: boolean;
@@ -118,18 +118,17 @@ const resolveAvailableFactors = ({
 };
 
 export const resolveUnconditionalExemption = ({
-  hasVerifiedSsoIdentity,
+  skipSsoMfa,
   hasVerifiedSignInPasskey,
   requestedAcr,
-}: Pick<
-  MfaVerificationSnapshot,
-  'hasVerifiedSsoIdentity' | 'hasVerifiedSignInPasskey' | 'requestedAcr'
->): MfaVerificationDecision | undefined => {
+}: Pick<MfaVerificationSnapshot, 'skipSsoMfa' | 'hasVerifiedSignInPasskey' | 'requestedAcr'>):
+  | MfaVerificationDecision
+  | undefined => {
   if (requestedAcr?.isRequestedMfaUnmet) {
     return;
   }
 
-  if (hasVerifiedSsoIdentity) {
+  if (skipSsoMfa) {
     return { required: false, reason: MfaVerificationReason.SsoExempt, availableFactors: [] };
   }
 

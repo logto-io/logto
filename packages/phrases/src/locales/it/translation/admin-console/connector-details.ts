@@ -9,6 +9,30 @@ const connector_details = {
     "Integra fornitori terzi per un rapido accesso social, collegamento di account social e accesso all'API.",
   email_connector_settings_description:
     "Integra con il tuo provider di consegna email per abilitare la registrazione e l'accesso senza password tramite email per gli utenti finali.",
+  email_sync: {
+    label: 'Disattiva la sincronizzazione dell’email',
+    description:
+      'Attiva questa opzione per interrompere la sincronizzazione dell’indirizzo email del provider con il profilo utente.',
+    tips: {
+      'amazon-universal':
+        'Amazon non indica se il campo “email” è stato verificato. Con la sincronizzazione disattivata, l’indirizzo resta solo in “rawData”.',
+      'azuread-universal':
+        'Microsoft Graph non indica se l’attributo “mail” è stato verificato. Un amministratore della directory può impostare un indirizzo qualsiasi. Con la sincronizzazione disattivata, l’indirizzo resta solo in “rawData”.',
+      'dingtalk-web':
+        'DingTalk non indica se il campo “email” è stato verificato. Con la sincronizzazione disattivata, l’indirizzo resta solo in “rawData”.',
+      'facebook-universal':
+        'Facebook non indica se il campo “email” è stato verificato. Con la sincronizzazione disattivata, l’indirizzo resta solo in “rawData”.',
+      'feishu-web':
+        'Feishu non indica se il campo “email” è stato verificato. Un amministratore del tenant importa l’indirizzo come informazione di contatto. Con la sincronizzazione disattivata, l’indirizzo resta solo in “rawData”.',
+      'naver-universal':
+        'Naver non indica se il campo “email” è stato verificato. L’utente può specificare un indirizzo esterno. Con la sincronizzazione disattivata, l’indirizzo resta solo in “rawData”.',
+      'wecom-universal':
+        'WeCom non indica se il campo “email” è stato verificato. Un amministratore o la sincronizzazione dei contatti può cambiare l’indirizzo. Con la sincronizzazione disattivata, l’indirizzo resta solo in “rawData”.',
+      oauth2:
+        'OAuth 2.0 non prevede un modo standard per indicare se l’indirizzo associato a “email” dall’endpoint delle informazioni utente è stato verificato. Con la sincronizzazione disattivata, l’indirizzo resta solo in “rawData”.',
+      saml: 'SAML non prevede un modo standard per indicare se l’attributo associato a “email” nella mappatura del profilo (Profile Mapping) è stato verificato. Disattivando la sincronizzazione, l’indirizzo viene escluso dal profilo sincronizzato.',
+    },
+  },
   email_sync_warning:
     'La sincronizzazione degli indirizzi email è attiva. Logto potrebbe collegare gli account in base all’indirizzo email. Assicurati che il provider verifichi che gli indirizzi email appartengano agli utenti.',
   parameter_configuration: 'Configurazione dei parametri',

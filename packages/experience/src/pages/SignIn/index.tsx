@@ -5,7 +5,7 @@ import {
   SignInMode,
   type SignInMethodHint,
 } from '@logto/schemas';
-import { useCallback, useContext } from 'react';
+import { useCallback, useContext, useId } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { Navigate, useSearchParams } from 'react-router-dom';
 
@@ -39,6 +39,8 @@ const SignInFooters = ({ lastSignInMethod }: FooterProps) => {
   const { t } = useTranslation();
   const { termsValidation, agreeToTermsPolicy } = useTerms();
   const navigate = useNavigateWithPreservedSearchParams();
+  const ssoHintId = useId();
+  const isSsoLastUsed = lastSignInMethod?.type === 'sso';
 
   const {
     signInMethods,
@@ -77,10 +79,17 @@ const SignInFooters = ({ lastSignInMethod }: FooterProps) => {
               <Trans
                 i18nKey="description.use_single_sign_on"
                 t={t}
-                components={{ a: <TextLink onClick={handleSsoNavigation} /> }}
+                components={{
+                  a: (
+                    <TextLink
+                      aria-describedby={isSsoLastUsed ? ssoHintId : undefined}
+                      onClick={handleSsoNavigation}
+                    />
+                  ),
+                }}
               />
             </div>
-            {lastSignInMethod?.type === 'sso' && <LastSignInBadge />}
+            {isSsoLastUsed && <LastSignInBadge id={ssoHintId} />}
             {
               /**
                * If only SSO sign-in methods are available, display the agreement checkbox when the agreement policy is `Manual`.

@@ -34,6 +34,8 @@ const connectors = {
       'Votre budget restant pour aujourd’hui ne couvre pas le coût de ce SMS. Le total des dépenses quotidiennes est remis à zéro à 00:00 UTC.',
     balance: 'Votre solde prépayé ne couvre pas le coût de ce SMS.',
     disabled: 'L’envoi de SMS n’est pas activé pour ce pays : {{country}}.',
+    unsaved:
+      'Enregistrez ou abandonnez les modifications concernant ce pays avant d’envoyer un SMS de test : {{country}}.',
     unsupported: 'L’envoi de SMS n’est pas pris en charge pour ce pays : {{country}}.',
     plan: 'Le service SMS intégré nécessite un forfait Pro ou Enterprise.',
     admin: 'Demandez à un administrateur du locataire de modifier ce paramètre.',

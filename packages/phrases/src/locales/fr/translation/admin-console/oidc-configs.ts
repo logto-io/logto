@@ -13,6 +13,14 @@ const oidc_configs = {
   updated_at_in_seconds: 'Renvoyer `updated_at` en secondes',
   updated_at_in_seconds_description:
     'Renvoyer `updated_at` en secondes depuis le début de l’époque Unix, comme l’exige OIDC. Si ce paramètre est désactivé, Logto utilise son ancien format en millisecondes. La modification de ce paramètre affecte également les applications SAML qui associent `updated_at` à un attribut.',
+  demo_apps_card_title: 'Applications de démonstration intégrées',
+  enable_demo_apps: 'Activer les applications de démonstration',
+  demo_apps_description:
+    'Permet aux utilisateurs de tester la connexion dans l’aperçu en direct et le flux d’autorisation des appareils. Désactiver cette option désactive les deux pages de démonstration et leurs clients OIDC.',
+  demo_apps_disabled_tip: 'Les applications de démonstration sont désactivées pour ce locataire.',
+  demo_apps_settings: 'Accéder aux paramètres',
+  demo_apps_disabled:
+    'L’aperçu en direct est indisponible, car les applications de démonstration sont désactivées pour ce locataire.',
 };
 
 export default Object.freeze(oidc_configs);

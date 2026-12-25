@@ -7,13 +7,29 @@ import {
   type SignUpIdentifier as SignUpIdentifierMethod,
 } from '@logto/schemas';
 
+export const isVerificationCodeDisabledByMfa = (
+  identifier: SignInIdentifier,
+  mfaFactors: readonly MfaFactor[]
+) =>
+  (identifier === SignInIdentifier.Email && mfaFactors.includes(MfaFactor.EmailVerificationCode)) ||
+  (identifier === SignInIdentifier.Phone && mfaFactors.includes(MfaFactor.PhoneVerificationCode));
+
+export const isSignUpVerificationRequired = (
+  identifier: SignInIdentifier,
+  signUpIdentifiers: readonly SignUpIdentifierMethod[]
+) =>
+  identifier !== SignInIdentifier.Username &&
+  signUpIdentifiers.some(
+    (signUpIdentifier) =>
+      signUpIdentifier === identifier ||
+      signUpIdentifier === AlternativeSignUpIdentifier.EmailOrPhone
+  );
+
 export const createSignInMethod = (identifier: SignInIdentifier, mfaFactors: MfaFactor[] = []) => {
   // Check if the identifier is already used in MFA factors
   const isVerificationCodeDisabled =
     identifier === SignInIdentifier.Username ||
-    (identifier === SignInIdentifier.Email &&
-      mfaFactors.includes(MfaFactor.EmailVerificationCode)) ||
-    (identifier === SignInIdentifier.Phone && mfaFactors.includes(MfaFactor.PhoneVerificationCode));
+    isVerificationCodeDisabledByMfa(identifier, mfaFactors);
 
   return {
     identifier,

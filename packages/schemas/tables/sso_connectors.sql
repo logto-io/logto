@@ -18,6 +18,8 @@ create table sso_connectors (
   sync_profile boolean not null default FALSE,
   /** Whether the token storage is enabled for this connector. Only applied for OAuth2/OIDC SSO connectors. */
   enable_token_storage boolean not null default FALSE,
+  /** Whether users who sign in through this connector skip Logto MFA. Defaults to true so that rows written without a value (existing rows, older versions) keep skipping it. */
+  bypass_mfa boolean not null default TRUE,
   /** When the SSO connector was created. */
   created_at timestamptz not null default(now()),
   primary key (id),

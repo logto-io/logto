@@ -3,6 +3,8 @@ import {
   adminTenantId,
   demoAppApplicationId,
   deviceDemoAppApplicationId,
+  GrantType,
+  LogtoTenantConfigKey,
   type Application,
 } from '@logto/schemas';
 import { createMockUtils } from '@logto/shared/esm';
@@ -224,6 +226,7 @@ const loadClientAdapter = async ({
   cimdEnabled = true,
   tenantId = mockEnvSet.tenantId,
   findApplicationById,
+  getRowsByKeys = jest.fn().mockResolvedValue({ rows: [] }),
 }: {
   isSsrfProtectionEnabled?: boolean;
   ssrfAllowedAddresses?: string[];
@@ -231,6 +234,7 @@ const loadClientAdapter = async ({
   cimdEnabled?: boolean;
   tenantId?: string;
   findApplicationById: jest.Mock;
+  getRowsByKeys?: jest.Mock;
 }) => {
   jest.resetModules();
   mockEsm('#src/env-set/index.js', () => ({
@@ -260,7 +264,7 @@ const loadClientAdapter = async ({
   } as EnvSet;
   const adapter = loadedAdapter(
     envSet,
-    new MockQueries({ applications: { findApplicationById } }),
+    new MockQueries({ applications: { findApplicationById }, logtoConfigs: { getRowsByKeys } }),
     'Client'
   );
 
@@ -272,17 +276,50 @@ const loadClientAdapter = async ({
 };
 
 describe('built-in client tenant isolation', () => {
+  it.each([
+    [demoAppApplicationId, GrantType.AuthorizationCode],
+    [deviceDemoAppApplicationId, GrantType.DeviceCode],
+  ])(
+    'keeps %s resolvable without grants while disabled and restores grants when enabled',
+    async (id, grantType) => {
+      const findApplicationById = jest.fn();
+      const getRowsByKeys = jest
+        .fn()
+        .mockResolvedValueOnce({ rows: [{ value: { enabled: false } }] })
+        .mockResolvedValueOnce({ rows: [{ value: { enabled: true } }] });
+      const { findClient } = await loadClientAdapter({ findApplicationById, getRowsByKeys });
+
+      await expect(findClient(id)).resolves.toMatchObject({
+        client_id: id,
+        grant_types: [],
+        response_types: [],
+      });
+      expect(getRowsByKeys).toHaveBeenCalledWith([LogtoTenantConfigKey.DemoApps]);
+      await expect(findClient(accountCenterApplicationId)).resolves.toMatchObject({
+        client_id: accountCenterApplicationId,
+      });
+      await expect(findClient(id)).resolves.toMatchObject({
+        client_id: id,
+        grant_types: [grantType, GrantType.RefreshToken],
+      });
+      expect(findApplicationById).not.toHaveBeenCalled();
+    }
+  );
+
   it.each([false, true])(
     'returns undefined for device-demo-app on the admin tenant (isMultiTenancy=%s)',
     async (isMultiTenancy) => {
       const findApplicationById = jest.fn();
+      const getRowsByKeys = jest.fn().mockResolvedValue({ rows: [{ value: { enabled: true } }] });
       const { findClient } = await loadClientAdapter({
         tenantId: adminTenantId,
         isMultiTenancy,
         findApplicationById,
+        getRowsByKeys,
       });
 
       await expect(findClient(deviceDemoAppApplicationId)).resolves.toBeUndefined();
+      expect(getRowsByKeys).not.toHaveBeenCalled();
       expect(findApplicationById).not.toHaveBeenCalled();
     }
   );
@@ -299,16 +336,26 @@ describe('built-in client tenant isolation', () => {
     expect(findApplicationById).not.toHaveBeenCalled();
   });
 
-  it('resolves demo-app on the admin tenant in multi-tenancy mode', async () => {
+  it('respects the demo switch for admin Live Preview in multi-tenancy mode', async () => {
     const findApplicationById = jest.fn();
+    const getRowsByKeys = jest
+      .fn()
+      .mockResolvedValueOnce({ rows: [] })
+      .mockResolvedValueOnce({ rows: [{ value: { enabled: false } }] });
     const { findClient } = await loadClientAdapter({
       tenantId: adminTenantId,
       isMultiTenancy: true,
       findApplicationById,
+      getRowsByKeys,
     });
 
     await expect(findClient(demoAppApplicationId)).resolves.toMatchObject({
       client_id: demoAppApplicationId,
+    });
+    await expect(findClient(demoAppApplicationId)).resolves.toMatchObject({
+      client_id: demoAppApplicationId,
+      grant_types: [],
+      response_types: [],
     });
     expect(findApplicationById).not.toHaveBeenCalled();
   });

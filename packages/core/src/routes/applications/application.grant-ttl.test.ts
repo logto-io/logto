@@ -5,7 +5,6 @@ import { pickDefault } from '@logto/shared/esm';
 import { mockApplication } from '#src/__mocks__/index.js';
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockIdGenerators } from '#src/test-utils/nanoid.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -61,13 +60,10 @@ describe('application route grantTtlInDays', () => {
   });
 
   afterEach(() => {
-    resetDevFeaturesEnabled();
     updateApplicationById.mockClear();
   });
 
   it('POST /applications accepts grantTtlInDays independently of refreshTokenTtlInDays', async () => {
-    setDevFeaturesEnabled(true);
-
     const response = await applicationRequest.post('/applications').send({
       name: 'GrantTtlApp',
       type: ApplicationType.Traditional,
@@ -85,8 +81,6 @@ describe('application route grantTtlInDays', () => {
   });
 
   it('PATCH /applications/:id accepts grantTtlInDays and allows omitting it', async () => {
-    setDevFeaturesEnabled(true);
-
     const setResponse = await applicationRequest.patch('/applications/foo').send({
       customClientMetadata: {
         grantTtlInDays: 365,
@@ -112,8 +106,6 @@ describe('application route grantTtlInDays', () => {
   });
 
   it.each([0, 366, 1.5, '30'])('rejects invalid grantTtlInDays %p with 400', async (value) => {
-    setDevFeaturesEnabled(true);
-
     const postResponse = await applicationRequest.post('/applications').send({
       name: 'GrantTtlApp',
       type: ApplicationType.Traditional,
@@ -127,32 +119,5 @@ describe('application route grantTtlInDays', () => {
     });
     expect(patchResponse.status).toEqual(400);
     expect(patchResponse.body).toMatchObject({ code: 'guard.invalid_input' });
-  });
-
-  it('rejects grantTtlInDays on POST and PATCH when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
-
-    const postResponse = await applicationRequest.post('/applications').send({
-      name: 'GrantTtlApp',
-      type: ApplicationType.Traditional,
-      customClientMetadata: { grantTtlInDays: 30 },
-    });
-    expect(postResponse.status).toEqual(400);
-    expect(postResponse.body).toMatchObject({ code: 'request.invalid_input' });
-
-    const patchResponse = await applicationRequest.patch('/applications/foo').send({
-      customClientMetadata: { grantTtlInDays: 30 },
-    });
-    expect(patchResponse.status).toEqual(400);
-    expect(patchResponse.body).toMatchObject({ code: 'request.invalid_input' });
-  });
-
-  it('allows PATCH omitting grantTtlInDays when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
-
-    const response = await applicationRequest.patch('/applications/foo').send({
-      customClientMetadata: { refreshTokenTtlInDays: 14 },
-    });
-    expect(response.status).toEqual(200);
   });
 });

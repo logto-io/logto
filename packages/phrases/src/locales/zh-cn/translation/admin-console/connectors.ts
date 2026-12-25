@@ -27,6 +27,7 @@ const connectors = {
     limit: '今日剩余预算不足以支付这条短信的费用。每日支出会在 UTC 00:00 重置。',
     balance: '你的预付余额不足以支付这条短信的费用。',
     disabled: '尚未启用向 {{country}} 发送短信的功能。',
+    unsaved: '请先保存或放弃对 {{country}} 的更改，再发送测试短信。',
     unsupported: '不支持向 {{country}} 发送短信。',
     plan: '使用内置短信服务需要 Pro 或 Enterprise 套餐。',
     admin: '请联系租户管理员更改此设置。',

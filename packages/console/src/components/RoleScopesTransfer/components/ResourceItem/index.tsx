@@ -1,4 +1,5 @@
 import { isManagementApi, type ScopeResponse } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -8,7 +9,6 @@ import CaretFolded from '@/assets/icons/caret-folded.svg?react';
 import Button from '@/ds-components/Button';
 import Checkbox from '@/ds-components/Checkbox';
 import IconButton from '@/ds-components/IconButton';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import type { DetailedResourceResponse } from '../../types';
 import { groupManagementApiScopes } from '../../utils';

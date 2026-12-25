@@ -1,8 +1,11 @@
-import { type ConsentInfoResponse } from '@logto/schemas';
+import { type ApprovedScopes, type ConsentInfoResponse } from '@logto/schemas';
 
 import api from './api';
 
-export const consent = async (organizationId?: string, options?: { organizationConsent: true }) => {
+export const consent = async (
+  organizationId?: string,
+  options?: { organizationConsent: true; approvedScopes: ApprovedScopes }
+) => {
   type Response = {
     redirectTo: string;
   };
@@ -11,7 +14,7 @@ export const consent = async (organizationId?: string, options?: { organizationC
     .post('/api/interaction/consent', {
       json: {
         organizationIds: organizationId && [organizationId],
-        organizationConsent: options?.organizationConsent,
+        ...options,
       },
     })
     .json<Response>();

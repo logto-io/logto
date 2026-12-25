@@ -1,14 +1,15 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
+import { lazyPanel } from '@/components/LazyComponent';
 import { ApiResourceDetailsTabs } from '@/consts';
 
 const ApiResources = safeLazy(async () => import('@/pages/ApiResources'));
 const ApiResourceDetails = safeLazy(async () => import('@/pages/ApiResourceDetails'));
-const ApiResourcePermissions = safeLazy(
+const ApiResourcePermissions = lazyPanel(
   async () => import('@/pages/ApiResourceDetails/ApiResourcePermissions')
 );
-const ApiResourceSettings = safeLazy(
+const ApiResourceSettings = lazyPanel(
   async () => import('@/pages/ApiResourceDetails/ApiResourceSettings')
 );
 

@@ -6,6 +6,9 @@ import { conditional } from '@silverhand/essentials';
 import { SyncProfileMode, type ConnectorFormType } from '@/types/connector';
 import { safeParseJson } from '@/utils/json';
 
+export const isEmailSyncSwitch = ({ key, type }: ConnectorConfigFormItem) =>
+  key === 'disableEmailSync' && type === ConnectorConfigFormItemType.Switch;
+
 /**
  * @remarks
  * - When creating a new connector, this function will be called in the `convertFactoryResponseToForm()` method. At this time, there is no `config` data, so the default values in `formItems` are used.

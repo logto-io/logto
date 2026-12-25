@@ -75,11 +75,10 @@ const application_details = {
   always_issue_refresh_token_label:
     '啟用此配置將允許 Logto 發行刷新令牌，無論是否在驗證請求中提供 `prompt=consent`。但是，除非必要，否則不建議這樣做，因為它不兼容 OpenID Connect，可能會引起問題。',
   refresh_token_ttl: '刷新令牌的有效期（天）',
-  refresh_token_ttl_tip:
-    '刷新令牌可用於在其過期之前請求新的訪問權杖的持續時間。訪問令牌將將默認的 TTL 延長到此值。',
+  refresh_token_ttl_tip: '刷新令牌在其過期並失效之前可用於請求新訪問權杖的持續時間。',
   grant_ttl: '授權（Grant）有效期（天）',
   grant_ttl_tip:
-    '即使啟用了刷新令牌輪換，用戶對此應用的授權（Grant）保持有效的最長時間。僅對新建立的授權生效，縮短此值不會縮短或撤銷現有授權。刷新令牌的實際有效時長取決於以下最先觸發的條件：授權有效期、刷新令牌有效期、工作階段綁定或明確撤銷。當瀏覽器存在有效的 OIDC 工作階段時，授權有效期不會強制要求定期互動式重新認證。',
+    '用戶對此應用的授權（Grant）保持有效的最長時間（即使啟用了刷新令牌輪換）。僅對新授權生效，留空則使用預設值 180 天。<a>了解更多</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     '對於單頁應用（SPA），刷新令牌輪換不會延長過期時間，因此刷新令牌仍會在刷新令牌有效期後過期。',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:
@@ -171,12 +170,16 @@ const application_details = {
   },
   branding: {
     name: '品牌推廣',
-    description: '在同意屏幕上自訂您應用程式的顯示名稱和標誌。',
+    description: '為此應用程式的登入體驗自訂應用程式標誌和品牌顏色。',
     description_third_party: '自訂應用程式在同意屏幕上的顯示名稱和標誌。',
     app_logo: '應用程式標誌',
     app_level_sie: '應用程式級別的登入體驗',
     app_level_sie_switch:
       '啟用應用程式級別的登入體驗並設置應用程式特定的品牌推廣。禁用後，將使用全方位的登入體驗。',
+    app_level_sie_switch_with_terms:
+      '啟用應用程式級別的登入體驗，為此應用程式自訂品牌和條款。如禁用，將使用全方位的登入體驗。',
+    app_level_sie_no_overrides:
+      '請至少自訂以下一項設定後再儲存。如需使用全方位的登入體驗，請關閉此開關。',
     more_info: '更多資訊',
     more_info_description: '在同意屏幕上提供有關您應用程式的更多詳細資訊。',
     display_name: '顯示名稱',
@@ -186,6 +189,12 @@ const application_details = {
     brand_color_dark: '品牌顏色（深色模式）',
     terms_of_use_url: '應用程式使用條款網址',
     privacy_policy_url: '應用程式隱私政策網址',
+    terms_and_privacy: '條款與私隱',
+    terms_and_privacy_description:
+      '自訂此應用程式的使用條款和隱私政策連結。留空時將使用全方位的登入體驗設定。',
+    use_omni_agree_to_terms_policy: '使用全方位的登入體驗設定',
+    agree_to_terms_policy_description:
+      '此策略僅在顯示此應用程式的登入或註冊頁面時生效。已有工作階段的使用者可能會直接登入，而不會再次收到同意提示。',
   },
   permissions: {
     name: '權限',

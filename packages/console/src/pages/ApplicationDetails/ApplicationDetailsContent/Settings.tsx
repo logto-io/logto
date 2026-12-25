@@ -6,6 +6,7 @@ import { Controller, useFormContext } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 
 import ExternalLinkIcon from '@/assets/icons/external-link.svg?react';
+import DemoAppEntry from '@/components/DemoAppEntry';
 import FormCard from '@/components/FormCard';
 import MultiTextInputField from '@/components/MultiTextInputField';
 import { applicationDataStructure, deviceFlow, thirdPartyApp } from '@/consts';
@@ -134,19 +135,24 @@ function Settings({ data }: Props) {
               {t('application_details.device_flow_notification')}
             </Trans>
           </span>
-          <Button
-            className={styles.deviceFlowTryDemoButton}
-            size="small"
-            title="application_details.device_flow_try_demo"
-            trailingIcon={
-              <FlipOnRtl>
-                <ExternalLinkIcon />
-              </FlipOnRtl>
-            }
-            onClick={() => {
-              window.open(new URL('/device-demo-app', tenantEndpoint), '_blank');
-            }}
-          />
+          <DemoAppEntry>
+            {(isDemoDisabled) => (
+              <Button
+                disabled={isDemoDisabled}
+                className={styles.deviceFlowTryDemoButton}
+                size="small"
+                title="application_details.device_flow_try_demo"
+                trailingIcon={
+                  <FlipOnRtl>
+                    <ExternalLinkIcon />
+                  </FlipOnRtl>
+                }
+                onClick={() => {
+                  window.open(new URL('/device-demo-app', tenantEndpoint), '_blank');
+                }}
+              />
+            )}
+          </DemoAppEntry>
         </div>
       )}
       <FormField isRequired title="application_details.application_name">

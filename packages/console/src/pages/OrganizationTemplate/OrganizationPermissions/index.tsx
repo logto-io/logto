@@ -105,7 +105,6 @@ function OrganizationPermissions() {
             {!isReadOnly && (
               <Button
                 title="organization_template.permissions.create_org_permission"
-                className={styles.createButton}
                 type="primary"
                 icon={<Plus />}
                 onClick={() => {
