@@ -19,7 +19,7 @@ const connectors = {
     setup: '使用 Logto 內置服務或第三方服務供應商發送短信驗證碼。<a>了解更多</a>',
     external_setup: '連接短信服務供應商以發送驗證碼。<a>了解更多</a>',
     charge:
-      '此測試會實際發送一則短信。服務供應商接受發送請求時，我們便會從你的預付餘額中扣款，即使短信最終未能送達。',
+      '此測試會實際發送一則短信。服務供應商接受發送請求時，我們便會從你的預付餘額中扣款，即使短信最終未能送達。由於測試驗證碼不會被驗證，Twilio Verify 驗證費稍後會退還。',
     rate: '{{country}} · 每則短信 {{price}}',
     accepted: '服務供應商已接受請求',
     test_success: '請在手機上查收測試短訊。',
@@ -34,6 +34,7 @@ const connectors = {
     edit_limit: '編輯限額',
     enable: '啟用該國家',
     coverage: '查看支援的國家',
+    verification_limits: '驗證碼有效期為 {{duration}}，最多可嘗試 {{attempts}} 次。',
   },
   type: {
     email: '郵件連接器',

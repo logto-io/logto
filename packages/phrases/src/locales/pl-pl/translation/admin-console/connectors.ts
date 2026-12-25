@@ -23,7 +23,7 @@ const connectors = {
     external_setup:
       'Połącz się z dostawcą usług SMS, aby wysyłać kody weryfikacyjne. <a>Dowiedz się więcej</a>',
     charge:
-      'Ten test wysyła prawdziwy SMS. Gdy dostawca przyjmie wiadomość, pobierzemy opłatę z konta przedpłaconego, nawet jeśli później nie uda się jej dostarczyć.',
+      'Ten test wysyła prawdziwy SMS. Gdy dostawca przyjmie wiadomość, pobierzemy opłatę z konta przedpłaconego, nawet jeśli później nie uda się jej dostarczyć. Opłata za Twilio Verify zostanie później zwrócona, ponieważ kody testowe nigdy nie są weryfikowane.',
     rate: '{{country}} · {{price}} za SMS',
     accepted: 'Dostawca przyjął wiadomość',
     test_success: 'Sprawdź, czy na telefon dotarł testowy SMS.',
@@ -40,6 +40,8 @@ const connectors = {
     edit_limit: 'Edytuj limit',
     enable: 'Włącz kraj',
     coverage: 'Zobacz obsługiwane kraje',
+    verification_limits:
+      'Czas ważności kodów weryfikacyjnych: {{duration}}, maksymalna liczba prób: {{attempts}}.',
   },
   type: {
     email: 'Łącznik e-mail',

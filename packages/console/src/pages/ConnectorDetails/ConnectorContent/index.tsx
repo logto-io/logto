@@ -23,6 +23,7 @@ import useApi from '@/hooks/use-api';
 import { useConnectorFormConfigParser } from '@/hooks/use-connector-form-config-parser';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import type { ConnectorFormType } from '@/types/connector';
+import { formatVerificationLimits } from '@/utils/connector';
 import {
   convertResponseToForm,
   getSocialConnectorSettings,
@@ -43,7 +44,7 @@ type Props = {
 };
 
 function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Props) {
-  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const { t, i18n } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const api = useApi();
   const { mutate } = useSWRConfig();
   const { currentTenantId } = useContext(TenantsContext);
@@ -155,9 +156,23 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
   );
 
   if (isSmsServiceConnector) {
+    const { managedVerificationLimits } = connectorData;
+    const verificationLimits = managedVerificationLimits && (
+      <div>
+        {t(
+          'connectors.sms.verification_limits',
+          formatVerificationLimits(managedVerificationLimits, i18n.language)
+        )}
+      </div>
+    );
+
     return (
       <FormProvider {...methods}>
-        <SmsSummary key={currentTenantId} isDeleted={isDeleted}>
+        <SmsSummary
+          key={currentTenantId}
+          isDeleted={isDeleted}
+          verificationLimits={verificationLimits}
+        >
           {testConnectionCard}
         </SmsSummary>
       </FormProvider>

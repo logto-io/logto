@@ -24,7 +24,7 @@ const connectors = {
     external_setup:
       'Verbinden Sie einen SMS-Anbieter, um Verifizierungscodes zu senden. <a>Mehr erfahren</a>',
     charge:
-      'Bei diesem Test wird eine echte SMS gesendet. Wir belasten Ihr Prepaid-Guthaben, sobald der Anbieter die SMS annimmt, auch wenn die Zustellung später fehlschlägt.',
+      'Bei diesem Test wird eine echte SMS gesendet. Wir belasten Ihr Prepaid-Guthaben, sobald der Anbieter die SMS annimmt, auch wenn die Zustellung später fehlschlägt. Die Gebühr für Twilio Verify wird später erstattet, da Testcodes nie verifiziert werden.',
     rate: '{{country}} · {{price}} pro SMS',
     accepted: 'Vom Anbieter angenommen',
     test_success: 'Prüfen Sie, ob die Test-SMS auf Ihrem Handy angekommen ist.',
@@ -41,6 +41,8 @@ const connectors = {
     edit_limit: 'Limit bearbeiten',
     enable: 'Land aktivieren',
     coverage: 'Unterstützte Länder anzeigen',
+    verification_limits:
+      'Gültigkeit der Verifizierungscodes: {{duration}}, maximal {{attempts}} Versuche.',
   },
   type: {
     email: 'E-Mail-Connector',

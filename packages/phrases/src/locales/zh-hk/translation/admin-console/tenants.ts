@@ -39,14 +39,14 @@ const tenants = {
     limit_error: '請輸入非負金額，最多保留兩位小數。',
     countries: '允許傳送短訊的國家',
     countries_description:
-      '短訊只能傳送至所選國家。短訊按供應商受理的數量計費，費用包括 Twilio Verify 驗證費和電訊商傳送費，均按成本收取。未送達的短訊不予退款。',
+      '短訊只能傳送至所選國家。短訊按供應商受理的數量計費，費用包括 Twilio Verify 驗證費和電訊商傳送費，均按成本收取。如果驗證碼未通過驗證，Twilio Verify 驗證費將會退還。電訊商傳送費不予退還。',
     country: '國家或地區',
     rate: '單價（USD）',
     unsupported: '不支援',
     view_pricing: '查看支援的國家和地區及價格',
     pricing: '短訊覆蓋範圍和價格',
     pricing_description:
-      'Pro 和 Enterprise 計劃可使用短訊服務。短訊按供應商受理的數量計費，費用包括 Twilio Verify 驗證費和電訊商傳送費，均按成本收取。設定後需啟用目的地。',
+      'Pro 和 Enterprise 計劃可使用短訊服務。短訊按供應商受理的數量計費，費用包括 Twilio Verify 驗證費和電訊商傳送費，均按成本收取。如果驗證碼未通過驗證，Twilio Verify 驗證費將會退還。設定後需啟用目的地。',
     minimum_top_up: '最低增值金額為 {{minimum}}。',
     search_countries: '搜尋國家、地區或電話區號',
     enabled_count: '已啟用 {{total}} 個',

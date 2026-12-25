@@ -1,9 +1,9 @@
-import { type SignInExperience } from '@logto/schemas';
+import { type ConnectorResponse, ConnectorType, type SignInExperience } from '@logto/schemas';
 import { useContext, useState, type ChangeEvent } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
-import { useSWRConfig } from 'swr';
+import useSWR, { useSWRConfig } from 'swr';
 
 import UnlockIcon from '@/assets/icons/unlock.svg?react';
 import DetailsForm from '@/components/DetailsForm';
@@ -11,15 +11,18 @@ import { addOnLabels, CombinedAddOnAndFeatureTag } from '@/components/FeatureTag
 import FormCard from '@/components/FormCard';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { sentinel } from '@/consts';
+import { isDevFeaturesEnabled } from '@/consts/env';
 import { latestProPlanId } from '@/consts/subscriptions';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import Button from '@/ds-components/Button';
 import FormField from '@/ds-components/FormField';
+import InlineNotification from '@/ds-components/InlineNotification';
 import Switch from '@/ds-components/Switch';
 import NumericInput from '@/ds-components/TextInput/NumericInput';
-import useApi from '@/hooks/use-api';
+import useApi, { type RequestError } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import usePaywall from '@/hooks/use-paywall';
+import { formatVerificationLimits } from '@/utils/connector';
 import { trySubmitSafe } from '@/utils/form';
 
 import PaywallNotification from '../../PaywallNotification';
@@ -41,8 +44,15 @@ function GeneralForm({ formData }: Props) {
     access: { isReadOnly },
   } = useCurrentTenantScopes();
   const { mutateSubscriptionQuotaAndUsages } = useContext(SubscriptionDataContext);
+  // Managed SMS verification
+  const { data: connectors } = useSWR<ConnectorResponse[], RequestError>(
+    isDevFeaturesEnabled && 'api/connectors'
+  );
+  const managedSmsLimits = connectors?.find(
+    ({ type }) => type === ConnectorType.Sms
+  )?.managedVerificationLimits;
 
-  const { t } = useTranslation(undefined, {
+  const { t, i18n } = useTranslation(undefined, {
     keyPrefix: 'admin_console.security',
   });
 
@@ -204,6 +214,14 @@ function GeneralForm({ formData }: Props) {
           title="security.verification_code_policy.card_title"
           description="security.verification_code_policy.card_description"
         >
+          {managedSmsLimits && (
+            <InlineNotification>
+              {t(
+                'verification_code_policy.managed_sms_notice',
+                formatVerificationLimits(managedSmsLimits, i18n.language)
+              )}
+            </InlineNotification>
+          )}
           <FormField title="security.verification_code_policy.enable.title">
             <Switch
               label={t('verification_code_policy.enable.description')}
