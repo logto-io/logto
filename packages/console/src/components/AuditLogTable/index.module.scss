@@ -1,12 +1,6 @@
 @use '@/scss/underscore' as _;
 
 .filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: _.unit(2);
-  justify-content: flex-end;
-  align-items: center;
-
   .title {
     color: var(--color-text-secondary);
     font: var(--font-body-2);

@@ -139,19 +139,21 @@ function Users() {
             render: ({ lastSignInAt }) => <LocaleDate>{lastSignInAt}</LocaleDate>,
           },
         ]}
-        filter={
-          <Search
-            placeholder={t('users.search')}
-            defaultValue={keyword}
-            isClearable={Boolean(keyword)}
-            onSearch={(keyword) => {
-              updateSearchParameters({ keyword, page: 1 });
-            }}
-            onClearSearch={() => {
-              updateSearchParameters({ keyword: '', page: 1 });
-            }}
-          />
-        }
+        toolbar={{
+          start: (
+            <Search
+              placeholder={t('users.search')}
+              defaultValue={keyword}
+              isClearable={Boolean(keyword)}
+              onSearch={(keyword) => {
+                updateSearchParameters({ keyword, page: 1 });
+              }}
+              onClearSearch={() => {
+                updateSearchParameters({ keyword: '', page: 1 });
+              }}
+            />
+          ),
+        }}
         placeholder={
           keyword ? (
             <EmptyDataPlaceholder />

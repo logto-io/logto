@@ -1,6 +1,5 @@
 import { type OrganizationWithFeatured, RoleType } from '@logto/schemas';
 import { cond, joinPath } from '@silverhand/essentials';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 
@@ -14,6 +13,7 @@ import Search from '@/ds-components/Search';
 import Table from '@/ds-components/Table';
 import { type RequestError } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
+import useSearchParametersWatcher from '@/hooks/use-search-parameters-watcher';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
 import AssignedEntities from '@/pages/Roles/components/AssignedEntities';
 import pageLayout from '@/scss/page-layout.module.scss';
@@ -33,8 +33,10 @@ type Props = {
 };
 
 function OrganizationsTable({ onCreate }: Props) {
-  const [keyword, setKeyword] = useState('');
-  const [page, setPage] = useState(1);
+  const [{ page, keyword }, updateSearchParameters] = useSearchParametersWatcher({
+    page: 1,
+    keyword: '',
+  });
   const { data: response, error } = useSWR<[OrganizationWithFeatured[], number], RequestError>(
     buildUrl(apiPathname, {
       q: keyword,
@@ -104,23 +106,25 @@ function OrganizationsTable({ onCreate }: Props) {
         page,
         totalCount,
         pageSize,
-        onChange: setPage,
+        onChange: (page) => {
+          updateSearchParameters({ page });
+        },
       }}
-      filter={
-        <Search
-          defaultValue={keyword}
-          isClearable={Boolean(keyword)}
-          placeholder={t('organizations.search_placeholder')}
-          onSearch={(value) => {
-            setKeyword(value);
-            setPage(1);
-          }}
-          onClearSearch={() => {
-            setKeyword('');
-            setPage(1);
-          }}
-        />
-      }
+      toolbar={{
+        start: (
+          <Search
+            defaultValue={keyword}
+            isClearable={Boolean(keyword)}
+            placeholder={t('organizations.search_placeholder')}
+            onSearch={(value) => {
+              updateSearchParameters({ keyword: value, page: 1 });
+            }}
+            onClearSearch={() => {
+              updateSearchParameters({ keyword: '', page: 1 });
+            }}
+          />
+        ),
+      }}
     />
   );
 }

@@ -187,8 +187,8 @@ function PermissionsTable({
         rowIndexKey="id"
         rowGroups={[{ key: 'scopes', data: scopes }]}
         columns={columns}
-        filter={
-          <div className={styles.filter}>
+        toolbar={{
+          start: (
             <Search
               defaultValue={keyword}
               isClearable={Boolean(keyword)}
@@ -200,19 +200,19 @@ function PermissionsTable({
               onSearch={searchHandler}
               onClearSearch={clearSearchHandler}
             />
-            {!isReadOnly && !isReadOnlyMember && (
-              <Button
-                title={createButtonTitle}
-                type="primary"
-                size="large"
-                icon={<Plus />}
-                onClick={() => {
-                  createHandler();
-                }}
-              />
-            )}
-          </div>
-        }
+          ),
+          end: !isReadOnly && !isReadOnlyMember && (
+            <Button
+              title={createButtonTitle}
+              type="primary"
+              size="large"
+              icon={<Plus />}
+              onClick={() => {
+                createHandler();
+              }}
+            />
+          ),
+        }}
         isLoading={isLoading}
         pagination={pagination}
         placeholder={

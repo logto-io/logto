@@ -6,19 +6,16 @@ import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 
-import Delete from '@/assets/icons/delete.svg?react';
 import Plus from '@/assets/icons/plus.svg?react';
+import ActionsButton from '@/components/ActionsButton';
 import EmptyDataPlaceholder from '@/components/EmptyDataPlaceholder';
 import ItemPreview from '@/components/ItemPreview';
 import RoleAssignmentModal from '@/components/RoleAssignmentModal';
 import RoleIcon from '@/components/RoleIcon';
 import { defaultPageSize } from '@/consts';
 import Button from '@/ds-components/Button';
-import ConfirmModal from '@/ds-components/ConfirmModal';
-import IconButton from '@/ds-components/IconButton';
 import Search from '@/ds-components/Search';
 import Table from '@/ds-components/Table';
-import { Tooltip } from '@/ds-components/Tip';
 import type { RequestError } from '@/hooks/use-api';
 import useApi from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
@@ -59,25 +56,13 @@ function MachineToMachineApplicationRoles({ application }: Props) {
   const [roles, totalCount] = data ?? [];
 
   const [isAssignRolesModalOpen, setIsAssignRolesModalOpen] = useState(false);
-  const [roleToBeDeleted, setRoleToBeDeleted] = useState<Role>();
-  const [isDeleting, setIsDeleting] = useState(false);
 
   const api = useApi();
 
-  const handleDelete = async () => {
-    if (!roleToBeDeleted || isDeleting) {
-      return;
-    }
-    setIsDeleting(true);
-
-    try {
-      await api.delete(`api/applications/${application.id}/roles/${roleToBeDeleted.id}`);
-      toast.success(t('application_details.roles.deleted', { name: roleToBeDeleted.name }));
-      await mutate();
-      setRoleToBeDeleted(undefined);
-    } finally {
-      setIsDeleting(false);
-    }
+  const handleDelete = async (role: Role) => {
+    await api.delete(`api/applications/${application.id}/roles/${role.id}`);
+    toast.success(t('application_details.roles.deleted', { name: role.name }));
+    await mutate();
   };
 
   return (
@@ -110,24 +95,25 @@ function MachineToMachineApplicationRoles({ application }: Props) {
           },
           {
             title: null,
-            dataIndex: 'delete',
+            dataIndex: 'actions',
             colSpan: 1,
-            render: (role) =>
-              isReadOnly ? null : (
-                <Tooltip content={t('general.remove')}>
-                  <IconButton
-                    onClick={() => {
-                      setRoleToBeDeleted(role);
-                    }}
-                  >
-                    <Delete />
-                  </IconButton>
-                </Tooltip>
-              ),
+            render: (role) => (
+              <ActionsButton
+                fieldName="roles.role_name"
+                deleteConfirmation="application_details.roles.delete_description"
+                textOverrides={{
+                  delete: 'general.remove',
+                  deleteConfirmation: 'general.remove',
+                }}
+                onDelete={async () => {
+                  await handleDelete(role);
+                }}
+              />
+            ),
           },
         ]}
-        filter={
-          <div className={styles.filter}>
+        toolbar={{
+          start: (
             <Search
               defaultValue={keyword}
               isClearable={Boolean(keyword)}
@@ -139,19 +125,19 @@ function MachineToMachineApplicationRoles({ application }: Props) {
                 updateSearchParameters({ keyword: '', page: 1 });
               }}
             />
-            {!isReadOnly && (
-              <Button
-                title="application_details.roles.assign_button"
-                type="primary"
-                size="large"
-                icon={<Plus />}
-                onClick={() => {
-                  setIsAssignRolesModalOpen(true);
-                }}
-              />
-            )}
-          </div>
-        }
+          ),
+          end: !isReadOnly && (
+            <Button
+              title="application_details.roles.assign_button"
+              type="primary"
+              size="large"
+              icon={<Plus />}
+              onClick={() => {
+                setIsAssignRolesModalOpen(true);
+              }}
+            />
+          ),
+        }}
         pagination={{
           page,
           pageSize,
@@ -164,19 +150,6 @@ function MachineToMachineApplicationRoles({ application }: Props) {
         errorMessage={error?.body?.message ?? error?.message}
         onRetry={async () => mutate(undefined, true)}
       />
-      {roleToBeDeleted && (
-        <ConfirmModal
-          isOpen
-          isLoading={isDeleting}
-          confirmButtonText="general.remove"
-          onCancel={() => {
-            setRoleToBeDeleted(undefined);
-          }}
-          onConfirm={handleDelete}
-        >
-          {t('application_details.roles.delete_description')}
-        </ConfirmModal>
-      )}
       {isAssignRolesModalOpen && (
         <RoleAssignmentModal
           entity={application}

@@ -77,20 +77,22 @@ function WebhookLogs() {
       rowClickHandler={({ id }) => {
         void navigate(id);
       }}
-      filter={
-        <div className={styles.filter}>
-          <div className={styles.title}>{t('logs.filter_by')}</div>
-          <div className={styles.eventSelector}>
-            <EventSelector
-              value={event}
-              options={hookLogEventOptions}
-              onChange={(event) => {
-                updateSearchParameters({ event, page: undefined });
-              }}
-            />
-          </div>
-        </div>
-      }
+      toolbar={{
+        end: (
+          <>
+            <div className={styles.title}>{t('logs.filter_by')}</div>
+            <div className={styles.eventSelector}>
+              <EventSelector
+                value={event}
+                options={hookLogEventOptions}
+                onChange={(event) => {
+                  updateSearchParameters({ event, page: undefined });
+                }}
+              />
+            </div>
+          </>
+        ),
+      }}
       columns={[
         {
           title: t('webhook_details.logs.status'),
