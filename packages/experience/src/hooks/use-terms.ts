@@ -1,27 +1,19 @@
 import { AgreeToTermsPolicy } from '@logto/schemas';
-import { conditional } from '@silverhand/essentials';
-import { useCallback, useContext, useMemo } from 'react';
+import { useCallback, useContext } from 'react';
 
 import PageContext from '@/Providers/PageContextProvider/PageContext';
 import TermsAndPrivacyConfirmModalContent from '@/containers/TermsAndPrivacyConfirmModalContent';
 
 import { usePromiseConfirmModal } from './use-confirm-modal';
+import useTermsUrls from './use-terms-urls';
 
 const useTerms = () => {
   const { termsAgreement, setTermsAgreement, experienceSettings } = useContext(PageContext);
   const { show } = usePromiseConfirmModal();
 
-  const { termsOfUseUrl, privacyPolicyUrl, isTermsDisabled, agreeToTermsPolicy } = useMemo(() => {
-    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = experienceSettings ?? {};
-    const isTermsDisabled = !termsOfUseUrl && !privacyPolicyUrl;
-
-    return {
-      termsOfUseUrl: conditional(termsOfUseUrl),
-      privacyPolicyUrl: conditional(privacyPolicyUrl),
-      isTermsDisabled,
-      agreeToTermsPolicy,
-    };
-  }, [experienceSettings]);
+  const { termsOfUseUrl, privacyPolicyUrl } = useTermsUrls();
+  const isTermsDisabled = !termsOfUseUrl && !privacyPolicyUrl;
+  const { agreeToTermsPolicy } = experienceSettings ?? {};
 
   const termsAndPrivacyConfirmModalHandler = useCallback(async () => {
     const [result] = await show({

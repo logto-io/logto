@@ -6,6 +6,9 @@ const content = {
     terms_of_use_placeholder: 'https://your.terms.of.use/',
     privacy_policy: 'URL de la política de privacidad',
     privacy_policy_placeholder: 'https://your.privacy.policy/',
+    append_ui_locales: 'Añadir el idioma de la interfaz a las URL',
+    append_ui_locales_description:
+      'Añade el idioma de inicio de sesión a ambas URL mediante <code>ui_locales</code>. Comprueba que ambas admitan parámetros de consulta adicionales.',
     agree_to_terms: 'Aceptar los términos',
     agree_policies: {
       automatic: 'Continuar aceptando los términos automáticamente',

@@ -1,6 +1,7 @@
 import { type AdminConsoleKey } from '@logto/phrases';
 import { AgreeToTermsPolicy } from '@logto/schemas';
 import { type Optional } from '@silverhand/essentials';
+import type { ReactNode } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
@@ -48,6 +49,7 @@ const inheritAgreeToTermsPolicyOptions: Array<
 ];
 
 type Props = {
+  readonly children?: ReactNode;
   readonly termsOfUseTitle?: AdminConsoleKey;
   readonly privacyPolicyTitle?: AdminConsoleKey;
   readonly termsOfUsePlaceholder?: string;
@@ -58,6 +60,7 @@ type Props = {
 };
 
 function TermsAndPrivacyFields({
+  children,
   termsOfUseTitle = 'sign_in_exp.content.terms_of_use.terms_of_use',
   privacyPolicyTitle = 'sign_in_exp.content.terms_of_use.privacy_policy',
   termsOfUsePlaceholder,
@@ -98,6 +101,7 @@ function TermsAndPrivacyFields({
           }
         />
       </FormField>
+      {children}
       {isAgreeToTermsPolicyEnabled && (
         <FormField
           title="sign_in_exp.content.terms_of_use.agree_to_terms"
