@@ -357,8 +357,8 @@ const buildUserConsentCheck = (dependencies: InteractionPolicyDependencies) =>
  * It reads only `application_user_consent_organizations`, never the membership table, so a
  * non-member and an unconnected member both get `consent_required` under `prompt=none`. An
  * `organization_id` without `UserScope.Organizations` only brands the sign-in and is ignored.
- * If the application enabled another requested scope after the page loaded, the resumed pass
- * can ask for that scope because the user has not yet seen it.
+ * A custom page may omit the bound organization even if it has an existing approval. Check
+ * for missing approvals on the next authorization so the same submission cannot loop.
  */
 const buildOrganizationConsentCheck = (dependencies: InteractionPolicyDependencies) =>
   new Check(
@@ -366,11 +366,12 @@ const buildOrganizationConsentCheck = (dependencies: InteractionPolicyDependenci
     'the organization has not consented to the requested scopes',
     'consent_required',
     async (ctx) => {
-      const { session, client, params } = ctx.oidc;
+      const { session, client, params, result } = ctx.oidc;
       const organizationId = readOptionalQueryString(params?.organization_id);
       const requestedScopes = parseRequestedScopes(params?.scope);
 
       if (
+        result?.consent !== undefined ||
         !organizationId ||
         !requestedScopes.includes(UserScope.Organizations) ||
         !session?.accountId ||
@@ -388,11 +389,7 @@ const buildOrganizationConsentCheck = (dependencies: InteractionPolicyDependenci
       );
 
       if (!consentRow) {
-        // A custom page may omit the requested organization. Finish sign-in without granting
-        // access to it, then ask again on the next authorization.
-        return ctx.oidc.result?.consent === undefined
-          ? Check.REQUEST_PROMPT
-          : Check.NO_NEED_TO_PROMPT;
+        return Check.REQUEST_PROMPT;
       }
 
       const enabledConfig = await getEnabledOrganizationConsentConfig(libraries, client.clientId);

@@ -78,6 +78,16 @@ devFeatureTest.describe('custom consent pages that omit organizationConsent', ()
       await assignUserConsentScopes(app.id, { organizationResourceScopes: [write.id] });
       const scopes = [UserScope.Organizations, write.name];
       const request = { resources, scopes, organizationId: engineering.id };
+
+      // Omitting Engineering leaves its read approval intact. Only a new request asks for write.
+      expectConsentPage(await authorize(session, app.id, request), app.id);
+      const omitted = await session.send(consent, {});
+      expectCode(await followRedirect(session, omitted.redirectTo));
+      expectError(
+        await authorize(session, app.id, { ...request, prompt: 'none' }),
+        'consent_required'
+      );
+
       expectConsentPage(await authorize(session, app.id, request), app.id);
       const addition = await session.send(consent, { organizationIds });
       expectCode(await followRedirect(session, addition.redirectTo));

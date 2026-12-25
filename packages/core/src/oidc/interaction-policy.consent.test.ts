@@ -295,29 +295,17 @@ describe('buildInteractionPolicy consent checks', () => {
         false,
       ],
       ['a legacy (NULL, NULL) row', buildConsentRow(null, null), false],
-    ])('returns %s → %s', async (_, consentRow, expected) => {
+    ])('defers the check for %s until the next authorization', async (_, consentRow, expected) => {
       const { getCheck, findConsent, membershipExists } = setup({ consentRow });
       const check = getCheck(organizationConsentRequiredReason);
+      const result = { consent: { grantId: 'grant_1' } };
 
+      await expect(check.check(buildContext({ organizationId, result }))).resolves.toBe(false);
       await expect(check.check(buildContext({ organizationId }))).resolves.toBe(expected);
       expect(check.error).toBe('consent_required');
       expect(findConsent).toHaveBeenCalledWith(registeredClientId, accountId, organizationId);
       // Non-members and unconnected members must look the same under `prompt=none`.
       expect(membershipExists).not.toHaveBeenCalled();
-    });
-
-    it('skips an unselected organization only on resume and still checks existing approvals', async () => {
-      const { getCheck, findConsent } = setup();
-      const check = getCheck(organizationConsentRequiredReason);
-      const result = { consent: { grantId: 'grant_1' } };
-
-      await expect(check.check(buildContext({ organizationId, result }))).resolves.toBe(false);
-      await expect(check.check(buildContext({ organizationId }))).resolves.toBe(true);
-
-      findConsent.mockResolvedValue(
-        buildConsentRow([orgRead.name, orgWrite.name], { [api]: [apiRead.name] })
-      );
-      await expect(check.check(buildContext({ organizationId, result }))).resolves.toBe(true);
     });
 
     it('ignores requested scopes the application does not enable, so they never loop', async () => {
