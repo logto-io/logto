@@ -74,9 +74,7 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
       });
     }
 
-    return t(isDynamicApp ? 'revoke_dynamic_app_description' : 'revoke_all_description', {
-      app: name,
-    });
+    return t('revoke_all_description', { app: name });
   };
 
   const authorizationTime = (

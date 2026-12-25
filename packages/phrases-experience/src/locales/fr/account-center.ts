@@ -309,9 +309,7 @@ const account_center = {
     revoke_all: 'Révoquer tous les accès',
     revoke_all_title: 'Révoquer tous les accès ?',
     revoke_all_description:
-      'Vous allez révoquer tous les droits d’accès que vous avez accordés à {{app}} pour votre compte personnel et vos organisations. Pour rétablir l’accès, vous devrez à nouveau autoriser l’application.',
-    revoke_dynamic_app_description:
-      '{{app}} perdra l’accès à votre compte sur tous les appareils. Pour rétablir l’accès, vous devrez à nouveau autoriser l’application.',
+      'Vous allez révoquer tous les droits d’accès que vous avez accordés à {{app}}. Pour rétablir l’accès, vous devrez à nouveau autoriser l’application.',
     token_warning: 'Les jetons d’accès déjà émis peuvent rester valides jusqu’à leur expiration.',
     dynamic_app: 'Application dynamique',
     client_id: 'ID client : {{clientId}}',

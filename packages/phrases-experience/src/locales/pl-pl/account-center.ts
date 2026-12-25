@@ -302,9 +302,7 @@ const account_center = {
     revoke_all: 'Cofnij cały dostęp',
     revoke_all_title: 'Cofnąć cały dostęp?',
     revoke_all_description:
-      'Cofniesz wszystkie uprawnienia przyznane aplikacji {{app}} do Twojego konta osobistego i organizacji. Aby przywrócić dostęp, musisz ponownie autoryzować aplikację.',
-    revoke_dynamic_app_description:
-      'Aplikacja {{app}} straci dostęp do Twojego konta na wszystkich urządzeniach. Aby przywrócić dostęp, musisz ponownie autoryzować aplikację.',
+      'Cofniesz wszystkie uprawnienia przyznane aplikacji {{app}}. Aby przywrócić dostęp, musisz ponownie autoryzować aplikację.',
     token_warning: 'Wydane tokeny dostępu mogą pozostać ważne do czasu wygaśnięcia.',
     dynamic_app: 'Aplikacja dynamiczna',
     client_id: 'ID klienta: {{clientId}}',

@@ -305,9 +305,7 @@ const account_center = {
     revoke_all: 'Revoca tutti gli accessi',
     revoke_all_title: 'Revocare tutti gli accessi?',
     revoke_all_description:
-      'Verranno revocate tutte le autorizzazioni che hai concesso a {{app}} per accedere al tuo account personale e alle tue organizzazioni. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
-    revoke_dynamic_app_description:
-      '{{app}} perderà l’accesso al tuo account su tutti i dispositivi. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
+      'Verranno revocate tutte le autorizzazioni di accesso che hai concesso a {{app}}. Per ripristinare l’accesso dovrai autorizzare di nuovo l’app.',
     token_warning: 'I token di accesso già emessi potrebbero restare validi fino alla scadenza.',
     dynamic_app: 'App dinamica',
     client_id: 'ID client: {{clientId}}',

@@ -292,9 +292,7 @@ const account_center = {
     revoke_all: '모든 접근 권한 취소',
     revoke_all_title: '모든 접근 권한을 취소할까요?',
     revoke_all_description:
-      '{{app}}에 부여한 내 개인 계정과 조직에 대한 모든 접근 권한을 취소합니다. 접근 권한을 복원하려면 앱을 다시 승인해야 합니다.',
-    revoke_dynamic_app_description:
-      '모든 기기에서 내 계정에 대한 {{app}}의 접근 권한을 취소합니다. 접근 권한을 복원하려면 앱을 다시 승인해야 합니다.',
+      '{{app}}에 부여한 모든 접근 권한을 취소합니다. 접근 권한을 복원하려면 앱을 다시 승인해야 합니다.',
     token_warning: '이미 발급된 액세스 토큰은 만료될 때까지 유효할 수 있습니다.',
     dynamic_app: '다이나믹 앱',
     client_id: '클라이언트 ID: {{clientId}}',

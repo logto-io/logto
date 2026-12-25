@@ -217,7 +217,7 @@ describe('Sessions third-party access', () => {
     expect(screen.getByText(/Client ID:/)).not.toBeNull();
     expect(screen.queryByText('Organizations:')).toBeNull();
     click('Revoke all access · Calendar');
-    expect(screen.getByRole('dialog').textContent).not.toContain('organization');
+    expect(screen.getByText(/all access you’ve granted to Calendar/)).not.toBeNull();
     confirm(application.confirmText);
     await waitFor(() => {
       expect(mockDelete).toHaveBeenCalledWith('/api/my-account/grants/desktop');
@@ -273,7 +273,7 @@ describe('Sessions third-party access', () => {
     expect(screen.getByText('No active device authorizations')).not.toBeNull();
 
     click(application.label);
-    expect(screen.getByRole('dialog').textContent).toContain('personal account and organizations');
+    expect(screen.getByText(/all access you’ve granted to TaskBoard/)).not.toBeNull();
     confirm(application.confirmText);
     await screen.findByText('No authorized third-party applications.');
     expect(mockDelete).toHaveBeenLastCalledWith(application.path, { retry: 0 });

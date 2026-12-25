@@ -302,9 +302,7 @@ const account_center = {
     revoke_all: 'Tüm erişimi iptal et',
     revoke_all_title: 'Tüm erişim iptal edilsin mi?',
     revoke_all_description:
-      '{{app}} uygulamasına kişisel hesabınıza ve kuruluşlarınıza erişmesi için verdiğiniz tüm izinler iptal edilir. Erişimi geri yüklemek için uygulamaya yeniden izin vermeniz gerekir.',
-    revoke_dynamic_app_description:
-      '{{app}} uygulamasının hesabınıza erişimi tüm cihazlarda iptal edilir. Erişimi geri yüklemek için uygulamaya yeniden izin vermeniz gerekir.',
+      '{{app}} uygulamasına verdiğiniz tüm erişim izinleri iptal edilir. Erişimi geri yüklemek için uygulamaya yeniden izin vermeniz gerekir.',
     token_warning: 'Daha önce verilen erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
     dynamic_app: 'Dinamik uygulama',
     client_id: 'Müşteri kimliği: {{clientId}}',

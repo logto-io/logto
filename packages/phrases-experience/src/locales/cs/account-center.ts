@@ -300,9 +300,7 @@ const account_center = {
     revoke_all: 'Zrušit veškerý přístup',
     revoke_all_title: 'Zrušit veškerý přístup?',
     revoke_all_description:
-      'Tím zrušíte veškerý přístup, který jste aplikaci {{app}} udělili ke svému osobnímu účtu a organizacím. Pro obnovení přístupu musíte aplikaci znovu autorizovat.',
-    revoke_dynamic_app_description:
-      'Aplikace {{app}} ztratí přístup k vašemu účtu na všech zařízeních. Pro obnovení přístupu musíte aplikaci znovu autorizovat.',
+      'Tím zrušíte veškerá přístupová oprávnění, která jste aplikaci {{app}} udělili. Pro obnovení přístupu musíte aplikaci znovu autorizovat.',
     token_warning: 'Dříve vydané přístupové tokeny mohou zůstat platné až do vypršení platnosti.',
     dynamic_app: 'Dynamická aplikace',
     client_id: 'ID klienta: {{clientId}}',
