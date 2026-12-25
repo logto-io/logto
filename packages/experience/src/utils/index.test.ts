@@ -17,6 +17,13 @@ describe('util methods', () => {
     expect(parameters).toEqual({ callback: url });
   });
 
+  it.each(['100% sure', 'a%2Bb', '4/0Ab+c%zz'])(
+    'parseQueryParameters should decode %p only once',
+    (value) => {
+      expect(parseQueryParameters(`?code=${encodeURIComponent(value)}`)).toEqual({ code: value });
+    }
+  );
+
   it('queryStringify', () => {
     expect(queryStringify(new URLSearchParams({ foo: 'test' }))).toEqual('foo=test');
   });
