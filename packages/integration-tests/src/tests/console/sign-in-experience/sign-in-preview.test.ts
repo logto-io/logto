@@ -1,40 +1,15 @@
 import { type Nullable } from '@silverhand/essentials';
 import { type Page, type Target } from 'puppeteer';
 
-import { logtoConsoleUrl as logtoConsoleUrlString, logtoUrl } from '#src/constants.js';
-import { goToAdminConsole } from '#src/ui-helpers/index.js';
-import { expectNavigation, appendPathname } from '#src/utils.js';
+import { logtoUrl } from '#src/constants.js';
+import { appendPathname } from '#src/utils.js';
 
-import { expectToSelectPreviewLanguage, waitForFormCard } from './helpers.js';
+import { expectToSelectPreviewLanguage, setupSignInExperienceSuite } from './helpers.js';
 
 await page.setViewport({ width: 1920, height: 1080 });
 
 describe('sign-in experience: sign-in preview', () => {
-  const logtoConsoleUrl = new URL(logtoConsoleUrlString);
-
-  beforeAll(async () => {
-    await goToAdminConsole();
-  });
-
-  it('navigate to sign-in experience page', async () => {
-    await expectNavigation(
-      page.goto(appendPathname('/console/sign-in-experience', logtoConsoleUrl).href)
-    );
-
-    await expect(page).toMatchElement(
-      'div[class$=main] div[class$=container] div[class$=cardTitle] div[class$=titleEllipsis]',
-      {
-        text: 'Sign-in & account',
-      }
-    );
-
-    // Land on branding tab by default
-    expect(page.url()).toBe(new URL(`console/sign-in-experience/branding`, logtoConsoleUrl).href);
-
-    // Wait for the branding tab to load
-    await waitForFormCard(page, 'BRANDING AREA');
-    await waitForFormCard(page, 'Custom CSS');
-  });
+  setupSignInExperienceSuite();
 
   it('switch between preview platforms', async () => {
     // Mobile
