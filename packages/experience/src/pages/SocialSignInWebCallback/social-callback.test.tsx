@@ -246,6 +246,59 @@ describe('SocialCallbackPage — social sign-in', () => {
     });
   });
 
+  describe('Google One Tap with the `Manual` terms policy', () => {
+    const connectorId = socialConnectors[0]!.id;
+
+    const renderOneTapCallback = () => {
+      mockUseSearchParameters.mockReturnValue([
+        new URLSearchParams('google_one_tap_credential=foo'),
+        jest.fn(),
+      ]);
+
+      return renderWithPageContext(
+        <SettingsProvider
+          settings={{
+            ...mockSignInExperienceSettings,
+            agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+          }}
+        >
+          <ConfirmModalProvider>
+            <UserInteractionContextProvider>
+              <Routes>
+                <Route path="/callback/social/:connectorId" element={<SocialCallback />} />
+                <Route path="/sign-in" element={<div>Sign in page</div>} />
+              </Routes>
+            </UserInteractionContextProvider>
+          </ConfirmModalProvider>
+        </SettingsProvider>,
+        { initialEntries: [`/callback/social/${connectorId}`] }
+      );
+    };
+
+    it('should continue only after the user agrees to the terms', async () => {
+      const { findByText } = renderOneTapCallback();
+      const agreeButton = await findByText('Agree');
+
+      expect(verifySocialVerification).not.toBeCalled();
+
+      fireEvent.click(agreeButton);
+
+      await waitFor(() => {
+        expect(verifySocialVerification).toBeCalledTimes(1);
+        expect(identifyAndSubmitInteraction).toBeCalledTimes(1);
+      });
+    });
+
+    it('should return to the sign-in page when the user declines the terms', async () => {
+      const { findByText } = renderOneTapCallback();
+
+      fireEvent.click(await findByText('action.cancel'));
+
+      expect(await findByText('Sign in page')).not.toBeNull();
+      expect(verifySocialVerification).not.toBeCalled();
+    });
+  });
+
   describe('direct sign-in abort', () => {
     const connectorId = socialConnectors[0]!.id;
 

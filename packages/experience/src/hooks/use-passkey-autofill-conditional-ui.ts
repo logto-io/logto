@@ -1,11 +1,12 @@
 import {
+  AgreeToTermsPolicy,
   InteractionEvent,
   MfaFactor,
   webAuthnAuthenticationOptionsTimeout,
   type WebAuthnAuthenticationOptions,
 } from '@logto/schemas';
 import { browserSupportsWebAuthnAutofill } from '@simplewebauthn/browser';
-import { useCallback, useContext, useEffect, useMemo } from 'react';
+import { useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import WebAuthnContext from '@/Providers/WebAuthnContextProvider/WebAuthnContext';
@@ -17,6 +18,7 @@ import useErrorHandler from './use-error-handler';
 import useGlobalRedirectTo from './use-global-redirect-to';
 import { useSieMethods } from './use-sie';
 import useSubmitInteractionErrorHandler from './use-submit-interaction-error-handler';
+import useTerms from './use-terms';
 import useToast from './use-toast';
 
 const usePasskeyAutofillConditionalUI = () => {
@@ -25,6 +27,7 @@ const usePasskeyAutofillConditionalUI = () => {
   const {
     authenticationOptions,
     abortConditionalUI,
+    markAuthenticationOptionsConsumed,
     setConditionalUIAbortController,
     setIsPasskeyFlowProcessing,
   } = useContext(WebAuthnContext);
@@ -32,6 +35,16 @@ const usePasskeyAutofillConditionalUI = () => {
   const asyncVerifySignInPasskey = useApi(verifySignInPasskey);
   const handleError = useErrorHandler();
   const redirectTo = useGlobalRedirectTo();
+  const { termsValidation, agreeToTermsPolicy } = useTerms();
+
+  // The browser prompt stays pending while the user ticks the agreement checkbox. Read the latest
+  // validation from a ref, so that ticking it neither restarts the prompt nor is missed by it.
+  const termsValidationRef = useRef(termsValidation);
+
+  useEffect(() => {
+    // eslint-disable-next-line @silverhand/fp/no-mutation -- React ref assignment
+    termsValidationRef.current = termsValidation;
+  }, [termsValidation]);
 
   const preSignInErrorHandlers = useSubmitInteractionErrorHandler(InteractionEvent.SignIn, {
     replace: true,
@@ -60,6 +73,15 @@ const usePasskeyAutofillConditionalUI = () => {
         });
 
         if (!(credential instanceof PublicKeyCredential)) {
+          return;
+        }
+
+        if (
+          agreeToTermsPolicy === AgreeToTermsPolicy.Manual &&
+          !(await termsValidationRef.current())
+        ) {
+          // Fetch new options to offer the autofill again
+          markAuthenticationOptionsConsumed();
           return;
         }
 
@@ -92,6 +114,7 @@ const usePasskeyAutofillConditionalUI = () => {
       }
     },
     [
+      agreeToTermsPolicy,
       asyncVerifySignInPasskey,
       handleError,
       preSignInErrorHandlers,
@@ -99,6 +122,7 @@ const usePasskeyAutofillConditionalUI = () => {
       setToast,
       t,
       abortConditionalUI,
+      markAuthenticationOptionsConsumed,
       setConditionalUIAbortController,
       setIsPasskeyFlowProcessing,
     ]

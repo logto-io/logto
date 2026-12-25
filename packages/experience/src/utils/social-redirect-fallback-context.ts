@@ -1,5 +1,9 @@
 import * as s from 'superstruct';
 
+import { searchKeys, searchKeysCamelCase } from '@/shared/utils/search-parameters';
+
+import { hasStoredState } from './social-connectors';
+
 /**
  * Social / SSO Redirect Fallback Context
  *
@@ -118,6 +122,37 @@ export const getRedirectContextByState = (state: string): RedirectContext | unde
     return context;
   } catch {
     return undefined;
+  }
+};
+
+/**
+ * Restore the flow parameters of a social or SSO callback that opened without its `sessionStorage`.
+ *
+ * Must run before the sign-in experience settings load: they are resolved by app ID, and are not
+ * loaded again once the callback page is rendered. The context is left in place for the callback
+ * page, which validates and consumes it.
+ */
+export const restoreRedirectFlowParameters = (): void => {
+  const { pathname, search } = window.location;
+  const connectorId = /^\/callback\/(?:social\/)?([^/]+)/.exec(pathname)?.[1];
+  const state = new URLSearchParams(search).get('state');
+
+  if (!connectorId || !state || hasStoredState(connectorId)) {
+    return;
+  }
+
+  const context = getRedirectContextByState(state);
+
+  if (context?.connectorId !== connectorId) {
+    return;
+  }
+
+  for (const key of searchKeysCamelCase) {
+    const value = context[key];
+
+    if (value) {
+      sessionStorage.setItem(searchKeys[key], value);
+    }
   }
 };
 

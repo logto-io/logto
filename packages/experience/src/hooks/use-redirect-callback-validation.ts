@@ -2,7 +2,6 @@ import { type VerificationType } from '@logto/schemas';
 import { useCallback, useContext, useRef } from 'react';
 
 import UserInteractionContext from '@/Providers/UserInteractionContextProvider/UserInteractionContext';
-import { searchKeys } from '@/shared/utils/search-parameters';
 import { validateState } from '@/utils/social-connectors';
 import {
   consumeRedirectContext,
@@ -72,17 +71,6 @@ const useRedirectCallbackValidation = ({
       // Ownership validation — flow and connector must match
       if (fallback.flow !== flow || fallback.connectorId !== connectorId) {
         return { valid: false, error: 'invalid_connector_auth' };
-      }
-
-      // Critical: global API interceptor reads app_id for Logto-App-Id header
-      if (fallback.appId) {
-        sessionStorage.setItem(searchKeys.appId, fallback.appId);
-      }
-      if (fallback.organizationId) {
-        sessionStorage.setItem(searchKeys.organizationId, fallback.organizationId);
-      }
-      if (fallback.uiLocales) {
-        sessionStorage.setItem(searchKeys.uiLocales, fallback.uiLocales);
       }
 
       // eslint-disable-next-line @silverhand/fp/no-mutation
