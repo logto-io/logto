@@ -1,6 +1,5 @@
 import Router from 'koa-router';
 
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
 
@@ -9,7 +8,7 @@ import {
   buildManagementApiBaseDocument,
   getSupplementDocuments,
 } from '../swagger/utils/documents.js';
-import { devFeatureSchemaExtension, validateSupplement } from '../swagger/utils/general.js';
+import { validateSupplement } from '../swagger/utils/general.js';
 import { buildRouterObjects, groupRoutesByPath } from '../swagger/utils/operation.js';
 import type { ManagementApiRouter } from '../types.js';
 
@@ -37,12 +36,7 @@ const buildApplicationSignInExperienceOpenApiDocument = async () => {
 };
 
 describe('application sign-in experience OpenAPI', () => {
-  afterEach(() => {
-    resetDevFeaturesEnabled();
-  });
-
-  it('documents first-party terms overrides when dev features are enabled', async () => {
-    setDevFeaturesEnabled(true);
+  it('documents first-party terms overrides', async () => {
     const document = await buildApplicationSignInExperienceOpenApiDocument();
     const { get, put } = document.paths[path] ?? {};
 
@@ -64,23 +58,5 @@ describe('application sign-in experience OpenAPI', () => {
       );
       expect(response).toHaveProperty(policyDescription, expect.not.stringMatching(/omit/i));
     }
-    expect(JSON.stringify(document)).not.toContain(devFeatureSchemaExtension);
-  });
-
-  it('hides agreeToTermsPolicy when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
-    const document = await buildApplicationSignInExperienceOpenApiDocument();
-    const { get, put } = document.paths[path] ?? {};
-    const serialized = JSON.stringify(document);
-
-    for (const operation of [get, put]) {
-      expect(operation?.description).toContain('custom CSS');
-      expect(operation?.description).not.toMatch(
-        /first-party.*(?:terms of use url|privacy policy url)/i
-      );
-      expect(operation?.description).toMatch(/third-party.*terms links/i);
-    }
-    expect(serialized).not.toContain('agreeToTermsPolicy');
-    expect(serialized).not.toContain('agreement policy');
   });
 });

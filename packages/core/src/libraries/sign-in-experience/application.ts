@@ -6,8 +6,6 @@ import type {
 } from '@logto/schemas';
 import type { Nullable } from '@silverhand/essentials';
 
-import { EnvSet } from '#src/env-set/index.js';
-
 export type SignInExperienceOverride = Partial<
   Omit<SignInExperience, 'color'> & { color: PartialColor }
 >;
@@ -31,13 +29,8 @@ export const buildApplicationSignInExperienceOverride = (
     branding,
     color,
     ...(customCss && { customCss }),
-    // Guard app-level terms configuration as part of the app-level sign-in experience.
-    // Removing this guard will start showing previously saved first-party terms URLs on the
-    // sign-in page. Mention that in the release changeset.
-    ...(EnvSet.values.isDevFeaturesEnabled && {
-      ...(termsOfUseUrl && { termsOfUseUrl }),
-      ...(privacyPolicyUrl && { privacyPolicyUrl }),
-      ...(agreeToTermsPolicy && { agreeToTermsPolicy }),
-    }),
+    ...(termsOfUseUrl && { termsOfUseUrl }),
+    ...(privacyPolicyUrl && { privacyPolicyUrl }),
+    ...(agreeToTermsPolicy && { agreeToTermsPolicy }),
   };
 };

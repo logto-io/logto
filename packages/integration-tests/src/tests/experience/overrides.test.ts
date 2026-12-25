@@ -23,7 +23,6 @@ import { demoAppRedirectUri, demoAppUrl, logtoUrl } from '#src/constants.js';
 import { clearConnectorsByTypes } from '#src/helpers/connector.js';
 import { OrganizationApiTest } from '#src/helpers/organization.js';
 import ExpectExperience from '#src/ui-helpers/expect-experience.js';
-import { devFeatureTest } from '#src/utils.js';
 
 describe('overrides', () => {
   const organizationApi = new OrganizationApiTest();
@@ -504,7 +503,7 @@ describe('overrides', () => {
     await experience.page.close();
   });
 
-  devFeatureTest.describe('app-level terms configuration', () => {
+  describe('app-level terms configuration', () => {
     const tenantTermsOfUseUrl = 'https://tenant.example.com/terms';
     const tenantPrivacyPolicyUrl = 'https://tenant.example.com/privacy';
     const appTermsOfUseUrl = 'https://app.example.com/terms';

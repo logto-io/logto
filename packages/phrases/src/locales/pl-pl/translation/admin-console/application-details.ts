@@ -189,8 +189,6 @@ const application_details = {
     description_third_party: 'Dostosuj nazwę wyświetlaną aplikacji i logo na ekranie zgody.',
     app_logo: 'Logo aplikacji',
     app_level_sie: 'Doświadczenie logowania na poziomie aplikacji',
-    app_level_sie_switch:
-      'Włącz doświadczenie logowania na poziomie aplikacji i ustaw branding specyficzny dla aplikacji. Jeśli jest wyłączony, używane będzie doświadczenie omni sign-in.',
     app_level_sie_switch_with_terms:
       'Włącz doświadczenie logowania na poziomie aplikacji, aby dostosować branding i warunki dla tej aplikacji. Jeśli jest wyłączone, używane będzie doświadczenie omni sign-in.',
     app_level_sie_no_overrides:

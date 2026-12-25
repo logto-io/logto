@@ -1,7 +1,5 @@
-import { generateDarkColor } from '@logto/core-kit';
 import {
   Theme,
-  defaultPrimaryColor,
   type ApplicationApiResponse,
   type ApplicationSignInExperience,
 } from '@logto/schemas';
@@ -47,10 +45,9 @@ type Props = {
 
 type BrandingCardFieldsProps = {
   readonly application: ApplicationApiResponse;
-  readonly isAppLevelSieEnabled: boolean;
 };
 
-function BrandingCardFields({ application, isAppLevelSieEnabled }: BrandingCardFieldsProps) {
+function BrandingCardFields({ application }: BrandingCardFieldsProps) {
   const {
     register,
     control,
@@ -80,22 +77,7 @@ function BrandingCardFields({ application, isAppLevelSieEnabled }: BrandingCardF
     );
   }
 
-  // App-level terms configuration is still in development.
-  if (isDevFeaturesEnabled) {
-    return <NonThirdPartyBrandingForm />;
-  }
-
-  return (
-    <>
-      <FormField title="application_details.branding.app_level_sie">
-        <Switch
-          description="application_details.branding.app_level_sie_switch"
-          {...register('isAppLevelSieEnabled')}
-        />
-      </FormField>
-      {isAppLevelSieEnabled && <NonThirdPartyBrandingForm />}
-    </>
-  );
+  return <NonThirdPartyBrandingForm />;
 }
 
 function Branding({ application, isActive }: Props) {
@@ -109,13 +91,8 @@ function Branding({ application, isActive }: Props) {
   const hasSavedColor = Boolean(data && Object.values(data.color).some(Boolean));
   const isColorInherited = !application.isThirdParty && !hasSavedColor;
   const initialValues = useMemo((): ApplicationSignInExperienceForm => {
-    // DEV: App-level terms configuration. Show tenant colors without saving them as overrides.
-    const defaultColor = isDevFeaturesEnabled
-      ? sieData && getInitialApplicationColor(sieData.color)
-      : {
-          primaryColor: defaultPrimaryColor,
-          darkPrimaryColor: generateDarkColor(defaultPrimaryColor),
-        };
+    // Show tenant colors without saving them as overrides.
+    const defaultColor = sieData && getInitialApplicationColor(sieData.color);
 
     return {
       tenantId: application.tenantId,
@@ -257,8 +234,7 @@ function BrandingForm({
           onDiscard={reset}
           onSubmit={onSubmit}
         >
-          {/* App-level terms configuration is still in development. */}
-          {isDevFeaturesEnabled && !application.isThirdParty && (
+          {!application.isThirdParty && (
             <FormCard title="application_details.branding.app_level_sie">
               <Switch
                 description="application_details.branding.app_level_sie_switch_with_terms"
@@ -271,8 +247,7 @@ function BrandingForm({
               )}
             </FormCard>
           )}
-          {/* App-level terms configuration is still in development. */}
-          {(application.isThirdParty || !isDevFeaturesEnabled || isAppLevelSieEnabled) && (
+          {(application.isThirdParty || isAppLevelSieEnabled) && (
             <FormCard
               title="application_details.branding.name"
               description={`application_details.branding.${
@@ -287,10 +262,7 @@ function BrandingForm({
                 targetBlank: 'noopener',
               }}
             >
-              <BrandingCardFields
-                application={application}
-                isAppLevelSieEnabled={isAppLevelSieEnabled}
-              />
+              <BrandingCardFields application={application} />
             </FormCard>
           )}
           {application.isThirdParty && (
@@ -306,8 +278,7 @@ function BrandingForm({
               />
             </FormCard>
           )}
-          {/* App-level terms configuration is still in development. */}
-          {!application.isThirdParty && isDevFeaturesEnabled && isAppLevelSieEnabled && (
+          {!application.isThirdParty && isAppLevelSieEnabled && (
             <FormCard
               title="application_details.branding.terms_and_privacy"
               description="application_details.branding.terms_and_privacy_description"
