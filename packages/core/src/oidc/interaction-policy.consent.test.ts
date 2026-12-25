@@ -295,10 +295,12 @@ describe('buildInteractionPolicy consent checks', () => {
         false,
       ],
       ['a legacy (NULL, NULL) row', buildConsentRow(null, null), false],
-    ])('returns %s → %s', async (_, consentRow, expected) => {
+    ])('defers the check for %s until the next authorization', async (_, consentRow, expected) => {
       const { getCheck, findConsent, membershipExists } = setup({ consentRow });
       const check = getCheck(organizationConsentRequiredReason);
+      const result = { consent: { grantId: 'grant_1' } };
 
+      await expect(check.check(buildContext({ organizationId, result }))).resolves.toBe(false);
       await expect(check.check(buildContext({ organizationId }))).resolves.toBe(expected);
       expect(check.error).toBe('consent_required');
       expect(findConsent).toHaveBeenCalledWith(registeredClientId, accountId, organizationId);

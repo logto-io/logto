@@ -28,12 +28,12 @@ import assertThat from '#src/utils/assert-that.js';
 import { interactionPrefix } from '../const.js';
 
 import { getConsentApplicationDisplayData } from './application-display.js';
-import { submitIncrementalOrganizationConsent } from './organization-consent-submit.js';
+import { submitThirdPartyConsent } from './organization-consent-submit.js';
 import {
   findLegacyRejectedResourceScopes,
   resolveOrganizationConsentInfo,
 } from './organization-consent.js';
-import { getRequestedUserScopes, resolveUserConsentInfo, saveUserConsent } from './user-consent.js';
+import { resolveUserConsentInfo } from './user-consent.js';
 import {
   buildResourceScopesToGrant,
   buildResourceScopesToReject,
@@ -79,7 +79,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
 
       const {
         session,
-        params: { client_id: applicationId, redirect_uri: redirectUri, scope, resource },
+        params: { client_id: applicationId, redirect_uri: redirectUri, scope },
         prompt,
       } = interactionDetails;
 
@@ -111,14 +111,15 @@ export default function consentRoutes<T extends IRouterParamContext>(
         isIncrementalConsentCandidate(applicationId, treatAsCimdClient) &&
         (await resolveIsThirdPartyApplication(queries, applicationId));
 
-      if (isIncrementalConsentEnabled && organizationConsent === true) {
+      if (isIncrementalConsentEnabled) {
         ctx.body = {
-          redirectTo: await submitIncrementalOrganizationConsent({
+          redirectTo: await submitThirdPartyConsent({
             ctx,
             tenant,
             applicationId,
             userId,
             organizationIds,
+            organizationConsent,
             approvedScopes,
             missingOIDCScope,
           }),
@@ -186,18 +187,8 @@ export default function consentRoutes<T extends IRouterParamContext>(
       );
       /* === End rebuild resource scopes === */
 
-      // The provider omits previously rejected scopes from the prompt. Grant the same user
-      // scopes we save so consent() clears their old rejections even on an empty-body POST.
-      const userScopes = isIncrementalConsentEnabled
-        ? await getRequestedUserScopes(libraries, applicationId, { scope, resource })
-        : undefined;
-
-      if (userScopes) {
-        await saveUserConsent(queries, applicationId, userId, userScopes);
-      }
-
       const resourceScopesToGrant = buildResourceScopesToGrant(
-        [...missingResourceScopes, ...(userScopes ?? [])],
+        missingResourceScopes,
         organizationsWithMissingResourceScopes
       );
 

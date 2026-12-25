@@ -112,10 +112,8 @@ devFeatureTest.describe('incremental organization consent policy', () => {
         ApplicationUserConsentScopeType.OrganizationResourceScopes,
         scope1Write.id
       );
-      expectConsentPage(
-        await authorize(session, app.id, { scopes, resources, prompt: 'consent' }),
-        app.id
-      );
+      const request = { scopes, resources, organizationId: engineering.id };
+      expectConsentPage(await authorize(session, app.id, request), app.id);
       const info = await session.send(getConsentInfo);
       const selected = info.organizations?.find(({ id }) => id === engineering.id);
       const shown = extractScopeNames(selected?.missingResourceScopes, resource1.indicator);
@@ -136,10 +134,7 @@ devFeatureTest.describe('incremental organization consent policy', () => {
       const token = await session.getAccessToken(resource1.indicator, engineering.id);
       expect(getAccessTokenPayload(token).scope).toBe(scope1Read.name);
 
-      expectConsentPage(
-        await authorize(session, app.id, { scopes, resources, organizationId: engineering.id }),
-        app.id
-      );
+      expectConsentPage(await authorize(session, app.id, request), app.id);
       const nextInfo = await session.send(getConsentInfo);
       expect(
         extractScopeNames(nextInfo.organizations?.[0]?.missingResourceScopes, resource1.indicator)

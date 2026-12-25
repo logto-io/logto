@@ -16,7 +16,7 @@ import {
   orgReadScope,
   thirdPartyApp,
 } from './index.test-utils.js';
-import { submitIncrementalOrganizationConsent } from './organization-consent-submit.js';
+import { submitThirdPartyConsent } from './organization-consent-submit.js';
 
 const { jest } = import.meta;
 
@@ -87,7 +87,7 @@ const getSavedGrantId = (provider: Provider): string => {
   return grantId;
 };
 
-describe('submitIncrementalOrganizationConsent() grant TTL', () => {
+describe('submitThirdPartyConsent() grant TTL', () => {
   afterEach(() => {
     jest.clearAllMocks();
   });
@@ -99,11 +99,12 @@ describe('submitIncrementalOrganizationConsent() grant TTL', () => {
     };
     const { ctx, provider, tenant, findApplicationById } = setupSubmitTest(app);
 
-    await submitIncrementalOrganizationConsent({
+    await submitThirdPartyConsent({
       ctx,
       tenant,
       applicationId: app.id,
       userId: mockUser.id,
+      organizationConsent: true,
       organizationIds: [orgA.id],
       missingOIDCScope: [UserScope.Organizations],
     });
