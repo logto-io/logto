@@ -128,6 +128,8 @@ const enterprise_sso_details = {
     label: 'ข้าม MFA ของ Logto',
     description:
       'ผู้ใช้ที่เข้าสู่ระบบผ่านตัวเชื่อมต่อนี้จะข้าม MFA ของ Logto เปิดใช้งานตัวเลือกนี้เฉพาะเมื่อ Identity Provider ของคุณบังคับใช้ MFA เท่านั้น',
+    applies_notice: 'MFA ของ Logto มีผลกับตัวเชื่อมต่อนี้ <a>ติดต่อเรา</a>เพื่อเปลี่ยนแปลง',
+    bypassed_notice: 'ตัวเชื่อมต่อนี้ข้าม MFA ของ Logto <a>ติดต่อเรา</a>เพื่อเปลี่ยนแปลง',
   },
   offline_access: {
     label: 'รีเฟรช access token',

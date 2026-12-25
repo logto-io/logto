@@ -137,6 +137,10 @@ const enterprise_sso_details = {
     label: 'Logto-MFA umgehen',
     description:
       'Benutzer, die sich über diesen Connector anmelden, überspringen die Logto-MFA. Aktivieren Sie diese Option nur, wenn Ihr Identitätsanbieter MFA erzwingt.',
+    applies_notice:
+      'Die Logto-MFA gilt für diesen Connector. <a>Kontaktieren Sie uns</a>, um dies zu ändern.',
+    bypassed_notice:
+      'Dieser Connector umgeht die Logto-MFA. <a>Kontaktieren Sie uns</a>, um dies zu ändern.',
   },
   offline_access: {
     label: 'Zugriffstoken aktualisieren',

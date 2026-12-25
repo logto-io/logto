@@ -139,6 +139,10 @@ const enterprise_sso_details = {
     label: 'Contourner la MFA de Logto',
     description:
       "Les utilisateurs qui se connectent via ce connecteur ne passent pas par la MFA de Logto. Activez cette option uniquement si votre fournisseur d'identité impose la MFA.",
+    applies_notice:
+      "La MFA de Logto s'applique à ce connecteur. <a>Contactez-nous</a> pour modifier ce réglage.",
+    bypassed_notice:
+      'Ce connecteur contourne la MFA de Logto. <a>Contactez-nous</a> pour modifier ce réglage.',
   },
   offline_access: {
     label: "Actualiser le jeton d'accès",

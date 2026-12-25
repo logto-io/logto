@@ -135,6 +135,10 @@ const enterprise_sso_details = {
     label: "Logto MFA'yı atla",
     description:
       "Bu bağlayıcı üzerinden oturum açan kullanıcılar Logto MFA'yı atlar. Bu seçeneği yalnızca kimlik sağlayıcınız MFA'yı zorunlu kılıyorsa açın.",
+    applies_notice:
+      'Logto MFA bu bağlayıcı için geçerlidir. Değiştirmek için <a>bizimle iletişime geçin</a>.',
+    bypassed_notice:
+      "Bu bağlayıcı Logto MFA'yı atlar. Değiştirmek için <a>bizimle iletişime geçin</a>.",
   },
   offline_access: {
     label: 'Erişim belirtecini yenile',

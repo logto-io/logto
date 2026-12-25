@@ -135,6 +135,9 @@ const enterprise_sso_details = {
     label: 'Pomijaj MFA Logto',
     description:
       'Użytkownicy logujący się przez ten konektor pomijają MFA Logto. Włącz tę opcję tylko wtedy, gdy Twój dostawca tożsamości wymusza MFA.',
+    applies_notice:
+      'MFA Logto ma zastosowanie do tego konektora. <a>Skontaktuj się z nami</a>, aby to zmienić.',
+    bypassed_notice: 'Ten konektor pomija MFA Logto. <a>Skontaktuj się z nami</a>, aby to zmienić.',
   },
   offline_access: {
     label: 'Odśwież token dostępu',

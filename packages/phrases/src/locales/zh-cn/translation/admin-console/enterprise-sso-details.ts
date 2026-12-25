@@ -121,6 +121,8 @@ const enterprise_sso_details = {
     label: '绕过 Logto MFA',
     description:
       '通过此连接器登录的用户将跳过 Logto MFA。仅当你的身份提供者强制执行 MFA 时才开启此选项。',
+    applies_notice: 'Logto MFA 适用于此连接器。如需更改，请<a>联系我们</a>。',
+    bypassed_notice: '此连接器会绕过 Logto MFA。如需更改，请<a>联系我们</a>。',
   },
   offline_access: {
     label: '刷新访问令牌',
