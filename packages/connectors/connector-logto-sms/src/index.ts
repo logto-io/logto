@@ -69,7 +69,9 @@ const createLogtoSmsConnector: CreateConnector<ManagedSmsConnector, CloudSmsRout
           body: { data: { to, type, payload } },
         });
         const result = sendResponseGuard.safeParse(response);
-        assert(result.success, new ConnectorError(ConnectorErrorCodes.InvalidResponse));
+        if (!result.success) {
+          throw new ConnectorError(ConnectorErrorCodes.InvalidResponse, result.error);
+        }
 
         return result.data;
       },
@@ -79,7 +81,9 @@ const createLogtoSmsConnector: CreateConnector<ManagedSmsConnector, CloudSmsRout
           body: { to, code, reference },
         });
         const result = checkResponseGuard.safeParse(response);
-        assert(result.success, new ConnectorError(ConnectorErrorCodes.InvalidResponse));
+        if (!result.success) {
+          throw new ConnectorError(ConnectorErrorCodes.InvalidResponse, result.error);
+        }
 
         return result.data.result;
       },

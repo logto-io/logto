@@ -64,9 +64,10 @@ describe('built-in SMS test', () => {
     expect(getSmsBlocker(stale, wallet, 'US')).toBe('disabled');
   });
 
-  it('does not mistake generic throttling for a billing problem', () => {
+  it('distinguishes rejected sends and generic throttling from billing problems', () => {
     expect(getServerBlocker('daily_spend_limit_exceeded')).toBe('limit');
     expect(getServerBlocker('insufficient_balance')).toBe('balance');
+    expect(getServerBlocker('send_rejected')).toBe('rejected');
     expect(getServerBlocker('rate_limited')).toBeUndefined();
   });
 });

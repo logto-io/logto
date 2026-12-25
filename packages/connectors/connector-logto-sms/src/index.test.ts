@@ -120,6 +120,7 @@ describe('connector-logto-sms', () => {
 
         await expect(send(sendData)).rejects.toMatchObject({
           code: ConnectorErrorCodes.InvalidResponse,
+          data: { issues: [{ path: response === undefined ? [] : ['reference'] }] },
         });
       }
     );
@@ -131,6 +132,7 @@ describe('connector-logto-sms', () => {
 
       await expect(check(checkData)).rejects.toMatchObject({
         code: ConnectorErrorCodes.InvalidResponse,
+        data: { issues: [{ path: ['result'] }] },
       });
     });
   });
