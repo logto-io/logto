@@ -1,9 +1,11 @@
+import Skeleton from '@/ds-components/Skeleton';
+
 import styles from './index.module.scss';
 
 function UserInfoSkeleton() {
   return (
     <div className={styles.container}>
-      <div className={styles.image} />
+      <Skeleton className={styles.image} />
     </div>
   );
 }

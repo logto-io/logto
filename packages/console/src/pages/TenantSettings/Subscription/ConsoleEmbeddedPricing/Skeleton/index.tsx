@@ -1,13 +1,15 @@
+import SkeletonBlock, { SkeletonGroup } from '@/ds-components/Skeleton';
+
 import styles from './index.module.scss';
 
 function Skeleton() {
   return (
-    <div className={styles.container}>
+    <SkeletonGroup className={styles.container}>
       {Array.from({ length: 6 }).map((_, index) => (
         // eslint-disable-next-line react/no-array-index-key -- The placeholder rows never reorder.
-        <div key={index} className={styles.shimmer} />
+        <SkeletonBlock key={index} height={48} />
       ))}
-    </div>
+    </SkeletonGroup>
   );
 }
 

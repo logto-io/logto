@@ -50,11 +50,6 @@ jest.mock('./MainContent', () => ({
   default: () => <div>main-content</div>,
 }));
 
-jest.mock('./PageLoadingSkeleton', () => ({
-  __esModule: true,
-  default: () => <div>skeleton</div>,
-}));
-
 jest.mock('./CodeEditorLoadingContext', () => ({
   CodeEditorLoadingContext: {
     Provider: ({ children }: { readonly children: React.ReactNode }) => children,
@@ -87,6 +82,18 @@ describe('CustomizeJwtDetails', () => {
     render(<CustomizeJwtDetails />);
 
     expect(screen.getByText('empty')).toBeTruthy();
+  });
+
+  it.each([
+    [LogtoJwtTokenKeyType.AccessToken, 4],
+    [LogtoJwtTokenKeyType.ClientCredentials, 3],
+  ] as const)('reserves the settings cards for %s while the editor loads', (tokenType, count) => {
+    mockedUseParams.mockReturnValue({ tokenType, action: Action.Create });
+
+    render(<CustomizeJwtDetails />);
+
+    const skeleton = screen.getByRole('status', { name: 'admin_console.general.loading' });
+    expect(skeleton.querySelectorAll('.card')).toHaveLength(count);
   });
 
   it('shows the sandbox warning for self-hosted tenants', () => {

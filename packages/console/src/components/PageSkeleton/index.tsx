@@ -1,8 +1,8 @@
 import type { AdminConsoleKey } from '@logto/phrases';
 import type { ReactNode } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import CardTitle from '@/ds-components/CardTitle';
+import Skeleton, { SkeletonGroup } from '@/ds-components/Skeleton';
 import TableRows from '@/ds-components/Table/Skeleton';
 import pageLayout from '@/scss/page-layout.module.scss';
 
@@ -18,16 +18,14 @@ type Props = HeadingProps & {
 };
 
 function PageSkeleton({ title, subtitle, children }: Props) {
-  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-
   return (
     <div className={pageLayout.container}>
       <CardTitle title={title} subtitle={subtitle} />
-      <div role="status" aria-label={t('general.loading')}>
+      <SkeletonGroup>
         <div aria-hidden="true" className={styles.content}>
           {children}
         </div>
-      </div>
+      </SkeletonGroup>
     </div>
   );
 }
@@ -47,16 +45,16 @@ export function TablePageSkeleton({
 }: TablePageProps) {
   return (
     <PageSkeleton title={title} subtitle={subtitle}>
-      {hasTabs && <div className={styles.tabs} />}
+      {hasTabs && <Skeleton className={styles.tabs} />}
       <div className={styles.table}>
-        {hasFilter && <div className={styles.filter} />}
+        {hasFilter && <Skeleton className={styles.filter} />}
         <table>
           <thead>
             <tr>
               {columnSpans.map((span, index) => (
                 // eslint-disable-next-line react/no-array-index-key -- Static placeholders have no state or identity.
                 <th key={index} colSpan={span}>
-                  <div className={styles.heading} />
+                  <Skeleton className={styles.heading} />
                 </th>
               ))}
             </tr>

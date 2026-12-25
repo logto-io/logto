@@ -1,10 +1,9 @@
 import FormCard from '@/components/FormCard';
+import { FormCardsSkeleton } from '@/components/FormCard/Skeleton';
 import PageMeta from '@/components/PageMeta';
 import FormField from '@/ds-components/FormField';
 import useCustomDomain from '@/hooks/use-custom-domain';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
-
-import Skeleton from '../components/Skeleton';
 
 import DefaultDomain from './DefaultDomain';
 import MultipleCustomDomainsFormField from './MultipleCustomDomainsFormField';
@@ -15,7 +14,7 @@ function TenantDomainSettings() {
   const { getDocumentationUrl } = useDocumentationUrl();
 
   if (isLoadingCustomDomain) {
-    return <Skeleton />;
+    return <FormCardsSkeleton fieldCounts={[1, 1]} />;
   }
 
   return (

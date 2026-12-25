@@ -3,12 +3,6 @@
 .title {
   height: 24px;
   margin-bottom: _.unit(6);
-  @include _.shimmering-animation;
-}
-
-.number {
-  height: 32px;
-  @include _.shimmering-animation;
 }
 
 .blocks {
@@ -32,7 +26,6 @@
 .curve {
   margin: _.unit(10) 0 _.unit(6);
   height: 168px;
-  @include _.shimmering-animation;
 }
 
 .activeBlocks {

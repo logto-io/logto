@@ -1,12 +1,12 @@
 import { type SignInExperience } from '@logto/schemas';
 import useSWR from 'swr';
 
+import { FormCardsSkeleton } from '@/components/FormCard/Skeleton';
 import RequestDataError from '@/components/RequestDataError';
 import { type RequestError } from '@/hooks/use-api';
 
 import MfaForm from './MfaForm';
 import PageWrapper from './PageWrapper';
-import Skeleton from './Skeleton';
 
 function Mfa() {
   const { data, error, mutate, isLoading } = useSWR<SignInExperience, RequestError>(
@@ -16,7 +16,7 @@ function Mfa() {
   if (isLoading) {
     return (
       <PageWrapper>
-        <Skeleton />
+        <FormCardsSkeleton fieldCounts={[1, 1]} />
       </PageWrapper>
     );
   }

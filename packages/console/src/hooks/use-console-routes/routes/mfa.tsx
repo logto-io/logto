@@ -1,12 +1,12 @@
+import { FormCardsSkeleton } from '@/components/FormCard/Skeleton';
 import { createLazyComponent } from '@/components/LazyComponent';
 import PageWrapper from '@/pages/Mfa/PageWrapper';
-import Skeleton from '@/pages/Mfa/Skeleton';
 
 import type { ConsoleRoute } from '../types';
 
 const Mfa = createLazyComponent(
   <PageWrapper>
-    <Skeleton />
+    <FormCardsSkeleton fieldCounts={[1, 1]} />
   </PageWrapper>
 )(async () => import('@/pages/Mfa'));
 

@@ -1,3 +1,5 @@
+import SkeletonBlock from '@/ds-components/Skeleton';
+
 import styles from './index.module.scss';
 
 type Props = {
@@ -6,17 +8,29 @@ type Props = {
   readonly isCompact?: boolean;
 };
 
+export function TableItemSkeleton() {
+  return (
+    <>
+      <SkeletonBlock className={styles.avatar} />
+      <div className={styles.content}>
+        <SkeletonBlock height={12} />
+        <SkeletonBlock height={8} />
+      </div>
+    </>
+  );
+}
+
 function Skeleton({ columnSpans, isCompact }: Props) {
   if (isCompact) {
     return (
       <>
         {Array.from({ length: 2 }).map((_, rowIndex) => (
-          // eslint-disable-next-line react/no-array-index-key
+          // eslint-disable-next-line react/no-array-index-key -- Placeholder positions are fixed.
           <tr key={`row-${rowIndex}`}>
             {columnSpans.map((colSpan, columnIndex) => (
-              // eslint-disable-next-line react/no-array-index-key
+              // eslint-disable-next-line react/no-array-index-key -- Placeholder positions are fixed.
               <td key={columnIndex} colSpan={colSpan}>
-                <div className={styles.rect} />
+                <SkeletonBlock className={styles.rect} />
               </td>
             ))}
           </tr>
@@ -27,21 +41,17 @@ function Skeleton({ columnSpans, isCompact }: Props) {
   return (
     <>
       {Array.from({ length: 8 }).map((_, rowIndex) => (
-        // eslint-disable-next-line react/no-array-index-key
+        // eslint-disable-next-line react/no-array-index-key -- Placeholder positions are fixed.
         <tr key={`row-${rowIndex}`} className={styles.row}>
           <td colSpan={columnSpans[0]}>
             <div className={styles.itemPreview}>
-              <div className={styles.avatar} />
-              <div className={styles.content}>
-                <div className={styles.title} />
-                <div className={styles.subTitle} />
-              </div>
+              <TableItemSkeleton />
             </div>
           </td>
           {columnSpans.slice(1).map((colSpan, index) => (
-            // eslint-disable-next-line react/no-array-index-key
+            // eslint-disable-next-line react/no-array-index-key -- Placeholder positions are fixed.
             <td key={index} colSpan={colSpan}>
-              <div className={styles.rect} />
+              <SkeletonBlock className={styles.rect} />
             </td>
           ))}
         </tr>

@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { isDevFeaturesEnabled } from '@/consts/env';
 import OverlayScrollbar from '@/ds-components/OverlayScrollbar';
+import Skeleton from '@/ds-components/Skeleton';
 import type { ConsoleRoute } from '@/hooks/use-console-routes/types';
 
 import OssCloudCard from './OssCloudCard';
@@ -11,8 +12,8 @@ import { useSidebarMenuItems } from './hook';
 import styles from './index.module.scss';
 import { getPath } from './utils';
 
-export function Skeleton() {
-  return <div className={styles.skeleton} />;
+export function SidebarSkeleton() {
+  return <Skeleton width={248} height="100%" />;
 }
 
 type Props = {
