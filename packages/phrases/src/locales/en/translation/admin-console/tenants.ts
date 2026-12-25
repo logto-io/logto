@@ -180,6 +180,28 @@ const tenants = {
       'You have view-only access to this tenant. Ask a tenant admin if you need to make changes.',
     hidden: 'Hidden for viewers',
   },
+  linked_tenant: {
+    development: 'Linked development tenant',
+    production: 'Linked production tenant',
+    description: 'Link a development tenant to keep up to 10 test users for more than 90 days.',
+    link: 'Link',
+    unlink: 'Unlink',
+    link_title: 'Link a development tenant',
+    link_hint:
+      'Choose an unlinked development tenant in a public region where you’re an admin. Linking won’t copy users or settings.',
+    no_tenants: 'No eligible development tenants found.',
+    unlink_title: 'Unlink tenants?',
+    unlink_warning:
+      'Unlinking {{tenant}} won’t delete users or reset the 90-day limit. The next cleanup may delete retained users older than 90 days in the development tenant.',
+    convert:
+      'Once conversion succeeds, this tenant will unlink automatically. All users will stay, and the other tenant’s subscription won’t change.',
+    cancel:
+      'Canceling your subscription will automatically unlink the development tenant. Its retained users will be subject to the 90-day cleanup again.',
+    delete_dev:
+      'Deleting this tenant will automatically unlink it from the production tenant. The production tenant’s subscription won’t change.',
+    delete_production:
+      'Deleting this tenant will automatically unlink the development tenant. Its retained users will be subject to the 90-day cleanup again.',
+  },
   deletion_card: {
     title: 'DELETE',
     tenant_deletion: 'Delete tenant',

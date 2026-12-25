@@ -189,6 +189,29 @@ const tenants = {
       "Hai accesso in sola lettura a questo inquilino. Chiedi a un amministratore dell'inquilino se devi apportare modifiche.",
     hidden: 'Nascosto ai visualizzatori',
   },
+  linked_tenant: {
+    development: 'Inquilino di sviluppo collegato',
+    production: 'Inquilino di produzione collegato',
+    description:
+      'Collega un inquilino di sviluppo per conservare fino a 10 utenti di test per più di 90 giorni.',
+    link: 'Collega',
+    unlink: 'Scollega',
+    link_title: 'Collega un inquilino di sviluppo',
+    link_hint:
+      'Scegli un inquilino di sviluppo non ancora collegato in una regione pubblica di cui sei amministratore. Utenti e impostazioni non verranno copiati.',
+    no_tenants: 'Nessun inquilino di sviluppo idoneo.',
+    unlink_title: 'Scollegare gli inquilini?',
+    unlink_warning:
+      'Scollegare {{tenant}} non elimina gli utenti né azzera il periodo di 90 giorni. La prossima pulizia potrebbe eliminare gli utenti conservati nell’inquilino di sviluppo creati da oltre 90 giorni.',
+    convert:
+      'Una volta completata la conversione, questo inquilino verrà scollegato automaticamente. Tutti gli utenti verranno mantenuti e l’abbonamento dell’altro inquilino non cambierà.',
+    cancel:
+      'Annullando l’abbonamento, l’inquilino di sviluppo verrà scollegato automaticamente. Agli utenti conservati si applicherà di nuovo la regola di pulizia dei 90 giorni.',
+    delete_dev:
+      'Eliminando questo inquilino, verrà scollegato automaticamente dall’inquilino di produzione, il cui abbonamento non cambierà.',
+    delete_production:
+      'Eliminando questo inquilino, l’inquilino di sviluppo verrà scollegato automaticamente. Agli utenti conservati si applicherà di nuovo la regola di pulizia dei 90 giorni.',
+  },
   deletion_card: {
     title: 'ELIMINA',
     tenant_deletion: 'Elimina inquilino',

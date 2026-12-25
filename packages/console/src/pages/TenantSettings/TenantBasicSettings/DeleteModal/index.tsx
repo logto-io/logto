@@ -6,6 +6,7 @@ import { useMessagingWallet } from '@/cloud/hooks/use-messaging';
 import { type TenantResponse } from '@/cloud/types/router';
 import ContactUsPhraseLink from '@/components/ContactUsPhraseLink';
 import { tenantAbbreviatedTagNameMap } from '@/components/TenantEnvTag';
+import { isTenantLinkingEnabled } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import DeleteConfirmModal from '@/ds-components/DeleteConfirmModal';
@@ -26,7 +27,7 @@ type Props = {
 function DeleteModal({ isOpen, isLoading, onClose, onDelete, tenant }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { name, tag } = tenant;
-  const { isDevTenant } = useContext(TenantsContext);
+  const { currentTenant, isDevTenant } = useContext(TenantsContext);
   const {
     currentSubscription: { quotaScope },
   } = useContext(SubscriptionDataContext);
@@ -65,8 +66,17 @@ function DeleteModal({ isOpen, isLoading, onClose, onDelete, tenant }: Props) {
             {t('tenants.delete_modal.description_line2')}
           </Trans>
         </p>
+        {isTenantLinkingEnabled && currentTenant?.linkedTenant && (
+          <InlineNotification severity="alert" className={styles.notice}>
+            {t(
+              isDevTenant
+                ? 'tenants.linked_tenant.delete_dev'
+                : 'tenants.linked_tenant.delete_production'
+            )}
+          </InlineNotification>
+        )}
         {balanceMicroUsd > 0 && (
-          <InlineNotification severity="alert" className={styles.credits}>
+          <InlineNotification severity="alert" className={styles.notice}>
             <Trans
               components={{
                 supportLink: <ContactUsPhraseLink />,

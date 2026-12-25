@@ -188,6 +188,29 @@ const tenants = {
       'Você tem acesso somente de visualização a este locatário. Peça a um administrador do locatário se precisar fazer alterações.',
     hidden: 'Oculto para leitores',
   },
+  linked_tenant: {
+    development: 'Locatário de desenvolvimento vinculado',
+    production: 'Locatário de produção vinculado',
+    description:
+      'Vincule um locatário de desenvolvimento para manter até 10 usuários de teste por mais de 90 dias.',
+    link: 'Vincular',
+    unlink: 'Desvincular',
+    link_title: 'Vincular um locatário de desenvolvimento',
+    link_hint:
+      'Escolha um locatário de desenvolvimento sem vínculo em uma região pública no qual você seja administrador. Os usuários e as configurações não serão copiados.',
+    no_tenants: 'Nenhum locatário de desenvolvimento elegível.',
+    unlink_title: 'Desvincular locatários?',
+    unlink_warning:
+      'Desvincular {{tenant}} não exclui usuários nem reinicia o prazo de 90 dias. A próxima limpeza poderá excluir usuários retidos no locatário de desenvolvimento que foram criados há mais de 90 dias.',
+    convert:
+      'Após a conversão bem-sucedida, este locatário será desvinculado automaticamente. Todos os usuários serão mantidos e a assinatura do outro locatário não mudará.',
+    cancel:
+      'Cancelar a assinatura desvinculará automaticamente o locatário de desenvolvimento. A regra de limpeza de 90 dias voltará a se aplicar aos usuários retidos.',
+    delete_dev:
+      'Excluir este locatário o desvinculará automaticamente do locatário de produção, sem alterar a assinatura deste último.',
+    delete_production:
+      'Excluir este locatário desvinculará automaticamente o locatário de desenvolvimento. A regra de limpeza de 90 dias voltará a se aplicar aos usuários retidos.',
+  },
   deletion_card: {
     title: 'EXCLUIR',
     tenant_deletion: 'Excluir locatário',

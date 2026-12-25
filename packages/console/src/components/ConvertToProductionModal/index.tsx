@@ -7,10 +7,13 @@ import ReactModal from 'react-modal';
 import ConvertLine from '@/assets/icons/convert-line.svg?react';
 import { toastResponseError } from '@/cloud/hooks/use-cloud-api';
 import { pricingLink } from '@/consts';
+import { isTenantLinkingEnabled } from '@/consts/env';
 import { latestProPlanId } from '@/consts/subscriptions';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
+import DynamicT from '@/ds-components/DynamicT';
+import InlineNotification from '@/ds-components/InlineNotification';
 import ModalLayout from '@/ds-components/ModalLayout';
 import TextLink from '@/ds-components/TextLink';
 import useSubscribe from '@/hooks/use-subscribe';
@@ -125,6 +128,11 @@ function ConvertToProductionModal({ isOpen, onClose }: Props) {
               <div className={styles.cardDescription}>{t('cards.prod_description')}</div>
             </div>
           </div>
+          {isTenantLinkingEnabled && currentTenant?.linkedTenant && (
+            <InlineNotification>
+              <DynamicT forKey="tenants.linked_tenant.convert" />
+            </InlineNotification>
+          )}
         </div>
       </ModalLayout>
     </ReactModal>

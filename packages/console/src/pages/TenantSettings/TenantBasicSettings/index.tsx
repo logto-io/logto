@@ -1,6 +1,7 @@
 import { ReservedPlanId } from '@logto/schemas';
+import { pick } from '@silverhand/essentials';
 import classNames from 'classnames';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +12,7 @@ import { type TenantSettingsResponse } from '@/cloud/types/router';
 import PageMeta from '@/components/PageMeta';
 import SubmitFormChangesActionBar from '@/components/SubmitFormChangesActionBar';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
+import { isTenantLinkingEnabled } from '@/consts/env';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import { type RequestError } from '@/hooks/use-api';
 import { useConfirmModal } from '@/hooks/use-confirm-modal';
@@ -20,6 +22,7 @@ import { trySubmitSafe } from '@/utils/form';
 import DeleteCard from './DeleteCard';
 import DeleteModal from './DeleteModal';
 import LeaveCard from './LeaveCard';
+import LinkedTenantCard from './LinkedTenantCard';
 import ProfileForm from './ProfileForm';
 import { useTenantMfaFeature } from './ProfileForm/TenantMfa/index.js';
 import styles from './index.module.scss';
@@ -37,6 +40,7 @@ function TenantBasicSettings() {
     currentTenantId,
     isDevTenant,
     updateTenant,
+    resetTenants,
     removeTenant,
     navigateTenant,
   } = useContext(TenantsContext);
@@ -55,8 +59,9 @@ function TenantBasicSettings() {
   );
 
   const methods = useForm<TenantSettingsForm>({
-    defaultValues: {
-      profile: currentTenant,
+    // A change to linkedTenant should not reset unsaved profile edits.
+    values: currentTenant && {
+      profile: pick(currentTenant, 'id', 'name', 'tag', 'regionName'),
       isMfaRequired: tenantSettings?.isMfaRequired ?? false,
     },
   });
@@ -66,13 +71,6 @@ function TenantBasicSettings() {
     handleSubmit,
     formState: { isDirty, isSubmitting, dirtyFields },
   } = methods;
-
-  useEffect(() => {
-    reset({
-      profile: currentTenant,
-      isMfaRequired: tenantSettings?.isMfaRequired ?? false,
-    });
-  }, [currentTenant, tenantSettings, reset]);
 
   const onSubmit = handleSubmit(
     trySubmitSafe(async (formData: TenantSettingsForm) => {
@@ -146,6 +144,9 @@ function TenantBasicSettings() {
       setIsDeletionModalOpen(false);
       removeTenant(currentTenantId);
       navigateTenant('');
+      if (isTenantLinkingEnabled && currentTenant?.linkedTenant) {
+        resetTenants(await api.get('/api/tenants'));
+      }
     } finally {
       setIsDeleting(false);
     }
@@ -158,6 +159,7 @@ function TenantBasicSettings() {
         <FormProvider {...methods}>
           <div className={styles.fields}>
             <ProfileForm currentTenantId={currentTenantId} />
+            {isTenantLinkingEnabled && <LinkedTenantCard />}
             <LeaveCard />
             {canManageTenant && (
               <DeleteCard currentTenantId={currentTenantId} onClick={onClickDeletionButton} />

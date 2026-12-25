@@ -187,6 +187,29 @@ const tenants = {
       'Masz dostęp tylko do odczytu do tego najemcy. Poproś administratora najemcy, jeśli musisz wprowadzić zmiany.',
     hidden: 'Ukryte dla przeglądających',
   },
+  linked_tenant: {
+    development: 'Powiązany najemca deweloperski',
+    production: 'Powiązany najemca produkcyjny',
+    description:
+      'Powiąż najemcę deweloperskiego, aby zachować do 10 użytkowników testowych na dłużej niż 90 dni.',
+    link: 'Powiąż',
+    unlink: 'Usuń powiązanie',
+    link_title: 'Powiąż najemcę deweloperskiego',
+    link_hint:
+      'Wybierz niepowiązanego najemcę deweloperskiego w regionie publicznym, którego jesteś administratorem. Użytkownicy i ustawienia nie zostaną skopiowani.',
+    no_tenants: 'Brak najemców deweloperskich spełniających warunki.',
+    unlink_title: 'Usunąć powiązanie najemców?',
+    unlink_warning:
+      'Usunięcie powiązania z {{tenant}} nie usuwa użytkowników ani nie zeruje okresu 90 dni. Przy następnym czyszczeniu zachowane konta najemcy deweloperskiego utworzone ponad 90 dni temu mogą zostać usunięte.',
+    convert:
+      'Po udanej konwersji powiązanie zostanie automatycznie usunięte. Wszyscy użytkownicy zostaną zachowani, a subskrypcja drugiego najemcy pozostanie bez zmian.',
+    cancel:
+      'Anulowanie subskrypcji automatycznie usunie powiązanie z najemcą deweloperskim. Zachowane konta znów będą podlegać czyszczeniu po 90 dniach.',
+    delete_dev:
+      'Usunięcie tego najemcy automatycznie usunie powiązanie z najemcą produkcyjnym. Jego subskrypcja pozostanie bez zmian.',
+    delete_production:
+      'Usunięcie tego najemcy automatycznie usunie powiązanie z najemcą deweloperskim. Zachowane konta znów będą podlegać czyszczeniu po 90 dniach.',
+  },
   deletion_card: {
     title: 'USUWANIE',
     tenant_deletion: 'Usuń najemcę',

@@ -189,6 +189,29 @@ const tenants = {
       'Sie haben nur Ansichtszugriff auf diesen Mieter. Wenden Sie sich an einen Mieter-Administrator, wenn Sie Änderungen vornehmen müssen.',
     hidden: 'Für Betrachter ausgeblendet',
   },
+  linked_tenant: {
+    development: 'Verknüpfter Entwicklungsmandant',
+    production: 'Verknüpfter Produktionsmandant',
+    description:
+      'Verknüpfe einen Entwicklungsmandanten, um bis zu 10 Testnutzer länger als 90 Tage zu behalten.',
+    link: 'Verknüpfen',
+    unlink: 'Verknüpfung aufheben',
+    link_title: 'Entwicklungsmandanten verknüpfen',
+    link_hint:
+      'Wähle einen noch nicht verknüpften Entwicklungsmandanten in einer öffentlichen Region, den du als Admin verwaltest. Nutzer und Einstellungen werden nicht kopiert.',
+    no_tenants: 'Keine geeigneten Entwicklungsmandanten gefunden.',
+    unlink_title: 'Verknüpfung aufheben?',
+    unlink_warning:
+      'Beim Aufheben der Verknüpfung mit {{tenant}} werden weder Nutzer gelöscht noch die 90 Tage zurückgesetzt. Die nächste Bereinigung kann aufbewahrte Testkonten im Entwicklungsmandanten löschen, die älter als 90 Tage sind.',
+    convert:
+      'Nach erfolgreicher Umstellung wird die Verknüpfung automatisch aufgehoben. Alle Nutzer bleiben erhalten und das Abo des anderen Mandanten bleibt unverändert.',
+    cancel:
+      'Die Kündigung hebt die Verknüpfung mit dem Entwicklungsmandanten automatisch auf. Für aufbewahrte Nutzer gilt wieder die 90-Tage-Regel.',
+    delete_dev:
+      'Das Löschen hebt die Verknüpfung mit dem Produktionsmandanten automatisch auf. Sein Abo bleibt unverändert.',
+    delete_production:
+      'Das Löschen hebt die Verknüpfung mit dem Entwicklungsmandanten automatisch auf. Für aufbewahrte Nutzer gilt wieder die 90-Tage-Regel.',
+  },
   deletion_card: {
     title: 'LÖSCHEN',
     tenant_deletion: 'Mieter löschen',

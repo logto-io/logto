@@ -68,6 +68,9 @@ export const mockEnvModule = Object.freeze({
   get isDevFeaturesEnabled() {
     return state.isDevFeaturesEnabled;
   },
+  get isTenantLinkingEnabled() {
+    return state.isCloud && state.isDevFeaturesEnabled;
+  },
   get ossSurveyEndpoint() {
     return state.ossSurveyEndpoint;
   },

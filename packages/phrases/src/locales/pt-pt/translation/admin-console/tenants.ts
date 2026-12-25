@@ -187,6 +187,29 @@ const tenants = {
       'Tem acesso apenas de visualização a este inquilino. Peça a um administrador do inquilino se precisar de fazer alterações.',
     hidden: 'Oculto para leitores',
   },
+  linked_tenant: {
+    development: 'Inquilino de desenvolvimento associado',
+    production: 'Inquilino de produção associado',
+    description:
+      'Associe um inquilino de desenvolvimento para manter até 10 utilizadores de teste durante mais de 90 dias.',
+    link: 'Associar',
+    unlink: 'Desassociar',
+    link_title: 'Associar um inquilino de desenvolvimento',
+    link_hint:
+      'Escolha um inquilino de desenvolvimento ainda não associado, numa região pública, do qual seja administrador. Os utilizadores e as definições não serão copiados.',
+    no_tenants: 'Não existem inquilinos de desenvolvimento elegíveis.',
+    unlink_title: 'Desassociar os inquilinos?',
+    unlink_warning:
+      'Desassociar {{tenant}} não elimina utilizadores nem reinicia o prazo de 90 dias. A próxima limpeza poderá eliminar os utilizadores retidos no inquilino de desenvolvimento que tenham sido criados há mais de 90 dias.',
+    convert:
+      'Após a conversão bem-sucedida, este inquilino será desassociado automaticamente. Todos os utilizadores serão mantidos e a subscrição do outro inquilino não será alterada.',
+    cancel:
+      'O cancelamento da subscrição desassocia automaticamente o inquilino de desenvolvimento. A regra de limpeza dos 90 dias volta a aplicar-se aos utilizadores retidos.',
+    delete_dev:
+      'A eliminação deste inquilino desassocia-o automaticamente do inquilino de produção, sem alterar a subscrição deste último.',
+    delete_production:
+      'A eliminação deste inquilino desassocia automaticamente o inquilino de desenvolvimento. A regra de limpeza dos 90 dias volta a aplicar-se aos utilizadores retidos.',
+  },
   deletion_card: {
     title: 'ELIMINAR',
     tenant_deletion: 'Eliminar inquilino',

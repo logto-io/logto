@@ -4053,8 +4053,8 @@ importers:
         specifier: ^29.5.0
         version: 29.6.3
       '@logto/cloud':
-        specifier: 0.2.5-0d968a2
-        version: 0.2.5-0d968a2
+        specifier: 0.2.5-707ff46
+        version: 0.2.5-707ff46
       '@logto/connector-kit':
         specifier: workspace:^
         version: link:../toolkit/connector-kit
@@ -6918,6 +6918,10 @@ packages:
 
   '@logto/cloud@0.2.5-0d968a2':
     resolution: {integrity: sha512-ASImdkf3uNAqy2D41VOT6hXIrQzFp4+grityf9rXNypwcFTzh5hlHUFsaY7+Lt94xGVyjMG7aC2rag4cusEgRQ==}
+    engines: {node: ^22.24.0 || ^24.24.0 || ^26.15.1}
+
+  '@logto/cloud@0.2.5-707ff46':
+    resolution: {integrity: sha512-k+d1yn4/GovthsPWY421y0eUhnBqLveWC2Ufj+f/faCj5VvSpkp57VGuGFpwwVRrA+/hHV5shGhGAkxdmvztjw==}
     engines: {node: ^22.24.0 || ^24.24.0 || ^26.15.1}
 
   '@logto/js@5.1.0':
@@ -18075,6 +18079,12 @@ snapshots:
       jose: 5.9.6
 
   '@logto/cloud@0.2.5-0d968a2':
+    dependencies:
+      '@silverhand/essentials': 2.9.3
+      '@withtyped/server': 0.14.0(zod@3.24.3)
+      zod: 3.24.3
+
+  '@logto/cloud@0.2.5-707ff46':
     dependencies:
       '@silverhand/essentials': 2.9.3
       '@withtyped/server': 0.14.0(zod@3.24.3)
