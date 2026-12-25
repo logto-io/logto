@@ -7,12 +7,15 @@ import { type AllClientMetadata, type KoaContextWithOIDC } from 'oidc-provider';
  */
 const openAiPluginClientIdRegEx = /^https:\/\/chatgpt\.com\/oauth\/[^#/?]+\/client\.json$/;
 
+export const isOpenAiPluginClient = (clientId: string) => openAiPluginClientIdRegEx.test(clientId);
+
 /**
  * Temporary workaround for an OpenAI bug: the document of a plugin client prefers
  * `private_key_jwt`, but the plugin submission dashboard sends token requests without a client
  * assertion, so submitting a plugin fails with `invalid_client`. Treat such a request as coming
- * from a public client, which the document also declares support for. PKCE and refresh token
- * rotation still apply, and a request with an assertion is still verified.
+ * from a public client, which the document also declares support for. PKCE still applies, and a
+ * request with an assertion is still verified. Refresh tokens of these clients rotate on every
+ * refresh, see `rotateRefreshToken` in `init.ts`.
  *
  * This deliberately deviates from CIMD, which requires the assertion. Remove it once OpenAI signs
  * these requests.
@@ -28,10 +31,9 @@ export const getOpenAiPluginClientAuthOverride = (
 ): Optional<AllClientMetadata> => {
   const isUnsignedTokenRequest =
     ctx?.oidc.route === 'token' && ctx.oidc.params?.client_assertion === undefined;
-  const isOpenAiPluginClient = openAiPluginClientIdRegEx.test(clientId);
   const supportsPublicClient = Array.isArray(supportedMethods) && supportedMethods.includes('none');
 
-  if (!isUnsignedTokenRequest || !isOpenAiPluginClient || !supportsPublicClient) {
+  if (!isUnsignedTokenRequest || !isOpenAiPluginClient(clientId) || !supportsPublicClient) {
     return;
   }
 
