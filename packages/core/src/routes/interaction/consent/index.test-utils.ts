@@ -303,6 +303,7 @@ export const createConsentRouteTestSetup =
       upsertConsentedScopes: jest
         .spyOn(userConsentOrganizations, 'upsertConsentedScopes')
         .mockResolvedValue(),
+      findUserConsent: jest.spyOn(userConsentUsers, 'findConsent').mockResolvedValue(null),
       upsertUserConsentedScopes: jest
         .spyOn(userConsentUsers, 'upsertConsentedScopes')
         .mockResolvedValue(),

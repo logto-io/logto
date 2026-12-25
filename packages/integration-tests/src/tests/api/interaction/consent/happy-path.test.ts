@@ -111,6 +111,7 @@ describe('consent api', () => {
     expect(result.user.id).toBe(user.id);
     expect(result.redirectUri).toBe(redirectUri);
     expect(result.missingOIDCScope).toEqual([UserScope.Profile]);
+    expect(result.consentedResourceScopes).toEqual(isDevFeaturesEnabled ? [] : undefined);
 
     await deleteUser(user.id);
   });
@@ -142,11 +143,17 @@ describe('consent api', () => {
 
     const result = await client.send(getConsentInfo);
 
-    expect(
-      result.missingResourceScopes?.find(
-        ({ resource }) => resource.name === ReservedResource.Organization
-      )
-    ).not.toBeUndefined();
+    // Only the legacy response includes the reserved organization resource at the top level.
+    if (isDevFeaturesEnabled) {
+      expect(result.missingResourceScopes).toEqual([]);
+      expect(result.consentedResourceScopes).toEqual([]);
+    } else {
+      expect(
+        result.missingResourceScopes?.find(
+          ({ resource }) => resource.name === ReservedResource.Organization
+        )
+      ).not.toBeUndefined();
+    }
 
     await organizationScopeApi.delete(organizationScope.id);
     await deleteUser(user.id);
