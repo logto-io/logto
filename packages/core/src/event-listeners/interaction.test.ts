@@ -61,7 +61,7 @@ describe('interactionStartedListener', () => {
   it('should log proper interaction started info', async () => {
     testInteractionListener(
       interactionStartedListener,
-      { grant_type: 'authorization_code', code: 'codeValue' },
+      { grant_type: 'authorization_code' },
       'Interaction.Create',
       prompt
     );
@@ -70,7 +70,7 @@ describe('interactionStartedListener', () => {
   it('should log proper interaction ended info', async () => {
     testInteractionListener(
       interactionEndedListener,
-      { grant_type: 'authorization_code', code: 'codeValue' },
+      { grant_type: 'authorization_code' },
       'Interaction.End'
     );
   });

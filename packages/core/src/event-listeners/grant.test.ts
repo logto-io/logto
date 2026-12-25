@@ -1,7 +1,11 @@
 import type { LogKey } from '@logto/schemas';
-import { LogResult, token } from '@logto/schemas';
+import { GrantType, LogResult, token } from '@logto/schemas';
+import { errors } from 'oidc-provider';
 
+import RequestError from '#src/errors/RequestError/index.js';
+import koaAuditLog from '#src/middleware/koa-audit-log.js';
 import { createMockLogContext } from '#src/test-utils/koa-audit-log.js';
+import { MockQueries } from '#src/test-utils/tenant.js';
 import { stringifyError } from '#src/utils/format.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
 
@@ -81,7 +85,7 @@ describe('grantSuccessListener', () => {
 
   it('should log type ExchangeTokenBy when grant type is authorization_code', () => {
     testGrantListener(
-      { grant_type: 'authorization_code', code: 'codeValue' },
+      { grant_type: 'authorization_code' },
       {
         access_token: 'newAccessTokenValue',
         refresh_token: 'newRefreshTokenValue',
@@ -125,7 +129,7 @@ describe('grantSuccessListener', () => {
 
   it('should log type ExchangeTokenBy when grant type is device_code', () => {
     testGrantListener(
-      { grant_type: 'urn:ietf:params:oauth:grant-type:device_code', device_code: 'deviceCode' },
+      { grant_type: 'urn:ietf:params:oauth:grant-type:device_code' },
       { access_token: 'newAccessTokenValue', refresh_token: 'newRefreshTokenValue' },
       'ExchangeTokenBy.DeviceCode',
       [token.TokenType.AccessToken, token.TokenType.RefreshToken]
@@ -200,10 +204,9 @@ describe('grantErrorListener with an unresolved client', () => {
 
   /**
    * Attribution reads the resolved Client and the explicit `client_id` parameter only; an
-   * identifier embedded in authentication material (e.g. `client_assertion.sub`) stays raw in
-   * `params` for forensics.
+   * identifier embedded in authentication material (e.g. `client_assertion.sub`) is not used.
    */
-  it('should keep an assertion-only failure unattributed while params carry the assertion', () => {
+  it('should keep an assertion-only failure unattributed and mask the assertion', () => {
     const params = {
       grant_type: 'authorization_code',
       client_assertion: 'header.payload.signature',
@@ -217,7 +220,7 @@ describe('grantErrorListener with an unresolved client', () => {
       result: LogResult.Error,
       tokenTypes: [],
       error: stringifyError(error),
-      params,
+      params: { ...params, client_assertion: '******' },
     });
   });
 });
@@ -231,7 +234,7 @@ describe('grantErrorListener', () => {
 
   it('should log type ExchangeTokenBy when error occurred', () => {
     testGrantListener(
-      { grant_type: 'authorization_code', code: 'codeValue' },
+      { grant_type: 'authorization_code' },
       {
         access_token: 'newAccessTokenValue',
         refresh_token: 'newRefreshTokenValue',
@@ -245,7 +248,7 @@ describe('grantErrorListener', () => {
 
   it('should log unknown grant when error occurred', () => {
     testGrantListener(
-      { grant_type: 'foo', code: 'codeValue' },
+      { grant_type: 'foo' },
       { access_token: 'newAccessTokenValue' },
       'ExchangeTokenBy.Unknown',
       [token.TokenType.AccessToken],
@@ -322,5 +325,119 @@ describe('grantRevocationListener', () => {
         token.TokenType.DeviceCode,
       ],
     });
+  });
+});
+
+describe('stored token request log entries', () => {
+  const insertLog = jest.fn();
+  const auditLog = koaAuditLog(new MockQueries({ logs: { insertLog } }));
+
+  const deviceCodeParams = {
+    grant_type: GrantType.DeviceCode,
+    client_id: applicationId,
+    device_code: 'raw-device-code',
+  };
+  const authorizationCodeParams = {
+    grant_type: GrantType.AuthorizationCode,
+    client_id: applicationId,
+    redirect_uri: 'https://example.com/callback',
+    code: 'raw-authorization-code',
+    code_verifier: 'raw-code-verifier',
+  };
+  const clientAssertionParams = {
+    grant_type: GrantType.RefreshToken,
+    client_id: cimdClientId,
+    client_assertion: 'raw-client-assertion',
+    client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
+  };
+
+  const storeLog = async (
+    params: Record<string, unknown>,
+    { error, thrownError }: { error?: Error; thrownError?: Error } = {}
+  ): Promise<unknown> => {
+    const ctx = { ...createContextWithRouteParameters(), oidc: { entities, params }, body: {} };
+
+    // @ts-expect-error -- the mock context only has the fields the middleware and listener read
+    const run = auditLog(ctx, async () => {
+      // @ts-expect-error -- partial mock context
+      grantListener(ctx, error);
+
+      if (thrownError) {
+        throw thrownError;
+      }
+    });
+
+    await (thrownError ? expect(run).rejects.toBe(thrownError) : run);
+    expect(insertLog).toHaveBeenCalledTimes(1);
+
+    return insertLog.mock.calls[0]?.[0];
+  };
+
+  afterEach(() => {
+    jest.clearAllMocks();
+  });
+
+  const maskedDeviceCode = { device_code: '******' };
+  const maskedAuthorizationCode = { code: '******', code_verifier: '******' };
+
+  it.each([
+    {
+      name: 'device code success',
+      params: deviceCodeParams,
+      masked: maskedDeviceCode,
+      error: undefined,
+    },
+    {
+      name: 'pending device code poll',
+      params: deviceCodeParams,
+      masked: maskedDeviceCode,
+      error: new errors.AuthorizationPending(),
+    },
+    {
+      name: 'authorization code success',
+      params: authorizationCodeParams,
+      masked: maskedAuthorizationCode,
+      error: undefined,
+    },
+    {
+      name: 'authorization code error',
+      params: authorizationCodeParams,
+      masked: maskedAuthorizationCode,
+      error: new errors.InvalidGrant('authorization code not found'),
+    },
+    {
+      name: 'client assertion error',
+      params: clientAssertionParams,
+      masked: { client_assertion: '******' },
+      error: new errors.InvalidClientAuth('client authentication failed'),
+    },
+  ])('masks only the credentials on $name', async ({ params, masked, error }) => {
+    const originalParams = { ...params };
+    const log = await storeLog(params, { error });
+
+    expect(log).toMatchObject({
+      payload: {
+        result: error ? LogResult.Error : LogResult.Success,
+        params: { ...params, ...masked },
+        ...(error && { error: stringifyError(error) }),
+      },
+    });
+    expect(JSON.stringify(log)).not.toContain('raw-');
+    expect(params).toEqual(originalParams);
+  });
+
+  it('does not show a mask for a parameter that was not sent', async () => {
+    const log = await storeLog({ ...authorizationCodeParams, code_verifier: undefined });
+
+    expect(log).toHaveProperty('payload.params.code', '******');
+    expect(log).not.toHaveProperty('payload.params.code_verifier', '******');
+  });
+
+  it('keeps the code of a request error readable', async () => {
+    const requestError = new RequestError('oidc.invalid_grant');
+    const log = await storeLog(authorizationCodeParams, { thrownError: requestError });
+
+    expect(log).toHaveProperty('payload.error.code', 'oidc.invalid_grant');
+    expect(JSON.stringify(log)).not.toContain('raw-');
   });
 });
