@@ -50,7 +50,7 @@ const withUrl = (
  */
 const flushUpdates = async () =>
   act(async () => {
-    // Nothing to trigger; `act` settles work that is already pending
+    // Call right after the trigger; `act` does not flush React work already scheduled outside it
   });
 
 describe('useProductUpdates', () => {
