@@ -56,13 +56,13 @@ export const removeRevokedAccess = (rows: GrantedAppRow[], action: RevokeAccessA
     return rows.filter((row) => row.applicationId !== action.applicationId);
   }
 
-  return rows.flatMap((row) => {
+  return rows.map((row) => {
     if (row.applicationId !== action.applicationId) {
       return row;
     }
 
     const organizations = row.organizations.filter(({ id }) => id !== action.organizationId);
-    return organizations.length > 0 || row.grantIds.length > 0 ? { ...row, organizations } : [];
+    return { ...row, organizations };
   });
 };
 
