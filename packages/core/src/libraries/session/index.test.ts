@@ -19,17 +19,17 @@ describe('findUserApplicationGrants', () => {
   const findApplicationConsentsByUserId = jest.fn<Promise<UserApplicationConsent[]>, [string]>(
     async () => []
   );
+  const findApplicationsByUserId = jest.fn<
+    Promise<Array<UserApplicationConsent['application']>>,
+    [string]
+  >(async () => []);
 
   const sessionLibrary = createSessionLibrary({
-    applications: { userConsentOrganizations: { findApplicationConsentsByUserId } },
-    oidcModelInstances: {
-      findUserRegisteredApplicationGrants,
-      findUserCimdGrants,
+    applications: {
+      userConsentOrganizations: { findApplicationConsentsByUserId },
+      userConsentUsers: { findApplicationsByUserId },
     },
-    oidcSessionExtensions: {
-      findUserActiveSessionsWithExtensions: jest.fn(async () => []),
-      findUserActiveSessionWithExtension: jest.fn(async () => null),
-    },
+    oidcModelInstances: { findUserRegisteredApplicationGrants, findUserCimdGrants },
   } as unknown as Queries);
 
   const basePayload = {
@@ -56,16 +56,20 @@ describe('findUserApplicationGrants', () => {
     jest.clearAllMocks();
   });
 
-  it('should include organization consents even when no active grants remain', async () => {
-    const wikiConsent = {
-      application: { id: 'app-wiki', name: 'Wiki' },
-      organizations: [{ id: 'org-marketing', name: 'Marketing' }],
-    };
-    findApplicationConsentsByUserId.mockResolvedValueOnce([wikiConsent]);
+  it('should merge consents by app ID and sort by name then ID without active grants', async () => {
+    const organizations = [{ id: 'org-marketing', name: 'Marketing' }];
+    const taskBoard = { application: registeredGrantRow.application, organizations };
+    const wiki = { application: { id: 'app-wiki', name: 'Wiki' }, organizations };
+    const anotherWiki = { id: 'app-another-wiki', name: 'Wiki' };
+    findApplicationConsentsByUserId.mockResolvedValueOnce([taskBoard, wiki]);
+    findApplicationsByUserId.mockResolvedValueOnce([anotherWiki, taskBoard.application]);
 
     await expect(
       sessionLibrary.findUserApplicationGrants('user-alice', 'thirdParty')
-    ).resolves.toEqual({ grants: [], applicationConsents: [wikiConsent] });
+    ).resolves.toEqual({
+      grants: [],
+      applicationConsents: [taskBoard, { application: anotherWiki, organizations: [] }, wiki],
+    });
     expect(findApplicationConsentsByUserId).toHaveBeenCalledWith('user-alice');
     expect(findUserRegisteredApplicationGrants).toHaveBeenCalledWith('user-alice', 'thirdParty');
     expect(findUserCimdGrants).toHaveBeenCalledWith('user-alice');
@@ -89,17 +93,18 @@ describe('findUserApplicationGrants', () => {
     });
   });
 
-  it('should skip CIMD and organization consent queries for the first-party filter', async () => {
+  it('should skip CIMD and consent queries for the first-party filter', async () => {
     await expect(
       sessionLibrary.findUserApplicationGrants('user-alice', 'firstParty')
     ).resolves.toStrictEqual({ grants: [] });
 
     expect(findUserCimdGrants).not.toHaveBeenCalled();
     expect(findApplicationConsentsByUserId).not.toHaveBeenCalled();
+    expect(findApplicationsByUserId).not.toHaveBeenCalled();
     expect(findUserRegisteredApplicationGrants).toHaveBeenCalledWith('user-alice', 'firstParty');
   });
 
-  it('should skip organization consents when dev features are disabled', async () => {
+  it('should skip consent queries when dev features are disabled', async () => {
     setDevFeaturesEnabled(false);
     findUserRegisteredApplicationGrants.mockResolvedValueOnce([registeredGrantRow]);
 
@@ -107,6 +112,7 @@ describe('findUserApplicationGrants', () => {
       sessionLibrary.findUserApplicationGrants('user-alice', 'thirdParty')
     ).resolves.toStrictEqual({ grants: [registeredGrantRow] });
     expect(findApplicationConsentsByUserId).not.toHaveBeenCalled();
+    expect(findApplicationsByUserId).not.toHaveBeenCalled();
   });
 
   it('should throw a server error on an invalid grant payload', async () => {

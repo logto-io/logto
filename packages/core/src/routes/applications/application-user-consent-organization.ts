@@ -1,6 +1,7 @@
-import { ManagementApiScope, Organizations } from '@logto/schemas';
+import { ManagementApiScope, Organizations, PredefinedScope } from '@logto/schemas';
 import { z } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
@@ -12,8 +13,10 @@ export default function applicationUserConsentOrganizationRoutes<T extends Manag
   ...[
     router,
     {
+      provider,
       queries: { applications, users },
       libraries: {
+        session,
         applications: {
           getApplicationEnabledOrganizationConsentScopes,
           validateThirdPartyApplicationById,
@@ -23,12 +26,12 @@ export default function applicationUserConsentOrganizationRoutes<T extends Manag
     },
   ]: RouterInitArgs<T>
 ) {
-  // Allow application level user consent organization management
   const params = Object.freeze({ id: z.string().min(1), userId: z.string().min(1) } as const);
-  const pathname = '/applications/:id/users/:userId/consent-organizations';
+  const userPath = '/applications/:id/users/:userId';
+  const organizationPath = `${userPath}/consent-organizations`;
 
   // Guard application exists and is a third party application
-  router.use(pathname, koaGuard({ params: z.object(params) }), async (ctx, next) => {
+  router.use(userPath, koaGuard({ params: z.object(params) }), async (ctx, next) => {
     const { id, userId } = ctx.guard.params;
 
     await validateThirdPartyApplicationById(id);
@@ -39,8 +42,24 @@ export default function applicationUserConsentOrganizationRoutes<T extends Manag
     return next();
   });
 
+  // DEV: Incremental organization consent
+  if (EnvSet.values.isDevFeaturesEnabled) {
+    router.delete(
+      `${userPath}/consent`,
+      koaManagementApiPermission(PredefinedScope.All),
+      koaGuard({ params: z.object(params), status: [204, 404, 422, 500] }),
+      async (ctx, next) => {
+        const { id, userId } = ctx.guard.params;
+        await session.revokeUserApplication(provider, userId, id);
+
+        ctx.status = 204;
+        return next();
+      }
+    );
+  }
+
   router.get(
-    pathname,
+    organizationPath,
     koaManagementApiPermission(ManagementApiScope.ReadApplications),
     koaPagination(),
     koaGuard({
@@ -70,7 +89,7 @@ export default function applicationUserConsentOrganizationRoutes<T extends Manag
   );
 
   router.put(
-    pathname,
+    organizationPath,
     koaGuard({
       params: z.object(params),
       body: z.object({ organizationIds: z.string().min(1).array() }),
@@ -101,7 +120,7 @@ export default function applicationUserConsentOrganizationRoutes<T extends Manag
   );
 
   router.post(
-    pathname,
+    organizationPath,
     koaGuard({
       params: z.object(params),
       body: z.object({ organizationIds: z.string().min(1).array().nonempty() }),
@@ -133,7 +152,7 @@ export default function applicationUserConsentOrganizationRoutes<T extends Manag
   );
 
   router.delete(
-    `${pathname}/:organizationId`,
+    `${organizationPath}/:organizationId`,
     koaGuard({
       params: z.object({
         ...params,
