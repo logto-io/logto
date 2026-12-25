@@ -1,5 +1,6 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
+
 import Checkbox from '@/ds-components/Checkbox';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import type { DataEntry } from '../type';
 

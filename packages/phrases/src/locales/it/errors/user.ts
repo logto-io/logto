@@ -75,6 +75,8 @@ const user = {
   identity_not_exists_in_current_user:
     "L'identità specificata non esiste nell'account utente corrente. Si prega di collegare l'identità prima di procedere.",
   passkey_preferred: "Crea una passkey per semplificare l'accesso.",
+  retention_requires_dev_tenant: 'Puoi conservare gli utenti solo in un tenant di sviluppo.',
+  retention_limit_exceeded: 'Puoi conservare fino a {{limit}} utenti per ogni tenant di sviluppo.',
 };
 
 export default Object.freeze(user);

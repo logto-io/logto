@@ -40,12 +40,14 @@ flowchart TD
 | --- | --- | --- | --- | --- | --- |
 | 0. Captcha | Runs | Runs | Runs | Runs | Runs, then resets password & exits |
 | 1. Requested ACR pre-check | `guardFirstFactor()` | `guardUnreachableRequestedAcr()` | `guardFirstFactor()` / `guardUnreachableRequestedAcr()` | `guardFirstFactor()` | Skipped (exited) |
-| 2. Sign-in MFA verification | Runs | Skipped | Sign-in: skipped unless requested `mfa` ACR unmet; register: skipped | Skipped unless requested `mfa` ACR unmet | Skipped (exited) |
+| 2. Sign-in MFA verification | Runs | Skipped | Sign-in: skipped with `bypassMfa` on unless requested `mfa` ACR unmet, runs with it off; register: skipped | Skipped unless requested `mfa` ACR unmet | Skipped (exited) |
 | 3. Mandatory profile | Runs | Runs | Skipped | Runs | Skipped (exited) |
 | 4. Passkey prompt | Runs | Runs | Skipped | Runs | Skipped (exited) |
-| 5. MFA enrollment (5a–5d) | Runs | Runs | Skipped unless requested `mfa` ACR unmet or requested enrollment applies | Runs | Skipped (exited) |
+| 5. MFA enrollment (5a–5d) | Runs | Runs | Skipped with `bypassMfa` on unless requested `mfa` ACR unmet or requested enrollment applies, runs with it off | Runs | Skipped (exited) |
 | 6. Trusted device opt-in | Runs (if eligible MFA proof) | Runs (if eligible MFA proof) | Runs (if eligible MFA proof) | Runs (if eligible MFA proof) | Skipped (exited) |
 | 7. Final requested ACR | Runs | Runs | Runs | Runs | Skipped (exited) |
+
+Enterprise SSO connectors with `bypassMfa` on exempt Gates 2 and 5 when the verified SSO record identified or created the user, and allow that user to bind a new factor on sign-in. Requested MFA or enrollment still applies. When the SSO identity is linked, or about to be linked on submission, through another connector, that connector must have `bypassMfa` on too. An identity not linked to the user yet also depends on the connectors of the user's other identities of the same issuer. With `bypassMfa` off, the tenant's MFA policy applies as it does to other sign-in methods. The setting is not stored in the interaction, so a change applies from the next request.
 
 Social connectors with `skipMfa` enabled exempt Gates 2 and 5 only when the verified social record identified or created the user. Explicit user or organization requirements, triggered adaptive MFA, and requested MFA or enrollment still apply. The exemption does not authorize binding a new factor, issue a trusted-device credential, or raise the ACR. Linking a social identity does not grant the exemption.
 

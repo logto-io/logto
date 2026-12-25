@@ -107,6 +107,9 @@ export const customRoutes: Readonly<RouteDictionary> = Object.freeze({
   // ID token config
   'get /configs/id-token': 'GetIdTokenConfig',
   'put /configs/id-token': 'UpsertIdTokenConfig',
+  // Built-in demo apps
+  'get /configs/demo-apps': 'GetDemoAppsConfig',
+  'put /configs/demo-apps': 'UpdateDemoAppsConfig',
   // OIDC conformance config
   'get /configs/oidc-conformance': 'GetOidcConformanceConfig',
   'patch /configs/oidc-conformance': 'UpdateOidcConformanceConfig',

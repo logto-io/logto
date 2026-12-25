@@ -12,6 +12,7 @@ import { mockResource } from '#src/__mocks__/index.js';
 import {
   buildIncrementalConsentResourceScopesToGrant,
   computeOrganizationConsentScopes,
+  getApprovedUserResourceScopes,
   getRequestedResourceIndicators,
   getValidRequestedOrganizationScopes,
   parseRequestedScopes,
@@ -293,9 +294,35 @@ describe('organization consent scope helpers', () => {
     });
   });
 
-  it('merges personal missing scopes and current valid requested org scopes into Grant without empty entries', () => {
+  it('does not grant user-level access when the same scope was shown only for an organization', () => {
+    const approvedScopes = { user: {}, organization: { [apiOne.indicator]: ['read:project'] } };
+    const userResourceScopes = getApprovedUserResourceScopes(
+      [{ resource: apiOne, scopes: [readProjectScope] }],
+      approvedScopes.user
+    );
+    const requestedOrgScopes = toConsentedOrganizationScopePayload(
+      getValidRequestedOrganizationScopes({
+        enabledConfig,
+        requestedScopes: ['read:project'],
+        requestedResourceIndicators: new Set([apiOne.indicator]),
+        approvedScopes: approvedScopes.organization,
+      })
+    );
+
+    // The shared Grant would look identical if both sections had approved read:project.
+    expect(userResourceScopes).toEqual([]);
+    expect(requestedOrgScopes.resourceScopes).toEqual(approvedScopes.organization);
+    expect(
+      buildIncrementalConsentResourceScopesToGrant({
+        userResourceScopes,
+        requestedOrgScopes,
+      })
+    ).toEqual(approvedScopes.organization);
+  });
+
+  it('merges user-level and organization scopes into the Grant without empty entries', () => {
     const result = buildIncrementalConsentResourceScopesToGrant({
-      personalMissingResourceScopes: [
+      userResourceScopes: [
         {
           resource: { id: apiOne.id, name: apiOne.name, indicator: apiOne.indicator },
           scopes: [

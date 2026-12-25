@@ -24,7 +24,7 @@ const errors = {
     'Está a criar uma nova função interna que é proibida pelo Logto. Tente outro nome que não comece com "#internal:".',
   should_be_an_integer: 'Deve ser um inteiro.',
   number_should_be_between_inclusive:
-    'Então o número deve estar entre {{min}} e {{max}} (ambos inclusivos).',
+    'O número deve estar entre {{min}} e {{max}} (ambos inclusivos).',
 };
 
 export default Object.freeze(errors);

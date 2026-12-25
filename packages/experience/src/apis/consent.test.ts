@@ -39,17 +39,22 @@ describe('consent API client', () => {
     });
   });
 
-  it('sends organizationConsent when provided', async () => {
+  it('sends both sections with incremental consent', async () => {
     mockedPost.mockReturnValueOnce({
       json: jest.fn().mockResolvedValueOnce({ redirectTo: 'https://example.com/callback' }),
     });
 
-    await consent('org_1', { organizationConsent: true });
+    const approvedScopes = {
+      user: {},
+      organization: { 'https://api.projects.example.com': ['read:project'] },
+    };
+    await consent('org_1', { organizationConsent: true, approvedScopes });
 
     expect(mockedPost).toHaveBeenCalledWith('/api/interaction/consent', {
       json: {
         organizationIds: ['org_1'],
         organizationConsent: true,
+        approvedScopes,
       },
     });
   });
@@ -59,12 +64,16 @@ describe('consent API client', () => {
       json: jest.fn().mockResolvedValueOnce({ redirectTo: 'https://example.com/callback' }),
     });
 
-    await consent(undefined, { organizationConsent: true });
+    await consent(undefined, {
+      organizationConsent: true,
+      approvedScopes: { user: {}, organization: {} },
+    });
 
     expect(mockedPost).toHaveBeenCalledWith('/api/interaction/consent', {
       json: {
         organizationIds: undefined,
         organizationConsent: true,
+        approvedScopes: { user: {}, organization: {} },
       },
     });
   });

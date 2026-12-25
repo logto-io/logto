@@ -76,6 +76,9 @@ const user = {
   identity_not_exists_in_current_user:
     'Określona tożsamość nie istnieje w bieżącym koncie użytkownika. Proszę połączyć tożsamość przed kontynuowaniem.',
   passkey_preferred: 'Utwórz klucz dostępu, aby uprościć proces logowania.',
+  retention_requires_dev_tenant: 'Użytkowników można zachować tylko w dzierżawie deweloperskiej.',
+  retention_limit_exceeded:
+    'W każdej dzierżawie deweloperskiej można zachować maksymalnie {{limit}} użytkowników.',
 };
 
 export default Object.freeze(user);

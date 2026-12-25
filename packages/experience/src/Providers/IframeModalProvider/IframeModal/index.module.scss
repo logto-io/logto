@@ -8,7 +8,7 @@
 .modal {
   z-index: 101;
   position: absolute;
-  inset: 0;
+  inset: var(--development-tenant-notification-height, 0) 0 0;
   overflow: auto;
 }
 

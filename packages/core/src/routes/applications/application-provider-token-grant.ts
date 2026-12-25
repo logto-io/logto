@@ -7,7 +7,6 @@ import {
 } from '@logto/schemas';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import koaAuditLog from '#src/middleware/koa-audit-log.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
@@ -18,11 +17,6 @@ import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 export default function applicationProviderTokenGrantRoutes<T extends ManagementApiRouter>(
   ...[router, { queries, connectors }]: RouterInitArgs<T>
 ) {
-  // Management API retrieval of stored provider access tokens.
-  if (!EnvSet.values.isDevFeaturesEnabled) {
-    return;
-  }
-
   const grants = queries.applicationProviderTokenGrants;
   const collection = '/applications/:applicationId/provider-token-grants';
   const member = collection + '/:connectorId';

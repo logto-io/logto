@@ -14,9 +14,11 @@ import {
 import { generateStandardId } from '@logto/shared';
 import { conditional } from '@silverhand/essentials';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import {
   assertSsoIdentityMatchesConnector,
+  doOtherSsoConnectorsBypassMfa,
   getSsoAuthorizationUrl,
   isEmailInSsoConnectorDomains,
   verifySsoIdentity,
@@ -219,6 +221,46 @@ export class EnterpriseSsoVerification
           ...conditional(avatar && { avatar }),
         }
       : {};
+  }
+
+  /**
+   * Whether the user skips Logto MFA with this identity. OIDC connectors can share an issuer, so
+   * when the identity was linked through another connector, both have to bypass MFA.
+   *
+   * @param profile The profile of the interaction. When it holds an SSO identity to link on
+   * submission, the connector of that identity has to bypass MFA as well.
+   */
+  async shouldSkipMfa(
+    user: User,
+    { enterpriseSsoIdentity }: Pick<InteractionProfile, 'enterpriseSsoIdentity'>
+  ): Promise<boolean> {
+    // The enterprise SSO MFA bypass setting is still in development. Without dev features every
+    // connector bypasses MFA.
+    if (!EnvSet.values.isDevFeaturesEnabled) {
+      return true;
+    }
+
+    const { bypassMfa } = await this.getConnectorData();
+
+    if (!bypassMfa || !this.issuer || !this.enterpriseSsoUserInfo) {
+      return false;
+    }
+
+    const linkedIdentity = await this.queries.userSsoIdentities.findUserSsoIdentityBySsoIdentityId(
+      this.issuer,
+      this.enterpriseSsoUserInfo.id
+    );
+
+    return doOtherSsoConnectorsBypassMfa(
+      { queries: this.queries, libraries: this.libraries },
+      {
+        connectorId: this.connectorId,
+        issuer: this.issuer,
+        userId: user.id,
+        linkedIdentity,
+        stagedConnectorId: enterpriseSsoIdentity?.ssoConnectorId,
+      }
+    );
   }
 
   getTokenSetSecret(): EnterpriseSsoConnectorTokenSetSecret | undefined {

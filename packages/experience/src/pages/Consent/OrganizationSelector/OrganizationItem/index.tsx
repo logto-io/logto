@@ -1,11 +1,11 @@
 import { type ConsentInfoResponse } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import CheckMark from '@/assets/icons/check-mark.svg?react';
 import OrganizationIcon from '@/assets/icons/organization-icon.svg?react';
-import { onKeyDownHandler } from '@/shared/utils/a11y';
 
 import styles from './index.module.scss';
 

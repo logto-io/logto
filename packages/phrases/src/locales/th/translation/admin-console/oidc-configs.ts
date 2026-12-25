@@ -13,6 +13,13 @@ const oidc_configs = {
   updated_at_in_seconds: 'ส่งคืน `updated_at` ในหน่วยวินาที',
   updated_at_in_seconds_description:
     'ส่งคืน `updated_at` เป็นจำนวนวินาทีที่ผ่านไปนับจาก Unix epoch ตามข้อกำหนดของ OIDC เมื่อการตั้งค่านี้ปิดอยู่ Logto จะใช้รูปแบบเดิมที่มีหน่วยเป็นมิลลิวินาที การเปลี่ยนการตั้งค่านี้ยังส่งผลต่อแอป SAML ที่แมป `updated_at` ด้วย',
+  demo_apps_card_title: 'แอปสาธิตในตัว',
+  enable_demo_apps: 'เปิดใช้แอปสาธิต',
+  demo_apps_description:
+    'อนุญาตให้ผู้ใช้ทดลองเข้าสู่ระบบในหน้าตัวอย่างแบบสดและทดสอบขั้นตอนการอนุญาตอุปกรณ์ เมื่อปิดตัวเลือกนี้ หน้าสาธิตทั้งสองหน้าและไคลเอนต์ OIDC ของแต่ละหน้าจะถูกปิดใช้งาน',
+  demo_apps_disabled_tip: 'แอปสาธิตถูกปิดใช้งานสำหรับเทนแนนต์นี้',
+  demo_apps_settings: 'ไปที่การตั้งค่า',
+  demo_apps_disabled: 'ไม่สามารถดูตัวอย่างแบบสดได้เนื่องจากปิดใช้งานแอปสาธิตสำหรับเทนแนนต์นี้',
 };
 
 export default Object.freeze(oidc_configs);

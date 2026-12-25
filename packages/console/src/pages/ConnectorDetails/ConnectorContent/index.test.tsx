@@ -1,18 +1,25 @@
 import { ConnectorConfigFormItemType, ConnectorType } from '@logto/connector-kit';
+import resources from '@logto/phrases';
 import { type ConnectorResponse } from '@logto/schemas';
 import { assert } from '@silverhand/essentials';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import i18next from 'i18next';
 import { MemoryRouter } from 'react-router-dom';
 
 import { AppDataContext } from '@/contexts/AppDataProvider';
-import { createMockConnectorFactory, emailSyncSwitch } from '@/test-utils/connector';
+import {
+  createMockConnectorFactory,
+  emailSyncSwitch,
+  getEmailSyncField,
+  loadConnectorTranslations,
+} from '@/test-utils/connector';
 import { type EnvTestUtils } from '@/test-utils/env';
 
 import ConnectorContent from '.';
 
 const mockUseApi = jest.fn();
 const mockIsReadOnly = jest.fn(() => false);
-const warning = 'admin_console.connector_details.email_sync_warning';
+const warning = resources.en.translation.admin_console.connector_details.email_sync_warning;
 
 jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
@@ -31,11 +38,12 @@ jest.mock('@/components/ConnectorForm/GoogleOneTapCard', () => ({
   __esModule: true,
   default: () => null,
 }));
-jest.mock('@/components/ConnectorForm/BasicForm', () => ({
+jest.mock('@/components/ImageInputs', () => ({
   __esModule: true,
   default: () => null,
 }));
-jest.mock('@/ds-components/CodeEditor', () => ({ __esModule: true, default: () => null }));
+jest.mock('react-syntax-highlighter', () => ({ PrismAsyncLight: () => null }));
+jest.mock('react-syntax-highlighter/dist/esm/styles/prism', () => ({ a11yDark: {} }));
 jest.mock('../SmsSummary', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/cloud/hooks/use-cloud-api', () => ({}));
 
@@ -97,13 +105,28 @@ const renderConnector = (connector: ConnectorResponse) => {
   };
 };
 
-const getEmailSyncSwitch = () => screen.getByRole<HTMLInputElement>('checkbox');
+const getEmailSyncSwitch = (label: string = emailSyncSwitch.label) =>
+  getEmailSyncField(label).getByRole<HTMLInputElement>('checkbox');
 const changeClientId = () => {
   fireEvent.change(screen.getByPlaceholderText('Client ID'), { target: { value: 'new-id' } });
 };
 
+beforeAll(loadConnectorTranslations);
+
 beforeEach(() => {
   mockIsReadOnly.mockReturnValue(false);
+});
+
+afterEach(async () => {
+  await i18next.changeLanguage('en');
+});
+
+it('shows email sync between profile sync and Skip MFA', () => {
+  renderConnector(createMockConnector({ config: { disableEmailSync: false } }));
+  const field = screen.getByText(emailSyncSwitch.label).closest('.field');
+  expect(field?.previousElementSibling?.textContent).toContain('sync_profile');
+  expect(field?.nextElementSibling?.textContent).toContain('skip_mfa.title');
+  expect(field?.contains(screen.getByText(warning))).toBe(true);
 });
 
 it('restores the warning state on discard', () => {
@@ -136,6 +159,25 @@ it('restores a missing email sync choice on discard and keeps it absent on save'
   expect(body.config).toStrictEqual({ clientId: 'new-id' });
 });
 
+it('keeps a missing email sync choice across language changes', async () => {
+  const saveAndReload = renderConnector(
+    createMockConnector({ connectorId: 'amazon-universal', config: { clientId: 'original' } })
+  );
+  await act(async () => {
+    await i18next.changeLanguage('zh-CN');
+  });
+  expect(getEmailSyncSwitch('禁用电子邮件同步').checked).toBe(false);
+  expect(screen.getByText(/电子邮件同步已开启/)).toBeTruthy();
+  await act(async () => {
+    await i18next.changeLanguage('en');
+  });
+  expect(screen.getByText('Disable Email Sync')).toBeTruthy();
+  expect(screen.getByText(/Turn this on.*user profile/)).toBeTruthy();
+  changeClientId();
+  const body = await saveAndReload();
+  expect(body.config).toStrictEqual({ clientId: 'new-id' });
+});
+
 it('warns read-only members without enabling the switch', () => {
   mockIsReadOnly.mockReturnValue(true);
   renderConnector(createMockConnector({ config: { disableEmailSync: false } }));
@@ -160,13 +202,69 @@ it('follows the visibility of a conditional switch', () => {
   expect(screen.getByText(warning)).toBeTruthy();
 });
 
+it('shows the matching email sync switch when a custom connector defines alternatives', async () => {
+  const saveAndReload = renderConnector(
+    createMockConnector({
+      config: { clientId: 'original', disableEmailSync: false },
+      formItems: [
+        clientIdField,
+        {
+          ...emailSyncSwitch,
+          showConditions: [{ targetKey: 'clientId', expectValue: 'original' }],
+        },
+        {
+          ...emailSyncSwitch,
+          label: 'Alternative email sync',
+          showConditions: [{ targetKey: 'clientId', expectValue: 'new-id' }],
+        },
+      ],
+    })
+  );
+  expect(getEmailSyncSwitch().checked).toBe(false);
+  expect(screen.queryByText('Alternative email sync')).toBeNull();
+  changeClientId();
+  expect(screen.queryByText(emailSyncSwitch.label)).toBeNull();
+  fireEvent.click(getEmailSyncSwitch('Alternative email sync'));
+  const body = await saveAndReload();
+  expect(body.config).toStrictEqual({ clientId: 'new-id', disableEmailSync: true });
+  expect(getEmailSyncSwitch('Alternative email sync').checked).toBe(true);
+});
+
+it('keeps the JSON editor when form metadata is absent', async () => {
+  const saveAndReload = renderConnector(
+    createMockConnector({ formItems: undefined, config: { clientId: 'original' } })
+  );
+  expect(screen.queryByText(emailSyncSwitch.label)).toBeNull();
+  expect(screen.queryByText(warning)).toBeNull();
+  fireEvent.change(screen.getByDisplayValue(/original/), {
+    target: { value: '{"clientId":"new-id"}' },
+  });
+  const body = await saveAndReload();
+  expect(body.config).toStrictEqual({ clientId: 'new-id' });
+});
+
+it.each([ConnectorType.Email, ConnectorType.Sms])(
+  'keeps a same-key switch in %s parameters',
+  (type) => {
+    renderConnector(createMockConnector({ type }));
+    expect(getEmailSyncSwitch().closest('.responsiveWrapper')?.textContent).toContain(
+      'Parameter configuration'
+    );
+    expect(screen.queryByText(warning)).toBeNull();
+  }
+);
+
 it('ignores a visible text field with the same key', () => {
   renderConnector(
     createMockConnector({
-      formItems: [{ ...emailSyncSwitch, type: ConnectorConfigFormItemType.Text }],
+      formItems: [
+        { ...emailSyncSwitch, type: ConnectorConfigFormItemType.Text, placeholder: 'Custom' },
+      ],
     })
   );
-  expect(screen.getByRole('textbox')).toBeTruthy();
+  expect(
+    screen.getByPlaceholderText('Custom').closest('.responsiveWrapper')?.textContent
+  ).toContain('Parameter configuration');
   expect(screen.queryByText(warning)).toBeNull();
 });
 

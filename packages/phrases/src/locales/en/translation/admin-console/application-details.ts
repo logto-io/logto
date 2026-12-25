@@ -79,10 +79,10 @@ const application_details = {
     'When enabled, Logto will always issue refresh tokens, regardless of whether `prompt=consent` is presented in the authentication request. However, this practice is discouraged unless necessary, as it is not compatible with OpenID Connect and may potentially cause issues.',
   refresh_token_ttl: 'Refresh token time to live (TTL) in days',
   refresh_token_ttl_tip:
-    'The duration for which a refresh token can be used to request new access tokens before it expires and becomes invalid. Token requests will extend the TTL of the refresh token to this value.',
+    'The duration for which a refresh token can be used to request new access tokens before it expires and becomes invalid.',
   grant_ttl: 'Grant time to live (TTL) in days',
   grant_ttl_tip:
-    'The maximum duration a user authorization grant stays valid for this application, even when refresh token rotation is enabled. Applies to new grants only—shortening it does not shorten or revoke existing grants. Effective refresh token lifetime is bounded by whichever occurs first: Grant TTL, Refresh Token TTL, session binding, or explicit revocation. Grant TTL does not enforce periodic interactive reauthentication while an active browser OIDC session exists.',
+    'The maximum duration a user authorization grant stays valid for this application, even with refresh token rotation enabled. Applies to new grants only; leave blank to use the 180-day default. <a>Learn more</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'For single-page applications, refresh token rotation does not extend expiration, so refresh tokens still expire after the refresh token TTL.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:
@@ -187,6 +187,10 @@ const application_details = {
     app_level_sie: 'App-level sign-in experience',
     app_level_sie_switch:
       'Enable the app-level sign-in experience and set up app-specific branding. If disabled, the omni sign-in experience will be used.',
+    app_level_sie_switch_with_terms:
+      'Enable the app-level sign-in experience to customize branding and terms for this app. If disabled, the omni sign-in experience will be used.',
+    app_level_sie_no_overrides:
+      'Customize at least one setting below to save. To use the omni sign-in experience, turn off this switch.',
     more_info: 'More info',
     more_info_description: 'Offer users more details about your application on the consent screen.',
     display_name: 'Display name',
@@ -196,6 +200,12 @@ const application_details = {
     brand_color_dark: 'Brand color (dark)',
     terms_of_use_url: 'Application terms of use URL',
     privacy_policy_url: 'Application privacy policy URL',
+    terms_and_privacy: 'Terms & privacy',
+    terms_and_privacy_description:
+      'Customize the terms of use and privacy policy links for this app. If left empty, the omni sign-in experience settings will be used.',
+    use_omni_agree_to_terms_policy: 'Use omni sign-in experience setting',
+    agree_to_terms_policy_description:
+      "This policy applies only when this app's sign-in or registration page is shown. Users with an existing session may be signed in without being prompted to agree again.",
   },
   permissions: {
     name: 'Permissions',

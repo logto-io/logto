@@ -6,6 +6,7 @@ import type { WithAuthContext } from '#src/middleware/koa-auth/index.js';
 import type { WithEmailI18nContext } from '#src/middleware/koa-email-i18n.js';
 import type { WithI18nContext } from '#src/middleware/koa-i18next.js';
 import type { WithHookContext } from '#src/middleware/koa-management-api-hooks.js';
+import type { WithTenantTag } from '#src/middleware/koa-tenant-guard.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 
 import { type WithAccountCenterContext } from './account/middlewares/koa-account-center.js';
@@ -19,6 +20,7 @@ export type ManagementApiRouterContext = WithAuthContext &
   WithLogContext &
   WithI18nContext &
   WithHookContext &
+  WithTenantTag &
   ExtendableContext;
 
 export type ManagementApiRouter = Router<unknown, ManagementApiRouterContext>;

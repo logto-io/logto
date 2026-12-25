@@ -1,9 +1,9 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 
 import CaretExpandedIcon from '@/assets/icons/caret-expanded.svg?react';
 import Card from '@/ds-components/Card';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import styles from './index.module.scss';
 

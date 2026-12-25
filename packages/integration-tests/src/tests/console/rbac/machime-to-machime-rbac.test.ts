@@ -87,7 +87,7 @@ describe('M2M RBAC', () => {
     it('create permission for api resource', async () => {
       await expectToClickNavTab(page, 'Permissions');
 
-      await expect(page).toClick('div[class$=filter] button[class$=createButton] span', {
+      await expect(page).toClick('div[class$=filter] button span', {
         text: 'Create permission',
       });
 

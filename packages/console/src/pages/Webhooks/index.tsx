@@ -106,7 +106,7 @@ function Webhooks() {
           {
             title: <DynamicT forKey="webhooks.table.events" />,
             dataIndex: 'events',
-            colSpan: 7,
+            colSpan: 6,
             render: ({ event, events }) => {
               const eventArray = conditional(events.length > 0 && events) ?? [event];
               return eventArray.join(' / ');
@@ -129,7 +129,7 @@ function Webhooks() {
           {
             title: <DynamicT forKey="webhooks.table.requests" />,
             dataIndex: 'Requests',
-            colSpan: 2,
+            colSpan: 3,
             render: ({ enabled, executionStats: { requestCount } }) => {
               return (
                 <div className={styles.requests}>

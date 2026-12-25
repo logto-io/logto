@@ -80,10 +80,10 @@ const application_details = {
     'Al habilitar esta configuración, Logto siempre emitirá Tokens de Refresco, independientemente de si se presenta o no “prompt=consent” en la solicitud de autenticación. Sin embargo, esta práctica no está recomendada a menos que sea necesario, ya que no es compatible con OpenID Connect y puede causar problemas potenciales.',
   refresh_token_ttl: 'Tiempo de vida útil del Token de refresco (TTL) en días',
   refresh_token_ttl_tip:
-    'La duración durante la cual un token de refresco puede ser utilizado para solicitar nuevos tokens de acceso antes de que expire y se vuelva inválido. Las solicitudes de tokens extenderán el TTL del token de refresco a este valor.',
+    'La duración durante la cual un token de refresco puede ser utilizado para solicitar nuevos tokens de acceso antes de que expire y se vuelva inválido.',
   grant_ttl: 'Tiempo de vida (TTL) de la concesión en días',
   grant_ttl_tip:
-    'La duración máxima durante la cual una concesión de autorización de usuario permanece válida para esta aplicación, incluso cuando la rotación de tokens de refresco está habilitada. Se aplica solo a nuevas concesiones: acortarla no acorta ni revoca las concesiones existentes. La vida útil efectiva del token de refresco está limitada por lo que ocurra primero: TTL de la concesión, TTL del token de refresco, vinculación a la sesión o revocación explícita. El TTL de la concesión no exige una reautenticación interactiva periódica mientras exista una sesión OIDC activa en el navegador.',
+    'La duración máxima durante la cual una concesión de autorización de usuario permanece válida para esta aplicación, incluso con la rotación de tokens de refresco habilitada. Se aplica solo a nuevas concesiones; déjelo en blanco para usar el valor predeterminado de 180 días. <a>Más información</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'Para aplicaciones de una sola página, la rotación de tokens de refresco no extiende la expiración, por lo que los tokens de refresco siguen expirando tras el TTL del token de refresco.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:
@@ -186,13 +186,17 @@ const application_details = {
   branding: {
     name: 'Marca',
     description:
-      'Personaliza el nombre y el logotipo de tu aplicación en la pantalla de consentimiento.',
+      'Personaliza el logotipo de la aplicación y el color de la marca para la experiencia de inicio de sesión a nivel de aplicación.',
     description_third_party:
       'Personaliza el nombre y el logotipo de exhibición de tu aplicación en la pantalla de consentimiento.',
     app_logo: 'Logotipo de la aplicación',
     app_level_sie: 'Experiencia de inicio de sesión a nivel de aplicación',
     app_level_sie_switch:
       'Habilita la experiencia de inicio de sesión a nivel de aplicación y configura el branding específico de la aplicación. Si está deshabilitado, se utilizará la experiencia de inicio de sesión omni.',
+    app_level_sie_switch_with_terms:
+      'Habilita la experiencia de inicio de sesión a nivel de aplicación para personalizar el branding y los términos de esta aplicación. Si está deshabilitado, se utilizará la experiencia de inicio de sesión omni.',
+    app_level_sie_no_overrides:
+      'Personaliza al menos una opción a continuación para guardar. Para usar la experiencia de inicio de sesión omni, desactiva este interruptor.',
     more_info: 'Más información',
     more_info_description:
       'Ofrece a los usuarios más detalles sobre tu aplicación en la pantalla de consentimiento.',
@@ -203,6 +207,13 @@ const application_details = {
     brand_color_dark: 'Color de la marca (oscuro)',
     terms_of_use_url: 'URL de Términos de Uso de la Aplicación',
     privacy_policy_url: 'URL de Política de Privacidad de la Aplicación',
+    terms_and_privacy: 'Términos y privacidad',
+    terms_and_privacy_description:
+      'Personaliza los enlaces de términos de uso y política de privacidad de esta aplicación. Si se deja vacío, se utilizará la configuración de la experiencia de inicio de sesión omni.',
+    use_omni_agree_to_terms_policy:
+      'Usar la configuración de la experiencia de inicio de sesión omni',
+    agree_to_terms_policy_description:
+      'Esta política solo se aplica cuando se muestra la página de inicio de sesión o de registro de esta aplicación. Es posible que los usuarios con una sesión existente inicien sesión sin que se les pida que acepten de nuevo.',
   },
   permissions: {
     name: 'Permisos',

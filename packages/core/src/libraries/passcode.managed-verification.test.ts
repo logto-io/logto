@@ -1,4 +1,3 @@
-import { defaultConnectorMethods } from '@logto/cli/lib/connector/index.js';
 import {
   ConnectorError,
   ConnectorErrorCodes,
@@ -54,7 +53,6 @@ const phone = '12345678901';
 const code = '123456';
 
 const createManagedConnector = (id: string) => ({
-  ...defaultConnectorMethods,
   type: ConnectorType.Sms,
   metadata: mockMetadata,
   dbEntry: { ...mockConnector, id },

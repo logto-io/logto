@@ -255,6 +255,12 @@
       gap: _.unit(4);
     }
   }
+
+  @container (max-width: 480px) {
+    .borderBox {
+      flex-wrap: wrap;
+    }
+  }
 }
 
 .privateCloudIcon {

@@ -9,6 +9,7 @@ import {
 } from '@logto/schemas';
 import { format } from 'date-fns';
 import { useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
@@ -37,6 +38,61 @@ type PasskeyInfo = {
   lastUsedAt?: string;
 };
 
+type RenamePasskeyFormFields = {
+  passkeyName: string;
+};
+
+type RenamePasskeyModalProps = {
+  readonly initialName: string;
+  readonly onSubmit: (name: string) => Promise<void>;
+  readonly onCancel: () => void;
+};
+
+const RenamePasskeyModal = ({ initialName, onSubmit, onCancel }: RenamePasskeyModalProps) => {
+  const { control, handleSubmit } = useForm<RenamePasskeyFormFields>({
+    defaultValues: {
+      passkeyName: initialName,
+    },
+  });
+
+  const handleConfirm = handleSubmit(async ({ passkeyName }) => {
+    const trimmedName = passkeyName.trim();
+    if (!trimmedName) {
+      return;
+    }
+
+    await onSubmit(trimmedName);
+  });
+
+  return (
+    <ConfirmModal
+      isOpen
+      title="account_center.passkey.rename_passkey"
+      confirmText="action.save"
+      onConfirm={() => {
+        void handleConfirm();
+      }}
+      onCancel={onCancel}
+    >
+      <div className={styles.editModalContent}>
+        <DynamicT forKey="account_center.passkey.rename_description" />
+        <Controller
+          control={control}
+          name="passkeyName"
+          render={({ field }) => (
+            <InputField
+              {...field}
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- Focus passkey name input when opening the rename modal.
+              autoFocus
+              required={false}
+            />
+          )}
+        />
+      </div>
+    </ConfirmModal>
+  );
+};
+
 const formatDate = (dateString: string, language: string): string =>
   format(new Date(dateString), 'PPP', { locale: getDateFnsLocale(language) });
 
@@ -53,10 +109,8 @@ const PasskeyView = () => {
 
   const [passkeys, setPasskeys] = useState<PasskeyInfo[]>();
   const [hasError, setHasError] = useState(false);
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [selectedPasskey, setSelectedPasskey] = useState<PasskeyInfo>();
-  const [editName, setEditName] = useState('');
+  const [deletingPasskey, setDeletingPasskey] = useState<PasskeyInfo>();
+  const [editingPasskey, setEditingPasskey] = useState<PasskeyInfo>();
   const hasResumedActionRef = useRef(false);
 
   const fetchPasskeys = useCallback(async () => {
@@ -91,7 +145,7 @@ const PasskeyView = () => {
         }
 
         await handleError(error);
-        setShowDeleteConfirm(false);
+        setDeletingPasskey(undefined);
 
         if (isResumed) {
           // The resumed action owns this page load; load the list so a failed replay does not
@@ -101,7 +155,7 @@ const PasskeyView = () => {
         return;
       }
 
-      setShowDeleteConfirm(false);
+      setDeletingPasskey(undefined);
 
       if (isResumed) {
         // The confirmed removal runs once after the step-up, then the list reloads with the
@@ -126,7 +180,7 @@ const PasskeyView = () => {
         }
 
         await handleError(error);
-        setShowEditModal(false);
+        setEditingPasskey(undefined);
 
         if (isResumed) {
           // The resumed action owns this page load; load the list so a failed replay does not
@@ -136,7 +190,7 @@ const PasskeyView = () => {
         return;
       }
 
-      setShowEditModal(false);
+      setEditingPasskey(undefined);
 
       if (isResumed) {
         // The confirmed rename runs once after the step-up, then the list reloads with the
@@ -182,36 +236,38 @@ const PasskeyView = () => {
   }, [fetchPasskeys]);
 
   const handleDelete = useCallback(async () => {
-    if (!selectedPasskey) {
+    if (!deletingPasskey) {
       return;
     }
 
-    const { id } = selectedPasskey;
+    const { id } = deletingPasskey;
 
     if (!(await checkIdentityProof()) && (await startStepUp({ type: 'delete-passkey', id }))) {
       return;
     }
 
     await deletePasskey(id);
-  }, [checkIdentityProof, deletePasskey, selectedPasskey, startStepUp]);
+  }, [checkIdentityProof, deletePasskey, deletingPasskey, startStepUp]);
 
-  const handleEditSubmit = useCallback(async () => {
-    if (!selectedPasskey || !editName.trim()) {
-      return;
-    }
+  const handleEditSubmit = useCallback(
+    async (name: string) => {
+      if (!editingPasskey) {
+        return;
+      }
 
-    const { id } = selectedPasskey;
-    const name = editName.trim();
+      const { id } = editingPasskey;
 
-    if (
-      !(await checkIdentityProof()) &&
-      (await startStepUp({ type: 'rename-passkey', id, name }))
-    ) {
-      return;
-    }
+      if (
+        !(await checkIdentityProof()) &&
+        (await startStepUp({ type: 'rename-passkey', id, name }))
+      ) {
+        return;
+      }
 
-    await renamePasskey(id, name);
-  }, [checkIdentityProof, editName, renamePasskey, selectedPasskey, startStepUp]);
+      await renamePasskey(id, name);
+    },
+    [checkIdentityProof, editingPasskey, renamePasskey, startStepUp]
+  );
 
   if (
     !accountCenterSettings?.enabled ||
@@ -275,9 +331,7 @@ const PasskeyView = () => {
                       type="button"
                       className={styles.editButton}
                       onClick={() => {
-                        setSelectedPasskey(passkey);
-                        setEditName(formatPasskeyName(passkey.name, passkey.agent) ?? '');
-                        setShowEditModal(true);
+                        setEditingPasskey(passkey);
                       }}
                     >
                       <DynamicT forKey="action.edit" />
@@ -286,8 +340,7 @@ const PasskeyView = () => {
                       type="button"
                       className={styles.removeButton}
                       onClick={() => {
-                        setSelectedPasskey(passkey);
-                        setShowDeleteConfirm(true);
+                        setDeletingPasskey(passkey);
                       }}
                     >
                       <DynamicT forKey="action.remove" />
@@ -316,7 +369,7 @@ const PasskeyView = () => {
         </div>
       </SecondaryPageLayout>
       <ConfirmModal
-        isOpen={showDeleteConfirm}
+        isOpen={Boolean(deletingPasskey)}
         title="account_center.passkey.delete_confirmation_title"
         confirmText="action.remove"
         confirmButtonType="danger"
@@ -324,36 +377,21 @@ const PasskeyView = () => {
           void handleDelete();
         }}
         onCancel={() => {
-          setShowDeleteConfirm(false);
+          setDeletingPasskey(undefined);
         }}
       >
         <DynamicT forKey="account_center.passkey.delete_confirmation_description" />
       </ConfirmModal>
-      <ConfirmModal
-        isOpen={showEditModal}
-        title="account_center.passkey.rename_passkey"
-        confirmText="action.save"
-        onConfirm={() => {
-          void handleEditSubmit();
-        }}
-        onCancel={() => {
-          setShowEditModal(false);
-        }}
-      >
-        <div className={styles.editModalContent}>
-          <DynamicT forKey="account_center.passkey.rename_description" />
-          <InputField
-            // eslint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus
-            name="passkeyName"
-            value={editName}
-            required={false}
-            onChange={({ currentTarget }) => {
-              setEditName(currentTarget.value);
-            }}
-          />
-        </div>
-      </ConfirmModal>
+      {editingPasskey && (
+        <RenamePasskeyModal
+          key={editingPasskey.id}
+          initialName={formatPasskeyName(editingPasskey.name, editingPasskey.agent) ?? ''}
+          onSubmit={handleEditSubmit}
+          onCancel={() => {
+            setEditingPasskey(undefined);
+          }}
+        />
+      )}
     </>
   );
 };

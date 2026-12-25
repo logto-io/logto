@@ -13,6 +13,14 @@ const oidc_configs = {
   updated_at_in_seconds: 'Zwracaj `updated_at` w sekundach',
   updated_at_in_seconds_description:
     'Zwracaj `updated_at` jako liczbę sekund od początku epoki Uniksa, zgodnie z wymaganiami OIDC. Gdy to ustawienie jest wyłączone, Logto używa poprzedniego formatu w milisekundach. Zmiana tego ustawienia wpływa również na aplikacje SAML, które mapują `updated_at`.',
+  demo_apps_card_title: 'Wbudowane aplikacje demonstracyjne',
+  enable_demo_apps: 'Włącz aplikacje demonstracyjne',
+  demo_apps_description:
+    'Pozwól użytkownikom wypróbować logowanie w podglądzie na żywo i przetestować przepływ autoryzacji urządzenia. Wyłączenie tej opcji dezaktywuje obie strony demonstracyjne i ich klientów OIDC.',
+  demo_apps_disabled_tip: 'Aplikacje demonstracyjne są wyłączone dla tego dzierżawcy.',
+  demo_apps_settings: 'Przejdź do ustawień',
+  demo_apps_disabled:
+    'Podgląd na żywo jest niedostępny, ponieważ aplikacje demonstracyjne są wyłączone dla tego dzierżawcy.',
 };
 
 export default Object.freeze(oidc_configs);

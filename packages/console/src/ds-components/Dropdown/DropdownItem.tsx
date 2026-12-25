@@ -1,7 +1,6 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import type { MouseEvent, KeyboardEvent, ReactNode } from 'react';
-
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import Tooltip from '../Tip/Tooltip';
 

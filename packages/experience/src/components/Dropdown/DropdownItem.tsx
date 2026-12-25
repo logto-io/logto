@@ -1,8 +1,7 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import type { MouseEvent, KeyboardEvent, ReactNode, Ref } from 'react';
 import { forwardRef } from 'react';
-
-import { onKeyDownHandler } from '@/shared/utils/a11y';
 
 import styles from './DropdownItem.module.scss';
 

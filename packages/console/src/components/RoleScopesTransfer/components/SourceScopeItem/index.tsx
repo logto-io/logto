@@ -1,8 +1,8 @@
 import type { ScopeResponse } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 
 import Checkbox from '@/ds-components/Checkbox';
 import { Tooltip } from '@/ds-components/Tip';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import { getManagementApiScopeDescription } from '../../utils';
 

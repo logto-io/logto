@@ -1,4 +1,5 @@
 import {
+  AgreeToTermsPolicy,
   ApplicationType,
   type ApplicationSignInExperienceCreate,
   type Application,
@@ -10,6 +11,7 @@ import {
 } from '#src/api/application-sign-in-experience.js';
 import { createApplication, deleteApplication } from '#src/api/application.js';
 import { expectRejects } from '#src/helpers/index.js';
+import { devFeatureTest } from '#src/utils.js';
 
 describe('application sign in experience', () => {
   const applications = new Map<string, Application>();
@@ -99,6 +101,26 @@ describe('application sign in experience', () => {
     const getSignInExperience = await getApplicationSignInExperience(application.id);
 
     expect(getSignInExperience).toMatchObject(signInExperience);
+  });
+
+  devFeatureTest.describe('agreeToTermsPolicy', () => {
+    it('should set and clear agreeToTermsPolicy', async () => {
+      const application = applications.get('thirdPartyApp')!;
+
+      const signInExperience = await setApplicationSignInExperience(application.id, {
+        ...applicationSignInExperiences,
+        agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+      });
+      expect(signInExperience.agreeToTermsPolicy).toBe(AgreeToTermsPolicy.Manual);
+
+      const updatedSignInExperience = await setApplicationSignInExperience(application.id, {
+        agreeToTermsPolicy: null,
+      });
+      expect(updatedSignInExperience.agreeToTermsPolicy).toBeNull();
+
+      const getSignInExperience = await getApplicationSignInExperience(application.id);
+      expect(getSignInExperience.agreeToTermsPolicy).toBeNull();
+    });
   });
 
   it('should throw 404 if application sign in experience does not exist', async () => {

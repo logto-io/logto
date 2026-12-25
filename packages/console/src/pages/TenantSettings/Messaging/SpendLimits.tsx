@@ -1,5 +1,6 @@
 import { HTTPError } from 'ky';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useEffect, useRef } from 'react';
+import { useController, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 
@@ -26,33 +27,28 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { currentTenantId } = useContext(TenantsContext);
   const api = useMessagingApi();
-  const limit = wallet.smsDailySpendLimitMicroUsd;
-  const [previousLimit, setPreviousLimit] = useState(limit);
-  const initialAmount = limit === null ? '' : String(limit / 1_000_000);
-  const [amount, setAmount] = useState(initialAmount);
-  const [unlimited, setUnlimited] = useState(limit === null);
-  const [isSaving, setIsSaving] = useState(false);
-  const cents = parseUsdCents(amount);
-  const parsed = unlimited
+  const initialLimit = useRef(wallet.smsDailySpendLimitMicroUsd).current;
+  const initialAmount = initialLimit === null ? '' : String(initialLimit / 1_000_000);
+  const {
+    control,
+    handleSubmit,
+    formState: { isDirty, isSubmitting },
+  } = useForm({ defaultValues: { amount: initialAmount, unlimited: initialLimit === null } });
+  const { field: amount } = useController({ name: 'amount', control });
+  const { field: unlimited } = useController({ name: 'unlimited', control });
+  const cents = parseUsdCents(amount.value);
+  const parsed = unlimited.value
     ? null
-    : previousLimit !== null && amount === String(previousLimit / 1_000_000)
-      ? previousLimit
+    : initialLimit !== null && amount.value === initialAmount
+      ? initialLimit
       : cents === undefined
         ? undefined
         : cents * 10_000;
-  const isDirty = parsed !== limit;
-
-  if (limit !== previousLimit) {
-    setPreviousLimit(limit);
-    if (parsed === previousLimit) {
-      setAmount(initialAmount);
-      setUnlimited(limit === null);
-    }
-  }
+  const hasChanges = isDirty && parsed !== initialLimit;
 
   useEffect(() => {
-    onDirtyChange(isDirty);
-  }, [isDirty, onDirtyChange]);
+    onDirtyChange(hasChanges);
+  }, [hasChanges, onDirtyChange]);
 
   useEffect(
     () => () => {
@@ -61,11 +57,10 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
     [onDirtyChange]
   );
 
-  const save = async () => {
-    if (!isManageable || parsed === undefined || isSaving) {
+  const save = handleSubmit(async () => {
+    if (!isManageable || parsed === undefined || isSubmitting) {
       return;
     }
-    setIsSaving(true);
     try {
       const updated = await api
         .patch(`${getMessagingWalletKey(currentTenantId)}/settings`, {
@@ -79,10 +74,8 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
       if (!(error instanceof HTTPError)) {
         toast.error(error instanceof Error ? error.message : t('general.unknown_error'));
       }
-    } finally {
-      setIsSaving(false);
     }
-  };
+  });
 
   return (
     <div className={styles.fields}>
@@ -90,7 +83,7 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
         className={styles.field}
         title="tenants.messaging.sms_limit"
         description={
-          unlimited ? (
+          unlimited.value ? (
             'tenants.messaging.balance_only'
           ) : (
             <DangerousRaw>
@@ -101,25 +94,23 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
       >
         <div className={styles.actions}>
           <TextInput
+            {...amount}
             id="sms-limit"
             aria-label={t('tenants.messaging.sms_limit')}
             className={styles.amount}
             inputMode="decimal"
-            value={unlimited ? '' : amount}
-            disabled={!isManageable || unlimited || isSaving}
+            value={unlimited.value ? '' : amount.value}
+            disabled={!isManageable || unlimited.value || isSubmitting}
             error={parsed === undefined}
             aria-invalid={parsed === undefined}
             aria-describedby={parsed === undefined ? 'sms-limit-error' : undefined}
-            onChange={({ currentTarget }) => {
-              setAmount(currentTarget.value);
-            }}
           />
           <Checkbox
             className={styles.limitToggle}
-            checked={unlimited}
-            disabled={!isManageable || isSaving}
+            checked={unlimited.value}
+            disabled={!isManageable || isSubmitting}
             label={t('tenants.messaging.unlimited')}
-            onChange={setUnlimited}
+            onChange={unlimited.onChange}
           />
         </div>
         {parsed === undefined && (
@@ -132,8 +123,8 @@ function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
         <Button
           title="general.save"
           type="primary"
-          disabled={!isManageable || !isDirty || parsed === undefined}
-          isLoading={isSaving}
+          disabled={!isManageable || !hasChanges || parsed === undefined}
+          isLoading={isSubmitting}
           onClick={save}
         />
       </div>

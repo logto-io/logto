@@ -13,7 +13,7 @@ const organizations = {
   setup_organization: '設立您的組織',
   organization_list_placeholder_title: '組織',
   organization_list_placeholder_text:
-    '組織通常在SaaS或類似的多租戶應用程式中作為最佳做法使用。 它們使您能夠開發應用程式，讓客戶可以創建和管理組織、邀請成員並分配角色。',
+    '組織通常在SaaS或類似的多租戶應用程式中作為最佳做法使用。 它們使您能夠開發應用程式，讓客戶可以建立和管理組織、邀請成員並分配角色。',
   organization_name_placeholder: '我的組織',
   organization_description_placeholder: '組織的簡要描述',
   organization_permission: '組織權限',
@@ -24,9 +24,9 @@ const organizations = {
   organization_role_description:
     '組織角色是一組可以分配給用戶的權限。 這些權限必須來自預定義的組織權限。',
   role: '角色',
-  search_placeholder: '按組織名稱或 ID 搜索',
-  search_role_placeholder: '輸入搜索並選擇角色',
-  empty_placeholder: '🤔 你目前尚未設置任何 {{entity}}。',
+  search_placeholder: '按組織名稱或 ID 搜尋',
+  search_role_placeholder: '輸入搜尋並選擇角色',
+  empty_placeholder: '🤔 你目前尚未設定任何 {{entity}}。',
   organization_and_member: '組織和成員',
   organization_and_member_description:
     '組織是一個用戶組的群組，可以代表團隊、商業客戶和合作夥伴公司，每個用戶都是一個「成員」。 這些可以是處理多租戶需求的基本實體。',

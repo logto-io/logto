@@ -1,3 +1,5 @@
+import { getLimitTooLowValues } from '@/utils/messaging';
+
 import { getDestination, getServerBlocker, getSmsBlocker } from './hosted-sms';
 
 const countries = {
@@ -35,6 +37,24 @@ describe('built-in SMS test', () => {
     expect(getSmsBlocker(countries, { ...wallet, paidBalanceMicroUsd: 58_299 }, 'US')).toBe(
       'balance'
     );
+  });
+
+  it('asks for a higher limit only when a reset cannot make the message affordable', () => {
+    const unspent = { ...wallet, paidBalanceMicroUsd: 20_000_000, smsDailySpendMicroUsd: 0 };
+    const withLimit = (limit: number) => ({ ...unspent, smsDailySpendLimitMicroUsd: limit });
+    expect(getSmsBlocker(countries, withLimit(74_999), 'HK')).toBe('limit_too_low');
+    expect(getSmsBlocker(countries, withLimit(74_999), 'US')).toBeUndefined();
+    expect(getSmsBlocker(countries, withLimit(74_999))).toBeUndefined();
+    expect(getSmsBlocker(countries, withLimit(58_299))).toBe('limit_too_low');
+    expect(getSmsBlocker(countries, withLimit(75_000), 'HK')).toBeUndefined();
+    expect(getSmsBlocker(countries, { ...withLimit(75_000), smsDailySpendMicroUsd: 1 }, 'HK')).toBe(
+      'limit'
+    );
+  });
+
+  it('suggests the lowest whole-cent limit that covers the price', () => {
+    expect(getLimitTooLowValues(122_300)).toEqual({ price: '$0.1223', minimum: '$0.13' });
+    expect(getLimitTooLowValues(130_000)).toEqual({ price: '$0.13', minimum: '$0.13' });
   });
 
   it('distinguishes unsupported countries from disabled destinations', () => {

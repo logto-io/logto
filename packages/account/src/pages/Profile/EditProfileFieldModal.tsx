@@ -4,7 +4,8 @@ import Button from '@experience/shared/components/Button';
 import InputField from '@experience/shared/components/InputFields/InputField';
 import { CustomProfileFieldType, type JsonObject, type UserProfileResponse } from '@logto/schemas';
 import type { Nullable } from '@silverhand/essentials';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useMemo } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import ReactModal from 'react-modal';
 
@@ -32,6 +33,14 @@ type Props = {
   readonly userInfo?: Partial<UserProfileResponse>;
   readonly onClose: () => void;
   readonly onUpdated: () => Promise<void>;
+};
+
+type FormProps = Omit<Props, 'field'> & {
+  readonly field: ProfileFieldRow;
+};
+
+type FormFields = {
+  fields: Array<{ value: EditableValue }>;
 };
 
 const getSelectOptions = (
@@ -98,7 +107,7 @@ const submitFieldUpdate = async ({
   });
 };
 
-const EditProfileFieldModal = ({ field, userInfo, onClose, onUpdated }: Props) => {
+const EditProfileFieldForm = ({ field, userInfo, onClose, onUpdated }: FormProps) => {
   const { t } = useTranslation();
   const updateNameRequest = useApi(updateName);
   const updateProfileRequest = useApi(updateProfile);
@@ -107,38 +116,25 @@ const EditProfileFieldModal = ({ field, userInfo, onClose, onUpdated }: Props) =
 
   const fields = useMemo(() => buildEditableFields(field, userInfo, t), [field, t, userInfo]);
 
-  const [values, setValues] = useState<Record<string, EditableValue>>({});
-  const [errors, setErrors] = useState<Record<string, string | undefined>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const {
+    control,
+    handleSubmit,
+    formState: { isSubmitting },
+  } = useForm<FormFields>({
+    reValidateMode: 'onSubmit',
+    defaultValues: {
+      fields: fields.map(({ value }) => ({ value })),
+    },
+  });
 
-  useEffect(() => {
-    if (!field) {
-      return;
-    }
-
-    const initialFields = buildEditableFields(field, userInfo, t);
-    setValues(Object.fromEntries(initialFields.map(({ name, value }) => [name, value])));
-    setErrors({});
-    setIsSubmitting(false);
-    // Only reset when switching fields; ignore background userInfo refreshes.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [field?.name]);
-
-  const validate = useCallback(() => {
-    const nextErrors = Object.fromEntries(
-      fields.map((field) => [field.name, getValidationError(values[field.name] ?? '', field, t)])
+  const onSubmit = handleSubmit(async (formData) => {
+    const values = Object.fromEntries(
+      fields.map((editableField, index) => [
+        editableField.name,
+        formData.fields[index]?.value ?? editableField.value,
+      ])
     );
 
-    setErrors(nextErrors);
-    return Object.values(nextErrors).every((error) => !error);
-  }, [fields, t, values]);
-
-  const handleSubmit = useCallback(async () => {
-    if (!field || !validate()) {
-      return;
-    }
-
-    setIsSubmitting(true);
     try {
       const [error] = await submitFieldUpdate({
         field,
@@ -159,145 +155,137 @@ const EditProfileFieldModal = ({ field, userInfo, onClose, onUpdated }: Props) =
       onClose();
     } catch (error: unknown) {
       await handleError(error);
-    } finally {
-      setIsSubmitting(false);
     }
-  }, [
-    field,
-    fields,
-    handleError,
-    onClose,
-    onUpdated,
-    updateCustomDataRequest,
-    updateNameRequest,
-    updateProfileRequest,
-    userInfo?.customData,
-    userInfo?.profile,
-    validate,
-    values,
-  ]);
+  });
 
   return (
-    <ReactModal
-      shouldCloseOnEsc
-      shouldCloseOnOverlayClick
-      isOpen={Boolean(field)}
-      className={styles.modal}
-      overlayClassName={styles.overlay}
-      onRequestClose={onClose}
-    >
-      {field && (
-        <>
-          <div className={styles.header}>
-            <div className={styles.title}>{t('action.change', { method: field.label })}</div>
-            <button
-              type="button"
-              className={styles.closeButton}
-              aria-label={t('action.close')}
-              onClick={onClose}
-            >
-              <CloseIcon />
-            </button>
-          </div>
-          <div className={styles.content}>
-            {fields.map((editableField) => {
-              const value = values[editableField.name] ?? editableField.value;
+    <>
+      <div className={styles.header}>
+        <div className={styles.title}>{t('action.change', { method: field.label })}</div>
+        <button
+          type="button"
+          className={styles.closeButton}
+          aria-label={t('action.close')}
+          onClick={onClose}
+        >
+          <CloseIcon />
+        </button>
+      </div>
+      <form onSubmit={onSubmit}>
+        <div className={styles.content}>
+          {fields.map((editableField, index) => (
+            <Controller
+              key={editableField.name}
+              control={control}
+              name={`fields.${index}.value`}
+              rules={{
+                validate: (value) => getValidationError(value, editableField, t) ?? true,
+              }}
+              render={({ field: formField, fieldState: { error } }) => {
+                const { value } = formField;
 
-              return editableField.type === CustomProfileFieldType.Checkbox ? (
-                <label key={editableField.name} className={styles.checkboxField}>
-                  <input
-                    type="checkbox"
-                    checked={Boolean(value)}
-                    onChange={({ currentTarget }) => {
-                      setValues((previous) => ({
-                        ...previous,
-                        [editableField.name]: currentTarget.checked,
-                      }));
-                    }}
+                if (editableField.type === CustomProfileFieldType.Checkbox) {
+                  return (
+                    <label className={styles.checkboxField}>
+                      <input
+                        ref={formField.ref}
+                        type="checkbox"
+                        name={editableField.name}
+                        checked={Boolean(value)}
+                        onBlur={formField.onBlur}
+                        onChange={({ currentTarget }) => {
+                          formField.onChange(currentTarget.checked);
+                        }}
+                      />
+                      <span>{editableField.label}</span>
+                    </label>
+                  );
+                }
+
+                if (editableField.type === CustomProfileFieldType.Select) {
+                  return (
+                    <SelectField
+                      name={editableField.name}
+                      label={editableField.label}
+                      value={getProfileValue(value)}
+                      options={getSelectOptions(
+                        editableField,
+                        t('account_center.security.not_set'),
+                        t
+                      )}
+                      description={editableField.description}
+                      errorMessage={error?.message}
+                      required={editableField.required}
+                      placeholder={editableField.config?.placeholder}
+                      onBlur={formField.onBlur}
+                      onChange={formField.onChange}
+                    />
+                  );
+                }
+
+                if (editableField.type === CustomProfileFieldType.Date) {
+                  return (
+                    <DateField
+                      name={editableField.name}
+                      label={editableField.label}
+                      dateFormat={getDateFormat(editableField.config)}
+                      value={value}
+                      description={editableField.description}
+                      errorMessage={error?.message}
+                      isRequired={editableField.required}
+                      placeholder={editableField.config?.placeholder}
+                      onChange={formField.onChange}
+                    />
+                  );
+                }
+
+                return (
+                  <InputField
+                    {...formField}
+                    // eslint-disable-next-line jsx-a11y/no-autofocus -- Focus first field when opening the edit modal.
+                    autoFocus={index === 0}
+                    name={editableField.name}
+                    label={editableField.label}
+                    required={editableField.required}
+                    value={getProfileValue(value)}
+                    description={editableField.description}
+                    errorMessage={error?.message}
+                    isDanger={Boolean(error)}
+                    placeholder={editableField.config?.placeholder}
                   />
-                  <span>{editableField.label}</span>
-                </label>
-              ) : editableField.type === CustomProfileFieldType.Select ? (
-                <SelectField
-                  key={editableField.name}
-                  name={editableField.name}
-                  label={editableField.label}
-                  value={getProfileValue(value)}
-                  options={getSelectOptions(editableField, t('account_center.security.not_set'), t)}
-                  description={editableField.description}
-                  errorMessage={errors[editableField.name]}
-                  required={editableField.required}
-                  placeholder={editableField.config?.placeholder}
-                  onChange={(value) => {
-                    setValues((previous) => ({
-                      ...previous,
-                      [editableField.name]: value,
-                    }));
-                  }}
-                />
-              ) : editableField.type === CustomProfileFieldType.Date ? (
-                <DateField
-                  key={editableField.name}
-                  name={editableField.name}
-                  label={editableField.label}
-                  dateFormat={getDateFormat(editableField.config)}
-                  value={value}
-                  description={editableField.description}
-                  errorMessage={errors[editableField.name]}
-                  isRequired={editableField.required}
-                  placeholder={editableField.config?.placeholder}
-                  onChange={(value) => {
-                    setValues((previous) => ({
-                      ...previous,
-                      [editableField.name]: value,
-                    }));
-                  }}
-                />
-              ) : (
-                <InputField
-                  key={editableField.name}
-                  // eslint-disable-next-line jsx-a11y/no-autofocus
-                  autoFocus={fields[0]?.name === editableField.name}
-                  name={editableField.name}
-                  label={editableField.label}
-                  type={
-                    editableField.type === CustomProfileFieldType.Number
-                      ? 'number'
-                      : editableField.type === CustomProfileFieldType.Url
-                        ? 'url'
-                        : 'text'
-                  }
-                  required={editableField.required}
-                  value={getProfileValue(value)}
-                  description={editableField.description}
-                  errorMessage={errors[editableField.name]}
-                  isDanger={Boolean(errors[editableField.name])}
-                  placeholder={editableField.config?.placeholder}
-                  onChange={({ currentTarget }) => {
-                    setValues((previous) => ({
-                      ...previous,
-                      [editableField.name]: currentTarget.value,
-                    }));
-                  }}
-                />
-              );
-            })}
-          </div>
-          <div className={styles.footer}>
-            <Button title="action.cancel" type="secondary" onClick={onClose} />
-            <Button
-              title="action.save"
-              type="primary"
-              isLoading={isSubmitting}
-              onClick={() => {
-                void handleSubmit();
+                );
               }}
             />
-          </div>
-        </>
-      )}
-    </ReactModal>
+          ))}
+        </div>
+        <div className={styles.footer}>
+          <Button title="action.cancel" type="secondary" onClick={onClose} />
+          <Button title="action.save" type="primary" htmlType="submit" isLoading={isSubmitting} />
+        </div>
+      </form>
+    </>
   );
 };
+
+const EditProfileFieldModal = ({ field, userInfo, onClose, onUpdated }: Props) => (
+  <ReactModal
+    shouldCloseOnEsc
+    shouldCloseOnOverlayClick
+    isOpen={Boolean(field)}
+    className={styles.modal}
+    overlayClassName={styles.overlay}
+    onRequestClose={onClose}
+  >
+    {field && (
+      <EditProfileFieldForm
+        key={field.name}
+        field={field}
+        userInfo={userInfo}
+        onClose={onClose}
+        onUpdated={onUpdated}
+      />
+    )}
+  </ReactModal>
+);
 
 export default EditProfileFieldModal;

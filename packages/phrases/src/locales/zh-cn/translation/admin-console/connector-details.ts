@@ -8,6 +8,28 @@ const connector_details = {
     '集成第三方提供商以快速实现社交登录、社交账户关联和 API 访问。',
   email_connector_settings_description:
     '与电子邮件传递提供商集成，以启用无密码电子邮件注册和终端用户登录功能。',
+  email_sync: {
+    label: '禁用电子邮件同步',
+    description: '开启后，Logto 不会将提供商返回的电子邮件地址同步到用户资料。',
+    tips: {
+      'amazon-universal':
+        'Amazon 不提供 email 字段的验证状态。禁用同步后，该地址仅保留在 rawData 中。',
+      'azuread-universal':
+        'Microsoft Graph 不提供 mail 属性的验证状态，目录管理员可将其设为任意地址。禁用同步后，该地址仅保留在 rawData 中。',
+      'dingtalk-web': '钉钉不提供 email 字段的验证状态。禁用同步后，该地址仅保留在 rawData 中。',
+      'facebook-universal':
+        'Facebook 不提供 email 字段的验证状态。禁用同步后，该地址仅保留在 rawData 中。',
+      'feishu-web':
+        '飞书不提供 email 字段的验证状态。该地址由租户管理员作为联系信息导入。禁用同步后，该地址仅保留在 rawData 中。',
+      'naver-universal':
+        'Naver 不提供 email 字段的验证状态。用户可以自行设置外部电子邮件地址。禁用同步后，该地址仅保留在 rawData 中。',
+      'wecom-universal':
+        '企业微信不提供 email 字段的验证状态。管理员或通讯录同步均可更改该地址。禁用同步后，该地址仅保留在 rawData 中。',
+      oauth2:
+        'OAuth 2.0 没有标准方式来标明从用户信息端点映射到 email 的地址是否经过验证。禁用同步后，该地址仅保留在 rawData 中。',
+      saml: 'SAML 没有标准方式来标明通过「资料映射」（Profile Mapping）映射到 email 的属性是否经过验证。禁用同步后，同步的用户资料中将不含该地址。',
+    },
+  },
   email_sync_warning:
     '电子邮件同步已开启。Logto 可能会根据电子邮件地址关联账户。请确保提供商会验证电子邮件地址是否属于用户本人。',
   parameter_configuration: '参数配置',

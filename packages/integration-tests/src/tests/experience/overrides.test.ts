@@ -5,6 +5,7 @@
 
 import { ConnectorType } from '@logto/connector-kit';
 import {
+  AgreeToTermsPolicy,
   ApplicationType,
   type Branding,
   type Color,
@@ -22,6 +23,7 @@ import { demoAppRedirectUri, demoAppUrl, logtoUrl } from '#src/constants.js';
 import { clearConnectorsByTypes } from '#src/helpers/connector.js';
 import { OrganizationApiTest } from '#src/helpers/organization.js';
 import ExpectExperience from '#src/ui-helpers/expect-experience.js';
+import { devFeatureTest } from '#src/utils.js';
 
 describe('overrides', () => {
   const organizationApi = new OrganizationApiTest();
@@ -500,5 +502,115 @@ describe('overrides', () => {
 
     await deleteApplication(application.id);
     await experience.page.close();
+  });
+
+  devFeatureTest.describe('app-level terms configuration', () => {
+    const tenantTermsOfUseUrl = 'https://tenant.example.com/terms';
+    const tenantPrivacyPolicyUrl = 'https://tenant.example.com/privacy';
+    const appTermsOfUseUrl = 'https://app.example.com/terms';
+    const appPrivacyPolicyUrl = 'https://app.example.com/privacy';
+
+    beforeAll(async () => {
+      await updateSignInExperience({
+        termsOfUseUrl: tenantTermsOfUseUrl,
+        privacyPolicyUrl: tenantPrivacyPolicyUrl,
+        agreeToTermsPolicy: AgreeToTermsPolicy.ManualRegistrationOnly,
+      });
+    });
+
+    afterAll(async () => {
+      await updateSignInExperience({
+        termsOfUseUrl: null,
+        privacyPolicyUrl: null,
+        agreeToTermsPolicy: AgreeToTermsPolicy.Automatic,
+      });
+    });
+
+    it('should override the tenant terms configuration with app-level terms configuration', async () => {
+      const application = await createApplication('app-level-terms-links', ApplicationType.SPA, {
+        oidcClientMetadata: {
+          redirectUris: [demoAppRedirectUri],
+          postLogoutRedirectUris: [demoAppRedirectUri],
+        },
+      });
+      await setApplicationSignInExperience(application.id, {
+        termsOfUseUrl: appTermsOfUseUrl,
+        privacyPolicyUrl: appPrivacyPolicyUrl,
+        agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+      });
+
+      // The experience uses this endpoint when the sign-in URL contains the `app_id` query parameter.
+      const experience = await api
+        .get(appendPath(new URL(logtoUrl), 'api/.well-known/sign-in-exp'), {
+          searchParams: { appId: application.id },
+        })
+        .json<FullSignInExperience>();
+
+      expect(experience.termsOfUseUrl).toBe(appTermsOfUseUrl);
+      expect(experience.privacyPolicyUrl).toBe(appPrivacyPolicyUrl);
+      expect(experience.agreeToTermsPolicy).toBe(AgreeToTermsPolicy.Manual);
+
+      await deleteApplication(application.id);
+    });
+
+    it('should fall back each unset app-level field to the tenant value', async () => {
+      const application = await createApplication(
+        'partial-app-level-terms-links',
+        ApplicationType.SPA,
+        {
+          oidcClientMetadata: {
+            redirectUris: [demoAppRedirectUri],
+            postLogoutRedirectUris: [demoAppRedirectUri],
+          },
+        }
+      );
+      await setApplicationSignInExperience(application.id, {
+        termsOfUseUrl: appTermsOfUseUrl,
+        privacyPolicyUrl: null,
+        agreeToTermsPolicy: null,
+      });
+
+      const experience = await api
+        .get(appendPath(new URL(logtoUrl), 'api/.well-known/sign-in-exp'), {
+          searchParams: { appId: application.id },
+        })
+        .json<FullSignInExperience>();
+
+      expect(experience.termsOfUseUrl).toBe(appTermsOfUseUrl);
+      expect(experience.privacyPolicyUrl).toBe(tenantPrivacyPolicyUrl);
+      expect(experience.agreeToTermsPolicy).toBe(AgreeToTermsPolicy.ManualRegistrationOnly);
+
+      await deleteApplication(application.id);
+    });
+
+    it('should fall back to the tenant terms configuration if the app-level value is empty', async () => {
+      const application = await createApplication(
+        'empty-app-level-terms-links',
+        ApplicationType.SPA,
+        {
+          oidcClientMetadata: {
+            redirectUris: [demoAppRedirectUri],
+            postLogoutRedirectUris: [demoAppRedirectUri],
+          },
+        }
+      );
+      await setApplicationSignInExperience(application.id, {
+        termsOfUseUrl: null,
+        privacyPolicyUrl: null,
+        agreeToTermsPolicy: null,
+      });
+
+      const experience = await api
+        .get(appendPath(new URL(logtoUrl), 'api/.well-known/sign-in-exp'), {
+          searchParams: { appId: application.id },
+        })
+        .json<FullSignInExperience>();
+
+      expect(experience.termsOfUseUrl).toBe(tenantTermsOfUseUrl);
+      expect(experience.privacyPolicyUrl).toBe(tenantPrivacyPolicyUrl);
+      expect(experience.agreeToTermsPolicy).toBe(AgreeToTermsPolicy.ManualRegistrationOnly);
+
+      await deleteApplication(application.id);
+    });
   });
 });

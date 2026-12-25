@@ -5,7 +5,6 @@ import { type Provider } from 'oidc-provider';
 
 import { mockUser } from '#src/__mocks__/index.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createMockProvider } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
@@ -89,11 +88,9 @@ const getSavedGrantId = (provider: Provider): string => {
 describe('submitIncrementalOrganizationConsent() grant TTL', () => {
   afterEach(() => {
     jest.clearAllMocks();
-    resetDevFeaturesEnabled();
   });
 
   it('applies configured grantTtlInDays when creating a new grant', async () => {
-    setDevFeaturesEnabled(true);
     const app: Application = {
       ...thirdPartyApp,
       customClientMetadata: { grantTtlInDays: 7 },

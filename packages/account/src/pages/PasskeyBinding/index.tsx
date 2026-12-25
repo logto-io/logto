@@ -4,6 +4,7 @@ import { AccountCenterControlValue, MfaFactor } from '@logto/schemas';
 import { trySafe } from '@silverhand/essentials';
 import { browserSupportsWebAuthn, startRegistration, WebAuthnError } from '@simplewebauthn/browser';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 import { UAParser as parseUa } from 'ua-parser-js';
@@ -26,6 +27,48 @@ import { isWebAuthnConfigurable } from '@ac/utils/security-page';
 
 import styles from './index.module.scss';
 
+type PasskeyNameFormFields = {
+  passkeyName: string;
+};
+
+type PasskeyNameFormProps = {
+  readonly defaultName: string;
+  readonly isLoading: boolean;
+  readonly onSubmit: (name?: string) => Promise<void>;
+};
+
+const PasskeyNameForm = ({ defaultName, isLoading, onSubmit }: PasskeyNameFormProps) => {
+  const { t } = useTranslation();
+  const { control, handleSubmit } = useForm<PasskeyNameFormFields>({
+    defaultValues: {
+      passkeyName: defaultName,
+    },
+  });
+
+  const handleFormSubmit = handleSubmit(async ({ passkeyName }) => {
+    await onSubmit(passkeyName.trim() || undefined);
+  });
+
+  return (
+    <form className={styles.container} onSubmit={handleFormSubmit}>
+      <Controller
+        control={control}
+        name="passkeyName"
+        render={({ field }) => (
+          <InputField {...field} label={t('account_center.passkey.name_input_label')} />
+        )}
+      />
+      <Button
+        title="action.continue"
+        type="primary"
+        htmlType="submit"
+        className={styles.submitButton}
+        isLoading={isLoading}
+      />
+    </form>
+  );
+};
+
 const PasskeyBinding = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -46,7 +89,6 @@ const PasskeyBinding = () => {
   }>();
   // State for the naming step
   const [webAuthnVerificationRecordId, setWebAuthnVerificationRecordId] = useState<string>();
-  const [passkeyName, setPasskeyName] = useState<string>('');
   const isPageEnabled =
     Boolean(accountCenterSettings?.enabled) &&
     (accountCenterSettings?.fields.passkey ?? accountCenterSettings?.fields.mfa) ===
@@ -156,51 +198,41 @@ const PasskeyBinding = () => {
 
     // Step 3: Show naming step instead of directly adding the MFA
     setWebAuthnVerificationRecordId(verifyResponse.verificationRecordId);
-    setPasskeyName(defaultPasskeyName);
-  }, [
-    defaultPasskeyName,
-    handleError,
-    isReady,
-    loading,
-    registrationData,
-    setToast,
-    t,
-    verifyRegistrationRequest,
-  ]);
+  }, [handleError, isReady, loading, registrationData, setToast, t, verifyRegistrationRequest]);
 
-  const handleSubmitName = useCallback(async () => {
-    if (!isReady || !webAuthnVerificationRecordId || loading) {
-      return;
-    }
-
-    // Add WebAuthn MFA to user with the custom name
-    const [addError] = await addWebAuthnRequest({
-      newIdentifierVerificationRecordId: webAuthnVerificationRecordId,
-      name: passkeyName.trim() || undefined,
-    });
-
-    if (addError) {
-      if (await requestStepUp(addError, { type: 'enter-subpage' })) {
+  const handleSubmitName = useCallback(
+    async (name?: string) => {
+      if (!isReady || !webAuthnVerificationRecordId || loading) {
         return;
       }
 
-      await handleError(addError);
-      return;
-    }
+      // Add WebAuthn MFA to user with the custom name
+      const [addError] = await addWebAuthnRequest({
+        newIdentifierVerificationRecordId: webAuthnVerificationRecordId,
+        name,
+      });
 
-    void navigate(passkeySuccessRoute, { replace: true });
-  }, [
-    addWebAuthnRequest,
-    handleError,
-    isReady,
-    loading,
-    navigate,
-    passkeyName,
-    requestStepUp,
-    setToast,
-    t,
-    webAuthnVerificationRecordId,
-  ]);
+      if (addError) {
+        if (await requestStepUp(addError, { type: 'enter-subpage' })) {
+          return;
+        }
+
+        await handleError(addError);
+        return;
+      }
+
+      void navigate(passkeySuccessRoute, { replace: true });
+    },
+    [
+      addWebAuthnRequest,
+      handleError,
+      isReady,
+      loading,
+      navigate,
+      requestStepUp,
+      webAuthnVerificationRecordId,
+    ]
+  );
 
   if (
     !accountCenterSettings?.enabled ||
@@ -238,25 +270,11 @@ const PasskeyBinding = () => {
         title="account_center.passkey.name_this_passkey"
         description="account_center.passkey.name_passkey_description"
       >
-        <div className={styles.container}>
-          <InputField
-            name="passkeyName"
-            label={t('account_center.passkey.name_input_label')}
-            value={passkeyName}
-            onChange={({ currentTarget }) => {
-              setPasskeyName(currentTarget.value);
-            }}
-          />
-          <Button
-            title="action.continue"
-            type="primary"
-            className={styles.submitButton}
-            isLoading={loading}
-            onClick={() => {
-              void handleSubmitName();
-            }}
-          />
-        </div>
+        <PasskeyNameForm
+          defaultName={defaultPasskeyName}
+          isLoading={loading}
+          onSubmit={handleSubmitName}
+        />
       </SecondaryPageLayout>
     );
   }

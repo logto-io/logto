@@ -1,4 +1,10 @@
-import { ConnectorType, SignInIdentifier, MfaFactor, MfaPolicy } from '@logto/schemas';
+import {
+  AlternativeSignUpIdentifier,
+  ConnectorType,
+  SignInIdentifier,
+  MfaFactor,
+  MfaPolicy,
+} from '@logto/schemas';
 
 import {
   mockAliyunDmConnector,
@@ -139,6 +145,72 @@ describe('validate sign-in', () => {
       })
     );
   });
+
+  it('allows password-only sign-in for identifiers not used in passwordless sign-up', () => {
+    expect(() => {
+      validateSignIn(
+        {
+          methods: [
+            {
+              ...mockSignInMethod,
+              identifier: SignInIdentifier.Phone,
+              password: false,
+              verificationCode: true,
+            },
+            {
+              ...mockSignInMethod,
+              identifier: SignInIdentifier.Email,
+              password: true,
+              verificationCode: false,
+            },
+          ],
+        },
+        {
+          ...mockSignUp,
+          identifiers: [SignInIdentifier.Phone],
+          password: false,
+          verify: true,
+        },
+        enabledConnectors,
+        {
+          policy: MfaPolicy.PromptAtSignInAndSignUp,
+          factors: [MfaFactor.EmailVerificationCode],
+        }
+      );
+    }).not.toThrow();
+  });
+
+  it.each([SignInIdentifier.Email, AlternativeSignUpIdentifier.EmailOrPhone] as const)(
+    'throws when the secondary sign-up identifier %s has password-only email sign-in',
+    (identifier) => {
+      expect(() => {
+        validateSignIn(
+          {
+            methods: [
+              {
+                ...mockSignInMethod,
+                identifier: SignInIdentifier.Email,
+                password: true,
+                verificationCode: false,
+              },
+            ],
+          },
+          {
+            ...mockSignUp,
+            identifiers: [SignInIdentifier.Username],
+            secondaryIdentifiers: [{ identifier, verify: true }],
+            password: false,
+            verify: true,
+          },
+          enabledConnectors
+        );
+      }).toMatchError(
+        new RequestError({
+          code: 'sign_in_experiences.code_sign_in_must_be_enabled',
+        })
+      );
+    }
+  );
 
   it('throws when verification code and password are both disabled', () => {
     expect(() => {

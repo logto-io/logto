@@ -1,4 +1,5 @@
 import {
+  type DemoAppsConfig,
   type OidcConformanceConfig,
   type OidcSessionConfig,
   oidcSessionConfigGuard,
@@ -7,6 +8,7 @@ import { useMemo } from 'react';
 import useSWR from 'swr';
 
 import useApi, { type RequestError } from '@/hooks/use-api';
+import useDemoAppsConfig, { demoAppsEndpoint } from '@/hooks/use-demo-apps-config';
 
 import { type OidcConfigFormData } from './types';
 
@@ -37,16 +39,19 @@ const useOidcConfigs = () => {
     mutate: mutateConformance,
   } = useSWR<OidcConformanceConfig, RequestError>(conformanceEndpoint);
 
+  const { data: demoApps, error: demoAppsError, mutate: mutateDemoApps } = useDemoAppsConfig();
+
   const data = useMemo<OidcConfigFormData | undefined>(() => {
-    if (!session || !conformance) {
+    if (!session || !conformance || demoApps === undefined) {
       return;
     }
 
     return {
+      demoApps,
       session: { ttlInDays: Math.floor(session.ttl / secondsPerDay) },
       oidcConformance: { updatedAtInSeconds: conformance.updatedAtInSeconds ?? false },
     };
-  }, [session, conformance]);
+  }, [session, conformance, demoApps]);
 
   const saveSession = async ({ ttlInDays }: OidcConfigFormData['session']) => {
     const updatedData = await api
@@ -66,15 +71,23 @@ const useOidcConfigs = () => {
     return updatedData.updatedAtInSeconds ?? false;
   };
 
+  const saveDemoApps = async (config: DemoAppsConfig) => {
+    const updated = await api.put(demoAppsEndpoint, { json: config }).json<DemoAppsConfig>();
+    await mutateDemoApps(updated, { revalidate: false });
+    return updated.enabled;
+  };
+
   return {
     data,
-    error: sessionError ?? conformanceError,
+    error: sessionError ?? conformanceError ?? demoAppsError,
     mutate: () => {
       void mutateSession();
       void mutateConformance();
+      void mutateDemoApps();
     },
     saveSession,
     saveConformance,
+    saveDemoApps,
   };
 };
 

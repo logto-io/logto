@@ -79,10 +79,10 @@ const application_details = {
     "Bu yapılandırmayı etkinleştirmek, Logto'nun OpenID Connect ile uyumlu olmayan ve olası sorunlara neden olabilecek her zaman Yenileme Belirteği çıkarmasına izin verir `prompt=consent` kimlik doğrulama isteğinin sunulup sunulmadığına bakılmaksızın. Ancak, bu uygulama sadece gerekli olduğunda caydırılmayan bir uygulamadır.",
   refresh_token_ttl: 'Yenileme Belirteci süresi (gün cinsinden)',
   refresh_token_ttl_tip:
-    'Yeni erişim belirteği talepleri için Yenileme Belirteği kullanılabilecek süre. Belirteğin süresi dolmadan önce yapılan talepler belirteğin ömrünü uzatacaktır.',
+    'Yenileme belirtecinin süresi dolup geçersiz hale gelmeden önce yeni erişim belirteçleri talep etmek için kullanılabileceği süre.',
   grant_ttl: 'İzin (Grant) geçerlilik süresi (TTL), gün cinsinden',
   grant_ttl_tip:
-    'Yenileme belirteci döndürme etkin olsa bile, bu uygulama için bir kullanıcı yetkilendirme izninin geçerli kalacağı maksimum süre. Yalnızca yeni izinler için geçerlidir; bu süreyi kısaltmak mevcut izinleri kısaltmaz veya iptal etmez. Etkin yenileme belirteci ömrü, önce hangisi gerçekleşirse onunla sınırlanır: Grant TTL, Yenileme Belirteci TTL, oturum bağlamı veya açık iptal. Tarayıcıda etkin bir OIDC oturumu bulunduğu sürece Grant TTL periyodik etkileşimli yeniden kimlik doğrulaması zorunlu kılmaz.',
+    'Yenileme belirteci döndürme etkin olsa bile, bu uygulama için bir kullanıcı yetkilendirme izninin geçerli kalacağı maksimum süre. Yalnızca yeni izinler için geçerlidir; 180 günlük varsayılan değeri kullanmak için boş bırakın. <a>Daha fazlasını öğrenin</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'Tek sayfalık uygulamalarda (SPA) yenileme belirteci döndürme süresi uzatmadığından, yenileme belirteçleri yine yenileme belirteci TTL süresinin ardından sona erer.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:
@@ -183,12 +183,17 @@ const application_details = {
   },
   branding: {
     name: 'Markalama',
-    description: 'Uygulamanızın adını ve logosunu açıklama ekranında özelleştirin.',
+    description:
+      'Uygulama düzeyinde oturum açma deneyimi için uygulama logosunu ve marka rengini özelleştirin.',
     description_third_party: 'Uygulamanızın adını ve logosunu onay ekranında özelleştirin.',
     app_logo: 'Uygulama logosu',
     app_level_sie: 'Uygulama düzeyinde oturum açma deneyimi',
     app_level_sie_switch:
       'Uygulama düzeyinde oturum açma deneyimini etkinleştirin ve uygulamaya özel markalama ayarlayın. Devre dışı bırakılırsa, genel oturum açma deneyimi kullanılacaktır.',
+    app_level_sie_switch_with_terms:
+      'Bu uygulamanın markalamasını ve şartlarını özelleştirmek için uygulama düzeyinde oturum açma deneyimini etkinleştirin. Devre dışı bırakılırsa, genel oturum açma deneyimi kullanılacaktır.',
+    app_level_sie_no_overrides:
+      'Kaydetmek için aşağıdaki ayarlardan en az birini özelleştirin. Genel oturum açma deneyimini kullanmak için bu anahtarı kapatın.',
     more_info: 'Daha fazla bilgi',
     more_info_description:
       'Uygulamanız hakkında kullanıcılara açıklama ekranında daha fazla bilgi sunun.',
@@ -199,6 +204,12 @@ const application_details = {
     brand_color_dark: 'Marka rengi (koyu)',
     terms_of_use_url: 'Kullanım Koşulları URLsi',
     privacy_policy_url: 'Gizlilik Politikası URLsi',
+    terms_and_privacy: 'Şartlar ve gizlilik',
+    terms_and_privacy_description:
+      'Bu uygulamanın kullanım koşulları ve gizlilik politikası bağlantılarını özelleştirin. Boş bırakılırsa, genel oturum açma deneyimi ayarları kullanılır.',
+    use_omni_agree_to_terms_policy: 'Genel oturum açma deneyimi ayarını kullan',
+    agree_to_terms_policy_description:
+      'Bu politika yalnızca bu uygulamanın oturum açma veya kayıt sayfası gösterildiğinde uygulanır. Mevcut oturumu olan kullanıcılar yeniden onay vermeleri istenmeden oturum açabilir.',
   },
   permissions: {
     name: 'İzinler',

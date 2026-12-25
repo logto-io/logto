@@ -13,6 +13,14 @@ const oidc_configs = {
   updated_at_in_seconds: '`updated_at` in Sekunden zurückgeben',
   updated_at_in_seconds_description:
     'Geben Sie `updated_at` gemäß OIDC in Sekunden seit Beginn der Unix-Epoche zurück. Ist diese Einstellung deaktiviert, verwendet Logto sein bisheriges Millisekundenformat. Eine Änderung dieser Einstellung wirkt sich auch auf SAML-Apps aus, die `updated_at` einem Attribut zuordnen.',
+  demo_apps_card_title: 'Integrierte Demo-Apps',
+  enable_demo_apps: 'Demo-Apps aktivieren',
+  demo_apps_description:
+    'Nutzer können die Anmeldung in der Live-Vorschau ausprobieren und die Geräteautorisierung testen. Wenn Sie diese Option deaktivieren, werden beide Demoseiten und ihre OIDC-Clients deaktiviert.',
+  demo_apps_disabled_tip: 'Demo-Apps sind für diesen Mandanten deaktiviert.',
+  demo_apps_settings: 'Zu den Einstellungen',
+  demo_apps_disabled:
+    'Die Live-Vorschau ist nicht verfügbar, da Demo-Apps für diesen Mandanten deaktiviert sind.',
 };
 
 export default Object.freeze(oidc_configs);

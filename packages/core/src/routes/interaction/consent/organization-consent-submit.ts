@@ -1,4 +1,5 @@
 import { UserScope } from '@logto/core-kit';
+import { type ApprovedScopes, type ConsentedResourceScopes } from '@logto/schemas';
 import { type ParameterizedContext } from 'koa';
 import { type IRouterParamContext } from 'koa-router';
 import { errors } from 'oidc-provider';
@@ -9,6 +10,7 @@ import { mergeResourceScopeRecords } from '#src/oidc/legacy-grant-rejection.js';
 import {
   assertOrganizationMembership,
   buildIncrementalConsentResourceScopesToGrant,
+  getApprovedUserResourceScopes,
   getEnabledOrganizationConsentConfig,
   getRequestedResourceIndicators,
   getValidRequestedOrganizationScopes,
@@ -80,6 +82,7 @@ const validateAndPersistOrganizationConsent = async ({
   applicationId,
   userId,
   organizationIds,
+  approvedScopes,
   requestedScope,
   requestedResource,
   boundOrganizationIdParam,
@@ -89,6 +92,7 @@ const validateAndPersistOrganizationConsent = async ({
   applicationId: string;
   userId: string;
   organizationIds: string[] | undefined;
+  approvedScopes?: ConsentedResourceScopes;
   requestedScope: unknown;
   requestedResource: unknown;
   boundOrganizationIdParam: unknown;
@@ -118,6 +122,9 @@ const validateAndPersistOrganizationConsent = async ({
     enabledConfig,
     requestedScopes,
     requestedResourceIndicators: getRequestedResourceIndicators(requestedResource),
+    // With no memberships there is no organization section. The provider still checks these
+    // scopes on resume, so keep them in the Grant only, or consent would reopen indefinitely.
+    approvedScopes: selectedOrganizationId ? approvedScopes : undefined,
   });
   const requestedOrgPayload = toConsentedOrganizationScopePayload(requestedOrgConfig);
 
@@ -150,6 +157,7 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
   applicationId,
   userId,
   organizationIds,
+  approvedScopes,
   missingOIDCScope,
   allMissingResourceScopes,
 }: {
@@ -158,6 +166,7 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
   applicationId: string;
   userId: string;
   organizationIds: string[] | undefined;
+  approvedScopes?: ApprovedScopes;
   missingOIDCScope: string[];
   allMissingResourceScopes: Record<string, string[]>;
 }): Promise<string> => {
@@ -175,9 +184,9 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
     interactionDetails
   );
 
-  // Resolve personal scopes first: this throws when a requested resource was deleted, and a failed
+  // Resolve user-level scopes first: this throws when a requested resource was deleted, and a failed
   // submission must not leave the organization consent row written.
-  const personalMissingResourceScopes = await filterAndParseMissingResourceScopes({
+  const missingUserResourceScopes = await filterAndParseMissingResourceScopes({
     resourceScopes: mergeResourceScopeRecords(
       allMissingResourceScopes,
       legacyRejectedResourceScopes
@@ -195,13 +204,17 @@ export const submitIncrementalOrganizationConsent = async <T extends IRouterPara
     applicationId,
     userId,
     organizationIds,
+    approvedScopes: approvedScopes?.organization,
     requestedScope: scope,
     requestedResource: resource,
     boundOrganizationIdParam: boundOrganizationId,
   });
 
   const resourceScopesToGrant = buildIncrementalConsentResourceScopesToGrant({
-    personalMissingResourceScopes,
+    userResourceScopes: getApprovedUserResourceScopes(
+      missingUserResourceScopes,
+      approvedScopes?.user
+    ),
     requestedOrgScopes,
   });
 

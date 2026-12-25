@@ -19,20 +19,27 @@ import type { IdentifierInputValue } from '@/shared/components/InputFields/Smart
 import { getGeneralIdentifierErrorMessage, validateIdentifierField } from '@/utils/form';
 
 import styles from './index.module.scss';
-import useOnSubmit from './use-on-submit';
+import useOnSubmit, { isPasswordFirst } from './use-on-submit';
 
 type Props = {
   readonly className?: string;
   // eslint-disable-next-line react/boolean-prop-naming
   readonly autoFocus?: boolean;
   readonly signInMethods: SignIn['methods'];
+  /** The ID of the element that describes the identifier input. */
+  readonly identifierDescriptionId?: string;
 };
 
 type FormState = {
   identifier: IdentifierInputValue;
 };
 
-const IdentifierSignInForm = ({ className, autoFocus, signInMethods }: Props) => {
+const IdentifierSignInForm = ({
+  className,
+  autoFocus,
+  signInMethods,
+  identifierDescriptionId,
+}: Props) => {
   const { t } = useTranslation();
   const { errorMessage, clearErrorMessage, onSubmit } = useOnSubmit(signInMethods);
   const { termsValidation, agreeToTermsPolicy } = useTerms();
@@ -41,6 +48,11 @@ const IdentifierSignInForm = ({ className, autoFocus, signInMethods }: Props) =>
 
   const enabledSignInMethods = useMemo(
     () => signInMethods.map(({ identifier }) => identifier),
+    [signInMethods]
+  );
+
+  const hasDirectVerificationCode = useMemo(
+    () => !signInMethods.every((method) => isPasswordFirst(method)),
     [signInMethods]
   );
 
@@ -135,6 +147,7 @@ const IdentifierSignInForm = ({ className, autoFocus, signInMethods }: Props) =>
             autoFocus={autoFocus}
             className={styles.inputField}
             {...field}
+            aria-describedby={identifierDescriptionId}
             isDanger={!!errors.identifier || !!errorMessage}
             errorMessage={errors.identifier?.message}
             enabledTypes={enabledSignInMethods}
@@ -163,7 +176,7 @@ const IdentifierSignInForm = ({ className, autoFocus, signInMethods }: Props) =>
         )}
       />
 
-      <CaptchaBox />
+      {hasDirectVerificationCode && <CaptchaBox />}
       <Button
         name="submit"
         title={showSingleSignOnForm ? 'action.single_sign_on' : 'action.sign_in'}

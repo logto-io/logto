@@ -172,7 +172,6 @@ function Permissions() {
             {!isReadOnly && (
               <Button
                 title="organization_role_details.permissions.assign_permissions"
-                className={styles.assignButton}
                 type="primary"
                 icon={<Plus />}
                 onClick={() => {

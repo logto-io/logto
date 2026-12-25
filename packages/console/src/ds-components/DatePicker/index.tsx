@@ -1,10 +1,10 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { startOfDay } from 'date-fns';
 import { useRef, useState } from 'react';
 import { DayPicker, type Matcher } from 'react-day-picker';
 
 import CalendarIcon from '@/assets/icons/calendar-outline.svg?react';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import Dropdown from '../Dropdown';
 

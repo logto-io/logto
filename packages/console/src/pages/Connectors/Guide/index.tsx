@@ -48,13 +48,7 @@ function Guide({ connector, onClose }: Props) {
   const callbackConnectorId = useRef(generateStandardId());
   const [conflictConnectorName, setConflictConnectorName] = useState<Record<string, string>>();
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const {
-    type: connectorType,
-    formItems,
-    isStandard,
-    id: connectorFactoryId,
-    isTokenStorageSupported,
-  } = connector ?? {};
+  const { type: connectorType, formItems, isStandard, isTokenStorageSupported } = connector ?? {};
   const { language } = i18next;
 
   const isSocialConnector =
@@ -196,6 +190,8 @@ function Guide({ connector, onClose }: Props) {
                       <div>{t('connectors.guide.general_setting')}</div>
                     </div>
                     <BasicForm
+                      formItems={formItems}
+                      connectorFactoryId={connectorId}
                       isAllowEditTarget={isStandard}
                       isStandard={isStandard}
                       conflictConnectorName={conflictConnectorName}
@@ -210,7 +206,7 @@ function Guide({ connector, onClose }: Props) {
                   </div>
                   <ConfigForm
                     connectorId={callbackConnectorId.current}
-                    connectorFactoryId={connectorFactoryId}
+                    connectorFactoryId={connectorId}
                     connectorType={connectorType}
                     formItems={formItems}
                   />

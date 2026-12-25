@@ -34,6 +34,7 @@ const queries = new MockQueries({
   },
 });
 
+const spaOptions = { mountedApps, queries, tenantId: 'default' };
 const koaSpaProxy = await pickDefault(import('./koa-spa-proxy.js'));
 
 describe('koaSpaProxy middleware', () => {
@@ -57,15 +58,49 @@ describe('koaSpaProxy middleware', () => {
         url: `/${app}/foo`,
       });
 
-      await koaSpaProxy({ mountedApps, queries })(ctx, next);
+      await koaSpaProxy(spaOptions)(ctx, next);
 
       expect(mockProxyMiddleware).not.toBeCalled();
     });
   }
 
+  it.each([UserApps.DemoApp, UserApps.DeviceDemoApp])(
+    'checks the current setting before serving the %s page or its assets',
+    async (packagePath) => {
+      const getRowsByKeys = jest
+        .fn()
+        .mockResolvedValueOnce({ rows: [{ value: { enabled: false } }] })
+        .mockResolvedValueOnce({ rows: [{ value: { enabled: false } }] })
+        .mockResolvedValueOnce({ rows: [{ value: { enabled: true } }] });
+      const proxy = koaSpaProxy({
+        ...spaOptions,
+        packagePath,
+        prefix: packagePath,
+        queries: new MockQueries({
+          logtoConfigs: { getRowsByKeys },
+          signInExperiences: { findDefaultSignInExperience: mockFindDefaultSignInExperience },
+        }),
+      });
+      const page = createContextWithRouteParameters({ url: '/' });
+      const asset = createContextWithRouteParameters({ url: '/assets/index.js' });
+      await proxy(page, next);
+      await proxy(asset, next);
+      expect(page.status).toBe(404);
+      expect(page.response.get('Cache-Control')).toBe('no-store');
+      expect(asset.status).toBe(404);
+      expect(asset.response.get('Cache-Control')).toBe('no-store');
+      expect(mockProxyMiddleware).not.toHaveBeenCalled();
+      expect(next).not.toHaveBeenCalled();
+
+      await proxy(createContextWithRouteParameters(), next);
+      expect(mockProxyMiddleware).toHaveBeenCalledTimes(1);
+      expect(mockFindDefaultSignInExperience).not.toHaveBeenCalled();
+    }
+  );
+
   it('dev env should call dev proxy for SPA paths', async () => {
     const ctx = createContextWithRouteParameters();
-    await koaSpaProxy({ mountedApps, queries })(ctx, next);
+    await koaSpaProxy(spaOptions)(ctx, next);
     expect(mockProxyMiddleware).toBeCalled();
   });
 
@@ -79,7 +114,7 @@ describe('koaSpaProxy middleware', () => {
       url: '/foo',
     });
 
-    await koaSpaProxy({ mountedApps, queries })(ctx, next);
+    await koaSpaProxy(spaOptions)(ctx, next);
 
     expect(mockStaticMiddleware).toBeCalled();
     expect(ctx.request.path).toEqual('/');
@@ -96,7 +131,7 @@ describe('koaSpaProxy middleware', () => {
       url: '/sign-in',
     });
 
-    await koaSpaProxy({ mountedApps, queries })(ctx, next);
+    await koaSpaProxy(spaOptions)(ctx, next);
 
     const packagePath = 'experience';
     const distributionPath = path.join('node_modules/@logto', packagePath, 'dist');
@@ -117,7 +152,7 @@ describe('koaSpaProxy middleware', () => {
       url: '/sign-in',
     });
 
-    await koaSpaProxy({ mountedApps, queries })(ctx, next);
+    await koaSpaProxy(spaOptions)(ctx, next);
     expect(mockCustomUiAssetsMiddleware).toBeCalled();
     expect(mockStaticMiddleware).not.toBeCalled();
     expect(mockProxyMiddleware).not.toBeCalled();

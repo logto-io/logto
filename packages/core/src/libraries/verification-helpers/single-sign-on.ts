@@ -11,7 +11,7 @@ import {
   type UserSsoIdentity,
 } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
-import { conditional, trySafe } from '@silverhand/essentials';
+import { conditional, conditionalArray, type Nullable, trySafe } from '@silverhand/essentials';
 import { z } from 'zod';
 
 import { idpInitiatedSamlSsoSessionCookieName } from '#src/constants/index.js';
@@ -308,6 +308,48 @@ export const assertSsoIdentityMatchesConnector = (
   );
 };
 
+/**
+ * Whether the other connectors that link the user to the issuer all bypass MFA. OIDC connectors can
+ * share an issuer, so an identity may be linked through a connector other than the one used. The
+ * caller has to check the connector used.
+ */
+export const doOtherSsoConnectorsBypassMfa = async (
+  { queries, libraries }: Pick<TenantContext, 'queries' | 'libraries'>,
+  {
+    connectorId,
+    issuer,
+    userId,
+    linkedIdentity,
+    stagedConnectorId,
+  }: {
+    connectorId: string;
+    issuer: string;
+    userId: string;
+    /** The stored identity that matches the SSO result, whichever user it belongs to. */
+    linkedIdentity: Nullable<UserSsoIdentity>;
+    /** The connector of an SSO identity that will be linked to the user on submission. */
+    stagedConnectorId?: string;
+  }
+): Promise<boolean> => {
+  // When the identity of the SSO result is not linked to the user, such as on a first link by
+  // email, the user's identities of the same issuer decide.
+  const userIdentities =
+    linkedIdentity?.userId === userId
+      ? [linkedIdentity]
+      : await queries.userSsoIdentities.findUserSsoIdentitiesByUserId(userId);
+  const otherConnectorIds = [
+    ...userIdentities
+      .filter((identity) => identity.issuer === issuer)
+      .map(({ ssoConnectorId }) => ssoConnectorId),
+    ...conditionalArray(stagedConnectorId),
+  ].filter((id) => id !== connectorId);
+  const otherConnectors = await Promise.all(
+    otherConnectorIds.map(async (id) => libraries.ssoConnectors.getSsoConnectorById(id))
+  );
+
+  return otherConnectors.every(({ bypassMfa }) => bypassMfa);
+};
+
 // Remark:
 // The following functions are used in the legacy interaction single sign on routes only.
 // The SSO interaction flow will be handled in the latest experience APIs using the SSO verification record.
@@ -333,6 +375,16 @@ export const getSsoAuthentication = async (
   return ssoAuthentication;
 };
 
+const assertOtherSsoConnectorsBypassMfa = async (
+  ...args: Parameters<typeof doOtherSsoConnectorsBypassMfa>
+) => {
+  // The enterprise SSO MFA bypass setting is still in development.
+  assertThat(
+    !EnvSet.values.isDevFeaturesEnabled || (await doOtherSsoConnectorsBypassMfa(...args)),
+    new RequestError({ code: 'user.sign_in_method_not_enabled', status: 422 })
+  );
+};
+
 // Handle the SSO authentication result and return the user id
 export const handleSsoAuthentication = async (
   ctx: WithAppendDataHookContext,
@@ -353,6 +405,12 @@ export const handleSsoAuthentication = async (
   // SignIn
   if (userSsoIdentity) {
     assertSsoIdentityMatchesConnector(connectorData, userSsoIdentity);
+    await assertOtherSsoConnectorsBypassMfa(tenant, {
+      connectorId: connectorData.id,
+      issuer,
+      userId: userSsoIdentity.userId,
+      linkedIdentity: userSsoIdentity,
+    });
 
     return signInWithSsoAuthentication(ctx, tenant, {
       connectorData,
@@ -368,6 +426,13 @@ export const handleSsoAuthentication = async (
 
   // SignIn and link with existing user account with a same email
   if (user) {
+    await assertOtherSsoConnectorsBypassMfa(tenant, {
+      connectorId: connectorData.id,
+      issuer,
+      userId: user.id,
+      linkedIdentity: null,
+    });
+
     return signInAndLinkWithSsoAuthentication(ctx, tenant, {
       connectorData,
       user,
