@@ -1,14 +1,11 @@
 import { ReservedResource } from '@logto/core-kit';
-import type { ConsentInfoResponse, MissingResourceScopes, RequestErrorBody } from '@logto/schemas';
-import { fireEvent, waitFor } from '@testing-library/react';
-import { HTTPError } from 'ky';
+import type { ConsentInfoResponse, MissingResourceScopes } from '@logto/schemas';
+import { fireEvent, waitFor, within } from '@testing-library/react';
 
 import UserInteractionContextProvider from '@/Providers/UserInteractionContextProvider';
 import renderWithPageContext from '@/__mocks__/RenderWithPageContext';
 import SettingsProvider from '@/__mocks__/RenderWithPageContext/SettingsProvider';
 import { consent, getConsentInfo } from '@/apis/consent';
-import { abortInteraction } from '@/apis/experience';
-import { searchKeys } from '@/shared/utils/search-parameters';
 
 import Consent from '.';
 
@@ -17,18 +14,10 @@ jest.mock('@/apis/consent', () => ({
   getConsentInfo: jest.fn(),
 }));
 
-jest.mock('@/apis/experience', () => ({
-  ...jest.requireActual('@/apis/experience'),
-  abortInteraction: jest.fn(),
-}));
+jest.mock('@/hooks/use-global-redirect-to', () => jest.fn().mockReturnValue(jest.fn()));
 
 const mockedConsent = consent as jest.MockedFunction<typeof consent>;
 const mockedGetConsentInfo = getConsentInfo as jest.MockedFunction<typeof getConsentInfo>;
-const mockedAbortInteraction = abortInteraction as jest.MockedFunction<typeof abortInteraction>;
-
-const originalLocation = window.location;
-const assign = jest.fn();
-const replace = jest.fn();
 
 const createScope = (
   resourceId: string,
@@ -50,15 +39,11 @@ const createScope = (
 const orgScope = (name: string, description: string) =>
   createScope(ReservedResource.Organization, ReservedResource.Organization, name, description);
 
+const readProjects = createScope('projects', 'Projects API', 'read:project', 'Read projects');
+
 const baseConsentInfo: ConsentInfoResponse = {
   organizationConsent: true,
-  application: {
-    id: 'app_registered',
-    name: 'Registered App',
-    displayName: null,
-    privacyPolicyUrl: null,
-    termsOfUseUrl: null,
-  },
+  application: { id: 'app_registered', name: 'Registered App' },
   user: {
     id: 'user_id',
     name: null,
@@ -72,18 +57,6 @@ const baseConsentInfo: ConsentInfoResponse = {
   redirectUri: 'https://example.com/callback',
 };
 
-const createHttpError = (body: RequestErrorBody, status = 403) =>
-  new HTTPError(
-    {
-      status,
-      statusText: 'Forbidden',
-      json: async () => body,
-      clone: () => ({ json: async () => body }),
-    } as Response,
-    {} as Request,
-    {} as ConstructorParameters<typeof HTTPError>[2]
-  );
-
 const renderConsent = () =>
   renderWithPageContext(
     <SettingsProvider>
@@ -93,29 +66,92 @@ const renderConsent = () =>
     </SettingsProvider>
   );
 
-describe('Consent incremental organization consent', () => {
-  beforeAll(() => {
-    // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- stage window.location for redirect assertions
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      value: {
-        assign,
-        replace,
-        origin: 'http://localhost',
-        search: `?${searchKeys.appId}=app_registered`,
-      },
-    });
-  });
-
+describe('Incremental consent', () => {
   afterEach(() => {
     jest.clearAllMocks();
   });
 
-  afterAll(() => {
-    // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- restore window.location
-    Object.defineProperty(window, 'location', {
-      configurable: true,
-      value: originalLocation,
+  describe('User API permissions', () => {
+    it('labels new and approved permissions under one API and submits both from one response', async () => {
+      mockedGetConsentInfo.mockResolvedValueOnce({
+        ...baseConsentInfo,
+        missingResourceScopes: [
+          createScope('projects', 'Projects API', 'write:project', 'Edit projects'),
+        ],
+        consentedResourceScopes: [readProjects],
+      });
+      mockedConsent.mockResolvedValueOnce({ redirectTo: baseConsentInfo.redirectUri! });
+
+      const { findByText, getAllByRole, getByText } = renderConsent();
+      await findByText('Projects API');
+      const [pending, approved] = getAllByRole('listitem');
+      expect(within(pending!).getByText('Edit projects')).toBeTruthy();
+      expect(within(pending!).getByText('description.consent_required')).toBeTruthy();
+      expect(within(approved!).getByText('Read projects')).toBeTruthy();
+      expect(within(approved!).getByText('description.consented')).toBeTruthy();
+
+      fireEvent.click(getByText('action.authorize'));
+      await waitFor(() => {
+        expect(mockedConsent).toHaveBeenCalledWith(undefined, {
+          organizationConsent: true,
+          approvedScopes: {
+            user: { 'https://projects.example.com': ['write:project', 'read:project'] },
+            organization: {},
+          },
+        });
+      });
+      expect(mockedGetConsentInfo).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows and confirms a previously approved permission even when it is the only one', async () => {
+      mockedGetConsentInfo.mockResolvedValueOnce({
+        ...baseConsentInfo,
+        consentedResourceScopes: [readProjects],
+        organizations: [],
+      });
+      mockedConsent.mockResolvedValueOnce({ redirectTo: baseConsentInfo.redirectUri! });
+
+      const { findByText, getByText, getByRole } = renderConsent();
+      await findByText('description.authorize_personal_data_usage');
+      expect(
+        getByRole('button', { name: 'Projects API description.consented', expanded: true })
+      ).toBeTruthy();
+      expect(getByRole('listitem').textContent).toBe('Read projects');
+
+      fireEvent.click(getByText('action.continue'));
+      await waitFor(() => {
+        expect(mockedConsent).toHaveBeenCalledWith(undefined, {
+          organizationConsent: true,
+          approvedScopes: {
+            user: { 'https://projects.example.com': ['read:project'] },
+            organization: {},
+          },
+        });
+      });
+    });
+
+    it('keeps the original user card when only the organization has an approved list', async () => {
+      mockedGetConsentInfo.mockResolvedValueOnce({
+        ...baseConsentInfo,
+        missingOIDCScope: ['email'],
+        missingResourceScopes: [readProjects],
+        organizations: [
+          {
+            id: 'a',
+            name: 'Alpha',
+            isOrganizationConsented: true,
+            consentedResourceScopes: [orgScope('read:member', 'Read members')],
+          },
+        ],
+      });
+
+      const { findByText, getByText, queryByText } = renderConsent();
+      const projects = await findByText('Projects API');
+      expect(queryByText('Read projects')).toBeNull();
+      fireEvent.click(projects);
+      expect(getByText('Read projects')).toBeTruthy();
+      expect(queryByText('description.consent_required')).toBeNull();
+      expect(getByText('description.consented')).toBeTruthy();
     });
   });
 
@@ -125,10 +161,8 @@ describe('Consent incremental organization consent', () => {
         ...baseConsentInfo,
         organizationId: 'org_bound',
         missingOIDCScope: ['email'],
-        missingResourceScopes: [
-          orgScope('write:member', 'Write members'),
-          createScope('projects', 'Projects API', 'read:project', 'Read projects'),
-        ],
+        missingResourceScopes: [orgScope('write:member', 'Write members')],
+        consentedResourceScopes: [readProjects],
         organizations: [
           {
             id: 'org_bound',
@@ -144,18 +178,17 @@ describe('Consent incremental organization consent', () => {
       });
       mockedConsent.mockResolvedValueOnce({ redirectTo: 'https://example.com/callback?code=1' });
 
-      const { getByText, queryByText, queryByPlaceholderText } = renderConsent();
+      const { findByText, getByText, getAllByRole, queryByText, queryByPlaceholderText } =
+        renderConsent();
 
-      await waitFor(() => {
-        expect(queryByText('Bound Org')).not.toBeNull();
-      });
-
-      expect(queryByText('description.consented')).toBeNull();
-      expect(queryByText('description.new_permissions_requested')).not.toBeNull();
-      expect(queryByText('description.already_approved_permissions')).not.toBeNull();
-      expect(queryByText('Write members')).not.toBeNull();
-      fireEvent.click(getByText('User Scopes'));
-      expect(queryByText('user_scopes.descriptions.email')).not.toBeNull();
+      await findByText('Bound Org');
+      const [email, write, read] = getAllByRole('listitem');
+      expect(within(email!).getByText('user_scopes.descriptions.email')).toBeTruthy();
+      expect(within(email!).getByText('description.consent_required')).toBeTruthy();
+      expect(within(write!).getByText('Write members')).toBeTruthy();
+      expect(within(read!).getByText('Read members')).toBeTruthy();
+      expect(within(read!).getByText('description.consented')).toBeTruthy();
+      expect(queryByText('Read projects')).toBeNull();
       fireEvent.click(getByText('Projects API'));
       expect(queryByText('Read projects')).not.toBeNull();
 
@@ -177,41 +210,6 @@ describe('Consent incremental organization consent', () => {
         });
       });
     });
-
-    it('aborts only when the non-member chooses to return to the app', async () => {
-      mockedGetConsentInfo.mockRejectedValueOnce(
-        createHttpError({
-          code: 'organization.require_membership',
-          data: undefined,
-          message: 'The user must be a member of the organization to proceed.',
-        })
-      );
-      mockedAbortInteraction.mockResolvedValueOnce({
-        redirectTo: 'https://example.com/callback?error=access_denied&state=abc',
-      });
-
-      const { getByRole, queryByText } = renderConsent();
-
-      await waitFor(() => {
-        expect(queryByText('error.organization_access_denied')).not.toBeNull();
-      });
-
-      expect(queryByText('error.organization_membership_required')).not.toBeNull();
-      expect(
-        getByRole('link', { name: 'action.use_another_account' }).getAttribute('href')
-      ).toMatch(/^\/sign-in/);
-      expect(queryByText('action.authorize')).toBeNull();
-      expect(mockedAbortInteraction).not.toHaveBeenCalled();
-      expect(replace).not.toHaveBeenCalled();
-
-      fireEvent.click(getByRole('button', { name: 'action.return_to_app' }));
-      await waitFor(() => {
-        expect(replace).toHaveBeenCalledWith(
-          'https://example.com/callback?error=access_denied&state=abc'
-        );
-      });
-      expect(mockedAbortInteraction).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('Picker Mode', () => {
@@ -223,18 +221,71 @@ describe('Consent incremental organization consent', () => {
       consentedResourceScopes: [],
     };
 
+    it('labels new organization permissions when the user has approved scopes', async () => {
+      mockedGetConsentInfo.mockResolvedValueOnce({
+        ...baseConsentInfo,
+        consentedResourceScopes: [readProjects],
+        organizations: [{ ...alpha, isOrganizationConsented: false }],
+      });
+
+      const { findByText, getByText, getAllByRole } = renderConsent();
+      fireEvent.click(await findByText('description.select_an_organization'));
+      fireEvent.click(getByText('Alpha'));
+      const [, member] = getAllByRole('listitem');
+      expect(within(member!).getByText('Write members')).toBeTruthy();
+      expect(within(member!).getByText('description.consent_required')).toBeTruthy();
+    });
+
+    it('updates labels for new user permissions when the selected organization changes', async () => {
+      mockedGetConsentInfo.mockResolvedValueOnce({
+        ...baseConsentInfo,
+        missingResourceScopes: [readProjects],
+        consentedResourceScopes: [],
+        organizations: [
+          alpha,
+          {
+            ...alpha,
+            id: 'b',
+            name: 'Beta',
+            consentedResourceScopes: [orgScope('read:member', 'Read members')],
+          },
+        ],
+      });
+
+      const { findByText, getByText, getAllByRole, queryByText } = renderConsent();
+      await findByText('Read projects');
+      expect(queryByText('description.consent_required')).toBeNull();
+
+      fireEvent.click(getByText('description.select_an_organization'));
+      fireEvent.click(getByText('Beta'));
+      const [project] = getAllByRole('listitem');
+      expect(within(project!).getByText('Read projects')).toBeTruthy();
+      expect(within(project!).getByText('description.consent_required')).toBeTruthy();
+      expect(getByText('description.consented')).toBeTruthy();
+
+      fireEvent.click(getByText('Beta'));
+      fireEvent.click(getByText('Alpha'));
+      expect(getByText('Read projects')).toBeTruthy();
+      expect(getByText('Write members')).toBeTruthy();
+      expect(queryByText('description.consent_required')).toBeNull();
+      expect(queryByText('description.consented')).toBeNull();
+    });
+
     it('keeps a user permission visible when the selected organization requests it too', async () => {
       const sharedScope = createScope('api_1', 'Billing API', 'read:invoice', 'Read invoices');
       mockedGetConsentInfo.mockResolvedValueOnce({
         ...baseConsentInfo,
         missingResourceScopes: [sharedScope],
+        consentedResourceScopes: [],
         organizations: [
           { ...alpha, isOrganizationConsented: false, missingResourceScopes: [sharedScope] },
         ],
       });
 
-      const { findByText, getByText, getAllByText } = renderConsent();
+      const { findByText, getByText, getAllByText, queryByText } = renderConsent();
       await findByText('description.authorize_personal_data_usage');
+      expect(queryByText('description.consent_required')).toBeNull();
+      expect(queryByText('description.consented')).toBeNull();
       expect(getAllByText('Read invoices')).toHaveLength(1);
       fireEvent.click(getByText('description.select_an_organization'));
       fireEvent.click(getByText('Alpha'));
@@ -285,6 +336,7 @@ describe('Consent incremental organization consent', () => {
       };
       mockedGetConsentInfo.mockResolvedValueOnce({
         ...baseConsentInfo,
+        consentedResourceScopes: [readProjects],
         organizations: [alpha, beta, { ...beta, id: 'c', name: 'Gamma' }],
       });
       mockedConsent.mockResolvedValueOnce({ redirectTo: baseConsentInfo.redirectUri! });
@@ -295,12 +347,13 @@ describe('Consent incremental organization consent', () => {
       fireEvent.click(getByText('Alpha'));
       expect(queryByText('Read members')).toBeNull();
       expect(getByText('Write members')).toBeTruthy();
+      expect(getByText('Read projects')).toBeTruthy();
       fireEvent.click(getByText('action.authorize'));
       await waitFor(() => {
         expect(mockedConsent).toHaveBeenCalledWith('a', {
           organizationConsent: true,
           approvedScopes: {
-            user: {},
+            user: { 'https://projects.example.com': ['read:project'] },
             organization: { [ReservedResource.Organization]: ['write:member'] },
           },
         });

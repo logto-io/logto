@@ -59,18 +59,21 @@ const Consent = () => {
   const [isConsentLoading, setIsConsentLoading] = useState(false);
   const [isCancelLoading, setIsCancelLoading] = useState(false);
 
-  // Core returns `organizationConsent` only when incremental organization consent applies.
-  const isIncrementalOrgConsentEnabled = consentData?.organizationConsent === true;
+  // DEV: Incremental user and organization consent is enabled by Core for this interaction.
+  const isIncrementalConsentEnabled = consentData?.organizationConsent === true;
   const [selectedOrganization, setSelectedOrganization] = useState<Organization>();
   const needsSelection = Boolean(consentData?.organizations?.length && !selectedOrganization);
-  // The API includes organization resources in user scopes for compatibility.
-  const userResourceScopes = useMemo(
+  // Older responses include organization resources in the top-level missing list.
+  const missingUserResourceScopes = useMemo(
     () =>
       consentData?.missingResourceScopes?.filter(
         ({ resource }) => resource.id !== ReservedResource.Organization
       ),
     [consentData?.missingResourceScopes]
   );
+  const consentedUserResourceScopes = isIncrementalConsentEnabled
+    ? consentData.consentedResourceScopes
+    : undefined;
 
   const consentErrorHandlers: ErrorHandlers = useMemo(
     () => ({
@@ -107,15 +110,15 @@ const Consent = () => {
   const consentHandler = useCallback(async () => {
     const organizationId = selectedOrganization?.id;
     setIsConsentLoading(true);
-    const [error, result] = isIncrementalOrgConsentEnabled
+    const [error, result] = isIncrementalConsentEnabled
       ? await asyncConsent(organizationId, {
           organizationConsent: true,
           approvedScopes: {
-            user: getScopeNamesByResource(userResourceScopes),
-            organization: getScopeNamesByResource([
-              ...(selectedOrganization?.missingResourceScopes ?? []),
-              ...(selectedOrganization?.consentedResourceScopes ?? []),
-            ]),
+            user: getScopeNamesByResource(missingUserResourceScopes, consentedUserResourceScopes),
+            organization: getScopeNamesByResource(
+              selectedOrganization?.missingResourceScopes,
+              selectedOrganization?.consentedResourceScopes
+            ),
           },
         })
       : await asyncConsent(organizationId);
@@ -132,11 +135,12 @@ const Consent = () => {
     }
   }, [
     asyncConsent,
+    consentedUserResourceScopes,
     handleConsentError,
-    isIncrementalOrgConsentEnabled,
+    isIncrementalConsentEnabled,
+    missingUserResourceScopes,
     redirectTo,
     selectedOrganization,
-    userResourceScopes,
   ]);
 
   /**
@@ -248,12 +252,17 @@ const Consent = () => {
   const { unregisteredClientHost, applicationName } = getClientDisplayData(consentData);
   const { redirectUri } = consentData;
   const redirectUriOrigin = redirectUri ? getRedirectUriOrigin(redirectUri) : undefined;
+  const hasConsentedScopes =
+    isIncrementalConsentEnabled &&
+    (Boolean(consentedUserResourceScopes?.length) ||
+      Boolean(selectedOrganization?.consentedResourceScopes?.length));
   const isAlreadyApproved =
-    isIncrementalOrgConsentEnabled &&
-    selectedOrganization &&
-    getOrganizationConsentStatus(selectedOrganization) === 'consented' &&
+    isIncrementalConsentEnabled &&
     !consentData.missingOIDCScope?.length &&
-    !userResourceScopes?.length;
+    !missingUserResourceScopes?.length &&
+    (selectedOrganization
+      ? getOrganizationConsentStatus(selectedOrganization) === 'consented'
+      : !needsSelection && Boolean(consentedUserResourceScopes?.length));
 
   return (
     <LandingPageLayout
@@ -272,7 +281,9 @@ const Consent = () => {
       <UserProfile user={consentData.user} />
       <ScopesListCard
         userScopes={consentData.missingOIDCScope}
-        resourceScopes={userResourceScopes}
+        missingResourceScopes={missingUserResourceScopes}
+        consentedResourceScopes={consentedUserResourceScopes}
+        hasConsentedScopes={hasConsentedScopes}
         appName={applicationName}
         className={styles.scopesCard}
       />
@@ -281,8 +292,9 @@ const Consent = () => {
           className={styles.organizationSelector}
           organizations={consentData.organizations}
           selectedOrganization={selectedOrganization}
-          isIncrementalConsentEnabled={isIncrementalOrgConsentEnabled}
-          isReadOnly={isIncrementalOrgConsentEnabled && Boolean(consentData.organizationId)}
+          hasConsentedScopes={hasConsentedScopes}
+          isIncrementalConsentEnabled={isIncrementalConsentEnabled}
+          isReadOnly={isIncrementalConsentEnabled && Boolean(consentData.organizationId)}
           onSelect={setSelectedOrganization}
         />
       )}

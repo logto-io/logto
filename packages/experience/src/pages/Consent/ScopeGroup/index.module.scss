@@ -52,9 +52,50 @@
     margin-bottom: _.unit(1.5);
   }
 
-  &.muted {
-    .check,
+  .status {
+    flex-shrink: 0;
+    max-width: 55%;
+    text-align: center;
+    font: var(--font-body-3);
+    color: var(--color-brand-default);
+    background: var(--color-overlay-brand-hover);
+    border-radius: _.unit(1);
+    padding: 0 _.unit(1.5);
+
+    &.consented {
+      background: var(--color-bg-state-disabled);
+    }
+  }
+
+  &.incremental {
+    overflow-wrap: anywhere;
+
+    .scopeGroupHeader {
+      gap: _.unit(2);
+    }
+
     .scopeGroupName {
+      font: var(--font-label-2);
+      margin-inline-end: 0;
+    }
+
+    .scopesList {
+      color: var(--color-type-primary);
+      list-style: none;
+      padding-inline: _.unit(2);
+      padding-bottom: _.unit(1);
+    }
+
+    .scopeItem {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: _.unit(3);
+      padding: _.unit(1) 0;
+      margin: 0;
+    }
+
+    .consented {
       color: var(--color-type-secondary);
     }
   }

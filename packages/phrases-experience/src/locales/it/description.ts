@@ -158,7 +158,6 @@ const description = {
   consented: 'Consenso fornito',
   consent_required: 'Consenso richiesto',
   new_permissions_requested: 'Nuove autorizzazioni richieste',
-  already_approved_permissions: 'Autorizzazioni già approvate',
   search_organizations: 'Cerca organizzazioni',
   select_an_organization: "Seleziona un'organizzazione",
   no_organizations_found: 'Nessuna organizzazione trovata',

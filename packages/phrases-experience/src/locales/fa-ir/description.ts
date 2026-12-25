@@ -153,7 +153,6 @@ const description = {
   consented: 'موافقت شده',
   consent_required: 'نیاز به موافقت دارد',
   new_permissions_requested: 'مجوزهای جدید درخواست‌شده',
-  already_approved_permissions: 'مجوزهای قبلاً تأییدشده',
   search_organizations: 'جستجوی سازمان‌ها',
   select_an_organization: 'یک سازمان انتخاب کنید',
   no_organizations_found: 'هیچ سازمانی یافت نشد',
