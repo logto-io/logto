@@ -2,6 +2,7 @@ import type { CreateSignInExperience, SignInExperience } from '@logto/schemas';
 import { pickDefault } from '@logto/shared/esm';
 
 import { mockLanguageInfo, mockSignInExperience } from '#src/__mocks__/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
 const { jest } = import.meta;
@@ -90,6 +91,35 @@ describe('privacy policy url', () => {
 });
 
 describe('languageInfo', () => {
+  describe('appendUiLocalesToTermsUrls', () => {
+    test.each(validBooleans)('preserves %p', async (appendUiLocalesToTermsUrls) => {
+      const languageInfo = { ...mockLanguageInfo, appendUiLocalesToTermsUrls };
+      const response = await signInExperienceRequester.patch('/sign-in-exp').send({ languageInfo });
+      expect(response.status).toBe(200);
+      expect(response.body).toMatchObject({ languageInfo });
+    });
+
+    it('ignores the option when dev features are disabled', async () => {
+      setDevFeaturesEnabled(false);
+      try {
+        const requester = createRequester({ authedRoutes: signInExperiencesRoutes, tenantContext });
+        const languageInfo = { ...mockLanguageInfo, appendUiLocalesToTermsUrls: true };
+        const response = await requester.patch('/sign-in-exp').send({ languageInfo });
+        expect(response.status).toBe(200);
+        expect(response.body).not.toHaveProperty('languageInfo.appendUiLocalesToTermsUrls');
+      } finally {
+        resetDevFeaturesEnabled();
+      }
+    });
+
+    it('rejects a non-boolean value', async () => {
+      await expectPatchResponseStatus(
+        { languageInfo: { ...mockLanguageInfo, appendUiLocalesToTermsUrls: 'true' } },
+        400
+      );
+    });
+  });
+
   describe('autoDetect', () => {
     test.each(validBooleans)('%p should success', async (autoDetect) => {
       const signInExperience = { languageInfo: { ...mockLanguageInfo, autoDetect } };

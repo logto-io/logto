@@ -6,6 +6,9 @@ const content = {
     terms_of_use_placeholder: 'https://your.terms.of.use/',
     privacy_policy: 'آدرس URL سیاست حریم خصوصی',
     privacy_policy_placeholder: 'https://your.privacy.policy/',
+    append_ui_locales: 'افزودن زبان رابط کاربری به نشانی‌ها',
+    append_ui_locales_description:
+      'زبان فعلی صفحه ورود را با پارامتر <code>ui_locales</code> به هر دو نشانی اضافه کنید. مطمئن شوید که هر دو نشانی پارامترهای پرس‌وجوی اضافی را می‌پذیرند.',
     agree_to_terms: 'موافقت با شرایط',
     agree_policies: {
       automatic: 'ادامه برای موافقت خودکار با شرایط',

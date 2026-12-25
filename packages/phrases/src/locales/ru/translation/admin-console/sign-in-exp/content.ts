@@ -6,6 +6,9 @@ const content = {
     terms_of_use_placeholder: 'https://your.terms.of.use/',
     privacy_policy: 'URL политики конфиденциальности',
     privacy_policy_placeholder: 'https://your.privacy.policy/',
+    append_ui_locales: 'Добавлять язык интерфейса к URL',
+    append_ui_locales_description:
+      'Язык страницы входа добавляется к обоим URL в параметре <code>ui_locales</code>. Убедитесь, что оба URL поддерживают дополнительные параметры запроса.',
     agree_to_terms: 'Согласиться с условиями',
     agree_policies: {
       automatic: 'Продолжить автоматически соглашаться с условиями',

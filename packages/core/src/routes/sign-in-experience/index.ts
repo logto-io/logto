@@ -11,6 +11,7 @@ import {
   ProductEvent,
   type SignInExperience,
   ForgotPasswordMethod,
+  languageInfoGuard,
   mfaGuard,
   passwordExpirationPolicyGuard,
   verificationCodePolicyGuard,
@@ -165,6 +166,10 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
             supportEmail: string().email().optional().nullable().or(literal('')),
             supportWebsiteUrl: string().url().optional().nullable().or(literal('')),
             unknownSessionRedirectUrl: string().url().optional().nullable().or(literal('')),
+            // Localized terms of use and privacy policy links.
+            languageInfo: EnvSet.values.isDevFeaturesEnabled
+              ? languageInfoGuard
+              : languageInfoGuard.omit({ appendUiLocalesToTermsUrls: true }),
             mfa: mfaPatchGuard,
             passwordExpiration: passwordExpirationPolicyGuard,
             verificationCodePolicy: verificationCodePolicyGuard,

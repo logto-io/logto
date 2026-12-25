@@ -24,7 +24,13 @@
                       "description": "The primary branding color for the sign-in page (both light/dark mode)."
                     },
                     "languageInfo": {
-                      "description": "The language detection policy for the sign-in page."
+                      "description": "The language detection policy for the sign-in page.",
+                      "properties": {
+                        "appendUiLocalesToTermsUrls": {
+                          "description": "Append the current sign-in language as ui_locales to terms of use and privacy policy URLs unless the parameter is already present. Defaults to false.",
+                          "x-logto-dev-feature": true
+                        }
+                      }
                     },
                     "hideLogtoBranding": {
                       "description": "Cloud only. Whether to hide the Logto branding on hosted sign-in pages."
@@ -161,7 +167,13 @@
                     "description": "Specify the primary branding color for the sign-in page (both light/dark mode)."
                   },
                   "languageInfo": {
-                    "description": "Control the language detection policy for the sign-in page."
+                    "description": "Control the language detection policy for the sign-in page.",
+                    "properties": {
+                      "appendUiLocalesToTermsUrls": {
+                        "description": "Append the current sign-in language as ui_locales to terms of use and privacy policy URLs unless the parameter is already present. Defaults to false.",
+                        "x-logto-dev-feature": true
+                      }
+                    }
                   },
                   "hideLogtoBranding": {
                     "description": "Cloud only. Whether to hide the Logto branding on hosted sign-in pages."
@@ -282,6 +294,14 @@
                       "properties": {
                         "verificationCodeEnrollment": {
                           "description": "Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone."
+                        }
+                      }
+                    },
+                    "languageInfo": {
+                      "properties": {
+                        "appendUiLocalesToTermsUrls": {
+                          "description": "Append the current sign-in language as ui_locales to terms of use and privacy policy URLs unless the parameter is already present. Defaults to false.",
+                          "x-logto-dev-feature": true
                         }
                       }
                     }

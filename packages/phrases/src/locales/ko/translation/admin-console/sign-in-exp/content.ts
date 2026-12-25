@@ -6,6 +6,9 @@ const content = {
     terms_of_use_placeholder: 'https://your.terms.of.use/',
     privacy_policy: '개인정보 처리방침 URL',
     privacy_policy_placeholder: 'https://your.privacy.policy/',
+    append_ui_locales: 'URL에 표시 언어 추가',
+    append_ui_locales_description:
+      '두 URL에 현재 로그인 화면 언어를 <code>ui_locales</code> 매개변수로 추가합니다. 두 URL 모두 추가 쿼리 매개변수를 지원하는지 확인하세요.',
     agree_to_terms: '약관에 동의하기',
     agree_policies: {
       automatic: '자동으로 약관에 계속 동의하기',

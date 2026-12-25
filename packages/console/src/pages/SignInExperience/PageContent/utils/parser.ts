@@ -179,6 +179,11 @@ export const sieFormDataParser = {
 
     return {
       ...rest,
+      // An unchecked switch registers false. Match it in legacy defaults to keep the form clean.
+      languageInfo: {
+        ...rest.languageInfo,
+        appendUiLocalesToTermsUrls: rest.languageInfo.appendUiLocalesToTermsUrls ?? false,
+      },
       signUp: signUpFormDataParser.fromSignUp(signUp),
       signUpProfileFields: normalizeSignUpProfileFields(rest.signUpProfileFields),
       hasConfiguredSignUpProfileFields: rest.signUpProfileFields !== null,

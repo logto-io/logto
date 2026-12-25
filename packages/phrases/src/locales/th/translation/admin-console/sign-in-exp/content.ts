@@ -6,6 +6,9 @@ const content = {
     terms_of_use_placeholder: 'https://your.terms.of.use/',
     privacy_policy: 'URL นโยบายความเป็นส่วนตัว',
     privacy_policy_placeholder: 'https://your.privacy.policy/',
+    append_ui_locales: 'เพิ่มภาษาของหน้าจอใน URL',
+    append_ui_locales_description:
+      'เพิ่มภาษาปัจจุบันของหน้าเข้าสู่ระบบเป็นพารามิเตอร์ <code>ui_locales</code> ใน URL ทั้งสอง โปรดตรวจสอบว่า URL ทั้งสองรองรับพารามิเตอร์การค้นหาเพิ่มเติม',
     agree_to_terms: 'ยอมรับข้อกำหนด',
     agree_policies: {
       automatic: 'ดำเนินการต่อเพื่อยอมรับข้อกำหนดโดยอัตโนมัติ',

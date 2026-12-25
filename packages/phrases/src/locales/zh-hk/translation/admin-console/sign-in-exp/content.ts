@@ -6,6 +6,9 @@ const content = {
     terms_of_use_placeholder: 'https://your.terms.of.use/',
     privacy_policy: '私隱政策 URL',
     privacy_policy_placeholder: 'https://your.privacy.policy/',
+    append_ui_locales: '在網址中加入介面語言',
+    append_ui_locales_description:
+      '將目前登入介面的語言以 <code>ui_locales</code> 參數加入兩個網址。請確認兩個網址均支援額外的查詢參數。',
     agree_to_terms: '同意條款',
     agree_policies: {
       automatic: '繼續自動同意條款',

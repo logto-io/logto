@@ -37,6 +37,7 @@ export type Branding = z.infer<typeof brandingGuard>;
 export const languageInfoGuard = z.object({
   autoDetect: z.boolean(),
   fallbackLanguage: languageTagGuard,
+  appendUiLocalesToTermsUrls: z.boolean().optional(),
 });
 
 export type LanguageInfo = z.infer<typeof languageInfoGuard>;
