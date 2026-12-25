@@ -1,9 +1,11 @@
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
 import { createLazyComponent, lazyPanel } from '@/components/LazyComponent';
 import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { ApiResourceDetailsTabs } from '@/consts';
+
+import type { ConsoleRoute } from '../types';
 
 const ApiResources = createLazyComponent(
   <TablePageSkeleton
@@ -20,8 +22,9 @@ const ApiResourceSettings = lazyPanel(
   async () => import('@/pages/ApiResourceDetails/ApiResourceSettings')
 );
 
-export const apiResources: RouteObject = {
+export const apiResources: ConsoleRoute = {
   path: 'api-resources',
+  preload: ApiResources.preload,
   children: [
     { index: true, element: <ApiResources /> },
     { path: 'create', element: <ApiResources /> },

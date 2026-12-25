@@ -43,7 +43,7 @@ function ConsoleContent() {
   return (
     <div className={styles.content}>
       <Suspense fallback={<Skeleton />}>
-        <Sidebar />
+        <Sidebar routes={routeObjects} />
       </Suspense>
       <OverlayScrollbar className={styles.overlayScrollbarWrapper}>
         <div ref={scrollableContent} className={styles.main}>

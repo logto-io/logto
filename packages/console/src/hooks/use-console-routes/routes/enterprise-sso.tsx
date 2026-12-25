@@ -1,9 +1,11 @@
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
 import { createLazyComponent } from '@/components/LazyComponent';
 import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { EnterpriseSsoDetailsTabs } from '@/consts/page-tabs';
+
+import type { ConsoleRoute } from '../types';
 
 const EnterpriseSso = createLazyComponent(
   <TablePageSkeleton
@@ -14,8 +16,9 @@ const EnterpriseSso = createLazyComponent(
 )(async () => import('@/pages/EnterpriseSso'));
 const EnterpriseSsoDetails = safeLazy(async () => import('@/pages/EnterpriseSsoDetails'));
 
-export const enterpriseSso: RouteObject = {
+export const enterpriseSso: ConsoleRoute = {
   path: 'enterprise-sso',
+  preload: EnterpriseSso.preload,
   children: [
     { index: true, element: <EnterpriseSso /> },
     { path: 'create', element: <EnterpriseSso /> },

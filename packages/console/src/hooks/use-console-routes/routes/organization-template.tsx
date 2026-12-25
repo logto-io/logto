@@ -1,9 +1,11 @@
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
 import { createLazyComponent, lazyPanel } from '@/components/LazyComponent';
 import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { OrganizationRoleDetailsTabs, OrganizationTemplateTabs } from '@/consts';
+
+import type { ConsoleRoute } from '../types';
 
 const OrganizationTemplate = createLazyComponent(
   <TablePageSkeleton
@@ -23,9 +25,15 @@ const OrganizationRoleDetails = safeLazy(async () => import('@/pages/Organizatio
 const Permissions = lazyPanel(async () => import('@/pages/OrganizationRoleDetails/Permissions'));
 const Settings = lazyPanel(async () => import('@/pages/OrganizationRoleDetails/Settings'));
 
-export const organizationTemplate: RouteObject[] = [
+const preloadOrganizationTemplate = () => {
+  OrganizationTemplate.preload();
+  OrganizationRoles.preload();
+};
+
+export const getOrganizationTemplateRoutes = (isOrganizationsDisabled: boolean): ConsoleRoute[] => [
   {
     path: 'organization-template',
+    preload: isOrganizationsDisabled ? OrganizationTemplate.preload : preloadOrganizationTemplate,
     element: <OrganizationTemplate />,
     children: [
       {

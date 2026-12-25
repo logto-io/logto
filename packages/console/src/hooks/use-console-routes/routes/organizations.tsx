@@ -1,10 +1,12 @@
 import { condArray } from '@silverhand/essentials';
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
 import { createLazyComponent, lazyPanel } from '@/components/LazyComponent';
 import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { OrganizationDetailsTabs } from '@/pages/OrganizationDetails/types';
+
+import type { ConsoleRoute } from '../types';
 
 const Organizations = createLazyComponent(
   <TablePageSkeleton
@@ -22,8 +24,9 @@ const Members = lazyPanel(async () => import('@/pages/OrganizationDetails/Member
 const Settings = lazyPanel(async () => import('@/pages/OrganizationDetails/Settings'));
 const Branding = lazyPanel(async () => import('@/pages/OrganizationDetails/Branding'));
 
-export const organizations: RouteObject = {
+export const organizations: ConsoleRoute = {
   path: 'organizations',
+  preload: Organizations.preload,
   children: condArray(
     { index: true, element: <Organizations /> },
     { path: 'create', element: <Organizations /> },

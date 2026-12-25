@@ -1,6 +1,6 @@
 import { cond } from '@silverhand/essentials';
 import classNames from 'classnames';
-import { useCallback, useContext, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Outlet } from 'react-router-dom';
 
 import OrganizationEmptyDark from '@/assets/images/organization-empty-dark.svg?react';
@@ -8,19 +8,17 @@ import OrganizationEmpty from '@/assets/images/organization-empty.svg?react';
 import Drawer from '@/components/Drawer';
 import PageMeta from '@/components/PageMeta';
 import { OrganizationTemplateTabs, organizationTemplateLink } from '@/consts';
-import { isCloud } from '@/consts/env';
 import { subscriptionPage } from '@/consts/pages';
 import { latestProPlanId } from '@/consts/subscriptions';
-import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import Button from '@/ds-components/Button';
 import Card from '@/ds-components/Card';
 import CardTitle from '@/ds-components/CardTitle';
 import DynamicT from '@/ds-components/DynamicT';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
 import TablePlaceholder from '@/ds-components/Table/TablePlaceholder';
+import useOrganizationFeature from '@/hooks/use-organization-feature';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
 import pageLayout from '@/scss/page-layout.module.scss';
-import { isFeatureEnabled, isPaidPlan } from '@/utils/subscription';
 
 import Introduction from '../Organizations/Introduction';
 
@@ -30,17 +28,7 @@ const basePathname = '/organization-template';
 
 function OrganizationTemplate() {
   const [isGuideDrawerOpen, setIsGuideDrawerOpen] = useState(false);
-  const {
-    currentSubscription: { planId, isEnterprisePlan },
-    currentSubscriptionQuota,
-  } = useContext(SubscriptionDataContext);
-  const isPaidTenant = isPaidPlan(planId, isEnterprisePlan);
-
-  const isOrganizationsDisabled =
-    // Check if the organizations feature is disabled except for paid tenants.
-    // Paid tenants can create organizations with organization feature add-on applied to their subscription.
-    isCloud && !isFeatureEnabled(currentSubscriptionQuota.organizationsLimit) && !isPaidTenant;
-
+  const { isPaidTenant, isOrganizationsDisabled } = useOrganizationFeature();
   const { navigate } = useTenantPathname();
 
   const handleUpgradePlan = useCallback(() => {

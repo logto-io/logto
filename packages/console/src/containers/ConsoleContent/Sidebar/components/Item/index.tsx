@@ -1,31 +1,47 @@
 import classNames from 'classnames';
 import type { TFuncKey } from 'i18next';
 import type { ReactNode } from 'react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import useMatchTenantPath from '@/hooks/use-tenant-pathname';
 
-import { getPath } from '../../utils';
-
 import styles from './index.module.scss';
+
+const preloadDelay = 100;
 
 type Props = {
   readonly icon?: ReactNode;
   readonly titleKey: TFuncKey<'translation', 'admin_console.tabs'>;
-  readonly isActive?: boolean;
   readonly modal?: (isOpen: boolean, onCancel: () => void) => ReactNode;
   readonly externalLink?: string;
-  readonly path?: string;
+  readonly path: string;
+  readonly preload?: () => void;
 };
 
-function Item({ icon, titleKey, modal, externalLink, path, isActive = false }: Props) {
+function Item({ icon, titleKey, modal, externalLink, path, preload }: Props) {
   const { t } = useTranslation(undefined, {
     keyPrefix: 'admin_console.tabs',
   });
-  const { getPathname } = useMatchTenantPath();
+  const { getPathname, match } = useMatchTenantPath();
+  const pathname = '/' + path;
   const [isOpen, setIsOpen] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  // A detail route highlights its parent, but the list page can still be cold.
+  const shouldPreload = (isHovered || isFocused) && !match(pathname, true);
+
+  useEffect(() => {
+    if (!shouldPreload || !preload) {
+      return;
+    }
+
+    const timer = window.setTimeout(preload, preloadDelay);
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [preload, shouldPreload]);
 
   const content = useMemo(
     () => (
@@ -65,8 +81,20 @@ function Item({ icon, titleKey, modal, externalLink, path, isActive = false }: P
 
   return (
     <Link
-      to={getPathname('/' + (path ?? getPath(titleKey)))}
-      className={classNames(styles.row, isActive && styles.active)}
+      to={getPathname(pathname)}
+      className={classNames(styles.row, match(pathname) && styles.active)}
+      onPointerEnter={({ pointerType }) => {
+        setIsHovered(pointerType !== 'touch');
+      }}
+      onPointerLeave={() => {
+        setIsHovered(false);
+      }}
+      onFocus={({ currentTarget }) => {
+        setIsFocused(currentTarget.matches(':focus-visible'));
+      }}
+      onBlur={() => {
+        setIsFocused(false);
+      }}
     >
       {content}
     </Link>

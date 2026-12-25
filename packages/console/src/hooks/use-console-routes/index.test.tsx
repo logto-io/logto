@@ -1,7 +1,9 @@
-import { render, screen } from '@testing-library/react';
+import { render, renderHook, screen } from '@testing-library/react';
 import { Suspense, type lazy } from 'react';
 import { MemoryRouter, useRoutes } from 'react-router-dom';
 
+import { useSidebarMenuItems } from '@/containers/ConsoleContent/Sidebar/hook';
+import { getPath } from '@/containers/ConsoleContent/Sidebar/utils';
 import type { EnvTestUtils } from '@/test-utils/env';
 
 import { useConsoleRoutes } from '.';
@@ -29,6 +31,22 @@ jest.mock('@/pages/OssTenantSettings/use-should-show-settings-tab', () => jest.f
 function ConsoleRoutes() {
   return useRoutes(useConsoleRoutes());
 }
+
+it('has a preload callback for every visible sidebar destination', () => {
+  const { result } = renderHook(() => ({
+    routes: useConsoleRoutes(),
+    sections: useSidebarMenuItems().sections,
+  }));
+
+  for (const { items } of result.current.sections) {
+    for (const { title, path = getPath(title), isHidden, externalLink, modal } of items) {
+      if (!isHidden && !externalLink && !modal) {
+        const route = result.current.routes.find((item) => item.path === path);
+        expect(route?.preload).toEqual(expect.any(Function));
+      }
+    }
+  }
+});
 
 it.each([
   ['users', 'users'],

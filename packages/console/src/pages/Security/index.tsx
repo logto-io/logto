@@ -14,7 +14,7 @@ import { SecurityTabs } from './types';
 const Blocklist = lazyPanel(async () => import('./Blocklist'));
 const Captcha = lazyPanel(async () => import('./Captcha'));
 const General = lazyPanel(async () => import('./General'));
-const PasswordPolicy = lazyPanel(async () => import('./PasswordPolicy'));
+export const PasswordPolicy = lazyPanel(async () => import('./PasswordPolicy'));
 
 type Props = {
   readonly tab: SecurityTabs;

@@ -1,9 +1,11 @@
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
 import { createLazyComponent, lazyPanel } from '@/components/LazyComponent';
 import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { UserDetailsTabs } from '@/consts/page-tabs';
+
+import type { ConsoleRoute } from '../types';
 
 const AuditLogDetails = safeLazy(async () => import('@/pages/AuditLogDetails'));
 const UserDetails = safeLazy(async () => import('@/pages/UserDetails'));
@@ -27,8 +29,9 @@ const SsoIdentityDetails = safeLazy(
 );
 const UserSessionDetails = safeLazy(async () => import('@/pages/UserSessionDetails'));
 
-export const users: RouteObject = {
+export const users: ConsoleRoute = {
   path: 'users',
+  preload: Users.preload,
   children: [
     { index: true, element: <Users /> },
     { path: 'create', element: <Users /> },

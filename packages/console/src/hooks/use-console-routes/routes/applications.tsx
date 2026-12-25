@@ -1,11 +1,13 @@
 import { condArray } from '@silverhand/essentials';
-import { Navigate, type RouteObject } from 'react-router-dom';
+import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
 import { createLazyComponent } from '@/components/LazyComponent';
 import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { ApplicationDetailsTabs } from '@/consts';
 import { dynamicAppId } from '@/types/applications';
+
+import type { ConsoleRoute } from '../types';
 
 const Applications = createLazyComponent(
   <TablePageSkeleton
@@ -20,8 +22,9 @@ const ApplicationDetails = safeLazy(async () => import('@/pages/ApplicationDetai
 const DynamicAppDetails = safeLazy(async () => import('@/pages/DynamicAppDetails'));
 const AuditLogDetails = safeLazy(async () => import('@/pages/AuditLogDetails'));
 
-export const applications: RouteObject = {
+export const applications: ConsoleRoute = {
   path: 'applications',
+  preload: Applications.preload,
   children: condArray(
     { index: true, element: <Applications /> },
     {
