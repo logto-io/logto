@@ -130,6 +130,12 @@ const enterprise_sso_details = {
     'IdP e-postasını birincil e-posta olarak veya hesap bağlamak için kullanma',
   disable_email_sync_tip:
     'SAML onayları herhangi bir e-posta doğrulama durumu içermez. Etkinleştirildiğinde yukarıda eşlenen e-posta özelliği okunmaya devam eder, ancak Logto bunu yalnızca SSO kimliğinde `unverifiedEmail` olarak saklar: birincil e-posta olarak kaydedilmez ve mevcut bir hesabı bağlamak için kullanılmaz. İlk oturum açma, e-posta adresi olmayan yeni bir hesap oluşturur veya kayıt devre dışıysa reddedilir.',
+  bypass_mfa: {
+    field_name: 'Çok faktörlü kimlik doğrulama',
+    label: "Logto MFA'yı atla",
+    description:
+      "Bu bağlayıcı üzerinden oturum açan kullanıcılar Logto MFA'yı atlar. Bu seçeneği yalnızca kimlik sağlayıcınız MFA'yı zorunlu kılıyorsa açın.",
+  },
   offline_access: {
     label: 'Erişim belirtecini yenile',
     description:

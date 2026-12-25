@@ -134,6 +134,12 @@ const enterprise_sso_details = {
     "Ne pas utiliser le courriel de l'IdP comme courriel principal ni pour lier des comptes",
   disable_email_sync_tip:
     "Les assertions SAML ne contiennent aucun état de vérification du courriel. Lorsque cette option est activée, l'attribut de courriel mappé ci-dessus est toujours lu, mais Logto le conserve uniquement dans l'identité SSO sous `unverifiedEmail` : il n'est pas enregistré comme courriel principal et n'est pas utilisé pour lier un compte existant. Une première connexion crée un nouveau compte sans adresse courriel, ou est refusée si l'inscription est désactivée.",
+  bypass_mfa: {
+    field_name: 'Authentification multi-facteurs',
+    label: 'Contourner la MFA de Logto',
+    description:
+      "Les utilisateurs qui se connectent via ce connecteur ne passent pas par la MFA de Logto. Activez cette option uniquement si votre fournisseur d'identité impose la MFA.",
+  },
   offline_access: {
     label: "Actualiser le jeton d'accès",
     description:
