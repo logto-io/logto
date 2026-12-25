@@ -8,6 +8,16 @@ import {
   Scopes,
   ApplicationSignInExperiences,
 } from '../db-entries/index.js';
+import { consentedResourceScopesGuard } from '../foundations/index.js';
+
+/** Scopes shown in each section of the consent page, grouped by resource indicator. */
+export const approvedScopesGuard = z.object({
+  /** User-level API permissions only. OIDC scopes are handled separately. */
+  user: consentedResourceScopesGuard,
+  organization: consentedResourceScopesGuard,
+});
+
+export type ApprovedScopes = z.infer<typeof approvedScopesGuard>;
 
 /**
  * Define the public user info that can be exposed to the public. e.g. on the user consent page.
@@ -90,6 +100,8 @@ export const consentInfoResponseGuard = z.object({
   organizations: publicOrganizationGuard.array().optional(),
   missingOIDCScope: z.string().array().optional(),
   missingResourceScopes: missingResourceScopesGuard.array().optional(),
+  /** App-enabled user-level API scopes previously approved across devices. */
+  consentedResourceScopes: missingResourceScopesGuard.array().optional(),
   // Device flow consent does not require a redirect_uri.
   redirectUri: z.string().optional(),
 });

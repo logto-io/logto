@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Listo',
     paused: 'Envío de SMS en pausa. Tu límite diario es de $0.',
     limit_reached: 'Se alcanzó el límite diario de SMS.',
+    limit_too_low:
+      'Su límite diario no cubre un SMS de {{price}}. Establézcalo en al menos {{minimum}}.',
     reset: 'Se restablece a las {{time}}',
     available_today: '{{amount}} disponibles hoy',
     balance_only: 'Solo puedes gastar tu saldo disponible.',
@@ -28,8 +30,6 @@ const tenants = {
       'Créditos de prepago para el servicio de SMS integrado. Los créditos pagados no caducan.',
     top_up: 'Recargar',
     amount: 'Créditos a añadir (USD)',
-    platform_fee: 'Comisión de la plataforma',
-    total: 'Total antes de impuestos',
     checkout: 'Continuar al pago',
     amount_error: 'Introduce un importe entre {{min}} y {{max}}, con hasta dos decimales.',
     checkout_pending:
@@ -44,18 +44,18 @@ const tenants = {
     limit_error: 'Introduce un importe no negativo con hasta dos decimales.',
     countries: 'Países permitidos para SMS',
     countries_description:
-      'Solo puedes enviar SMS a los países seleccionados. Por cada SMS aceptado para su envío, pagas la tarifa de Twilio Verify y el coste de entrega del operador sin recargo. No se reembolsan los mensajes no entregados.',
+      'Solo puedes enviar SMS a los países seleccionados. Por cada SMS aceptado para su envío, pagas la tarifa de Twilio Verify y el coste de entrega del operador sin recargo. Si un código no se verifica, se reembolsa la tarifa de Twilio Verify. El coste de entrega del operador no es reembolsable.',
     country: 'País o región',
     rate: 'Tarifa (USD)',
     unsupported: 'No compatible',
     view_pricing: 'Ver países admitidos y precios',
     pricing: 'Cobertura y precios de SMS',
     pricing_description:
-      'Pro y Enterprise permiten enviar SMS. Por cada SMS aceptado para su envío, pagas la tarifa de Twilio Verify y el coste de entrega del operador sin recargo. Activa los destinos tras la configuración.',
-    pricing_example:
-      'Recarga mínima: {{minimum}}. Por ejemplo, {{credit}} de saldo más {{fee}} de comisión de plataforma suman {{total}} antes de impuestos.',
+      'Pro y Enterprise permiten enviar SMS. Por cada SMS aceptado para su envío, pagas la tarifa de Twilio Verify y el coste de entrega del operador sin recargo. Si un código no se verifica, se reembolsa la tarifa de Twilio Verify. Activa los destinos tras la configuración.',
+    minimum_top_up: 'Recarga mínima: {{minimum}}.',
     search_countries: 'Buscar por país, región o prefijo telefónico',
     enabled_count: 'Habilitados: {{total}}',
+    enabled_count_unsaved: 'Habilitados: {{total}} (sin guardar)',
     no_matching_country: 'No hay países ni regiones que coincidan',
     no_longer_supported:
       '{{country}} ya no está disponible. Elimina este destino antes de guardar.',
@@ -242,6 +242,8 @@ const tenants = {
     title: 'Eliminar inquilino',
     description_line1:
       '¿Está seguro de que desea eliminar su inquilino "<span>{{name}}</span>" con la etiqueta de sufijo de entorno "<span>{{tag}}</span>"? Esta acción no se puede deshacer y resultará en la eliminación permanente de todos sus datos e información del inquilino.',
+    messaging_credits:
+      'Aún tiene {{balance}} USD en créditos de mensajería. Tras la eliminación, no podrá usar estos créditos ni ver las facturas en la consola. El reembolso no es automático. Para solicitarlo, <supportLink>contacte con soporte</supportLink> antes de eliminar el inquilino. <invoiceLink>Guarde sus facturas</invoiceLink> primero.',
     description_line2:
       'Antes de eliminar el inquilino, tal vez podamos ayudarlo. <span><a>Contacte con nosotros por correo electrónico</a></span>',
     description_line3:

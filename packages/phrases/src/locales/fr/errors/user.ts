@@ -81,6 +81,10 @@ const user = {
   identity_not_exists_in_current_user:
     "L'identité spécifiée n'existe pas dans le compte utilisateur actuel. Veuillez lier l'identité avant de continuer.",
   passkey_preferred: 'Créez une passkey pour simplifier votre connexion.',
+  retention_requires_dev_tenant:
+    'Vous ne pouvez conserver des utilisateurs que dans un locataire de développement.',
+  retention_limit_exceeded:
+    'Vous pouvez conserver jusqu’à {{limit}} utilisateurs par locataire de développement.',
 };
 
 export default Object.freeze(user);

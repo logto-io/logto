@@ -1,6 +1,7 @@
 import { UserScope, buildOrganizationUrn } from '@logto/core-kit';
 import { SessionGrantRevokeTarget } from '@logto/schemas';
-import { assert } from '@silverhand/essentials';
+import { assert, assertEnv } from '@silverhand/essentials';
+import { createInterceptorsPreset, createPool } from '@silverhand/slonik';
 
 import { enableAllAccountCenterFields } from '#src/api/account-center.js';
 import { authedAdminApi } from '#src/api/api.js';
@@ -22,6 +23,7 @@ import {
   assertRefreshTokenInvalidGrant,
   createAppAndSignInWithPassword,
   findSessionByAppId,
+  findUserConsent,
 } from '#src/helpers/session.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
 import { devFeatureTest } from '#src/utils.js';
@@ -55,6 +57,7 @@ const authorizeApplication = async (appName: string) => {
 
   return {
     app,
+    userId: alice.id,
     client,
     signIn,
     engineering,
@@ -86,6 +89,9 @@ devFeatureTest.describe('Account Center application consent revocation', () => {
   it('disconnects Engineering on both devices and removes TaskBoard without signing Alice out', async () => {
     const taskBoard = await authorizeApplication('TaskBoard');
     const { app, engineering, marketing, client: laptop } = taskBoard;
+    const pool = await createPool(assertEnv('DB_URL'), {
+      interceptors: createInterceptorsPreset(),
+    });
     try {
       const { client: phone } = await taskBoard.signIn();
       const devices = [laptop, phone];
@@ -101,7 +107,10 @@ devFeatureTest.describe('Account Center application consent revocation', () => {
         })
       );
 
+      const userConsent = await findUserConsent(pool, app.id, taskBoard.userId);
+      expect(userConsent?.resourceScopes).toEqual({});
       await expect(taskBoard.disconnectEngineering()).resolves.toHaveProperty('status', 204);
+      await expect(findUserConsent(pool, app.id, taskBoard.userId)).resolves.toEqual(userConsent);
       await expectRejects(taskBoard.disconnectEngineering(), {
         status: 404,
         code: 'entity.not_found',
@@ -127,6 +136,7 @@ devFeatureTest.describe('Account Center application consent revocation', () => {
       expect(grants).toHaveLength(2);
 
       await expect(taskBoard.removeApplication()).resolves.toHaveProperty('status', 204);
+      await expect(findUserConsent(pool, app.id, taskBoard.userId)).resolves.toBeNull();
       await Promise.all(
         refreshTokens.map(async (refreshToken) =>
           assertRefreshTokenInvalidGrant({ clientId: app.id, refreshToken })
@@ -146,7 +156,7 @@ devFeatureTest.describe('Account Center application consent revocation', () => {
       });
       await expect(taskBoard.removeApplication()).resolves.toHaveProperty('status', 204);
     } finally {
-      await taskBoard.cleanUp();
+      await Promise.all([pool.end(), taskBoard.cleanUp()]);
     }
   });
 

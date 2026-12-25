@@ -137,10 +137,7 @@ export const createConsentRouteTestSetup =
     cimdClientId,
     interactionParams = {},
     promptDetails = {},
-    userOrganizations = [
-      { id: orgA.id, name: orgA.name },
-      { id: orgB.id, name: orgB.name },
-    ],
+    userOrganizations = [orgA, orgB].map(({ id, name }) => ({ id, name })),
     consentRows = {},
     memberOrgIds = userOrganizations.map(({ id }) => id),
     grantRejectedResources,
@@ -263,7 +260,7 @@ export const createConsentRouteTestSetup =
         relations: { users: orgUsers, usersRoles: orgUsersRoles },
         scopes: orgScopes,
       },
-      applications: { userConsentOrganizations },
+      applications: { userConsentOrganizations, userConsentUsers },
     } = tenant.queries;
     jest.spyOn(orgScopes, 'findAll').mockResolvedValue([2, [orgReadScope, orgWriteScope]]);
     jest.spyOn(userConsentOrganizations, 'getEntities').mockImplementation(async () => [1, [orgA]]);
@@ -306,6 +303,10 @@ export const createConsentRouteTestSetup =
       upsertConsentedScopes: jest
         .spyOn(userConsentOrganizations, 'upsertConsentedScopes')
         .mockResolvedValue(),
+      findUserConsent: jest.spyOn(userConsentUsers, 'findConsent').mockResolvedValue(null),
+      upsertUserConsentedScopes: jest
+        .spyOn(userConsentUsers, 'upsertConsentedScopes')
+        .mockResolvedValue(),
       insertConsentOrganizations: jest
         .spyOn(userConsentOrganizations, 'insert')
         .mockResolvedValue(emptyQueryResult),
@@ -320,5 +321,5 @@ export const createConsentRouteTestSetup =
     routes(router, tenant);
     koaApp.use(router.routes()).use(router.allowedMethods());
 
-    return { requester: request(koaApp.callback()), spies };
+    return { requester: request(koaApp.callback()), spies, libraries: tenant.libraries };
   };

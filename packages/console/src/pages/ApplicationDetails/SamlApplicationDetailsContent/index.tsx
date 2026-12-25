@@ -15,6 +15,7 @@ import DetailsPageHeader from '@/components/DetailsPage/DetailsPageHeader';
 import Skeleton from '@/components/FormCard/Skeleton';
 import RequestDataError from '@/components/RequestDataError';
 import { ApplicationDetailsTabs } from '@/consts';
+import { isDevFeaturesEnabled } from '@/consts/env';
 import DeleteConfirmModal from '@/ds-components/DeleteConfirmModal';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
 import TabWrapper from '@/ds-components/TabWrapper';
@@ -151,7 +152,12 @@ function SamlApplicationDetailsContent({ data, onApplicationUpdated }: Props) {
           {t('application_details.saml_app_attribute_mapping.name')}
         </TabNavItem>
         <TabNavItem href={`/applications/${data.id}/${ApplicationDetailsTabs.Branding}`}>
-          {t('application_details.branding.name')}
+          {t(
+            // App-level terms configuration is still in development.
+            data.isThirdParty || !isDevFeaturesEnabled
+              ? 'application_details.branding.name'
+              : 'sign_in_exp.page_title'
+          )}
         </TabNavItem>
         <TabNavItem href={`/applications/${data.id}/${ApplicationDetailsTabs.Rules}`}>
           {t('application_details.access_control.name')}

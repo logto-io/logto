@@ -54,11 +54,6 @@ function History({ isManageable }: Props) {
             render: ({ amountMicroUsd }) => formatMicroUsd(amountMicroUsd),
           },
           {
-            title: t('tenants.messaging.platform_fee'),
-            dataIndex: 'feeMicroUsd',
-            render: ({ feeMicroUsd }) => formatMicroUsd(feeMicroUsd),
-          },
-          {
             title: '',
             dataIndex: 'invoice',
             render: ({ id }) => (isManageable ? <InvoiceButton entryId={id} /> : null),

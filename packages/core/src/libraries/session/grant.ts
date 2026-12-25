@@ -140,17 +140,36 @@ export const createRevokeUserApplication =
       };
     };
 
-    const [grants, sessions, consents] = await Promise.allSettled([
+    const [grantRevocationResult, sessions, consents] = await Promise.allSettled([
       revokeGrants(),
       removeSessionAuthorizations(),
       applications.userConsentOrganizations.deleteAllByApplicationAndUser(applicationId, userId),
     ]);
 
     // Report lookup failures separately: there are no item IDs to report in that case.
-    const failedSteps = Object.entries({ grants, sessions, consents }).flatMap(([name, result]) =>
+    const failedSteps = Object.entries({
+      grants: grantRevocationResult,
+      sessions,
+      consents,
+    }).flatMap(([name, result]) =>
       result.status === 'rejected' ? [{ name, cause: serializeErrorCause(result.reason) }] : []
     );
-    const failedGrants = grants.status === 'fulfilled' ? grants.value.failedTasks : [];
+
+    const grantSummary =
+      grantRevocationResult.status === 'fulfilled' ? grantRevocationResult.value : undefined;
+    const allGrantsRevoked = grantSummary?.failedTasks.length === 0;
+
+    // A surviving Grant without a user consent record would be mistaken for a legacy Grant.
+    if (allGrantsRevoked) {
+      try {
+        await applications.userConsentUsers.deleteConsent(applicationId, userId);
+      } catch (error: unknown) {
+        // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- Append to this request's local failure list.
+        failedSteps.push({ name: 'userConsent', cause: serializeErrorCause(error) });
+      }
+    }
+
+    const failedGrants = grantSummary?.failedTasks ?? [];
     const failedSessions = sessions.status === 'fulfilled' ? sessions.value.failedTasks : [];
 
     if (failedSteps.length > 0 || failedGrants.length > 0 || failedSessions.length > 0) {
@@ -158,7 +177,7 @@ export const createRevokeUserApplication =
         { code: 'oidc.failed_to_revoke_grant', status: 500 },
         {
           details: {
-            revokedGrantIds: grants.status === 'fulfilled' ? grants.value.succeededNames : [],
+            revokedGrantIds: grantSummary?.succeededNames ?? [],
             failedRevokeGrants: failedGrants.map(({ name: grantId }) => ({ grantId })),
             failedSessionAuthorizationRemovalGrants:
               sessions.status === 'fulfilled' ? sessions.value.failedAuthorizations : [],

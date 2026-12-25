@@ -12,7 +12,6 @@ import {
   mockMetadata,
 } from '#src/__mocks__/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createRequester } from '#src/utils/test-utils.js';
 
@@ -71,8 +70,6 @@ const setup = (scope: string = PredefinedScope.All) => {
   };
 };
 
-afterEach(resetDevFeaturesEnabled);
-
 it('lists grants with read:applications but requires all to change them', async () => {
   const { request, list, grant, revoke } = setup(ManagementApiScope.ReadApplications);
   await request.get(collection).expect(200, [{ connectorId: 'connector' }]);
@@ -124,12 +121,4 @@ it('audits grant and revocation and can revoke without loading the connector', a
       payload: { actorId: 'operator', applicationId: 'worker', connectorId: 'connector' },
     }))
   );
-});
-
-it('does not mount grant administration when dev features are off', async () => {
-  setDevFeaturesEnabled(false);
-  const { request } = setup();
-  await request.get(collection).expect(404);
-  await request.put(member).expect(404);
-  await request.delete(member).expect(404);
 });

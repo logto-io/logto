@@ -24,6 +24,15 @@ tests:
     asserts:
       - notExists:
           path: spec.replicas
+  - it: renders rolling update settings so Helm 4 owns and can later remove them
+    asserts:
+      - equal:
+          path: spec.strategy
+          value:
+            type: RollingUpdate
+            rollingUpdate:
+              maxSurge: 25%
+              maxUnavailable: 25%
   - it: configures Recreate without rolling update settings
     release:
       upgrade: true

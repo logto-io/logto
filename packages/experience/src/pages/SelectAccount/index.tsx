@@ -13,7 +13,6 @@ import ErrorPage from '@/pages/ErrorPage';
 import Button from '@/shared/components/Button';
 import DynamicT from '@/shared/components/DynamicT';
 import LoadingLayer from '@/shared/components/LoadingLayer';
-import { onKeyDownHandler } from '@/shared/utils/a11y';
 
 import styles from './index.module.scss';
 
@@ -104,11 +103,9 @@ const SelectAccount = () => {
         <TextLink
           className={styles.secondaryLink}
           text="action.sign_in_with_another_account"
-          role="button"
           tabIndex={isSubmitting ? -1 : 0}
           aria-disabled={isSubmitting}
           onClick={handleChooseAnother}
-          onKeyDown={onKeyDownHandler(handleChooseAnother)}
         />
         <div className={styles.helperText}>
           <DynamicT forKey="description.select_account_description" />

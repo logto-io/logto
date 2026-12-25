@@ -7,6 +7,7 @@ import {
   type CimdConfig,
   cimdConfigGuard,
   defaultCimdConfig,
+  type DemoAppsConfig,
   type IdTokenConfig,
   type LogtoConfig,
   type LogtoConfigKey,
@@ -279,14 +280,17 @@ export const createLogtoConfigQueries = (
     ['oidc-conformance-config']
   );
 
+  const upsertDemoAppsConfig = async (value: DemoAppsConfig) =>
+    pool.query(sql`
+      insert into ${table} (${fields.key}, ${fields.value})
+        values (${LogtoTenantConfigKey.DemoApps}, ${sql.jsonb(value)})
+        on conflict (${fields.tenantId}, ${fields.key}) do update set ${fields.value} = excluded.${fields.value}
+    `);
+
   const getCimdConfig = async (): Promise<CimdConfig> => {
     const { rows } = await getRowsByKeys([LogtoTenantConfigKey.Cimd]);
 
-    if (rows.length === 0) {
-      return defaultCimdConfig;
-    }
-
-    return cimdConfigGuard.parse(rows[0]?.value);
+    return rows[0] ? cimdConfigGuard.parse(rows[0].value) : defaultCimdConfig;
   };
 
   const upsertCimdConfig = async (value: CimdConfig) =>
@@ -334,6 +338,7 @@ export const createLogtoConfigQueries = (
     upsertIdTokenConfig,
     getOidcConformanceConfig,
     upsertOidcConformanceConfig,
+    upsertDemoAppsConfig,
     getCimdConfig,
     upsertCimdConfig,
     getMessageRateLimitOverride,

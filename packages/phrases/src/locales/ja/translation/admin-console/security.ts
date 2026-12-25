@@ -144,6 +144,8 @@ const security = {
     card_title: '認証コード',
     card_description:
       'サインイン、サインアップ、パスワードリセットのフローで使用される認証コードの有効期限と最大再試行回数を設定します。',
+    managed_sms_notice:
+      'SMS の認証コードには、SMS コネクタの制限（有効期間 {{duration}}、最大試行回数 {{attempts}} 回）が適用されます。以下の設定はメールの認証コードにのみ適用されます。',
     enable: {
       title: '認証コード設定をカスタマイズ',
       description: '認証コードの有効期限と最大再試行回数のカスタマイズを許可します。',

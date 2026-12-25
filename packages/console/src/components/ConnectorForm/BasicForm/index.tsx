@@ -1,3 +1,4 @@
+import type { ConnectorConfigFormItem } from '@logto/connector-kit';
 import { Theme } from '@logto/schemas';
 import { Controller, useFormContext } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
@@ -15,6 +16,7 @@ import useDocumentationUrl from '@/hooks/use-documentation-url';
 import type { ConnectorFormType } from '@/types/connector';
 import { SyncProfileMode } from '@/types/connector';
 
+import EmailSyncField from './EmailSyncField';
 import styles from './index.module.scss';
 
 const themeToField = Object.freeze({
@@ -27,6 +29,8 @@ type Props = {
   readonly isStandard?: boolean;
   readonly conflictConnectorName?: Record<string, string>;
   readonly isTokenStorageSupported?: boolean;
+  readonly formItems?: ConnectorConfigFormItem[];
+  readonly connectorFactoryId: string;
 };
 
 function BasicForm({
@@ -34,6 +38,8 @@ function BasicForm({
   isStandard,
   conflictConnectorName,
   isTokenStorageSupported,
+  formItems,
+  connectorFactoryId,
 }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { getDocumentationUrl } = useDocumentationUrl();
@@ -161,6 +167,7 @@ function BasicForm({
         />
         <div className={styles.tip}>{t('connectors.guide.sync_profile_tip')}</div>
       </FormField>
+      <EmailSyncField formItems={formItems} connectorFactoryId={connectorFactoryId} />
       <FormField title="connectors.guide.skip_mfa.title">
         <Controller
           name="skipMfa"

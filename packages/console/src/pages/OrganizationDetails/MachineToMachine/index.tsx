@@ -18,6 +18,7 @@ import Tag from '@/ds-components/Tag';
 import useActionTranslation from '@/hooks/use-action-translation';
 import useApi, { type RequestError } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
+import useSearchParametersWatcher from '@/hooks/use-search-parameters-watcher';
 import { buildUrl } from '@/utils/url';
 
 import EditOrganizationRolesModal from '../EditOrganizationRolesModal';
@@ -34,8 +35,10 @@ function MachineToMachine() {
   const {
     access: { isReadOnly },
   } = useCurrentTenantScopes();
-  const [keyword, setKeyword] = useState('');
-  const [page, setPage] = useState(1);
+  const [{ page, keyword }, updateSearchParameters] = useSearchParametersWatcher({
+    page: 1,
+    keyword: '',
+  });
   const {
     data: response,
     error,
@@ -63,7 +66,9 @@ function MachineToMachine() {
           page,
           totalCount,
           pageSize,
-          onChange: setPage,
+          onChange: (page) => {
+            updateSearchParameters({ page });
+          },
         }}
         isLoading={isLoading}
         errorMessage={error?.toString()}
@@ -120,36 +125,34 @@ function MachineToMachine() {
           },
         ]}
         rowIndexKey="id"
-        filter={
-          <div className={styles.filter}>
+        toolbar={{
+          start: (
             <Search
               defaultValue={keyword}
               isClearable={Boolean(keyword)}
               placeholder={t('organization_details.search_application_placeholder')}
               onSearch={(value) => {
-                setKeyword(value);
-                setPage(1);
+                updateSearchParameters({ keyword: value, page: 1 });
               }}
               onClearSearch={() => {
-                setKeyword('');
-                setPage(1);
+                updateSearchParameters({ keyword: '', page: 1 });
               }}
             />
-            {!isReadOnly && (
-              <Button
-                size="large"
-                title={
-                  <DangerousRaw>{tAction('add', 'organizations.machine_to_machine')}</DangerousRaw>
-                }
-                type="primary"
-                icon={<Plus />}
-                onClick={() => {
-                  setIsModalOpen(true);
-                }}
-              />
-            )}
-          </div>
-        }
+          ),
+          end: !isReadOnly && (
+            <Button
+              size="large"
+              title={
+                <DangerousRaw>{tAction('add', 'organizations.machine_to_machine')}</DangerousRaw>
+              }
+              type="primary"
+              icon={<Plus />}
+              onClick={() => {
+                setIsModalOpen(true);
+              }}
+            />
+          ),
+        }}
       />
       {appToBeEdited && (
         <EditOrganizationRolesModal

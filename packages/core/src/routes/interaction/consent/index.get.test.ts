@@ -1,7 +1,9 @@
 import { ReservedResource, ReservedScope, UserScope } from '@logto/core-kit';
 import {
   consentInfoResponseGuard,
+  type ConsentedResourceScopes,
   defaultTenantId,
+  deviceDemoAppApplicationId,
   type MissingResourceScopes,
 } from '@logto/schemas';
 
@@ -27,7 +29,16 @@ import {
   type SetupConsentRouteOptions,
 } from './index.test-utils.js';
 
+const { jest } = import.meta;
 const setupConsentRouteTest = createConsentRouteTestSetup(consentRoutes);
+
+const buildUserConsent = (resourceScopes: ConsentedResourceScopes) => ({
+  tenantId: defaultTenantId,
+  applicationId: thirdPartyApp.id,
+  userId: mockUser.id,
+  createdAt: 0,
+  resourceScopes,
+});
 
 const summarizeScopes = (list: readonly MissingResourceScopes[] = []) =>
   list.map(({ resource: { indicator }, scopes }) => ({
@@ -42,6 +53,96 @@ afterAll(() => {
 });
 
 describe('GET /interaction/consent', () => {
+  it('separates requested user scopes from prior approvals across sessions and APIs', async () => {
+    const { requester, spies, libraries } = setupConsentRouteTest({
+      interactionParams: {
+        scope: `openid profile ${personalScope.name} ${extraBillingScope.name} ${orgApiWriteScope.name}`,
+        resource: apiResource.indicator,
+      },
+      promptDetails: {
+        missingOIDCScope: [UserScope.Profile],
+        // The Grant lacks a prior user approval but already covers billing:read via an organization.
+        missingResourceScopes: { [apiResource.indicator]: [personalScope.name] },
+      },
+    });
+    spies.findUserConsent.mockResolvedValue(
+      buildUserConsent({
+        [apiResource.indicator]: [personalScope.name, orgApiWriteScope.name],
+        [extraApiResource.indicator]: [extraBillingScope.name],
+      })
+    );
+    // Write is now organization-only. The user approved billing:read only for the Billing API.
+    const projectBillingScope = { ...orgApiReadScope, name: extraBillingScope.name };
+    const getEnabledScopes = jest
+      .spyOn(libraries.applications, 'getApplicationUserConsentResourceScopes')
+      .mockResolvedValue([
+        { resource: apiResource, scopes: [personalScope, projectBillingScope] },
+        { resource: extraApiResource, scopes: [extraBillingScope] },
+      ]);
+
+    const response = await requester.get('/interaction/consent').expect(200);
+    const body = consentInfoResponseGuard.parse(response.body);
+
+    expect(summarizeScopes(body.consentedResourceScopes)).toEqual([
+      { indicator: apiResource.indicator, scopes: [personalScope.name] },
+      { indicator: extraApiResource.indicator, scopes: [extraBillingScope.name] },
+    ]);
+    expect(summarizeScopes(body.missingResourceScopes)).toEqual([
+      { indicator: apiResource.indicator, scopes: [projectBillingScope.name] },
+    ]);
+    expect(body.missingOIDCScope).toEqual([UserScope.Profile]);
+    expect(spies.findUserConsent).toHaveBeenCalledWith(thirdPartyApp.id, mockUser.id);
+    expect(getEnabledScopes).toHaveBeenCalledTimes(1);
+    expect(spies.upsertUserConsentedScopes).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { state: 'missing', record: null },
+    { state: 'empty', record: buildUserConsent({}) },
+  ])(
+    'lists requested user scopes as missing when the consent record is $state',
+    async ({ record }) => {
+      const { requester, spies } = setupConsentRouteTest({
+        interactionParams: { scope: `openid ${personalScope.name}` },
+        promptDetails: { missingResourceScopes: {} },
+      });
+      spies.findUserConsent.mockResolvedValue(record);
+      const response = await requester.get('/interaction/consent').expect(200);
+      const body = consentInfoResponseGuard.parse(response.body);
+
+      expect(body.consentedResourceScopes).toEqual([]);
+      expect(summarizeScopes(body.missingResourceScopes)).toEqual([
+        { indicator: apiResource.indicator, scopes: [personalScope.name] },
+      ]);
+    }
+  );
+
+  it('omits enabled user scopes when the request targets another API', async () => {
+    const { requester } = setupConsentRouteTest({
+      interactionParams: {
+        scope: `openid ${personalScope.name}`,
+        resource: extraApiResource.indicator,
+      },
+    });
+    const response = await requester.get('/interaction/consent').expect(200);
+
+    expect(response.body.missingResourceScopes).toEqual([]);
+  });
+
+  it('does not look up user consent for the built-in device demo', async () => {
+    const { requester, spies } = setupConsentRouteTest({
+      app: { ...thirdPartyApp, id: deviceDemoAppApplicationId },
+      interactionParams: { scope: 'openid profile', resource: undefined, redirect_uri: undefined },
+      promptDetails: { missingOIDCScope: [UserScope.Profile] },
+    });
+    const response = await requester.get('/interaction/consent').expect(200);
+
+    expect(response.body.missingOIDCScope).toEqual([UserScope.Profile]);
+    expect(response.body).not.toHaveProperty('organizationConsent');
+    expect(response.body).not.toHaveProperty('consentedResourceScopes');
+    expect(spies.findUserConsent).not.toHaveBeenCalled();
+  });
+
   it('returns Picker Mode with full consent state for every org in query order, and fixed queries even when organizations is not in missingOIDCScope', async () => {
     const { requester, spies } = setupConsentRouteTest({
       // The fully covered org comes last from the query; reordering by consent state would move it.
@@ -240,6 +341,8 @@ describe('GET /interaction/consent', () => {
 
     expect(response.status).toBe(200);
     expect(body).not.toHaveProperty('organizationConsent');
+    expect(body).not.toHaveProperty('consentedResourceScopes');
+    expect(spies.findUserConsent).not.toHaveBeenCalled();
     expect(body.organizationId).toBeUndefined();
     expect(body.organizations).toHaveLength(2);
     expect(body.organizations?.[0]).not.toHaveProperty('isOrganizationConsented');
@@ -271,12 +374,16 @@ describe('GET /interaction/consent', () => {
         [apiResource.indicator]: `${personalScope.name} ${orgApiWriteScope.name} unknown:scope`,
       },
     });
+    spies.findUserConsent.mockResolvedValue(
+      buildUserConsent({ [apiResource.indicator]: [personalScope.name] })
+    );
 
     const response = await requester.get('/interaction/consent');
     const body = consentInfoResponseGuard.parse(response.body);
 
     expect(response.status).toBe(200);
     expect(spies.findGrant).toHaveBeenCalledWith('session-grant');
+    expect(body.consentedResourceScopes).toEqual([]);
     // The org-level `org_api:write` stays out of the personal column.
     expect(summarizeScopes(body.missingResourceScopes)).toEqual([
       { indicator: apiResource.indicator, scopes: [personalScope.name] },

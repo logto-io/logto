@@ -142,6 +142,8 @@ const security = {
     card_title: 'Doğrulama kodu',
     card_description:
       'Oturum açma, kaydolma ve parola sıfırlama akışlarında kullanılan doğrulama kodları için sona erme süresini ve maksimum yeniden deneme sayısını yapılandırın.',
+    managed_sms_notice:
+      'SMS kodları, SMS bağlayıcınızın sınırlarına tabidir: geçerlilik süresi {{duration}}, en fazla {{attempts}} deneme. Bu ayarlar yalnızca e-posta kodları için geçerlidir.',
     enable: {
       title: 'Doğrulama kodu ayarlarını özelleştir',
       description:

@@ -22,7 +22,7 @@ const connectors = {
       'Send verification codes by SMS using Logto’s built-in service or a third-party provider. <a>Learn more</a>',
     external_setup: 'Connect an SMS provider to send verification codes. <a>Learn more</a>',
     charge:
-      'This test sends a real SMS. We charge your prepaid credits when the provider accepts it, even if delivery fails later.',
+      'This test sends a real SMS. We charge your prepaid credits when the provider accepts it, even if delivery fails. We refund the Twilio Verify fee because test codes are never verified.',
     rate: '{{country}} · {{price}} per SMS',
     accepted: 'Accepted by provider',
     test_success: 'Check your phone for the test SMS.',
@@ -30,12 +30,15 @@ const connectors = {
     limit: 'Your remaining daily budget cannot cover this SMS. Daily spend resets at 00:00 UTC.',
     balance: 'Your prepaid balance cannot cover this SMS.',
     disabled: 'SMS to {{country}} is not enabled.',
+    unsaved: 'Save or discard your changes to {{country}} before sending a test SMS.',
     unsupported: 'SMS to {{country}} is not supported.',
     plan: 'Built-in SMS requires Pro or Enterprise.',
     admin: 'Ask a tenant admin to change this setting.',
     edit_limit: 'Edit limit',
     enable: 'Enable country',
     coverage: 'View supported countries',
+    verification_limits:
+      'Verification codes are valid for {{duration}}, with up to {{attempts}} attempts.',
   },
   type: {
     email: 'Email connector',

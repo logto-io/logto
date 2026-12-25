@@ -147,6 +147,8 @@ const security = {
     card_title: 'Codice di verifica',
     card_description:
       'Configura la durata di scadenza e il numero massimo di tentativi per i codici di verifica usati nei flussi di accesso, registrazione e reimpostazione della password.',
+    managed_sms_notice:
+      'I codici SMS seguono i limiti del connettore SMS: validità di {{duration}} e massimo {{attempts}} tentativi. Queste impostazioni si applicano solo ai codici inviati via email.',
     enable: {
       title: 'Personalizza le impostazioni del codice di verifica',
       description:

@@ -5,7 +5,6 @@ import { type Provider } from 'oidc-provider';
 
 import { mockUser } from '#src/__mocks__/index.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createMockProvider } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
@@ -43,11 +42,13 @@ const setupSubmitTest = (app: Application) => {
     provider,
     {
       applications: { findApplicationById },
+      resources: { findResourceByIndicator: jest.fn(async () => apiResource) },
       users: { findUserById: jest.fn(async () => mockUser) },
     },
     undefined,
     {
       applications: {
+        getApplicationUserConsentResourceScopes: jest.fn(async () => []),
         getApplicationUserConsentOrganizationScopes: jest.fn(async () => [orgReadScope]),
         getApplicationUserConsentOrganizationResourceScopes: jest.fn(async () => [
           {
@@ -89,11 +90,9 @@ const getSavedGrantId = (provider: Provider): string => {
 describe('submitIncrementalOrganizationConsent() grant TTL', () => {
   afterEach(() => {
     jest.clearAllMocks();
-    resetDevFeaturesEnabled();
   });
 
   it('applies configured grantTtlInDays when creating a new grant', async () => {
-    setDevFeaturesEnabled(true);
     const app: Application = {
       ...thirdPartyApp,
       customClientMetadata: { grantTtlInDays: 7 },
@@ -107,7 +106,6 @@ describe('submitIncrementalOrganizationConsent() grant TTL', () => {
       userId: mockUser.id,
       organizationIds: [orgA.id],
       missingOIDCScope: [UserScope.Organizations],
-      allMissingResourceScopes: {},
     });
 
     expect(findApplicationById).toHaveBeenCalledTimes(1);

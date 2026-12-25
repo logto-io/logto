@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Hazır',
     paused: 'SMS gönderimi duraklatıldı. Günlük limitiniz $0.',
     limit_reached: 'Günlük SMS limitine ulaşıldı.',
+    limit_too_low:
+      'Günlük limitiniz {{price}} tutarındaki bir SMS’i karşılamıyor. Limiti en az {{minimum}} olarak ayarlayın.',
     reset: 'Sıfırlanma saati: {{time}}',
     available_today: 'Bugün kullanılabilir: {{amount}}',
     balance_only: 'Yalnızca mevcut bakiyeniz kadar harcama yapabilirsiniz.',
@@ -28,8 +30,6 @@ const tenants = {
       'Yerleşik SMS hizmeti için ön ödemeli krediler. Satın alınan kredilerin süresi dolmaz.',
     top_up: 'Bakiye yükle',
     amount: 'Eklenecek kredi (USD)',
-    platform_fee: 'Platform ücreti',
-    total: 'Vergi öncesi toplam',
     checkout: 'Ödemeye devam et',
     amount_error: '{{min}} ile {{max}} arasında, en fazla iki ondalık basamaklı bir tutar girin.',
     checkout_pending: 'Ödeme hâlâ işleniyor olabilir. Ödeme onaylandığında bakiyeniz güncellenir.',
@@ -43,18 +43,18 @@ const tenants = {
     limit_error: 'En fazla iki ondalık basamaklı, negatif olmayan bir tutar girin.',
     countries: 'SMS gönderimine izin verilen ülkeler',
     countries_description:
-      'Yalnızca seçili ülkelere SMS gönderebilirsiniz. Gönderim için kabul edilen her SMS için Twilio Verify ücretini ve operatörün iletim maliyetini ek ücret olmadan ödersiniz. Teslim edilmeyen SMS’lerin ücreti iade edilmez.',
+      'Yalnızca seçili ülkelere SMS gönderebilirsiniz. Gönderim için kabul edilen her SMS için Twilio Verify ücretini ve operatörün iletim maliyetini ek ücret olmadan ödersiniz. Bir kod doğrulanmazsa Twilio Verify ücreti iade edilir. Operatörün iletim maliyeti iade edilmez.',
     country: 'Ülke veya bölge',
     rate: 'Birim ücret (USD)',
     unsupported: 'Desteklenmiyor',
     view_pricing: 'Desteklenen ülkeleri ve fiyatları görüntüle',
     pricing: 'SMS kapsamı ve fiyatları',
     pricing_description:
-      'Pro ve Enterprise planlarında SMS gönderilebilir. Gönderim için kabul edilen her SMS için Twilio Verify ücretini ve operatörün iletim maliyetini ek ücret olmadan ödersiniz. Kurulumdan sonra hedef ülkeleri etkinleştirin.',
-    pricing_example:
-      'Minimum yükleme: {{minimum}}. Örneğin, {{credit}} kredi ve {{fee}} platform ücreti için vergi öncesi toplam {{total}} ödersiniz.',
+      'Pro ve Enterprise planlarında SMS gönderilebilir. Gönderim için kabul edilen her SMS için Twilio Verify ücretini ve operatörün iletim maliyetini ek ücret olmadan ödersiniz. Bir kod doğrulanmazsa Twilio Verify ücreti iade edilir. Kurulumdan sonra hedef ülkeleri etkinleştirin.',
+    minimum_top_up: 'Minimum yükleme: {{minimum}}.',
     search_countries: 'Ülke, bölge veya telefon koduna göre ara',
     enabled_count: 'Etkin: {{total}}',
+    enabled_count_unsaved: 'Etkin: {{total}} (kaydedilmedi)',
     no_matching_country: 'Eşleşen ülke veya bölge yok',
     no_longer_supported: '{{country}} artık desteklenmiyor. Kaydetmeden önce kaldırın.',
     no_countries: 'SMS göndermeden önce en az bir ülkeyi etkinleştirin.',
@@ -241,6 +241,8 @@ const tenants = {
     title: 'Kiracıyı Sil',
     description_line1:
       'Kiracınız "<span>{{name}}</span>" ve ortam ek etiketi "<span>{{tag}}</span>" ile kalıcı olarak silmek istediğinize emin misiniz? Bu işlem geri alınamaz ve tüm veri ve kiracı bilgilerinizin kalıcı olarak silinmesine neden olacaktır.',
+    messaging_credits:
+      'Hâlâ {{balance}} USD mesaj krediniz var. Silme işleminden sonra bu kredileri kullanamaz ve faturaları konsolda görüntüleyemezsiniz. Otomatik iade yapılmaz. İade talebi için kiracıyı silmeden önce <supportLink>destek ekibiyle iletişime geçin</supportLink>. Önce <invoiceLink>faturalarınızı kaydedin</invoiceLink>.',
     description_line2:
       'Kiracıyı silmeden önce size yardımcı olabiliriz. <span><a>E-posta yoluyla bizimle iletişime geçin</a></span>',
     description_line3: '"{{name}}" kiracı adını doğrulamak için devam edin',

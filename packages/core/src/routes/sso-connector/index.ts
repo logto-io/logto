@@ -95,7 +95,7 @@ export default function singleSignOnConnectorsRoutes<T extends ManagementApiRout
     }),
     async (ctx, next) => {
       const { body } = ctx.guard;
-      const { providerName, connectorName, config, domains: rawDomains, ...rest } = body;
+      const { providerName, connectorName, config, domains: rawDomains, bypassMfa, ...rest } = body;
 
       // Return 422 if the connector provider is not supported
       if (!isSupportedSsoProvider(providerName)) {
@@ -163,6 +163,9 @@ export default function singleSignOnConnectorsRoutes<T extends ManagementApiRout
         connectorName,
         ...conditional(config && { config: parsedConfig }),
         ...conditional(domains && { domains }),
+        // The enterprise SSO MFA bypass setting is still in development. Without dev features the
+        // column keeps its database default. With them, an omitted value is stored as false.
+        ...conditional(EnvSet.values.isDevFeaturesEnabled && { bypassMfa: bypassMfa ?? false }),
         ...rest,
       });
 

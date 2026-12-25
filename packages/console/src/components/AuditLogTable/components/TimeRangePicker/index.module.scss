@@ -2,6 +2,9 @@
 
 .timeRangePicker {
   display: flex;
+  flex-wrap: wrap;
+  gap: _.unit(2);
+  justify-content: flex-end;
   align-items: center;
 }
 
@@ -11,17 +14,15 @@
 
 .customRange {
   display: flex;
+  flex-wrap: wrap;
+  gap: _.unit(2);
+  justify-content: flex-end;
   align-items: center;
-  margin-inline-start: _.unit(2);
 }
 
 .dateField {
   display: flex;
   align-items: center;
-
-  + .dateField {
-    margin-inline-start: _.unit(2);
-  }
 }
 
 .dateLabel {

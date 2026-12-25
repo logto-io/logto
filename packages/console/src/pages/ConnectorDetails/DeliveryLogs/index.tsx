@@ -51,33 +51,35 @@ function DeliveryLogs() {
       className={styles.logs}
       rowGroups={[{ key: 'logs', data: data?.logs }]}
       rowIndexKey="id"
-      filter={
-        <div className={styles.filter}>
-          <Search
-            placeholder={t('connector_details.email_logs.recipient')}
-            defaultValue={recipient}
-            isClearable={Boolean(recipient)}
-            onSearch={(value) => {
-              updateSearchParameters({ recipient: value.trim(), page: undefined });
-            }}
-            onClearSearch={() => {
-              updateSearchParameters({ recipient: '', page: undefined });
-            }}
-          />
-          <Select
-            isClearable
-            value={status || undefined}
-            placeholder={t('connector_details.email_logs.status')}
-            options={(['sent', 'failed'] as const).map((value) => ({
-              value,
-              title: statusLabels[value],
-            }))}
-            onChange={(value) => {
-              updateSearchParameters({ status: value ?? '', page: undefined });
-            }}
-          />
-        </div>
-      }
+      toolbar={{
+        start: (
+          <>
+            <Search
+              placeholder={t('connector_details.email_logs.recipient')}
+              defaultValue={recipient}
+              isClearable={Boolean(recipient)}
+              onSearch={(value) => {
+                updateSearchParameters({ recipient: value.trim(), page: undefined });
+              }}
+              onClearSearch={() => {
+                updateSearchParameters({ recipient: '', page: undefined });
+              }}
+            />
+            <Select
+              isClearable
+              value={status || undefined}
+              placeholder={t('connector_details.email_logs.status')}
+              options={(['sent', 'failed'] as const).map((value) => ({
+                value,
+                title: statusLabels[value],
+              }))}
+              onChange={(value) => {
+                updateSearchParameters({ status: value ?? '', page: undefined });
+              }}
+            />
+          </>
+        ),
+      }}
       columns={[
         {
           title: t('connector_details.email_logs.time'),

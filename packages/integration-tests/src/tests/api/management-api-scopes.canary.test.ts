@@ -60,7 +60,7 @@ import {
 import { createOneTimeToken, deleteOneTimeTokenById } from '#src/api/one-time-token.js';
 import { createRole, deleteRole } from '#src/api/role.js';
 import { SsoConnectorApi } from '#src/api/sso-connector.js';
-import { isDevFeaturesEnabled, logtoUrl } from '#src/constants.js';
+import { logtoUrl } from '#src/constants.js';
 import { expectRejects } from '#src/helpers/index.js';
 import {
   allReadOnlyManagementApiScopes,
@@ -591,10 +591,7 @@ describe('Management API dynamic credential canary leak suite', () => {
         { path: `applications/${canaryApp.id}/roles` },
         { path: `applications/${canaryApp.id}/organizations` },
         { path: `applications/${canaryApp.id}/access-control` },
-        // Provider token grants are guarded behind dev features separately.
-        ...(isDevFeaturesEnabled
-          ? [{ path: `applications/${canaryApp.id}/provider-token-grants` }]
-          : []),
+        { path: `applications/${canaryApp.id}/provider-token-grants` },
         { path: `roles/${canaryRole.id}/applications` },
         { path: `organizations/${canaryOrgId}/applications` },
         // Users, PATs & handler-suppressed query switches
@@ -754,16 +751,13 @@ describe('Management API dynamic credential canary leak suite', () => {
       assertNoCanaryLeak(`GET /logs/${logId}`, log, canaries);
     }
 
-    // Provider access token retrieval is guarded behind dev features separately.
-    if (isDevFeaturesEnabled) {
-      // Credential-retrieval GET route stays `all`-only even when holding every `read:*` scope.
-      await expectForbiddenWithRequiredScopes(
-        readOnlyClient.api.get(
-          `users/${canaryUserId}/social-connectors/${canaryConnectorId}/access-token`
-        ),
-        [PredefinedScope.All]
-      );
-    }
+    // Credential retrieval requires all even when the client holds every read scope.
+    await expectForbiddenWithRequiredScopes(
+      readOnlyClient.api.get(
+        `users/${canaryUserId}/social-connectors/${canaryConnectorId}/access-token`
+      ),
+      [PredefinedScope.All]
+    );
   });
 
   it('masks CAPTCHA config.secretKey across all provider variants', async () => {

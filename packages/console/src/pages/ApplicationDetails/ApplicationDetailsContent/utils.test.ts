@@ -9,16 +9,15 @@ import {
 
 describe('provider token access tab visibility', () => {
   it.each([
-    [ApplicationType.MachineToMachine, false, true, true],
-    [ApplicationType.MachineToMachine, true, true, false],
-    [ApplicationType.MachineToMachine, false, false, false],
-    [ApplicationType.SPA, false, true, false],
-  ] as const)(
-    'app type %s, third-party %s, dev features %s => %s',
-    (type, isThirdParty, enabled, expected) => {
-      expect(shouldShowProviderTokenAccessTab({ type, isThirdParty }, enabled)).toBe(expected);
-    }
-  );
+    [ApplicationType.MachineToMachine, false, true],
+    [ApplicationType.MachineToMachine, true, false],
+    [ApplicationType.SPA, false, false],
+    [ApplicationType.Traditional, false, false],
+    [ApplicationType.Native, false, false],
+    [ApplicationType.Protected, false, false],
+  ] as const)('app type %s, third-party %s => %s', (type, isThirdParty, expected) => {
+    expect(shouldShowProviderTokenAccessTab({ type, isThirdParty })).toBe(expected);
+  });
 });
 
 describe('application redirect URI request mapping', () => {
@@ -153,25 +152,6 @@ describe('application grantTtlInDays form serialization', () => {
 
     expect(serialized.customClientMetadata).not.toHaveProperty('grantTtlInDays');
   });
-
-  it('omits saved grantTtlInDays when dev features are disabled', () => {
-    const formData = applicationFormDataParser.fromResponse({
-      ...baseResponse,
-      customClientMetadata: {
-        grantTtlInDays: 7,
-        refreshTokenTtlInDays: 30,
-      },
-    });
-    const payload = applicationFormDataParser.toRequestPayload(formData, {
-      isDevFeaturesEnabled: false,
-    });
-    const serialized = JSON.parse(JSON.stringify(payload)) as {
-      customClientMetadata?: Record<string, unknown>;
-    };
-
-    expect(serialized.customClientMetadata).not.toHaveProperty('grantTtlInDays');
-    expect(serialized.customClientMetadata?.refreshTokenTtlInDays).toBe(30);
-  });
 });
 
 describe('parseOptionalGrantTtlInput()', () => {
@@ -211,6 +191,30 @@ describe('getGrantTtlNoticeKey()', () => {
           applicationType: ApplicationType.SPA,
           grantTtlInDays: invalid,
           refreshTokenTtlInDays: 14,
+          rotateRefreshToken: true,
+        })
+      ).toBeUndefined();
+    }
+  });
+
+  it('falls back to default refresh token TTL only when refreshTokenTtlInDays is undefined', () => {
+    expect(
+      getGrantTtlNoticeKey({
+        applicationType: ApplicationType.SPA,
+        grantTtlInDays: 7,
+        refreshTokenTtlInDays: undefined,
+        rotateRefreshToken: true,
+      })
+    ).toBe('application_details.grant_ttl_less_than_refresh_token_ttl');
+  });
+
+  it('returns undefined when refreshTokenTtlInDays is invalid', () => {
+    for (const invalid of [0, -1, 181, 1.5, '', '   ', 'abc', Number.NaN, null]) {
+      expect(
+        getGrantTtlNoticeKey({
+          applicationType: ApplicationType.SPA,
+          grantTtlInDays: 7,
+          refreshTokenTtlInDays: invalid,
           rotateRefreshToken: true,
         })
       ).toBeUndefined();

@@ -18,6 +18,7 @@ import DetailsForm from '@/components/DetailsForm';
 import FormCard from '@/components/FormCard';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { retrieveTokenStorage, spInitiatedSsoFlow } from '@/consts';
+import { isDevFeaturesEnabled } from '@/consts/env';
 import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
 import Select from '@/ds-components/Select';
@@ -51,7 +52,9 @@ type DataType = Pick<
   | 'name'
   | 'enableTokenStorage'
   | 'providerType'
->;
+> &
+  // Not returned by Core versions that predate the setting.
+  Partial<Pick<SsoConnectorWithProviderConfig, 'bypassMfa'>>;
 
 type Props = {
   readonly isDeleted: boolean;
@@ -64,12 +67,21 @@ export type FormType = Pick<SsoConnector, 'branding' | 'connectorName'> &
   DomainsFormType & {
     syncProfile: SyncProfileMode;
     enableTokenStorage: boolean;
+    bypassMfa?: boolean;
   };
 
 const duplicateConnectorNameErrorCode = 'single_sign_on.duplicate_connector_name';
 
 const dataToFormParser = (data: DataType) => {
-  const { branding, connectorName, domains, syncProfile, enableTokenStorage, providerType } = data;
+  const {
+    branding,
+    connectorName,
+    domains,
+    syncProfile,
+    enableTokenStorage,
+    providerType,
+    bypassMfa,
+  } = data;
   return {
     // Fallback to the empty string to avoid expected `isDirty` status.
     // As input fields will automatically set undefined value to empty string.
@@ -82,6 +94,9 @@ const dataToFormParser = (data: DataType) => {
     domains: domains.map((domain) => ({ value: domain, id: generateStandardShortId() })),
     syncProfile: syncProfile ? SyncProfileMode.EachSignIn : SyncProfileMode.OnlyAtRegister,
     ...conditional(providerType === SsoProviderType.OIDC && { enableTokenStorage }),
+    // Enterprise SSO MFA bypass is still in development. A missing value hides the switch. Do not
+    // default it to `false`, or saving another field could turn the bypass off.
+    ...conditional(isDevFeaturesEnabled && bypassMfa !== undefined && { bypassMfa }),
   };
 };
 
@@ -90,14 +105,16 @@ const formDataToSsoConnectorParser = (
 ): Pick<
   SsoConnector,
   'branding' | 'connectorName' | 'domains' | 'syncProfile' | 'enableTokenStorage'
-> => {
-  const { branding, connectorName, domains, syncProfile, enableTokenStorage } = formData;
+> &
+  Partial<Pick<SsoConnector, 'bypassMfa'>> => {
+  const { branding, connectorName, domains, syncProfile, enableTokenStorage, bypassMfa } = formData;
   return {
     branding,
     connectorName,
     domains: domains.map(({ value }) => value),
     syncProfile: syncProfile === SyncProfileMode.EachSignIn,
     enableTokenStorage,
+    bypassMfa,
   };
 };
 
@@ -278,6 +295,29 @@ function Experience({ data, isDeleted, onUpdated, isDarkModeEnabled }: Props) {
                         }}
                         i18nKey="admin_console.connectors.guide.enable_token_storage.description"
                       />
+                    }
+                    checked={field.value}
+                    onChange={field.onChange}
+                  />
+                )}
+              />
+            </FormField>
+          )}
+          {defaultValues?.bypassMfa !== undefined && (
+            <FormField title="enterprise_sso_details.bypass_mfa.field_name">
+              <Controller
+                name="bypassMfa"
+                control={control}
+                render={({ field }) => (
+                  <Switch
+                    aria-label={t('enterprise_sso_details.bypass_mfa.label')}
+                    description={
+                      <>
+                        <div>{t('enterprise_sso_details.bypass_mfa.label')}</div>
+                        <div className={styles.description}>
+                          {t('enterprise_sso_details.bypass_mfa.description')}
+                        </div>
+                      </>
                     }
                     checked={field.value}
                     onChange={field.onChange}

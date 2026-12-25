@@ -8,24 +8,21 @@ import useSWR from 'swr';
 
 import Delete from '@/assets/icons/delete.svg?react';
 import Invite from '@/assets/icons/invitation.svg?react';
-import More from '@/assets/icons/more.svg?react';
 import Plus from '@/assets/icons/plus.svg?react';
 import Redo from '@/assets/icons/redo.svg?react';
 import UsersEmptyDark from '@/assets/images/users-empty-dark.svg?react';
 import UsersEmpty from '@/assets/images/users-empty.svg?react';
 import type { InvitationResponse, TenantInvitationResponse } from '@/cloud/types/router';
+import ActionsButton, { type ActionItem } from '@/components/ActionsButton';
 import Breakable from '@/components/Breakable';
 import { RoleOption } from '@/components/OrganizationRolesSelect';
 import { isCloud } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
-import ActionMenu, { ActionMenuItem } from '@/ds-components/ActionMenu';
 import Button from '@/ds-components/Button';
-import DynamicT from '@/ds-components/DynamicT';
 import Table from '@/ds-components/Table';
 import TablePlaceholder from '@/ds-components/Table/TablePlaceholder';
 import Tag, { type Props as TagProps } from '@/ds-components/Tag';
 import { type RequestError } from '@/hooks/use-api';
-import { useConfirmModal } from '@/hooks/use-confirm-modal';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 
 import InviteMemberModal from '../InviteMemberModal';
@@ -65,18 +62,8 @@ function Invitations() {
   );
 
   const [showInviteModal, setShowInviteModal] = useState(false);
-  const { show } = useConfirmModal();
 
   const handleRevoke = async (invitationId: string) => {
-    const [result] = await show({
-      ModalContent: t('revoke_invitation_confirm'),
-      confirmButtonText: 'general.confirm',
-    });
-
-    if (!result) {
-      return;
-    }
-
     await revokeInvitation(invitationId);
     mutateSubscriptionQuotaAndUsages();
     void mutate();
@@ -84,15 +71,6 @@ function Invitations() {
   };
 
   const handleDelete = async (invitationId: string) => {
-    const [result] = await show({
-      ModalContent: t('delete_invitation_confirm'),
-      confirmButtonText: 'general.delete',
-    });
-
-    if (!result) {
-      return;
-    }
-
     await deleteInvitation(invitationId);
     mutateSubscriptionQuotaAndUsages();
     void mutate();
@@ -184,45 +162,48 @@ function Invitations() {
                 dataIndex: 'actions',
                 title: null,
                 render: ({ id, status }: InvitationResponse) => (
-                  <ActionMenu
-                    icon={<More />}
-                    iconSize="small"
-                    title={<DynamicT forKey="general.more_options" />}
-                  >
-                    {status === OrganizationInvitationStatus.Pending && canInviteMember && (
-                      <ActionMenuItem
-                        icon={<Invite />}
-                        onClick={async () => {
-                          await resendInvitation(id);
-                          toast.success(t('messages.invitation_sent'));
-                        }}
-                      >
-                        {t('menu_options.resend_invite')}
-                      </ActionMenuItem>
+                  <ActionsButton
+                    items={condArray<ActionItem>(
+                      status === OrganizationInvitationStatus.Pending &&
+                        canInviteMember && {
+                          key: 'resend',
+                          icon: <Invite />,
+                          label: 'tenant_members.menu_options.resend_invite',
+                          onClick: async () => {
+                            await resendInvitation(id);
+                            toast.success(t('messages.invitation_sent'));
+                          },
+                        },
+                      status === OrganizationInvitationStatus.Pending &&
+                        canRemoveMember && {
+                          key: 'revoke',
+                          icon: <Redo />,
+                          type: 'danger',
+                          label: 'tenant_members.menu_options.revoke',
+                          confirmation: {
+                            content: 'tenant_members.revoke_invitation_confirm',
+                            confirmButtonText: 'general.confirm',
+                          },
+                          onClick: async () => {
+                            await handleRevoke(id);
+                          },
+                        },
+                      status !== OrganizationInvitationStatus.Pending &&
+                        canRemoveMember && {
+                          key: 'delete',
+                          icon: <Delete />,
+                          type: 'danger',
+                          label: 'tenant_members.menu_options.delete_invitation_record',
+                          confirmation: {
+                            content: 'tenant_members.delete_invitation_confirm',
+                            confirmButtonText: 'general.delete',
+                          },
+                          onClick: async () => {
+                            await handleDelete(id);
+                          },
+                        }
                     )}
-                    {status === OrganizationInvitationStatus.Pending && canRemoveMember && (
-                      <ActionMenuItem
-                        icon={<Redo />}
-                        type="danger"
-                        onClick={() => {
-                          void handleRevoke(id);
-                        }}
-                      >
-                        {t('menu_options.revoke')}
-                      </ActionMenuItem>
-                    )}
-                    {status !== OrganizationInvitationStatus.Pending && canRemoveMember && (
-                      <ActionMenuItem
-                        icon={<Delete />}
-                        type="danger"
-                        onClick={() => {
-                          void handleDelete(id);
-                        }}
-                      >
-                        {t('menu_options.delete_invitation_record')}
-                      </ActionMenuItem>
-                    )}
-                  </ActionMenu>
+                  />
                 ),
               },
             ]

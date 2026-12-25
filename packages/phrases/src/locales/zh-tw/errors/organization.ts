@@ -1,7 +1,7 @@
 const organization = {
   require_membership: '使用者必須是該組織的成員才能繼續。',
   role_names_not_found:
-    '检测到无效的角色名称：{{names,list(type:conjunction)}}。请先创建这些角色，然后再继续。',
+    '偵測到無效的角色名稱：{{names,list(type:conjunction)}}。請先建立這些角色，然後再繼續。',
   invitation_status_not_changeable: '邀請狀態不能再更改。',
   accepted_user_id_required: '接受邀請時必須提供 `acceptedUserId`。',
   invitee_already_member: '受邀者已經是該組織的成員。',

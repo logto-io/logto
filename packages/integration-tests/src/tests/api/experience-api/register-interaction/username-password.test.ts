@@ -24,7 +24,7 @@ import {
   resetMfaSettings,
 } from '#src/helpers/sign-in-experience.js';
 import { generateNewUser, generateNewUserProfile, UserApiTest } from '#src/helpers/user.js';
-import { devFeatureTest, generateUsername } from '#src/utils.js';
+import { generateUsername } from '#src/utils.js';
 
 const verificationIdentifierType: readonly [SignInIdentifier.Email, SignInIdentifier.Phone] =
   Object.freeze([SignInIdentifier.Email, SignInIdentifier.Phone]);
@@ -54,7 +54,7 @@ describe('register new user with username and password', () => {
     await userApi.cleanUp();
   });
 
-  devFeatureTest.it.each([true, false])(
+  it.each([true, false])(
     'returns a username hint on registration with or without a verification record (verified: %s)',
     async (withVerificationRecord) => {
       await updateSignInExperience({ showLastSignInMethod: true });

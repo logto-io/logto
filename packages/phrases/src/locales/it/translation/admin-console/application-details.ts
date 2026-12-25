@@ -80,10 +80,10 @@ const application_details = {
     'Abilitando questa configurazione, Logto potrà rilasciare sempre token di aggiornamento, anche se `prompt=consent` non viene presentata nella richiesta di autenticazione. Tuttavia, questa pratica è scoraggiata a meno che non sia necessaria, in quanto non è compatibile con OpenID Connect e potrebbe potenzialmente causare problemi.',
   refresh_token_ttl: 'Tempo di vita del token di aggiornamento in giorni',
   refresh_token_ttl_tip:
-    'La durata per cui un token di aggiornamento può essere utilizzato per richiedere nuovi access token prima che scada e diventa non valido, le richieste di token estenderanno il TTL del token di aggiornamento a questo valore.',
+    'La durata per cui un token di aggiornamento può essere utilizzato per richiedere nuovi access token prima che scada e diventi non valido.',
   grant_ttl: 'Durata (TTL) della concessione in giorni',
   grant_ttl_tip:
-    "La durata massima per cui una concessione di autorizzazione dell'utente rimane valida per questa applicazione, anche quando la rotazione del token di aggiornamento è abilitata. Si applica solo alle nuove concessioni: ridurla non accorcia né revoca le concessioni esistenti. La durata effettiva del token di aggiornamento è limitata dal primo evento che si verifica: TTL della concessione, TTL del token di aggiornamento, vincolo di sessione o revoca esplicita. Il TTL della concessione non impone la riautenticazione interattiva periodica finché esiste una sessione OIDC attiva nel browser.",
+    "La durata massima per cui una concessione di autorizzazione dell'utente rimane valida per questa applicazione, anche con la rotazione del token di aggiornamento abilitata. Si applica solo alle nuove concessioni; lascia vuoto per usare il valore predefinito di 180 giorni. <a>Ulteriori informazioni</a>",
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'Per le applicazioni a pagina singola, la rotazione del token di aggiornamento non ne estende la scadenza, quindi i token di aggiornamento scadono comunque dopo il loro TTL.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:
@@ -185,13 +185,18 @@ const application_details = {
   },
   branding: {
     name: 'Marchio',
-    description: "Personalizza il nome e il logo dell'applicazione sullo schermo del consenso.",
+    description:
+      'Personalizza il logo dell’app e il colore del marchio per l’esperienza di accesso a livello di app.',
     description_third_party:
       "Personalizza il nome dell'applicazione e il logo sullo schermo del consenso.",
     app_logo: 'Logo dell’app',
     app_level_sie: 'Esperienza di accesso a livello di app',
     app_level_sie_switch:
       'Abilita l’esperienza di accesso a livello di app e configura il branding specifico dell’app. Se disabilitato, verrà utilizzata l’esperienza di accesso omni.',
+    app_level_sie_switch_with_terms:
+      'Abilita l’esperienza di accesso a livello di app per personalizzare il branding e i termini di questa app. Se disabilitato, verrà utilizzata l’esperienza di accesso omni.',
+    app_level_sie_no_overrides:
+      'Personalizza almeno un’impostazione qui sotto per salvare. Per usare l’esperienza di accesso omni, disattiva questo interruttore.',
     more_info: 'Maggiori informazioni',
     more_info_description:
       "Offri agli utenti ulteriori dettagli sull'applicazione sullo schermo del consenso.",
@@ -202,6 +207,12 @@ const application_details = {
     brand_color_dark: 'Colore del marchio (scuro)',
     terms_of_use_url: "URL termini d'uso dell'applicazione",
     privacy_policy_url: "URL politica sulla privacy dell'applicazione",
+    terms_and_privacy: 'Termini e privacy',
+    terms_and_privacy_description:
+      'Personalizza i link ai termini d’uso e all’informativa sulla privacy per questa app. Se lasciati vuoti, verranno utilizzate le impostazioni dell’esperienza di accesso omni.',
+    use_omni_agree_to_terms_policy: 'Usa l’impostazione dell’esperienza di accesso omni',
+    agree_to_terms_policy_description:
+      'Questo criterio si applica solo quando viene visualizzata la pagina di accesso o di registrazione di questa app. Gli utenti con una sessione esistente possono accedere senza ricevere nuovamente la richiesta di accettazione.',
   },
   permissions: {
     name: 'Autorizzazioni',

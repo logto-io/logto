@@ -1,5 +1,5 @@
 const tabs = {
-  actions: 'Actions',
+  actions: 'الإجراءات',
   get_started: 'البدء',
   dashboard: 'لوحة القيادة',
   applications: 'التطبيقات',

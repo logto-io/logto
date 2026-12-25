@@ -14,7 +14,12 @@ import useEnabledConnectorTypes from '@/hooks/use-enabled-connector-types';
 import { type SignInExperienceForm } from '@/pages/SignInExperience/types';
 
 import IdentifiersAddButton from '../../components/IdentifiersAddButton';
-import { createSignInMethod, getSignUpIdentifiersRequiredConnectors } from '../../utils';
+import {
+  createSignInMethod,
+  getSignUpIdentifiersRequiredConnectors,
+  isSignUpVerificationRequired,
+  isVerificationCodeDisabledByMfa,
+} from '../../utils';
 
 import SignUpIdentifierItem from './SignUpIdentifierItem';
 import styles from './index.module.scss';
@@ -107,6 +112,8 @@ function SignUpIdentifiersEditBox({ signInExperience }: Props) {
   const appendSignInMethods = useCallback(
     (identifier: SignUpIdentifier) => {
       const signInMethods = getValues('signIn.methods');
+      const isSignUpPasswordRequired = getValues('signUp.password');
+      const mfaFactors = signInExperience.mfa.factors;
       const signInMethodsSet = new Set(signInMethods.map(({ identifier }) => identifier));
 
       const newSignUpIdentifiers =
@@ -114,25 +121,29 @@ function SignUpIdentifiersEditBox({ signInExperience }: Props) {
           ? [SignInIdentifier.Email, SignInIdentifier.Phone]
           : [identifier];
 
-      const newSignInMethods = newSignUpIdentifiers.filter(
-        (identifier) => !signInMethodsSet.has(identifier)
+      const updatedSignInMethods = signInMethods.map((method) =>
+        !isSignUpPasswordRequired &&
+        !method.verificationCode &&
+        isSignUpVerificationRequired(method.identifier, newSignUpIdentifiers) &&
+        !isVerificationCodeDisabledByMfa(method.identifier, mfaFactors)
+          ? { ...method, verificationCode: true }
+          : method
       );
 
-      if (newSignInMethods.length === 0) {
+      const newSignInMethods = newSignUpIdentifiers
+        .filter((identifier) => !signInMethodsSet.has(identifier))
+        .map((identifier) => createSignInMethod(identifier, mfaFactors));
+
+      if (
+        newSignInMethods.length === 0 &&
+        updatedSignInMethods.every((method, index) => method === signInMethods[index])
+      ) {
         return;
       }
 
-      setValue(
-        'signIn.methods',
-        signInMethods.concat(
-          newSignInMethods.map((identifier) =>
-            createSignInMethod(identifier, signInExperience.mfa.factors)
-          )
-        ),
-        {
-          shouldDirty: true,
-        }
-      );
+      setValue('signIn.methods', [...updatedSignInMethods, ...newSignInMethods], {
+        shouldDirty: true,
+      });
     },
     [getValues, setValue, signInExperience.mfa.factors]
   );

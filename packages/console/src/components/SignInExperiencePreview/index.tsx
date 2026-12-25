@@ -16,6 +16,7 @@ import useSWR from 'swr';
 import PhoneInfo from '@/assets/images/phone-info.svg?react';
 import { AppDataContext } from '@/contexts/AppDataProvider';
 import type { RequestError } from '@/hooks/use-api';
+import useDemoAppsConfig from '@/hooks/use-demo-apps-config';
 import useUiLanguages from '@/hooks/use-ui-languages';
 import { type SignInExperiencePageManagedData } from '@/pages/SignInExperience/types';
 
@@ -53,6 +54,7 @@ function SignInExperiencePreview({
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
 
   const { customPhrases } = useUiLanguages();
+  const { data: demoApps } = useDemoAppsConfig(disabled);
   const { tenantEndpoint } = useContext(AppDataContext);
   const endpoint = endpointInput ?? tenantEndpoint;
   const previewRef = useRef<HTMLIFrameElement>(null);
@@ -177,7 +179,9 @@ function SignInExperiencePreview({
         <div className={styles.placeholder}>
           <div className={styles.title}>{t('sign_in_exp.custom_ui.bring_your_ui_title')}</div>
           <div className={styles.description}>
-            {t('sign_in_exp.custom_ui.preview_with_bring_your_ui_description')}
+            {demoApps?.enabled === false
+              ? t('oidc_configs.demo_apps_disabled')
+              : t('sign_in_exp.custom_ui.preview_with_bring_your_ui_description')}
           </div>
         </div>
       ) : (

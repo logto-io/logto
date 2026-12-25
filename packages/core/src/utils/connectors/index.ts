@@ -93,6 +93,13 @@ export const transpileLogtoConnector = async (
     // Hide demo connector config
     config: isDemo ? {} : config,
     ...usagePayload,
+    // Managed SMS verification
+    ...conditional(
+      EnvSet.values.isDevFeaturesEnabled && {
+        managedVerificationLimits:
+          'managedVerification' in connector ? connector.managedVerification.limits : null,
+      }
+    ),
   };
 };
 

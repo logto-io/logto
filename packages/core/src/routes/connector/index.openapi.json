@@ -48,6 +48,10 @@
                   "properties": {
                     "skipMfa": {
                       "description": "Whether this social connector skips standard MFA verification and enrollment."
+                    },
+                    "managedVerificationLimits": {
+                      "x-logto-dev-feature": true,
+                      "description": "The verification code limits of an SMS connector that sends and checks codes itself: `expirationDuration` in seconds and `maxRetryAttempts`. They apply to SMS codes instead of the verification code policy in the sign-in experience. The value is `null` for other connectors."
                     }
                   }
                 }
@@ -85,6 +89,10 @@
                     "properties": {
                       "skipMfa": {
                         "description": "Whether this social connector skips standard MFA verification and enrollment."
+                      },
+                      "managedVerificationLimits": {
+                        "x-logto-dev-feature": true,
+                        "description": "The verification code limits of an SMS connector that sends and checks codes itself: `expirationDuration` in seconds and `maxRetryAttempts`. They apply to SMS codes instead of the verification code policy in the sign-in experience. The value is `null` for other connectors."
                       }
                     }
                   }
@@ -111,6 +119,10 @@
                   "properties": {
                     "skipMfa": {
                       "description": "Whether this social connector skips standard MFA verification and enrollment."
+                    },
+                    "managedVerificationLimits": {
+                      "x-logto-dev-feature": true,
+                      "description": "The verification code limits of an SMS connector that sends and checks codes itself: `expirationDuration` in seconds and `maxRetryAttempts`. They apply to SMS codes instead of the verification code policy in the sign-in experience. The value is `null` for other connectors."
                     }
                   }
                 }
@@ -156,6 +168,10 @@
                   "properties": {
                     "skipMfa": {
                       "description": "Whether this social connector skips standard MFA verification and enrollment."
+                    },
+                    "managedVerificationLimits": {
+                      "x-logto-dev-feature": true,
+                      "description": "The verification code limits of an SMS connector that sends and checks codes itself: `expirationDuration` in seconds and `maxRetryAttempts`. They apply to SMS codes instead of the verification code policy in the sign-in experience. The value is `null` for other connectors."
                     }
                   }
                 }

@@ -61,6 +61,7 @@ export default function koaExperienceSsr<StateT, ContextT extends WithI18nContex
       libraries.signInExperiences.getFullSignInExperience({
         locale: ctx.locale,
         ...logtoUiCookie,
+        ctx,
       }),
       queries.customPhrases.findAllCustomLanguageTags(),
     ]);
@@ -68,7 +69,7 @@ export default function koaExperienceSsr<StateT, ContextT extends WithI18nContex
       ctx,
       languageInfo: signInExperience.languageInfo,
       customLanguages,
-      lng: typeof ctx.query.lng === 'string' ? ctx.query.lng : undefined,
+      lng: typeof ctx.query.lng === 'string' ? ctx.query.lng : logtoUiCookie.uiLocales,
     });
     const phrases = await libraries.phrases.getPhrases(language);
 
@@ -107,7 +108,7 @@ export default function koaExperienceSsr<StateT, ContextT extends WithI18nContex
       () =>
         `Object.freeze(${serializeSsrData({
           signInExperience: {
-            ...pick(logtoUiCookie, 'appId', 'organizationId'),
+            ...pick(logtoUiCookie, 'appId', 'organizationId', 'uiLocales'),
             theme: readOptionalTheme(logtoUiCookie.theme),
             data: signInExperience,
           },

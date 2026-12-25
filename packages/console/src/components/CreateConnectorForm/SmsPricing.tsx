@@ -14,25 +14,19 @@ import InlineNotification from '@/ds-components/InlineNotification';
 import ModalLayout from '@/ds-components/ModalLayout';
 import { Daisy } from '@/ds-components/Spinner';
 import { CountryRates } from '@/pages/ConnectorDetails/SmsSummary/Countries';
-import { getTopUpFeeCents } from '@/pages/TenantSettings/Messaging/utils';
 import modalStyles from '@/scss/modal.module.scss';
 
 import styles from './index.module.scss';
 
 const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
 
-function TopUpExample({ fee }: { readonly fee: MessagingWallet['topUpFee'] }) {
+function MinimumTopUp({ limits }: { readonly limits: MessagingWallet['topUpLimits'] }) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const amount = Math.min(fee.topUpMaxAmountCents, Math.max(2000, fee.topUpMinAmountCents));
-  const charge = getTopUpFeeCents(amount, fee);
 
   return (
     <div className={styles.upsellDescription}>
-      {t('tenants.messaging.pricing_example', {
-        minimum: usd.format(fee.topUpMinAmountCents / 100),
-        credit: usd.format(amount / 100),
-        fee: usd.format(charge / 100),
-        total: usd.format((amount + charge) / 100),
+      {t('tenants.messaging.minimum_top_up', {
+        minimum: usd.format(limits.topUpMinAmountCents / 100),
       })}
     </div>
   );
@@ -78,7 +72,7 @@ function SmsPricing({ onClose }: { readonly onClose: () => void }) {
         )}
         {countries.data && <CountryRates countries={countries.data} />}
         {!error && (!countries.data || !wallet.data) && <Daisy />}
-        {wallet.data && <TopUpExample fee={wallet.data.topUpFee} />}
+        {wallet.data && <MinimumTopUp limits={wallet.data.topUpLimits} />}
       </ModalLayout>
     </Modal>
   );

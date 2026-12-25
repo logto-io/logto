@@ -147,6 +147,8 @@ const security = {
     card_title: 'Code de vérification',
     card_description:
       "Configurez la durée d'expiration et le nombre maximal de nouvelles tentatives pour les codes de vérification utilisés dans les flux de connexion, d'inscription et de réinitialisation du mot de passe.",
+    managed_sms_notice:
+      'Les codes SMS suivent les limites de votre connecteur SMS : validité de {{duration}} et {{attempts}} tentatives au maximum. Ces paramètres ne s’appliquent qu’aux codes envoyés par e-mail.',
     enable: {
       title: 'Personnaliser les paramètres du code de vérification',
       description:

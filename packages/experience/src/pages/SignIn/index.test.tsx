@@ -183,9 +183,11 @@ describe('<SignIn />', () => {
     };
 
     it('does not mark a method on the first visit', () => {
-      const { queryByText } = renderSignIn(enabled);
+      const { queryByText, container } = renderSignIn(enabled);
       expect(queryByText(description.last_used)).toBeNull();
       expect(queryByText(/Last signed in with/)).toBeNull();
+      const field = container.querySelector('input[name="identifier"]');
+      expect(field?.hasAttribute('aria-describedby')).toBe(false);
     });
 
     it('uses a short hint for a dedicated username field alongside social sign-in', () => {
@@ -194,6 +196,8 @@ describe('<SignIn />', () => {
       const badge = getByText(description.last_used);
       const field = container.querySelector('input[name="identifier"]');
       expect(field?.compareDocumentPosition(badge)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+      expect(badge.id).toBeTruthy();
+      expect(field?.getAttribute('aria-describedby')).toBe(badge.id);
     });
 
     it('hides a saved method by default', () => {
@@ -212,6 +216,8 @@ describe('<SignIn />', () => {
       const badge = getByText(`Last signed in with ${label}`);
       const field = container.querySelector('input[name="identifier"]');
       expect(field?.compareDocumentPosition(badge)).toBe(Node.DOCUMENT_POSITION_PRECEDING);
+      expect(badge.id).toBeTruthy();
+      expect(field?.getAttribute('aria-describedby')).toBe(badge.id);
     });
 
     it.each([true, false])(
@@ -238,9 +244,22 @@ describe('<SignIn />', () => {
         ...identifierOnly,
         singleSignOnEnabled: true,
       });
-      expect(getByText(description.last_used).parentElement?.textContent).toContain(
-        action.single_sign_on
-      );
+      const badge = getByText(description.last_used);
+      const link = getByText(action.single_sign_on, { selector: 'a' });
+      expect(badge.parentElement?.textContent).toContain(action.single_sign_on);
+      expect(badge.id).toBeTruthy();
+      expect(link.getAttribute('aria-describedby')).toBe(badge.id);
+    });
+
+    it('does not describe the SSO link when another method was used last', () => {
+      saveLastSignInMethod({ type: 'identifier', identifier: SignInIdentifier.Username });
+      const { getByText } = renderSignIn({
+        ...enabled,
+        ...identifierOnly,
+        singleSignOnEnabled: true,
+      });
+      const link = getByText(action.single_sign_on, { selector: 'a' });
+      expect(link.hasAttribute('aria-describedby')).toBe(false);
     });
 
     it('marks the passkey button when shown', () => {

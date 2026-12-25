@@ -132,6 +132,8 @@ const security = {
   verification_code_policy: {
     card_title: '验证码',
     card_description: '配置登录、注册和密码重置流程中验证码的过期时长和最大重试次数。',
+    managed_sms_notice:
+      '短信验证码遵循短信连接器的限制：有效期 {{duration}}，最多尝试 {{attempts}} 次。以下设置仅适用于邮件验证码。',
     enable: {
       title: '自定义验证码设置',
       description: '允许自定义验证码的过期时长和最大重试次数。',

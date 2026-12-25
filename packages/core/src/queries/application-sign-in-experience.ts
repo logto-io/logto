@@ -19,6 +19,16 @@ const createApplicationSignInExperienceQueries = (pool: CommonQueryMethods) => {
   type ApplicationSignInExperienceReturn = ApplicationSignInExperience &
     Pick<Application, 'type' | 'isThirdParty'>;
 
+  const findBrandingByApplicationIds = async (applicationIds: string[]) => {
+    const { table, fields } = convertToIdentifiers(ApplicationSignInExperiences);
+
+    return pool.any<Pick<ApplicationSignInExperience, 'applicationId' | 'branding'>>(sql`
+      select ${fields.applicationId}, ${fields.branding}
+      from ${table}
+      where ${fields.applicationId} = any(${sql.array(applicationIds, 'varchar')})
+    `);
+  };
+
   const safeFindSignInExperienceByApplicationId = async (
     applicationId: string
   ): Promise<Nullable<ApplicationSignInExperienceReturn>> => {
@@ -45,6 +55,7 @@ const createApplicationSignInExperienceQueries = (pool: CommonQueryMethods) => {
 
   return {
     insert,
+    findBrandingByApplicationIds,
     safeFindSignInExperienceByApplicationId,
     updateByApplicationId,
   };

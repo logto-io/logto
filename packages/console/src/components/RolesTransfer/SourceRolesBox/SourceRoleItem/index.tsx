@@ -1,7 +1,7 @@
 import { type RoleResponse } from '@logto/schemas';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 
 import Checkbox from '@/ds-components/Checkbox';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import RoleInformation from '../../components/RoleInformation';
 

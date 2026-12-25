@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Gotowe',
     paused: 'Wysyłanie SMS-ów wstrzymane. Dzienny limit wynosi 0 USD.',
     limit_reached: 'Osiągnięto dzienny limit SMS-ów.',
+    limit_too_low:
+      'Dzienny limit nie wystarcza na jeden SMS w cenie {{price}}. Ustaw go na co najmniej {{minimum}}.',
     reset: 'Reset o {{time}}',
     available_today: 'Dostępne dzisiaj: {{amount}}',
     balance_only: 'Możesz wydać tylko środki dostępne na koncie.',
@@ -28,8 +30,6 @@ const tenants = {
       'Przedpłacone środki na wbudowaną usługę SMS. Opłacone środki nie wygasają.',
     top_up: 'Doładuj',
     amount: 'Środki do dodania (USD)',
-    platform_fee: 'Opłata za platformę',
-    total: 'Suma przed opodatkowaniem',
     checkout: 'Przejdź do płatności',
     amount_error: 'Wpisz kwotę od {{min}} do {{max}}, z maksymalnie dwoma miejscami po przecinku.',
     checkout_pending:
@@ -44,18 +44,18 @@ const tenants = {
     limit_error: 'Wpisz nieujemną kwotę z maksymalnie dwoma miejscami po przecinku.',
     countries: 'Dozwolone kraje dla SMS',
     countries_description:
-      'SMS-y można wysyłać tylko do wybranych krajów. Za każdy SMS przyjęty do wysyłki płacisz bez marży za usługę Twilio Verify i dostarczenie wiadomości przez operatora. Opłaty za niedostarczone SMS-y nie podlegają zwrotowi.',
+      'SMS-y można wysyłać tylko do wybranych krajów. Za każdy SMS przyjęty do wysyłki płacisz bez marży za usługę Twilio Verify i dostarczenie wiadomości przez operatora. Jeśli kod nie zostanie zweryfikowany, opłata za Twilio Verify zostanie zwrócona. Koszt dostarczenia wiadomości przez operatora nie podlega zwrotowi.',
     country: 'Kraj lub region',
     rate: 'Stawka (USD)',
     unsupported: 'Nieobsługiwane',
     view_pricing: 'Zobacz obsługiwane kraje i ceny',
     pricing: 'Zasięg i ceny SMS',
     pricing_description:
-      'Plany Pro i Enterprise umożliwiają wysyłanie SMS-ów. Za każdy SMS przyjęty do wysyłki płacisz bez marży za usługę Twilio Verify i dostarczenie wiadomości przez operatora. Po konfiguracji włącz wybrane kraje.',
-    pricing_example:
-      'Minimalne doładowanie: {{minimum}}. Na przykład za {{credit}} środków i {{fee}} opłaty platformowej zapłacisz {{total}} przed opodatkowaniem.',
+      'Plany Pro i Enterprise umożliwiają wysyłanie SMS-ów. Za każdy SMS przyjęty do wysyłki płacisz bez marży za usługę Twilio Verify i dostarczenie wiadomości przez operatora. Jeśli kod nie zostanie zweryfikowany, opłata za Twilio Verify zostanie zwrócona. Po konfiguracji włącz wybrane kraje.',
+    minimum_top_up: 'Minimalne doładowanie: {{minimum}}.',
     search_countries: 'Szukaj według kraju, regionu lub numeru kierunkowego',
     enabled_count: 'Włączone: {{total}}',
+    enabled_count_unsaved: 'Włączone: {{total}} (niezapisane)',
     no_matching_country: 'Brak pasującego kraju lub regionu',
     no_longer_supported: '{{country}} nie jest już obsługiwany. Usuń ten wpis przed zapisaniem.',
     no_countries: 'Włącz co najmniej jeden kraj przed wysłaniem SMS-a.',
@@ -243,6 +243,8 @@ const tenants = {
     title: 'Usuń najemcę',
     description_line1:
       'Czy na pewno chcesz usunąć swojego najemcę "<span>{{name}}</span>" z sufiksem tagu środowiska "<span>{{tag}}</span>"? Tego działania nie można cofnąć i spowoduje ono trwałe usunięcie wszystkich Twoich danych i informacji o najemcy.',
+    messaging_credits:
+      'Masz jeszcze {{balance}} USD środków na wiadomości. Po usunięciu nie będzie można korzystać z tych środków ani wyświetlać faktur w konsoli. Zwrot nie jest automatyczny. Aby go uzyskać, <supportLink>skontaktuj się z pomocą techniczną</supportLink> przed usunięciem najemcy. <invoiceLink>Najpierw zapisz faktury</invoiceLink>.',
     description_line2:
       'Przed usunięciem najemcy, może możemy Ci pomóc. <span><a>Skontaktuj się z nami przez e-mail</a></span>',
     description_line3:

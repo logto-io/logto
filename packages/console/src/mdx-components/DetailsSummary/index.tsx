@@ -1,3 +1,4 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import type { ReactNode } from 'react';
 import { useState, useCallback } from 'react';
@@ -5,7 +6,6 @@ import type { Height } from 'react-animate-height';
 import AnimateHeight from 'react-animate-height';
 
 import ArrowRight from '@/assets/icons/triangle-right.svg?react';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import styles from './index.module.scss';
 

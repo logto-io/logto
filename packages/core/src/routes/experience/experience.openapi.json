@@ -157,7 +157,6 @@
                 "schema": {
                   "properties": {
                     "signInMethod": {
-                      "x-logto-dev-feature": true,
                       "description": "When enabled, the method used to sign in or register, for display on the next visit. A null value clears the previous hint. Omitted when disabled or when neither sign-in nor registration completed."
                     }
                   }

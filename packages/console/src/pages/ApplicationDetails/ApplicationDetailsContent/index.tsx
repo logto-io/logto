@@ -82,7 +82,7 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
     ApplicationType.Traditional,
     ApplicationType.Protected,
   ].includes(data.type);
-  const hasProviderTokenAccess = shouldShowProviderTokenAccessTab(data, isDevFeaturesEnabled);
+  const hasProviderTokenAccess = shouldShowProviderTokenAccessTab(data);
   const hasRules = data.type !== ApplicationType.MachineToMachine;
 
   const onSubmit = handleSubmit(
@@ -91,8 +91,7 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
         return;
       }
 
-      // DEV: Customizable grant TTL per application. Remove the option when graduating.
-      const json = applicationFormDataParser.toRequestPayload(formData, { isDevFeaturesEnabled });
+      const json = applicationFormDataParser.toRequestPayload(formData);
 
       const updatedData = await api
         .patch(`api/applications/${data.id}`, {
@@ -235,7 +234,12 @@ function ApplicationDetailsContent({ data, secrets, oidcConfig, onApplicationUpd
         )}
         {hasBranding && (
           <TabNavItem href={`/applications/${data.id}/${ApplicationDetailsTabs.Branding}`}>
-            {t('application_details.branding.name')}
+            {t(
+              // App-level terms configuration is still in development.
+              data.isThirdParty || !isDevFeaturesEnabled
+                ? 'application_details.branding.name'
+                : 'sign_in_exp.page_title'
+            )}
           </TabNavItem>
         )}
         {hasRules && (

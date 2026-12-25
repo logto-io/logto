@@ -20,6 +20,8 @@ const tenants = {
     ready: 'Prêt',
     paused: 'Envoi de SMS suspendu. Votre limite quotidienne est de 0 $.',
     limit_reached: 'Limite quotidienne de SMS atteinte.',
+    limit_too_low:
+      'Votre limite quotidienne ne couvre pas un SMS à {{price}}. Définissez-la à au moins {{minimum}}.',
     reset: 'Réinitialisation à {{time}}',
     available_today: '{{amount}} disponibles aujourd’hui',
     balance_only: 'Vous ne pouvez dépenser que votre solde disponible.',
@@ -28,8 +30,6 @@ const tenants = {
       'Crédits prépayés pour le service SMS intégré. Les crédits payés n’expirent pas.',
     top_up: 'Recharger',
     amount: 'Crédits à ajouter (USD)',
-    platform_fee: 'Frais de plateforme',
-    total: 'Total hors taxes',
     checkout: 'Continuer vers le paiement',
     amount_error: 'Saisissez un montant entre {{min}} et {{max}}, avec deux décimales au maximum.',
     checkout_pending:
@@ -44,18 +44,18 @@ const tenants = {
     limit_error: 'Saisissez un montant positif ou nul avec deux décimales au maximum.',
     countries: 'Pays autorisés pour les SMS',
     countries_description:
-      'Vous ne pouvez envoyer des SMS que vers les pays sélectionnés. Pour chaque SMS accepté pour envoi, vous payez les frais de Twilio Verify et les frais d’acheminement de l’opérateur, sans majoration. Les SMS non délivrés ne sont pas remboursés.',
+      'Vous ne pouvez envoyer des SMS que vers les pays sélectionnés. Pour chaque SMS accepté pour envoi, vous payez les frais de Twilio Verify et les frais d’acheminement de l’opérateur, sans majoration. Si un code n’est pas vérifié, les frais de Twilio Verify sont remboursés. Les frais d’acheminement de l’opérateur ne sont pas remboursables.',
     country: 'Pays ou région',
     rate: 'Tarif (USD)',
     unsupported: 'Non pris en charge',
     view_pricing: 'Voir les pays pris en charge et les tarifs',
     pricing: 'Couverture et tarifs des SMS',
     pricing_description:
-      'Les offres Pro et Enterprise donnent accès aux SMS. Pour chaque SMS accepté pour envoi, vous payez les frais de Twilio Verify et les frais d’acheminement de l’opérateur, sans majoration. Activez les destinations après la configuration.',
-    pricing_example:
-      'Recharge minimale : {{minimum}}. Par exemple, pour {{credit}} de crédits et {{fee}} de frais de plateforme, vous payez {{total}} hors taxes.',
+      'Les offres Pro et Enterprise donnent accès aux SMS. Pour chaque SMS accepté pour envoi, vous payez les frais de Twilio Verify et les frais d’acheminement de l’opérateur, sans majoration. Si un code n’est pas vérifié, les frais de Twilio Verify sont remboursés. Activez les destinations après la configuration.',
+    minimum_top_up: 'Recharge minimale : {{minimum}}.',
     search_countries: 'Rechercher par pays, région ou indicatif',
     enabled_count: 'Activés : {{total}}',
+    enabled_count_unsaved: 'Activés : {{total}} (non enregistré)',
     no_matching_country: 'Aucun pays ni région ne correspond',
     no_longer_supported:
       '{{country}} n’est plus pris en charge. Retirez cette destination avant d’enregistrer.',
@@ -244,6 +244,8 @@ const tenants = {
     title: 'Supprimer le locataire',
     description_line1:
       'Êtes-vous sûr de vouloir supprimer votre locataire "<span>{{name}}</span>" avec le tag de suffixe d\'environnement "<span>{{tag}}</span>"? Cette action est irréversible et entraînera la suppression permanente de toutes vos données et informations de locataire.',
+    messaging_credits:
+      'Il vous reste {{balance}} USD de crédits de messagerie. Après la suppression, vous ne pourrez plus utiliser ces crédits ni consulter les factures dans la Console. Le remboursement n’est pas automatique. Pour le demander, <supportLink>contactez l’assistance</supportLink> avant de supprimer le locataire. <invoiceLink>Enregistrez d’abord vos factures</invoiceLink>.',
     description_line2:
       'Avant de supprimer le locataire, peut-être pouvons-nous vous aider. <span><a>Contactez-nous par e-mail</a></span>',
     description_line3:

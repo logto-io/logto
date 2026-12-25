@@ -146,6 +146,8 @@ const security = {
     card_title: 'Verifizierungscode',
     card_description:
       'Konfigurieren Sie die Ablaufdauer und die maximale Anzahl erneuter Versuche für Verifizierungscodes, die bei Anmeldung, Registrierung und Passwortzurücksetzung verwendet werden.',
+    managed_sms_notice:
+      'Für SMS-Codes gelten die Limits Ihres SMS-Connectors: {{duration}} Gültigkeit und maximal {{attempts}} Versuche. Diese Einstellungen gelten nur für E-Mail-Codes.',
     enable: {
       title: 'Verifizierungscode-Einstellungen anpassen',
       description:

@@ -128,6 +128,16 @@ const enterprise_sso_details = {
   disable_email_sync_label: 'IdP のメールをプライマリメールやアカウントのリンクに使用しない',
   disable_email_sync_tip:
     'SAML アサーションにはメールの検証状態が含まれていません。有効にすると、上でマッピングしたメール属性は引き続き読み取られますが、Logto は SSO アイデンティティに `unverifiedEmail` として保持するだけで、プライマリメールとして保存せず、既存のアカウントとのリンクにも使用しません。初回サインイン時には、メールアドレスのない新しいアカウントが作成されます（登録が無効な場合は拒否されます）。',
+  bypass_mfa: {
+    field_name: '多要素認証',
+    label: 'Logto の MFA をバイパス',
+    description:
+      'このコネクタでサインインするユーザーは、Logto の MFA をスキップします。アイデンティティプロバイダーが MFA を必須にしている場合にのみオンにしてください。',
+    applies_notice:
+      'このコネクタには Logto の MFA が適用されます。変更するには、<a>お問い合わせ</a>ください。',
+    bypassed_notice:
+      'このコネクタは Logto の MFA をバイパスします。変更するには、<a>お問い合わせ</a>ください。',
+  },
   offline_access: {
     label: 'アクセス トークンを更新',
     description:

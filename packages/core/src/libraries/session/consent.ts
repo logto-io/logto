@@ -149,9 +149,7 @@ const resolveNewGrantExpiresIn = async (
   existingGrant: InstanceType<Provider['Grant']> | undefined,
   registeredClientId: string | undefined
 ): Promise<number | undefined> => {
-  // DEV: Customizable grant TTL per application
   if (
-    !EnvSet.values.isDevFeaturesEnabled ||
     existingGrant !== undefined ||
     !registeredClientId ||
     isBuiltInApplicationId(registeredClientId)

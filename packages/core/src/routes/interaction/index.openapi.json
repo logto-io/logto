@@ -7,6 +7,30 @@
   ],
   "paths": {
     "/api/interaction/consent": {
+      "post": {
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "approvedScopes": {
+                    "x-logto-dev-feature": true,
+                    "description": "When organizationConsent is true, limit approvals to the scopes shown in each section. An empty map approves no scopes for that section. If omitted, all requested scopes that the application still allows remain eligible. Confirming a user API scope clears any previous rejection of that scope in the session Grant, even when the page submits an empty body ({}).",
+                    "properties": {
+                      "user": {
+                        "description": "Submit both missing and previously approved user-level API scopes by resource indicator. Logto saves only scopes requested for that resource and still enabled for user access, even if the session Grant already includes them through an organization. These approvals apply across sessions. Exclude OIDC and organization scopes."
+                      },
+                      "organization": {
+                        "description": "New and previously approved scope names for the selected organization by resource indicator. Use urn:logto:resource:organizations for organization permissions. Send an empty map if the user has no organizations; requested organization scopes still go into the session grant only."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
       "get": {
         "responses": {
           "200": {
@@ -16,7 +40,11 @@
                   "properties": {
                     "organizationConsent": {
                       "x-logto-dev-feature": true,
-                      "description": "When present, send organizationConsent: true on submission, even if the organization list is empty."
+                      "description": "Returned together with consentedResourceScopes for registered third-party applications using incremental consent. When present, send organizationConsent: true on submission, even if the organization list is empty."
+                    },
+                    "consentedResourceScopes": {
+                      "x-logto-dev-feature": true,
+                      "description": "All previously approved user-level API permissions the application still enables, including those outside this request. When this field is present, missingResourceScopes lists only requested, enabled user permissions that still need approval. Requested permissions rejected by a legacy Grant appear only as missing. Submit both lists in approvedScopes.user."
                     },
                     "organizations": {
                       "items": {

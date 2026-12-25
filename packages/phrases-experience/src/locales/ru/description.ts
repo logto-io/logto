@@ -157,7 +157,6 @@ const description = {
   consented: 'Согласие дано',
   consent_required: 'Требуется согласие',
   new_permissions_requested: 'Запрошены новые разрешения',
-  already_approved_permissions: 'Уже одобренные разрешения',
   search_organizations: 'Поиск организаций',
   select_an_organization: 'Выберите организацию',
   no_organizations_found: 'Организации не найдены',

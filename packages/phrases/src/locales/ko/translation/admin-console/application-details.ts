@@ -79,10 +79,10 @@ const application_details = {
     '다음 구성을 활성화하면 Logto가 인증 요청에 `prompt=consent`가 제시되었는지 여부와 상관없이 항상 Refresh 토큰을 발급할 수 있게 됩니다. 그러나 OpenID Connect와 호환되지 않을 수 있으므로 필요하지 않은 경우에는 이 방식을 권장하지 않습니다.',
   refresh_token_ttl: 'Refresh 토큰 수명 (일)',
   refresh_token_ttl_tip:
-    '새로운 Access 토큰을 요청할 수 있는 Refresh 토큰의 기간입니다. 토큰 요청 시 Refresh 토큰의 수명이 이 값으로 연장됩니다.',
+    'Refresh 토큰이 만료되어 무효화되기 전까지 새로운 Access 토큰을 요청하는 데 사용할 수 있는 기간입니다.',
   grant_ttl: '권한 부여(Grant) 유효 기간(TTL, 일)',
   grant_ttl_tip:
-    'Refresh 토큰 회전이 활성화된 경우에도 이 애플리케이션의 사용자 권한 부여(Grant)가 유효한 최대 기간입니다. 새로 생성되는 Grant에만 적용되며, 기간을 줄여도 기존 Grant가 단축되거나 취소되지 않습니다. Refresh 토큰의 실질적인 수명은 Grant TTL, Refresh 토큰 TTL, 세션 바인딩, 명시적 취소 중 가장 먼저 도달하는 조건에 의해 제한됩니다. 브라우저에 활성 OIDC 세션이 유지되는 동안 Grant TTL은 주기적인 대화형 재인증을 강제하지 않습니다.',
+    'Refresh 토큰 회전이 활성화된 경우에도 이 애플리케이션의 사용자 권한 부여(Grant)가 유효한 최대 기간입니다. 새 Grant에만 적용되며, 비워 두면 기본값인 180일이 사용됩니다. <a>자세히 보기</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     '싱글 페이지 애플리케이션에서는 Refresh 토큰 회전 시 만료 시간이 연장되지 않으므로, Refresh 토큰은 여전히 Refresh 토큰 TTL이 지나면 만료됩니다.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:
@@ -180,12 +180,16 @@ const application_details = {
   },
   branding: {
     name: '브랜딩',
-    description: '동의 화면에서 앱의 표시 이름과 로고를 사용자 정의하세요.',
+    description: '앱 수준 로그인 경험에 사용할 앱 로고와 브랜드 색상을 사용자 정의하세요.',
     description_third_party: '동의 화면에서 애플리케이션의 표시 이름과 로고를 사용자 정의하세요.',
     app_logo: '앱 로고',
     app_level_sie: '앱 수준 로그인 경험',
     app_level_sie_switch:
       '앱 수준 로그인 경험을 활성화하고 앱별 브랜딩을 설정하세요. 비활성화되면 전체 로그인 경험이 사용됩니다.',
+    app_level_sie_switch_with_terms:
+      '앱 수준 로그인 경험을 활성화하여 이 앱의 브랜딩 및 약관을 사용자 지정하세요. 비활성화되면 전체 로그인 경험이 사용됩니다.',
+    app_level_sie_no_overrides:
+      '저장하려면 아래 설정을 하나 이상 사용자 지정하세요. 전체 로그인 경험을 사용하려면 이 스위치를 끄세요.',
     more_info: '추가 정보',
     more_info_description: '동의 화면에서 사용자에게 앱에 대한 자세한 정보를 제공하세요.',
     display_name: '표시 이름',
@@ -195,6 +199,12 @@ const application_details = {
     brand_color_dark: '브랜드 색상 (다크)',
     terms_of_use_url: '애플리케이션 이용 약관 URL',
     privacy_policy_url: '애플리케이션 개인정보 보호정책 URL',
+    terms_and_privacy: '약관 및 개인정보',
+    terms_and_privacy_description:
+      '이 앱의 이용 약관 및 개인정보 보호정책 링크를 사용자 지정하세요. 비워 두면 전체 로그인 경험 설정이 사용됩니다.',
+    use_omni_agree_to_terms_policy: '전체 로그인 경험 설정 사용',
+    agree_to_terms_policy_description:
+      '이 정책은 이 앱의 로그인 또는 가입 페이지가 표시될 때만 적용됩니다. 이미 세션이 있는 사용자는 다시 동의를 요청받지 않고 로그인될 수 있습니다.',
   },
   permissions: {
     name: '권한',

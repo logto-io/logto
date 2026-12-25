@@ -60,11 +60,11 @@ const cimdConsentInfo = (name: string): ConsentInfoResponse => ({
   },
 });
 
-const createHttpError = (body: RequestErrorBody) =>
+const createHttpError = (body: RequestErrorBody, status = 400) =>
   new HTTPError(
     {
-      status: 400,
-      statusText: 'Bad Request',
+      status,
+      statusText: status === 403 ? 'Forbidden' : 'Bad Request',
       json: async () => body,
       clone: () => ({
         json: async () => body,
@@ -160,6 +160,37 @@ describe('Consent', () => {
     expect(queryByText('account_center.sessions.revoke_session')).not.toBeNull();
     expect(queryByText('action.authorize')).toBeNull();
     expect(queryByText('action.cancel')).toBeNull();
+  });
+
+  it('aborts only when the non-member chooses to return to the app', async () => {
+    mockedGetConsentInfo.mockRejectedValueOnce(
+      createHttpError(
+        {
+          code: 'organization.require_membership',
+          data: undefined,
+          message: 'The user must be a member of the organization to proceed.',
+        },
+        403
+      )
+    );
+    const redirectTo = 'https://example.com/callback?error=access_denied&state=abc';
+    mockedAbortInteraction.mockResolvedValueOnce({ redirectTo });
+
+    const { findByText, getByRole, getByText, queryByText } = renderConsent();
+    await findByText('error.organization_access_denied');
+    expect(getByText('error.organization_membership_required')).toBeTruthy();
+    expect(getByRole('link', { name: 'action.use_another_account' }).getAttribute('href')).toMatch(
+      /^\/sign-in/
+    );
+    expect(queryByText('action.authorize')).toBeNull();
+    expect(mockedAbortInteraction).not.toHaveBeenCalled();
+    expect(replace).not.toHaveBeenCalled();
+
+    fireEvent.click(getByRole('button', { name: 'action.return_to_app' }));
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledWith(redirectTo);
+    });
+    expect(mockedAbortInteraction).toHaveBeenCalledTimes(1);
   });
 
   describe('Cancel', () => {

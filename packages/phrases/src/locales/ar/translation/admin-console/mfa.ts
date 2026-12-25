@@ -6,7 +6,7 @@ const mfa = {
   multi_factors_description: 'يحتاج المستخدمون إلى التحقق من إحدى العوامل الممكّنة للتحقق الثنائي.',
   totp: 'تطبيق المصادقة',
   otp_description: 'ربط تطبيق Google Authenticator وما إلى ذلك للتحقق من كلمات المرور لمرة واحدة.',
-  webauthn: 'Passkeys',
+  webauthn: 'مفاتيح المرور',
   webauthn_description:
     'التحقق عبر طريقة مدعومة من المتصفح: البيومتريات أو مسح الهاتف أو مفتاح الأمان وما إلى ذلك.',
   webauthn_domain_tip:

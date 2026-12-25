@@ -69,6 +69,8 @@ const user = {
   identity_not_exists_in_current_user:
     'هویت مشخص‌شده در حساب کاربر فعلی وجود ندارد. لطفاً قبل از ادامه هویت را متصل کنید.',
   passkey_preferred: 'برای ساده‌تر کردن فرایند ورود، passkey ایجاد کنید.',
+  retention_requires_dev_tenant: 'فقط در مستأجر توسعه می‌توانید کاربران را حفظ کنید.',
+  retention_limit_exceeded: 'در هر مستأجر توسعه می‌توانید حداکثر {{limit}} کاربر را حفظ کنید.',
 };
 
 export default Object.freeze(user);

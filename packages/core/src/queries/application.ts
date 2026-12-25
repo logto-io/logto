@@ -26,6 +26,7 @@ import {
   ApplicationUserConsentResourceScopeQueries,
   createApplicationUserConsentUserScopeQueries,
 } from './application-user-consent-scopes.js';
+import { createApplicationUserConsentUserQueries } from './application-user-consent-users.js';
 
 const { table, fields } = convertToIdentifiers(Applications);
 const organizationApplicationRelations = convertToIdentifiers(OrganizationApplicationRelations);
@@ -265,5 +266,6 @@ export const createApplicationQueries = (pool: CommonQueryMethods) => {
       new ApplicationUserConsentOrganizationResourceScopeQueries(pool),
     userConsentUserScopes: createApplicationUserConsentUserScopeQueries(pool),
     userConsentOrganizations: new ApplicationUserConsentOrganizationsQuery(pool),
+    userConsentUsers: createApplicationUserConsentUserQueries(pool),
   };
 };

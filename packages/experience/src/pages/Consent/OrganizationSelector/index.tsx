@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 
 import ExpandableIcon from '@/assets/icons/expandable-icon.svg?react';
 
+import ResourceScopeGroups from '../ResourceScopeGroups';
 import { sortOrganizationResourceScopes } from '../util';
 
 import OrganizationItem, { type Organization } from './OrganizationItem';
-import OrganizationScopesPanel from './OrganizationScopesPanel';
 import OrganizationSelectorModal from './OrganizationSelectorModal';
 import styles from './index.module.scss';
 
@@ -16,6 +16,7 @@ export { type Organization } from './OrganizationItem';
 type Props = {
   readonly organizations: Organization[];
   readonly selectedOrganization: Organization | undefined;
+  readonly hasConsentedScopes: boolean;
   readonly onSelect: (organization: Organization) => void;
   readonly isIncrementalConsentEnabled?: boolean;
   readonly isReadOnly?: boolean;
@@ -25,6 +26,7 @@ type Props = {
 const OrganizationSelector = ({
   organizations,
   selectedOrganization,
+  hasConsentedScopes,
   onSelect,
   isIncrementalConsentEnabled = false,
   isReadOnly = false,
@@ -41,9 +43,9 @@ const OrganizationSelector = ({
 
   const consentedResourceScopes = useMemo(
     () =>
-      isIncrementalConsentEnabled
-        ? sortOrganizationResourceScopes(selectedOrganization?.consentedResourceScopes)
-        : [],
+      isIncrementalConsentEnabled && selectedOrganization?.consentedResourceScopes
+        ? sortOrganizationResourceScopes(selectedOrganization.consentedResourceScopes)
+        : undefined,
     [isIncrementalConsentEnabled, selectedOrganization?.consentedResourceScopes]
   );
 
@@ -51,18 +53,21 @@ const OrganizationSelector = ({
     return null;
   }
 
-  const showScopePanel = missingResourceScopes.length > 0 || consentedResourceScopes.length > 0;
+  const showScopePanel =
+    missingResourceScopes.length > 0 || Boolean(consentedResourceScopes?.length);
 
   return (
     <div className={className}>
       <div className={styles.title}>{t(`description.authorize_organization_access`)}</div>
       {selectedOrganization && showScopePanel && (
-        <OrganizationScopesPanel
-          organizationId={selectedOrganization.id}
-          missingResourceScopes={missingResourceScopes}
-          consentedResourceScopes={consentedResourceScopes}
-          isIncrementalConsentEnabled={isIncrementalConsentEnabled}
-        />
+        <div className={styles.scopeListWrapper}>
+          <ResourceScopeGroups
+            key={selectedOrganization.id}
+            missingResourceScopes={missingResourceScopes}
+            consentedResourceScopes={consentedResourceScopes}
+            hasConsentedScopes={hasConsentedScopes}
+          />
+        </div>
       )}
       <div
         ref={parentElementRef}
