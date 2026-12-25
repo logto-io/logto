@@ -1,3 +1,4 @@
+import { defaultConnectorMethods } from '@logto/cli/lib/connector/index.js';
 import {
   ConnectorError,
   ConnectorErrorCodes,
@@ -236,5 +237,61 @@ describe('verifyPasscode with a verification reference', () => {
       await expect(verify()).rejects.toMatchError(outage);
       expect(consumePasscode).not.toHaveBeenCalled();
     });
+  });
+});
+
+describe('verifyPasscode without a verification reference', () => {
+  const localPasscode: Passcode = {
+    ...passcode,
+    code,
+    connectorId: null,
+    verificationReference: null,
+  };
+  const tenantMaxRetryAttempts = 10;
+
+  beforeEach(() => {
+    findUnconsumedPasscodeByJtiAndType.mockResolvedValue({
+      ...localPasscode,
+      createdAt: Date.now(),
+    });
+  });
+
+  it('applies the limits of the enabled managed SMS connector', async () => {
+    getLogtoConnectors.mockResolvedValueOnce([createManagedConnector('enabled')]);
+    await verify();
+    expect(increasePasscodeTryCount).toHaveBeenCalledWith(passcode.id, 4);
+  });
+
+  it.each([
+    ['there is no SMS connector', []],
+    [
+      'the SMS connector is not managed',
+      [{ ...defaultConnectorMethods, type: ConnectorType.Sms, dbEntry: mockConnector }],
+    ],
+  ])("applies the tenant's limits when %s", async (_, connectors) => {
+    getLogtoConnectors.mockResolvedValueOnce(connectors);
+    await verify();
+    expect(increasePasscodeTryCount).toHaveBeenCalledWith(passcode.id, tenantMaxRetryAttempts);
+  });
+
+  it("applies the tenant's limits to email passcodes", async () => {
+    const email = 'foo@example.com';
+    getLogtoConnectors.mockResolvedValue([createManagedConnector('enabled')]);
+    findUnconsumedPasscodeByJtiAndType.mockResolvedValue({
+      ...localPasscode,
+      phone: null,
+      email,
+      createdAt: Date.now(),
+    });
+
+    await verifyPasscode('jti', TemplateType.SignIn, code, { email });
+    expect(increasePasscodeTryCount).toHaveBeenCalledWith(passcode.id, tenantMaxRetryAttempts);
+  });
+
+  it('does not look up connectors when dev features are disabled', async () => {
+    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
+    await verify();
+    expect(getLogtoConnectors).not.toHaveBeenCalled();
+    expect(increasePasscodeTryCount).toHaveBeenCalledWith(passcode.id, tenantMaxRetryAttempts);
   });
 });

@@ -37,8 +37,8 @@ const { verifyPasscode } = createPasscodeLibrary(
       findDefaultSignInExperience: jest.fn().mockResolvedValue(mockSignInExperience),
     },
   }),
-  // @ts-expect-error Only queries and getMessageConnector are required in these tests.
-  { getMessageConnector }
+  // @ts-expect-error Only connector lookups are required in these tests.
+  { getMessageConnector, getLogtoConnectors: async () => [] }
 );
 
 describe('verifyPasscode', () => {

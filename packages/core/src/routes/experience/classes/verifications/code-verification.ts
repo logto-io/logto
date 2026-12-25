@@ -16,6 +16,7 @@ import { z } from 'zod';
 import RequestError from '#src/errors/RequestError/index.js';
 import {
   type SendPasscodeContextPayload,
+  type SendPasscodeOptions,
   type createPasscodeLibrary,
 } from '#src/libraries/passcode.js';
 import type Libraries from '#src/tenants/Libraries.js';
@@ -112,21 +113,22 @@ abstract class CodeVerification<T extends CodeVerificationType>
    */
   async sendVerificationCode(
     payload?: SendPasscodeContextPayload,
-    options?: { skipDelivery?: boolean }
+    { skipDelivery, onRefused }: SendPasscodeOptions & { skipDelivery?: boolean } = {}
   ) {
     const { createPasscode, sendPasscode } = this.libraries.passcodes;
 
     const verificationCode = await createPasscode(
       this.id,
       this.templateType,
-      getPasscodeIdentifierPayload(this.identifier)
+      getPasscodeIdentifierPayload(this.identifier),
+      skipDelivery ? { skipCode: true } : undefined
     );
 
-    if (options?.skipDelivery) {
+    if (skipDelivery) {
       return;
     }
 
-    await sendPasscode(verificationCode, payload);
+    await sendPasscode(verificationCode, payload, { onRefused });
   }
 
   /**
