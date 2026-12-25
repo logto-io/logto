@@ -20,6 +20,8 @@ const security = {
     enable_captcha: 'تفعيل CAPTCHA',
     enable_captcha_description:
       'تفعيل التحقق CAPTCHA لعمليات التسجيل وتسجيل الدخول واستعادة كلمة المرور.',
+    custom_ui_captcha_notice:
+      'أنت تستخدم ميزة «اجلب واجهة المستخدم الخاصة بك». يلزم إعداد إضافي لتفعيل CAPTCHA في واجهتك المخصصة. <a>عرض دليل الإعداد</a>.',
   },
   create_captcha: {
     setup_captcha: 'إعداد CAPTCHA',

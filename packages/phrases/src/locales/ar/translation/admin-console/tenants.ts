@@ -65,7 +65,7 @@ const tenants = {
     logs: 'سجلات التسليم',
     cost: 'التكلفة (USD)',
     error: 'خطأ',
-    upsell_title: 'Logto SMS Service',
+    upsell_title: 'خدمة رسائل SMS من Logto',
     upsell_description:
       'أرسل رسائل SMS للتحقق دون إعداد مزوّد. متاح في خطتي Pro وEnterprise باستخدام أرصدة مسبقة الدفع.',
   },
@@ -162,7 +162,7 @@ const tenants = {
     tenant_mfa_setup_required:
       'يتطلب هذا المستأجر المصادقة متعددة العوامل. قم بإعدادها الآن، وإلا سيُطلب منك ذلك عند تسجيل الدخول التالي.',
     tenant_mfa_setup_action: 'إعداد المصادقة متعددة العوامل',
-    enterprise_sso: 'Enterprise SSO',
+    enterprise_sso: 'تسجيل الدخول الموحد للمؤسسات',
     enterprise_sso_description:
       'متاح في الخطط المدفوعة. اتصل بنا لتمكين Enterprise SSO حتى يتمكن جميع الأعضاء من تسجيل الدخول إلى Logto Cloud Console باستخدام موفر هوية مؤسستك.',
   },
