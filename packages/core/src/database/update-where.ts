@@ -47,12 +47,17 @@ export const buildUpdateWhereWithPool =
     const isKeyOfSchema = isKeyOf(schema);
     const connectKeyValueWithEqualSign = <ConnectKey extends Key>(
       data: Partial<SchemaLike<ConnectKey>>,
-      jsonbMode: 'replace' | 'merge'
+      jsonbMode: 'replace' | 'merge',
+      isWhere = false
     ) =>
       Object.entries<SchemaValue>(data)
         .map(([key, value]) => {
           if (!isKeyOfSchema(key) || value === undefined) {
             return;
+          }
+
+          if (isWhere && value === null) {
+            return sql`${fields[key]} is null`;
           }
 
           if (
@@ -86,7 +91,7 @@ export const buildUpdateWhereWithPool =
       } = await pool.query<Schema>(sql`
         update ${table}
         set ${sql.join(connectKeyValueWithEqualSign(set, jsonbMode), sql`, `)}
-        where ${sql.join(connectKeyValueWithEqualSign(where, jsonbMode), sql` and `)}
+        where ${sql.join(connectKeyValueWithEqualSign(where, jsonbMode, true), sql` and `)}
         ${conditionalSql(returning, () => sql`returning *`)}
       `);
 

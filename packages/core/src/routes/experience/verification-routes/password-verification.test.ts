@@ -94,6 +94,11 @@ const updatedUser = {
   ...mockUser,
   name: 'Jane Doe',
 };
+const passwordlessUser = {
+  ...mockUser,
+  passwordEncrypted: null,
+  passwordEncryptionMethod: null,
+};
 const passwordHashPayload = {
   passwordEncrypted: 'hashed-password',
   passwordEncryptionMethod: UsersPasswordEncryptionMethod.Argon2i,
@@ -458,6 +463,7 @@ describe('password verification route PostFirstFactorVerification fallback', () 
           avatar: mockUser.avatar,
           customData: mockUser.customData,
           profile: mockUser.profile,
+          hasPassword: true,
         },
         password,
       },
@@ -478,6 +484,127 @@ describe('password verification route PostFirstFactorVerification fallback', () 
       { mergeCustomData: true }
     );
     expect(passwordVerificationRecord.markAsVerified).toHaveBeenCalled();
+  });
+
+  it('passes onlyIfNoPassword to provisioning for a user without a password', async () => {
+    const handler = registerRoute();
+    const ctx = createContext();
+
+    passwordVerificationRecord.verify.mockRejectedValueOnce(invalidCredentialsError);
+    findUserByEmail.mockResolvedValueOnce(passwordlessUser);
+    runAction.mockResolvedValueOnce({
+      action: 'updateUser',
+      passwordVerified: true,
+      onlyIfNoPassword: true,
+      user: {
+        name: 'Jane Doe',
+      },
+    });
+
+    await handler(ctx, jest.fn().mockImplementation(resolveVoid));
+
+    expect(runAction).toHaveBeenCalledWith(
+      expect.objectContaining({
+        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Jest asymmetric matchers are typed as `any`.
+        event: expect.objectContaining({
+          // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment -- Jest asymmetric matchers are typed as `any`.
+          user: expect.objectContaining({ hasPassword: false }),
+        }),
+      })
+    );
+    expect(updateUser).toHaveBeenCalledWith(
+      mockUser.id,
+      {
+        name: 'Jane Doe',
+        ...passwordHashPayload,
+      },
+      {
+        mergeCustomData: true,
+        onlyIfNoPassword: true,
+      }
+    );
+    expect(createUser).not.toHaveBeenCalled();
+    expect(passwordVerificationRecord.verify).toHaveBeenCalledTimes(1);
+    expect(passwordVerificationRecord.markAsVerified).toHaveBeenCalled();
+  });
+
+  it('re-verifies the password and continues when the conditional update misses but matches now', async () => {
+    const handler = registerRoute();
+    const ctx = createContext();
+
+    passwordVerificationRecord.verify.mockRejectedValueOnce(invalidCredentialsError);
+    findUserByEmail.mockResolvedValueOnce(passwordlessUser);
+    runAction.mockResolvedValueOnce({
+      action: 'updateUser',
+      passwordVerified: true,
+      onlyIfNoPassword: true,
+      user: {
+        name: 'Jane Doe',
+      },
+    });
+    updateUser.mockResolvedValueOnce(null);
+
+    await handler(ctx, jest.fn().mockImplementation(resolveVoid));
+
+    expect(passwordVerificationRecord.verify).toHaveBeenCalledTimes(2);
+    expect(passwordVerificationRecord.verify).toHaveBeenNthCalledWith(2, password);
+    expect(passwordVerificationRecord.markAsVerified).toHaveBeenCalled();
+    expect(ctx.experienceInteraction.setVerificationRecord).toHaveBeenCalledWith(
+      passwordVerificationRecord
+    );
+    expect(passwordVerificationRecord.verifyPasswordExpiration).toHaveBeenCalledWith(mockUser);
+    expect(ctx.body).toEqual({ verificationId: passwordVerificationRecord.id });
+    expect(ctx.status).toBe(200);
+  });
+
+  it('fails with invalid credentials when the conditional update misses and the password does not match', async () => {
+    const handler = registerRoute();
+    const ctx = createContext();
+
+    passwordVerificationRecord.verify.mockRejectedValue(invalidCredentialsError);
+    findUserByEmail.mockResolvedValueOnce(passwordlessUser);
+    runAction.mockResolvedValueOnce({
+      action: 'updateUser',
+      passwordVerified: true,
+      onlyIfNoPassword: true,
+      user: {
+        name: 'Jane Doe',
+      },
+    });
+    updateUser.mockResolvedValueOnce(null);
+
+    await expect(handler(ctx, jest.fn().mockImplementation(resolveVoid))).rejects.toBe(
+      invalidCredentialsError
+    );
+
+    expect(passwordVerificationRecord.verify).toHaveBeenCalledTimes(2);
+    expect(passwordVerificationRecord.markAsVerified).not.toHaveBeenCalled();
+    expect(ctx.experienceInteraction.setVerificationRecord).not.toHaveBeenCalled();
+    expect(passwordVerificationRecord.verifyPasswordExpiration).not.toHaveBeenCalled();
+  });
+
+  it('rejects the action result without provisioning when onlyIfNoPassword targets an existing password', async () => {
+    const handler = registerRoute();
+    const ctx = createContext();
+
+    passwordVerificationRecord.verify.mockRejectedValueOnce(invalidCredentialsError);
+    findUserByEmail.mockResolvedValueOnce(mockUser);
+    runAction.mockResolvedValueOnce({
+      action: 'updateUser',
+      passwordVerified: true,
+      onlyIfNoPassword: true,
+      user: {
+        name: 'Jane Doe',
+      },
+    });
+
+    await expect(handler(ctx, jest.fn().mockImplementation(resolveVoid))).rejects.toBe(
+      invalidCredentialsError
+    );
+
+    expect(updateUser).not.toHaveBeenCalled();
+    expect(createUser).not.toHaveBeenCalled();
+    expect(passwordVerificationRecord.markAsVerified).not.toHaveBeenCalled();
   });
 
   it('passes migrated MFA factors to user provisioning', async () => {

@@ -69,6 +69,21 @@ describe('buildUpdateWhere()', () => {
     ).resolves.toStrictEqual({ id: 'foo', customClientMetadata: '{"idTokenTtl":3600}' });
   });
 
+  it('renders a `null` where value as `is null`', async () => {
+    const pool = createTestPool(
+      'update "users"\nset "username"=$1\nwhere "id"=$2 and "password_encrypted" is null'
+    );
+
+    const updateWhere = buildUpdateWhereWithPool(pool)(Users);
+    await expect(
+      updateWhere({
+        set: { username: '123' },
+        where: { id: 'foo', passwordEncrypted: null },
+        jsonbMode: 'merge',
+      })
+    ).resolves.toBe(undefined);
+  });
+
   it('should skip the keys whose value is `undefined`', async () => {
     const user: CreateUser = {
       id: 'foo',
