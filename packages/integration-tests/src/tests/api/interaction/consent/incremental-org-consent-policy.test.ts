@@ -1,11 +1,19 @@
 import { ReservedResource, UserScope } from '@logto/core-kit';
-import { type ApplicationUserConsentOrganization, defaultTenantId } from '@logto/schemas';
+import {
+  type ApplicationUserConsentOrganization,
+  ApplicationUserConsentScopeType,
+  defaultTenantId,
+} from '@logto/schemas';
 import { splitScope } from '@logto/shared';
-import { assert, assertEnv, conditional } from '@silverhand/essentials';
+import { assert, assertEnv } from '@silverhand/essentials';
 import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 import ky from 'ky';
 
 import { getUserApplicationGrants } from '#src/api/admin-user.js';
+import {
+  assignUserConsentScopes,
+  deleteUserConsentScopes,
+} from '#src/api/application-user-consent-scope.js';
 import { consent, getConsentInfo } from '#src/api/interaction.js';
 import { createScope } from '#src/api/scope.js';
 import { type ExperienceClient } from '#src/client/experience/index.js';
@@ -14,89 +22,15 @@ import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.
 import { devFeatureTest, getAccessTokenPayload, randomString } from '#src/utils.js';
 
 import {
+  authorize,
   createIncrementalOrgConsentFixture,
+  expectCode,
+  expectConsentPage,
+  expectError,
   expectSameScopeSet,
   extractScopeNames,
+  followRedirect,
 } from './incremental-org-consent.helpers.js';
-
-const redirectUri = 'http://example.com';
-
-type AuthorizeOptions = {
-  scopes: string[];
-  resources?: string[];
-  organizationId?: string;
-  prompt?: string;
-};
-
-/**
- * Start `/oidc/auth` on the session's cookies. Unlike the SDK, which always sends
- * `prompt=consent`, this sends `prompt` only when given, so any consent comes from the policy.
- */
-const authorize = async (
-  session: ExperienceClient,
-  appId: string,
-  { scopes, resources = [], organizationId, prompt }: AuthorizeOptions
-) => {
-  const search = new URLSearchParams({
-    client_id: appId,
-    redirect_uri: redirectUri,
-    response_type: 'code',
-    scope: ['openid', ...scopes].join(' '),
-    state: 'state',
-    // The codes are never exchanged, so a fixed valid PKCE challenge suffices.
-    code_challenge: 'a'.repeat(43),
-    code_challenge_method: 'S256',
-    ...conditional(organizationId && { organization_id: organizationId }),
-    ...conditional(prompt && { prompt }),
-  });
-
-  for (const resource of resources) {
-    search.append('resource', resource);
-  }
-
-  const response = await ky.get(`${logtoUrl}/oidc/auth?${search.toString()}`, {
-    headers: { cookie: session.getCookieHeader('/oidc/auth') },
-    redirect: 'manual',
-    throwHttpErrors: false,
-  });
-  session.mergeRawCookies(response.headers.getSetCookie());
-
-  return response;
-};
-
-const followRedirect = async (session: ExperienceClient, redirectTo: string) => {
-  const response = await ky.get(redirectTo, {
-    headers: { cookie: session.getCookieHeader(new URL(redirectTo).pathname) },
-    redirect: 'manual',
-    throwHttpErrors: false,
-  });
-  session.mergeRawCookies(response.headers.getSetCookie());
-
-  return response;
-};
-
-const getCallback = (response: Response) => {
-  expect(response.status).toBe(303);
-  const location = response.headers.get('location') ?? '';
-  expect(location.startsWith(redirectUri)).toBe(true);
-
-  return new URL(location).searchParams;
-};
-
-const expectConsentPage = (response: Response, appId: string) => {
-  expect(response.status).toBe(303);
-  expect(response.headers.get('location')).toBe(`/consent?app_id=${appId}`);
-};
-
-const expectCode = (response: Response) => {
-  const params = getCallback(response);
-  expect(params.get('error')).toBeNull();
-  expect(params.get('code')).toEqual(expect.any(String));
-};
-
-const expectError = (response: Response, error: string) => {
-  expect(getCallback(response).get('error')).toBe(error);
-};
 
 /** Submit single-organization consent and resume once; the resumed pass must issue the code. */
 const consentAndResume = async (session: ExperienceClient, organizationId: string) => {
@@ -142,6 +76,72 @@ devFeatureTest.describe('incremental organization consent policy', () => {
 
   afterAll(async () => {
     await pool.end();
+  });
+
+  it('keeps a scope enabled after GET out of the selected organization and its token', async () => {
+    const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
+    const { user, resource1, scope1Read, scope1Write, app, organizationApi } = fixture;
+
+    try {
+      const [design, engineering, editor] = await Promise.all([
+        organizationApi.create({ name: `Design:${randomString()}` }),
+        organizationApi.create({ name: `Engineering:${randomString()}` }),
+        organizationApi.roleApi.create({
+          name: `Editor:${randomString()}`,
+          resourceScopeIds: [scope1Read.id, scope1Write.id],
+        }),
+      ]);
+      await Promise.all(
+        [design, engineering].map(async ({ id }) => organizationApi.addUsers(id, [user.id]))
+      );
+      await organizationApi.addUserRoles(engineering.id, user.id, [editor.id]);
+
+      // Design puts both scopes into the shared Grant. Only Engineering's own approval can
+      // keep the write scope out of its token, since the user's role also includes it.
+      const resources = [resource1.indicator];
+      const scopes = [UserScope.Organizations, scope1Read.name, scope1Write.name];
+      const session = await fixture.signInToConsent({ resources, scopes });
+      const initial = await session.send(consent, {
+        organizationConsent: true,
+        organizationIds: [design.id],
+      });
+      await session.resumeAuthorization(initial.redirectTo);
+
+      await deleteUserConsentScopes(
+        app.id,
+        ApplicationUserConsentScopeType.OrganizationResourceScopes,
+        scope1Write.id
+      );
+      const request = { scopes, resources, organizationId: engineering.id };
+      expectConsentPage(await authorize(session, app.id, request), app.id);
+      const info = await session.send(getConsentInfo);
+      const selected = info.organizations?.find(({ id }) => id === engineering.id);
+      const shown = extractScopeNames(selected?.missingResourceScopes, resource1.indicator);
+      expect(shown).toEqual([scope1Read.name]);
+      expect(info.missingResourceScopes).toEqual([]);
+
+      await assignUserConsentScopes(app.id, { organizationResourceScopes: [scope1Write.id] });
+      const { redirectTo } = await session.send(consent, {
+        organizationConsent: true,
+        organizationIds: [engineering.id],
+        approvedScopes: { user: {}, organization: { [resource1.indicator]: shown } },
+      });
+      expectCode(await followRedirect(session, redirectTo));
+      await expect(findConsentRow(app.id, user.id, engineering.id)).resolves.toEqual({
+        organizationScopes: [],
+        resourceScopes: { [resource1.indicator]: [scope1Read.name] },
+      });
+      const token = await session.getAccessToken(resource1.indicator, engineering.id);
+      expect(getAccessTokenPayload(token).scope).toBe(scope1Read.name);
+
+      expectConsentPage(await authorize(session, app.id, request), app.id);
+      const nextInfo = await session.send(getConsentInfo);
+      expect(
+        extractScopeNames(nextInfo.organizations?.[0]?.missingResourceScopes, resource1.indicator)
+      ).toEqual([scope1Write.name]);
+    } finally {
+      await fixture.cleanUp();
+    }
   });
 
   it('stores requested scopes without a role and issues them on refresh once the role is assigned', async () => {

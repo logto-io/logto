@@ -2,7 +2,6 @@ import { type SignInExperience } from '@logto/schemas';
 import { useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { isDevFeaturesEnabled } from '@/consts/env';
 import Card from '@/ds-components/Card';
 import FormField from '@/ds-components/FormField';
 import Switch from '@/ds-components/Switch';
@@ -58,20 +57,17 @@ function AdvancedOptions({ signInExperience }: Props) {
           )}
         />
       </FormField>
-      {/* Last sign-in method */}
-      {isDevFeaturesEnabled && (
-        <FormField title="sign_in_exp.sign_up_and_sign_in.advanced_options.show_last_sign_in_method">
-          <Switch
-            {...register('showLastSignInMethod')}
-            aria-label={t(
-              'sign_in_exp.sign_up_and_sign_in.advanced_options.show_last_sign_in_method'
-            )}
-            label={t(
-              'sign_in_exp.sign_up_and_sign_in.advanced_options.show_last_sign_in_method_description'
-            )}
-          />
-        </FormField>
-      )}
+      <FormField title="sign_in_exp.sign_up_and_sign_in.advanced_options.show_last_sign_in_method">
+        <Switch
+          {...register('showLastSignInMethod')}
+          aria-label={t(
+            'sign_in_exp.sign_up_and_sign_in.advanced_options.show_last_sign_in_method'
+          )}
+          label={t(
+            'sign_in_exp.sign_up_and_sign_in.advanced_options.show_last_sign_in_method_description'
+          )}
+        />
+      </FormField>
       <FormField title="sign_in_exp.sign_up_and_sign_in.advanced_options.enable_user_registration">
         <Switch
           {...register('createAccountEnabled')}

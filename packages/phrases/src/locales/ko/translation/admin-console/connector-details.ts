@@ -8,6 +8,30 @@ const connector_details = {
     '빠른 소셜 로그인, 소셜 계정 연결 및 API 액세스를 위해 타사 제공업체와 통합합니다.',
   email_connector_settings_description:
     '이메일 전송 제공업체와 통합하여 최종 사용자에게 비밀번호가 필요 없는 이메일 등록 및 로그인을 활성화합니다.',
+  email_sync: {
+    label: '이메일 동기화 비활성화',
+    description:
+      '이 옵션을 켜면 제공자가 반환한 이메일 주소가 사용자 프로필에 동기화되지 않습니다.',
+    tips: {
+      'amazon-universal':
+        'Amazon에서는 email 필드의 인증 여부를 알려 주지 않습니다. 동기화를 끄면 주소는 rawData에만 남습니다.',
+      'azuread-universal':
+        'Microsoft Graph는 mail 특성의 인증 여부를 알려 주지 않습니다. 디렉터리 관리자가 임의의 주소를 설정할 수 있습니다. 동기화를 끄면 주소는 rawData에만 남습니다.',
+      'dingtalk-web':
+        'DingTalk에서는 email 필드의 인증 여부를 알려 주지 않습니다. 동기화를 끄면 주소는 rawData에만 남습니다.',
+      'facebook-universal':
+        'Facebook에서는 email 필드의 인증 여부를 알려 주지 않습니다. 동기화를 끄면 주소는 rawData에만 남습니다.',
+      'feishu-web':
+        'Feishu는 email 필드의 인증 여부를 알려 주지 않습니다. 이 주소는 테넌트 관리자가 가져온 연락처 정보입니다. 동기화를 끄면 주소는 rawData에만 남습니다.',
+      'naver-universal':
+        'Naver는 email 필드의 인증 여부를 알려 주지 않습니다. 사용자가 외부 이메일 주소를 설정할 수 있습니다. 동기화를 끄면 주소는 rawData에만 남습니다.',
+      'wecom-universal':
+        'WeCom은 email 필드의 인증 여부를 알려 주지 않습니다. 관리자가 주소를 변경하거나 연락처 동기화로 주소가 바뀔 수 있습니다. 동기화를 끄면 주소는 rawData에만 남습니다.',
+      oauth2:
+        'OAuth 2.0에는 사용자 정보 엔드포인트에서 email로 매핑한 주소의 인증 여부를 나타내는 표준 방식이 없습니다. 동기화를 끄면 주소는 rawData에만 남습니다.',
+      saml: 'SAML에는 프로필 매핑 (Profile Mapping)에서 email로 매핑한 속성의 인증 여부를 나타내는 표준 방식이 없습니다. 동기화를 끄면 동기화된 프로필에서 주소가 제외됩니다.',
+    },
+  },
   email_sync_warning:
     '이메일 동기화가 켜져 있습니다. Logto는 이메일 주소를 기준으로 계정을 연결할 수 있습니다. 제공업체가 이메일 주소가 사용자 본인의 것인지 검증하는지 확인하세요.',
   parameter_configuration: '매개변수 설정',

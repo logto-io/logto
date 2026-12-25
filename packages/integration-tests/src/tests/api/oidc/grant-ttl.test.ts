@@ -1,33 +1,25 @@
 import { UserScope } from '@logto/core-kit';
 import { Prompt } from '@logto/node';
-import { ApplicationType, defaultGrantTtlInDays, defaultTenantId, inSeconds } from '@logto/schemas';
+import { defaultGrantTtlInDays, defaultTenantId, inSeconds } from '@logto/schemas';
 import { assert, assertEnv, type Nullable } from '@silverhand/essentials';
 import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 
-import {
-  createApplication,
-  deleteApplication,
-  getApplication,
-  updateApplication,
-} from '#src/api/application.js';
+import { deleteApplication, updateApplication } from '#src/api/application.js';
 import { consent, getConsentInfo } from '#src/api/interaction.js';
 import { type ExperienceClient } from '#src/client/experience/index.js';
-import { demoAppRedirectUri } from '#src/constants.js';
 import {
   authorizeWithSession,
   expectRedirectedError,
 } from '#src/helpers/experience/authorization.js';
-import { initClientAndSignInForDefaultTenant } from '#src/helpers/profile.js';
 import {
   assertRefreshTokenInvalidGrant,
   createAppAndSignInWithPassword,
   refreshTokens,
-  seedApplicationGrantTtl,
 } from '#src/helpers/session.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
 import { runAsTenant } from '#src/helpers/tenant-role.js';
 import { generateNewUserProfile, UserApiTest } from '#src/helpers/user.js';
-import { devFeatureDisabledTest, devFeatureTest, generateTestName } from '#src/utils.js';
+import { devFeatureTest, generateTestName } from '#src/utils.js';
 
 import { createIncrementalOrgConsentFixture } from '../interaction/consent/incremental-org-consent.helpers.js';
 
@@ -94,7 +86,7 @@ const expectSilentAuthorization = async (
   }
 };
 
-devFeatureTest.describe('per-application grant TTL', () => {
+describe('per-application grant TTL', () => {
   it('keeps a live grant on prompt=consent and applies updates and resets only to new grants', async () => {
     const { app, client, signIn, refreshToken } = await createAppAndSignInWithPassword({
       ...credentials,
@@ -190,59 +182,31 @@ devFeatureTest.describe('per-application grant TTL', () => {
     }
   });
 
-  it('applies the configured TTL when incremental organization consent creates the grant', async () => {
-    const fixture = await createIncrementalOrgConsentFixture('grant-ttl');
-    const { app, user, organizationApi, orgScopeRead } = fixture;
+  devFeatureTest.it(
+    'applies the configured TTL when incremental organization consent creates the grant',
+    async () => {
+      const fixture = await createIncrementalOrgConsentFixture('grant-ttl');
+      const { app, user, organizationApi, orgScopeRead } = fixture;
 
-    try {
-      await updateApplication(app.id, {
-        customClientMetadata: { ...app.customClientMetadata, grantTtlInDays: 7 },
-      });
-      const organization = await organizationApi.create({ name: generateTestName() });
-      await organizationApi.addUsers(organization.id, [user.id]);
-      const client = await fixture.signInToConsent({
-        resources: [],
-        scopes: [UserScope.Organizations, orgScopeRead.name],
-      });
-      const { redirectTo } = await client.send(consent, {
-        organizationConsent: true,
-        organizationIds: [organization.id],
-      });
-      await client.resumeAuthorization(redirectTo);
-      await expectGrantTtl(await client.getRefreshToken(), 7);
-    } finally {
-      await fixture.cleanUp();
+      try {
+        await updateApplication(app.id, {
+          customClientMetadata: { ...app.customClientMetadata, grantTtlInDays: 7 },
+        });
+        const organization = await organizationApi.create({ name: generateTestName() });
+        await organizationApi.addUsers(organization.id, [user.id]);
+        const client = await fixture.signInToConsent({
+          resources: [],
+          scopes: [UserScope.Organizations, orgScopeRead.name],
+        });
+        const { redirectTo } = await client.send(consent, {
+          organizationConsent: true,
+          organizationIds: [organization.id],
+        });
+        await client.resumeAuthorization(redirectTo);
+        await expectGrantTtl(await client.getRefreshToken(), 7);
+      } finally {
+        await fixture.cleanUp();
+      }
     }
-  });
+  );
 });
-
-devFeatureDisabledTest.it(
-  'loads an app with a persisted grant TTL but issues default-length grants',
-  async () => {
-    const app = await createApplication(generateTestName(), ApplicationType.SPA, {
-      oidcClientMetadata: { redirectUris: [demoAppRedirectUri], postLogoutRedirectUris: [] },
-    });
-
-    try {
-      await seedApplicationGrantTtl(pool, app.id, 7);
-      const stored = await getApplication(app.id);
-      expect(stored.customClientMetadata.grantTtlInDays).toBe(7);
-      const client = await initClientAndSignInForDefaultTenant(
-        credentials.username,
-        credentials.password,
-        {
-          appId: app.id,
-        }
-      );
-      await expectGrantTtl(await client.getRefreshToken(), defaultGrantTtlInDays);
-
-      const saved = await updateApplication(app.id, {
-        customClientMetadata: { refreshTokenTtlInDays: 30 },
-      });
-      expect(saved.customClientMetadata.refreshTokenTtlInDays).toBe(30);
-      expect(saved.customClientMetadata.grantTtlInDays).toBeUndefined();
-    } finally {
-      await deleteApplication(app.id);
-    }
-  }
-);

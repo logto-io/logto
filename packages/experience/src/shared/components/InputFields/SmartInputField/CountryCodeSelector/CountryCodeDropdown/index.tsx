@@ -1,3 +1,4 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { conditional } from '@silverhand/essentials';
 import classNames from 'classnames';
 import type { KeyboardEventHandler } from 'react';
@@ -11,7 +12,6 @@ import useDebounce from '@/hooks/use-debounce';
 import usePlatform from '@/hooks/use-platform';
 import InputField from '@/shared/components/InputFields/InputField';
 import NavBar from '@/shared/components/NavBar';
-import { onKeyDownHandler } from '@/shared/utils/a11y';
 import type { CountryMetaData } from '@/utils/country-code';
 
 import styles from './index.module.scss';

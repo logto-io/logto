@@ -23,7 +23,7 @@ import styles from './index.module.scss';
 
 type Props = {
   readonly formItems: ConnectorConfigFormItem[];
-  readonly isEmailSyncWarningEnabled: boolean;
+  readonly isEmailSyncWarningEnabled?: boolean;
 };
 
 function ConfigFormFields({ formItems, isEmailSyncWarningEnabled }: Props) {
@@ -192,7 +192,6 @@ function ConfigFormFields({ formItems, isEmailSyncWarningEnabled }: Props) {
           <FormField
             key={item.key}
             isRequired={item.required}
-            // Tooltip is currently string and does not support i18n.
             tip={item.tooltip}
             title={<DangerousRaw>{item.label}</DangerousRaw>}
           >

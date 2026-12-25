@@ -144,6 +144,8 @@ const security = {
     card_title: 'Kod weryfikacyjny',
     card_description:
       'Skonfiguruj czas wygaśnięcia i maksymalną liczbę ponownych prób dla kodów weryfikacyjnych używanych podczas logowania, rejestracji i resetowania hasła.',
+    managed_sms_notice:
+      'Kody SMS podlegają limitom łącznika SMS: czas ważności {{duration}}, maksymalna liczba prób: {{attempts}}. Te ustawienia dotyczą tylko kodów wysyłanych e-mailem.',
     enable: {
       title: 'Dostosuj ustawienia kodu weryfikacyjnego',
       description:

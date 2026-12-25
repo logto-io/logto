@@ -101,7 +101,7 @@
     "redis": "^4.6.14",
     "roarr": "^7.11.0",
     "samlify": "^2.13.0",
-    "semver": "^7.3.8",
+    "semver": "^7.8.6",
     "snake-case": "^4.0.0",
     "snakecase-keys": "^8.0.1",
     "tinypool": "^2.1.2",
@@ -109,7 +109,7 @@
     "zod": "3.24.3"
   },
   "devDependencies": {
-    "@logto/cloud": "0.2.5-bed8ba9",
+    "@logto/cloud": "0.2.5-0d968a2",
     "@silverhand/eslint-config": "^6.1.0",
     "@silverhand/ts-config": "^6.1.0",
     "@types/adm-zip": "^0.5.5",

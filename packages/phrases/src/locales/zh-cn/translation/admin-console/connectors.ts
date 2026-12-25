@@ -19,7 +19,7 @@ const connectors = {
     setup: '使用 Logto 内置服务或第三方服务商发送短信验证码。<a>了解更多</a>',
     external_setup: '连接短信服务商以发送验证码。<a>了解更多</a>',
     charge:
-      '此测试会实际发送一条短信。服务商接受发送请求时，我们就会从你的预付余额中扣费，即使短信最终未能送达。',
+      '此测试会实际发送一条短信。服务商接受发送请求时，我们就会从你的预付余额中扣费，即使短信最终未能送达。由于测试验证码不会被验证，Twilio Verify 验证费稍后会退还。',
     rate: '{{country}} · 每条短信 {{price}}',
     accepted: '服务商已接受请求',
     test_success: '请在手机上查收测试短信。',
@@ -27,12 +27,14 @@ const connectors = {
     limit: '今日剩余预算不足以支付这条短信的费用。每日支出会在 UTC 00:00 重置。',
     balance: '你的预付余额不足以支付这条短信的费用。',
     disabled: '尚未启用向 {{country}} 发送短信的功能。',
+    unsaved: '请先保存或放弃对 {{country}} 的更改，再发送测试短信。',
     unsupported: '不支持向 {{country}} 发送短信。',
     plan: '使用内置短信服务需要 Pro 或 Enterprise 套餐。',
     admin: '请联系租户管理员更改此设置。',
     edit_limit: '编辑限额',
     enable: '启用该国家',
     coverage: '查看支持的国家',
+    verification_limits: '验证码有效期为 {{duration}}，最多可尝试 {{attempts}} 次。',
   },
   type: {
     email: '邮件连接器',

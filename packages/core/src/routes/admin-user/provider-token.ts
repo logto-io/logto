@@ -5,7 +5,6 @@ import {
 } from '@logto/schemas';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import koaAuditLog from '#src/middleware/koa-audit-log.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaLogProviderTokenRetrieval from '#src/middleware/koa-log-provider-token-retrieval.js';
@@ -18,11 +17,6 @@ import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 export default function providerTokenRoutes<T extends ManagementApiRouter>(
   ...[router, { queries, libraries }]: RouterInitArgs<T>
 ) {
-  // Management API retrieval of stored provider access tokens.
-  if (!EnvSet.values.isDevFeaturesEnabled) {
-    return;
-  }
-
   router.get(
     '/users/:userId/social-connectors/:connectorId/access-token',
     koaManagementApiPermission(PredefinedScope.All),
@@ -30,7 +24,7 @@ export default function providerTokenRoutes<T extends ManagementApiRouter>(
     koaLogProviderTokenRetrieval('management'),
     koaGuard({
       params: z.object({ userId: z.string().min(1), connectorId: z.string().min(1) }),
-      response: getThirdPartyAccessTokenResponseGuard.required({ identity_id: true }),
+      response: getThirdPartyAccessTokenResponseGuard,
       status: [200, 401, 403, 404, 422, 429, 502],
     }),
     async (ctx, next) => {

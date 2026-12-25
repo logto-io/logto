@@ -140,6 +140,8 @@ const security = {
     card_title: '인증 코드',
     card_description:
       '로그인, 가입, 비밀번호 재설정 흐름에서 사용되는 인증 코드의 만료 시간과 최대 재시도 횟수를 설정하세요.',
+    managed_sms_notice:
+      'SMS 인증 코드에는 SMS 연동의 제한(유효 시간 {{duration}}, 최대 시도 횟수 {{attempts}}회)이 적용돼요. 이 설정은 이메일 인증 코드에만 적용돼요.',
     enable: {
       title: '인증 코드 설정 사용자 지정',
       description: '인증 코드 만료 시간과 최대 재시도 횟수를 사용자 지정할 수 있도록 허용해요.',

@@ -25,15 +25,21 @@ const isValidDate = (value: string, config?: CustomProfileFieldBaseConfig): bool
   }
 };
 
+const decimalNumberRegex = /^-?(?:\d+|\d*\.\d+)$/;
+
 const getNumberValidationError = (
   value: string,
   config: CustomProfileFieldBaseConfig,
   invalidMessage: string,
   translate: Translate
 ): string | undefined => {
+  if (!decimalNumberRegex.test(value)) {
+    return invalidMessage;
+  }
+
   const numberValue = Number(value);
 
-  if (Number.isNaN(numberValue)) {
+  if (!Number.isFinite(numberValue)) {
     return invalidMessage;
   }
 

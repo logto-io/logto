@@ -7,8 +7,10 @@
 }
 
 .groupList {
-  // Max two columns
-  gap: _.unit(5);
+  $gap: _.unit(5);
+
+  // Max two columns, or one when a column would be narrower than 260px
+  gap: $gap;
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(max(260px, calc((100% - $gap) / 2)), 1fr));
 }

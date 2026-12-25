@@ -8,12 +8,11 @@
  * Grant's whole lifetime (up to 180 days).
  *
  * The helpers here only read and mutate the in-memory Grant and never query the database. Remove
- * this module together with its call sites (the interaction policy, the consent GET and POST
- * routes, and `consent()`) 180 days after incremental organization consent launches, once every
+ * this module together with its call sites (the interaction policy, the consent GET route,
+ * and `consent()`) 180 days after incremental organization consent launches, once every
  * Grant created before the launch has expired.
  */
 import { splitScope } from '@logto/shared';
-import { deduplicate } from '@silverhand/essentials';
 import { type Provider } from 'oidc-provider';
 
 type Grant = InstanceType<Provider['Grant']>;
@@ -63,8 +62,7 @@ export const getHealableLegacyRejectedResourceScopes = (
 };
 
 /**
- * The rejected scopes this authorization requests again, for the consent routes to treat as
- * missing. The routes apply their own role and application configuration filters afterwards.
+ * The rejected scopes this authorization requests again, for the consent page to show as missing.
  */
 export const getLegacyRejectedResourceScopesForRequest = (
   grant: Pick<Grant, 'rejected'>,
@@ -77,18 +75,6 @@ export const getLegacyRejectedResourceScopesForRequest = (
     requested.has(scope)
   );
 };
-
-/** Merge two resource scope records without mutating either. */
-export const mergeResourceScopeRecords = (
-  first: Readonly<ResourceScopeRecord>,
-  second: Readonly<ResourceScopeRecord>
-): ResourceScopeRecord =>
-  Object.fromEntries(
-    deduplicate([...Object.keys(first), ...Object.keys(second)]).map((indicator) => [
-      indicator,
-      deduplicate([...(first[indicator] ?? []), ...(second[indicator] ?? [])]),
-    ])
-  );
 
 /**
  * Remove the scopes this consent grants from `Grant.rejected`, which would otherwise subtract them

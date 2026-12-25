@@ -1,19 +1,10 @@
 import { ApplicationType, defaultGrantTtlInDays } from '@logto/schemas';
-import { assert, assertEnv } from '@silverhand/essentials';
-import { createInterceptorsPreset, createPool } from '@silverhand/slonik';
+import { assert } from '@silverhand/essentials';
 
-import { createApplication, deleteApplication, getApplication } from '#src/api/application.js';
+import { createApplication, deleteApplication } from '#src/api/application.js';
 import { logtoConsoleUrl } from '#src/constants.js';
-import { seedApplicationGrantTtl } from '#src/helpers/session.js';
 import { expectToSaveChanges, goToAdminConsole, waitForToast } from '#src/ui-helpers/index.js';
-import {
-  appendPathname,
-  dcls,
-  devFeatureDisabledTest,
-  devFeatureTest,
-  expectNavigation,
-  generateTestName,
-} from '#src/utils.js';
+import { appendPathname, dcls, expectNavigation, generateTestName } from '#src/utils.js';
 
 const grantTtl = 'input[name="customClientMetadata.grantTtlInDays"]';
 const refreshTtl = 'input[name="customClientMetadata.refreshTokenTtlInDays"]';
@@ -65,7 +56,7 @@ beforeAll(async () => {
   await goToAdminConsole();
 });
 
-devFeatureTest.describe('application grant TTL settings', () => {
+describe('application grant TTL settings', () => {
   it('sets, updates and clears the SPA grant TTL across page reloads', async () => {
     const { id } = await createApp(ApplicationType.SPA);
 
@@ -130,36 +121,4 @@ devFeatureTest.describe('application grant TTL settings', () => {
       await deleteApplication(id);
     }
   });
-});
-
-devFeatureDisabledTest.it('omits a stored grant TTL when saving other token settings', async () => {
-  const { id } = await createApp(ApplicationType.SPA);
-
-  try {
-    const pool = await createPool(assertEnv('DB_URL'), {
-      interceptors: createInterceptorsPreset(),
-    });
-    try {
-      await seedApplicationGrantTtl(pool, id, 7);
-    } finally {
-      await pool.end();
-    }
-
-    await expect(getApplication(id)).resolves.toMatchObject({
-      customClientMetadata: { grantTtlInDays: 7 },
-    });
-    await openSettings(id);
-    await expect(page).not.toMatchElement(grantTtl);
-    await expect(page).not.toMatchElement(notice);
-    await expect(page).toFill(refreshTtl, '21');
-
-    const payload = await saveSettings(id);
-    expect(payload).not.toHaveProperty('customClientMetadata.grantTtlInDays');
-    expect(payload).toMatchObject({ customClientMetadata: { refreshTokenTtlInDays: 21 } });
-    await expect(getApplication(id)).resolves.toMatchObject({
-      customClientMetadata: { refreshTokenTtlInDays: 21 },
-    });
-  } finally {
-    await deleteApplication(id);
-  }
 });

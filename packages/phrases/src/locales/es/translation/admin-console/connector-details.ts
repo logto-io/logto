@@ -9,6 +9,30 @@ const connector_details = {
     'Integre proveedores de terceros para inicio de sesión rápido en redes sociales, vinculación de cuentas sociales y acceso a la API.',
   email_connector_settings_description:
     'Integra con tu proveedor de servicios de correo electrónico para habilitar el registro y el inicio de sesión sin contraseña por correo electrónico para los usuarios finales.',
+  email_sync: {
+    label: 'Desactivar la sincronización del correo electrónico',
+    description:
+      'Activa esta opción para dejar de sincronizar la dirección de correo del proveedor con el perfil del usuario.',
+    tips: {
+      'amazon-universal':
+        'Amazon no indica si ha verificado el campo «email». Al desactivar la sincronización, la dirección solo se conserva en «rawData».',
+      'azuread-universal':
+        'Microsoft Graph no indica si se ha verificado el atributo «mail». Un administrador del directorio puede asignarle cualquier dirección. Al desactivar la sincronización, la dirección solo se conserva en «rawData».',
+      'dingtalk-web':
+        'DingTalk no indica si ha verificado el campo «email». Al desactivar la sincronización, la dirección solo se conserva en «rawData».',
+      'facebook-universal':
+        'Facebook no indica si ha verificado el campo «email». Al desactivar la sincronización, la dirección solo se conserva en «rawData».',
+      'feishu-web':
+        'Feishu no indica si se ha verificado el campo «email». Un administrador del inquilino importa la dirección como dato de contacto. Al desactivar la sincronización, la dirección solo se conserva en «rawData».',
+      'naver-universal':
+        'Naver no indica si se ha verificado el campo «email». El usuario puede indicar una dirección externa. Al desactivar la sincronización, la dirección solo se conserva en «rawData».',
+      'wecom-universal':
+        'WeCom no indica si se ha verificado el campo «email». Un administrador o la sincronización de contactos pueden cambiar la dirección. Al desactivar la sincronización, la dirección solo se conserva en «rawData».',
+      oauth2:
+        'OAuth 2.0 no define una forma estándar de indicar si se ha verificado la dirección asignada a «email» desde el endpoint de información del usuario. Al desactivar la sincronización, la dirección solo se conserva en «rawData».',
+      saml: 'SAML no define una forma estándar de indicar si se ha verificado el atributo asignado a «email» en la asignación del perfil (Profile Mapping). Al desactivar la sincronización, la dirección se excluye del perfil sincronizado.',
+    },
+  },
   email_sync_warning:
     'La sincronización del correo electrónico está activada. Logto puede vincular cuentas por dirección de correo electrónico. Asegúrate de que el proveedor verifique que las direcciones de correo electrónico pertenecen a los usuarios.',
   parameter_configuration: 'Configuración de parámetros',

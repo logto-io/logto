@@ -35,11 +35,9 @@ const renderTopUp = (hasOwnBillingCustomer = false) =>
   render(
     <TopUp
       hasOwnBillingCustomer={hasOwnBillingCustomer}
-      fee={{
+      limits={{
         topUpMinAmountCents: 1000,
         topUpMaxAmountCents: 2010,
-        platformFeeRateBps: 550,
-        platformFeeMinCents: 80,
       }}
       onBeforeLeave={async () => true}
       onClose={noop}
@@ -95,42 +93,44 @@ describe('Messaging top-up', () => {
     expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe('12.34');
   });
 
-  it.each([
-    ['10', '$0.80', '$10.80'],
-    ['20.10', '$1.11', '$21.21'],
-  ])(
-    'previews the fee and total for $%s without deducting the fee from credits',
-    (amount, fee, total) => {
+  it.each(['10', '20.1', '20.10'])(
+    'accepts valid amount %s without showing a fee preview',
+    (amount) => {
       renderTopUp();
       fireEvent.change(screen.getByRole('textbox'), { target: { value: amount } });
 
-      expect(screen.getByText(fee)).not.toBeNull();
-      expect(screen.getByText(total)).not.toBeNull();
       expect(
         screen.getByRole<HTMLButtonElement>('button', {
           name: 'admin_console.tenants.messaging.checkout',
         }).disabled
       ).toBe(false);
+      expect(screen.queryByText('admin_console.tenants.messaging.platform_fee')).toBeNull();
+      expect(screen.queryByText('admin_console.tenants.messaging.total')).toBeNull();
     }
   );
 
   it.each(['0', '9.99', '20.11', '10.001', '-10', '1e2', ''])(
-    'hides the quote and prevents checkout for invalid credit amount %s',
+    'prevents checkout for invalid credit amount %s',
     (amount) => {
       renderTopUp();
       fireEvent.change(screen.getByRole('textbox'), { target: { value: amount } });
 
-      expect(screen.getAllByText('—')).toHaveLength(2);
       expect(screen.getByText('admin_console.tenants.messaging.amount_error')).not.toBeNull();
       expect(
         screen.getByRole<HTMLButtonElement>('button', {
           name: 'admin_console.tenants.messaging.checkout',
         }).disabled
       ).toBe(true);
+      expect(screen.queryByText('admin_console.tenants.messaging.platform_fee')).toBeNull();
+      expect(screen.queryByText('admin_console.tenants.messaging.total')).toBeNull();
 
       fireEvent.change(screen.getByRole('textbox'), { target: { value: '10' } });
-      expect(screen.getByText('$0.80')).not.toBeNull();
-      expect(screen.getByText('$10.80')).not.toBeNull();
+      expect(
+        screen.getByRole<HTMLButtonElement>('button', {
+          name: 'admin_console.tenants.messaging.checkout',
+        }).disabled
+      ).toBe(false);
+      expect(screen.queryByText('admin_console.tenants.messaging.amount_error')).toBeNull();
     }
   );
 });

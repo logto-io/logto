@@ -1,0 +1,39 @@
+{
+  "paths": {
+    "/api/dev-retained-users": {
+      "get": {
+        "tags": ["Cloud only", "Dev feature"],
+        "summary": "List users marked for retention",
+        "description": "List the user IDs marked for retention in this tenant. The list does not indicate whether the tenant currently has an active companion link.",
+        "responses": {
+          "200": { "description": "The user IDs marked for retention." }
+        }
+      },
+      "post": {
+        "tags": ["Cloud only", "Dev feature"],
+        "summary": "Mark a user for retention",
+        "description": "Mark a user in this Development tenant for retention beyond the 90-day cleanup period. Retention only takes effect while the Development tenant is linked to a paid Pro or public-region Enterprise tenant. You can mark up to 10 users per tenant. Repeating a request for a user already on the list succeeds even when the list is full.",
+        "responses": {
+          "201": { "description": "The user is on the retention list." },
+          "400": { "description": "The user ID is missing or invalid." },
+          "403": {
+            "description": "The tenant is not a Development tenant or the caller lacks permission."
+          },
+          "404": { "description": "The user does not exist in this tenant." },
+          "409": { "description": "The tenant has reached the limit of 10 retained users." }
+        }
+      }
+    },
+    "/api/dev-retained-users/{userId}": {
+      "delete": {
+        "tags": ["Cloud only", "Dev feature"],
+        "summary": "Stop retaining a user",
+        "description": "Remove a user from the retention list without deleting their account. The usual age-based cleanup rules apply again. This operation succeeds even if the user was not on the list.",
+        "responses": {
+          "204": { "description": "The user is no longer on the retention list." },
+          "400": { "description": "The user ID is invalid." }
+        }
+      }
+    }
+  }
+}

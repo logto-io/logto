@@ -4,6 +4,7 @@ import {
   ApplicationType,
   defaultTenantId,
   SignInIdentifier,
+  type ApplicationUserConsentUser,
   type CustomClientMetadata,
   type GetUserSessionsResponse,
 } from '@logto/schemas';
@@ -16,7 +17,6 @@ import { consent } from '#src/api/interaction.js';
 import { defaultConfig } from '#src/client/index.js';
 import { demoAppRedirectUri } from '#src/constants.js';
 import { initExperienceClient, processSession } from '#src/helpers/client.js';
-import { runAsTenant } from '#src/helpers/tenant-role.js';
 import { generateTestName } from '#src/utils.js';
 
 const defaultScopes = [ReservedScope.OfflineAccess];
@@ -42,20 +42,12 @@ type UserSession = GetUserSessionsResponse['sessions'][number];
 export const findSessionByAppId = <T extends UserSession>(sessions: T[], appId: string) =>
   sessions.find((session) => session.payload.authorizations?.[appId]);
 
-// Simulate an existing TTL when dev features are off and the API rejects writes to this field.
-export const seedApplicationGrantTtl = async (
-  pool: DatabasePool,
-  applicationId: string,
-  grantTtlInDays: number
-) =>
-  runAsTenant(pool, defaultTenantId, async (transaction) =>
-    transaction.one(sql`
-      update applications
-      set custom_client_metadata = custom_client_metadata || ${sql.jsonb({ grantTtlInDays })}
-      where tenant_id = ${defaultTenantId} and id = ${applicationId}
-      returning id
-    `)
-  );
+export const findUserConsent = async (pool: DatabasePool, applicationId: string, userId: string) =>
+  pool.maybeOne<Pick<ApplicationUserConsentUser, 'resourceScopes' | 'createdAt'>>(sql`
+    select resource_scopes, created_at
+    from application_user_consent_users
+    where tenant_id = ${defaultTenantId} and application_id = ${applicationId} and user_id = ${userId}
+  `);
 
 const tokenEndpoint = `${defaultConfig.endpoint}/oidc/token`;
 

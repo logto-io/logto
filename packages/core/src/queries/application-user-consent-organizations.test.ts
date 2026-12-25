@@ -209,6 +209,19 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
     expect(captured[1]?.values).toEqual(['app-taskboard', 'user-alice']);
   });
 
+  it('skips organization consent writes when the user selects no organizations', async () => {
+    const { pool, captured } = createCapturingPool([]);
+    const query = new ApplicationUserConsentOrganizationsQuery(pool);
+    const scopes = { resourceScopes: {}, organizationScopes: [] };
+
+    await query.upsertConsentedScopes(
+      { applicationId: 'app-1', userId: 'user-1', organizationIds: [], ...scopes },
+      scopes
+    );
+
+    expect(captured).toHaveLength(0);
+  });
+
   it('upsertConsentedScopes() inserts normalized scopes for a new row without applying legacyNullFallback', async () => {
     const { pool, captured } = createCapturingPool([{ id: 'user-1' }, null, {}]);
     const query = new ApplicationUserConsentOrganizationsQuery(pool);
@@ -217,7 +230,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
       {
         applicationId: 'app-1',
         userId: 'user-1',
-        organizationId: 'org-1',
+        organizationIds: ['org-1'],
         resourceScopes: {
           'https://api.example.com': ['write:project', 'read:project', 'read:project'],
           'https://api.empty.com': [],
@@ -235,11 +248,11 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
     expectSqlAssert(
       captured[1]?.sql ?? '',
       sql`
-        select "resource_scopes", "organization_scopes"
+        select "organization_id", "resource_scopes", "organization_scopes"
         from "application_user_consent_organizations"
         where "application_id" = $1
         and "user_id" = $2
-        and "organization_id" = $3
+        and "organization_id" = any($3::"varchar"[])
         for update
       `.sql
     );
@@ -252,13 +265,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
           "organization_id",
           "resource_scopes",
           "organization_scopes"
-        ) values (
-          $1,
-          $2,
-          $3,
-          $4::jsonb,
-          $5::jsonb
-        )
+        ) values ($1, $2, $3, $4::jsonb, $5::jsonb)
         on conflict (
           "tenant_id",
           "application_id",
@@ -278,10 +285,11 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
     ]);
   });
 
-  it('upsertConsentedScopes() merges incoming scopes with an existing row and deduplicates', async () => {
+  it('writes all selected organizations in one statement and keeps prior scopes separate', async () => {
     const { pool, captured } = createCapturingPool([
       { id: 'user-1' },
       {
+        organizationId: 'org-1',
         resourceScopes: {
           'https://api.one.com': ['read:project'],
           'https://api.kept.com': ['read:kept'],
@@ -296,13 +304,13 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
       {
         applicationId: 'app-1',
         userId: 'user-1',
-        organizationId: 'org-1',
+        organizationIds: ['org-2', 'org-1', 'org-2'],
         resourceScopes: {
           'https://api.one.com': ['write:project', 'read:project'],
           'https://api.two.com': ['read:billing'],
           'https://api.empty.com': [],
         },
-        organizationScopes: ['org:write', 'org:read'],
+        organizationScopes: ['org:write'],
       },
       {
         resourceScopes: { 'https://api.fallback.com': ['fallback:read'] },
@@ -311,7 +319,16 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
     );
 
     expect(captured).toHaveLength(3);
+    expect(captured[1]?.values).toEqual(['app-1', 'user-1', ['org-2', 'org-1']]);
     expect(captured[2]?.values).toEqual([
+      'app-1',
+      'user-1',
+      'org-2',
+      JSON.stringify({
+        'https://api.one.com': ['read:project', 'write:project'],
+        'https://api.two.com': ['read:billing'],
+      }),
+      JSON.stringify(['org:write']),
       'app-1',
       'user-1',
       'org-1',
@@ -327,7 +344,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
   it('upsertConsentedScopes() keeps explicit empty JSONB columns without applying legacyNullFallback', async () => {
     const { pool, captured } = createCapturingPool([
       { id: 'user-1' },
-      { resourceScopes: {}, organizationScopes: [] },
+      { organizationId: 'org-1', resourceScopes: {}, organizationScopes: [] },
       {},
     ]);
     const query = new ApplicationUserConsentOrganizationsQuery(pool);
@@ -336,7 +353,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
       {
         applicationId: 'app-1',
         userId: 'user-1',
-        organizationId: 'org-1',
+        organizationIds: ['org-1'],
         resourceScopes: {},
         organizationScopes: [],
       },
@@ -358,7 +375,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
   it('upsertConsentedScopes() merges legacyNullFallback when updating a legacy (NULL, NULL) row', async () => {
     const { pool, captured } = createCapturingPool([
       { id: 'user-1' },
-      { resourceScopes: null, organizationScopes: null },
+      { organizationId: 'org-1', resourceScopes: null, organizationScopes: null },
       {},
     ]);
     const query = new ApplicationUserConsentOrganizationsQuery(pool);
@@ -367,7 +384,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
       {
         applicationId: 'app-1',
         userId: 'user-1',
-        organizationId: 'org-1',
+        organizationIds: ['org-1'],
         resourceScopes: { 'https://api.one.com': ['write'] },
         organizationScopes: ['org:write'],
       },
@@ -396,7 +413,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
   it('upsertConsentedScopes() writes paired non-NULL JSONB and merges incoming scopes for a legacy (NULL, NULL) row with an empty legacyNullFallback', async () => {
     const { pool, captured } = createCapturingPool([
       { id: 'user-1' },
-      { resourceScopes: null, organizationScopes: null },
+      { organizationId: 'org-1', resourceScopes: null, organizationScopes: null },
       {},
     ]);
     const query = new ApplicationUserConsentOrganizationsQuery(pool);
@@ -405,7 +422,7 @@ describe('ApplicationUserConsentOrganizationsQuery', () => {
       {
         applicationId: 'app-1',
         userId: 'user-1',
-        organizationId: 'org-1',
+        organizationIds: ['org-1'],
         resourceScopes: {
           'https://api.one.com': ['write', 'read'],
           'https://api.empty.com': [],

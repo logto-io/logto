@@ -1,9 +1,9 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 import { Link } from 'react-router-dom';
 
 import useMatchTenantPath from '@/hooks/use-tenant-pathname';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import styles from './TabNavItem.module.scss';
 

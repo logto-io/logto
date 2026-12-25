@@ -4,13 +4,15 @@ import cleanDeep from 'clean-deep';
 import { useEffect, useMemo } from 'react';
 import { Controller, FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import { toastResponseError, useCloudApi } from '@/cloud/hooks/use-cloud-api';
 import { type ConsoleSsoConnector } from '@/cloud/types/router';
+import ContactUsPhraseLink from '@/components/ContactUsPhraseLink';
 import DetailsForm from '@/components/DetailsForm';
 import FormCard from '@/components/FormCard';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
+import { isDevFeaturesEnabled } from '@/consts/env';
 import CopyToClipboard from '@/ds-components/CopyToClipboard';
 import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
@@ -147,6 +149,21 @@ function Experience({ data, isDeleted, onUpdated }: Props) {
                 )}
               />
             </div>
+          )}
+          {/* Enterprise SSO MFA bypass is still in development. A missing value means the API does not
+          support the setting yet, not that the bypass is off. */}
+          {isDevFeaturesEnabled && data.bypassMfa !== undefined && (
+            <FormField title="enterprise_sso_details.bypass_mfa.field_name">
+              <div className={styles.mfaNotice}>
+                <Trans components={{ a: <ContactUsPhraseLink /> }}>
+                  {t(
+                    data.bypassMfa
+                      ? 'enterprise_sso_details.bypass_mfa.bypassed_notice'
+                      : 'enterprise_sso_details.bypass_mfa.applies_notice'
+                  )}
+                </Trans>
+              </div>
+            </FormField>
           )}
         </FormCard>
         <FormCard

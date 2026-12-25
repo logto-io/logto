@@ -7,7 +7,6 @@ import {
 } from '@logto/schemas';
 import { type Nullable } from '@silverhand/essentials';
 
-import { isDevFeaturesEnabled } from '@/constants/env';
 import { saveLastSignInMethod } from '@/utils/last-sign-in-method';
 
 import api from '../api';
@@ -34,8 +33,7 @@ export const submitInteraction = async () => {
     .post(experienceApiRoutes.submit)
     .json<SubmitInteractionResponse & { signInMethod?: Nullable<SignInMethodHint> }>();
 
-  // Last sign-in method
-  if (isDevFeaturesEnabled && response.signInMethod !== undefined) {
+  if (response.signInMethod !== undefined) {
     saveLastSignInMethod(response.signInMethod);
   }
 

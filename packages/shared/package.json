@@ -20,6 +20,10 @@
     "./esm": {
       "import": "./lib/esm/index.js",
       "types": "./lib/esm/index.d.ts"
+    },
+    "./a11y": {
+      "import": "./lib/a11y/index.js",
+      "types": "./lib/a11y/index.d.ts"
     }
   },
   "publishConfig": {

@@ -5,14 +5,8 @@
   margin-bottom: _.unit(6);
   color: var(--color-text);
 
-  .filter {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-
   tbody {
-    td {
+    td:not(:last-child) {
       max-width: 100%;
       @include _.text-ellipsis;
     }

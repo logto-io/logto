@@ -74,6 +74,8 @@ export const createConnectorLibrary = (
   const getLogtoConnectors = async (): Promise<LogtoConnector[]> => {
     const databaseConnectors = await findAllConnectors();
     const connectorFactories = await loadConnectorFactories();
+    const { sendMessage: _, ...defaultConnectorMethodsWithoutSendMessage } =
+      defaultConnectorMethods;
 
     const logtoConnectors = await Promise.all(
       databaseConnectors.map(async (databaseConnector) => {
@@ -96,14 +98,24 @@ export const createConnectorLibrary = (
             conditional(connectorFactory.type === ConnectorType.Email && getI18nEmailTemplate)
           );
 
-          const connector: AllConnector = {
-            ...defaultConnectorMethods,
-            ...rawConnector,
-            metadata: {
-              ...rawMetadata,
-              ...metadata,
-            },
-          };
+          const connector: AllConnector =
+            'managedVerification' in rawConnector
+              ? {
+                  ...defaultConnectorMethodsWithoutSendMessage,
+                  ...rawConnector,
+                  metadata: {
+                    ...rawMetadata,
+                    ...metadata,
+                  },
+                }
+              : {
+                  ...defaultConnectorMethods,
+                  ...rawConnector,
+                  metadata: {
+                    ...rawMetadata,
+                    ...metadata,
+                  },
+                };
 
           return {
             ...connector,

@@ -8,7 +8,7 @@ import {
 import { trySafe, type Nullable } from '@silverhand/essentials';
 import { type ResourceServer } from 'oidc-provider';
 
-import { type EnvSet } from '#src/env-set/index.js';
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
@@ -132,6 +132,11 @@ export const findResource = async (
 
   return queries.resources.findResourceByIndicator(indicator);
 };
+
+// CIMD clients and the built-in device demo are third-party but have no applications row.
+export const isIncrementalConsentCandidate = (clientId: string, treatAsCimdClient: boolean) =>
+  // DEV: Incremental user and organization consent
+  EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient && !isBuiltInApplicationId(clientId);
 
 /**
  * Resolve whether the given client is third-party, or `undefined` when no application matches the

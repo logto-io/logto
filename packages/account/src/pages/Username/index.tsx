@@ -1,9 +1,12 @@
+import ClearIcon from '@experience/shared/assets/icons/clear-icon.svg?react';
 import Button from '@experience/shared/components/Button';
-import SmartInputField from '@experience/shared/components/InputFields/SmartInputField';
+import IconButton from '@experience/shared/components/IconButton';
+import InputField from '@experience/shared/components/InputFields/InputField';
 import { buildUsernamePolicyDescription } from '@experience/shared/utils/username-policy-description';
 import { validateUsername } from '@experience/shared/utils/validate-username';
-import { AccountCenterControlValue, SignInIdentifier } from '@logto/schemas';
-import { useContext, useEffect, useMemo, useState, type FormEvent } from 'react';
+import { AccountCenterControlValue } from '@logto/schemas';
+import { useContext, useMemo } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
 
@@ -21,6 +24,10 @@ import SecondaryPageLayout from '@ac/layouts/SecondaryPageLayout';
 
 import styles from '../CodeFlow/index.module.scss';
 
+type FormFields = {
+  username: string;
+};
+
 const Username = () => {
   const { t } = useTranslation();
   const navigate = useNavigate();
@@ -30,16 +37,18 @@ const Username = () => {
   const { requestStepUp } = useStepUp();
   const identifierParam = useIdentifierParam();
   const defaultUsername = identifierParam ?? userInfo?.username ?? '';
-  const [pendingUsername, setPendingUsername] = useState(defaultUsername);
-  const [inputKey, setInputKey] = useState(defaultUsername);
-  const [usernameError, setUsernameError] = useState<string>();
   const updateUsernameRequest = useApi(updateUsername);
   const handleError = useErrorHandler();
 
-  useEffect(() => {
-    setPendingUsername((current) => current || defaultUsername);
-    setInputKey(defaultUsername);
-  }, [defaultUsername]);
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormFields>({
+    reValidateMode: 'onSubmit',
+    values: { username: defaultUsername },
+    resetOptions: { keepDirtyValues: true },
+  });
 
   /**
    * Replaces the static page description (which states the default hard-floor rules) when the
@@ -65,28 +74,8 @@ const Username = () => {
     return <StepUpEntryFallback hasFailed={hasFailed} />;
   }
 
-  const handleSubmit = async (event?: FormEvent) => {
-    event?.preventDefault();
-    setUsernameError(undefined);
-
-    const username = pendingUsername.trim();
-
-    if (!username) {
-      setUsernameError(t('error.username_required'));
-      return;
-    }
-
-    const validationError = validateUsername(username, experienceSettings?.usernamePolicy);
-
-    if (validationError) {
-      const message =
-        typeof validationError === 'string'
-          ? t(`error.${validationError}`)
-          : t(`error.${validationError.code}`, validationError.data ?? {});
-      setUsernameError(message);
-      return;
-    }
-
+  const onSubmit = handleSubmit(async ({ username: rawUsername }) => {
+    const username = rawUsername.trim();
     const [error] = await updateUsernameRequest({ username });
 
     if (error) {
@@ -113,7 +102,7 @@ const Username = () => {
 
     await refreshUserInfo();
     void navigate(usernameSuccessRoute, { replace: true });
-  };
+  });
 
   return (
     <SecondaryPageLayout
@@ -125,21 +114,55 @@ const Username = () => {
       }
       descriptionProps={{ requirements: usernamePolicyDescription }}
     >
-      <form className={styles.container} onSubmit={handleSubmit}>
-        <SmartInputField
-          key={inputKey}
-          // eslint-disable-next-line jsx-a11y/no-autofocus
-          autoFocus
-          className={styles.identifierInput}
+      <form className={styles.container} onSubmit={onSubmit}>
+        <Controller
+          control={control}
           name="username"
-          label={t('input.username')}
-          defaultValue={pendingUsername}
-          enabledTypes={[SignInIdentifier.Username]}
-          errorMessage={usernameError}
-          isDanger={Boolean(usernameError)}
-          onChange={(inputValue) => {
-            setPendingUsername(inputValue.value);
+          rules={{
+            validate: (rawValue) => {
+              const trimmed = rawValue.trim();
+
+              if (!trimmed) {
+                return t('error.username_required');
+              }
+
+              const validationError = validateUsername(trimmed, experienceSettings?.usernamePolicy);
+
+              if (!validationError) {
+                return true;
+              }
+
+              return typeof validationError === 'string'
+                ? t(`error.${validationError}`)
+                : t(`error.${validationError.code}`, validationError.data ?? {});
+            },
           }}
+          render={({ field }) => (
+            <InputField
+              {...field}
+              // eslint-disable-next-line jsx-a11y/no-autofocus -- Focus username input on page entry.
+              autoFocus
+              autoComplete="username"
+              className={styles.identifierInput}
+              label={t('input.username')}
+              errorMessage={errors.username?.message}
+              isDanger={Boolean(errors.username)}
+              isSuffixFocusVisible={Boolean(field.value)}
+              suffix={
+                <IconButton
+                  aria-label={t('action.clear')}
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                  }}
+                  onClick={() => {
+                    field.onChange('');
+                  }}
+                >
+                  <ClearIcon />
+                </IconButton>
+              }
+            />
+          )}
         />
         <Button
           className={styles.submit}

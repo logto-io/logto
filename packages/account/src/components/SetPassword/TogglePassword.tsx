@@ -1,5 +1,5 @@
 import Checkbox from '@/components/Checkbox';
-import { onKeyDownHandler } from '@experience/shared/utils/a11y';
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import { useTranslation } from 'react-i18next';
 
 import styles from './index.module.scss';

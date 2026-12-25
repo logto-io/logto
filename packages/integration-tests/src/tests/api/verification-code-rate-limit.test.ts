@@ -1,6 +1,7 @@
 import { ConnectorType } from '@logto/connector-kit';
-import { defaultMessageRateLimitPolicy } from '@logto/schemas';
+import { defaultMessageRateLimitPolicy, SentinelActivityTargetType } from '@logto/schemas';
 
+import { authedAdminApi } from '#src/api/api.js';
 import { requestVerificationCode } from '#src/api/verification-code.js';
 import {
   clearConnectorsByTypes,
@@ -11,6 +12,14 @@ import { expectRejects } from '#src/helpers/index.js';
 import { generateEmail, generatePhone } from '#src/utils.js';
 
 const { maxSendsPerRecipient } = defaultMessageRateLimitPolicy;
+
+const clearPhoneSentinelActivities = async (phone: string) =>
+  authedAdminApi.post('sentinel-activities/delete', {
+    json: {
+      targetType: SentinelActivityTargetType.User,
+      targets: [phone],
+    },
+  });
 
 describe('Management verification code send rate limit', () => {
   beforeAll(async () => {
@@ -38,15 +47,24 @@ describe('Management verification code send rate limit', () => {
   it('rejects with 429 once the per-recipient phone send cap within the window is exceeded', async () => {
     const phone = generatePhone();
 
-    for (const _ of Array.from({ length: maxSendsPerRecipient })) {
-      // eslint-disable-next-line no-await-in-loop -- sequential sends required to reach the cap deterministically
-      const response = await requestVerificationCode({ phone });
-      expect(response.status).toBe(204);
-    }
+    // `generatePhone` draws from a small 100k pool, so a prior test in the same 10-minute window
+    // can collide with it and trip the cap early; also clear on exit so a saturated bucket does
+    // not leak into later tests.
+    await clearPhoneSentinelActivities(phone);
 
-    await expectRejects(requestVerificationCode({ phone }), {
-      code: 'request.message_rate_limited',
-      status: 429,
-    });
+    try {
+      for (const _ of Array.from({ length: maxSendsPerRecipient })) {
+        // eslint-disable-next-line no-await-in-loop -- sequential sends required to reach the cap deterministically
+        const response = await requestVerificationCode({ phone });
+        expect(response.status).toBe(204);
+      }
+
+      await expectRejects(requestVerificationCode({ phone }), {
+        code: 'request.message_rate_limited',
+        status: 429,
+      });
+    } finally {
+      await clearPhoneSentinelActivities(phone);
+    }
   });
 });

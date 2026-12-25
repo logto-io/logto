@@ -2,7 +2,7 @@ const storage = {
   not_configured: 'مزود التخزين غير مكون.',
   missing_parameter: 'معلمة مفقودة {{parameter}} لمزود التخزين.',
   upload_error: 'فشل في تحميل الملف إلى مزود التخزين.',
-  download_error: 'Failed to download file from the storage provider.',
+  download_error: 'فشل في تنزيل الملف من مزود التخزين.',
   invalid_custom_ui_zip:
     'تعذّرت قراءة الأرشيف. أنشئ ملف ZIP غير فارغ باستخدام Deflate أو بدون ضغط، ثم أعد تحميله.',
   custom_ui_file_too_large:

@@ -262,14 +262,16 @@ function Applications({ tab }: Props) {
           rowIndexKey="id"
           errorMessage={error?.body?.message ?? error?.message}
           placeholder={tablePlaceholder}
-          filter={
-            <ApplicationFilters
-              keyword={keyword}
-              types={types}
-              type={type}
-              onChange={updateFilters}
-            />
-          }
+          toolbar={{
+            start: (
+              <ApplicationFilters
+                keyword={keyword}
+                types={types}
+                type={type}
+                onChange={updateFilters}
+              />
+            ),
+          }}
           columns={[
             {
               title: t('applications.application_name'),

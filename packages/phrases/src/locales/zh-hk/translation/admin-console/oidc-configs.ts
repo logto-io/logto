@@ -11,6 +11,13 @@ const oidc_configs = {
   updated_at_in_seconds: '以秒為單位傳回 `updated_at`',
   updated_at_in_seconds_description:
     '按照 OIDC 的要求，以自 Unix 紀元起計的秒數傳回 `updated_at`。此設定關閉時，Logto 沿用舊版的毫秒格式。更改此設定亦會影響映射了 `updated_at` 的 SAML 應用程式。',
+  demo_apps_card_title: '內置示範應用程式',
+  enable_demo_apps: '啟用示範應用程式',
+  demo_apps_description:
+    '允許用戶透過即時預覽體驗登入流程，並測試裝置授權流程。關閉後，兩個示範頁面及其 OIDC 用戶端都會停用。',
+  demo_apps_disabled_tip: '此租戶已停用示範應用程式。',
+  demo_apps_settings: '前往設定',
+  demo_apps_disabled: '此租戶已停用示範應用程式，無法使用即時預覽。',
 };
 
 export default Object.freeze(oidc_configs);

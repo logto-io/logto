@@ -80,10 +80,10 @@ const application_details = {
     'Ao ativar essa configuração, a Logto sempre emitirá tokens de atualização, independentemente de `prompt = consent` ser apresentado na solicitação de autenticação. No entanto, essa prática é desencorajada, a menos que seja necessária, pois não é compatível com OpenID Connect e pode causar problemas.',
   refresh_token_ttl: 'Tempo de vida do token de atualização em dias',
   refresh_token_ttl_tip:
-    'O tempo pelo qual um token de atualização pode ser usado para solicitar novos tokens de acesso antes de expirar e se tornar inválido. As solicitações de token estenderão o TTL do token de atualização para esse valor.',
+    'O tempo pelo qual um token de atualização pode ser usado para solicitar novos tokens de acesso antes de expirar e se tornar inválido.',
   grant_ttl: 'Tempo de vida (TTL) da concessão em dias',
   grant_ttl_tip:
-    'A duração máxima em que uma concessão de autorização de utilizador permanece válida para esta aplicação, mesmo quando a rotação de tokens de atualização está ativada. Aplica-se apenas a novas concessões — reduzi-la não encurta nem revoga concessões existentes. O tempo de vida efetivo do token de atualização é limitado pelo que ocorrer primeiro: TTL da concessão, TTL do token de atualização, vinculação à sessão ou revogação explícita. O TTL da concessão não impõe reautenticação interativa periódica enquanto existir uma sessão OIDC ativa no navegador.',
+    'A duração máxima em que uma concessão de autorização de utilizador permanece válida para esta aplicação, mesmo com a rotação de tokens de atualização ativada. Aplica-se apenas a novas concessões; deixe em branco para usar o valor predefinido de 180 dias. <a>Saiba mais</a>',
   grant_ttl_greater_than_refresh_token_ttl_spa:
     'Para aplicações de página única (SPA), a rotação de tokens de atualização não estende a expiração, pelo que os tokens de atualização continuam a expirar após o respetivo TTL.',
   grant_ttl_greater_than_refresh_token_ttl_no_rotation:
@@ -184,13 +184,18 @@ const application_details = {
   },
   branding: {
     name: 'Marca',
-    description: 'Personalize o nome e o logótipo da sua aplicação no ecrã de consentimento.',
+    description:
+      'Personalize o logótipo da aplicação e a cor da marca para a experiência de início de sessão ao nível da aplicação.',
     description_third_party:
       'Personalize o nome e o logotipo da aplicação no ecrã de consentimento.',
     app_logo: 'Logótipo da aplicação',
     app_level_sie: 'Experiência de início de sessão ao nível da aplicação',
     app_level_sie_switch:
       'Ative a experiência de início de sessão ao nível da aplicação e configure a personalização da marca específica da aplicação. Se desativado, será utilizada a experiência de início de sessão omni.',
+    app_level_sie_switch_with_terms:
+      'Ative a experiência de início de sessão ao nível da aplicação para personalizar a marca e os termos desta aplicação. Se desativado, será utilizada a experiência de início de sessão omni.',
+    app_level_sie_no_overrides:
+      'Personalize pelo menos uma definição abaixo para guardar. Para utilizar a experiência de início de sessão omni, desative este interruptor.',
     more_info: 'Mais informações',
     more_info_description:
       'Ofereça aos utilizadores mais detalhes sobre a sua aplicação no ecrã de consentimento.',
@@ -201,6 +206,12 @@ const application_details = {
     brand_color_dark: 'Cor da marca (escura)',
     terms_of_use_url: 'URL dos termos de utilização da aplicação',
     privacy_policy_url: 'URL da política de privacidade da aplicação',
+    terms_and_privacy: 'Termos e privacidade',
+    terms_and_privacy_description:
+      'Personalize as ligações dos termos de utilização e da política de privacidade desta aplicação. Se deixadas vazias, serão utilizadas as definições da experiência de início de sessão omni.',
+    use_omni_agree_to_terms_policy: 'Usar a configuração da experiência de início de sessão omni',
+    agree_to_terms_policy_description:
+      'Esta política só se aplica quando a página de início de sessão ou de registo desta aplicação é apresentada. Os utilizadores com uma sessão existente podem iniciar sessão sem que lhes seja pedido novamente que concordem.',
   },
   permissions: {
     name: 'Permissões',

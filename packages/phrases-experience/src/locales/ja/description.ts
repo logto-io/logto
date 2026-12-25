@@ -152,7 +152,6 @@ const description = {
   consented: '同意済み',
   consent_required: '同意が必要です',
   new_permissions_requested: '新しく要求された権限',
-  already_approved_permissions: '承認済みの権限',
   search_organizations: '組織を検索',
   select_an_organization: '組織を選択',
   no_organizations_found: '組織が見つかりません',

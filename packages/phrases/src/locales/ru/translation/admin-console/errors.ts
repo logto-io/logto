@@ -23,8 +23,7 @@ const errors = {
   create_internal_role_violation:
     'Вы создаете новую внутреннюю роль, что запрещено Logto. Попробуйте другое имя, которое не начинается с "#internal:".',
   should_be_an_integer: 'Должно быть целым числом.',
-  number_should_be_between_inclusive:
-    'Тогда число должно быть между {{min}} и {{max}} (включительно).',
+  number_should_be_between_inclusive: 'Число должно быть между {{min}} и {{max}} (включительно).',
 };
 
 export default Object.freeze(errors);

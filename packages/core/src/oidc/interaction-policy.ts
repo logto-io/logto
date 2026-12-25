@@ -27,7 +27,7 @@ import {
 import { assert, conditional } from '@silverhand/essentials';
 import { errors, interactionPolicy, type KoaContextWithOIDC } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
+import type { EnvSet } from '#src/env-set/index.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 
@@ -40,7 +40,12 @@ import {
   getValidRequestedOrganizationScopes,
   parseRequestedScopes,
 } from './organization-consent-scopes.js';
-import { isThirdPartyApplication } from './resource.js';
+import {
+  isIncrementalConsentCandidate,
+  isReservedResource,
+  resolveIsThirdPartyApplication,
+} from './resource.js';
+import { computeUserConsentScopes } from './user-consent-scopes.js';
 import { readOptionalQueryString } from './utils.js';
 
 const { Check, Prompt, base } = interactionPolicy;
@@ -264,12 +269,15 @@ const buildAcrUnmetCheck = () =>
     }
   );
 
-/** The tenant dependencies the organization consent checks read. */
+/** The tenant dependencies the incremental consent checks read. */
 type InteractionPolicyDependencies = {
   envSet: EnvSet;
   queries: Queries;
   libraries: Libraries;
 };
+
+/** The consent prompt reason when the user has not approved the requested API scopes. */
+export const userConsentRequiredReason = 'user_consent_required';
 
 /** The consent prompt reason when the bound organization has not approved the request. */
 export const organizationConsentRequiredReason = 'organization_consent_required';
@@ -277,20 +285,66 @@ export const organizationConsentRequiredReason = 'organization_consent_required'
 /** The consent prompt reason when the Grant rejected requested scopes before incremental consent. */
 export const legacyRejectedScopesReason = 'legacy_rejected_scopes';
 
-/**
- * Whether the request comes from a signed-in user of a registered third-party application, the
- * only clients with persisted organization consent.
- */
+/** Only registered third-party applications persist user and organization consent. */
 const isRegisteredThirdPartyConsent = async (
   { oidc: { session, client } }: KoaContextWithOIDC,
   { envSet, queries }: InteractionPolicyDependencies
 ): Promise<boolean> =>
-  // DEV: Incremental organization consent
-  EnvSet.values.isDevFeaturesEnabled &&
   Boolean(session?.accountId) &&
   client !== undefined &&
-  !shouldTreatAsCimdClient(envSet, client.clientId) &&
-  isThirdPartyApplication(queries, client.clientId);
+  isIncrementalConsentCandidate(
+    client.clientId,
+    shouldTreatAsCimdClient(envSet, client.clientId)
+  ) &&
+  (await resolveIsThirdPartyApplication(queries, client.clientId)) === true;
+
+/**
+ * An organization can put a scope in the shared Grant without the user approving it for
+ * their own account. Leave unsaved Grants to the provider's native checks. On resume, a
+ * user with no organizations can have org scopes in the Grant that the page never listed;
+ * check for missing user approval on the next authorization instead of reopening the page.
+ */
+const buildUserConsentCheck = (dependencies: InteractionPolicyDependencies) =>
+  new Check(
+    userConsentRequiredReason,
+    'the user has not consented to the requested API scopes',
+    'consent_required',
+    async (ctx) => {
+      const { session, client, params, entities, result } = ctx.oidc;
+      const grantIssuedAt = entities.Grant?.iat;
+      const requestedResourceIndicators = getRequestedResourceIndicators(params?.resource);
+
+      if (
+        grantIssuedAt === undefined ||
+        result?.consent !== undefined ||
+        !session?.accountId ||
+        !client ||
+        [...requestedResourceIndicators].every((indicator) => isReservedResource(indicator)) ||
+        !(await isRegisteredThirdPartyConsent(ctx, dependencies))
+      ) {
+        return Check.NO_NEED_TO_PROMPT;
+      }
+
+      const { findConsent } = dependencies.queries.applications.userConsentUsers;
+      const consent = await findConsent(client.clientId, session.accountId, grantIssuedAt);
+
+      // A missing row or one created after this Grant keeps the session on legacy rules.
+      if (!consent) {
+        return Check.NO_NEED_TO_PROMPT;
+      }
+
+      const { getApplicationUserConsentResourceScopes } = dependencies.libraries.applications;
+      const { missingResourceScopes } = computeUserConsentScopes({
+        enabledScopes: await getApplicationUserConsentResourceScopes(client.clientId),
+        requestedScopes: parseRequestedScopes(params?.scope),
+        requestedResourceIndicators,
+        consentedScopes: consent.resourceScopes,
+        legacyRejectedResourceScopes: {},
+      });
+
+      return missingResourceScopes.length > 0 ? Check.REQUEST_PROMPT : Check.NO_NEED_TO_PROMPT;
+    }
+  );
 
 /**
  * The per-organization consent check.
@@ -303,8 +357,8 @@ const isRegisteredThirdPartyConsent = async (
  * It reads only `application_user_consent_organizations`, never the membership table, so a
  * non-member and an unconnected member both get `consent_required` under `prompt=none`. An
  * `organization_id` without `UserScope.Organizations` only brands the sign-in and is ignored.
- * Consent submission persists the same valid scopes this check computes, so the resumed pass
- * finds them approved and never loops.
+ * A custom page may omit the bound organization even if it has an existing approval. Check
+ * for missing approvals on the next authorization so the same submission cannot loop.
  */
 const buildOrganizationConsentCheck = (dependencies: InteractionPolicyDependencies) =>
   new Check(
@@ -312,11 +366,12 @@ const buildOrganizationConsentCheck = (dependencies: InteractionPolicyDependenci
     'the organization has not consented to the requested scopes',
     'consent_required',
     async (ctx) => {
-      const { session, client, params } = ctx.oidc;
+      const { session, client, params, result } = ctx.oidc;
       const organizationId = readOptionalQueryString(params?.organization_id);
       const requestedScopes = parseRequestedScopes(params?.scope);
 
       if (
+        result?.consent !== undefined ||
         !organizationId ||
         !requestedScopes.includes(UserScope.Organizations) ||
         !session?.accountId ||
@@ -400,7 +455,7 @@ const buildLegacyRejectedScopesCheck = (dependencies: InteractionPolicyDependenc
  * check above stays silent) can treat the requested list as one more completion requirement. When
  * the check requests a step-up, its own details replace this entry with the full step-up context.
  *
- * With `dependencies`, the consent prompt also runs the incremental organization consent checks
+ * With `dependencies`, the consent prompt also runs the incremental consent checks
  * after the provider's own, so `prompt=none` keeps reporting the native reason first.
  */
 export const buildInteractionPolicy = (
@@ -446,6 +501,7 @@ export const buildInteractionPolicy = (
 
   if (dependencies) {
     consentPrompt.checks.add(buildOrganizationConsentCheck(dependencies));
+    consentPrompt.checks.add(buildUserConsentCheck(dependencies));
     consentPrompt.checks.add(buildLegacyRejectedScopesCheck(dependencies));
   }
 

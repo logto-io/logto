@@ -130,6 +130,15 @@ const enterprise_sso_details = {
     'Nie używaj adresu e-mail z IdP jako głównego adresu e-mail ani do łączenia kont',
   disable_email_sync_tip:
     'Asercje SAML nie zawierają stanu weryfikacji adresu e-mail. Po włączeniu atrybut e-mail zmapowany powyżej jest nadal odczytywany, ale Logto przechowuje go tylko w tożsamości SSO jako `unverifiedEmail`: nie jest zapisywany jako główny adres e-mail ani używany do połączenia z istniejącym kontem. Pierwsze logowanie tworzy nowe konto bez adresu e-mail lub zostaje odrzucone, jeśli rejestracja jest wyłączona.',
+  bypass_mfa: {
+    field_name: 'Uwierzytelnianie wieloskładnikowe',
+    label: 'Pomijaj MFA Logto',
+    description:
+      'Użytkownicy logujący się przez ten konektor pomijają MFA Logto. Włącz tę opcję tylko wtedy, gdy Twój dostawca tożsamości wymusza MFA.',
+    applies_notice:
+      'MFA Logto ma zastosowanie do tego konektora. <a>Skontaktuj się z nami</a>, aby to zmienić.',
+    bypassed_notice: 'Ten konektor pomija MFA Logto. <a>Skontaktuj się z nami</a>, aby to zmienić.',
+  },
   offline_access: {
     label: 'Odśwież token dostępu',
     description:

@@ -8,6 +8,7 @@ import {
   goToAdminConsole,
   waitForToast,
 } from '#src/ui-helpers/index.js';
+import { selectDropdownMenuItem } from '#src/ui-helpers/select-dropdown-menu-item.js';
 import {
   expectNavigation,
   appendPathname,
@@ -16,6 +17,7 @@ import {
   generateResourceIndicator,
   generateScopeName,
   generateRoleName,
+  dcls,
   cls,
 } from '#src/utils.js';
 
@@ -78,7 +80,7 @@ describe('User RBAC', () => {
       text: 'Permissions',
     });
 
-    await expect(page).toClick('div[class$=filter] button[class$=createButton] span', {
+    await expect(page).toClick(`${dcls('toolbar')} button span`, {
       text: 'Create permission',
     });
 
@@ -206,7 +208,7 @@ describe('User RBAC', () => {
   });
 
   it('assign a permission to a role on the role details page', async () => {
-    await expect(page).toClick('div[class$=filter] button span', {
+    await expect(page).toClick(`${dcls('toolbar')} button span`, {
       text: 'Assign permissions',
     });
 
@@ -239,7 +241,7 @@ describe('User RBAC', () => {
       text: 'Users',
     });
 
-    await expect(page).toClick('div[class$=filter] button span', {
+    await expect(page).toClick(`${dcls('toolbar')} button span`, {
       text: 'Assign users',
     });
 
@@ -284,8 +286,8 @@ describe('User RBAC', () => {
       text: roleName,
     });
 
-    // Click remove button
     await expect(roleRow).toClick('td:last-of-type button');
+    await selectDropdownMenuItem(page, 'div[role=menuitem]', 'Remove');
 
     await expectConfirmModalAndAct(page, {
       title: 'Reminder',
@@ -298,7 +300,7 @@ describe('User RBAC', () => {
   });
 
   it('add a role to a user on the user details page', async () => {
-    await expect(page).toClick('div[class$=filter] button span', {
+    await expect(page).toClick(`${dcls('toolbar')} button span`, {
       text: 'Assign roles',
     });
 

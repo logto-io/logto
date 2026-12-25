@@ -3,6 +3,7 @@ import type Router from 'koa-router';
 import { type IRouterParamContext } from 'koa-router';
 import { z } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { assignInteractionResults } from '#src/libraries/session/index.js';
 import { getSingleSignOnAuthenticationResult } from '#src/libraries/verification-helpers/single-sign-on-session.js';
@@ -101,6 +102,13 @@ export default function singleSignOnRoutes<T extends IRouterParamContext>(
       // Will throw 404 if connector not found, or not supported
       const connectorData = await ssoConnectorsLibrary.getSsoConnectorById(connectorId);
 
+      // Check before `getSsoAuthentication`, so that no result is stored for a refused connector.
+      // The enterprise SSO MFA bypass setting is still in development.
+      assertThat(
+        !EnvSet.values.isDevFeaturesEnabled || connectorData.bypassMfa,
+        new RequestError({ code: 'user.sign_in_method_not_enabled', status: 422 })
+      );
+
       // Get authenticated from the SSO provider
       const ssoAuthentication = await getSsoAuthentication(ctx, tenant, connectorData, data);
 
@@ -160,6 +168,16 @@ export default function singleSignOnRoutes<T extends IRouterParamContext>(
         provider,
         params.connectorId
       );
+
+      // Read the setting again, as it may have changed since the result was stored.
+      // The enterprise SSO MFA bypass setting is still in development.
+      if (EnvSet.values.isDevFeaturesEnabled) {
+        const { bypassMfa } = await ssoConnectorsLibrary.getSsoConnectorById(params.connectorId);
+        assertThat(
+          bypassMfa,
+          new RequestError({ code: 'user.sign_in_method_not_enabled', status: 422 })
+        );
+      }
 
       await verifyNewPrimaryEmail(authenticationResult.userInfo.email, ctx.signInExperience);
 

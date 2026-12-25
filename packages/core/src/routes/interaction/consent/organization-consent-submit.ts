@@ -1,59 +1,68 @@
 import { UserScope } from '@logto/core-kit';
+import { type ApprovedScopes, type ConsentedResourceScopes } from '@logto/schemas';
 import { type ParameterizedContext } from 'koa';
 import { type IRouterParamContext } from 'koa-router';
 import { errors } from 'oidc-provider';
 
 import { consent } from '#src/libraries/session/index.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
-import { mergeResourceScopeRecords } from '#src/oidc/legacy-grant-rejection.js';
 import {
   assertOrganizationMembership,
   buildIncrementalConsentResourceScopesToGrant,
+  getApprovedUserResourceScopes,
   getEnabledOrganizationConsentConfig,
   getRequestedResourceIndicators,
   getValidRequestedOrganizationScopes,
   parseRequestedScopes,
   toConsentedOrganizationScopePayload,
 } from '#src/oidc/organization-consent-scopes.js';
+import { findResource } from '#src/oidc/resource.js';
 import { readOptionalQueryString } from '#src/oidc/utils.js';
 import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
-import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
 
-import { findLegacyRejectedResourceScopes } from './organization-consent.js';
-import { filterAndParseMissingResourceScopes } from './utils.js';
+import { getRequestedUserScopes, saveUserConsent } from './user-consent.js';
 
-const { InvalidRequest } = errors;
+const { InvalidRequest, InvalidTarget } = errors;
 
-const resolveSelectedOrganizationId = async ({
+const validateIncrementalOrganizationSelection = async ({
   queries,
   userId,
   organizationIds,
   boundOrganizationId,
+  requestedScopes,
 }: {
   queries: Queries;
   userId: string;
-  organizationIds: string[] | undefined;
+  organizationIds: string[];
   boundOrganizationId: string | undefined;
-}): Promise<string | undefined> => {
+  requestedScopes: readonly string[];
+}) => {
+  if (!requestedScopes.includes(UserScope.Organizations)) {
+    assertThat(
+      organizationIds.length === 0,
+      new InvalidRequest('organizations scope is required to consent organizations')
+    );
+
+    return;
+  }
+
   if (boundOrganizationId) {
     assertThat(
-      organizationIds?.length === 1 && organizationIds[0] === boundOrganizationId,
+      organizationIds.length === 1 && organizationIds[0] === boundOrganizationId,
       new InvalidRequest('organizationIds must match the bound organization_id')
     );
 
-    await assertOrganizationMembership(queries, boundOrganizationId, userId);
-
-    return boundOrganizationId;
+    return assertOrganizationMembership(queries, boundOrganizationId, userId);
   }
 
-  if (organizationIds && organizationIds.length > 1) {
+  if (organizationIds.length > 1) {
     throw new InvalidRequest('at most one organization can be consented at a time');
   }
 
-  const selectedOrganizationId = organizationIds?.[0];
+  const [selectedOrganizationId] = organizationIds;
 
   if (selectedOrganizationId !== undefined) {
     assertThat(
@@ -61,147 +70,139 @@ const resolveSelectedOrganizationId = async ({
       new InvalidRequest('organizationId must be a non-empty string')
     );
 
-    await assertOrganizationMembership(queries, selectedOrganizationId, userId);
-
-    return selectedOrganizationId;
+    return assertOrganizationMembership(queries, selectedOrganizationId, userId);
   }
 
   const hasOrganizations =
     await queries.organizations.relations.users.hasOrganizationsByUserId(userId);
 
   assertThat(!hasOrganizations, new InvalidRequest('exactly one organization must be selected'));
-
-  return undefined;
 };
 
-const validateAndPersistOrganizationConsent = async ({
-  queries,
-  libraries,
+const saveOrganizationConsent = async ({
+  tenant: { queries, libraries },
   applicationId,
   userId,
   organizationIds,
-  requestedScope,
-  requestedResource,
-  boundOrganizationIdParam,
+  approvedScopes,
+  requestedScopes,
+  requestedResourceIndicators,
 }: {
-  queries: Queries;
-  libraries: Libraries;
+  tenant: TenantContext;
   applicationId: string;
   userId: string;
-  organizationIds: string[] | undefined;
-  requestedScope: unknown;
-  requestedResource: unknown;
-  boundOrganizationIdParam: unknown;
+  organizationIds: string[];
+  approvedScopes?: ConsentedResourceScopes;
+  requestedScopes: readonly string[];
+  requestedResourceIndicators: ReadonlySet<string>;
 }): Promise<ApplicationUserConsentOrganizationScopes> => {
-  const requestedScopes = parseRequestedScopes(requestedScope);
-
   if (!requestedScopes.includes(UserScope.Organizations)) {
-    assertThat(
-      !organizationIds?.length,
-      new InvalidRequest('organizations scope is required to consent organizations')
-    );
-
     return {
       organizationScopes: [],
       resourceScopes: {},
     };
   }
 
-  const selectedOrganizationId = await resolveSelectedOrganizationId({
-    queries,
-    userId,
-    organizationIds,
-    boundOrganizationId: readOptionalQueryString(boundOrganizationIdParam),
-  });
   const enabledConfig = await getEnabledOrganizationConsentConfig(libraries, applicationId);
   const requestedOrgConfig = getValidRequestedOrganizationScopes({
     enabledConfig,
     requestedScopes,
-    requestedResourceIndicators: getRequestedResourceIndicators(requestedResource),
+    requestedResourceIndicators,
+    // Even without a selection, the provider checks organization scopes on resume. Keep
+    // them in the Grant without approving access to any organization.
+    approvedScopes: organizationIds.length > 0 ? approvedScopes : undefined,
   });
   const requestedOrgPayload = toConsentedOrganizationScopePayload(requestedOrgConfig);
 
-  if (selectedOrganizationId) {
-    // A legacy row with NULL scope columns stands for every app-enabled scope, so keep them when merging.
-    const legacyNullFallback = toConsentedOrganizationScopePayload(enabledConfig);
+  // A legacy row with NULL scope columns stands for every app-enabled scope.
+  const legacyNullFallback = toConsentedOrganizationScopePayload(enabledConfig);
 
-    await queries.applications.userConsentOrganizations.upsertConsentedScopes(
-      {
-        applicationId,
-        userId,
-        organizationId: selectedOrganizationId,
-        ...requestedOrgPayload,
-      },
-      legacyNullFallback
-    );
-  }
+  await queries.applications.userConsentOrganizations.upsertConsentedScopes(
+    { applicationId, userId, organizationIds, ...requestedOrgPayload },
+    legacyNullFallback
+  );
 
   return requestedOrgPayload;
 };
 
-/**
- * Validate and submit single-organization incremental consent for a registered third-party
- * application, merging requested org scopes into `application_user_consent_organizations` and
- * granting only the current valid request to the session `Grant` without writing `Grant.rejected`.
- */
-export const submitIncrementalOrganizationConsent = async <T extends IRouterParamContext>({
+/** Save requested user and organization scopes for registered third-party applications. */
+export const submitThirdPartyConsent = async <T extends IRouterParamContext>({
   ctx,
-  tenant: { provider, envSet, queries, libraries },
+  tenant,
   applicationId,
   userId,
-  organizationIds,
+  organizationIds = [],
+  organizationConsent,
+  approvedScopes: submittedScopes,
   missingOIDCScope,
-  allMissingResourceScopes,
 }: {
   ctx: ParameterizedContext<unknown, WithInteractionDetailsContext<T>>;
   tenant: TenantContext;
   applicationId: string;
   userId: string;
-  organizationIds: string[] | undefined;
+  organizationIds?: string[];
+  organizationConsent?: boolean;
+  approvedScopes?: ApprovedScopes;
   missingOIDCScope: string[];
-  allMissingResourceScopes: Record<string, string[]>;
 }): Promise<string> => {
+  const { provider, envSet, queries, libraries } = tenant;
   const {
     interactionDetails,
     interactionDetails: {
       params: { scope, resource, organization_id: boundOrganizationId },
     },
   } = ctx;
+  const requestedScopes = parseRequestedScopes(scope);
+  const requestedResourceIndicators = getRequestedResourceIndicators(resource);
+  const approvedScopes = organizationConsent ? submittedScopes : undefined;
 
-  // Also grant the requested scopes a pre-launch consent rejected; `consent()` then clears them
-  // from `Grant.rejected`. Remove with `#src/oidc/legacy-grant-rejection.js`.
-  const legacyRejectedResourceScopes = await findLegacyRejectedResourceScopes(
-    provider,
-    interactionDetails
+  // A deleted API disappears from the enabled scopes. Reject it before writing either approval.
+  await Promise.all(
+    [...requestedResourceIndicators].map(async (indicator) => {
+      assertThat(
+        await findResource(queries, indicator),
+        new InvalidTarget(`resource with indicator ${indicator} not found`)
+      );
+    })
   );
 
-  // Resolve personal scopes first: this throws when a requested resource was deleted, and a failed
-  // submission must not leave the organization consent row written.
-  const personalMissingResourceScopes = await filterAndParseMissingResourceScopes({
-    resourceScopes: mergeResourceScopeRecords(
-      allMissingResourceScopes,
-      legacyRejectedResourceScopes
-    ),
-    envSet,
-    queries,
-    libraries,
-    userId,
-    applicationId,
-  });
+  if (organizationConsent) {
+    await validateIncrementalOrganizationSelection({
+      queries,
+      userId,
+      organizationIds,
+      boundOrganizationId: readOptionalQueryString(boundOrganizationId),
+      requestedScopes,
+    });
+  } else if (organizationIds.length > 0) {
+    // Older custom pages can select any number of organizations, including none.
+    await libraries.applications.validateUserConsentOrganizationMembership(userId, organizationIds);
+  }
 
-  const requestedOrgScopes = await validateAndPersistOrganizationConsent({
-    queries,
-    libraries,
+  // Use the full request: the provider omits previously rejected scopes from the prompt,
+  // and consent() clears those rejections only for scopes we grant again.
+  const userResourceScopes = getApprovedUserResourceScopes(
+    await getRequestedUserScopes(libraries, applicationId, {
+      requestedScopes,
+      requestedResourceIndicators,
+    }),
+    approvedScopes?.user
+  );
+
+  const requestedOrgScopes = await saveOrganizationConsent({
+    tenant,
     applicationId,
     userId,
     organizationIds,
-    requestedScope: scope,
-    requestedResource: resource,
-    boundOrganizationIdParam: boundOrganizationId,
+    approvedScopes: approvedScopes?.organization,
+    requestedScopes,
+    requestedResourceIndicators,
   });
 
+  await saveUserConsent(queries, applicationId, userId, userResourceScopes);
+
   const resourceScopesToGrant = buildIncrementalConsentResourceScopesToGrant({
-    personalMissingResourceScopes,
+    userResourceScopes,
     requestedOrgScopes,
   });
 

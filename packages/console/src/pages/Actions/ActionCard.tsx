@@ -1,3 +1,4 @@
+import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import { type KeyboardEvent, type MouseEventHandler } from 'react';
 
@@ -8,7 +9,6 @@ import DynamicT from '@/ds-components/DynamicT';
 import Tag from '@/ds-components/Tag';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
-import { onKeyDownHandler } from '@/utils/a11y';
 
 import { type ActionCatalogItem } from './constants';
 import styles from './index.module.scss';

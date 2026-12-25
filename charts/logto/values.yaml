@@ -7,6 +7,10 @@ autoscaling:
 
 strategy:
   type: RollingUpdate
+  # Kubernetes defaults, set explicitly so Helm 4 can remove them when switching to Recreate.
+  rollingUpdate:
+    maxSurge: 25%
+    maxUnavailable: 25%
 
 podDisruptionBudget:
   enabled: false # Only rendered when the fixed replica count or HPA minimum is at least two.

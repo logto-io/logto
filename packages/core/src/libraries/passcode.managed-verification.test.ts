@@ -54,7 +54,6 @@ const phone = '12345678901';
 const code = '123456';
 
 const createManagedConnector = (id: string) => ({
-  ...defaultConnectorMethods,
   type: ConnectorType.Sms,
   metadata: mockMetadata,
   dbEntry: { ...mockConnector, id },

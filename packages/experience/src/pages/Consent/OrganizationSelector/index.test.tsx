@@ -46,6 +46,7 @@ describe('OrganizationSelector', () => {
       <OrganizationSelector
         isIncrementalConsentEnabled
         isReadOnly
+        hasConsentedScopes
         organizations={[boundOrg]}
         selectedOrganization={boundOrg}
         onSelect={onSelect}
@@ -53,18 +54,20 @@ describe('OrganizationSelector', () => {
     );
 
     expect(queryByText('Acme Corp')).not.toBeNull();
-    expect(queryByText('description.consented')).toBeNull();
-    expect(queryByText('description.new_permissions_requested')).not.toBeNull();
-    expect(queryByText('description.already_approved_permissions')).not.toBeNull();
+    expect(queryByText('description.consent_required')).not.toBeNull();
     expect(queryByText('Write members')).not.toBeNull();
+    expect(
+      queryByRole('button', { name: 'Projects API description.consented', expanded: false })
+    ).not.toBeNull();
+    expect(queryByText('Read projects')).toBeNull();
+
     // Clicking the read-only org card does not open a selector or invoke onSelect
     fireEvent.click(queryByText('Acme Corp')!);
     expect(queryByRole('textbox')).toBeNull();
     expect(onSelect).not.toHaveBeenCalled();
   });
 
-  it('separates first-time, incremental, and already-approved permissions uniformly for org and API scopes', () => {
-    // 1. First-time consent (only missing scopes)
+  it('expands all new permission groups without showing redundant status labels', () => {
     const firstTimeOrg: Organization = {
       id: 'org_1',
       name: 'Org One',
@@ -81,17 +84,57 @@ describe('OrganizationSelector', () => {
         isIncrementalConsentEnabled
         organizations={[firstTimeOrg]}
         selectedOrganization={firstTimeOrg}
+        hasConsentedScopes={false}
         onSelect={jest.fn()}
       />
     );
 
-    expect(firstRender.queryByText('description.new_permissions_requested')).not.toBeNull();
-    expect(firstRender.queryByText('description.already_approved_permissions')).toBeNull();
-    expect(firstRender.queryByText('description.organization_scopes')).not.toBeNull();
-    expect(firstRender.queryByText('Projects API')).not.toBeNull();
-    firstRender.unmount();
+    expect(firstRender.queryByText('description.consent_required')).toBeNull();
+    expect(firstRender.queryByText('description.consented')).toBeNull();
+    expect(firstRender.getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual([
+      'Read members',
+      'Read projects',
+    ]);
+  });
 
-    // 2. Cross-device / prompt=consent confirmation (only already-approved scopes)
+  it('lists fully approved groups last and keeps their status on the header when expanded', () => {
+    const organization: Organization = {
+      id: 'org_1',
+      name: 'Org One',
+      isOrganizationConsented: true,
+      missingResourceScopes: [
+        apiScopeGroup('api_1', 'Projects API', 'write:project', 'Edit projects'),
+      ],
+      consentedResourceScopes: [
+        orgScopeGroup('read:member', 'Read members'),
+        apiScopeGroup('api_1', 'Projects API', 'read:project', 'Read projects'),
+      ],
+    };
+    const { getAllByRole, getByRole, queryByText } = renderWithPageContext(
+      <OrganizationSelector
+        isIncrementalConsentEnabled
+        isReadOnly
+        hasConsentedScopes
+        organizations={[organization]}
+        selectedOrganization={organization}
+        onSelect={jest.fn()}
+      />
+    );
+
+    const approved = getByRole('button', {
+      name: 'description.organization_scopes description.consented',
+      expanded: false,
+    });
+    expect(getAllByRole('button')).toEqual([
+      getByRole('button', { name: 'Projects API', expanded: true }),
+      approved,
+    ]);
+    expect(queryByText('Read members')).toBeNull();
+    fireEvent.click(approved);
+    expect(getAllByRole('listitem').at(-1)?.textContent).toBe('Read members');
+  });
+
+  it('marks the whole API as approved and expands it when it is the only group', () => {
     const approvedOnlyOrg: Organization = {
       id: 'org_2',
       name: 'Org Two',
@@ -105,18 +148,20 @@ describe('OrganizationSelector', () => {
     const approvedRender = renderWithPageContext(
       <OrganizationSelector
         isIncrementalConsentEnabled
+        hasConsentedScopes
         organizations={[approvedOnlyOrg]}
         selectedOrganization={approvedOnlyOrg}
         onSelect={jest.fn()}
       />
     );
 
-    expect(approvedRender.queryByText('description.consented')).toBeNull();
-    expect(approvedRender.queryByText('description.new_permissions_requested')).toBeNull();
-    expect(approvedRender.queryByText('description.already_approved_permissions')).not.toBeNull();
-    // Single already-approved group auto-expands when there are no new permissions
-    expect(approvedRender.queryByText('Read projects')).not.toBeNull();
-    approvedRender.unmount();
+    expect(
+      approvedRender.getByRole('button', {
+        name: 'Projects API description.consented',
+        expanded: true,
+      })
+    ).toBeTruthy();
+    expect(approvedRender.getByRole('listitem').textContent).toBe('Read projects');
   });
 
   it('supports search filtering by name and id, consent states, and empty search state in modal', () => {
@@ -150,6 +195,7 @@ describe('OrganizationSelector', () => {
         isIncrementalConsentEnabled
         organizations={organizations}
         selectedOrganization={organizations[0]}
+        hasConsentedScopes={false}
         onSelect={jest.fn()}
       />
     );
@@ -174,6 +220,7 @@ describe('OrganizationSelector', () => {
         isIncrementalConsentEnabled
         organizations={longList}
         selectedOrganization={organizations[0]}
+        hasConsentedScopes={false}
         onSelect={onSelect}
       />
     );
@@ -212,12 +259,16 @@ describe('OrganizationSelector', () => {
     };
 
     const { getByText, queryByText, queryByPlaceholderText } = renderWithPageContext(
-      <OrganizationSelector organizations={[org]} selectedOrganization={org} onSelect={jest.fn()} />
+      <OrganizationSelector
+        organizations={[org]}
+        selectedOrganization={org}
+        hasConsentedScopes={false}
+        onSelect={jest.fn()}
+      />
     );
 
     expect(queryByText('description.consented')).toBeNull();
-    expect(queryByText('description.new_permissions_requested')).toBeNull();
-    expect(queryByText('description.already_approved_permissions')).toBeNull();
+    expect(queryByText('description.consent_required')).toBeNull();
     expect(queryByText('Billing API')).toBeNull();
     expect(queryByText('Read org')).not.toBeNull();
 

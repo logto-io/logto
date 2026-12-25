@@ -8,7 +8,7 @@ const menu = {
     dark: '深色模式',
     system: '跟隨系統',
   },
-  sign_out: '退出登錄',
+  sign_out: '登出',
 };
 
 export default Object.freeze(menu);

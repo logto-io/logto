@@ -1,6 +1,6 @@
 const actions = {
-  page_title: 'Actions',
-  title: 'Actions',
+  page_title: 'الإجراءات',
+  title: 'الإجراءات',
   subtitle: 'شغّل تعليمات برمجية مخصصة في نقاط محددة من تدفق المصادقة لتوسيع سلوك Logto.',
   status: {
     not_configured: 'غير مكوّن',

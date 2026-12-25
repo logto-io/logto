@@ -3,8 +3,10 @@ import {
   ManagementApiScope,
   applicationSignInExperienceCreateGuard,
 } from '@logto/schemas';
+import { conditional } from '@silverhand/essentials';
 import { object, string } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
@@ -27,10 +29,10 @@ function applicationSignInExperienceRoutes<T extends ManagementApiRouter>(
   ]: RouterInitArgs<T>
 ) {
   /**
-   * Customize the branding of an application.
+   * Customize the sign-in experience of an application.
    *
-   * - Only branding and terms links customization is supported for now. e.g. per app level sign-in method customization is not supported.
-   * - Application level sign-in experience customization is optional, if provided, it will override the default branding and terms links.
+   * - Only branding, color, custom CSS, and terms configuration is supported for now. e.g. per app level sign-in method customization is not supported.
+   * - Application level sign-in experience customization is optional. For first-party applications, provided configuration overrides the omni sign-in experience. For third-party applications, branding and terms links are used on the consent screen.
    * - We use application ID as the unique identifier of the application level sign-in experience ID.
    */
   router.put(
@@ -46,8 +48,16 @@ function applicationSignInExperienceRoutes<T extends ManagementApiRouter>(
     async (ctx, next) => {
       const {
         params: { applicationId },
-        body,
+        body: { agreeToTermsPolicy, ...rest },
       } = ctx.guard;
+      const body = {
+        ...rest,
+        ...conditional(
+          // App-level terms configuration is still in development.
+          EnvSet.values.isDevFeaturesEnabled &&
+            agreeToTermsPolicy !== undefined && { agreeToTermsPolicy }
+        ),
+      };
 
       await findApplicationById(applicationId);
 

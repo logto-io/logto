@@ -12,8 +12,9 @@ import OverlayScrollbar from '../OverlayScrollbar';
 import Skeleton from './Skeleton';
 import TableEmptyWrapper from './TableEmptyWrapper';
 import TableError from './TableError';
+import TableToolbar from './TableToolbar';
 import styles from './index.module.scss';
-import type { Column, RowGroup } from './types';
+import type { Column, RowGroup, TableToolbarConfig } from './types';
 
 type Props<
   TFieldValues extends FieldValues = FieldValues,
@@ -28,7 +29,15 @@ type Props<
    * It will be used as the unique identifier of the row data and is indexed by the field name of the data from the row group.
    */
   readonly rowIndexKey: TName;
-  /** The filter component that will be rendered on the top of the table. */
+  /**
+   * Structured toolbar rendered on top of the table (`start` and `end` slots).
+   * Prefer this over `filter` so toolbar layout stays consistent across list views.
+   */
+  readonly toolbar?: TableToolbarConfig;
+  /**
+   * The filter component that will be rendered on the top of the table.
+   * @deprecated Use `toolbar` instead.
+   */
   readonly filter?: ReactNode;
   /** Determines whether the row has a hover effect or not. */
   readonly isRowHoverEffectDisabled?: boolean;
@@ -74,6 +83,31 @@ type Props<
   readonly footer?: ReactNode;
 };
 
+const hasToolbarContent = (toolbar?: TableToolbarConfig) =>
+  Boolean(toolbar?.start) || Boolean(toolbar?.end);
+
+type TopBarProps = {
+  readonly toolbar?: TableToolbarConfig;
+  readonly filter?: ReactNode;
+  readonly hasBorder?: boolean;
+};
+
+function TableTopBar({ toolbar, filter, hasBorder }: TopBarProps) {
+  if (hasToolbarContent(toolbar)) {
+    return <TableToolbar {...toolbar} hasBorder={hasBorder} />;
+  }
+
+  if (filter) {
+    return (
+      <div className={styles.filterContainer}>
+        <div className={styles.filter}>{filter}</div>
+      </div>
+    );
+  }
+
+  return null;
+}
+
 function Table<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
@@ -81,6 +115,7 @@ function Table<
   rowGroups,
   columns,
   rowIndexKey,
+  toolbar,
   filter,
   isRowHoverEffectDisabled = false,
   rowClickHandler,
@@ -102,6 +137,7 @@ function Table<
     return result + (colSpan ?? 1);
   }, 0);
 
+  const hasTopBar = hasToolbarContent(toolbar) || Boolean(filter);
   const hasTableHeader = columns.some(({ title }) => !!title);
   const hasData = rowGroups.some(({ data }) => data?.length);
   const hasError = !isLoading && !hasData && errorMessage;
@@ -111,16 +147,12 @@ function Table<
   return (
     <div className={classNames(styles.container, className)}>
       <div className={classNames(styles.tableContainer, hasBorder && styles.hasBorder)}>
-        {filter && (
-          <div className={styles.filterContainer}>
-            <div className={styles.filter}>{filter}</div>
-          </div>
-        )}
+        <TableTopBar toolbar={toolbar} filter={filter} hasBorder={hasBorder} />
         {hasTableHeader && (
           <table
             className={classNames(
               styles.headerTable,
-              filter && styles.hideTopBorderRadius,
+              hasTopBar && styles.hideTopBorderRadius,
               headerTableClassName
             )}
           >
@@ -138,7 +170,7 @@ function Table<
         <OverlayScrollbar
           className={classNames(
             styles.bodyTable,
-            !hasTableHeader && styles.roundedTopCorners,
+            !hasTableHeader && !hasTopBar && styles.roundedTopCorners,
             isEmpty && styles.empty,
             bodyTableWrapperClassName
           )}

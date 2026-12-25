@@ -7,7 +7,8 @@
 
 @mixin main-content-width {
   max-width: 1300px;
-  min-width: 560px;
+  // Fits a 768px viewport: 768px - 248px sidebar - 32px inline padding.
+  min-width: 488px;
   margin: 0 auto;
 }
 

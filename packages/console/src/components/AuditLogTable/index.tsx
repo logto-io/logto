@@ -153,42 +153,45 @@ function AuditLogTable({ applicationId, userId, className }: Props) {
       rowClickHandler={({ id }) => {
         void navigate(id);
       }}
-      filter={
-        <div className={styles.filter}>
-          <div className={styles.title}>{t('logs.filter_by')}</div>
-          <div className={styles.eventSelector}>
-            <EventSelector
-              value={event}
-              options={auditLogEventOptions}
-              onChange={(event) => {
-                updateSearchParameters({ event, page: undefined });
-              }}
-            />
-          </div>
-          {!applicationId && (
-            <div className={styles.applicationSelector}>
-              <ApplicationSelector
-                value={applicationIdFromSearch}
-                onChange={(applicationIdFromSearch) => {
-                  updateSearchParameters({
-                    applicationId: applicationIdFromSearch,
-                    page: undefined,
-                  });
+      toolbar={{
+        className: styles.filter,
+        end: (
+          <>
+            <div className={styles.title}>{t('logs.filter_by')}</div>
+            <div className={styles.eventSelector}>
+              <EventSelector
+                value={event}
+                options={auditLogEventOptions}
+                onChange={(event) => {
+                  updateSearchParameters({ event, page: undefined });
                 }}
               />
             </div>
-          )}
-          <div className={styles.timeRangePicker}>
-            <TimeRangePicker
-              value={pickerRangeValue}
-              customStartDate={customStartDate}
-              customEndDate={customEndDate}
-              onChange={handleRangeChange}
-              onCustomDatesChange={handleCustomDatesChange}
-            />
-          </div>
-        </div>
-      }
+            {!applicationId && (
+              <div className={styles.applicationSelector}>
+                <ApplicationSelector
+                  value={applicationIdFromSearch}
+                  onChange={(applicationIdFromSearch) => {
+                    updateSearchParameters({
+                      applicationId: applicationIdFromSearch,
+                      page: undefined,
+                    });
+                  }}
+                />
+              </div>
+            )}
+            <div className={styles.timeRangePicker}>
+              <TimeRangePicker
+                value={pickerRangeValue}
+                customStartDate={customStartDate}
+                customEndDate={customEndDate}
+                onChange={handleRangeChange}
+                onCustomDatesChange={handleCustomDatesChange}
+              />
+            </div>
+          </>
+        ),
+      }}
       placeholder={<EmptyDataPlaceholder />}
       pagination={{
         page,

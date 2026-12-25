@@ -2,6 +2,7 @@
 import type { LanguageTag } from '@logto/language-kit';
 import { builtInLanguages } from '@logto/phrases-experience';
 import {
+  AgreeToTermsPolicy,
   CaptchaType,
   ForgotPasswordMethod,
   FriendlyCaptchaApiEndpoint,
@@ -64,6 +65,11 @@ const customProfileFields = {
 };
 const { findAllCustomProfileFields } = customProfileFields;
 
+const applicationSignInExperiences = {
+  safeFindSignInExperienceByApplicationId: jest.fn(),
+};
+const { safeFindSignInExperienceByApplicationId } = applicationSignInExperiences;
+
 const { MockQueries } = await import('#src/test-utils/tenant.js');
 
 const queries = new MockQueries({
@@ -71,6 +77,7 @@ const queries = new MockQueries({
   signInExperiences,
   captchaProviders,
   customProfileFields,
+  applicationSignInExperiences,
 });
 const connectorLibrary = createConnectorLibrary(queries, {
   getMessagingClient: jest.fn(),
@@ -284,30 +291,118 @@ describe('getFullSignInExperience()', () => {
   });
 });
 
+describe('getFullSignInExperience() app-level terms configuration', () => {
+  beforeEach(() => {
+    findDefaultSignInExperience.mockResolvedValueOnce(mockSignInExperience);
+    getLogtoConnectors.mockResolvedValueOnce([]);
+    findAllCustomProfileFields.mockResolvedValueOnce([]);
+    mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
+  });
+
+  afterEach(() => {
+    resetDevFeaturesEnabled();
+  });
+
+  it('should override the tenant terms links and policy with non-empty app-level values', async () => {
+    setDevFeaturesEnabled(true);
+    safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+      isThirdParty: false,
+      termsOfUseUrl: 'https://app.example.com/terms',
+      privacyPolicyUrl: 'https://app.example.com/privacy',
+      agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+    });
+
+    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience({
+      locale: 'en',
+      appId: 'app_id',
+    });
+
+    expect(termsOfUseUrl).toBe('https://app.example.com/terms');
+    expect(privacyPolicyUrl).toBe('https://app.example.com/privacy');
+    expect(agreeToTermsPolicy).toBe(AgreeToTermsPolicy.Manual);
+  });
+
+  it.each([null, ''])(
+    'should fall back to the tenant terms links when the app-level value is %p',
+    async (emptyValue) => {
+      setDevFeaturesEnabled(true);
+      safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+        isThirdParty: false,
+        termsOfUseUrl: emptyValue,
+        privacyPolicyUrl: emptyValue,
+        agreeToTermsPolicy: null,
+      });
+
+      const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience(
+        {
+          locale: 'en',
+          appId: 'app_id',
+        }
+      );
+
+      expect(termsOfUseUrl).toBe(mockSignInExperience.termsOfUseUrl);
+      expect(privacyPolicyUrl).toBe(mockSignInExperience.privacyPolicyUrl);
+      expect(agreeToTermsPolicy).toBe(mockSignInExperience.agreeToTermsPolicy);
+    }
+  );
+
+  it('should not apply app-level terms links when dev features are disabled', async () => {
+    setDevFeaturesEnabled(false);
+    safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+      isThirdParty: false,
+      termsOfUseUrl: 'https://app.example.com/terms',
+      privacyPolicyUrl: 'https://app.example.com/privacy',
+      agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+    });
+
+    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience({
+      locale: 'en',
+      appId: 'app_id',
+    });
+
+    expect(termsOfUseUrl).toBe(mockSignInExperience.termsOfUseUrl);
+    expect(privacyPolicyUrl).toBe(mockSignInExperience.privacyPolicyUrl);
+    expect(agreeToTermsPolicy).toBe(mockSignInExperience.agreeToTermsPolicy);
+  });
+
+  it('should not apply app-level terms links for third-party apps', async () => {
+    setDevFeaturesEnabled(true);
+    safeFindSignInExperienceByApplicationId.mockResolvedValueOnce({
+      isThirdParty: true,
+      termsOfUseUrl: 'https://app.example.com/terms',
+      privacyPolicyUrl: 'https://app.example.com/privacy',
+      agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+    });
+
+    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience({
+      locale: 'en',
+      appId: 'app_id',
+    });
+
+    expect(termsOfUseUrl).toBe(mockSignInExperience.termsOfUseUrl);
+    expect(privacyPolicyUrl).toBe(mockSignInExperience.privacyPolicyUrl);
+    expect(agreeToTermsPolicy).toBe(mockSignInExperience.agreeToTermsPolicy);
+  });
+});
+
 const setIsCloud = (isCloud: boolean) => {
   // eslint-disable-next-line @silverhand/fp/no-mutation -- Switch the environment under test.
   (EnvSet.values as { isCloud: boolean }).isCloud = isCloud;
 };
 
 describe('getFullSignInExperience() showLastSignInMethod', () => {
-  afterEach(resetDevFeaturesEnabled);
+  it.each([true, false])('returns the tenant setting (%s)', async (enabled) => {
+    findDefaultSignInExperience.mockResolvedValueOnce({
+      ...mockSignInExperience,
+      showLastSignInMethod: enabled,
+    });
+    getLogtoConnectors.mockResolvedValueOnce([]);
+    findAllCustomProfileFields.mockResolvedValueOnce([]);
+    mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
 
-  it.each([true, false])(
-    'returns the effective setting when dev features are %s',
-    async (enabled) => {
-      setDevFeaturesEnabled(enabled);
-      findDefaultSignInExperience.mockResolvedValueOnce({
-        ...mockSignInExperience,
-        showLastSignInMethod: true,
-      });
-      getLogtoConnectors.mockResolvedValueOnce([]);
-      findAllCustomProfileFields.mockResolvedValueOnce([]);
-      mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
-
-      const { showLastSignInMethod } = await getFullSignInExperience({ locale: 'en' });
-      expect(showLastSignInMethod).toBe(enabled);
-    }
-  );
+    const { showLastSignInMethod } = await getFullSignInExperience({ locale: 'en' });
+    expect(showLastSignInMethod).toBe(enabled);
+  });
 });
 
 describe('getFullSignInExperience() hideLogtoBranding', () => {

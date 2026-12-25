@@ -19,6 +19,7 @@ import Tag from '@/ds-components/Tag';
 import useActionTranslation from '@/hooks/use-action-translation';
 import useApi, { type RequestError } from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
+import useSearchParametersWatcher from '@/hooks/use-search-parameters-watcher';
 import { buildUrl } from '@/utils/url';
 
 import EditOrganizationRolesModal from '../EditOrganizationRolesModal';
@@ -35,8 +36,10 @@ function Members() {
   const {
     access: { isReadOnly },
   } = useCurrentTenantScopes();
-  const [keyword, setKeyword] = useState('');
-  const [page, setPage] = useState(1);
+  const [{ page, keyword }, updateSearchParameters] = useSearchParametersWatcher({
+    page: 1,
+    keyword: '',
+  });
   const {
     data: response,
     error,
@@ -64,7 +67,9 @@ function Members() {
           page,
           totalCount,
           pageSize,
-          onChange: setPage,
+          onChange: (page) => {
+            updateSearchParameters({ page });
+          },
         }}
         isLoading={isLoading}
         errorMessage={error?.toString()}
@@ -127,34 +132,32 @@ function Members() {
           },
         ]}
         rowIndexKey="id"
-        filter={
-          <div className={styles.filter}>
+        toolbar={{
+          start: (
             <Search
               defaultValue={keyword}
               isClearable={Boolean(keyword)}
               placeholder={t('organization_details.search_user_placeholder')}
               onSearch={(value) => {
-                setKeyword(value);
-                setPage(1);
+                updateSearchParameters({ keyword: value, page: 1 });
               }}
               onClearSearch={() => {
-                setKeyword('');
-                setPage(1);
+                updateSearchParameters({ keyword: '', page: 1 });
               }}
             />
-            {!isReadOnly && (
-              <Button
-                size="large"
-                title={<DangerousRaw>{tAction('add', 'organization_details.member')}</DangerousRaw>}
-                type="primary"
-                icon={<Plus />}
-                onClick={() => {
-                  setIsModalOpen(true);
-                }}
-              />
-            )}
-          </div>
-        }
+          ),
+          end: !isReadOnly && (
+            <Button
+              size="large"
+              title={<DangerousRaw>{tAction('add', 'organization_details.member')}</DangerousRaw>}
+              type="primary"
+              icon={<Plus />}
+              onClick={() => {
+                setIsModalOpen(true);
+              }}
+            />
+          ),
+        }}
       />
       {userToBeEdited && (
         <EditOrganizationRolesModal

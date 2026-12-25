@@ -24,6 +24,7 @@ type FilterIssuableScopesOptions = {
   clientId: string;
   userId: string;
   organizationId?: string;
+  grantIssuedAt?: number;
   filterIndicator: string;
   roleScopes: ReadonlyArray<{ id: string; name: string }>;
   filterOptions?: ScopeFilterOptions;
@@ -37,6 +38,7 @@ type ResolveIssuableResourceScopesOptions = {
   userId: string | undefined;
   indicator: string;
   organizationId?: string;
+  grantIssuedAt?: number;
 };
 
 type ResolveIssuableOrganizationScopesOptions = {
@@ -101,6 +103,7 @@ const filterIssuableScopes = async ({
   clientId,
   userId,
   organizationId,
+  grantIssuedAt,
   filterIndicator,
   roleScopes,
   filterOptions = {},
@@ -125,19 +128,37 @@ const filterIssuableScopes = async ({
   );
   const scopeNames = allowedScopes.map(({ name }) => name);
 
-  // DEV: Incremental organization consent
-  if (!EnvSet.values.isDevFeaturesEnabled || !organizationId) {
+  // DEV: Incremental user and organization consent
+  if (!EnvSet.values.isDevFeaturesEnabled || scopeNames.length === 0) {
     return scopeNames;
   }
 
-  return filterByOrganizationConsent({
-    queries,
-    applicationId: clientId,
+  if (organizationId) {
+    return filterByOrganizationConsent({
+      queries,
+      applicationId: clientId,
+      userId,
+      organizationId,
+      indicator: filterIndicator,
+      scopeNames,
+    });
+  }
+
+  // Compare the Grant's creation time with the first user consent record so that consenting
+  // on another device doesn't change which scopes an older session gets on refresh.
+  const consent = await queries.applications.userConsentUsers.findConsent(
+    clientId,
     userId,
-    organizationId,
-    indicator: filterIndicator,
-    scopeNames,
-  });
+    grantIssuedAt
+  );
+
+  if (!consent) {
+    return scopeNames;
+  }
+
+  // The shared Grant can include scopes approved only for an organization.
+  const consentedScopes = new Set(consent.resourceScopes[filterIndicator]);
+  return scopeNames.filter((name) => consentedScopes.has(name));
 };
 
 /** Third-party apps and CIMD clients only; first-party callers use live role scopes directly. */
@@ -149,6 +170,7 @@ export const resolveIssuableResourceScopes = async ({
   userId,
   indicator,
   organizationId,
+  grantIssuedAt,
 }: ResolveIssuableResourceScopesOptions): Promise<string[]> => {
   // `ReservedResource.Organization` is a consent-only virtual indicator; real organization tokens
   // are issued via `resolveIssuableOrganizationScopes`.
@@ -171,6 +193,7 @@ export const resolveIssuableResourceScopes = async ({
     clientId,
     userId,
     organizationId,
+    grantIssuedAt,
     filterIndicator: indicator,
     roleScopes,
     filterOptions: organizationId

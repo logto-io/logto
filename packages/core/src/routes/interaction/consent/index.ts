@@ -1,5 +1,6 @@
 import { UserScope } from '@logto/core-kit';
 import {
+  approvedScopesGuard,
   type ConsentInfoResponse,
   consentInfoResponseGuard,
   Organizations,
@@ -17,19 +18,22 @@ import koaAppAccessControl from '#src/middleware/koa-app-access-control.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
-import { mergeResourceScopeRecords } from '#src/oidc/legacy-grant-rejection.js';
-import { isThirdPartyApplication } from '#src/oidc/resource.js';
+import {
+  isIncrementalConsentCandidate,
+  resolveIsThirdPartyApplication,
+} from '#src/oidc/resource.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
 
 import { interactionPrefix } from '../const.js';
 
 import { getConsentApplicationDisplayData } from './application-display.js';
-import { submitIncrementalOrganizationConsent } from './organization-consent-submit.js';
+import { submitThirdPartyConsent } from './organization-consent-submit.js';
 import {
   findLegacyRejectedResourceScopes,
   resolveOrganizationConsentInfo,
 } from './organization-consent.js';
+import { resolveUserConsentInfo } from './user-consent.js';
 import {
   buildResourceScopesToGrant,
   buildResourceScopesToReject,
@@ -40,6 +44,12 @@ import {
 
 const { InvalidClient, InvalidRedirectUri } = errors;
 
+const consentBodyGuard = z.object({
+  organizationIds: z.string().array().optional(),
+  organizationConsent: z.boolean().optional(),
+  approvedScopes: approvedScopesGuard.optional(),
+});
+
 export default function consentRoutes<T extends IRouterParamContext>(
   router: Router<unknown, WithInteractionDetailsContext<T>>,
   tenant: TenantContext
@@ -47,13 +57,15 @@ export default function consentRoutes<T extends IRouterParamContext>(
   const { provider, envSet, queries, libraries } = tenant;
   const consentPath = `${interactionPrefix}/consent`;
 
+  // DEV: Incremental organization consent
+  const body: z.ZodType<z.infer<typeof consentBodyGuard>> = EnvSet.values.isDevFeaturesEnabled
+    ? consentBodyGuard
+    : consentBodyGuard.omit({ approvedScopes: true });
+
   router.post(
     consentPath,
     koaGuard({
-      body: z.object({
-        organizationIds: z.string().array().optional(),
-        organizationConsent: z.boolean().optional(),
-      }),
+      body,
       status: [200, 400, 403, 422],
     }),
     koaAppAccessControl(envSet, libraries),
@@ -61,7 +73,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
       const {
         interactionDetails,
         guard: {
-          body: { organizationIds, organizationConsent },
+          body: { organizationIds, organizationConsent, approvedScopes },
         },
       } = ctx;
 
@@ -95,22 +107,21 @@ export default function consentRoutes<T extends IRouterParamContext>(
         missingOIDCScope,
       });
 
-      // DEV: Incremental organization consent
-      if (
-        EnvSet.values.isDevFeaturesEnabled &&
-        organizationConsent === true &&
-        !treatAsCimdClient &&
-        (await isThirdPartyApplication(queries, applicationId))
-      ) {
+      const isIncrementalConsentEnabled =
+        isIncrementalConsentCandidate(applicationId, treatAsCimdClient) &&
+        (await resolveIsThirdPartyApplication(queries, applicationId));
+
+      if (isIncrementalConsentEnabled) {
         ctx.body = {
-          redirectTo: await submitIncrementalOrganizationConsent({
+          redirectTo: await submitThirdPartyConsent({
             ctx,
             tenant,
             applicationId,
             userId,
             organizationIds,
+            organizationConsent,
+            approvedScopes,
             missingOIDCScope,
-            allMissingResourceScopes,
           }),
         };
 
@@ -300,17 +311,16 @@ export default function consentRoutes<T extends IRouterParamContext>(
         return { organizations: organizationsWithMissingResourceScopes };
       };
 
-      // DEV: Incremental organization consent
-      const isIncrementalOrganizationConsent =
-        EnvSet.values.isDevFeaturesEnabled && !treatAsCimdClient && isThirdParty;
+      const isIncrementalConsentEnabled =
+        isIncrementalConsentCandidate(clientId, treatAsCimdClient) && isThirdParty;
       // Show the requested scopes a pre-launch consent rejected as missing again; remove with
       // `#src/oidc/legacy-grant-rejection.js`.
-      const legacyRejectedResourceScopes = isIncrementalOrganizationConsent
+      const legacyRejectedResourceScopes = isIncrementalConsentEnabled
         ? await findLegacyRejectedResourceScopes(provider, interactionDetails)
         : {};
 
-      const [organizationConsentInfo, userInfo, missingResourceScopes] = await Promise.all([
-        isIncrementalOrganizationConsent
+      const [organizationConsentInfo, userInfo, userConsentInfo] = await Promise.all([
+        isIncrementalConsentEnabled
           ? resolveOrganizationConsentInfo({
               queries,
               libraries,
@@ -323,33 +333,27 @@ export default function consentRoutes<T extends IRouterParamContext>(
             })
           : resolveLegacyOrganizations(),
         queries.users.findUserById(accountId),
-        // The missingResourceScopes from the prompt details are from `getResourceServerInfo`,
-        // which contains resource scopes and organization resource scopes.
-        // We need to separate the organization resource scopes from the resource scopes.
-        // The "scopes" in `missingResourceScopes` do not have "id", so we have to rebuild the scopes list.
-        filterAndParseMissingResourceScopes({
-          resourceScopes: mergeResourceScopeRecords(
-            allMissingResourceScopes,
-            legacyRejectedResourceScopes
-          ),
-          envSet,
-          queries,
-          libraries,
+        resolveUserConsentInfo(tenant, {
           userId: accountId,
           applicationId: clientId,
+          isIncrementalConsentEnabled,
+          requestedScope: scope,
+          requestedResource: resource,
+          allMissingResourceScopes,
+          legacyRejectedResourceScopes,
         }),
       ]);
 
       ctx.body = {
         application,
         user: publicUserInfoGuard.parse(userInfo),
-        ...conditional(isIncrementalOrganizationConsent && { organizationConsent: true as const }),
+        ...conditional(isIncrementalConsentEnabled && { organizationConsent: true as const }),
         ...organizationConsentInfo,
+        ...userConsentInfo,
         // Filter out the OIDC scopes that are not needed for the consent page.
         missingOIDCScope: missingOIDCScope?.filter(
           (scope) => scope !== 'openid' && scope !== 'offline_access'
         ),
-        missingResourceScopes,
         // Device flow consent does not require a redirect_uri.
         redirectUri: typeof redirectUri === 'string' ? redirectUri : undefined,
       } satisfies ConsentInfoResponse;

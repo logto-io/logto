@@ -80,6 +80,8 @@ const user = {
   identity_not_exists_in_current_user:
     'Die angegebene Identität existiert nicht im aktuellen Benutzerkonto. Bitte verknüpfen Sie die Identität, bevor Sie fortfahren.',
   passkey_preferred: 'Erstelle einen Passkey, um deinen Anmeldevorgang zu vereinfachen.',
+  retention_requires_dev_tenant: 'Du kannst Benutzer nur in einem Entwicklungsmandanten behalten.',
+  retention_limit_exceeded: 'Du kannst pro Entwicklungsmandant bis zu {{limit}} Benutzer behalten.',
 };
 
 export default Object.freeze(user);

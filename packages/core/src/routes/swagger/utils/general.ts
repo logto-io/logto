@@ -44,6 +44,7 @@ const tagMap = new Map([
   ['saml', 'SAML applications auth flow'],
   ['one-time-tokens', 'One-time tokens'],
   ['custom-profile-fields', 'Custom profile fields'],
+  ['dev-retained-users', 'Users'],
   ['cimd', 'CIMD'],
 ]);
 
@@ -408,9 +409,8 @@ const removeDevFeatureSchemaProperty = (
  * (including the properties' `required` entries); when enabled, only the internal marker is
  * removed.
  *
- * Run this on the assembled document — markers may come either from supplements or from
- * `zodTypeToSwagger` on the base schema, so pruning supplements alone cannot remove dev-feature
- * properties from the base document.
+ * Run this on the assembled document — the base schema properties generated from the env-free
+ * zod guards carry no markers, so pruning supplements alone cannot remove them.
  */
 export const removeDevFeatureSchemaProperties = (value: unknown) => {
   if (Array.isArray(value)) {

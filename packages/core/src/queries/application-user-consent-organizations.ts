@@ -8,21 +8,15 @@ import {
   type ConsentedResourceScopes,
   type UserApplicationConsent,
 } from '@logto/schemas';
-import { deduplicate, type Nullable } from '@silverhand/essentials';
+import { deduplicate } from '@silverhand/essentials';
 import { sql, type CommonQueryMethods } from '@silverhand/slonik';
 
 import RelationQueries from '#src/utils/RelationQueries.js';
 import { conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
 
-const { table, fields } = convertToIdentifiers(ApplicationUserConsentOrganizations);
-const users = convertToIdentifiers(Users);
+import { lockUserQuery, mergeConsentedResourceScopes } from './application-user-consent-utils.js';
 
-const lockUserQuery = (userId: string) => sql`
-  select id
-  from ${users.table}
-  where ${users.fields.id} = ${userId}
-  for update
-`;
+const { table, fields } = convertToIdentifiers(ApplicationUserConsentOrganizations);
 
 export type ApplicationUserConsentOrganizationScopes = {
   resourceScopes: ConsentedResourceScopes;
@@ -37,11 +31,11 @@ type InsertApplicationUserConsentOrganization = {
 
 type ExistingConsentedScopes = Pick<
   ApplicationUserConsentOrganization,
-  'resourceScopes' | 'organizationScopes'
+  'organizationId' | 'resourceScopes' | 'organizationScopes'
 >;
 
 const mergeConsentedScopes = (
-  existing: Nullable<ExistingConsentedScopes>,
+  existing: ExistingConsentedScopes | undefined,
   incoming: ApplicationUserConsentOrganizationScopes,
   legacyNullFallback: ApplicationUserConsentOrganizationScopes
 ): ApplicationUserConsentOrganizationScopes => {
@@ -57,26 +51,10 @@ const mergeConsentedScopes = (
     ...incoming.organizationScopes,
   ]).toSorted();
 
-  const resourceIndicators = deduplicate([
-    ...Object.keys(baseResourceScopes),
-    ...Object.keys(incoming.resourceScopes),
-  ]);
-  const resourceScopes = Object.fromEntries(
-    resourceIndicators
-      .map(
-        (indicator) =>
-          [
-            indicator,
-            deduplicate([
-              ...(baseResourceScopes[indicator] ?? []),
-              ...(incoming.resourceScopes[indicator] ?? []),
-            ]).toSorted(),
-          ] as const
-      )
-      .filter(([, scopes]) => scopes.length > 0)
-  );
-
-  return { organizationScopes, resourceScopes };
+  return {
+    organizationScopes,
+    resourceScopes: mergeConsentedResourceScopes(baseResourceScopes, incoming.resourceScopes),
+  };
 };
 
 class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
@@ -176,30 +154,43 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     `);
   }
 
-  /** Insert or merge consented organization and API resource scopes for one relation, using `legacyNullFallback` as the merge base for legacy `(NULL, NULL)` rows. */
+  /** Merge each selected organization's scopes atomically, using the fallback only for legacy rows. */
   async upsertConsentedScopes(
-    data: InsertApplicationUserConsentOrganization,
+    data: Omit<InsertApplicationUserConsentOrganization, 'organizationId'> & {
+      organizationIds: readonly string[];
+    },
     legacyNullFallback: ApplicationUserConsentOrganizationScopes
   ) {
-    const { applicationId, userId, organizationId } = data;
+    const { applicationId, userId } = data;
+    const organizationIds = [...new Set(data.organizationIds)];
+
+    if (organizationIds.length === 0) {
+      return;
+    }
 
     return this.pool.transaction(async (transaction) => {
       await transaction.query(lockUserQuery(userId));
 
-      const existing = await transaction.maybeOne<ExistingConsentedScopes>(sql`
-        select ${fields.resourceScopes}, ${fields.organizationScopes}
+      const existing = await transaction.any<ExistingConsentedScopes>(sql`
+        select ${fields.organizationId}, ${fields.resourceScopes}, ${fields.organizationScopes}
         from ${table}
         where ${fields.applicationId} = ${applicationId}
         and ${fields.userId} = ${userId}
-        and ${fields.organizationId} = ${organizationId}
+        and ${fields.organizationId} = any(${sql.array(organizationIds, 'varchar')})
         for update
       `);
+      const byOrganization = new Map(existing.map((row) => [row.organizationId, row]));
+      const values = organizationIds.map((organizationId) => {
+        const { resourceScopes, organizationScopes } = mergeConsentedScopes(
+          byOrganization.get(organizationId),
+          data,
+          legacyNullFallback
+        );
 
-      const { resourceScopes, organizationScopes } = mergeConsentedScopes(
-        existing,
-        data,
-        legacyNullFallback
-      );
+        return sql`(${applicationId}, ${userId}, ${organizationId}, ${sql.jsonb(
+          resourceScopes
+        )}, ${sql.jsonb(organizationScopes)})`;
+      });
 
       await transaction.query(sql`
         insert into ${table} (
@@ -208,13 +199,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
           ${fields.organizationId},
           ${fields.resourceScopes},
           ${fields.organizationScopes}
-        ) values (
-          ${applicationId},
-          ${userId},
-          ${organizationId},
-          ${sql.jsonb(resourceScopes)},
-          ${sql.jsonb(organizationScopes)}
-        )
+        ) values ${sql.join(values, sql`, `)}
         on conflict (
           ${fields.tenantId},
           ${fields.applicationId},

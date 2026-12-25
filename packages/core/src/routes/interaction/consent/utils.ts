@@ -3,7 +3,7 @@ import { type MissingResourceScopes, type Scope, missingResourceScopesGuard } fr
 import { deduplicate } from '@silverhand/essentials';
 import { type Provider, errors } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
+import type { EnvSet } from '#src/env-set/index.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
 import { filterResourceScopesForTheCimdClient } from '#src/oidc/cimd/resource-scopes.js';
 import {
@@ -300,27 +300,6 @@ export const filterAndParseMissingResourceScopes = async ({
           }
 
           const isThirdPartyApp = await isThirdPartyApplication(queries, applicationId);
-
-          // Registered third-party apps list every personal API scope they enable regardless of
-          // global roles; token issuance still trims by roles.
-          // DEV: Incremental organization consent
-          if (
-            EnvSet.values.isDevFeaturesEnabled &&
-            isThirdPartyApp &&
-            !organizationId &&
-            !isReservedResource(resourceIndicator)
-          ) {
-            const enabledResources =
-              await libraries.applications.getApplicationUserConsentResourceScopes(applicationId);
-            const enabledScopeNames = new Set(
-              enabledResources
-                .find(({ resource }) => resource.indicator === resourceIndicator)
-                ?.scopes.map(({ name }) => name)
-            );
-
-            return [resourceIndicator, missingScopes.filter((name) => enabledScopeNames.has(name))];
-          }
-
           const scopes = await findRoleScopes();
 
           // Filter the scopes for the third-party application.

@@ -3,3 +3,8 @@
 .tokenStorage {
   margin-top: _.unit(6);
 }
+
+.mfaNotice {
+  color: var(--color-text-secondary);
+  font: var(--font-body-2);
+}

@@ -1,3 +1,4 @@
+import { type DemoAppsConfig } from '@logto/schemas';
 import { useEffect } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
@@ -8,24 +9,27 @@ import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { trySubmitSafe } from '@/utils/form';
 
 import ConformanceFormCard from './ConformanceFormCard';
+import DemoAppsFormCard from './DemoAppsFormCard';
 import SessionsFormCard from './SessionsFormCard';
 import SigningKeysFormCard from './SigningKeysFormCard';
 import { type OidcConfigFormData } from './types';
 
 type Props = {
   readonly data: OidcConfigFormData;
+  readonly onSaveDemoApps: (config: DemoAppsConfig) => Promise<boolean>;
   readonly onSaveSession: (session: OidcConfigFormData['session']) => Promise<number>;
   readonly onSaveConformance: (config: OidcConfigFormData['oidcConformance']) => Promise<boolean>;
 };
 
-function OidcConfigsForm({ data, onSaveSession, onSaveConformance }: Props) {
+function OidcConfigsForm({ data, onSaveSession, onSaveConformance, onSaveDemoApps }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const formMethods = useForm<OidcConfigFormData>({ defaultValues: data });
   const {
+    getFieldState,
     handleSubmit,
     reset,
     resetField,
-    formState: { dirtyFields, isDirty, isSubmitting },
+    formState: { defaultValues, isDirty, isSubmitting },
   } = formMethods;
 
   useEffect(() => {
@@ -40,14 +44,18 @@ function OidcConfigsForm({ data, onSaveSession, onSaveConformance }: Props) {
         return;
       }
 
-      // Each PATCH can succeed independently. Only mark the saved field as clean.
-      if (dirtyFields.session?.ttlInDays) {
+      // Each request can succeed independently. Only mark the saved field as clean.
+      if (getFieldState('session.ttlInDays').isDirty) {
         const ttlInDays = await onSaveSession(formData.session);
         resetField('session.ttlInDays', { defaultValue: ttlInDays });
       }
-      if (dirtyFields.oidcConformance?.updatedAtInSeconds) {
+      if (getFieldState('oidcConformance.updatedAtInSeconds').isDirty) {
         const updatedAtInSeconds = await onSaveConformance(formData.oidcConformance);
         resetField('oidcConformance.updatedAtInSeconds', { defaultValue: updatedAtInSeconds });
+      }
+      if (formData.demoApps && getFieldState('demoApps.enabled').isDirty) {
+        const enabled = await onSaveDemoApps(formData.demoApps);
+        resetField('demoApps.enabled', { defaultValue: enabled });
       }
       toast.success(t('general.saved'));
     })
@@ -64,6 +72,7 @@ function OidcConfigsForm({ data, onSaveSession, onSaveConformance }: Props) {
         <SessionsFormCard />
         <SigningKeysFormCard />
         <ConformanceFormCard />
+        {defaultValues?.demoApps && <DemoAppsFormCard />}
       </DetailsForm>
       <UnsavedChangesAlertModal hasUnsavedChanges={isDirty} />
     </FormProvider>

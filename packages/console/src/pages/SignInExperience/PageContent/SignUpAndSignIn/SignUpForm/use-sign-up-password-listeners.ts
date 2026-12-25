@@ -1,15 +1,19 @@
-import { MfaFactor, type SignInExperience, SignInIdentifier } from '@logto/schemas';
+import { SignInIdentifier, type SignInExperience } from '@logto/schemas';
 import { useEffect, useRef } from 'react';
 import { useFormContext, useWatch } from 'react-hook-form';
 
 import { type SignInExperienceForm } from '@/pages/SignInExperience/types';
 
+import { isSignUpVerificationRequired, isVerificationCodeDisabledByMfa } from '../utils';
+
 /**
  * This hook listens to the password field changes in the sign-up form,
  * and updates the sign-in methods accordingly.
  *
- * - if the password is enabled for sign-up, then it will be enabled for all sign-in methods.
- * - if the password is not required for sign-up, then verification code authentication method is required for email and phone sign-in methods.
+ * - If the password is enabled for sign-up, it is enabled for all sign-in methods.
+ * - If the password is disabled for sign-up, verification code authentication is required for the
+ *   email and phone sign-in methods used for sign-up. An identifier used by MFA stays off when it is
+ *   not used for sign-up.
  */
 const useSignUpPasswordListeners = (signInExperience: SignInExperience) => {
   const {
@@ -41,6 +45,8 @@ const useSignUpPasswordListeners = (signInExperience: SignInExperience) => {
       return;
     }
     const signInMethods = getValues('signIn.methods');
+    const signUpIdentifiers = getValues('signUp.identifiers').map(({ identifier }) => identifier);
+    const mfaFactors = signInExperience.mfa.factors;
 
     setValue(
       'signIn.methods',
@@ -51,12 +57,11 @@ const useSignUpPasswordListeners = (signInExperience: SignInExperience) => {
         }
 
         // Check if the identifier is already used in MFA factors
-        const mfaFactors = signInExperience.mfa.factors;
-        const disabledByMfa =
-          (method.identifier === SignInIdentifier.Email &&
-            mfaFactors.includes(MfaFactor.EmailVerificationCode)) ||
-          (method.identifier === SignInIdentifier.Phone &&
-            mfaFactors.includes(MfaFactor.PhoneVerificationCode));
+        const disabledByMfa = isVerificationCodeDisabledByMfa(method.identifier, mfaFactors);
+        const signUpVerificationRequired = isSignUpVerificationRequired(
+          method.identifier,
+          signUpIdentifiers
+        );
 
         return {
           ...method,
@@ -65,11 +70,12 @@ const useSignUpPasswordListeners = (signInExperience: SignInExperience) => {
           password: method.password || signUpPassword,
           // If password is not required for sign-up,
           // then verification code authentication method is required for email and phone sign-in methods
+          // used for sign-up. Do not force it on for an MFA identifier that is not used for sign-up.
           verificationCode: signUpPassword
             ? disabledByMfa
               ? false
               : method.verificationCode
-            : true,
+            : !(disabledByMfa && !signUpVerificationRequired),
         };
       }),
       {
@@ -86,7 +92,7 @@ const useSignUpPasswordListeners = (signInExperience: SignInExperience) => {
         void trigger('signIn.methods');
       }, 0);
     }
-  }, [getValues, setValue, signUpPassword, trigger]);
+  }, [getValues, setValue, signInExperience.mfa.factors, signUpPassword, trigger]);
 };
 
 export default useSignUpPasswordListeners;

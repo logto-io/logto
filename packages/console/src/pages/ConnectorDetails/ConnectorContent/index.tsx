@@ -1,8 +1,4 @@
-import {
-  ServiceConnector,
-  GoogleConnector,
-  ConnectorConfigFormItemType,
-} from '@logto/connector-kit';
+import { ServiceConnector, GoogleConnector } from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import type { ConnectorResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
@@ -27,7 +23,12 @@ import useApi from '@/hooks/use-api';
 import { useConnectorFormConfigParser } from '@/hooks/use-connector-form-config-parser';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import type { ConnectorFormType } from '@/types/connector';
-import { convertResponseToForm, getSocialConnectorSettings } from '@/utils/connector-form';
+import { formatVerificationLimits } from '@/utils/connector';
+import {
+  convertResponseToForm,
+  getSocialConnectorSettings,
+  isEmailSyncSwitch,
+} from '@/utils/connector-form';
 import { trySubmitSafe } from '@/utils/form';
 import { removeFalsyValues } from '@/utils/object';
 
@@ -43,7 +44,7 @@ type Props = {
 };
 
 function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Props) {
-  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const { t, i18n } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const api = useApi();
   const { mutate } = useSWRConfig();
   const { currentTenantId } = useContext(TenantsContext);
@@ -93,10 +94,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
         ...conditional(
           isSocialConnector &&
             mergedConfig.disableEmailSync === false &&
-            formItems?.some(
-              ({ key, type }) =>
-                key === 'disableEmailSync' && type === ConnectorConfigFormItemType.Switch
-            ) && { disableEmailSync: false }
+            formItems?.some(isEmailSyncSwitch) && { disableEmailSync: false }
         ),
       };
 
@@ -158,9 +156,23 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
   );
 
   if (isSmsServiceConnector) {
+    const { managedVerificationLimits } = connectorData;
+    const verificationLimits = managedVerificationLimits && (
+      <div>
+        {t(
+          'connectors.sms.verification_limits',
+          formatVerificationLimits(managedVerificationLimits, i18n.language)
+        )}
+      </div>
+    );
+
     return (
       <FormProvider {...methods}>
-        <SmsSummary key={currentTenantId} isDeleted={isDeleted}>
+        <SmsSummary
+          key={currentTenantId}
+          isDeleted={isDeleted}
+          verificationLimits={verificationLimits}
+        >
           {testConnectionCard}
         </SmsSummary>
       </FormProvider>
@@ -189,6 +201,8 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
             learnMoreLink={{ href: connectors }}
           >
             <BasicForm
+              formItems={formItems}
+              connectorFactoryId={connectorId}
               isStandard={isStandardConnector}
               isTokenStorageSupported={isTokenStorageSupported}
             />

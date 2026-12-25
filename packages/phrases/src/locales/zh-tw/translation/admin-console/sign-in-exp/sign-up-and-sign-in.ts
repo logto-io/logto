@@ -9,8 +9,8 @@ const sign_up_and_sign_in = {
   sign_up: {
     title: '註冊',
     sign_up_identifier: '註冊標誌',
-    identifier_description: '創建新帳戶時，所有選擇的註冊標誌都是必需的。',
-    sign_up_authentication: '註冊身分驗證設置',
+    identifier_description: '建立新帳戶時，所有選擇的註冊標誌都是必需的。',
+    sign_up_authentication: '註冊身分驗證設定',
     verification_tip: '用戶必須在註冊時通過輸入驗證碼來驗證你配置的電子郵件或手機號碼。',
     authentication_description: '在註冊時，你的使用者將必須完成所有勾選的任務。',
     set_a_password_option: '建立密碼',
@@ -26,7 +26,7 @@ const sign_up_and_sign_in = {
   },
   sign_in: {
     title: '登入',
-    sign_in_identifier_and_auth: '登入標誌和身分驗證設置',
+    sign_in_identifier_and_auth: '登入標誌和身分驗證設定',
     description: '使用者可以使用任何可用的選項進行登入。',
     add_sign_in_method: '新增登入方式',
     add_sign_up_method: '新增註冊方式',
@@ -51,9 +51,9 @@ const sign_up_and_sign_in = {
       go_to: '參考其他的社交連結器。',
     },
     settings_title: '社交登入體驗',
-    automatic_account_linking: '自動連結具有相同標識符的賬戶',
+    automatic_account_linking: '自動連結具有相同標識符的帳戶',
     automatic_account_linking_tip:
-      '啟用後，如果使用者使用新的社交身份登入，且有唯一一個賬戶的標識符（例如，郵件地址）與其相同，Logto 將自動連結這個社交身份到該賬戶。用戶不會被要求選擇是否連結賬戶。',
+      '啟用後，如果使用者使用新的社交身份登入，且有唯一一個帳戶的標識符（例如，郵件地址）與其相同，Logto 將自動連結這個社交身份到該帳戶。用戶不會被要求選擇是否連結帳戶。',
     required_sign_up_identifiers: '要求用戶提供缺失的註冊標識符',
     required_sign_up_identifiers_tip:
       '啟用後，通過社交提供者登入的用戶必須在完成登入前填寫任何缺失的註冊標識符（例如郵件）。\n\n如果禁用，用戶可以在不提供缺失標識符的情況下繼續，即使社交帳戶未同步它們。',
@@ -72,17 +72,17 @@ const sign_up_and_sign_in = {
   tip: {
     set_a_password: '啟用使用者名稱註冊，必須設定密碼。',
     verify_at_sign_up:
-      '目前我們僅支持經過驗證的郵件地址登入。如果沒有驗證，你的使用者信息中可能出現大量無效的電子郵件地址。',
-    password_auth: '因註冊設置啟用了使用者名稱密碼標誌。在使用者登入時，這個資訊是必填的。',
+      '目前我們僅支援經過驗證的郵件地址登入。如果沒有驗證，你的使用者資訊中可能出現大量無效的電子郵件地址。',
+    password_auth: '因註冊設定啟用了使用者名稱密碼標誌。在使用者登入時，這個資訊是必填的。',
     verification_code_auth:
-      '因註冊設置啟用了驗證碼標誌，驗證碼屬於使用者必選項，啟用密碼註冊後，你可以選擇關閉驗證碼登入。',
+      '因註冊設定啟用了驗證碼標誌，驗證碼屬於使用者必選項，啟用密碼註冊後，你可以選擇關閉驗證碼登入。',
     email_mfa_enabled:
       '郵件驗證碼已啟用作為多因素驗證 (MFA)，因此不能重用作為主要登入方式以確保安全。',
     phone_mfa_enabled:
       '手機驗證碼已啟用作為多因素驗證 (MFA)，因此不能重用作為主要登入方式以確保安全。',
-    delete_sign_in_method: '因註冊設置啟用了{{identifier}}標誌。在使用者登入時，這些資訊是必填的。',
+    delete_sign_in_method: '因註冊設定啟用了{{identifier}}標誌。在使用者登入時，這些資訊是必填的。',
     password_disabled_notification:
-      '用於使用者名稱註冊的"設置密碼"選項已被禁用，可能會阻止使用者登入。確認後繼續保存。',
+      '用於使用者名稱註冊的"建立密碼"選項已被禁用，可能會阻止使用者登入。確認後繼續保存。',
   },
   advanced_options: {
     title: '進階選項',
@@ -101,10 +101,10 @@ const sign_up_and_sign_in = {
       '開啟後，SSO 連接器名稱和標誌會在電子郵件網域相符前包含在公開登入設定中。關閉後，僅在相符後顯示。',
     enable_user_registration: '啟用使用者註冊',
     enable_user_registration_description:
-      '啟用或禁止使用者註冊。禁用後，管理員仍然可以新增使用者，但無法透過登入界面建立帳戶。',
+      '啟用或禁止使用者註冊。禁用後，管理員仍然可以新增使用者，但無法透過登入介面建立帳戶。',
     unknown_session_redirect_url: '未知會話重定向 URL',
     unknown_session_redirect_url_tip:
-      '有時，Logto 可能無法識別使用者在登入頁面的會話，例如當會話過期或使用者收藏或分享登入連結時。預設情況下，會出現 "unknown session" 404 錯誤。為了增強使用者體驗，請設置一個回退 URL，將使用者重定向回你的應用程式並重新開始身分驗證。',
+      '有時，Logto 可能無法識別使用者在登入頁面的會話，例如當會話過期或使用者收藏或分享登入連結時。預設情況下，會出現 "unknown session" 404 錯誤。為了增強使用者體驗，請設定一個回退 URL，將使用者重定向回你的應用程式並重新開始身分驗證。',
   },
   username_policy: {
     title: '使用者名稱政策',

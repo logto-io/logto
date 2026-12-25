@@ -7,8 +7,8 @@ import { updateSignInExperience } from '#src/api/sign-in-experience.js';
 import { SsoConnectorApi } from '#src/api/sso-connector.js';
 import { initExperienceClient } from '#src/helpers/client.js';
 import {
-  successfullyCreateEnterpriseSsoVerification,
-  successfullyVerifyEnterpriseSsoAuthorization,
+  identifyWithEnterpriseSso,
+  verifyWithEnterpriseSso,
 } from '#src/helpers/experience/enterprise-sso-verification.js';
 import {
   identifyUserWithUsernamePassword,
@@ -21,7 +21,7 @@ import {
   resetMfaSettings,
 } from '#src/helpers/sign-in-experience.js';
 import { generateNewUserProfile, UserApiTest } from '#src/helpers/user.js';
-import { generateEmail } from '#src/utils.js';
+import { devFeatureTest, generateEmail } from '#src/utils.js';
 
 const domain = 'mfa-gate-record-binding.com';
 
@@ -30,8 +30,11 @@ describe('the MFA exemption of a first-factor record is bound to the account it 
   const userApi = new UserApiTest();
 
   /** The SSO identity of an account of its own, not of the account being signed in. */
-  const ssoAccountSub = generateStandardId();
-  const ssoAccountEmail = generateEmail(domain);
+  const ssoAccountIdentity = {
+    sub: generateStandardId(),
+    email: generateEmail(domain),
+    email_verified: true,
+  };
   // eslint-disable-next-line @silverhand/fp/no-let -- Assigned once the SSO account is provisioned.
   let ssoAccountUserId = '';
 
@@ -45,23 +48,10 @@ describe('the MFA exemption of a first-factor record is bound to the account it 
     return id;
   };
 
-  /** Verify an SSO assertion into the interaction without identifying anyone with it. */
   const verifySsoAuthorization = async (
-    client: Awaited<ReturnType<typeof initExperienceClient>>
-  ) => {
-    const { verificationId } = await successfullyCreateEnterpriseSsoVerification(
-      client,
-      connectorId(),
-      { redirectUri: 'http://foo.dev/callback', state: 'foo_state' }
-    );
-
-    await successfullyVerifyEnterpriseSsoAuthorization(client, connectorId(), {
-      verificationId,
-      connectorData: { sub: ssoAccountSub, email: ssoAccountEmail, email_verified: true },
-    });
-
-    return verificationId;
-  };
+    client: Awaited<ReturnType<typeof initExperienceClient>>,
+    identity = ssoAccountIdentity
+  ) => verifyWithEnterpriseSso(client, connectorId(), identity);
 
   const createUserWithTotp = async () => {
     const { username, password } = generateNewUserProfile({ username: true, password: true });
@@ -81,11 +71,7 @@ describe('the MFA exemption of a first-factor record is bound to the account it 
     await updateSignInExperience({ singleSignOnEnabled: true });
     // Provision the SSO account, so that the assertion identifies an account that does exist.
     // eslint-disable-next-line @silverhand/fp/no-mutation -- Assigned once, see the declaration.
-    ssoAccountUserId = await signInWithEnterpriseSso(
-      connectorId(),
-      { sub: ssoAccountSub, email: ssoAccountEmail, email_verified: true },
-      true
-    );
+    ssoAccountUserId = await signInWithEnterpriseSso(connectorId(), ssoAccountIdentity, true);
     await enableMandatoryMfaWithTotp();
   });
 
@@ -155,6 +141,40 @@ describe('the MFA exemption of a first-factor record is bound to the account it 
       code: 'session.mfa.require_mfa_verification',
       status: 403,
     });
+  });
+
+  devFeatureTest.describe('a connector with bypass on replaces one with bypass off', () => {
+    const mfaRequired = { code: 'session.mfa.require_mfa_verification', status: 403 };
+
+    it.each([{ linked: true }, { linked: false }])(
+      'should require MFA verification, identity already linked: $linked',
+      async ({ linked }) => {
+        const { id: strictConnectorId } = await ssoConnectorApi.createMockOidcConnector(
+          [domain],
+          undefined,
+          undefined,
+          false
+        );
+        const primaryEmail = generateEmail(domain);
+        const { id: userId } = await userApi.create({ primaryEmail });
+        const identity = { sub: generateStandardId(), email: primaryEmail, email_verified: true };
+
+        if (linked) {
+          await resetMfaSettings();
+          await signInWithEnterpriseSso(strictConnectorId, identity);
+          await enableMandatoryMfaWithTotp();
+        }
+        await createUserMfaVerification(userId, MfaFactor.TOTP);
+
+        const client = await initExperienceClient();
+        await identifyWithEnterpriseSso(client, strictConnectorId, identity);
+        const verificationId = await verifySsoAuthorization(client, identity);
+        await expectRejects(client.submitInteraction(), mfaRequired);
+
+        await client.identifyUser({ verificationId });
+        await expectRejects(client.submitInteraction(), mfaRequired);
+      }
+    );
   });
 
   it('should require an enrolled MFA factor when the record identified nobody', async () => {

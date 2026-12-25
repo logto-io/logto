@@ -11,7 +11,6 @@ import {
   demoAppApplicationId,
 } from '@logto/schemas';
 
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 
 import {
@@ -193,8 +192,6 @@ describe('validateMetadata', () => {
   });
 
   describe('grantTtlInDays', () => {
-    afterEach(resetDevFeaturesEnabled);
-
     it.each([1, 180, 365])('accepts valid integer %s', (value) => {
       expect(() => {
         validateCustomClientMetadata('grantTtlInDays', value);
@@ -205,14 +202,6 @@ describe('validateMetadata', () => {
       expect(() => {
         validateCustomClientMetadata('grantTtlInDays', value);
       }).toThrow();
-    });
-
-    it('accepts persisted grantTtlInDays when dev features are disabled', () => {
-      setDevFeaturesEnabled(false);
-
-      expect(() => {
-        validateCustomClientMetadata('grantTtlInDays', 30);
-      }).not.toThrow();
     });
   });
 });

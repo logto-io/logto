@@ -19,6 +19,7 @@ const tenants = {
     ready: '就绪',
     paused: '每日限额为 $0，短信发送已暂停。',
     limit_reached: '已达到短信每日限额。',
+    limit_too_low: '每日限额低于一条短信的单价（{{price}}）。请将限额设为至少 {{minimum}}。',
     reset: '每天 {{time}} 重置',
     available_today: '今日可用 {{amount}}',
     balance_only: '消费金额不能超过可用余额。',
@@ -26,8 +27,6 @@ const tenants = {
     balance_description: '用于内置短信服务的预付额度。付费购买的额度不会过期。',
     top_up: '充值',
     amount: '充值额度（USD）',
-    platform_fee: '平台服务费',
-    total: '税前总额',
     checkout: '继续付款',
     amount_error: '请输入 {{min}} 至 {{max}} 之间的金额，最多保留两位小数。',
     checkout_pending: '付款可能仍在处理中。付款确认后，您的余额将会更新。',
@@ -40,18 +39,18 @@ const tenants = {
     limit_error: '请输入非负金额，最多保留两位小数。',
     countries: '允许发送短信的国家',
     countries_description:
-      '短信只能发送至所选国家。短信按服务商受理的条数计费，费用包括 Twilio Verify 验证费和运营商短信费，均按成本收取。未送达的短信不予退款。',
+      '短信只能发送至所选国家。短信按服务商受理的条数计费，费用包括 Twilio Verify 验证费和运营商短信费，均按成本收取。如果验证码未通过验证，Twilio Verify 验证费将会退还。运营商短信费不予退还。',
     country: '国家或地区',
     rate: '单价（USD）',
     unsupported: '不支持',
     view_pricing: '查看支持的国家和地区及价格',
     pricing: '短信覆盖范围和价格',
     pricing_description:
-      'Pro 和 Enterprise 套餐可使用短信服务。短信按服务商受理的条数计费，费用包括 Twilio Verify 验证费和运营商短信费，均按成本收取。配置后需启用目标国家或地区。',
-    pricing_example:
-      '最低充值金额为 {{minimum}}。例如，充值 {{credit}} 可获得等额点数，另加 {{fee}} 平台费，税前共支付 {{total}}。',
+      'Pro 和 Enterprise 套餐可使用短信服务。短信按服务商受理的条数计费，费用包括 Twilio Verify 验证费和运营商短信费，均按成本收取。如果验证码未通过验证，Twilio Verify 验证费将会退还。配置后需启用目标国家或地区。',
+    minimum_top_up: '最低充值金额为 {{minimum}}。',
     search_countries: '搜索国家、地区或电话区号',
     enabled_count: '已启用 {{total}} 个',
+    enabled_count_unsaved: '已启用 {{total}} 个（未保存）',
     no_matching_country: '没有匹配的国家或地区',
     no_longer_supported: '已不再支持 {{country}}，请移除后再保存。',
     no_countries: '发送短信前，请至少启用一个国家。',
@@ -214,6 +213,8 @@ const tenants = {
     title: '删除租户',
     description_line1:
       '您确定要删除您的租户 "<span>{{name}}</span>" 以及环境后缀标签 "<span>{{tag}}</span>" 吗？此操作无法撤销，将永久删除您的所有数据和租户信息。',
+    messaging_credits:
+      '您的消息服务余额还有 {{balance}} USD。删除租户后，您将无法在控制台中使用余额或查看发票。余额不会自动退还，如需退款，请在删除前<supportLink>联系支持团队</supportLink>。请先<invoiceLink>保存发票</invoiceLink>。',
     description_line2:
       '在删除租户之前，也许我们可以帮助您。<span><a>通过电子邮件与我们联系</a></span>',
     description_line3: '如果您确定要继续，请输入租户名称 "<span>{{name}}</span>" 确认。',
