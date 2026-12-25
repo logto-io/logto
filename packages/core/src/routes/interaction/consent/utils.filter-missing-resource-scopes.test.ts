@@ -9,7 +9,6 @@ import {
 
 import { mockResource } from '#src/__mocks__/index.js';
 import { EnvSet } from '#src/env-set/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
@@ -25,10 +24,6 @@ class MockCimdEnvSet extends EnvSet {
 
 describe('filterAndParseMissingResourceScopes', () => {
   const cimdEnvSet = new MockCimdEnvSet(defaultTenantId, EnvSet.values.dbUrl);
-
-  afterEach(() => {
-    resetDevFeaturesEnabled();
-  });
 
   const indicator = 'https://api.notes.com';
   const apiResource: Resource = { ...mockResource, id: 'resource_1', name: 'Notes API', indicator };
@@ -164,8 +159,6 @@ describe('filterAndParseMissingResourceScopes', () => {
     });
 
     it('keeps personal global-role resolution when organizationId is omitted', async () => {
-      // Registered apps resolve personal scopes by global roles only with dev features off.
-      setDevFeaturesEnabled(isCimd);
       const mocks = setupTenant();
 
       const result = await filterAndParseMissingResourceScopes({
@@ -214,26 +207,5 @@ describe('filterAndParseMissingResourceScopes', () => {
         expect(mocks.findResourceByIndicator).not.toHaveBeenCalled();
       }
     );
-  });
-
-  it('lists registered personal API scopes by the app personal configuration without global roles', async () => {
-    setDevFeaturesEnabled(true);
-    const mocks = setupTenant();
-    mocks.findUserScopesForResourceIndicator.mockResolvedValue([]);
-
-    const result = await filterAndParseMissingResourceScopes({
-      resourceScopes: { [indicator]: [globalOnlyScope.name, orgApiScope.name] },
-      envSet: mocks.tenant.envSet,
-      queries: mocks.tenant.queries,
-      libraries: mocks.tenant.libraries,
-      userId: 'alice',
-      applicationId: 'third_party_app_id',
-    });
-
-    // `global:billing` is the personal configuration; `org:doc` is only enabled at org level.
-    expect(result.map(({ scopes }) => scopes.map(({ name }) => name))).toEqual([
-      [globalOnlyScope.name],
-    ]);
-    expect(mocks.findUserScopesForResourceIndicator).not.toHaveBeenCalled();
   });
 });

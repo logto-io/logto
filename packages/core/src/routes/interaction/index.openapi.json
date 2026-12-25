@@ -13,9 +13,13 @@
             "application/json": {
               "schema": {
                 "properties": {
+                  "organizationConsent": {
+                    "x-logto-dev-feature": true,
+                    "description": "Set to true when the consent response includes organizationConsent. Custom pages that omit this field may select zero or more organizations. Logto updates approvals only for the organizations in organizationIds. Include the requested organization_id to approve new scopes for it. If the organization has no prior approval and is omitted, sign-in completes without granting access to it. The next request for it requires consent."
+                  },
                   "approvedScopes": {
                     "x-logto-dev-feature": true,
-                    "description": "When organizationConsent is true, limit approvals to the scopes shown in each section. An empty map approves no scopes for that section. Without these lists, Logto grants the requested scopes the application still allows and clears prior rejections of those scopes. Custom pages that omit organizationConsent may select zero or more organizations. Logto merges organization approvals only for the submitted organizationIds. Omitting an unapproved organization_id allows sign-in without granting access to that organization. The next request for it requires consent.",
+                    "description": "When organizationConsent is true, limit approvals to the scopes shown in each section. An empty map approves no scopes for that section. Without these lists, Logto grants the requested scopes the application still allows and clears prior rejections of those scopes.",
                     "properties": {
                       "user": {
                         "description": "Submit both missing and previously approved user-level API scopes by resource indicator. Logto saves only scopes requested for that resource and still enabled for user access, even if the session Grant already includes them through an organization. These approvals apply across sessions. Exclude OIDC and organization scopes."
