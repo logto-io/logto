@@ -187,6 +187,30 @@ const tenants = {
       'Masz dostęp tylko do odczytu do tego najemcy. Poproś administratora najemcy, jeśli musisz wprowadzić zmiany.',
     hidden: 'Ukryte dla przeglądających',
   },
+  linked_tenant: {
+    development: 'Powiązany najemca deweloperski',
+    production: 'Powiązany najemca produkcyjny',
+    placeholder: 'Wybierz najemcę deweloperskiego',
+    description:
+      'U powiązanego najemcy deweloperskiego możesz zachować do 10 użytkowników testowych na dłużej niż 90 dni.',
+    dev_description:
+      'Ten najemca jest powiązany z najemcą produkcyjnym i może zachować do 10 użytkowników testowych na dłużej niż 90 dni.',
+    free_description: 'Powiązanie najemcy deweloperskiego wymaga planu Pro lub Enterprise.',
+    link: 'Powiąż najemcę',
+    unlink: 'Usuń powiązanie',
+    no_tenants:
+      'Brak dostępnych najemców. Musisz być administratorem niepowiązanego najemcy deweloperskiego.',
+    unlink_title: 'Usunąć powiązanie między {{devTenant}} a {{tenant}}?',
+    unlink_warning:
+      'Podczas następnego zaplanowanego czyszczenia Logto Cloud usunie z {{tenant}} wszystkie konta użytkowników utworzone ponad 90 dni temu.',
+    convert:
+      '{{devTenant}} to najemca deweloperski powiązany z {{tenant}}. Po udanej konwersji powiązanie zostanie automatycznie usunięte, a wszyscy użytkownicy pozostaną w {{devTenant}}.',
+    cancel:
+      'Po zakończeniu subskrypcji powiązanie z najemcą deweloperskim zostanie automatycznie usunięte.',
+    delete_dev: 'Usunięcie tego najemcy automatycznie usunie powiązanie z {{tenant}}.',
+    delete_production:
+      'Usunięcie tego najemcy automatycznie usunie powiązanie z najemcą deweloperskim.',
+  },
   deletion_card: {
     title: 'USUWANIE',
     tenant_deletion: 'Usuń najemcę',

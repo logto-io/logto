@@ -188,6 +188,31 @@ const tenants = {
       'Vous avez un accès en lecture seule à ce locataire. Demandez à un administrateur du locataire si vous devez effectuer des modifications.',
     hidden: 'Masqué pour les lecteurs',
   },
+  linked_tenant: {
+    development: 'Locataire de développement associé',
+    production: 'Locataire de production associé',
+    placeholder: 'Sélectionner un locataire de développement',
+    description:
+      'Vous pouvez conserver jusqu’à 10 utilisateurs de test pendant plus de 90 jours dans le locataire de développement associé.',
+    dev_description:
+      'Ce locataire est associé à un locataire de production et peut conserver jusqu’à 10 utilisateurs de test pendant plus de 90 jours.',
+    free_description:
+      'L’association d’un locataire de développement nécessite un forfait Pro ou Enterprise.',
+    link: 'Associer un locataire',
+    unlink: 'Dissocier',
+    no_tenants:
+      'Aucun locataire disponible. Vous devez administrer un locataire de développement qui n’est pas encore associé.',
+    unlink_title: 'Dissocier {{devTenant}} de {{tenant}} ?',
+    unlink_warning:
+      'Lors du prochain nettoyage planifié, Logto Cloud supprimera tous les comptes utilisateur de {{tenant}} créés il y a plus de 90 jours.',
+    convert:
+      '{{devTenant}} est le locataire de développement associé à {{tenant}}. Une fois la conversion réussie, l’association prend fin automatiquement et tous les utilisateurs restent dans {{devTenant}}.',
+    cancel:
+      'À la fin de votre abonnement, le locataire de développement sera automatiquement dissocié.',
+    delete_dev: 'La suppression de ce locataire le dissociera automatiquement de {{tenant}}.',
+    delete_production:
+      'La suppression de ce locataire dissociera automatiquement le locataire de développement.',
+  },
   deletion_card: {
     title: 'SUPPRIMER',
     tenant_deletion: 'Supprimer le locataire',

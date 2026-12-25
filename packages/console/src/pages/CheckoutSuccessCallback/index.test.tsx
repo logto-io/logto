@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import useSWR from 'swr';
 
 import { checkoutStateQueryKey } from '@/consts/subscriptions';
+import type { EnvTestUtils } from '@/test-utils/env';
 import { clearLocalCheckoutSession } from '@/utils/checkout';
 
 import CheckoutSuccessCallback from '.';
@@ -14,6 +15,7 @@ const mockMutateSubscription = jest.fn();
 const mockToastSuccess = jest.fn();
 const mockToastError = jest.fn();
 
+jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('swr', () => ({
   __esModule: true,
   default: jest.fn(),

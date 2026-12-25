@@ -185,6 +185,30 @@ const tenants = {
       'Bu kiracıya yalnızca görüntüleme erişiminiz var. Değişiklik yapmanız gerekiyorsa bir kiracı yöneticisine başvurun.',
     hidden: 'Görüntüleyicilerden gizli',
   },
+  linked_tenant: {
+    development: 'Bağlı geliştirme kiracısı',
+    production: 'Bağlı üretim kiracısı',
+    placeholder: 'Bir geliştirme kiracısı seçin',
+    description:
+      'Bağlı geliştirme kiracısında en fazla 10 test kullanıcısını 90 günden uzun süre saklayabilirsiniz.',
+    dev_description:
+      'Bu kiracı bir üretim kiracısına bağlıdır ve en fazla 10 test kullanıcısını 90 günden uzun süre saklayabilir.',
+    free_description: 'Bir geliştirme kiracısını bağlamak için Pro veya Enterprise planı gerekir.',
+    link: 'Kiracıyı bağla',
+    unlink: 'Bağlantıyı kaldır',
+    no_tenants:
+      'Kullanılabilir kiracı yok. Henüz bağlanmamış bir geliştirme kiracısının yöneticisi olmanız gerekir.',
+    unlink_title: '{{devTenant}} ile {{tenant}} arasındaki bağlantı kaldırılsın mı?',
+    unlink_warning:
+      'Logto Cloud bir sonraki planlı temizlikte {{tenant}} içindeki 90 günden eski tüm kullanıcı hesaplarını silecek.',
+    convert:
+      '{{devTenant}}, {{tenant}} ile bağlantılı geliştirme kiracısıdır. Dönüştürme başarıyla tamamlandığında bağlantı otomatik olarak kaldırılır ve tüm kullanıcılar {{devTenant}} içinde kalır.',
+    cancel:
+      'Aboneliğiniz sona erdiğinde geliştirme kiracısıyla bağlantı otomatik olarak kaldırılır.',
+    delete_dev: 'Bu kiracıyı sildiğinizde {{tenant}} ile bağlantısı otomatik olarak kaldırılır.',
+    delete_production:
+      'Bu kiracıyı sildiğinizde geliştirme kiracısıyla bağlantısı otomatik olarak kaldırılır.',
+  },
   deletion_card: {
     title: 'SİL',
     tenant_deletion: 'Kiracıyı Sil',

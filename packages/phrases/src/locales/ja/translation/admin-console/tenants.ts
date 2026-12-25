@@ -183,6 +183,28 @@ const tenants = {
       'このテナントへのアクセスは閲覧のみです。変更が必要な場合は、テナント管理者に依頼してください。',
     hidden: '閲覧者には非表示',
   },
+  linked_tenant: {
+    development: '連携する開発テナント',
+    production: 'リンクされた本番テナント',
+    placeholder: '開発テナントを選択',
+    description:
+      '連携した開発テナントでは、最大 10 人のテストユーザーを 90 日を超えて保持できます。',
+    dev_description:
+      'このテナントは本番テナントにリンクされているため、最大 10 人のテストユーザーを 90 日を超えて保持できます。',
+    free_description: '開発テナントをリンクするには、Pro または Enterprise プランが必要です。',
+    link: 'テナントをリンク',
+    unlink: 'リンクを解除',
+    no_tenants:
+      '選択できるテナントがありません。リンクできるのは、あなたが管理者で、まだリンクされていない開発テナントのみです。',
+    unlink_title: '{{devTenant}} と {{tenant}} のリンクを解除しますか？',
+    unlink_warning:
+      'Logto Cloud は次回の定期クリーンアップで、{{tenant}} 内の作成から 90 日を超えたすべてのユーザーアカウントを削除します。',
+    convert:
+      '{{devTenant}} は {{tenant}} と連携している開発テナントです。変換が成功するとリンクは自動的に解除され、{{devTenant}} のすべてのユーザーは保持されます。',
+    cancel: 'サブスクリプションが終了すると、開発テナントとのリンクは自動的に解除されます。',
+    delete_dev: 'このテナントを削除すると、{{tenant}} とのリンクは自動的に解除されます。',
+    delete_production: 'このテナントを削除すると、開発テナントとのリンクは自動的に解除されます。',
+  },
   deletion_card: {
     title: '削除',
     tenant_deletion: 'テナントの削除',

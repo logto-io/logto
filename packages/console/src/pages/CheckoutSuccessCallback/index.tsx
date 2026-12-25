@@ -1,4 +1,4 @@
-import { conditional, conditionalString } from '@silverhand/essentials';
+import { conditional, conditionalString, trySafe } from '@silverhand/essentials';
 import { useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { Trans, useTranslation } from 'react-i18next';
@@ -6,10 +6,11 @@ import { Navigate, useLocation } from 'react-router-dom';
 import { useTimer } from 'react-timer-hook';
 import useSWR from 'swr';
 
-import { useCloudApi } from '@/cloud/hooks/use-cloud-api';
+import { toastResponseError, useCloudApi } from '@/cloud/hooks/use-cloud-api';
 import AppLoading from '@/components/AppLoading';
 import { GtagConversionId, reportToGoogle } from '@/components/Conversion/utils';
 import SkuName from '@/components/SkuName';
+import { isTenantLinkingEnabled } from '@/consts/env';
 import { checkoutStateQueryKey } from '@/consts/subscriptions';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
@@ -29,7 +30,16 @@ function CheckoutSuccessCallback() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console.subscription' });
   const { navigate } = useTenantPathname();
   const cloudApi = useCloudApi({ hideErrorToast: true });
-  const { currentTenantId, navigateTenant, updateTenant } = useContext(TenantsContext);
+  const {
+    currentTenantId,
+    currentTenant,
+    isDevTenant,
+    navigateTenant,
+    updateTenant,
+    resetTenants,
+  } = useContext(TenantsContext);
+  const isLinkedDevTenant =
+    isTenantLinkingEnabled && isDevTenant && Boolean(currentTenant?.linkedTenant);
   const { onCurrentSubscriptionUpdated } = useContext(SubscriptionDataContext);
   const { search } = useLocation();
   const checkoutState = new URLSearchParams(search).get(checkoutStateQueryKey);
@@ -112,6 +122,12 @@ function CheckoutSuccessCallback() {
 
       // If the tenant is the current tenant, navigate to the callback page
       if (checkoutTenantId === currentTenantId) {
+        // The tenant list may have loaded before Cloud finished the conversion.
+        if (isLinkedDevTenant) {
+          void trySafe(async () => {
+            resetTenants(await cloudApi.get('/api/tenants'));
+          }, toastResponseError);
+        }
         void navigate(conditional(callbackPage) ?? consoleHomePage, { replace: true });
         return;
       }
@@ -124,12 +140,15 @@ function CheckoutSuccessCallback() {
     callbackPage,
     checkoutSkuId,
     checkoutTenantId,
+    cloudApi,
     currentTenantId,
     isCheckoutSuccessful,
     isDowngrade,
+    isLinkedDevTenant,
     navigate,
     navigateTenant,
     onCurrentSubscriptionUpdated,
+    resetTenants,
     t,
     tenantSubscription,
     updateTenant,
