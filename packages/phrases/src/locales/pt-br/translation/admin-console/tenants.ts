@@ -191,6 +191,7 @@ const tenants = {
   linked_tenant: {
     development: 'Locatário de desenvolvimento associado',
     production: 'Locatário de produção vinculado',
+    placeholder: 'Selecione um locatário de desenvolvimento',
     description:
       'Você pode manter até 10 usuários de teste no locatário de desenvolvimento associado por mais de 90 dias.',
     dev_description:

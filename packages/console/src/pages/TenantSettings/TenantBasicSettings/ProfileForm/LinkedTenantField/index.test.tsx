@@ -98,7 +98,7 @@ it('links an eligible cross-region tenant and lets its admin unlink from the oth
   ]);
   const link = 'admin_console.tenants.linked_tenant.link';
   const unlink = 'admin_console.tenants.linked_tenant.unlink';
-  fireEvent.click(screen.getByText('admin_console.general.select'));
+  fireEvent.click(screen.getByText('admin_console.tenants.linked_tenant.placeholder'));
   expect(screen.getByRole('menuitem').textContent).toContain('JP');
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Sand' } });
   fireEvent.click(screen.getByRole('menuitem'));
@@ -143,7 +143,9 @@ it.each([
   },
 ])('disables linking on $planId and explains $reason', ({ planId, candidate, reason }) => {
   renderSettings([{ ...pro, subscription: { ...pro.subscription, planId } }, candidate]);
-  const select = screen.getByRole('button', { name: 'admin_console.general.select' });
+  const select = screen.getByRole('button', {
+    name: 'admin_console.tenants.linked_tenant.placeholder',
+  });
   expect(select.getAttribute('aria-disabled')).toBe('true');
   expect(
     screen

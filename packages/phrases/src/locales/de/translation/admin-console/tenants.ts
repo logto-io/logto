@@ -192,6 +192,7 @@ const tenants = {
   linked_tenant: {
     development: 'Zugehöriger Entwicklungsmandant',
     production: 'Verknüpfter Produktionsmandant',
+    placeholder: 'Entwicklungsmandanten auswählen',
     description:
       'Im zugehörigen Entwicklungsmandanten kannst du bis zu 10 Testnutzer länger als 90 Tage behalten.',
     dev_description:

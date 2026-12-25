@@ -12,6 +12,10 @@
   min-width: 0;
 }
 
+.placeholder {
+  color: var(--color-placeholder);
+}
+
 .linked {
   justify-content: space-between;
   border: 1px solid var(--color-divider);

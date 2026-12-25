@@ -179,6 +179,7 @@ const tenants = {
   linked_tenant: {
     development: 'مستأجر التطوير المرافق',
     production: 'مستأجر الإنتاج المرتبط',
+    placeholder: 'اختر مستأجر تطوير',
     description:
       'يمكنك الاحتفاظ بما يصل إلى 10 مستخدمين تجريبيين في مستأجر التطوير المرافق لأكثر من 90 يومًا.',
     dev_description:

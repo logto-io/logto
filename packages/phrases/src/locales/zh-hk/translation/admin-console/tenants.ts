@@ -171,6 +171,7 @@ const tenants = {
   linked_tenant: {
     development: '關聯開發租戶',
     production: '關聯生產租戶',
+    placeholder: '選擇開發租戶',
     description: '關聯開發租戶中最多可保留 10 個測試用戶，不受 90 天清理規則限制。',
     dev_description: '此租戶已關聯生產租戶，最多可保留 10 個測試用戶，不受 90 天清理規則限制。',
     free_description: '關聯開發租戶需要 Pro 或 Enterprise 計劃。',

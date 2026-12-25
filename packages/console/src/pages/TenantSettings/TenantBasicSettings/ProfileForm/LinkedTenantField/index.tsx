@@ -147,7 +147,9 @@ function LinkedTenantField() {
           className={styles.select}
           options={options}
           value={field.value}
-          placeholder={t('general.select')}
+          placeholder={
+            <span className={styles.placeholder}>{t('tenants.linked_tenant.placeholder')}</span>
+          }
           isReadOnly={!canManageTenant || options.length === 0 || isSubmitting}
           onChange={field.onChange}
         />

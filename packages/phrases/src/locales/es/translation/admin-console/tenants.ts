@@ -190,6 +190,7 @@ const tenants = {
   linked_tenant: {
     development: 'Inquilino de desarrollo asociado',
     production: 'Inquilino de producción vinculado',
+    placeholder: 'Selecciona un inquilino de desarrollo',
     description:
       'Puedes conservar hasta 10 usuarios de prueba durante más de 90 días en el inquilino de desarrollo asociado.',
     dev_description:

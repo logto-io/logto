@@ -188,6 +188,7 @@ const tenants = {
   linked_tenant: {
     development: 'مستأجر توسعهٔ همراه',
     production: 'مستأجر تولید متصل',
+    placeholder: 'یک مستأجر توسعه انتخاب کنید',
     description:
       'می‌توانید حداکثر ۱۰ کاربر آزمایشی را در مستأجر توسعهٔ همراه بیش از ۹۰ روز نگه دارید.',
     dev_description:
