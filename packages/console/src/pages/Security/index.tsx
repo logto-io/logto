@@ -1,18 +1,20 @@
 import classNames from 'classnames';
 import { useTranslation } from 'react-i18next';
 
+import { lazyPanel } from '@/components/LazyComponent';
 import PageMeta from '@/components/PageMeta';
 import { security } from '@/consts/external-links';
 import CardTitle from '@/ds-components/CardTitle';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
 import pageLayout from '@/scss/page-layout.module.scss';
 
-import Blocklist from './Blocklist';
-import Captcha from './Captcha';
-import General from './General';
-import PasswordPolicy from './PasswordPolicy';
 import styles from './index.module.scss';
 import { SecurityTabs } from './types';
+
+const Blocklist = lazyPanel(async () => import('./Blocklist'));
+const Captcha = lazyPanel(async () => import('./Captcha'));
+const General = lazyPanel(async () => import('./General'));
+const PasswordPolicy = lazyPanel(async () => import('./PasswordPolicy'));
 
 type Props = {
   readonly tab: SecurityTabs;

@@ -1,18 +1,17 @@
 import { condArray } from '@silverhand/essentials';
 import { useContext, useMemo } from 'react';
 import { Navigate, type RouteObject } from 'react-router-dom';
-import { safeLazy } from 'react-safe-lazy';
 
-import { lazyPanel } from '@/components/LazyComponent';
+import { lazyPanel, PanelSkeleton } from '@/components/LazyComponent';
 import { TenantSettingsTabs } from '@/consts';
 import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import NotFound from '@/pages/NotFound';
+import OssTenantSettings from '@/pages/OssTenantSettings';
+import TenantSettings from '@/pages/TenantSettings';
 
-const TenantSettings = safeLazy(async () => import('@/pages/TenantSettings'));
-const OssTenantSettings = safeLazy(async () => import('@/pages/OssTenantSettings'));
 const OssTenantLicense = lazyPanel(async () => import('@/pages/OssTenantSettings/License'));
 const OssTenantBasicSettings = lazyPanel(async () => import('@/pages/OssTenantSettings/Settings'));
 const TenantBasicSettings = lazyPanel(
@@ -37,6 +36,7 @@ const useCloudTenantSettings = () => {
     currentSubscription: { quotaScope },
   } = useContext(SubscriptionDataContext);
   const {
+    isLoading,
     access: { canInviteMember, canManageTenant },
   } = useCurrentTenantScopes();
 
@@ -47,7 +47,9 @@ const useCloudTenantSettings = () => {
       children: condArray(
         {
           index: true,
-          element: (
+          element: isLoading ? (
+            <PanelSkeleton />
+          ) : (
             <Navigate
               replace
               to={canManageTenant ? TenantSettingsTabs.Settings : TenantSettingsTabs.Members}
@@ -80,7 +82,7 @@ const useCloudTenantSettings = () => {
           ]
       ),
     }),
-    [canInviteMember, canManageTenant, isDevTenant, quotaScope]
+    [canInviteMember, canManageTenant, isDevTenant, isLoading, quotaScope]
   );
 
   return tenantSettings;

@@ -1,4 +1,5 @@
 import classNames from 'classnames';
+import { useTranslation } from 'react-i18next';
 
 import { authFlows } from '@/consts';
 import CardTitle from '@/ds-components/CardTitle';
@@ -10,6 +11,8 @@ import pageStyles from '../index.module.scss';
 import styles from './index.module.scss';
 
 function Skeleton() {
+  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+
   return (
     <div className={classNames(pageStyles.container, styles.container)}>
       <CardTitle
@@ -19,7 +22,11 @@ function Skeleton() {
         learnMoreLink={{ href: authFlows }}
       />
       <div className={classNames(pageContentStyles.tabs, styles.tabBar)} />
-      <div className={classNames(pageContentStyles.content, styles.content)}>
+      <div
+        role="status"
+        aria-label={t('general.loading')}
+        className={classNames(pageContentStyles.content, styles.content)}
+      >
         <div className={pageContentStyles.contentTop}>
           <div>
             <div className={styles.card}>

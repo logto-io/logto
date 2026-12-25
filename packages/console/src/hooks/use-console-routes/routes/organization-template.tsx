@@ -1,10 +1,18 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
-import { lazyPanel } from '@/components/LazyComponent';
+import { createLazyComponent, lazyPanel } from '@/components/LazyComponent';
+import { TablePageSkeleton } from '@/components/PageSkeleton';
 import { OrganizationRoleDetailsTabs, OrganizationTemplateTabs } from '@/consts';
 
-const OrganizationTemplate = safeLazy(async () => import('@/pages/OrganizationTemplate'));
+const OrganizationTemplate = createLazyComponent(
+  <TablePageSkeleton
+    hasTabs
+    title="organization_template.title"
+    subtitle="organization_template.subtitle"
+    columnSpans={[4, 4, 12]}
+  />
+)(async () => import('@/pages/OrganizationTemplate'));
 const OrganizationRoles = lazyPanel(
   async () => import('@/pages/OrganizationTemplate/OrganizationRoles')
 );

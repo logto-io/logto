@@ -1,9 +1,9 @@
 import { Navigate, type RouteObject } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
+import Security from '@/pages/Security';
 import { SecurityTabs } from '@/pages/Security/types';
 
-const Security = safeLazy(async () => import('@/pages/Security'));
 const CaptchaDetails = safeLazy(async () => import('@/pages/CaptchaDetails'));
 
 export const security: RouteObject = {

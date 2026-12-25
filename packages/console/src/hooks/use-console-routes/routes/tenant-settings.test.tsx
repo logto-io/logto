@@ -16,6 +16,7 @@ jest.mock('react-safe-lazy', () => ({
 }));
 jest.mock('@/pages/NotFound', () => () => <div>Not found</div>);
 jest.mock('@/pages/OssTenantSettings', () => () => <Outlet />);
+jest.mock('@/pages/TenantSettings', () => () => <Outlet />);
 jest.mock('@/pages/TenantSettings/TenantMembers', () => () => <Outlet />);
 jest.mock('@/pages/OssTenantSettings/License', () => () => <div>License</div>);
 jest.mock('@/pages/TenantSettings/TenantMembers/Invitations', () => () => <div>Invitations</div>);
