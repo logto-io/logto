@@ -10,14 +10,14 @@ import { sensitiveDataMask } from '#src/utils/sensitive-data.js';
  * Masked where the parameters are read, so that every OIDC log entry is covered whatever its key,
  * and other `code` fields such as `error.code` stay readable.
  */
-const grantCredentialParams = new Set(['code', 'code_verifier', 'device_code']);
+const credentialParams = new Set(['client_assertion', 'code', 'code_verifier', 'device_code']);
 
 /** The provider keeps parameters that were not sent as `undefined`, so leave those unmasked. */
-const maskGrantCredentials = (params: Record<string, unknown>) =>
+const maskCredentialParams = (params: Record<string, unknown>) =>
   Object.fromEntries(
     Object.entries(params).map(([key, value]) => [
       key,
-      value !== undefined && grantCredentialParams.has(key) ? sensitiveDataMask : value,
+      value !== undefined && credentialParams.has(key) ? sensitiveDataMask : value,
     ])
   );
 
@@ -49,6 +49,6 @@ export const extractInteractionContext = (
     sessionId: Session?.jti,
     interactionId: Interaction?.jti,
     userId: Account?.accountId,
-    params: params && maskGrantCredentials(params),
+    params: params && maskCredentialParams(params),
   };
 };

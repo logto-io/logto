@@ -204,10 +204,9 @@ describe('grantErrorListener with an unresolved client', () => {
 
   /**
    * Attribution reads the resolved Client and the explicit `client_id` parameter only; an
-   * identifier embedded in authentication material (e.g. `client_assertion.sub`) stays raw in
-   * `params` for forensics.
+   * identifier embedded in authentication material (e.g. `client_assertion.sub`) is not used.
    */
-  it('should keep an assertion-only failure unattributed while params carry the assertion', () => {
+  it('should keep an assertion-only failure unattributed and mask the assertion', () => {
     const params = {
       grant_type: 'authorization_code',
       client_assertion: 'header.payload.signature',
@@ -221,7 +220,7 @@ describe('grantErrorListener with an unresolved client', () => {
       result: LogResult.Error,
       tokenTypes: [],
       error: stringifyError(error),
-      params,
+      params: { ...params, client_assertion: '******' },
     });
   });
 });
@@ -345,6 +344,12 @@ describe('stored token request log entries', () => {
     code: 'raw-authorization-code',
     code_verifier: 'raw-code-verifier',
   };
+  const clientAssertionParams = {
+    grant_type: GrantType.RefreshToken,
+    client_id: cimdClientId,
+    client_assertion: 'raw-client-assertion',
+    client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
+  };
 
   const storeLog = async (
     params: Record<string, unknown>,
@@ -400,7 +405,13 @@ describe('stored token request log entries', () => {
       masked: maskedAuthorizationCode,
       error: new errors.InvalidGrant('authorization code not found'),
     },
-  ])('masks only the grant credentials on $name', async ({ params, masked, error }) => {
+    {
+      name: 'client assertion error',
+      params: clientAssertionParams,
+      masked: { client_assertion: '******' },
+      error: new errors.InvalidClientAuth('client authentication failed'),
+    },
+  ])('masks only the credentials on $name', async ({ params, masked, error }) => {
     const originalParams = { ...params };
     const log = await storeLog(params, { error });
 
