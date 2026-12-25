@@ -244,8 +244,8 @@ devFeatureTest.describe('per-organization consented scopes at token issuance', (
         organizationIds: [orgC.id],
       });
 
-      // Re-enable full scopes before consent so the Grant holds every scope while existing
-      // per-org rows retain their persisted scopes (`on conflict do nothing`).
+      // Approve all scopes for A only. The Grant then holds every scope, while B keeps
+      // read access and C keeps its explicitly empty approval.
       await assignUserConsentScopes(app.id, {
         organizationResourceScopes: [scopeA.id, scopeB.id],
         organizationScopes: [orgScopeA.id, orgScopeB.id],
@@ -265,7 +265,7 @@ devFeatureTest.describe('per-organization consented scopes at token issuance', (
           orgScopeA.name,
           orgScopeB.name,
         ],
-        organizationIds: [orgA.id, orgB.id, orgC.id],
+        organizationIds: [orgA.id],
       });
 
       const [orgAApi, orgAOrg, orgBApi, orgBOrg, orgCApi, orgCOrg, personalApi] = [

@@ -66,20 +66,21 @@ export const resolveUserConsentInfo = async (
 export const getRequestedUserScopes = async (
   libraries: Libraries,
   applicationId: string,
-  { scope, resource }: { scope: unknown; resource: unknown }
+  {
+    requestedScopes,
+    requestedResourceIndicators,
+  }: { requestedScopes: readonly string[]; requestedResourceIndicators: ReadonlySet<string> }
 ) => {
-  const indicators = getRequestedResourceIndicators(resource);
-
-  if (indicators.size === 0) {
+  if (requestedResourceIndicators.size === 0) {
     return [];
   }
 
-  const requested = new Set(parseRequestedScopes(scope));
+  const requested = new Set(requestedScopes);
   const enabled =
     await libraries.applications.getApplicationUserConsentResourceScopes(applicationId);
 
   return enabled
-    .filter(({ resource }) => indicators.has(resource.indicator))
+    .filter(({ resource }) => requestedResourceIndicators.has(resource.indicator))
     .map(({ resource, scopes }) => ({
       resource,
       scopes: scopes.filter(({ name }) => requested.has(name)),

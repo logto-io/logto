@@ -388,7 +388,11 @@ const buildOrganizationConsentCheck = (dependencies: InteractionPolicyDependenci
       );
 
       if (!consentRow) {
-        return Check.REQUEST_PROMPT;
+        // A custom page may omit the requested organization. Finish sign-in without granting
+        // access to it, then ask again on the next authorization.
+        return ctx.oidc.result?.consent === undefined
+          ? Check.REQUEST_PROMPT
+          : Check.NO_NEED_TO_PROMPT;
       }
 
       const enabledConfig = await getEnabledOrganizationConsentConfig(libraries, client.clientId);
