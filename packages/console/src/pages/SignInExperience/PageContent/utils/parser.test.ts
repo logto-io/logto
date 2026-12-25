@@ -88,6 +88,23 @@ const mockSignInExperience: SignInExperience = {
 };
 
 describe('sign-in experience parser', () => {
+  it('gives the terms language switch a stable default for legacy settings', () => {
+    const formData = sieFormDataParser.fromSignInExperience(mockSignInExperience);
+    expect(formData.languageInfo).toEqual({
+      ...mockSignInExperience.languageInfo,
+      appendUiLocalesToTermsUrls: false,
+    });
+  });
+
+  it('preserves an enabled terms language switch after saving', () => {
+    const languageInfo = { ...mockSignInExperience.languageInfo, appendUiLocalesToTermsUrls: true };
+    const formData = sieFormDataParser.fromSignInExperience({
+      ...mockSignInExperience,
+      languageInfo,
+    });
+    expect(sieFormDataParser.toSignInExperience(formData).languageInfo).toEqual(languageInfo);
+  });
+
   it('round-trips the last sign-in method setting', () => {
     const formData = sieFormDataParser.fromSignInExperience(mockSignInExperience);
     expect(formData.showLastSignInMethod).toBe(false);

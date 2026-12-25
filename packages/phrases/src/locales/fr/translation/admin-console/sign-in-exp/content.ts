@@ -7,6 +7,9 @@ const content = {
     terms_of_use_placeholder: 'https://your.terms.of.use/',
     privacy_policy: 'URL de la politique de confidentialité',
     privacy_policy_placeholder: 'https://your.privacy.policy/',
+    append_ui_locales: 'Ajouter la langue de l’interface aux URL',
+    append_ui_locales_description:
+      'Ajoutez la langue de la page de connexion aux deux URL via <code>ui_locales</code>. Vérifiez que les deux URL acceptent des paramètres de requête supplémentaires.',
     agree_to_terms: 'Accepter les conditions',
     agree_policies: {
       automatic: 'Continuer à accepter automatiquement les conditions',
