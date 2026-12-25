@@ -1,5 +1,5 @@
 import { UserScope } from '@logto/core-kit';
-import { ApplicationType, defaultTenantId } from '@logto/schemas';
+import { ApplicationType, GrantType, defaultTenantId } from '@logto/schemas';
 import { assert, assertEnv } from '@silverhand/essentials';
 import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 
@@ -9,11 +9,12 @@ import { assignUserConsentScopes } from '#src/api/application-user-consent-scope
 import { createApplication, deleteApplication } from '#src/api/application.js';
 import { consent, getConsentInfo } from '#src/api/interaction.js';
 import { createResource, deleteResource } from '#src/api/resource.js';
+import { assignUsersToRole, createRole, deleteRole } from '#src/api/role.js';
 import { createScope } from '#src/api/scope.js';
 import { OrganizationApiTest } from '#src/helpers/organization.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
 import { generateNewUser } from '#src/helpers/user.js';
-import { devFeatureTest, randomString } from '#src/utils.js';
+import { devFeatureTest, getAccessTokenPayload, randomString } from '#src/utils.js';
 
 import {
   confirmDeviceCode,
@@ -69,14 +70,17 @@ devFeatureTest.describe('incremental organization consent in Device Flow', () =>
       ApplicationType.Native,
       { isThirdParty: true, customClientMetadata: { isDeviceFlow: true } }
     );
+    const [readScope, writeScope, userScope] = await Promise.all([
+      createScope(resource.id, `api:read:${randomString()}`),
+      createScope(resource.id, `api:write:${randomString()}`),
+      createScope(resource.id, `api:list:${randomString()}`),
+    ]);
+    const globalRole = await createRole({ scopeIds: [readScope.id, userScope.id] });
 
     try {
-      const [readScope, writeScope] = await Promise.all([
-        createScope(resource.id, `api:read:${randomString()}`),
-        createScope(resource.id, `api:write:${randomString()}`),
-      ]);
       await assignUserConsentScopes(application.id, {
         userScopes: [UserScope.Organizations],
+        resourceScopes: [userScope.id],
         organizationResourceScopes: [readScope.id, writeScope.id],
       });
 
@@ -124,9 +128,9 @@ devFeatureTest.describe('incremental organization consent in Device Flow', () =>
         expect(response.headers.get('location')).toBe(`/consent?app_id=${application.id}`);
       };
 
-      // First authorization: sign in and connect Org A with the read scope.
+      // Approve list for the user and read for Org A.
       const { cookieJar: signInCookieJar } = await confirmDeviceCode(
-        await authorizeDevice([readScope.name])
+        await authorizeDevice([userScope.name, readScope.name])
       );
       const { response: firstConsentResponse, cookieJar: firstConsentCookieJar } =
         await signInAndSubmitDeviceInteraction(
@@ -137,8 +141,7 @@ devFeatureTest.describe('incremental organization consent in Device Flow', () =>
       expectConsentRedirect(firstConsentResponse);
       const sessionCookieJar = await submitConsent(firstConsentCookieJar, orgA.id);
 
-      // The write scope is a consent candidate even though no role grants it, so the session
-      // Grant holding only read sends the user back to consent.
+      // The new write scope requires consent even though no role grants it.
       const { response: writeResponse, cookieJar: writeCookieJar } = await confirmDeviceCode(
         await authorizeDevice([readScope.name, writeScope.name]),
         sessionCookieJar
@@ -182,8 +185,12 @@ devFeatureTest.describe('incremental organization consent in Device Flow', () =>
 
       // A fully consented organization raises no consent reason of its own, and its resume
       // finishes without another round.
+      const device = await authorizeDevice(
+        [userScope.name, readScope.name, writeScope.name],
+        orgA.id
+      );
       const { response: coveredResponse, cookieJar: coveredCookieJar } = await confirmDeviceCode(
-        await authorizeDevice([readScope.name, writeScope.name], orgA.id),
+        device,
         afterOrgBCookieJar
       );
       expectConsentRedirect(coveredResponse);
@@ -191,8 +198,26 @@ devFeatureTest.describe('incremental organization consent in Device Flow', () =>
         reasons: ['native_client_prompt'],
       });
       await submitConsent(coveredCookieJar, orgA.id);
+
+      // The role and app now allow both list and read, but the user only approved list for themselves.
+      await assignUsersToRole([user.id], globalRole.id);
+      await assignUserConsentScopes(application.id, { resourceScopes: [readScope.id] });
+      const { access_token: token } = await oidcApi
+        .post('token', {
+          body: new URLSearchParams({
+            grant_type: GrantType.DeviceCode,
+            client_id: application.id,
+            device_code: device.device_code,
+            resource: resource.indicator,
+          }),
+        })
+        .json<{ access_token: string }>();
+      const payload = getAccessTokenPayload(token);
+      expect(payload).toMatchObject({ aud: resource.indicator, scope: userScope.name });
+      expect(payload).not.toHaveProperty('organization_id');
     } finally {
       await Promise.all([
+        deleteRole(globalRole.id),
         deleteApplication(application.id),
         deleteResource(resource.id),
         organizationApi.cleanUp(),

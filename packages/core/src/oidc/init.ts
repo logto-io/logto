@@ -360,6 +360,7 @@ export default function initOidc(
     clientId,
     userId,
     organizationId,
+    grantIssuedAt,
     route = '',
     hasConsentResult,
     existingGrantId,
@@ -369,6 +370,7 @@ export default function initOidc(
     clientId: string | undefined;
     userId: string | undefined;
     organizationId: string | undefined;
+    grantIssuedAt: number | undefined;
     route: string | undefined;
     hasConsentResult: boolean;
     existingGrantId: string | undefined;
@@ -404,6 +406,7 @@ export default function initOidc(
           userId,
           indicator,
           organizationId,
+          grantIssuedAt,
         });
 
         return {
@@ -572,6 +575,7 @@ export default function initOidc(
             clientId: client?.clientId,
             userId,
             organizationId,
+            grantIssuedAt: entities.Grant?.iat,
             route,
             hasConsentResult: Boolean(result?.consent),
             existingGrantId: conditional(client && session?.grantIdFor(client.clientId)),

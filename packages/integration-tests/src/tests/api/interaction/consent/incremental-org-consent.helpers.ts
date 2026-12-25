@@ -1,10 +1,13 @@
+import { createHash, randomBytes } from 'node:crypto';
+
 import { UserScope } from '@logto/core-kit';
 import { Prompt } from '@logto/node';
-import { ApplicationType, type MissingResourceScopes } from '@logto/schemas';
-import { conditional } from '@silverhand/essentials';
+import { ApplicationType, GrantType, type MissingResourceScopes } from '@logto/schemas';
+import { assert, conditional } from '@silverhand/essentials';
 import ky from 'ky';
 
 import { deleteUser } from '#src/api/admin-user.js';
+import { oidcApi } from '#src/api/api.js';
 import { assignUserConsentScopes } from '#src/api/application-user-consent-scope.js';
 import { createApplicationWithSecret, deleteApplication } from '#src/api/application.js';
 import { createResource, deleteResource } from '#src/api/resource.js';
@@ -20,10 +23,13 @@ import {
   generateResourceIndicator,
   generateResourceName,
   generateUsername,
+  getAccessTokenPayload,
   randomString,
 } from '#src/utils.js';
 
 const redirectUri = 'http://example.com';
+const codeVerifier = randomBytes(32).toString('base64url');
+const codeChallenge = createHash('sha256').update(codeVerifier).digest('base64url');
 
 type AuthorizeOptions = {
   scopes: string[];
@@ -43,8 +49,7 @@ export const buildAuthorizationUrl = (
     response_type: 'code',
     scope: ['openid', ...scopes].join(' '),
     state: randomString(),
-    // The codes are never exchanged, so a fixed valid PKCE challenge suffices.
-    code_challenge: 'a'.repeat(43),
+    code_challenge: codeChallenge,
     code_challenge_method: 'S256',
     ...conditional(organizationId && { organization_id: organizationId }),
     ...conditional(prompt && { prompt }),
@@ -92,7 +97,31 @@ export const expectConsentPage = (response: Response, appId: string) => {
 export const expectCode = (response: Response) => {
   const params = getCallback(response);
   expect(params.get('error')).toBeNull();
-  expect(params.get('code')).toEqual(expect.any(String));
+  const code = params.get('code');
+  assert(code, new Error('Expected an authorization code'));
+  return code;
+};
+
+/** Request the API token directly with the code from `authorize`, before any refresh. */
+export const exchangeCodeForResource = async (
+  app: { id: string; secret: string },
+  code: string,
+  resource: string
+) => {
+  const credentials = Buffer.from(`${app.id}:${app.secret}`).toString('base64');
+  const { access_token: token } = await oidcApi
+    .post('token', {
+      headers: { authorization: `Basic ${credentials}` },
+      body: new URLSearchParams({
+        grant_type: GrantType.AuthorizationCode,
+        code,
+        code_verifier: codeVerifier,
+        redirect_uri: redirectUri,
+        resource,
+      }),
+    })
+    .json<{ access_token: string }>();
+  return getAccessTokenPayload(token);
 };
 
 export const expectError = (response: Response, error: string) => {

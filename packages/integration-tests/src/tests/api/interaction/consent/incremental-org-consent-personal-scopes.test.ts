@@ -1,13 +1,16 @@
 import { UserScope } from '@logto/core-kit';
-import { defaultTenantId } from '@logto/schemas';
+import { InteractionEvent, defaultTenantId } from '@logto/schemas';
 import { assert, assertEnv } from '@silverhand/essentials';
 import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
 
 import { getUserApplicationGrants } from '#src/api/admin-user.js';
+import { getApplicationUserConsentOrganization } from '#src/api/application-user-consent-organization.js';
 import { assignUserConsentScopes } from '#src/api/application-user-consent-scope.js';
 import { consent, getConsentInfo } from '#src/api/interaction.js';
 import { assignUsersToRole, createRole, deleteRole } from '#src/api/role.js';
 import { createScope } from '#src/api/scope.js';
+import { ExperienceClient } from '#src/client/experience/index.js';
+import { identifyUserWithUsernamePassword } from '#src/helpers/experience/index.js';
 import { findUserConsent } from '#src/helpers/session.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
 import { devFeatureTest, getAccessTokenPayload, randomString } from '#src/utils.js';
@@ -15,6 +18,7 @@ import { devFeatureTest, getAccessTokenPayload, randomString } from '#src/utils.
 import {
   authorize,
   createIncrementalOrgConsentFixture,
+  exchangeCodeForResource,
   expectCode,
   expectConsentPage,
   expectError,
@@ -25,6 +29,12 @@ import {
 beforeAll(async () => {
   await enableAllPasswordSignInMethods();
 });
+
+const refreshUserScope = async (client: ExperienceClient, indicator: string) => {
+  await client.clearAccessToken();
+  const token = await client.getAccessToken(indicator);
+  return getAccessTokenPayload(token).scope ?? '';
+};
 
 devFeatureTest.describe('incremental organization consent personal scopes', () => {
   // eslint-disable-next-line @silverhand/fp/no-let -- The suite shares a pool initialized in beforeAll.
@@ -63,7 +73,7 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
       organizationIds: [engineering.id],
       approvedScopes: { user: {}, organization: { [resource1.indicator]: [scope1Read.name] } },
     });
-    expectCode(await followRedirect(laptop, initial.redirectTo));
+    await laptop.resumeAuthorization(initial.redirectTo);
 
     // Without read in the Grant, the provider's native check alone would open consent.
     const first = await findUserConsent(pool, app.id, user.id);
@@ -76,14 +86,17 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
     return { laptop, first, grant };
   };
 
-  it('asks once for user approval when the Grant already covers read through Engineering', async () => {
+  it('withholds Engineering’s read scope on refresh until the user approves it separately', async () => {
     const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
     const { user, resource1, scope1Read, app } = fixture;
     const request = { resources: [resource1.indicator], scopes: [scope1Read.name] };
+    const role = await createRole({ scopeIds: [scope1Read.id] });
 
     try {
+      await assignUsersToRole([user.id], role.id);
       const { laptop } = await approveReadForEngineering(fixture);
       await assignUserConsentScopes(app.id, { resourceScopes: [scope1Read.id] });
+      await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe('');
       expectError(
         await authorize(laptop, app.id, { ...request, prompt: 'none' }),
         'consent_required'
@@ -102,9 +115,10 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
       await expect(findUserConsent(pool, app.id, user.id)).resolves.toMatchObject({
         resourceScopes: { [resource1.indicator]: [scope1Read.name] },
       });
+      await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe(scope1Read.name);
       expectCode(await authorize(laptop, app.id, request));
     } finally {
-      await fixture.cleanUp();
+      await Promise.all([deleteRole(role.id), fixture.cleanUp()]);
     }
   });
 
@@ -164,11 +178,13 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
     }
   });
 
-  it('keeps older Grants silent after another device consents, but checks same-second Grants', async () => {
+  it('preserves silent authorization and refresh for older Grants but checks same-second Grants', async () => {
     const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
     const { user, resource1, scope1Read, app } = fixture;
+    const role = await createRole({ scopeIds: [scope1Read.id] });
 
     try {
+      await assignUsersToRole([user.id], role.id);
       const { laptop, grant } = await approveReadForEngineering(fixture);
       const silent = async () =>
         authorize(laptop, app.id, {
@@ -178,8 +194,10 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
         });
 
       await removeUserConsent(app.id, user.id);
+      await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe('');
       await assignUserConsentScopes(app.id, { resourceScopes: [scope1Read.id] });
       expectCode(await silent());
+      await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe(scope1Read.name);
 
       const phone = await fixture.signInToConsent({ resources: [], scopes: [] });
       const { redirectTo } = await phone.send(consent, { organizationConsent: true });
@@ -198,10 +216,12 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
       const createdAt = Math.floor(first.createdAt / 1000);
       await setGrantIssuedAt(createdAt - 1);
       expectCode(await silent());
+      await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe(scope1Read.name);
       await setGrantIssuedAt(createdAt);
       expectError(await silent(), 'consent_required');
+      await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe('');
     } finally {
-      await fixture.cleanUp();
+      await Promise.all([deleteRole(role.id), fixture.cleanUp()]);
     }
   });
 
@@ -249,17 +269,25 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
     }
   });
 
-  it('finishes once without organizations when both sections enable a scope after GET', async () => {
+  it('finishes once without organizations and omits a scope enabled after GET from the code exchange', async () => {
     const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
     const { app, user, resource1 } = fixture;
+    const write = await createScope(resource1.id, `write:${randomString()}`);
+    const role = await createRole({ scopeIds: [write.id] });
 
     try {
-      const write = await createScope(resource1.id, `write:${randomString()}`);
+      await assignUsersToRole([user.id], role.id);
       const request = {
         resources: [resource1.indicator],
         scopes: [UserScope.Organizations, write.name],
       };
-      const client = await fixture.signInToConsent(request);
+      // Use our own PKCE challenge so we can exchange the code for an API token directly.
+      const client = new ExperienceClient({ appId: app.id });
+      await authorize(client, app.id, request);
+      await client.initInteraction({ interactionEvent: InteractionEvent.SignIn });
+      await identifyUserWithUsernamePassword(client, fixture.username, fixture.password);
+      const login = await client.submitInteraction();
+      await client.processSession(login.redirectTo, false);
       const info = await client.send(getConsentInfo);
       expect(info.organizations).toEqual([]);
       expect(info.missingResourceScopes).toEqual([]);
@@ -271,16 +299,32 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
         organizationConsent: true,
         approvedScopes: { user: {}, organization: {} },
       });
-      expectCode(await followRedirect(client, redirectTo));
+      const code = expectCode(await followRedirect(client, redirectTo));
       const record = await findUserConsent(pool, app.id, user.id);
       expect(record?.resourceScopes).toEqual({});
+      await expect(getApplicationUserConsentOrganization(app.id, user.id)).resolves.toMatchObject({
+        organizations: [],
+      });
+      const token = await exchangeCodeForResource(app, code, resource1.indicator);
+      expect(token.aud).toBe(resource1.indicator);
+      expect(token.scope ?? '').toBe('');
+
       expectConsentPage(await authorize(client, app.id, request), app.id);
       const next = await client.send(getConsentInfo);
-      expect(extractScopeNames(next.missingResourceScopes, resource1.indicator)).toEqual([
-        write.name,
-      ]);
+      const shown = extractScopeNames(next.missingResourceScopes, resource1.indicator);
+      expect(shown).toEqual([write.name]);
+      const approved = await client.send(consent, {
+        organizationConsent: true,
+        approvedScopes: { user: { [resource1.indicator]: shown }, organization: {} },
+      });
+      const nextCode = expectCode(await followRedirect(client, approved.redirectTo));
+      await expect(
+        exchangeCodeForResource(app, nextCode, resource1.indicator)
+      ).resolves.toMatchObject({
+        scope: write.name,
+      });
     } finally {
-      await fixture.cleanUp();
+      await Promise.all([deleteRole(role.id), fixture.cleanUp()]);
     }
   });
 
