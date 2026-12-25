@@ -11,11 +11,10 @@ import useRevokeAccess from './use-revoke-access';
 
 type Props = {
   readonly userId: string;
-  readonly userName: string;
   readonly isReadOnly: boolean;
 };
 
-function ConsentList({ userId, userName, isReadOnly }: Props) {
+function ConsentList({ userId, isReadOnly }: Props) {
   const { t } = useTranslation(undefined, {
     keyPrefix: 'admin_console.user_details.third_party_apps',
   });
@@ -36,7 +35,6 @@ function ConsentList({ userId, userName, isReadOnly }: Props) {
         <ConsentRow
           key={app.applicationId}
           app={app}
-          userName={userName}
           isReadOnly={isReadOnly}
           onRevoke={async (organization) => {
             await revoke(app, organization);

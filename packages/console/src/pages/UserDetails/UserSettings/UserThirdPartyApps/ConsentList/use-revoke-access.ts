@@ -21,11 +21,11 @@ function useRevokeAccess(userId: string) {
     { applicationId, applicationName, grantIds }: GrantedThirdPartyAppRow,
     organization?: Organization
   ) => {
-    const path = `api/applications/${applicationId}/users/${userId}/consent-organizations`;
+    const userPath = `api/applications/${applicationId}/users/${userId}`;
 
     if (organization) {
       try {
-        await api.delete(`${path}/${organization.id}`, { retry: 0 });
+        await api.delete(`${userPath}/consent-organizations/${organization.id}`, { retry: 0 });
       } catch {
         toast.error(
           t('revoke_organization_access_failed', {
@@ -37,19 +37,16 @@ function useRevokeAccess(userId: string) {
       return;
     }
 
-    const dynamic = isCimdClientId(applicationId);
-    const app = dynamic
-      ? getDynamicAppDisplayName(applicationId, applicationName)
-      : applicationName;
-    if (!dynamic) {
+    if (!isCimdClientId(applicationId)) {
       try {
-        await api.put(path, { json: { organizationIds: [] }, retry: 0 });
+        await api.delete(`${userPath}/consent`, { retry: 0 });
       } catch {
-        toast.error(`${app}: ${t('clear_failed')}`);
-        return;
+        toast.error(t('revoke_all_failed', { app: applicationName }));
       }
+      return;
     }
 
+    const app = getDynamicAppDisplayName(applicationId, applicationName);
     const results = await Promise.allSettled(
       grantIds.map(async (grantId) => {
         try {

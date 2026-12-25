@@ -203,18 +203,16 @@ const user_details = {
     revoke_organization_access_title:
       'Cofnąć dostęp aplikacji {{app}} do organizacji {{organization}}?',
     revoke_organization_access_description:
-      'Cofniesz tylko zgodę użytkownika {{user}} na dostęp aplikacji {{app}} do organizacji {{organization}}. Członkostwo i pozostałe uprawnienia nie zmienią się.',
+      'Cofniesz tylko zgodę tego użytkownika na dostęp aplikacji {{app}} do organizacji {{organization}}. Członkostwo użytkownika i pozostałe uprawnienia nie zmienią się.',
     revoke_all: 'Cofnij cały dostęp',
     revoke_all_title: 'Cofnąć cały dostęp aplikacji {{app}}?',
     revoke_all_description:
-      'Aplikacja {{app}} straci dostęp do konta użytkownika {{user}} na wszystkich urządzeniach i wszystkie zgody na dostęp do organizacji. Użytkownik {{user}} będzie musiał ponownie autoryzować aplikację.',
-    revoke_organizations_description:
-      'Usuniesz wszystkie zapisane zgody użytkownika {{user}} na dostęp aplikacji {{app}} do organizacji: {{organizations}}.',
+      'Wszystkie uprawnienia dostępu przyznane aplikacji {{app}} przez tego użytkownika zostaną cofnięte. Aby przywrócić dostęp, użytkownik będzie musiał ponownie autoryzować aplikację.',
     token_warning: 'Wydane tokeny dostępu mogą pozostać ważne do czasu wygaśnięcia.',
     revoke_organization_access_failed:
       'Nie udało się cofnąć dostępu aplikacji {{app}} do organizacji {{organization}}. Spróbuj ponownie później.',
-    clear_failed:
-      'Nie udało się usunąć zgód na dostęp do organizacji. Nie cofnięto dostępu na urządzeniach.',
+    revoke_all_failed:
+      'Nie udało się cofnąć wszystkich uprawnień dostępu aplikacji {{app}}. Spróbuj ponownie później.',
     grants_failed:
       'Liczba autoryzacji urządzeń, których nie udało się cofnąć dla aplikacji {{app}}: {{count}}. Spróbuj ponownie później.',
     grants_failed_other:

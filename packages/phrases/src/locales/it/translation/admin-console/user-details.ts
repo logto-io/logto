@@ -205,18 +205,15 @@ const user_details = {
     revoke_organization_access: 'Revoca accesso',
     revoke_organization_access_title: 'Revocare l’accesso di {{app}} a {{organization}}?',
     revoke_organization_access_description:
-      'Verrà revocato solo il consenso di {{user}} per l’accesso di {{app}} a {{organization}}. L’appartenenza e le altre autorizzazioni non cambieranno.',
+      'Verrà revocata solo l’autorizzazione che questo utente ha concesso a {{app}} per accedere a {{organization}}. L’appartenenza dell’utente all’organizzazione e le altre autorizzazioni non cambieranno.',
     revoke_all: 'Revoca tutti gli accessi',
     revoke_all_title: 'Revocare tutti gli accessi di {{app}}?',
     revoke_all_description:
-      '{{app}} perderà l’accesso all’account di {{user}} su tutti i dispositivi e tutti i consensi per le organizzazioni verranno rimossi per questa app. {{user}} dovrà autorizzarla di nuovo.',
-    revoke_organizations_description:
-      'Verranno rimossi tutti i consensi per le organizzazioni salvati da {{user}} per {{app}}: {{organizations}}.',
+      'Verranno revocati tutti gli accessi che questo utente ha concesso a {{app}}. Per ripristinare l’accesso, l’utente dovrà autorizzare di nuovo l’app.',
     token_warning: 'I token di accesso già emessi potrebbero restare validi fino alla scadenza.',
     revoke_organization_access_failed:
       'Impossibile revocare l’accesso di {{app}} a {{organization}}. Riprova più tardi.',
-    clear_failed:
-      'Impossibile rimuovere i consensi per le organizzazioni. Nessun accesso è stato revocato sui dispositivi.',
+    revoke_all_failed: 'Impossibile revocare tutti gli accessi di {{app}}. Riprova più tardi.',
     grants_failed:
       'Impossibile revocare {{count}} autorizzazione del dispositivo per {{app}}. Riprova più tardi.',
     grants_failed_other:

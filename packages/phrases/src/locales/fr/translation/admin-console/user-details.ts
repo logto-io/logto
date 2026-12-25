@@ -207,18 +207,16 @@ const user_details = {
     revoke_organization_access: 'Révoquer l’accès',
     revoke_organization_access_title: 'Révoquer l’accès de {{app}} à {{organization}} ?',
     revoke_organization_access_description:
-      'Seule l’autorisation accordée par {{user}} à {{app}} pour accéder à {{organization}} sera révoquée. L’adhésion et les autres autorisations restent inchangées.',
+      'Seule l’autorisation accordée par cet utilisateur à {{app}} pour accéder à {{organization}} sera révoquée. L’utilisateur restera membre de l’organisation et ses autres autorisations ne changeront pas.',
     revoke_all: 'Révoquer tous les accès',
     revoke_all_title: 'Révoquer tous les accès de {{app}} ?',
     revoke_all_description:
-      '{{app}} perdra l’accès au compte de {{user}} sur tous les appareils et toutes les autorisations d’organisation de cette application seront supprimées. {{user}} devra l’autoriser à nouveau.',
-    revoke_organizations_description:
-      'Toutes les autorisations d’organisation enregistrées par {{user}} pour {{app}} seront supprimées : {{organizations}}.',
+      'Tous les accès que cet utilisateur a accordés à {{app}} seront révoqués. Pour rétablir l’accès, l’utilisateur devra autoriser à nouveau l’application.',
     token_warning: 'Les jetons d’accès déjà émis peuvent rester valides jusqu’à leur expiration.',
     revoke_organization_access_failed:
       'Impossible de révoquer l’accès de {{app}} à {{organization}}. Veuillez réessayer plus tard.',
-    clear_failed:
-      'Impossible de supprimer les autorisations d’organisation. Aucun accès sur les appareils n’a été révoqué.',
+    revoke_all_failed:
+      'Impossible de révoquer tous les accès de {{app}}. Veuillez réessayer plus tard.',
     grants_failed:
       'Impossible de révoquer {{count}} autorisation d’appareil pour {{app}}. Veuillez réessayer plus tard.',
     grants_failed_other:
