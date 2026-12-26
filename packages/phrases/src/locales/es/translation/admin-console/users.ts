@@ -24,6 +24,22 @@ const users = {
     'Cada usuario tiene un perfil que contiene toda su información. Consta de datos básicos, identidades sociales y datos personalizados.',
   dev_tenant_data_retention_notice:
     'En los tenants de desarrollo, las cuentas de usuario con más de 90 días se eliminan automáticamente. <a>Más información</a>',
+  retention: {
+    unlinked_notice:
+      'En los tenants de desarrollo, las cuentas de usuario con más de 90 días se eliminan automáticamente. Vincula este tenant a un tenant Pro o Enterprise y luego elige qué usuarios de prueba quieres conservar. <a>Más información</a>',
+    linked_notice:
+      'Logto Cloud elimina las cuentas de este tenant de desarrollo con más de 90 días, salvo las marcadas para conservarse. <a>Más información</a>',
+    retained: 'Conservado',
+    counter: '{{total}} de {{limit}} conservados',
+    retain: 'Conservar usuario',
+    stop: 'Dejar de conservar',
+    stop_title: '¿Dejar de conservar a {{name}}?',
+    stop_warning:
+      'Logto Cloud eliminará esta cuenta en la próxima limpieza programada si para entonces tiene más de 90 días.',
+    limit_reached: 'Ya se conservan {{limit}} usuarios. Deja de conservar a otro usuario primero.',
+    saved: 'Se conservará al usuario.',
+    stopped: 'Ya no se conservará al usuario.',
+  },
 };
 
 export default Object.freeze(users);

@@ -24,6 +24,22 @@ const users = {
     'Each user has a profile containing all user information. It consists of basic data, social identities, and custom data.',
   dev_tenant_data_retention_notice:
     'In dev tenants, user accounts older than 90 days are automatically deleted. <a>Learn more</a>',
+  retention: {
+    unlinked_notice:
+      'In dev tenants, user accounts older than 90 days are automatically deleted. Link this tenant to a Pro or Enterprise tenant, then choose which test users to retain. <a>Learn more</a>',
+    linked_notice:
+      'Logto Cloud deletes accounts older than 90 days in this development tenant unless they’re retained. <a>Learn more</a>',
+    retained: 'Retained',
+    counter: '{{total}} of {{limit}} retained',
+    retain: 'Retain user',
+    stop: 'Stop retaining',
+    stop_title: 'Stop retaining {{name}}?',
+    stop_warning:
+      'Logto Cloud will delete this account at the next scheduled cleanup if it’s more than 90 days old by then.',
+    limit_reached: 'All {{limit}} spots are in use, so stop retaining another user first.',
+    saved: 'User retained.',
+    stopped: 'User is no longer retained.',
+  },
 };
 
 export default Object.freeze(users);

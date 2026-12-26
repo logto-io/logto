@@ -24,6 +24,21 @@ const users = {
     '每个用户都有一个包含所有用户信息的个人资料。它由基本数据、社交身份和自定义数据组成。',
   dev_tenant_data_retention_notice:
     '在开发租户中，超过 90 天的用户账户会被自动删除。<a>了解更多</a>',
+  retention: {
+    unlinked_notice:
+      '在开发租户中，创建超过 90 天的用户账号会被自动删除。将此租户与 Pro 或 Enterprise 租户关联后，即可选择要保留的测试用户。<a>了解更多</a>',
+    linked_notice:
+      'Logto Cloud 会自动删除此开发租户中创建超过 90 天且未保留的用户账号。<a>了解更多</a>',
+    retained: '已保留',
+    counter: '已保留 {{total}}/{{limit}} 个用户',
+    retain: '保留用户',
+    stop: '停止保留',
+    stop_title: '停止保留 {{name}}？',
+    stop_warning: '下次例行清理时，如果此账号创建已超过 90 天，Logto Cloud 将删除该账号。',
+    limit_reached: '已达到 {{limit}} 人上限，请先停止保留其他用户。',
+    saved: '已保留该用户。',
+    stopped: '已停止保留该用户。',
+  },
 };
 
 export default Object.freeze(users);

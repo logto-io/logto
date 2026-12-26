@@ -25,6 +25,23 @@ const users = {
     'Jeder Benutzer hat ein Profil mit allen Benutzerinformationen. Es besteht aus grundlegenden Daten, sozialen Identitäten und benutzerdefinierten Daten.',
   dev_tenant_data_retention_notice:
     'In Entwicklungs-Tenants werden Benutzerkonten, die älter als 90 Tage sind, automatisch gelöscht. <a>Mehr erfahren</a>',
+  retention: {
+    unlinked_notice:
+      'In Entwicklungs-Tenants werden Benutzerkonten, die älter als 90 Tage sind, automatisch gelöscht. Verknüpfe diesen Tenant mit einem Pro- oder Enterprise-Tenant und wähle dann aus, welche Testbenutzer du behalten möchtest. <a>Mehr erfahren</a>',
+    linked_notice:
+      'Logto Cloud löscht in diesem Entwicklungs-Tenant alle Konten, die älter als 90 Tage sind, sofern sie nicht zur Aufbewahrung markiert sind. <a>Mehr erfahren</a>',
+    retained: 'Aufbewahrt',
+    counter: '{{total}} von {{limit}} aufbewahrt',
+    retain: 'Benutzer aufbewahren',
+    stop: 'Aufbewahrung beenden',
+    stop_title: 'Aufbewahrung von {{name}} beenden?',
+    stop_warning:
+      'Logto Cloud löscht dieses Konto bei der nächsten planmäßigen Bereinigung, wenn es dann älter als 90 Tage ist.',
+    limit_reached:
+      'Alle {{limit}} Plätze sind belegt. Beende zuerst die Aufbewahrung eines anderen Benutzers.',
+    saved: 'Der Benutzer wird aufbewahrt.',
+    stopped: 'Der Benutzer wird nicht mehr aufbewahrt.',
+  },
 };
 
 export default Object.freeze(users);

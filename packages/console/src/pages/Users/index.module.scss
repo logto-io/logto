@@ -1,0 +1,7 @@
+@use '@/scss/underscore' as _;
+
+.retainedCount {
+  margin-inline-end: _.unit(3);
+  color: var(--color-text-secondary);
+  font: var(--font-body-2);
+}

@@ -25,6 +25,22 @@ const users = {
     '各ユーザーには、基本データ、ソーシャルアイデンティティ、およびカスタムデータが含まれるプロフィールがあります。',
   dev_tenant_data_retention_notice:
     '開発テナントでは、90 日以上経過したユーザーアカウントは自動的に削除されます。<a>詳細はこちら</a>',
+  retention: {
+    unlinked_notice:
+      '開発テナントでは、作成から 90 日を超えたユーザーアカウントは自動的に削除されます。このテナントを Pro または Enterprise テナントと連携してから、保持するテストユーザーを選択してください。<a>詳細はこちら</a>',
+    linked_notice:
+      'この開発テナントでは、保持対象を除き、作成から 90 日を超えたアカウントを Logto Cloud が自動的に削除します。<a>詳細はこちら</a>',
+    retained: '保持中',
+    counter: '{{limit}} 人中 {{total}} 人を保持中',
+    retain: 'ユーザーを保持',
+    stop: '保持を停止',
+    stop_title: '{{name}} の保持を停止しますか？',
+    stop_warning:
+      '次回の定期クリーンアップ時に作成から 90 日を超えている場合、Logto Cloud はこのアカウントを削除します。',
+    limit_reached: '上限の {{limit}} 人に達しました。先に別のユーザーの保持を停止してください。',
+    saved: 'ユーザーを保持対象に追加しました。',
+    stopped: 'ユーザーの保持を停止しました。',
+  },
 };
 
 export default Object.freeze(users);

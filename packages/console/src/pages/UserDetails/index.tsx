@@ -1,5 +1,8 @@
 import type { UserProfileResponse, User } from '@logto/schemas';
+import { conditionalArray } from '@silverhand/essentials';
 import classNames from 'classnames';
+import { HTTPError } from 'ky';
+import { usePostHog } from 'posthog-js/react';
 import { useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -8,23 +11,32 @@ import useSWR from 'swr';
 
 import Delete from '@/assets/icons/delete.svg?react';
 import Forbidden from '@/assets/icons/forbidden.svg?react';
+import Pin from '@/assets/icons/pin.svg?react';
 import Shield from '@/assets/icons/shield.svg?react';
 import Unlock from '@/assets/icons/unlock.svg?react';
+import Unpin from '@/assets/icons/unpin.svg?react';
 import DetailsPage from '@/components/DetailsPage';
-import DetailsPageHeader from '@/components/DetailsPage/DetailsPageHeader';
+import DetailsPageHeader, { type MenuItem } from '@/components/DetailsPage/DetailsPageHeader';
 import PageMeta from '@/components/PageMeta';
 import UserAvatar from '@/components/UserAvatar';
 import { UserDetailsTabs } from '@/consts/page-tabs';
 import ConfirmModal from '@/ds-components/ConfirmModal';
 import DeleteConfirmModal from '@/ds-components/DeleteConfirmModal';
+import DynamicT from '@/ds-components/DynamicT';
 import TabNav, { TabNavItem } from '@/ds-components/TabNav';
+import Tag from '@/ds-components/Tag';
 import type { RequestError } from '@/hooks/use-api';
 import useApi from '@/hooks/use-api';
+import { useConfirmModal } from '@/hooks/use-confirm-modal';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
 import { buildUrl } from '@/utils/url';
 import { getUserTitle, getUserSubtitle } from '@/utils/user';
 
 import SuspendedTag from '../Users/components/SuspendedTag';
+import useDevRetainedUsers, {
+  retainedUserLimit,
+  retainedUsersPath,
+} from '../Users/use-dev-retained-users';
 
 import UnlockUserModal from './components/UnlockUserModal';
 import styles from './index.module.scss';
@@ -41,17 +53,19 @@ function UserDetails() {
   const [isToggleSuspendFormOpen, setIsToggleSuspendFormOpen] = useState(false);
   const [isUpdatingSuspendState, setIsUpdatingSuspendState] = useState(false);
   const [isUnlockUserFormOpen, setIsUnlockUserFormOpen] = useState(false);
+  const [isUpdatingRetention, setIsUpdatingRetention] = useState(false);
+  const { show } = useConfirmModal();
+  const postHog = usePostHog();
 
   // Get user info with user's SSO identities in a single API call.
-  const { data, error, mutate } = useSWR<UserProfileResponse, RequestError>(
+  const { data, error, isLoading, mutate } = useSWR<UserProfileResponse, RequestError>(
     id && buildUrl(`api/users/${id}`, { includeSsoIdentities: 'true' })
   );
-  const { isSuspended: isSuspendedUser = false } = data ?? {};
-  const isLoading = !data && !error;
-  const api = useApi();
+  const retention = useDevRetainedUsers();
+  const isRetained = data && retention.userIds?.includes(data.id);
+  const isSuspendedUser = Boolean(data?.isSuspended);
+  const api = useApi({ hideErrorToast: ['user.retention_limit_exceeded'] });
   const { navigate } = useTenantPathname();
-
-  const userSubtitle = data && getUserSubtitle(data);
 
   useEffect(() => {
     setIsDeleteFormOpen(false);
@@ -68,10 +82,59 @@ function UserDetails() {
 
     try {
       await api.delete(`api/users/${data.id}`);
+      if (isRetained) {
+        void retention.mutate();
+      }
       toast.success(t('user_details.deleted', { name: data.name }));
       void navigate('/users');
     } finally {
       setIsDeleting(false);
+    }
+  };
+
+  const onToggleRetention = async () => {
+    if (!data || !retention.userIds || isUpdatingRetention) {
+      return;
+    }
+
+    if (isRetained) {
+      const [confirmed] = await show({
+        title: (
+          <DynamicT
+            forKey="users.retention.stop_title"
+            interpolation={{ name: getUserTitle(data) }}
+          />
+        ),
+        ModalContent: t('users.retention.stop_warning'),
+        confirmButtonText: 'users.retention.stop',
+      });
+      if (!confirmed) {
+        return;
+      }
+    }
+
+    setIsUpdatingRetention(true);
+    try {
+      await (isRetained
+        ? api.delete(`${retainedUsersPath}/${data.id}`)
+        : api.post(retainedUsersPath, { json: { userId: data.id } }));
+
+      postHog.capture(isRetained ? 'console:dev_user_unretained' : 'console:dev_user_retained');
+      toast.success(t(isRetained ? 'users.retention.stopped' : 'users.retention.saved'));
+      await retention.mutate({
+        userIds: isRetained
+          ? retention.userIds.filter((userId) => userId !== data.id)
+          : [...retention.userIds, data.id],
+      });
+    } catch (error: unknown) {
+      if (!(error instanceof HTTPError)) {
+        toast.error(t('errors.unexpected_error'));
+      } else if (error.response.status === 409) {
+        toast.error(t('users.retention.limit_reached', { limit: retainedUserLimit }));
+        await retention.mutate();
+      }
+    } finally {
+      setIsUpdatingRetention(false);
     }
   };
 
@@ -100,10 +163,17 @@ function UserDetails() {
     <DetailsPage
       backLink="/users"
       backLinkTitle="user_details.back_to_users"
-      isLoading={isLoading}
-      error={error}
+      isLoading={isLoading || retention.isLoading}
+      error={error ?? retention.error}
       className={classNames(isPageHasTable && styles.resourceLayout)}
-      onRetry={mutate}
+      onRetry={() => {
+        if (error) {
+          void mutate();
+        }
+        if (retention.error) {
+          void retention.retry();
+        }
+      }}
     >
       <PageMeta titleKey="user_details.page_title" />
       {data && (
@@ -111,10 +181,23 @@ function UserDetails() {
           <DetailsPageHeader
             icon={<UserAvatar user={data} size="xlarge" />}
             title={getUserTitle(data)}
-            subtitle={userSubtitle}
-            primaryTag={isSuspendedUser && <SuspendedTag />}
+            subtitle={getUserSubtitle(data)}
+            primaryTag={
+              (isSuspendedUser || isRetained) && (
+                <>
+                  {isSuspendedUser && <SuspendedTag />}
+                  {isRetained && <Tag>{t('users.retention.retained')}</Tag>}
+                </>
+              )
+            }
             identifier={{ name: 'User ID', value: data.id }}
-            actionMenuItems={[
+            actionMenuItems={conditionalArray<MenuItem>(
+              retention.userIds && {
+                title: isRetained ? 'users.retention.stop' : 'users.retention.retain',
+                icon: isRetained ? <Unpin /> : <Pin />,
+                isDisabled: isUpdatingRetention,
+                onClick: onToggleRetention,
+              },
               {
                 title: 'user_details.unlock_user',
                 icon: <Unlock className={styles.unlockIcon} />,
@@ -138,8 +221,8 @@ function UserDetails() {
                 onClick: () => {
                   setIsDeleteFormOpen(true);
                 },
-              },
-            ]}
+              }
+            )}
           />
           <DeleteConfirmModal
             isOpen={isDeleteFormOpen}
