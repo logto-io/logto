@@ -28,6 +28,14 @@
               "application/json": {
                 "schema": {
                   "properties": {
+                    "quota": {
+                      "properties": {
+                        "hostedSms": {
+                          "description": "Whether the license grants access to Logto's hosted SMS service.",
+                          "x-logto-dev-feature": true
+                        }
+                      }
+                    },
                     "usageLimits": {
                       "description": "The advisory usage limits signed into the license key. Exceeding one only raises a usage warning and never blocks anything. An absent or `null` limit means the metric is only reported."
                     },
