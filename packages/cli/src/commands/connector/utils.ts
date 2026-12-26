@@ -187,7 +187,11 @@ export const fetchOfficialConnectorList = async (includingCloudConnectors = fals
 
   const packages: PackageMeta[] = [];
 
-  const excludeList = ['mock', 'kit', ...conditionalArray(!includingCloudConnectors && 'logto')];
+  const excludeList = [
+    'mock',
+    'kit',
+    ...conditionalArray(!includingCloudConnectors && 'logto-social-demo'),
+  ];
 
   // eslint-disable-next-line @silverhand/fp/no-let, @silverhand/fp/no-mutation
   for (let page = 0; ; ++page) {
