@@ -70,7 +70,18 @@ const connector_details = {
       monthly: '月次 <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: '月次 <value>{{usage, number}}</value>',
       tip: 'Free および Development プランには、組み込みメールサービスの日次および月次の上限が含まれます。',
+      email: '組み込みメール',
+      count_only: '現在、超過料金はかかりません',
+      billing_starts: '{{date}} 以降に始まる最初の請求期間から超過料金が発生します。',
+      rate: '超過分 1,000 通あたり {{rate}}',
+      overage: '超過料金：{{cost}}',
       banner: {
+        low_balance:
+          'メールの無料枠が残りわずかです。使い切った後も送信を続けるには<wallet>チャージ</wallet>してください。',
+        insufficient_balance:
+          '組み込みメールの送信が停止しました。超過分の料金を支払うには<wallet>チャージ</wallet>してください。',
+        spend_limit:
+          '組み込みメールの送信が停止しました。<wallet>メールの 1 日の利用上限額を確認</wallet>してください。',
         approaching:
           'Logto の組み込みメールサービスの送信上限に近づいています。Logto の組み込みメールサービスを引き続き使用するには、<provider>独自のメールプロバイダーを接続</provider>するか、<upgrade>プランをアップグレード</upgrade>してください。',
         reached:

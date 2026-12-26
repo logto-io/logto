@@ -66,7 +66,15 @@ const connector_details = {
       monthly: '每月 <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: '每月 <value>{{usage, number}}</value>',
       tip: 'Free 和 Development 方案包含每日和每月的内置邮件服务限额。',
+      email: '内置邮件服务',
+      count_only: '超额暂不收费',
+      billing_starts: '从 {{date}} 当天或之后开始的首个账期起，超额邮件将收费。',
+      rate: '超额每千封 {{rate}}',
+      overage: '超额费用：{{cost}}',
       banner: {
+        low_balance: '邮件额度即将用完。请<wallet>充值</wallet>，以便额度用完后继续发送。',
+        insufficient_balance: '内置邮件服务已暂停发送。请<wallet>充值</wallet>以支付超额邮件费用。',
+        spend_limit: '内置邮件服务已暂停发送。请<wallet>查看邮件每日消费上限</wallet>。',
         approaching:
           '您即将达到 Logto 内置邮件服务的发送上限。<provider>连接您自己的电子邮件服务商</provider>，或<upgrade>升级您的方案</upgrade>以继续使用 Logto 内置邮件服务。',
         reached:

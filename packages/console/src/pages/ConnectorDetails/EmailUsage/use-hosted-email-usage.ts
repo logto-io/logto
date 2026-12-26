@@ -1,11 +1,14 @@
 import { ServiceConnector } from '@logto/connector-kit';
-import { type ConnectorResponse } from '@logto/schemas';
+import { type ConnectorResponse, ReservedPlanId } from '@logto/schemas';
 import { useContext } from 'react';
 import useSWR from 'swr';
 
 import { useCloudApi } from '@/cloud/hooks/use-cloud-api';
-import { isCloud } from '@/consts/env';
+import { type HostedEmailUsage } from '@/cloud/types/router';
+import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
+import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
+import { isProPlan } from '@/utils/subscription';
 
 /**
  * SWR cache key for the per-tenant hosted-email usage endpoint. Exported so the connector test
@@ -14,38 +17,40 @@ import { TenantsContext } from '@/contexts/TenantsProvider';
 export const getHostedEmailUsageKey = (tenantId: string) =>
   `/api/tenants/${tenantId}/subscription/hosted-email-usage`;
 
-/**
- * Fetches the per-tenant daily and monthly hosted-email usage and limits (Cloud only). Shared by
- * the Connector Details usage card and the cap notices — SWR dedupes the request so both consumers
- * hit the endpoint once.
- *
- * The cap only applies to Logto's built-in email connector, so the usage request is skipped for
- * tenants on their own email provider — leaving `data` undefined, which also hides the cap notices.
- */
-const useHostedEmailUsage = () => {
-  const { currentTenantId } = useContext(TenantsContext);
+const useHostedEmailUsage = (surface: 'connector' | 'messaging' = 'connector') => {
+  const { currentTenantId, currentTenant } = useContext(TenantsContext);
+  const { currentSubscription } = useContext(SubscriptionDataContext);
   const cloudApi = useCloudApi({ hideErrorToast: true });
 
   const isEnabled = isCloud;
+  // Phase 2 email allowance. Messaging retains the period's charges after a provider switch.
+  const isPro = isDevFeaturesEnabled && isProPlan(currentSubscription.planId);
+  const { data: connectors } = useSWR<ConnectorResponse[]>(
+    isEnabled && surface === 'connector' && 'api/connectors'
+  );
+  const shouldFetch =
+    surface === 'messaging'
+      ? isPro
+      : connectors?.some((connector) => connector.connectorId === ServiceConnector.Email);
 
-  // Only tenants using the built-in email connector are subject to the cap. Read it from the shared
-  // `api/connectors` SWR cache (fetched only while the feature is enabled).
-  const { data: connectors } = useSWR<ConnectorResponse[]>(isEnabled && 'api/connectors');
-  const isLogtoEmailConnectorInUse =
-    connectors?.some((connector) => connector.connectorId === ServiceConnector.Email) ?? false;
-
-  const { data } = useSWR(
-    isEnabled &&
-      isLogtoEmailConnectorInUse &&
-      currentTenantId &&
-      getHostedEmailUsageKey(currentTenantId),
+  const { data } = useSWR<HostedEmailUsage>(
+    isEnabled && shouldFetch && currentTenantId && getHostedEmailUsageKey(currentTenantId),
     async () =>
       cloudApi.get('/api/tenants/:tenantId/subscription/hosted-email-usage', {
         params: { tenantId: currentTenantId },
       })
   );
 
-  return { isEnabled, data };
+  // Only Development was enforced on Cloud versions without a mode.
+  const isHardCap =
+    data?.mode === 'hard-cap' ||
+    (data?.mode === undefined && currentTenant?.subscription.planId === ReservedPlanId.Development);
+  const hasAllowance =
+    isPro &&
+    data?.periodLimit !== null &&
+    (data?.mode === 'count-only' || data?.mode === 'billing');
+
+  return { isEnabled, data, isHardCap, hasAllowance };
 };
 
 export default useHostedEmailUsage;

@@ -39,6 +39,17 @@ export type GetArrayElementType<T> = T extends Array<infer U> ? U : never;
 
 export type Subscription = GuardedResponse<GetRoutes['/api/tenants/:tenantId/subscription']>;
 
+// The intermediate Cloud contract only includes count-only and billing.
+export type HostedEmailUsage = Omit<
+  GuardedResponse<GetRoutes['/api/tenants/:tenantId/subscription/hosted-email-usage']>,
+  'mode'
+> & {
+  mode?: 'count-only' | 'billing' | 'hard-cap';
+  billingStartsAt?: string | undefined;
+  overageRateMicroUsd?: number;
+  overageCostMicroUsd?: number;
+};
+
 /**
  * A billing Customer linked to the current user. `name` and `email` are `null` when the Stripe
  * Customer has none, and absent when Stripe could not be reached.

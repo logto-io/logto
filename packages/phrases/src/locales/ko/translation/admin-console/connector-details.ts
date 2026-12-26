@@ -69,7 +69,18 @@ const connector_details = {
       monthly: '월간 <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: '월간 <value>{{usage, number}}</value>',
       tip: 'Free 및 Development 요금제에는 일일 및 월간 기본 이메일 서비스 한도가 포함됩니다.',
+      email: '기본 이메일',
+      count_only: '현재 초과 요금 없음',
+      billing_starts: '{{date}} 당일 또는 이후에 시작하는 첫 결제 주기부터 초과 요금이 부과됩니다.',
+      rate: '초과 이메일 1,000건당 {{rate}}',
+      overage: '초과 요금: {{cost}}',
       banner: {
+        low_balance:
+          '기본 제공 이메일이 얼마 남지 않았습니다. 모두 사용한 후에도 계속 보내려면 <wallet>충전하세요</wallet>.',
+        insufficient_balance:
+          '기본 이메일 발송이 중단되었습니다. 추가 이메일 요금을 결제하려면 <wallet>충전하세요</wallet>.',
+        spend_limit:
+          '기본 이메일 발송이 중단되었습니다. <wallet>이메일 일일 지출 한도를 확인하세요</wallet>.',
         approaching:
           'Logto 기본 이메일 서비스 발송 한도에 근접하고 있습니다. Logto 기본 이메일 서비스를 계속 사용하려면 <provider>자체 이메일 공급자를 연결</provider>하거나 <upgrade>요금제를 업그레이드</upgrade>하세요.',
         reached:

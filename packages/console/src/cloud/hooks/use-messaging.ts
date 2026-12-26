@@ -28,7 +28,7 @@ export const useHostedSmsAvailability = () => {
 
 export const useMessagingApi = () => useStaticApi({ resourceIndicator: cloudApi.indicator });
 
-export const useMessagingWallet = () => {
+export const useMessagingWallet = (enabled = true) => {
   const { currentTenantId, isDevTenant } = useContext(TenantsContext);
   const { isEnabled, isEligible } = useHostedSmsAvailability();
   const {
@@ -36,7 +36,7 @@ export const useMessagingWallet = () => {
   } = useCurrentTenantScopes();
   const api = useMessagingApi();
   const walletKey = getMessagingWalletKey(currentTenantId);
-  const canFetch = isEnabled && (isEligible || (!isDevTenant && canManageTenant));
+  const canFetch = enabled && isEnabled && (isEligible || (!isDevTenant && canManageTenant));
   return useSWR<MessagingWallet, Error>(canFetch && currentTenantId && walletKey, async () =>
     api.get(walletKey).json<MessagingWallet>()
   );

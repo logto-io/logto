@@ -70,7 +70,18 @@ const connector_details = {
       monthly: 'Monthly <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: 'Monthly <value>{{usage, number}}</value>',
       tip: 'Free and Development plans include daily and monthly built-in email service limits.',
+      email: 'Built-in email',
+      count_only: 'No overage charges',
+      billing_starts: 'Overage billing starts with the first cycle on or after {{date}}.',
+      rate: '{{rate}} per 1,000 extra emails',
+      overage: 'Overage: {{cost}}',
       banner: {
+        low_balance:
+          'Your email allowance is running low. <wallet>Top up</wallet> to keep sending once it runs out.',
+        insufficient_balance:
+          'Built-in email sending has stopped. <wallet>Top up</wallet> to cover additional emails.',
+        spend_limit:
+          'Built-in email sending has stopped. <wallet>Check your daily email spend limit</wallet>.',
         approaching:
           "You're approaching your Logto built-in email service sending limit. <provider>Connect your own email provider</provider>, or <upgrade>upgrade your plan</upgrade> to keep using the Logto built-in email service.",
         reached:

@@ -70,7 +70,19 @@ const connector_details = {
       monthly: 'Mensuel <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: 'Mensuel <value>{{usage, number}}</value>',
       tip: "Les forfaits Free et Development incluent des limites quotidiennes et mensuelles pour le service d'e-mail intégré.",
+      email: 'E-mails intégrés',
+      count_only: 'Aucun frais de dépassement',
+      billing_starts:
+        'Les dépassements seront facturés dès le premier cycle commençant le {{date}} ou après.',
+      rate: '{{rate}} pour 1 000 e-mails supplémentaires',
+      overage: 'Dépassement : {{cost}}',
       banner: {
+        low_balance:
+          'Votre quota d’e-mails est presque épuisé. <wallet>Rechargez votre solde</wallet> pour continuer les envois.',
+        insufficient_balance:
+          'L’envoi d’e-mails intégrés est suspendu. <wallet>Rechargez votre solde</wallet> pour envoyer plus d’e-mails.',
+        spend_limit:
+          'L’envoi d’e-mails intégrés est suspendu. <wallet>Vérifiez le plafond de dépenses quotidien pour les e-mails</wallet>.',
         approaching:
           "Vous approchez de la limite d'envoi de votre service d'e-mail intégré Logto. <provider>Connectez votre propre fournisseur d'email</provider> ou <upgrade>mettez à niveau votre forfait</upgrade> pour continuer à utiliser le service d'e-mail intégré Logto.",
         reached:
