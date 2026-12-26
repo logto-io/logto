@@ -1,5 +1,26 @@
 # Change Log
 
+## 2.15.1
+
+### Patch Changes
+
+- 6b20e83: add a 5-second timeout to HIBP pwned-password check requests
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
+- 62ec2b0: reject redirect URIs whose path contains mixed percent-encoded dot segments
+
+  Mixed forms such as `%2e.` and `.%2e` are normalized by browsers to `.` and `..`, so a URI registered as `https://example.com/callback/%2e./admin` resolves to `https://example.com/admin` after the redirect. The redirect URI validator now rejects them the same way it already rejects literal and fully encoded dot segments.
+
+  The check also runs on the shape the URL parser actually reads, so a backslash used as a separator, a tab or newline inside a segment, the one slash form `https:/host/...`, and leading or trailing spaces no longer hide a dot segment.
+
+- Updated dependencies [86a50ad]
+- Updated dependencies [b4907dd]
+- Updated dependencies [3e2f845]
+- Updated dependencies [6b201c7]
+  - @logto/shared@3.5.0
+
 ## 2.15.0
 
 ### Minor Changes

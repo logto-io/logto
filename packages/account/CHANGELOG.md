@@ -1,5 +1,11 @@
 # @logto/account
 
+## 0.9.1
+
+### Patch Changes
+
+- 86a50ad: ignore keyboard actions during IME composition in interactive inputs and controls
+
 ## 0.9.0
 
 ### Minor Changes

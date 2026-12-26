@@ -1,6 +1,6 @@
 {
   "name": "@logto/connector-didww-sms",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "DIDWW SMS connector implementation.",
   "author": "NikolajZilcov",
   "dependencies": {

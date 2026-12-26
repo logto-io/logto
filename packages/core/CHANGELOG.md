@@ -1,5 +1,270 @@
 # Change Log
 
+## 1.48.0
+
+### Minor Changes
+
+- c76144d: support customizable grant TTL per application
+
+  You can now configure the authorization grant time-to-live (TTL) per application instead of relying solely on the 180-day default.
+
+  - **Management API & schema**: Configure `customClientMetadata.grantTtlInDays` as an integer between `1` and `365` days on `POST /api/applications` and `PATCH /api/applications/:id` (default: `180` days).
+  - **OIDC grant enforcement**: Newly created interactive user grants for the application expire after the configured duration, capping refresh-token-backed authorizations even when refresh token rotation is enabled. Existing grants keep their original expiration.
+  - **Admin Console**: Configure **Grant time to live (TTL) in days** under Application details → Settings → Refresh token (clear the field to fall back to the 180-day default), with contextual guidance when configured above or below the refresh token TTL.
+
+- afa703a: support FCaptcha as a self-hosted CAPTCHA provider
+
+  [FCaptcha](https://docs.webdecoy.com/fcaptcha/quickstart/) checks for bots in the background without asking users to solve a visual puzzle.
+
+  In Console > Security > CAPTCHA, select FCaptcha, enter your instance endpoint, site key, and verification secret, then enable CAPTCHA. You can also configure the provider through `PUT /api/captcha-provider` with `type: "FCaptcha"`.
+
+- 1d26c6b: add fine-grained access control for the Management API
+
+  Machine-to-machine applications can now request granular built-in Management API permissions (such as `read:users`, `create:hooks`, `update:organizations`, and `delete:applications`) in addition to the existing `all` scope.
+
+  - **Scoped M2M authorization & enforcement**: Management API routes enforce least-privilege scope policies (defaulting undeclared write and privileged routes to `all`), mask sensitive credentials in scoped responses, and restrict code-execution fields (`customCss`, `customContent`, `customUiAssets`, `customUiCsp`) to `all`.
+  - **Console role configuration**: The role permission picker groups built-in Management API scopes into full-access, read-only, and write sections with inline descriptions and a one-click "Select all read-only scopes" shortcut, and clarifies multi-role scope union behavior on M2M assignment modals.
+  - **Database seeding & quota alignment**: New installations and existing tenants receive the built-in Management API scope catalog via `db seed` and database alterations without changing existing `all` grants, and built-in Management API scopes are excluded from `scopesPerRoleLimit`.
+
+  Upgrade note: the database alteration backfills the built-in Management API scope catalog onto every non-admin tenant's Management API resource. Before writing, it checks for existing custom Management API scopes (possible to create through the API before v1.16) whose names collide with built-in scopes—such as `read:users`—and that are already assigned to any role. If any such role grants exist, the alteration stops with an error listing sample `tenant:scope` pairs so legacy roles do not silently inherit built-in Management API capabilities. Revoke or remove those legacy role grants and rerun the alteration.
+
+- 5c9347b: add a tenant setting to return `updated_at` in seconds as required by the OIDC standard
+
+  ID tokens and UserInfo responses can now return `updated_at` in seconds since the Unix epoch, as specified by [OpenID Connect Core §5.1](https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims). This prevents OIDC clients from interpreting millisecond timestamps as dates thousands of years in the future.
+
+  New tenants use seconds by default. Existing tenants keep milliseconds until you enable this setting.
+
+  To switch to seconds, turn on **Return `updated_at` in seconds** under Console > Tenant settings > OIDC configs > OIDC conformance, or send `PATCH /api/configs/oidc-conformance` with `{"updatedAtInSeconds": true}`.
+
+  This setting also applies to SAML apps that map `updated_at`. The `created_at` claim stays in milliseconds.
+
+- 6bb7857: support OIDC `prompt=select_account` for single-session account selection
+
+  When an authorization request includes `prompt=select_account` and an active session exists, users can confirm continuing with the current account (preserving the original `auth_time` while still applying consent and authentication requirements) or choose to use another account, which signs out and replaces the current session when signing in with a different account. Without an active session, Logto proceeds directly to standard sign-in.
+
+- 9ad2706: let first-party machine-to-machine apps retrieve social provider access tokens from Secret Vault
+
+  In Logto Console, open **Provider token access** on the app and grant access to a social connector with token storage enabled. The grant covers every user linked through that connector, even after they sign out of Logto.
+
+  Call `GET /api/users/{userId}/social-connectors/{connectorId}/access-token` with the app’s own Management API token and the `all` scope. Only give `all` to trusted apps because they can also manage their own connector grants.
+
+  Both the Management API and Account API return `identity_id` so you can verify the linked account before using the token. Logto keeps refresh tokens in Secret Vault and records grants, revocations, and token retrievals in the audit log.
+
+- 85b1200: show build integrity status for licensed self-hosted deployments
+
+  The License page shows whether your deployment runs an official Logto release. Console warns about modified or unofficial builds without affecting licensed features.
+
+- e75bac3: show returning users the sign-in method they used last time
+
+  Turn on **Show last sign-in method** in Logto Console, under the advanced options of the sign-up and sign-in settings, or set `showLastSignInMethod` with `PATCH /api/sign-in-exp`. It is off by default.
+
+  When more than one sign-in method is available, the sign-in page marks the one last used for the application in that browser, such as a social provider, passkey, enterprise SSO, or email. The browser stores only the type of method and the social connector ID, never the email address, phone number, or username.
+
+  For custom sign-in pages, `POST /api/experience/submit` returns the method as `signInMethod` when the setting is on.
+
+- e902853: allow admins to skip tenant MFA for individual social connectors
+
+  Enable **Skip MFA** on a social connector to skip standard MFA verification and enrollment when users sign in or register through it. The setting is off by default. Explicit user or organization requirements, Adaptive MFA, and MFA requested by the app still apply.
+
+- f4cd69c: allow tenant admins to disable the sign-in live preview and device flow demo together
+
+  Both demos stay enabled for existing tenants and default to enabled for development and self-hosted tenants. New production tenants start with both demos disabled. Converting a development tenant to production also disables the demos unless an admin has saved a preference.
+
+  Disabling the demos blocks their pages and prevents their OIDC clients from obtaining new tokens. Previously issued access tokens are not revoked.
+
+- e380a88: add Management API endpoint to verify a user's TOTP code
+
+  Added `POST /api/users/{userId}/mfa-verifications/totp/verify` (requires the `all` scope) so backends can verify a user's TOTP code outside of a sign-in interaction. Returns `204` on success, `400` on invalid/replayed/missing TOTP or Sentinel lockout, and `404` if the user does not exist. Replay protection and Sentinel lockout state are shared with sign-in TOTP verification, and successful checks update the factor's `lastUsedAt` timestamp.
+
+### Patch Changes
+
+- 2010a2e: keep MFA backup codes in legacy interaction API errors out of telemetry
+- 1bc00c2: accept a connector session only from the connector that started it
+
+  Enterprise SSO and social sign-in now respond with a `session.connector_validation_session_not_found` error when a sign-in is completed with a different connector than the one that started it.
+
+- fdf4c0c: prevent legacy PBKDF2 password verification from blocking the event loop
+- 2d3bb9f: reduce database load and memory use when replacing the members of a large organization
+
+  `PUT /api/organizations/{id}/users` no longer loads every current member to check the member quota. The quota behavior is unchanged.
+
+- d151878: return paginated Management API lists in a stable order
+
+  Paging through the following endpoints no longer repeats or skips items because of an unstable row order.
+
+  These endpoints had no defined order and are now sorted:
+
+  - `GET /api/organizations`: newest first
+  - `GET /api/sso-connectors`: by connector name, which also applies when the sign-in page offers several SSO connectors for one email domain
+  - `GET /api/roles/{id}/applications`, `GET /api/organizations/{id}/applications` and `GET /api/applications/{id}/users/{userId}/consent-organizations`: by name
+  - `GET /api/organization-roles/{id}/scopes`, `GET /api/organization-roles/{id}/resource-scopes`, `GET /api/organizations/{id}/jit/roles`, `GET /api/organizations/{id}/users/{userId}/roles` and `GET /api/organizations/{id}/applications/{applicationId}/roles`: by name when paginated
+  - `GET /api/organizations/{id}/jit/email-domains`: by email domain when paginated
+  - `GET /api/organizations/{id}/jit/sso-connectors`: by ID when paginated
+
+  `GET /api/users`, `GET /api/roles/{id}/users`, `GET /api/applications`, `GET /api/hooks` and `GET /api/one-time-tokens` are still sorted by creation time, and items created at the same time are now sorted by ID.
+
+- 5b4f2ba: return paginated roles and application organizations in a stable order
+
+  `GET /api/roles`, `GET /api/users/{userId}/roles`, `GET /api/applications/{applicationId}/roles` and `GET /api/applications/{id}/organizations` now sort results by name, so paging through them no longer repeats or skips items because of an unstable row order.
+
+- f33c6c2: ensure deterministic ordering for paginated API resource and role permission queries
+
+  Permissions returned by `GET /resources/:resourceId/scopes` and `GET /roles/:id/scopes` are now sorted by name, so pages no longer repeat or skip entries.
+
+- e12d7e3: match an email address to an account only when both have the same Unicode lower-case form
+
+  Email lookups no longer rely on the database's locale-dependent lower-casing alone.
+
+- a209995: match `_` and `\` literally when searching with `q` in the organization Management API endpoints
+
+  Previously, `_` matched any single character and `\` was treated as an escape character, so a search could return unrelated results or miss exact matches. `%` still works as a wildcard, and values that already escape these characters (`\%`, `\_`, or `\\`) keep working.
+
+- aa95849: avoid reusing the previous sign-in's data when switching accounts from the consent page
+
+  The passkey, social, and enterprise SSO steps now keep only the data of the current attempt.
+
+- 8a84e42: return `request.invalid_input` instead of a 500 when a `posix` or `similar_to` search value is not a valid regular expression
+
+  A Management API list endpoint searched with `mode=posix` or `mode=similar_to` and a pattern that Postgres cannot compile, such as `(` or `[`, now responds with 400 `request.invalid_input`. Before, the database error `2201B` was not handled and the request failed with 500 `Internal server error.`
+
+- 85e27a3: prevent organization roles and organization-scoped tokens from granting Management API access
+
+  Organization roles are scoped to organization templates and were never meant to carry Logto Management API permissions, matching the existing guard on user roles:
+
+  - `POST /api/organization-roles`, `POST /api/organization-roles/:id/resource-scopes`, and `PUT /api/organization-roles/:id/resource-scopes` now reject scopes belonging to the tenant's Management API resource with `422 role.management_api_scopes_not_assignable_to_organization_role` (scopes with the same name on customer-defined API resources remain assignable, and `DELETE` remains allowed).
+  - OIDC scope resolution for organization roles now excludes Management API resources for both user and machine-to-machine tokens.
+  - Management API authentication now rejects access tokens carrying a non-empty string `organization_id` claim with `403 auth.forbidden`. Custom JWT scripts that inject a non-empty `organization_id` string into global Management API tokens will also be rejected.
+
+- a4b52ce: keep the query of the authorization endpoint when redirecting to the identity provider
+
+  Authorization endpoints that already contain a query, such as the Azure AD B2C endpoint `https://contoso.b2clogin.com/contoso.onmicrosoft.com/oauth2/v2.0/authorize?p=B2C_1_signin`, produced an authorization URL with a second `?`, so the provider did not receive `response_type` and the other parameters as expected. The generic OAuth 2.0 and OIDC social connectors and the OIDC enterprise SSO connector now add their parameters to the existing query.
+
+- bbacc14: keep Logto running when PostgreSQL closes a connection
+
+  Previously, the whole process exited when an idle database connection was lost, for example during a database restart, a failover, or a network reset. Logto now logs the error and opens a new connection for the next query. A database restart while Logto is connecting is now retried as well.
+
+- b9d58a0: keep the requested language and organization when a sign-in page is reloaded
+
+  Reloading a hosted sign-in or registration page, or returning from a social or enterprise SSO provider, dropped the `ui_locales` and `organization_id` of the authentication request, so the page switched to the default language and lost the organization branding. Both values are now kept until the next authentication request. The page is also rendered on the server in the language requested by `ui_locales`.
+
+- 361f673: mask MFA backup codes in legacy interaction API audit logs
+- 47d2e9d: apply the CAPTCHA, email blocklist and secondary sign-up identifier settings to the legacy interaction API
+
+  - When CAPTCHA is enabled, signing in, registering and resetting a password with a password or verification code through `/api/interaction` respond with `session.captcha_required` (422). The legacy API can't carry a CAPTCHA token, so use the Experience API instead. Social and single sign-on skip CAPTCHA, as they do in the Experience API.
+  - Registering with an email that the blocklist settings don't allow, or adding one during sign-in, is refused. Existing users can still sign in with the email they already have.
+  - Registering without a required secondary sign-up identifier responds with `user.missing_profile` (422). The legacy API can't take secondary identifiers, except an email or phone number from a social identity, so use the Experience API instead. Single sign-on skips this check, and social registration can when the sign-in experience allows it.
+
+- 2b29c19: tighten MFA checks in legacy interaction API sign-in
+
+  Submitting a legacy `/api/interaction` sign-in now also responds with `session.mfa.require_mfa_verification` (403) in these cases:
+
+  - The user's only MFA factors are email or phone verification codes, including ones from a verified primary email or phone.
+  - A user with `skipMfaOnSignIn` enabled adds another MFA factor, such as backup codes, without verifying an existing one. Sign-ins that add no factor can still skip MFA.
+  - The verified MFA factor is not one of the user's own factors.
+
+  The legacy API cannot verify email or phone codes, so users with no other MFA factor must use the Experience API in these cases. `availableFactors` in the response now lists email and phone code factors too, after any other factors.
+
+- 2043cdc: refuse legacy interaction API registration while the pre-register action is enabled
+
+  The pre-register action runs only in the Experience API. While it is enabled, legacy `/api/interaction` registration, including single sign-on registration, now responds with `action.registration_denied` (422) and creates no user. Apps that rely on the pre-register action must register users through the Experience API.
+
+- d9bad8b: align legacy interaction API TOTP and identifier verification with the Experience API
+- 7162b4f: speed up the OpenAPI document endpoints
+
+  `/api/swagger.json` and `/api/.well-known/{management,experience,user}.openapi.json` merged their supplement documents in quadratic time, which held up every other request served by the same instance for a second or more. They are now assembled in linear time, about 10 times faster for `/api/swagger.json`, and the returned documents are unchanged.
+
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
+- 98da635: allow password-only sign-in for email or phone identifiers that are not used in passwordless sign-up
+
+  When sign-up does not require a password, verification code sign-in is now required only for the identifiers used to sign up. For example, you can use phone number and verification code for sign-up and sign-in while keeping email address and password as another sign-in method. Previously, saving this configuration failed with the `sign_in_experiences.code_sign_in_must_be_enabled` error.
+
+- 35b6e6a: validate connector configurations after cleaning so configurations that would become invalid after saving are rejected
+- 474f43b: preserve the refresh token when a refresh request fails resource or request validation
+- a2234b2: allow callers to retry failed grant revocations with the same grant ID
+- fe4db58: fix a memory leak when validating SAML responses for enterprise SSO connectors
+
+  Each SAML response validated by an enterprise SSO SAML connector kept memory that was never released, so instances with steady SAML sign-in traffic grew until they ran out of memory. SAML responses are still validated against the SAML 2.0 XML schemas, now with a validator that releases its memory after each response.
+
+- eeba745: fix intermittent failures when concurrent Account API requests retrieve the same expired social or enterprise SSO access token
+
+  Logto now coordinates the refresh so the requests don’t reuse a refresh token the provider has already invalidated. When Logto returns `429`, wait for the delay in `Retry-After` before retrying.
+
+  For social connections, if the provider rejects the refresh token (`401`), ask the user to reconnect their social account. An unreachable social provider or an unexpected response returns `502`.
+
+- aa95849: create at most one account in a registration
+
+  `POST /api/experience/identification` now responds with `session.identity_conflict` (409) when the current `Register` interaction has already created an account. Retrying after a failed attempt, such as `user.missing_profile`, works as before.
+
+  **Breaking**: if your client identifies the user again after the account is created, that request now fails. To add an identifier to the new account, use `POST /api/experience/profile` before submitting. To register another account, start a new interaction with `PUT /api/experience`.
+
+- 6b201c7: add an environment variable to delay when Logto starts accepting requests
+
+  Set `STARTUP_DELAY_SECONDS` to the number of seconds to wait. In a rolling deployment, this lets the previous instance keep serving until traffic has settled. There is no delay by default.
+
+- 0ade680: keep the recent logs default window when `start_time` is blank
+
+  An empty `start_time=` was coerced to `0`, so `GET /api/hooks/:id/recent-logs` treated it as an explicit lower bound and returned the whole hook log history instead of the recent entries. A blank value is now read as not supplied, so the 48 hour default window applies again.
+
+  `GET /api/logs` and `GET /api/hooks/:id/recent-logs` now return a 400 when a timestamp is outside the range the database can store, instead of failing with a server error. Fractional milliseconds and dates before 1970 keep working.
+
+- Updated dependencies [86a50ad]
+- Updated dependencies [d9cd487]
+- Updated dependencies [b4a78ce]
+- Updated dependencies [8ffe0b5]
+- Updated dependencies [73aab59]
+- Updated dependencies [d54e107]
+- Updated dependencies [850eed1]
+- Updated dependencies [1aa9a92]
+- Updated dependencies [c76144d]
+- Updated dependencies [aa95849]
+- Updated dependencies [afa703a]
+- Updated dependencies [1d26c6b]
+- Updated dependencies [2829081]
+- Updated dependencies [86a50ad]
+- Updated dependencies [85e27a3]
+- Updated dependencies [bbacc14]
+- Updated dependencies [b9d58a0]
+- Updated dependencies [e855929]
+- Updated dependencies [26ae883]
+- Updated dependencies [25104ef]
+- Updated dependencies [67fe972]
+- Updated dependencies [b4907dd]
+- Updated dependencies [26c7487]
+- Updated dependencies [2ab61ec]
+- Updated dependencies [3e2f845]
+- Updated dependencies [5c9347b]
+- Updated dependencies [6bb7857]
+- Updated dependencies [e3b86dd]
+- Updated dependencies [9ad2706]
+- Updated dependencies [91f09f8]
+- Updated dependencies [4e9d8d2]
+- Updated dependencies [85b1200]
+- Updated dependencies [e75bac3]
+- Updated dependencies [e75bac3]
+- Updated dependencies [b0728b7]
+- Updated dependencies [c49bebe]
+- Updated dependencies [e902853]
+- Updated dependencies [7d0db86]
+- Updated dependencies [a788101]
+- Updated dependencies [e77d38c]
+- Updated dependencies [6b201c7]
+- Updated dependencies [f69629c]
+- Updated dependencies [3e83a1d]
+- Updated dependencies [f4cd69c]
+- Updated dependencies [c78e8bd]
+  - @logto/shared@3.5.0
+  - @logto/cli@1.48.0
+  - @logto/console@1.45.0
+  - @logto/phrases@1.35.0
+  - @logto/schemas@1.48.0
+  - @logto/experience@1.26.0
+  - @logto/account@0.9.1
+  - @logto/phrases-experience@1.17.0
+  - @logto/connector-kit@5.3.0
+
 ## 1.47.0
 
 ### Minor Changes

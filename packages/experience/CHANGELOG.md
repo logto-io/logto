@@ -1,5 +1,85 @@
 # Change Log
 
+## 1.26.0
+
+### Minor Changes
+
+- afa703a: support FCaptcha as a self-hosted CAPTCHA provider
+
+  [FCaptcha](https://docs.webdecoy.com/fcaptcha/quickstart/) checks for bots in the background without asking users to solve a visual puzzle.
+
+  In Console > Security > CAPTCHA, select FCaptcha, enter your instance endpoint, site key, and verification secret, then enable CAPTCHA. You can also configure the provider through `PUT /api/captcha-provider` with `type: "FCaptcha"`.
+
+- 6bb7857: support OIDC `prompt=select_account` for single-session account selection
+
+  When an authorization request includes `prompt=select_account` and an active session exists, users can confirm continuing with the current account (preserving the original `auth_time` while still applying consent and authentication requirements) or choose to use another account, which signs out and replaces the current session when signing in with a different account. Without an active session, Logto proceeds directly to standard sign-in.
+
+- e75bac3: show returning users the sign-in method they used last time
+
+  Turn on **Show last sign-in method** in Logto Console, under the advanced options of the sign-up and sign-in settings, or set `showLastSignInMethod` with `PATCH /api/sign-in-exp`. It is off by default.
+
+  When more than one sign-in method is available, the sign-in page marks the one last used for the application in that browser, such as a social provider, passkey, enterprise SSO, or email. The browser stores only the type of method and the social connector ID, never the email address, phone number, or username.
+
+  For custom sign-in pages, `POST /api/experience/submit` returns the method as `signInMethod` when the setting is on.
+
+### Patch Changes
+
+- aa95849: skip the completed extra profile page when going back from MFA setup during registration
+- 2829081: fix username registration from the identifier register first screen landing on an error page instead of the password page
+
+  When a username-only sign-up with a required password started from `first_screen=identifier:register`, submitting the username navigated to a page that does not exist. It now opens the password page, as registration from the main register page does.
+
+- 86a50ad: ignore keyboard actions during IME composition in interactive inputs and controls
+- b9d58a0: keep the requested language and organization when a sign-in page is reloaded
+
+  Reloading a hosted sign-in or registration page, or returning from a social or enterprise SSO provider, dropped the `ui_locales` and `organization_id` of the authentication request, so the page switched to the default language and lost the organization branding. Both values are now kept until the next authentication request. The page is also rendered on the server in the language requested by `ui_locales`.
+
+- e855929: make text links that trigger an action reachable by keyboard on the sign-in pages
+
+  Links such as "Single Sign-On", "Forgot your password?" and "Resend verification code" were skipped when moving through the page with Tab. They can now be focused with Tab and activated with Enter or Space, and screen readers announce them as buttons.
+
+- 67fe972: fix the word order of the single sign-on prompt on the sign-in and registration pages in Japanese and other languages
+
+  Both pages now use the full sentence phrase `description.use_single_sign_on` instead of combining `description.use` and `action.single_sign_on`. Tenants that customized `description.use` or `action.single_sign_on` for this prompt will need to customize `description.use_single_sign_on` instead (other buttons and titles continue to use `action.single_sign_on`). Custom (non-built-in) languages will display the English sentence until `description.use_single_sign_on` is translated.
+
+- e75bac3: fix passkey wording, blank social connector names, and SSO-only spacing on the sign-in page
+
+  - Spanish and Russian now say "Passkey" for passkeys. They used the word for "password" before.
+  - A social connector whose name is blank in the current language now shows its English name on the button.
+  - When enterprise SSO is the only sign-in method and users must agree to the terms, the checkbox now has more space below it.
+
+- b0728b7: pressing Enter on a Terms of Use or Privacy Policy link now opens the document without changing the agreement checkbox
+- c49bebe: avoid unnecessary CAPTCHA challenges during sign-in and account setup
+
+  - When all sign-in methods lead to the password screen, CAPTCHA now appears only on that screen.
+  - Users no longer need to solve an extra CAPTCHA when verifying an email address or phone number to complete their profile.
+
+- 7d0db86: reset social and enterprise SSO sign-in button loading state when a native sign-in sheet is dismissed or the page returns
+
+  On iOS and macOS Safari, tapping "Continue with Apple" opens Apple's native sign-in sheet over the current page without navigating away. Dismissing the sheet without signing in, or returning to the sign-in page from the browser's back-forward cache, previously left the button spinning and the page unresponsive until reloaded. The loading state now clears so the user can retry or choose another sign-in method.
+
+- a788101: fix enterprise SSO stopping with an error when an application requests `acr_values`
+
+  When an application requested an authentication context through `acr_values`, enterprise SSO users could not get past the callback page:
+
+  - An existing user was sent back to the sign-in page with an error message instead of being asked to verify, or set up, the sign-in method the requested context needs.
+  - A new user who had to set up an MFA factor to reach the requested context was left on the callback page with an error message.
+
+  The enterprise SSO callback now opens the page the response asks for, as the other sign-in methods do.
+
+- e77d38c: fix the social and enterprise SSO callback landing on an unusable sign-in page when the session has expired
+
+  When the user came back from the identity provider after the interaction had expired, the callback page navigated to the hosted sign-in page on the client side. That page cannot work without a session, and the unknown session redirect URL of the sign-in experience was ignored. The callback now leaves through the same path as any other arrival without a session: the unknown session redirect URL when one is set, the unknown session page otherwise.
+
+- f69629c: fix sign-in getting stuck when the user goes back during the steps an application requires through `acr_values`
+
+  When an application requested an authentication context through `acr_values`, a user who chose a verification method, verified it, and then pressed the browser's Back button on the next page could not finish signing in:
+
+  - On the profile completion page, the trusted device page, or an MFA page required by the tenant's own MFA policy, going back showed the "No verification method available" page.
+  - On the MFA setup page, when the requested context needs a new factor, going back showed the "Session not found" page.
+
+  Going back now returns the user to the step that is still required.
+
 ## 1.25.0
 
 ### Minor Changes

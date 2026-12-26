@@ -1,5 +1,39 @@
 # Change Log
 
+## 1.17.0
+
+### Minor Changes
+
+- 6bb7857: support OIDC `prompt=select_account` for single-session account selection
+
+  When an authorization request includes `prompt=select_account` and an active session exists, users can confirm continuing with the current account (preserving the original `auth_time` while still applying consent and authentication requirements) or choose to use another account, which signs out and replaces the current session when signing in with a different account. Without an active session, Logto proceeds directly to standard sign-in.
+
+- e75bac3: show returning users the sign-in method they used last time
+
+  Turn on **Show last sign-in method** in Logto Console, under the advanced options of the sign-up and sign-in settings, or set `showLastSignInMethod` with `PATCH /api/sign-in-exp`. It is off by default.
+
+  When more than one sign-in method is available, the sign-in page marks the one last used for the application in that browser, such as a social provider, passkey, enterprise SSO, or email. The browser stores only the type of method and the social connector ID, never the email address, phone number, or username.
+
+  For custom sign-in pages, `POST /api/experience/submit` returns the method as `signInMethod` when the setting is on.
+
+### Patch Changes
+
+- 67fe972: fix the word order of the single sign-on prompt on the sign-in and registration pages in Japanese and other languages
+
+  Both pages now use the full sentence phrase `description.use_single_sign_on` instead of combining `description.use` and `action.single_sign_on`. Tenants that customized `description.use` or `action.single_sign_on` for this prompt will need to customize `description.use_single_sign_on` instead (other buttons and titles continue to use `action.single_sign_on`). Custom (non-built-in) languages will display the English sentence until `description.use_single_sign_on` is translated.
+
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
+- e75bac3: fix passkey wording, blank social connector names, and SSO-only spacing on the sign-in page
+
+  - Spanish and Russian now say "Passkey" for passkeys. They used the word for "password" before.
+  - A social connector whose name is blank in the current language now shows its English name on the button.
+  - When enterprise SSO is the only sign-in method and users must agree to the terms, the checkbox now has more space below it.
+
+- c78e8bd: use Taiwan terms in the zh-TW locale
+
 ## 1.16.1
 
 ### Patch Changes

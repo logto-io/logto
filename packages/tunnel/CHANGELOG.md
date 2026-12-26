@@ -1,5 +1,20 @@
 # @logto/tunnel
 
+## 0.3.13
+
+### Patch Changes
+
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
+- c1a2e96: fix file descriptor leaks that could crash the tunnel on Node.js 26 when a static file fails to be read
+- Updated dependencies [86a50ad]
+- Updated dependencies [b4907dd]
+- Updated dependencies [3e2f845]
+- Updated dependencies [6b201c7]
+  - @logto/shared@3.5.0
+
 ## 0.3.12
 
 ### Patch Changes
