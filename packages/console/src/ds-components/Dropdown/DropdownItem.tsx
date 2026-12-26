@@ -2,6 +2,7 @@ import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
 import type { MouseEvent, KeyboardEvent, ReactNode } from 'react';
 
+import type { TipBubblePlacement } from '../Tip/TipBubble';
 import Tooltip from '../Tip/Tooltip';
 
 import styles from './DropdownItem.module.scss';
@@ -15,6 +16,7 @@ export type Props = {
   readonly type?: 'default' | 'danger';
   readonly isDisabled?: boolean;
   readonly tooltip?: ReactNode;
+  readonly tooltipPlacement?: TipBubblePlacement;
 };
 
 function DropdownItem({
@@ -26,6 +28,7 @@ function DropdownItem({
   type = 'default',
   isDisabled = false,
   tooltip,
+  tooltipPlacement = 'right',
 }: Props) {
   const item = (
     <div
@@ -61,7 +64,11 @@ function DropdownItem({
 
   if (isDisabled && tooltip) {
     return (
-      <Tooltip anchorClassName={styles.tooltipAnchor} placement="right" content={tooltip}>
+      <Tooltip
+        anchorClassName={styles.tooltipAnchor}
+        placement={tooltipPlacement}
+        content={tooltip}
+      >
         {item}
       </Tooltip>
     );

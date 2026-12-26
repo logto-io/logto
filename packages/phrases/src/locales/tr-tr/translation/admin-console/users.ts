@@ -25,6 +25,23 @@ const users = {
     'Her kullanıcının temel verileri, sosyal kimlikleri ve özel verilerini içeren bir profil vardır.',
   dev_tenant_data_retention_notice:
     'Geliştirme tenantlarında 90 günden eski kullanıcı hesapları otomatik olarak silinir. <a>Daha fazla bilgi edinin</a>',
+  retention: {
+    unlinked_notice:
+      'Geliştirme tenantlarında 90 günden eski kullanıcı hesapları otomatik olarak silinir. Pro veya Enterprise tenantınızın ayarlarında “{{field}}” altında bu tenantı bağlayın. <a>Daha fazla bilgi edinin</a>',
+    linked_notice:
+      'Logto Cloud, bu geliştirme tenantında saklanmak üzere işaretlenenler hariç 90 günden eski hesapları siler. <a>Daha fazla bilgi edinin</a>',
+    retained: 'Saklanıyor',
+    counter: '{{total}}/{{limit}} kullanıcı saklanıyor',
+    retain: 'Kullanıcıyı sakla',
+    stop: 'Saklamayı durdur',
+    stop_title: '{{name}} hesabını saklamayı durdurmak istiyor musunuz?',
+    stop_warning:
+      'Logto Cloud, bir sonraki planlı temizlik sırasında bu hesap 90 günden eskiyse hesabı siler.',
+    limit_reached:
+      '{{limit}} kullanıcı sınırına ulaştınız. Önce başka bir kullanıcıyı saklamayı durdurun.',
+    saved: 'Kullanıcı saklanıyor.',
+    stopped: 'Kullanıcı artık saklanmıyor.',
+  },
 };
 
 export default Object.freeze(users);

@@ -38,8 +38,7 @@ type AdditionalActionButton = {
   onClick: () => void;
 };
 
-export type MenuItem = {
-  type?: DropdownItemProps['type'];
+export type MenuItem = Pick<DropdownItemProps, 'type' | 'isDisabled' | 'tooltip'> & {
   title: AdminConsoleKey;
   icon: ReactNode;
   onClick: () => void;
@@ -267,8 +266,8 @@ function DetailsPageHeader({
             buttonProps={{ icon: <More />, size: 'large' }}
             title={t('general.more_options')}
           >
-            {actionMenuItems.map(({ title, icon, type, onClick }) => (
-              <ActionMenuItem key={title} icon={icon} type={type} onClick={onClick}>
+            {actionMenuItems.map(({ title, ...props }) => (
+              <ActionMenuItem key={title} tooltipPlacement="top" {...props}>
                 <DynamicT forKey={title} />
               </ActionMenuItem>
             ))}

@@ -1,7 +1,7 @@
-import { useContext, useMemo } from 'react';
+import { useContext } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { isCloud } from '@/consts/env';
+import { isCloud, isTenantLinkingEnabled } from '@/consts/env';
 import { logtoCloudDevTenantDataRetention } from '@/consts/external-links';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import InlineNotification from '@/ds-components/InlineNotification';
@@ -17,18 +17,13 @@ function DevTenantDataRetentionNoticeContent() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { getDocumentationUrl } = useDocumentationUrl();
 
-  const isPrivateRegionTenant = useMemo(() => {
-    if (!currentTenant) {
-      return false;
-    }
-
-    const region = getRegionByName(currentTenant.regionName);
-    return region ? region.isPrivate : false;
-  }, [currentTenant, getRegionByName]);
-
-  if (isPrivateRegionTenant) {
+  if (!currentTenant || getRegionByName(currentTenant.regionName)?.isPrivate !== false) {
     return null;
   }
+
+  const notice = currentTenant.linkedTenant
+    ? 'users.retention.linked_notice'
+    : 'users.retention.unlinked_notice';
 
   return (
     <InlineNotification className={styles.notice}>
@@ -42,7 +37,9 @@ function DevTenantDataRetentionNoticeContent() {
           ),
         }}
       >
-        {t('users.dev_tenant_data_retention_notice')}
+        {t(isTenantLinkingEnabled ? notice : 'users.dev_tenant_data_retention_notice', {
+          field: t('tenants.linked_tenant.development'),
+        })}
       </Trans>
     </InlineNotification>
   );
