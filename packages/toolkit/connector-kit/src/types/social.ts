@@ -162,6 +162,12 @@ export type SocialConnector = BaseConnector<ConnectorType.Social> & {
   validateSamlAssertion?: ValidateSamlAssertion;
 };
 
+/** Shared by the QQ connector, its configuration form and the Management API. */
+export const QQConnector = Object.freeze({
+  factoryId: 'qq-universal',
+  legacyIdentityIdType: 'unionid',
+});
+
 /**
  * The configuration object for Google One Tap.
  *

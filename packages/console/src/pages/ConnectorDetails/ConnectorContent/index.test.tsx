@@ -1,4 +1,4 @@
-import { ConnectorConfigFormItemType, ConnectorType } from '@logto/connector-kit';
+import { ConnectorConfigFormItemType, ConnectorType, QQConnector } from '@logto/connector-kit';
 import resources from '@logto/phrases';
 import { type ConnectorResponse } from '@logto/schemas';
 import { assert } from '@silverhand/essentials';
@@ -13,7 +13,8 @@ import {
   getEmailSyncField,
   loadConnectorTranslations,
 } from '@/test-utils/connector';
-import { type EnvTestUtils } from '@/test-utils/env';
+import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { convertFactoryResponseToForm } from '@/utils/connector-form';
 
 import ConnectorContent from '.';
 
@@ -118,7 +119,54 @@ beforeEach(() => {
 });
 
 afterEach(async () => {
+  resetMockEnv();
   await i18next.changeLanguage('en');
+});
+
+describe('QQ identity ID type', () => {
+  const formItems = [
+    clientIdField,
+    {
+      key: 'identityIdType',
+      label: 'User identifier',
+      type: ConnectorConfigFormItemType.Select as const,
+      selectItems: [
+        { title: 'OpenID', value: 'openid' },
+        { title: 'UnionID', value: 'unionid' },
+      ],
+      defaultValue: 'openid',
+      required: true,
+      isDevFeature: true,
+    },
+  ];
+
+  it('only initializes the OpenID default when the new choice is visible', () => {
+    const factory = createMockConnectorFactory({ id: QQConnector.factoryId, formItems });
+    expect(convertFactoryResponseToForm(factory).formConfig.identityIdType).toBeUndefined();
+    mockEnv({ isDevFeaturesEnabled: true });
+    expect(convertFactoryResponseToForm(factory).formConfig.identityIdType).toBe('openid');
+  });
+
+  it.each([
+    { saved: undefined, title: 'UnionID' },
+    { saved: 'unionid', title: 'UnionID' },
+    { saved: 'openid', title: 'OpenID' },
+  ])('locks $title for an existing connector with choice $saved', async ({ saved, title }) => {
+    mockEnv({ isDevFeaturesEnabled: true });
+    const saveAndReload = renderConnector(
+      createMockConnector({
+        connectorId: QQConnector.factoryId,
+        formItems,
+        config: { clientId: 'original', ...(saved && { identityIdType: saved }) },
+      })
+    );
+    const select = screen.getByRole('button', { name: title });
+    expect(select.getAttribute('aria-disabled')).toBe('true');
+    changeClientId();
+    const body = await saveAndReload();
+    expect(body.config).toEqual({ clientId: 'new-id', identityIdType: saved ?? 'unionid' });
+    expect(screen.getByRole('button', { name: title }).getAttribute('aria-disabled')).toBe('true');
+  });
 });
 
 it('shows email sync between profile sync and Skip MFA', () => {

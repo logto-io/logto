@@ -1,8 +1,9 @@
 import type { ConnectorConfigFormItem } from '@logto/connector-kit';
-import { ConnectorConfigFormItemType, ConnectorType } from '@logto/connector-kit';
+import { ConnectorConfigFormItemType, ConnectorType, QQConnector } from '@logto/connector-kit';
 import { type ConnectorFactoryResponse, type ConnectorResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 
+import { isDevFeaturesEnabled } from '@/consts/env';
 import { SyncProfileMode, type ConnectorFormType } from '@/types/connector';
 import { safeParseJson } from '@/utils/json';
 
@@ -20,7 +21,8 @@ const initFormData = (formItems: ConnectorConfigFormItem[], config?: Record<stri
       config?.[item.key] ??
       conditional(item.type === ConnectorConfigFormItemType.Json && {}) ??
       conditional(item.type === ConnectorConfigFormItemType.MultiSelect && []);
-    const { defaultValue } = item;
+    // A hidden dev-only field must not silently opt a new connector into its default.
+    const defaultValue = item.isDevFeature && !isDevFeaturesEnabled ? undefined : item.defaultValue;
     const value = config ? configValue : defaultValue;
 
     if (item.type === ConnectorConfigFormItemType.Json) {
@@ -79,7 +81,12 @@ export const convertResponseToForm = (connector: ConnectorResponse): ConnectorFo
   const { metadata, type, config, syncProfile, isStandard, formItems, target, enableTokenStorage } =
     connector;
   const { name, logo, logoDark } = metadata;
-  const formConfig = conditional(formItems && initFormData(formItems, config)) ?? {};
+  // QQ identity ID selection. A missing value on an existing connector always means UnionID.
+  const savedConfig =
+    connector.connectorId === QQConnector.factoryId
+      ? { identityIdType: QQConnector.legacyIdentityIdType, ...config }
+      : config;
+  const formConfig = conditional(formItems && initFormData(formItems, savedConfig)) ?? {};
 
   return {
     name: name?.en,

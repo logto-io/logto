@@ -7,7 +7,8 @@ The official Logto connector for QQ social sign-in [中文文档](https://github
 - [QQ social connector](#qq-social-connector)
 - [Get started](#get-started)
 - [Configure QQ Connect application](#configure-qq-connect-application)
-- [Permission requirements](#permission-requirements)
+- [Choose a user identifier](#choose-a-user-identifier)
+- [Find a QQ user](#find-a-qq-user)
 - [Test QQ connector](#test-qq-connector)
 - [References](#references)
 
@@ -29,16 +30,22 @@ QQ is a social platform by Tencent with over 600 million users. This connector h
 3. Get the `APP ID` and `APP Key` from the application info page
 4. Fill in the values from step 3 to the `clientId` and `clientSecret` fields in the Logto Admin Console
 
-## Permission requirements
+## Choose a user identifier
 
-To use this connector, you need to apply for the following permissions on the QQ Connect platform:
+The default scope is `get_user_info` for the user's nickname and avatar. When the **User identifier** option is available, choose how Logto identifies a user before saving the connector.
 
-1. **UnionID Permission**: You must apply for the UnionID API permission to ensure we can obtain the user's unique identifier.
-   Please apply for this permission through the [QQ Connect platform](https://connect.qq.com/).
+- **OpenID** is the default for new connectors in Console. It identifies the user within one QQ application. Logto requests and saves `openid` and `client_id` only, with no need for UnionID permission.
+- **UnionID** identifies the user across linked QQ applications. Apply for [UnionID permission](https://wiki.connect.qq.com/unionid介绍/) first. Logto saves `unionid`, `openid`, and `client_id`. Sign-in fails if QQ does not return a UnionID.
 
-2. **Default scope**: `get_user_info`
-   This is used to obtain the user's basic information, such as nickname and avatar.
-   By default, if no scope parameter is set, the system will use this permission.
+Existing connectors without a selection continue to use UnionID. The same applies when the selector is unavailable or you omit `config.identityIdType` when creating a connector through the Management API. Specify `openid` or `unionid` explicitly when available. The choice is fixed at creation and survives configuration replacements.
+
+Keep the same QQ App ID and identifier type when reconfiguring or recreating the connector. Changing them can prevent existing users from signing in or lead to duplicate accounts.
+
+## Find a QQ user
+
+Logto saves the identifiers in `identities.qq.details.rawData` when a user links a new QQ identity. Signing in again does not add missing identifiers to an existing identity.
+
+Use `GET /api/users?identityType=social&identityProvider=qq&identityId=<id>` with the selected ID. In OpenID mode, pass the OpenID for the configured QQ application. In UnionID mode, pass the UnionID. This lookup only matches `identities.qq.userId`, even when `rawData` contains both identifiers.
 
 ## Test QQ connector
 

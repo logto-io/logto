@@ -1,9 +1,10 @@
 /* eslint-disable max-lines */
 import { type ConnectorFactory } from '@logto/cli/lib/connector/index.js';
 import type router from '@logto/cloud/routes';
-import { demoConnectorIds, validateConfig } from '@logto/connector-kit';
+import { demoConnectorIds, QQConnector, validateConfig } from '@logto/connector-kit';
 import {
   Connectors,
+  type ConnectorMetadata,
   ConnectorType,
   ManagementApiScope,
   connectorResponseGuard,
@@ -66,6 +67,41 @@ const prepareConnectorConfig = (
   validate(cleanedConfig);
 
   return { config: cleanedConfig };
+};
+
+const prepareQQConfig = (
+  { id, formItems }: ConnectorMetadata,
+  config?: JsonObject,
+  previous?: JsonObject
+) => {
+  if (id !== QQConnector.factoryId || !config) {
+    return config;
+  }
+
+  // QQ identity ID selection requires a connector version that supports it.
+  const identityIdType = previous?.identityIdType;
+  if (config.identityIdType !== undefined && identityIdType === undefined) {
+    assertThat(
+      EnvSet.values.isDevFeaturesEnabled && formItems?.some(({ key }) => key === 'identityIdType'),
+      new RequestError({ code: 'request.feature_not_supported', status: 422 })
+    );
+  }
+
+  if (!previous) {
+    return config;
+  }
+
+  // Keep the original choice across full replacements, including updates from older clients.
+  const currentType = identityIdType ?? QQConnector.legacyIdentityIdType;
+  assertThat(
+    config.identityIdType === undefined || config.identityIdType === currentType,
+    new RequestError({
+      code: 'request.invalid_input',
+      details: 'The QQ user identifier type cannot be changed after creation.',
+    })
+  );
+
+  return identityIdType === undefined ? config : { ...config, identityIdType };
 };
 
 const pickFactoryProperties = <T extends ConnectorFactory<typeof router>>(factory: T) => ({
@@ -184,9 +220,12 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
         );
       }
 
-      const preparedConfig = prepareConnectorConfig(config, (value) => {
-        validateConfig(value, connectorFactory.configGuard);
-      });
+      const preparedConfig = prepareConnectorConfig(
+        prepareQQConfig(connectorFactory.metadata, config),
+        (value) => {
+          validateConfig(value, connectorFactory.configGuard);
+        }
+      );
 
       if (enableTokenStorage) {
         assertThat(
@@ -332,7 +371,12 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
         body: { config, metadata, syncProfile, enableTokenStorage, skipMfa },
       } = ctx.guard;
 
-      const { type, validateConfig, metadata: originalMetadata } = await getLogtoConnectorById(id);
+      const {
+        type,
+        validateConfig,
+        metadata: originalMetadata,
+        dbEntry,
+      } = await getLogtoConnectorById(id);
 
       // Cannot modify demo connector
       assertThat(!demoConnectorIds.includes(originalMetadata.id), 'connector.not_found');
@@ -375,7 +419,10 @@ export default function connectorRoutes<T extends ManagementApiRouter>(
         );
       }
 
-      const preparedConfig = prepareConnectorConfig(config, validateConfig);
+      const preparedConfig = prepareConnectorConfig(
+        prepareQQConfig(originalMetadata, config, dbEntry.config),
+        validateConfig
+      );
 
       if (
         type === ConnectorType.Social &&

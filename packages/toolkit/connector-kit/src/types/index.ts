@@ -50,6 +50,7 @@ export type CreateConnector<
   U extends Router<any, any, BaseRoutes, string> = Router<any, any, BaseRoutes, string>,
 > = (options: {
   getConfig: GetConnectorConfig;
+  isDevFeaturesEnabled?: boolean;
   getCloudServiceClient?: GetCloudServiceClient<U>;
   getI18nEmailTemplate?: T extends EmailConnector ? GetI18nEmailTemplate : undefined;
 }) => Promise<T>;
