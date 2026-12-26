@@ -36,4 +36,5 @@ export type GatewayApiSmsPayload = {
   sender: string;
   message: string;
   recipients: Array<{ msisdn: string }>;
+  encoding?: 'UCS2';
 };
