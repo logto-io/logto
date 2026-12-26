@@ -27,7 +27,7 @@ const users = {
     'In Entwicklungs-Tenants werden Benutzerkonten, die älter als 90 Tage sind, automatisch gelöscht. <a>Mehr erfahren</a>',
   retention: {
     unlinked_notice:
-      'In Entwicklungs-Tenants werden Benutzerkonten, die älter als 90 Tage sind, automatisch gelöscht. Verknüpfe diesen Tenant in den Einstellungen deines Pro- oder Enterprise-Tenants unter „{{field}}“. <a>Mehr erfahren</a>',
+      'In Entwicklungs-Tenants werden Benutzerkonten, die älter als 90 Tage sind, automatisch gelöscht. Verknüpfe diesen Tenant mit einem Pro- oder Enterprise-Tenant und wähle dann aus, welche Testbenutzer du behalten möchtest. <a>Mehr erfahren</a>',
     linked_notice:
       'Logto Cloud löscht in diesem Entwicklungs-Tenant alle Konten, die älter als 90 Tage sind, sofern sie nicht zur Aufbewahrung markiert sind. <a>Mehr erfahren</a>',
     retained: 'Aufbewahrt',

@@ -26,7 +26,7 @@ const users = {
     'In dev tenants, user accounts older than 90 days are automatically deleted. <a>Learn more</a>',
   retention: {
     unlinked_notice:
-      'In dev tenants, user accounts older than 90 days are automatically deleted. In your Pro or Enterprise tenant’s settings, link this tenant under “{{field}}”. <a>Learn more</a>',
+      'In dev tenants, user accounts older than 90 days are automatically deleted. Link this tenant to a Pro or Enterprise tenant, then choose which test users to retain. <a>Learn more</a>',
     linked_notice:
       'Logto Cloud deletes accounts older than 90 days in this development tenant unless they’re retained. <a>Learn more</a>',
     retained: 'Retained',

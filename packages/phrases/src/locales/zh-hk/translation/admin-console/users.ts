@@ -26,7 +26,7 @@ const users = {
     '在開發租戶中，超過 90 天的用戶帳戶會被自動刪除。<a>了解更多</a>',
   retention: {
     unlinked_notice:
-      '在開發租戶中，超過 90 天的用戶帳戶會被自動刪除。請在 Pro 或 Enterprise 租戶的設定中將此租戶設為「{{field}}」。<a>了解更多</a>',
+      '在開發租戶中，建立超過 90 天的用戶帳戶會被自動刪除。將此租戶與 Pro 或 Enterprise 租戶關聯後，即可選擇要保留的測試用戶。<a>了解更多</a>',
     linked_notice:
       'Logto Cloud 會自動刪除此開發租戶中建立超過 90 天且未保留的用戶帳戶。<a>了解更多</a>',
     retained: '已保留',

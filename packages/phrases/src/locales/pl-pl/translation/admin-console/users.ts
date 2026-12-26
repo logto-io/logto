@@ -27,7 +27,7 @@ const users = {
     'W tenantach deweloperskich konta użytkowników starsze niż 90 dni są automatycznie usuwane. <a>Dowiedz się więcej</a>',
   retention: {
     unlinked_notice:
-      'W tenantach deweloperskich konta użytkowników starsze niż 90 dni są automatycznie usuwane. W ustawieniach tenanta Pro lub Enterprise połącz tego tenanta w sekcji „{{field}}”. <a>Dowiedz się więcej</a>',
+      'W tenantach deweloperskich konta użytkowników starsze niż 90 dni są automatycznie usuwane. Połącz tego tenanta z tenantem Pro lub Enterprise, a następnie wybierz użytkowników testowych, których chcesz zachować. <a>Dowiedz się więcej</a>',
     linked_notice:
       'Logto Cloud usuwa w tym tenancie deweloperskim konta starsze niż 90 dni, z wyjątkiem kont oznaczonych do zachowania. <a>Dowiedz się więcej</a>',
     retained: 'Zachowany',

@@ -37,9 +37,7 @@ function DevTenantDataRetentionNoticeContent() {
           ),
         }}
       >
-        {t(isTenantLinkingEnabled ? notice : 'users.dev_tenant_data_retention_notice', {
-          field: t('tenants.linked_tenant.development'),
-        })}
+        {t(isTenantLinkingEnabled ? notice : 'users.dev_tenant_data_retention_notice')}
       </Trans>
     </InlineNotification>
   );

@@ -27,7 +27,7 @@ const users = {
     'Geliştirme tenantlarında 90 günden eski kullanıcı hesapları otomatik olarak silinir. <a>Daha fazla bilgi edinin</a>',
   retention: {
     unlinked_notice:
-      'Geliştirme tenantlarında 90 günden eski kullanıcı hesapları otomatik olarak silinir. Pro veya Enterprise tenantınızın ayarlarında “{{field}}” altında bu tenantı bağlayın. <a>Daha fazla bilgi edinin</a>',
+      'Geliştirme tenantlarında 90 günden eski kullanıcı hesapları otomatik olarak silinir. Bu tenantı bir Pro veya Enterprise tenantına bağlayın, ardından saklamak istediğiniz test kullanıcılarını seçin. <a>Daha fazla bilgi edinin</a>',
     linked_notice:
       'Logto Cloud, bu geliştirme tenantında saklanmak üzere işaretlenenler hariç 90 günden eski hesapları siler. <a>Daha fazla bilgi edinin</a>',
     retained: 'Saklanıyor',

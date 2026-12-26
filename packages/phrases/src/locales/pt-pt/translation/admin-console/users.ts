@@ -26,7 +26,7 @@ const users = {
     'Nos tenants de desenvolvimento, as contas de utilizador com mais de 90 dias são eliminadas automaticamente. <a>Saber mais</a>',
   retention: {
     unlinked_notice:
-      'Nos tenants de desenvolvimento, as contas de utilizador com mais de 90 dias são eliminadas automaticamente. Nas definições do seu tenant Pro ou Enterprise, associe este tenant em «{{field}}». <a>Saber mais</a>',
+      'Nos tenants de desenvolvimento, as contas de utilizador com mais de 90 dias são eliminadas automaticamente. Associe este tenant a um tenant Pro ou Enterprise e depois escolha os utilizadores de teste que pretende manter. <a>Saber mais</a>',
     linked_notice:
       'O Logto Cloud elimina as contas com mais de 90 dias neste tenant de desenvolvimento, exceto as assinaladas para retenção. <a>Saber mais</a>',
     retained: 'Retido',

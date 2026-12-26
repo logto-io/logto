@@ -26,7 +26,7 @@ const users = {
     'Dans les tenants de développement, les comptes utilisateurs de plus de 90 jours sont automatiquement supprimés. <a>En savoir plus</a>',
   retention: {
     unlinked_notice:
-      'Dans les tenants de développement, les comptes utilisateurs de plus de 90 jours sont automatiquement supprimés. Dans les paramètres de votre tenant Pro ou Enterprise, associez ce tenant sous « {{field}} ». <a>En savoir plus</a>',
+      'Dans les tenants de développement, les comptes utilisateurs de plus de 90 jours sont automatiquement supprimés. Associez ce tenant à un tenant Pro ou Enterprise, puis choisissez les utilisateurs de test à conserver. <a>En savoir plus</a>',
     linked_notice:
       'Logto Cloud supprime les comptes de plus de 90 jours de ce tenant de développement, sauf ceux marqués comme à conserver. <a>En savoir plus</a>',
     retained: 'Conservé',
