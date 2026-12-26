@@ -1,5 +1,33 @@
 # @logto/connector-oidc
 
+## 1.7.8
+
+### Patch Changes
+
+- a4b52ce: keep the query of the authorization endpoint when redirecting to the identity provider
+
+  Authorization endpoints that already contain a query, such as the Azure AD B2C endpoint `https://contoso.b2clogin.com/contoso.onmicrosoft.com/oauth2/v2.0/authorize?p=B2C_1_signin`, produced an authorization URL with a second `?`, so the provider did not receive `response_type` and the other parameters as expected. The generic OAuth 2.0 and OIDC social connectors and the OIDC enterprise SSO connector now add their parameters to the existing query.
+
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
+- 2ab61ec: report an authorization failure when Google, OAuth2, or OIDC rejects a refresh token with `invalid_grant`
+
+  Connector authors can use `isInvalidGrantResponse(status, body)` to recognize an HTTP 4xx JSON response with this error. The OAuth2 and OIDC connectors also use their default client authentication method during refresh when none is configured.
+
+- Updated dependencies [86a50ad]
+- Updated dependencies [a4b52ce]
+- Updated dependencies [b4907dd]
+- Updated dependencies [26c7487]
+- Updated dependencies [2ab61ec]
+- Updated dependencies [3e2f845]
+- Updated dependencies [8ffe0b5]
+- Updated dependencies [6b201c7]
+  - @logto/shared@3.5.0
+  - @logto/connector-oauth@1.9.0
+  - @logto/connector-kit@5.3.0
+
 ## 1.7.7
 
 ### Patch Changes

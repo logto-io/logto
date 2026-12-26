@@ -1,5 +1,22 @@
 # Change Log
 
+## 3.5.0
+
+### Minor Changes
+
+- 86a50ad: add `@logto/shared/a11y` entry exporting `onKeyDownHandler`
+- 3e2f845: add a `splitScope` utility for parsing OAuth scope strings
+
+### Patch Changes
+
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
+- 6b201c7: add an environment variable to delay when Logto starts accepting requests
+
+  Set `STARTUP_DELAY_SECONDS` to the number of seconds to wait. In a rolling deployment, this lets the previous instance keep serving until traffic has settled. There is no delay by default.
+
 ## 3.4.4
 
 ### Patch Changes

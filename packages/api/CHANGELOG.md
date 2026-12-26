@@ -1,5 +1,21 @@
 # @logto/api
 
+## 1.48.0
+
+### Minor Changes
+
+- 4846be1: support explicit Management API scopes and a read-only scope preset in `createManagementApi`
+
+  - Add an optional `scopes` array to `createManagementApi` to request specific Management API scopes instead of `all` (requires a Logto version with fine-grained Management API scopes)
+  - Export `readonlyManagementApiScopes` and `ClientCredentialsError` from `@logto/api/management` for read-only client setup and token error handling
+  - Validate returned token scopes as a non-empty subset of requested scopes before caching, logging a one-time warning when some requested scopes are not granted and throwing `ClientCredentialsError` when none are granted or unexpected scopes are returned
+
+### Patch Changes
+
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
 ## 1.47.0
 
 ## 1.46.0
