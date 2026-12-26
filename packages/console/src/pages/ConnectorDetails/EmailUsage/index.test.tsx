@@ -46,6 +46,7 @@ jest.mock('@/contexts/SubscriptionDataProvider', () => ({
 jest.mock('@/hooks/use-theme', () => ({ __esModule: true, default: () => 'light' }));
 jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
 jest.mock('@/cloud/hooks/use-cloud-api', () => ({ useCloudApi: () => ({ get: mockEmailUsage }) }));
+jest.mock('@/scss/modal.module.scss', () => ({}));
 jest.mock('@/ds-components/OverlayScrollbar', () => ({
   __esModule: true,
   default: ({ children }: { readonly children: React.ReactNode }) => <div>{children}</div>,
