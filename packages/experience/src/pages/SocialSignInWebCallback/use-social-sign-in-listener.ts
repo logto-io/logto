@@ -3,7 +3,7 @@ import {
   isGoogleOneTap as isGoogleOneTapChecker,
 } from '@logto/connector-kit';
 import type { RequestErrorBody } from '@logto/schemas';
-import { InteractionEvent, SignInMode, VerificationType } from '@logto/schemas';
+import { AgreeToTermsPolicy, InteractionEvent, SignInMode, VerificationType } from '@logto/schemas';
 import { useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSearchParams } from 'react-router-dom';
@@ -26,6 +26,7 @@ import useRedirectCallbackValidation from '@/hooks/use-redirect-callback-validat
 import { useSieMethods } from '@/hooks/use-sie';
 import useSocialRegister from '@/hooks/use-social-register';
 import useSubmitInteractionErrorHandler from '@/hooks/use-submit-interaction-error-handler';
+import useTerms from '@/hooks/use-terms';
 import { SearchParameters } from '@/types';
 import { socialAccountNotExistErrorDataGuard } from '@/types/guard';
 import { parseQueryParameters } from '@/utils';
@@ -55,6 +56,7 @@ const useSocialSignInListener = (connectorId: string) => {
   const asyncSignInWithSocial = useApi(identifyAndSubmitInteraction);
   const asyncInitInteraction = useApi(initInteraction);
   const redirectTo = useGlobalRedirectTo();
+  const { termsValidation, agreeToTermsPolicy } = useTerms();
 
   const registerWithSocial = useSocialRegister(connectorId, {
     replace: true,
@@ -205,6 +207,19 @@ const useSocialSignInListener = (connectorId: string) => {
     [completeSignIn, verifySocialCallbackData]
   );
 
+  const signInWithGoogleOneTapHandler = useCallback(
+    async (connectorId: string, data: Record<string, unknown>) => {
+      // Google One Tap posts straight to this page, so the `Manual` policy has not been checked yet.
+      if (agreeToTermsPolicy === AgreeToTermsPolicy.Manual && !(await termsValidation())) {
+        navigateToSignIn(undefined, { replace: false });
+        return;
+      }
+
+      await signInWithSocialHandler(connectorId, data);
+    },
+    [agreeToTermsPolicy, navigateToSignIn, signInWithSocialHandler, termsValidation]
+  );
+
   // Social Sign-in Callback Handler
   useEffect(() => {
     if (isConsumed) {
@@ -251,17 +266,19 @@ const useSocialSignInListener = (connectorId: string) => {
         navigateToSignIn(result.error, { replace: false, toast: t(`error.${result.error}`) });
         return;
       }
-    } else {
-      // === Normal OAuth redirect flow (social) ===
-      const result = validateAndRestore(state);
 
-      if (!result.valid) {
-        navigateToSignIn(result.error, { replace: false, toast: t(`error.${result.error}`) });
-        return;
-      }
+      void signInWithGoogleOneTapHandler(connectorId, data);
+      return;
     }
 
-    // Common path — both Google One Tap and normal flow proceed here
+    // === Normal OAuth redirect flow (social) ===
+    const result = validateAndRestore(state);
+
+    if (!result.valid) {
+      navigateToSignIn(result.error, { replace: false, toast: t(`error.${result.error}`) });
+      return;
+    }
+
     void signInWithSocialHandler(connectorId, data);
   }, [
     completeSignIn,
@@ -270,6 +287,7 @@ const useSocialSignInListener = (connectorId: string) => {
     navigateToSignIn,
     searchParameters,
     setSearchParameters,
+    signInWithGoogleOneTapHandler,
     signInWithSocialHandler,
     t,
     validateAndRestore,

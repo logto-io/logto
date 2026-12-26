@@ -1,3 +1,5 @@
+import { AgreeToTermsPolicy } from '@logto/schemas';
+import { act } from '@testing-library/react';
 import { useParams as useParamsMock } from 'react-router-dom';
 
 import renderWithPageContext from '@/__mocks__/RenderWithPageContext';
@@ -31,6 +33,21 @@ jest.mock('@/hooks/use-single-sign-on', () =>
 jest.mock('react-router-dom', () => ({
   ...jest.requireActual('react-router-dom'),
   useParams: jest.fn().mockReturnValue({}),
+}));
+
+const mockTermsValidation = jest.fn();
+const mockUseTerms = jest.fn();
+
+jest.mock('@/hooks/use-terms', () => ({
+  __esModule: true,
+  default: () => mockUseTerms(),
+}));
+
+const mockNavigateToSignIn = jest.fn();
+
+jest.mock('@/hooks/use-navigate-to-sign-in', () => ({
+  __esModule: true,
+  default: () => mockNavigateToSignIn,
 }));
 
 const useParams = useParamsMock as jest.Mock;
@@ -67,6 +84,10 @@ afterAll(() => {
 describe('DirectSignIn', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockUseTerms.mockReturnValue({
+      termsValidation: mockTermsValidation,
+      agreeToTermsPolicy: AgreeToTermsPolicy.ManualRegistrationOnly,
+    });
   });
 
   it('should fallback to the first screen when `directSignIn` is not provided', () => {
@@ -119,5 +140,26 @@ describe('DirectSignIn', () => {
 
     expect(replace).not.toBeCalled();
     expect(assign).toBeCalledWith('/sso-redirect-to');
+    expect(mockTermsValidation).not.toBeCalled();
   });
+
+  it.each([true, false])(
+    'should ask for terms agreement before sso when the policy is `Manual` (agreed: %s)',
+    async (isAgreed) => {
+      mockTermsValidation.mockResolvedValueOnce(isAgreed);
+      mockUseTerms.mockReturnValue({
+        termsValidation: mockTermsValidation,
+        agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
+      });
+      useParams.mockReturnValue({ method: 'sso', target: mockSsoConnectors[0]!.id });
+
+      await act(async () => {
+        renderWithPageContext(<DirectSignIn />);
+      });
+
+      expect(mockTermsValidation).toBeCalledTimes(1);
+      expect(assign).toBeCalledTimes(isAgreed ? 1 : 0);
+      expect(mockNavigateToSignIn).toBeCalledTimes(isAgreed ? 0 : 1);
+    }
+  );
 });

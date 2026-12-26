@@ -1,8 +1,10 @@
+import { storeState } from './social-connectors';
 import type { RedirectContext } from './social-redirect-fallback-context';
 import {
   consumeRedirectContext,
   getRedirectContextByState,
   removeRedirectContext,
+  restoreRedirectFlowParameters,
   storeRedirectContext,
   sweepExpiredRedirectContexts,
 } from './social-redirect-fallback-context';
@@ -40,6 +42,54 @@ describe('storeRedirectContext + getRedirectContextByState', () => {
 
   it('should return undefined for non-existent state', () => {
     expect(getRedirectContextByState('non-existent')).toBeUndefined();
+  });
+});
+
+const readFlowParameters = () =>
+  ['app_id', 'organization_id', 'ui_locales'].map((key) => sessionStorage.getItem(key));
+
+const loadCallback = (pathname: string, state = 'test-state-123') => {
+  window.history.replaceState(null, '', `${pathname}?code=foo&state=${state}`);
+  restoreRedirectFlowParameters();
+};
+
+describe('restoreRedirectFlowParameters', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+  });
+
+  afterEach(() => {
+    window.history.replaceState(null, '', '/');
+  });
+
+  it.each(['/callback/mock-connector', '/callback/social/mock-connector'])(
+    'restores the flow parameters on %s and keeps the context',
+    (pathname) => {
+      storeRedirectContext(createTestInput());
+      loadCallback(pathname);
+
+      expect(readFlowParameters()).toEqual(['app-789', 'org-001', 'en']);
+      expect(getRedirectContextByState('test-state-123')).toBeDefined();
+    }
+  );
+
+  it('does nothing when the session still holds a state for the connector', () => {
+    storeRedirectContext(createTestInput());
+    storeState('another-state', 'mock-connector');
+    loadCallback('/callback/mock-connector');
+
+    expect(readFlowParameters()).toEqual([null, null, null]);
+  });
+
+  it.each([
+    ['another connector', '/callback/another-connector', 'test-state-123'],
+    ['an unknown state', '/callback/mock-connector', 'unknown-state'],
+    ['a page that is not a callback', '/sign-in', 'test-state-123'],
+  ])('does nothing for %s', (_, pathname, state) => {
+    storeRedirectContext(createTestInput());
+    loadCallback(pathname, state);
+
+    expect(readFlowParameters()).toEqual([null, null, null]);
   });
 });
 
