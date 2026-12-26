@@ -1,5 +1,10 @@
-import type { ConnectorMetadata } from '@logto/connector-kit';
-import { ConnectorPlatform, ConnectorConfigFormItemType } from '@logto/connector-kit';
+import {
+  type ConnectorConfigFormItem,
+  type ConnectorMetadata,
+  ConnectorPlatform,
+  ConnectorConfigFormItemType,
+  QQConnector,
+} from '@logto/connector-kit';
 
 /**
  * QQ Connector Constants
@@ -18,10 +23,25 @@ export const userInfoEndpoint = 'https://graph.qq.com/user/get_user_info';
 export const openIdEndpoint = 'https://graph.qq.com/oauth2.0/me';
 
 // Default scopes for QQ OAuth 2.0
-export const defaultScope = 'get_user_info,get_unionId';
+export const defaultScope = 'get_user_info';
+
+export const identityIdTypeFormItem: ConnectorConfigFormItem = {
+  key: 'identityIdType',
+  type: ConnectorConfigFormItemType.Select,
+  label: 'User identifier',
+  required: true,
+  defaultValue: 'openid',
+  selectItems: [
+    { value: 'openid', title: 'OpenID (recommended)' },
+    { value: 'unionid', title: 'UnionID' },
+  ],
+  description:
+    'OpenID identifies a user within this QQ application. UnionID works across linked QQ applications and requires UnionID permission. You cannot change this setting after creation.',
+  isDevFeature: true,
+};
 
 export const defaultMetadata: ConnectorMetadata = {
-  id: 'qq-universal',
+  id: QQConnector.factoryId,
   target: 'qq',
   platform: ConnectorPlatform.Universal,
   name: {
@@ -61,8 +81,8 @@ export const defaultMetadata: ConnectorMetadata = {
       type: ConnectorConfigFormItemType.MultilineText,
       label: 'Scope',
       required: false,
-      placeholder: 'get_user_info,get_unionId',
-      description: '逗号分隔的 scope 列表。如果不提供，默认为 "get_user_info,get_unionId"。',
+      placeholder: defaultScope,
+      description: 'Comma-separated list of scopes. Defaults to "get_user_info".',
     },
   ],
 };

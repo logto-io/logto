@@ -23,10 +23,11 @@ import styles from './index.module.scss';
 
 type Props = {
   readonly formItems: ConnectorConfigFormItem[];
+  readonly readOnlyField?: string;
   readonly isEmailSyncWarningEnabled?: boolean;
 };
 
-function ConfigFormFields({ formItems, isEmailSyncWarningEnabled }: Props) {
+function ConfigFormFields({ formItems, readOnlyField, isEmailSyncWarningEnabled }: Props) {
   const {
     watch,
     register,
@@ -136,6 +137,7 @@ function ConfigFormFields({ formItems, isEmailSyncWarningEnabled }: Props) {
           if (item.type === ConnectorConfigFormItemType.Select) {
             return (
               <Select
+                isReadOnly={item.key === readOnlyField}
                 options={item.selectItems}
                 value={typeof value === 'string' ? value : undefined}
                 error={error}

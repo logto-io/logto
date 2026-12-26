@@ -29,7 +29,15 @@
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
                   },
                   "config": {
-                    "description": "The connector configuration must be valid both before and after Logto removes empty strings, empty arrays, empty objects, and null values."
+                    "description": "The connector configuration must be valid both before and after Logto removes empty strings, empty arrays, empty objects, and null values.",
+                    "properties": {
+                      "identityIdType": {
+                        "x-logto-dev-feature": true,
+                        "type": "string",
+                        "enum": ["openid", "unionid"],
+                        "description": "QQ only. Choose the user identifier at creation. Omitting this field keeps the legacy UnionID behavior. OpenID works without UnionID permission."
+                      }
+                    }
                   },
                   "metadata": {
                     "description": "Custom connector metadata, will be used to overwrite the default connector factory metadata."
@@ -149,7 +157,15 @@
                     "description": "Whether to sync user profile from the identity provider to Logto at each sign-in. If `false`, the user profile will only be synced when the user is created."
                   },
                   "config": {
-                    "description": "Replaces the entire connector configuration if provided. The configuration must be valid both before and after Logto removes empty strings, empty arrays, empty objects, and null values."
+                    "description": "Replaces the entire connector configuration if provided. The configuration must be valid both before and after Logto removes empty strings, empty arrays, empty objects, and null values.",
+                    "properties": {
+                      "identityIdType": {
+                        "x-logto-dev-feature": true,
+                        "type": "string",
+                        "enum": ["openid", "unionid"],
+                        "description": "QQ only. Omit this field to preserve the original choice. Changing it returns 400. Existing QQ connectors without a choice use UnionID."
+                      }
+                    }
                   },
                   "metadata": {
                     "description": "Custom connector metadata, will be used to overwrite the default connector metadata."

@@ -24,6 +24,7 @@ import styles from './index.module.scss';
 
 type Props = {
   readonly formItems?: ConnectorConfigFormItem[];
+  readonly readOnlyField?: string;
   readonly className?: string;
   readonly connectorId: string;
   readonly connectorFactoryId?: string;
@@ -32,6 +33,7 @@ type Props = {
 
 function ConfigForm({
   formItems,
+  readOnlyField,
   className,
   connectorId,
   connectorFactoryId,
@@ -105,6 +107,7 @@ function ConfigForm({
       )}
       {formItems ? (
         <ConfigFormFields
+          readOnlyField={readOnlyField}
           // BasicForm already renders the social email sync switch. Filter it only here
           // so the config parser still receives every field when saving.
           formItems={formItems.filter(

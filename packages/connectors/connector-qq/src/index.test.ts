@@ -18,6 +18,103 @@ import {
 
 const getConfig = vi.fn().mockResolvedValue(mockedConfig);
 
+describe('QQ identity ID type', () => {
+  const callback = { code: 'valid_code', redirectUri: mockedConfig.redirectUri };
+  const { client_id, openid, unionid } = mockedOpenIdAndUnionIdResponse;
+  const create = async (identityIdType?: 'openid' | 'unionid') =>
+    createConnector({
+      getConfig: async () => ({ ...mockedConfig, identityIdType }),
+      isDevFeaturesEnabled: true,
+    });
+
+  afterEach(() => {
+    nock.cleanAll();
+  });
+
+  it('offers OpenID by default only for new connectors with dev features enabled', async () => {
+    const legacy = await createConnector({ getConfig });
+    expect(legacy.metadata.formItems?.some(({ key }) => key === 'identityIdType')).toBe(false);
+    const connector = await create();
+    expect(connector.metadata.formItems).toContainEqual(
+      expect.objectContaining({ key: 'identityIdType', defaultValue: 'openid', required: true })
+    );
+    expect(
+      connector.configGuard.safeParse({ ...mockedConfig, identityIdType: 'auto' }).success
+    ).toBe(false);
+  });
+
+  it('keeps using a saved OpenID after dev features are turned off', async () => {
+    nock(accessTokenEndpoint).get('').query(true).reply(200, mockedAccessTokenResponse);
+    nock(openIdEndpoint)
+      .get('')
+      .query({ access_token: 'access_token', fmt: 'json' })
+      .reply(200, { client_id, openid });
+    nock(userInfoEndpoint).get('').query(true).reply(200, mockedUserInfoResponse);
+
+    const connector = await createConnector({
+      getConfig: async () => ({ ...mockedConfig, identityIdType: 'openid' }),
+      isDevFeaturesEnabled: false,
+    });
+    const result = await connector.getUserInfo(callback, vi.fn());
+    expect(result.id).toBe(openid);
+    expect(result.rawData).toStrictEqual(mockedUserInfoResponse);
+  });
+
+  it.each([undefined, 'unionid'] as const)(
+    'requests both identifiers and uses UnionID when the saved choice is %s',
+    async (choice) => {
+      nock(accessTokenEndpoint).get('').query(true).reply(200, mockedAccessTokenResponse);
+      nock(openIdEndpoint)
+        .get('')
+        .query({ access_token: 'access_token', fmt: 'json', unionid: '1' })
+        .reply(200, `callback(${JSON.stringify(mockedOpenIdAndUnionIdResponse)});`);
+      nock(userInfoEndpoint)
+        .get('')
+        .query({ access_token: 'access_token', oauth_consumer_key: client_id, openid })
+        .reply(200, mockedUserInfoResponse);
+
+      const connector = await create(choice);
+      const result = await connector.getUserInfo(callback, vi.fn());
+      expect(result.id).toBe(unionid);
+      expect(result.rawData).toStrictEqual({
+        ...mockedUserInfoResponse,
+        client_id,
+        openid,
+        unionid,
+      });
+    }
+  );
+
+  it.each([{ openid }, { client_id, openid }, { client_id, openid, unionid }])(
+    'never requests or stores UnionID in OpenID mode with response %j',
+    async (response) => {
+      nock(accessTokenEndpoint).get('').query(true).reply(200, mockedAccessTokenResponse);
+      nock(openIdEndpoint)
+        .get('')
+        .query({ access_token: 'access_token', fmt: 'json' })
+        .reply(200, response);
+      nock(userInfoEndpoint).get('').query(true).reply(200, mockedUserInfoResponse);
+
+      const connector = await create('openid');
+      const result = await connector.getUserInfo(callback, vi.fn());
+      expect(result.id).toBe(openid);
+      expect(result.rawData).toStrictEqual({ ...mockedUserInfoResponse, client_id, openid });
+    }
+  );
+
+  it.each([
+    { openid },
+    { openid, unionid: '' },
+    { openid: '', unionid },
+    { openid, unionid, client_id: 'another-app' },
+  ])('rejects incomplete or mismatched QQ identities %j without falling back', async (response) => {
+    nock(accessTokenEndpoint).get('').query(true).reply(200, mockedAccessTokenResponse);
+    nock(openIdEndpoint).get('').query(true).reply(200, response);
+    const connector = await create('unionid');
+    await expect(connector.getUserInfo(callback, vi.fn())).rejects.toThrow(ConnectorError);
+  });
+});
+
 describe('getAuthorizationUri', () => {
   afterEach(() => {
     vi.clearAllMocks();

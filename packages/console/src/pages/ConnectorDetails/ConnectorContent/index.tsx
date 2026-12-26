@@ -1,4 +1,4 @@
-import { ServiceConnector, GoogleConnector } from '@logto/connector-kit';
+import { ServiceConnector, GoogleConnector, QQConnector } from '@logto/connector-kit';
 import { ConnectorType } from '@logto/schemas';
 import type { ConnectorResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
@@ -220,6 +220,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
           >
             <ConfigForm
               formItems={formItems}
+              readOnlyField={connectorId === QQConnector.factoryId ? 'identityIdType' : undefined}
               connectorFactoryId={connectorId}
               connectorId={id}
               connectorType={connectorType}

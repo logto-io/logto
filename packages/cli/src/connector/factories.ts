@@ -1,28 +1,24 @@
-import type { BaseRoutes, Router } from '@withtyped/server';
 import chalk from 'chalk';
 
 import { consoleLog } from '../utils.js';
 
 import { notImplemented } from './consts.js';
 import { loadConnector } from './loader.js';
-import type { ConnectorFactory, ConnectorPackage } from './types.js';
+import type { ConnectorPackage } from './types.js';
 import { parseMetadata, validateConnectorModule } from './utils.js';
 
-// eslint-disable-next-line @silverhand/fp/no-let
-let cachedConnectorFactories: // eslint-disable-next-line @typescript-eslint/no-explicit-any
-Array<ConnectorFactory<Router<any, any, BaseRoutes, string>>> | undefined;
-
-export const loadConnectorFactories = async (
+const buildConnectorFactories = async (
   connectorPackages: ConnectorPackage[],
-  ignoreVersionMismatch: boolean
+  ignoreVersionMismatch: boolean,
+  isDevFeaturesEnabled: boolean
 ) => {
-  if (cachedConnectorFactories) {
-    return cachedConnectorFactories;
-  }
   const connectorFactories = await Promise.all(
     connectorPackages.map(async ({ path: packagePath, name }) => {
       try {
-        const createConnector = await loadConnector(packagePath, ignoreVersionMismatch);
+        const factory = await loadConnector(packagePath, ignoreVersionMismatch);
+        // Use the same feature setting when inspecting metadata and instantiating a connector.
+        const createConnector: typeof factory = async (options) =>
+          factory({ ...options, isDevFeaturesEnabled });
         const rawConnector = await createConnector({ getConfig: notImplemented });
 
         validateConnectorModule(rawConnector);
@@ -48,14 +44,30 @@ export const loadConnectorFactories = async (
     })
   );
 
-  // eslint-disable-next-line @silverhand/fp/no-mutation
-  cachedConnectorFactories = connectorFactories.filter(
-    (
-      connectorFactory
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ): connectorFactory is ConnectorFactory<Router<any, any, BaseRoutes, string>> =>
-      connectorFactory !== undefined
-  );
+  return connectorFactories.filter((factory) => factory !== undefined);
+};
 
-  return cachedConnectorFactories;
+const cachedConnectorFactories = new Map<
+  boolean,
+  Awaited<ReturnType<typeof buildConnectorFactories>>
+>();
+
+export const loadConnectorFactories = async (
+  connectorPackages: ConnectorPackage[],
+  ignoreVersionMismatch: boolean,
+  isDevFeaturesEnabled = false
+) => {
+  const cached = cachedConnectorFactories.get(isDevFeaturesEnabled);
+  if (cached) {
+    return cached;
+  }
+
+  const factories = await buildConnectorFactories(
+    connectorPackages,
+    ignoreVersionMismatch,
+    isDevFeaturesEnabled
+  );
+  cachedConnectorFactories.set(isDevFeaturesEnabled, factories);
+
+  return factories;
 };
