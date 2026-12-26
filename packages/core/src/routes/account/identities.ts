@@ -190,7 +190,10 @@ export default function identitiesRoutes<T extends UserRouter>(
         'account_center.field_not_editable'
       );
 
-      assertThat(scopes.has(UserScope.Identities), 'auth.unauthorized');
+      assertThat(
+        scopes.has(UserScope.Identities),
+        new RequestError({ code: 'auth.unauthorized', status: 401 })
+      );
       await assertFirstPartyClient(queries, clientId);
 
       const [user, ssoIdentities] = await Promise.all([

@@ -112,9 +112,15 @@ export default function accountRoutes<T extends UserRouter>(...args: RouterInitA
         customData === undefined || fields.customData === AccountCenterControlValue.Edit,
         'account_center.field_not_editable'
       );
-      assertThat(scopes.has(UserScope.Profile), 'auth.unauthorized');
+      assertThat(
+        scopes.has(UserScope.Profile),
+        new RequestError({ code: 'auth.unauthorized', status: 401 })
+      );
       if (customData !== undefined) {
-        assertThat(scopes.has(UserScope.CustomData), 'auth.unauthorized');
+        assertThat(
+          scopes.has(UserScope.CustomData),
+          new RequestError({ code: 'auth.unauthorized', status: 401 })
+        );
       }
       await assertFirstPartyClient(queries, clientId);
 
@@ -159,7 +165,7 @@ export default function accountRoutes<T extends UserRouter>(...args: RouterInitA
     koaGuard({
       body: userProfileGuard,
       response: userProfileGuard,
-      status: [200, 400, 403],
+      status: [200, 400, 401, 403],
     }),
     async (ctx, next) => {
       const { id: userId, scopes, clientId } = ctx.auth;
@@ -170,10 +176,16 @@ export default function accountRoutes<T extends UserRouter>(...args: RouterInitA
         fields.profile === AccountCenterControlValue.Edit,
         'account_center.field_not_editable'
       );
-      assertThat(scopes.has(UserScope.Profile), 'auth.unauthorized');
+      assertThat(
+        scopes.has(UserScope.Profile),
+        new RequestError({ code: 'auth.unauthorized', status: 401 })
+      );
 
       if (body.address !== undefined) {
-        assertThat(scopes.has(UserScope.Address), 'auth.unauthorized');
+        assertThat(
+          scopes.has(UserScope.Address),
+          new RequestError({ code: 'auth.unauthorized', status: 401 })
+        );
       }
 
       await assertFirstPartyClient(queries, clientId);

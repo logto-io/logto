@@ -269,7 +269,7 @@ describe('account', () => {
 
       await expectRejects(updateUser(api, { customData }), {
         code: 'auth.unauthorized',
-        status: 400,
+        status: 401,
       });
 
       await deleteDefaultTenantUser(user.id);
@@ -339,7 +339,7 @@ describe('account', () => {
 
       await expectRejects(updateOtherProfile(api, { address: { country: 'USA' } }), {
         code: 'auth.unauthorized',
-        status: 400,
+        status: 401,
       });
 
       await deleteDefaultTenantUser(user.id);
