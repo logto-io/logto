@@ -61,6 +61,7 @@ describe('basic sentinel', () => {
     );
     await experience.toClick('a', 'with verification code');
     await experience.toFillVerificationCode('000000');
+    await experience.toMatchAlert('Invalid verification code');
     await experience.toFillVerificationCode('000000');
     await experience.waitForToast('Too many attempts');
     await experience.page.reload({ waitUntil: 'networkidle0' });
