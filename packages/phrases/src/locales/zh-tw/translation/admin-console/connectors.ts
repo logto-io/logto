@@ -23,6 +23,7 @@ const connectors = {
     rate: '{{country}} · 每則簡訊 {{price}}',
     accepted: '服務供應商已接受請求',
     test_success: '請在手機上查看測試簡訊。',
+    test_rejected: '測試簡訊的傳送要求遭到拒絕。請檢查手機號碼或稍後再試。',
     paused: '由於每日限額為 $0，已暫停傳送簡訊。',
     limit: '今日剩餘預算不足以支付這則簡訊的費用。每日支出會在 UTC 00:00 重設。',
     balance: '你的預付餘額不足以支付這則簡訊的費用。',

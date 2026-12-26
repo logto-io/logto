@@ -28,6 +28,8 @@ const connectors = {
     rate: '{{country}} · {{price}} per SMS',
     accepted: 'Accettato dal fornitore',
     test_success: 'Controlla se hai ricevuto l’SMS di prova sul telefono.',
+    test_rejected:
+      'L’SMS di prova è stato rifiutato. Controlla il numero di telefono o riprova più tardi.',
     paused: 'L’invio di SMS è sospeso perché il limite giornaliero è di $0.',
     limit:
       'Il budget residuo per oggi non copre il costo di questo SMS. La spesa giornaliera si azzera alle 00:00 UTC.',

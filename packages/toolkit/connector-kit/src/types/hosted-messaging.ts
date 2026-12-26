@@ -9,6 +9,8 @@ export enum HostedMessagingErrorReason {
   CountryUnsupported = 'country_unsupported',
   LicenseInactive = 'license_inactive',
   EntitlementRequired = 'entitlement_required',
+  /** The number is invalid, or the provider rejected the send. */
+  SendRejected = 'send_rejected',
 }
 
 export type HostedMessagingErrorData = {

@@ -26,6 +26,8 @@ const connectors = {
     rate: '{{country}} · SMS 1 通あたり {{price}}',
     accepted: 'プロバイダーが受け付けました',
     test_success: '携帯電話でテスト SMS を確認してください。',
+    test_rejected:
+      'テスト SMS の送信が拒否されました。電話番号を確認するか、しばらくしてからもう一度お試しください。',
     paused: '1 日の上限が $0 のため、SMS の送信を一時停止しています。',
     limit:
       '本日の残り予算ではこの SMS の料金を支払えません。1 日の利用額は毎日 00:00 UTC にリセットされます。',

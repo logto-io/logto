@@ -9,7 +9,7 @@ import {
   type Passcode,
   type User,
 } from '@logto/schemas';
-import { conditional, trySafe } from '@silverhand/essentials';
+import { conditional } from '@silverhand/essentials';
 import { customAlphabet, nanoid } from 'nanoid';
 
 import { EnvSet } from '#src/env-set/index.js';
@@ -102,20 +102,6 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     setPasscodeVerificationReference,
   } = queries.passcodes;
   const { getLogtoConnectors, getMessageConnector } = connectorLibrary;
-
-  const reportSmsVerificationApproved = async (phone: string): Promise<void> => {
-    await trySafe(
-      async () => {
-        const connector = await getMessageConnector(ConnectorType.Sms);
-        await connector.reportVerificationApproved?.({ to: phone });
-      },
-      (error) => {
-        void appInsights.trackException(error, {
-          properties: { operation: 'reportSmsVerificationApproved' },
-        });
-      }
-    );
-  };
 
   /**
    * Get the limits of a passcode without a verification reference. If the enabled SMS connector is
@@ -328,11 +314,6 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
 
     if (!consumedPasscode) {
       throw new RequestError('verification_code.not_found');
-    }
-
-    // Built-in SMS service
-    if (EnvSet.values.isDevFeaturesEnabled && 'phone' in payload && !managedVerification) {
-      void reportSmsVerificationApproved(payload.phone);
     }
   };
 

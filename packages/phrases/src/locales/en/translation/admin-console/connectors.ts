@@ -26,6 +26,7 @@ const connectors = {
     rate: '{{country}} · {{price}} per SMS',
     accepted: 'Accepted by provider',
     test_success: 'Check your phone for the test SMS.',
+    test_rejected: 'The test SMS was rejected. Check the phone number or try again later.',
     paused: 'SMS sending is paused because your daily limit is $0.',
     limit: 'Your remaining daily budget cannot cover this SMS. Daily spend resets at 00:00 UTC.',
     balance: 'Your prepaid balance cannot cover this SMS.',

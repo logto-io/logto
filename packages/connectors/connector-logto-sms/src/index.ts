@@ -2,21 +2,27 @@ import { assert } from '@silverhand/essentials';
 
 import type {
   CreateConnector,
-  GetCloudServiceClient,
-  GetConnectorConfig,
-  ReportVerificationApprovedFunction,
-  SendMessageFunction,
-  SendMessagePayload,
-  SmsConnector,
-  TemplateType,
+  ManagedSmsConnector,
+  ManagedVerification,
+  VerificationCodeCheckResult,
 } from '@logto/connector-kit';
-import { ConnectorError, ConnectorErrorCodes, ConnectorType } from '@logto/connector-kit';
+import {
+  ConnectorError,
+  ConnectorErrorCodes,
+  ConnectorType,
+  validateConfig,
+} from '@logto/connector-kit';
 import type { BaseRoutes, PathGuard, RequestContext, Router } from '@withtyped/server';
 
-import { defaultMetadata, smsEndpoint, smsVerificationApproveEndpoint } from './constant.js';
-import { logtoSmsConfigGuard } from './types.js';
+import {
+  defaultMetadata,
+  smsEndpoint,
+  smsVerificationCheckEndpoint,
+  verificationLimits,
+} from './constant.js';
+import { checkResponseGuard, logtoSmsConfigGuard, sendResponseGuard } from './types.js';
 
-// TODO(LOG-14890): import type router from '@logto/cloud/routes' once POST /api/services/sms is published.
+// TODO(LOG-14890): import type router from '@logto/cloud/routes' once these routes are published.
 type CloudSmsRouter = Router<
   RequestContext,
   RequestContext,
@@ -25,93 +31,63 @@ type CloudSmsRouter = Router<
       '/api/services/sms': PathGuard<
         '/api/services/sms',
         unknown,
-        {
-          data: {
-            to: string;
-            type: TemplateType;
-            payload: SendMessagePayload;
-          };
-        },
-        undefined
+        { data: Omit<Parameters<ManagedVerification['send']>[0], 'ip'> },
+        { reference: string }
       >;
-      '/api/services/sms/verifications/approve': PathGuard<
-        '/api/services/sms/verifications/approve',
+      '/api/services/sms/verifications/check': PathGuard<
+        '/api/services/sms/verifications/check',
         unknown,
-        {
-          to: string;
-        },
-        undefined
+        Parameters<ManagedVerification['check']>[0],
+        { result: VerificationCodeCheckResult }
       >;
     };
   },
   '/api'
 >;
 
-const sendMessage =
-  (
-    getConfig: GetConnectorConfig,
-    getClient?: GetCloudServiceClient<CloudSmsRouter>
-  ): SendMessageFunction =>
-  async (data, inputConfig) => {
-    const rawConfig = inputConfig ?? (await getConfig(defaultMetadata.id));
-    const parsedConfig = logtoSmsConfigGuard.safeParse(rawConfig);
-
-    if (!parsedConfig.success) {
-      throw new ConnectorError(ConnectorErrorCodes.InvalidConfig, parsedConfig.error);
-    }
-
-    const { to, type, payload } = data;
-
-    assert(getClient, new ConnectorError(ConnectorErrorCodes.NotImplemented));
-    const client = await getClient();
-
-    try {
-      await client.post(`/api${smsEndpoint}`, {
-        body: {
-          data: {
-            to,
-            type,
-            payload,
-          },
-        },
-      });
-    } catch (error: unknown) {
-      // Defensive fallback when a client does not map HTTP 429 in `before.error` (e.g. direct
-      // `getClient()` injection). Mapped `HostedMessagingError` instances pass straight through.
-      if (
-        !(error instanceof ConnectorError) &&
-        error instanceof Error &&
-        'status' in error &&
-        error.status === 429
-      ) {
-        throw new ConnectorError(ConnectorErrorCodes.UsageLimitExceeded);
-      }
-
-      throw error;
-    }
-  };
-
-const reportVerificationApproved =
-  (getClient?: GetCloudServiceClient<CloudSmsRouter>): ReportVerificationApprovedFunction =>
-  async ({ to }) => {
-    assert(getClient, new ConnectorError(ConnectorErrorCodes.NotImplemented));
-    const client = await getClient();
-
-    await client.post(`/api${smsVerificationApproveEndpoint}`, {
-      body: { to },
-    });
-  };
-
-const createLogtoSmsConnector: CreateConnector<SmsConnector, CloudSmsRouter> = async ({
+const createLogtoSmsConnector: CreateConnector<ManagedSmsConnector, CloudSmsRouter> = async ({
   getConfig,
-  getCloudServiceClient: getClient,
+  getCloudServiceClient,
 }) => {
+  const getClient = async () => {
+    const config = await getConfig(defaultMetadata.id);
+    validateConfig(config, logtoSmsConfigGuard);
+    assert(getCloudServiceClient, new ConnectorError(ConnectorErrorCodes.NotImplemented));
+
+    return getCloudServiceClient();
+  };
+
   return {
     metadata: defaultMetadata,
     type: ConnectorType.Sms,
     configGuard: logtoSmsConfigGuard,
-    sendMessage: sendMessage(getConfig, getClient),
-    reportVerificationApproved: reportVerificationApproved(getClient),
+    managedVerification: {
+      limits: verificationLimits,
+      send: async ({ to, type, payload }) => {
+        const client = await getClient();
+        const response = await client.post(`/api${smsEndpoint}`, {
+          body: { data: { to, type, payload } },
+        });
+        const result = sendResponseGuard.safeParse(response);
+        if (!result.success) {
+          throw new ConnectorError(ConnectorErrorCodes.InvalidResponse, result.error);
+        }
+
+        return result.data;
+      },
+      check: async ({ to, code, reference }) => {
+        const client = await getClient();
+        const response = await client.post(`/api${smsVerificationCheckEndpoint}`, {
+          body: { to, code, reference },
+        });
+        const result = checkResponseGuard.safeParse(response);
+        if (!result.success) {
+          throw new ConnectorError(ConnectorErrorCodes.InvalidResponse, result.error);
+        }
+
+        return result.data.result;
+      },
+    },
   };
 };
 

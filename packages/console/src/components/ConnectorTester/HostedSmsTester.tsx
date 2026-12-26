@@ -36,6 +36,11 @@ type Props = {
   readonly updateUsage?: () => void;
 };
 
+type TestResult = 'accepted' | ReturnType<typeof getServerBlocker>;
+
+const getBlockingReason = (result: TestResult) =>
+  result === 'accepted' || result === 'rejected' ? undefined : result;
+
 const actions = {
   no_countries: { action: 'connectors.sms.enable' },
   disabled: { action: 'connectors.sms.enable' },
@@ -110,7 +115,7 @@ function HostedSmsTester({ className, updateUsage }: Props) {
   const draftCountries = useContext(DraftSmsCountriesContext);
   const api = useApi({ hideErrorToast: true });
   const { handleError } = useGlobalRequestErrorHandler();
-  const [result, setResult] = useState<'accepted' | ReturnType<typeof getServerBlocker>>();
+  const [result, setResult] = useState<TestResult>();
   const {
     register,
     watch,
@@ -131,12 +136,12 @@ function HostedSmsTester({ className, updateUsage }: Props) {
       countries.data &&
       getSmsBlocker(countries.data, wallet.data, destination?.countryCode, draftCountries)
     : 'plan';
-  const reason = blocker ?? (result === 'accepted' ? undefined : result);
+  const reason = blocker ?? getBlockingReason(result);
   const canSend = Boolean(!isSubmitting && !error && !reason && wallet.data && rate);
   const invalid = Boolean(touchedFields.phone && phone && !destination);
 
   useEffect(() => {
-    setResult((previous) => (previous === 'accepted' ? previous : undefined));
+    setResult((previous) => (getBlockingReason(previous) ? undefined : previous));
   }, [wallet.data, countries.data, isEligible]);
 
   const { mutate: refreshWallet } = wallet;
@@ -233,6 +238,11 @@ function HostedSmsTester({ className, updateUsage }: Props) {
             href={`/connectors/passwordless/${connectorId}/delivery-logs`}
           >
             {t('connectors.sms.test_success')}
+          </InlineNotification>
+        )}
+        {result === 'rejected' && (
+          <InlineNotification severity="error">
+            {t('connectors.sms.test_rejected')}
           </InlineNotification>
         )}
         {error && (

@@ -23,6 +23,7 @@ const connectors = {
     rate: '{{country}} · 每条短信 {{price}}',
     accepted: '服务商已接受请求',
     test_success: '请在手机上查收测试短信。',
+    test_rejected: '测试短信发送被拒绝。请检查手机号码或稍后重试。',
     paused: '由于每日限额为 $0，短信发送已暂停。',
     limit: '今日剩余预算不足以支付这条短信的费用。每日支出会在 UTC 00:00 重置。',
     balance: '你的预付余额不足以支付这条短信的费用。',

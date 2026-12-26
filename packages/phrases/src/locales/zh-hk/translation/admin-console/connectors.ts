@@ -23,6 +23,7 @@ const connectors = {
     rate: '{{country}} · 每則短信 {{price}}',
     accepted: '服務供應商已接受請求',
     test_success: '請在手機上查收測試短訊。',
+    test_rejected: '測試短訊的發送請求被拒絕。請檢查手機號碼或稍後再試。',
     paused: '由於每日限額為 $0，短信發送已暫停。',
     limit: '今日剩餘預算不足以支付這則短信的費用。每日開支會在 UTC 00:00 重設。',
     balance: '你的預付餘額不足以支付這則短信的費用。',

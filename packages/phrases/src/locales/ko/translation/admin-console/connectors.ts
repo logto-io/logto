@@ -27,6 +27,8 @@ const connectors = {
     rate: '{{country}} · SMS 건당 {{price}}',
     accepted: '제공업체가 요청을 수락함',
     test_success: '휴대폰에서 테스트 SMS를 확인하세요.',
+    test_rejected:
+      '테스트 SMS 전송이 거부되었습니다. 전화번호를 확인하거나 나중에 다시 시도하세요.',
     paused: '일일 한도가 $0이므로 SMS 전송이 일시 중지되었습니다.',
     limit:
       '오늘 남은 예산으로는 이 SMS 요금을 결제할 수 없습니다. 일일 지출액은 매일 00:00 UTC에 초기화됩니다.',

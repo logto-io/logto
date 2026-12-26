@@ -80,6 +80,9 @@ export const getServerBlocker = (reason: unknown) => {
     case HostedMessagingErrorReason.EntitlementRequired: {
       return 'plan';
     }
+    case HostedMessagingErrorReason.SendRejected: {
+      return 'rejected';
+    }
     default:
   }
 };

@@ -28,6 +28,8 @@ const connectors = {
     rate: '{{country}} · SMS başına {{price}}',
     accepted: 'Sağlayıcı kabul etti',
     test_success: 'Test SMS’inin telefonunuza gelip gelmediğini kontrol edin.',
+    test_rejected:
+      'Test SMS’i reddedildi. Telefon numarasını kontrol edin veya daha sonra tekrar deneyin.',
     paused: 'Günlük limitiniz $0 olduğu için SMS gönderimi duraklatıldı.',
     limit:
       'Bugün kalan bütçeniz bu SMS’in ücretini karşılamıyor. Günlük harcama tutarı her gün 00:00 UTC’de sıfırlanır.',
