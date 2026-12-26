@@ -18,3 +18,15 @@
 .overLimit {
   color: var(--color-error);
 }
+
+.allowance {
+  max-width: 320px;
+}
+
+.details {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: _.unit(3);
+  font: var(--font-body-2);
+  color: var(--color-text-secondary);
+}

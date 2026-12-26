@@ -70,7 +70,19 @@ const connector_details = {
       monthly: 'Aylık <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: 'Aylık <value>{{usage, number}}</value>',
       tip: 'Free ve Development planları, günlük ve aylık yerleşik e-posta hizmeti limitleri içerir.',
+      email: 'Yerleşik e-posta',
+      count_only: 'Aşım ücreti yok',
+      billing_starts:
+        'Aşım ücretleri {{date}} tarihinde veya sonrasında başlayan ilk fatura döneminde geçerli olur.',
+      rate: 'Her 1.000 ek e-posta için {{rate}}',
+      overage: 'Aşım: {{cost}}',
       banner: {
+        low_balance:
+          'E-posta kotanız tükenmek üzere. Göndermeye devam etmek için <wallet>bakiye yükleyin</wallet>.',
+        insufficient_balance:
+          'Yerleşik e-posta gönderimi durdu. Ek e-posta göndermek için <wallet>bakiye yükleyin</wallet>.',
+        spend_limit:
+          'Yerleşik e-posta gönderimi durdu. <wallet>Günlük e-posta harcama sınırını kontrol edin</wallet>.',
         approaching:
           'Logto yerleşik e-posta hizmeti gönderim sınırınıza yaklaşıyorsunuz. Logto yerleşik e-posta hizmetini kullanmaya devam etmek için <provider>kendi e-posta sağlayıcınızı bağlayın</provider> veya <upgrade>planınızı yükseltin</upgrade>.',
         reached:

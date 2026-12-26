@@ -70,7 +70,19 @@ const connector_details = {
       monthly: 'Mensual <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: 'Mensual <value>{{usage, number}}</value>',
       tip: 'Los planes Free y Development incluyen límites diarios y mensuales del servicio de correo integrado.',
+      email: 'Correo integrado',
+      count_only: 'Sin cargos por exceso',
+      billing_starts:
+        'El exceso se cobrará a partir del primer ciclo que comience el {{date}} o después.',
+      rate: '{{rate}} por cada 1000 correos adicionales',
+      overage: 'Exceso: {{cost}}',
       banner: {
+        low_balance:
+          'Tu cuota de correos está a punto de agotarse. <wallet>Recarga tu saldo</wallet> para seguir enviando correos.',
+        insufficient_balance:
+          'Se ha detenido el envío de correo integrado. <wallet>Recarga tu saldo</wallet> para enviar más correos.',
+        spend_limit:
+          'Se ha detenido el envío de correo integrado. <wallet>Revisa el límite de gasto diario en correos</wallet>.',
         approaching:
           'Estás alcanzando el límite de envío de tu servicio de correo integrado de Logto. <provider>Conecta tu propio proveedor de correo</provider> o <upgrade>mejora tu plan</upgrade> para seguir usando el servicio de correo integrado de Logto.',
         reached:

@@ -69,7 +69,18 @@ const connector_details = {
       monthly: 'รายเดือน <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: 'รายเดือน <value>{{usage, number}}</value>',
       tip: 'แผน Free และ Development มีขีดจำกัดบริการอีเมลในตัวรายวันและรายเดือน',
+      email: 'อีเมลในตัว',
+      count_only: 'ไม่มีค่าบริการส่วนเกิน',
+      billing_starts:
+        'เริ่มคิดค่าบริการส่วนเกินในรอบบิลแรกที่เริ่มในวันที่ {{date}} หรือหลังจากนั้น',
+      rate: '{{rate}} ต่ออีเมลส่วนเกิน 1,000 ฉบับ',
+      overage: 'ค่าบริการส่วนเกิน: {{cost}}',
       banner: {
+        low_balance:
+          'โควตาอีเมลของคุณใกล้หมดแล้ว <wallet>เติมเงิน</wallet>เพื่อส่งต่อเมื่อโควตาหมด',
+        insufficient_balance:
+          'ระบบหยุดส่งอีเมลในตัวแล้ว <wallet>เติมเงิน</wallet>เพื่อส่งอีเมลเพิ่มเติม',
+        spend_limit: 'ระบบหยุดส่งอีเมลในตัวแล้ว <wallet>ตรวจสอบวงเงินรายวันสำหรับอีเมล</wallet>',
         approaching:
           'คุณกำลังใกล้ถึงขีดจำกัดการส่งอีเมลของบริการอีเมลในตัวของ Logto <provider>เชื่อมต่อผู้ให้บริการอีเมลของคุณเอง</provider> หรือ <upgrade>อัปเกรดแผนของคุณ</upgrade> เพื่อใช้บริการอีเมลในตัวของ Logto ต่อไป',
         reached:

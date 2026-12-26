@@ -70,7 +70,19 @@ const connector_details = {
       monthly: 'Miesięcznie <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: 'Miesięcznie <value>{{usage, number}}</value>',
       tip: 'Plany Free i Development obejmują dzienne i miesięczne limity wbudowanej usługi e-mail.',
+      email: 'Wbudowana poczta',
+      count_only: 'Bez opłat za przekroczenie limitu',
+      billing_starts:
+        'Opłaty za nadwyżkę obowiązują od pierwszego cyklu zaczynającego się {{date}} lub później.',
+      rate: '{{rate}} za 1000 dodatkowych e-maili',
+      overage: 'Nadwyżka: {{cost}}',
       banner: {
+        low_balance:
+          'Pakiet e-maili jest na wyczerpaniu. <wallet>Doładuj saldo</wallet>, aby nadal wysyłać wiadomości.',
+        insufficient_balance:
+          'Wysyłanie przez wbudowaną pocztę zostało wstrzymane. <wallet>Doładuj saldo</wallet>, aby wysłać więcej wiadomości.',
+        spend_limit:
+          'Wysyłanie przez wbudowaną pocztę zostało wstrzymane. <wallet>Sprawdź dzienny limit wydatków na e-maile</wallet>.',
         approaching:
           'Zbliżasz się do limitu wysyłki wbudowanej usługi e-mail Logto. <provider>Podłącz własnego dostawcę poczty e-mail</provider> lub <upgrade>ulepsz swój plan</upgrade>, aby nadal korzystać z wbudowanej usługi e-mail Logto.',
         reached:

@@ -70,7 +70,19 @@ const connector_details = {
       monthly: 'Monatlich <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: 'Monatlich <value>{{usage, number}}</value>',
       tip: 'Die Tarife Free und Development enthalten tägliche und monatliche Limits für den integrierten E-Mail-Dienst.',
+      email: 'Integrierter E-Mail-Dienst',
+      count_only: 'Keine Zusatzkosten',
+      billing_starts:
+        'Mehrverbrauch wird ab dem ersten Abrechnungszeitraum berechnet, der am {{date}} oder später beginnt.',
+      rate: '{{rate}} pro 1.000 zusätzliche E-Mails',
+      overage: 'Mehrverbrauch: {{cost}}',
       banner: {
+        low_balance:
+          'Ihr E-Mail-Kontingent ist fast aufgebraucht. <wallet>Laden Sie Guthaben auf</wallet>, um weiter E-Mails zu senden.',
+        insufficient_balance:
+          'Der integrierte E-Mail-Versand wurde gestoppt. <wallet>Laden Sie Guthaben auf</wallet>, um weitere E-Mails zu senden.',
+        spend_limit:
+          'Der integrierte E-Mail-Versand wurde gestoppt. <wallet>Prüfen Sie das tägliche Ausgabenlimit für E-Mails</wallet>.',
         approaching:
           'Sie nähern sich dem Sendelimit Ihres integrierten Logto-E-Mail-Dienstes. <provider>Verbinden Sie Ihren eigenen E-Mail-Anbieter</provider> oder <upgrade>aktualisieren Sie Ihren Tarif</upgrade>, um den integrierten Logto-E-Mail-Dienst weiter zu nutzen.',
         reached:

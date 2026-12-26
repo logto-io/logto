@@ -70,7 +70,18 @@ const connector_details = {
       monthly: 'شهري <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: 'شهري <value>{{usage, number}}</value>',
       tip: 'تتضمن خطتا Free و Development حدودًا يومية وشهرية لخدمة البريد الإلكتروني المدمجة.',
+      email: 'البريد الإلكتروني المدمج',
+      count_only: 'لا رسوم على التجاوز',
+      billing_starts: 'تُحتسب رسوم التجاوز بدءًا من أول دورة فوترة تبدأ في {{date}} أو بعده.',
+      rate: '{{rate}} لكل ١٬٠٠٠ رسالة إضافية',
+      overage: 'رسوم التجاوز: {{cost}}',
       banner: {
+        low_balance:
+          'أوشكت حصة البريد الإلكتروني على النفاد. <wallet>اشحن رصيدك</wallet> لمواصلة الإرسال.',
+        insufficient_balance:
+          'توقف إرسال البريد الإلكتروني المدمج. <wallet>اشحن رصيدك</wallet> لإرسال رسائل إضافية.',
+        spend_limit:
+          'توقف إرسال البريد الإلكتروني المدمج. <wallet>راجع حد الإنفاق اليومي للبريد الإلكتروني</wallet>.',
         approaching:
           'أنت تقترب من حد إرسال خدمة البريد الإلكتروني المدمجة من Logto. <provider>قم بتوصيل مزود البريد الإلكتروني الخاص بك</provider> أو <upgrade>قم بترقية خطتك</upgrade> لمواصلة استخدام خدمة البريد الإلكتروني المدمجة من Logto.',
         reached:

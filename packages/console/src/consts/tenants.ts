@@ -10,7 +10,7 @@ import {
 import { defaultRegionName } from '@/components/Region';
 import { LogtoSkuType } from '@/types/skus';
 
-import { adminEndpoint, isCloud } from './env';
+import { adminEndpoint, isCloud, isDevFeaturesEnabled } from './env';
 
 const { tenantId, indicator } = defaultManagementApi.resource;
 
@@ -102,8 +102,9 @@ export const defaultLogtoSku: LogtoSkuResponse = {
 export const defaultSubscriptionQuota: SubscriptionQuota = {
   mauLimit: 50_000,
   tokenLimit: 500_000,
-  hostedEmailLimit: 100_000,
-  hostedEmailDailyLimit: 10_000,
+  // Phase 2 built-in email caps.
+  hostedEmailLimit: isDevFeaturesEnabled ? 10_000 : 100_000,
+  hostedEmailDailyLimit: isDevFeaturesEnabled ? 1000 : 10_000,
   applicationsLimit: 3,
   machineToMachineLimit: 1,
   resourcesLimit: 1,

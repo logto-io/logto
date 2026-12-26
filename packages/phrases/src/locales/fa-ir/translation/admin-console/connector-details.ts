@@ -70,7 +70,19 @@ const connector_details = {
       monthly: 'ماهانه <value>{{usage, number}}</value> / {{limit, number}}',
       monthly_unlimited: 'ماهانه <value>{{usage, number}}</value>',
       tip: 'طرح‌های Free و Development شامل محدودیت‌های روزانه و ماهانه سرویس ایمیل داخلی هستند.',
+      email: 'ایمیل داخلی',
+      count_only: 'بدون هزینهٔ مازاد',
+      billing_starts:
+        'هزینهٔ مازاد از اولین دورهٔ صورتحساب که در {{date}} یا پس از آن آغاز شود محاسبه می‌شود.',
+      rate: '{{rate}} برای هر ۱٬۰۰۰ ایمیل اضافی',
+      overage: 'هزینهٔ مازاد: {{cost}}',
       banner: {
+        low_balance:
+          'سهمیهٔ ایمیل شما رو به پایان است. برای ادامهٔ ارسال <wallet>موجودی را افزایش دهید</wallet>.',
+        insufficient_balance:
+          'ارسال ایمیل داخلی متوقف شده است. برای ارسال ایمیل بیشتر <wallet>موجودی را افزایش دهید</wallet>.',
+        spend_limit:
+          'ارسال ایمیل داخلی متوقف شده است. <wallet>سقف هزینهٔ روزانهٔ ایمیل را بررسی کنید</wallet>.',
         approaching:
           'شما به حد ارسال سرویس ایمیل داخلی Logto نزدیک می‌شوید. برای ادامه استفاده از سرویس ایمیل داخلی Logto، <provider>ارائه‌دهنده ایمیل خود را متصل کنید</provider> یا <upgrade>طرح خود را ارتقا دهید</upgrade>.',
         reached:
