@@ -66,7 +66,6 @@ it('follows the link without needing access to the production tenant and hides c
     expect(result.current.userIds).toEqual(userIds);
   });
   expect(mockGet).toHaveBeenCalledWith('api/dev-retained-users');
-  expect(result.current.isAtLimit).toBe(true);
 
   act(() => {
     result.current.resetTenants([dev]);

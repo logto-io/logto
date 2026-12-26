@@ -28,7 +28,6 @@ export default function useDevRetainedUsers() {
 
   return {
     userIds: data?.userIds,
-    isAtLimit: (data?.userIds.length ?? 0) >= retainedUserLimit,
     isLoading: (isLinked && !regions && !regionsError) || isLoading,
     error: data ? undefined : (regionsError ?? error),
     retry: regionsError ? mutateRegions : mutate,

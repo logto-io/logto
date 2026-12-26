@@ -63,8 +63,6 @@ function UserDetails() {
   );
   const retention = useDevRetainedUsers();
   const isRetained = data && retention.userIds?.includes(data.id);
-  const isFull = !isRetained && retention.isAtLimit;
-  const limitMessage = t('users.retention.limit_reached', { limit: retainedUserLimit });
   const isSuspendedUser = Boolean(data?.isSuspended);
   const api = useApi({ hideErrorToast: ['user.retention_limit_exceeded'] });
   const { navigate } = useTenantPathname();
@@ -95,7 +93,7 @@ function UserDetails() {
   };
 
   const onToggleRetention = async () => {
-    if (!data || !retention.userIds || isUpdatingRetention || isFull) {
+    if (!data || !retention.userIds || isUpdatingRetention) {
       return;
     }
 
@@ -132,7 +130,7 @@ function UserDetails() {
       if (!(error instanceof HTTPError)) {
         toast.error(t('errors.unexpected_error'));
       } else if (error.response.status === 409) {
-        toast.error(limitMessage);
+        toast.error(t('users.retention.limit_reached', { limit: retainedUserLimit }));
         await retention.mutate();
       }
     } finally {
@@ -195,11 +193,9 @@ function UserDetails() {
             identifier={{ name: 'User ID', value: data.id }}
             actionMenuItems={conditionalArray<MenuItem>(
               retention.userIds && {
-                ...(isRetained
-                  ? { title: 'users.retention.stop', icon: <Unpin /> }
-                  : { title: 'users.retention.retain', icon: <Pin /> }),
-                isDisabled: isUpdatingRetention || isFull,
-                tooltip: isFull && limitMessage,
+                title: isRetained ? 'users.retention.stop' : 'users.retention.retain',
+                icon: isRetained ? <Unpin /> : <Pin />,
+                isDisabled: isUpdatingRetention,
                 onClick: onToggleRetention,
               },
               {
