@@ -1,7 +1,7 @@
 import type { ConnectorMetadata } from '@logto/connector-kit';
 import { ConnectorConfigFormItemType, TemplateType } from '@logto/connector-kit';
 
-export const baseUrl = 'https://api.iranpayamak.com';
+export const baseUrl = 'https://api.farazsms.com';
 
 export const patternEndpoint = `${baseUrl}/ws/v1/sms/pattern`;
 

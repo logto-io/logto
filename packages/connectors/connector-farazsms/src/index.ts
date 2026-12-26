@@ -1,5 +1,5 @@
 import { assert, trySafe } from '@silverhand/essentials';
-import { got, HTTPError, ParseError, RequestError } from 'got';
+import { got, RequestError } from 'got';
 
 import type {
   CreateConnector,
@@ -30,7 +30,8 @@ const iranianMobile = /^09\d{9}$/;
 
 /**
  * Faraz SMS expects Iranian local numbers (`09xxxxxxxxx`). Convert Persian and Arabic-Indic
- * digits, drop punctuation, then map `+98` / `0098` / `98` prefixes onto a leading `0`.
+ * digits, drop punctuation, then map explicit `+98` / `0098` / `98` prefixes onto a leading `0`.
+ * Bare 10-digit numbers are left unchanged so non-Iranian `+9xx` destinations are not rewritten.
  */
 export const normalizeRecipient = (phoneNumber: string) => {
   const digits = phoneNumber
@@ -41,10 +42,6 @@ export const normalizeRecipient = (phoneNumber: string) => {
 
   if (digits.startsWith('98') && digits.length === 12) {
     return `0${digits.slice(2)}`;
-  }
-
-  if (digits.startsWith('9') && digits.length === 10) {
-    return `0${digits}`;
   }
 
   return digits;
@@ -127,6 +124,7 @@ const postJson = async (
       json,
       timeout: { request: defaultTimeout },
       retry: { limit: 0 },
+      followRedirect: false,
       throwHttpErrors: false,
       responseType: 'text',
     });
@@ -135,18 +133,6 @@ const postJson = async (
   } catch (error: unknown) {
     if (error instanceof ConnectorError) {
       throw error;
-    }
-
-    if (error instanceof HTTPError) {
-      const rawBody = error.response.body;
-      throw toConnectorError(
-        error.response.statusCode,
-        typeof rawBody === 'string' ? parseResponseBody(rawBody) : rawBody
-      );
-    }
-
-    if (error instanceof ParseError) {
-      throw new ConnectorError(ConnectorErrorCodes.InvalidResponse, String(error.response.body));
     }
 
     if (error instanceof RequestError) {

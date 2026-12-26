@@ -30,9 +30,11 @@ describe('normalizeRecipient()', () => {
     ['+98 912 123 4567', '09121234567'],
     ['989121234567', '09121234567'],
     ['00989121234567', '09121234567'],
-    ['9121234567', '09121234567'],
     ['۰۹۱۲۱۲۳۴۵۶۷', '09121234567'],
     ['٠٩١٢١٢٣٤٥٦٧', '09121234567'],
+    ['9121234567', '9121234567'],
+    ['9607123456', '9607123456'],
+    ['9613123456', '9613123456'],
   ])('%s -> %s', (input, expected) => {
     expect(normalizeRecipient(input)).toBe(expected);
   });
@@ -190,6 +192,21 @@ describe('Faraz SMS connector', () => {
         })
       ).rejects.toMatchObject({ code: ConnectorErrorCodes.TemplateNotFound });
     });
+
+    it.each(['9121234567', '9607123456', '9613123456'])(
+      'should reject non-Iranian or incomplete recipient %s',
+      async (to) => {
+        const sendMessage = await createSendMessage();
+
+        await expect(
+          sendMessage({
+            to,
+            type: TemplateType.SignIn,
+            payload: { code: '1234' },
+          })
+        ).rejects.toMatchObject({ code: ConnectorErrorCodes.InvalidRequestParameters });
+      }
+    );
 
     it('should throw InvalidConfig when credentials are missing', async () => {
       const sendMessage = await createSendMessage();
