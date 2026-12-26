@@ -14,6 +14,9 @@ const useGeneralVerificationCodeErrorHandler = () => {
       'verification_code.code_mismatch': (error) => {
         setErrorMessage(error.message);
       },
+      'verification_code.exceed_max_try': (error) => {
+        setErrorMessage(error.message);
+      },
     }),
     []
   );
