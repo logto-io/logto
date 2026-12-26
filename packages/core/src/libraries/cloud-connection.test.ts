@@ -26,6 +26,7 @@ await mockEsmWithActual('#src/env-set/index.js', () => ({
 
       return {
         ...values,
+        isCloud: true,
         isDevFeaturesEnabled: getIsDevFeaturesEnabled(),
         adminUrlSet: {
           ...values.adminUrlSet,

@@ -151,9 +151,12 @@ export const loadConnectorFactories = async () => {
 
   checkDuplicateConnectorFactoriesId(connectorFactories);
 
+  const { isCloud, isDevFeaturesEnabled } = EnvSet.values;
   return connectorFactories.filter(
     ({ metadata }) =>
       // Built-in SMS service
-      EnvSet.values.isDevFeaturesEnabled || metadata.id !== ServiceConnector.Sms
+      (isDevFeaturesEnabled || metadata.id !== ServiceConnector.Sms) &&
+      // Self-hosted built-in messaging
+      (isDevFeaturesEnabled || isCloud || metadata.id !== ServiceConnector.Email)
   );
 };
