@@ -34,7 +34,7 @@ jobs:
       - uses: helm/kind-action@v1.13.0
         if: steps.chart.outputs.version
         with:
-          version: v0.30.0
+          version: v0.33.0
           install_only: true
       - name: Test the chart against the release image
         if: steps.chart.outputs.version
