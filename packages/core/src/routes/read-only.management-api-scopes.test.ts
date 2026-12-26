@@ -190,6 +190,7 @@ const expectedRouteScopes: Readonly<
   'POST /configs/jwt-customizer/test': All,
   'GET /systems/application': ReadTenantSettings,
   'GET /systems/license': ReadTenantSettings,
+  'GET /systems/license/messaging-usage': ReadTenantSettings,
   'GET /systems/license/usage-statement': ReadTenantSettings,
   'PUT /systems/license': All,
   'GET /user-assets/service-status': ReadTenantSettings,

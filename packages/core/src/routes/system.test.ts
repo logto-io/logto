@@ -10,6 +10,7 @@ import {
 } from '@logto/schemas';
 import { createMockUtils, pickDefault } from '@logto/shared/esm';
 import { type JWK, importJWK } from 'jose';
+import nock from 'nock';
 
 import { mockProtectedAppConfigProviderConfig } from '#src/__mocks__/index.js';
 import { EnvSet } from '#src/env-set/index.js';
@@ -285,6 +286,77 @@ describe('system license route', () => {
     expect(getResponse.status).toEqual(501);
     expect(putResponse.status).toEqual(501);
     expect(upsertSystem).not.toHaveBeenCalled();
+  });
+});
+
+describe('GET /systems/license/messaging-usage', () => {
+  const path = '/systems/license/messaging-usage';
+  const gatewayPath = '/self-hosted/api/services/usage';
+  const { isCloud, cloudUrlSet } = EnvSet.values;
+
+  beforeEach(() => {
+    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
+  });
+
+  afterEach(() => {
+    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', initialDevFeaturesEnabled);
+    Reflect.set(EnvSet.values, 'isCloud', isCloud);
+    findSystemByKey.mockReset();
+    LicenseReader.shared.invalidate();
+    nock.cleanAll();
+  });
+
+  it('only returns summary fields, even when the gateway echoes credentials', async () => {
+    const { jwt } = await installLicense();
+    const summary = {
+      paidBalanceMicroUsd: 4_567_000,
+      smsDailySpendMicroUsd: 58_300,
+      smsDailySpendLimitMicroUsd: 50_000_000,
+      allowedCountriesCount: 2,
+      emailDailySpendMicroUsd: 900,
+      emailDailySpendLimitMicroUsd: null,
+      email: {
+        periodStart: '2026-12-01T00:00:00Z',
+        periodEnd: '2027-01-01T00:00:00Z',
+        periodUsage: 10_003,
+        periodLimit: 10_000,
+        overageCount: 3,
+        overageCostMicroUsd: 2700,
+        overageMicroUsdPerEmail: 900,
+      },
+    };
+    nock(cloudUrlSet.endpoint.origin, { reqheaders: { authorization: `Bearer ${jwt}` } })
+      .get(gatewayPath)
+      .reply(200, { ...summary, jwt, email: { ...summary.email, jwt } });
+
+    const response = await createRequester(requesterOptions).get(path).expect(200);
+    expect(response.body).toEqual(summary);
+  });
+
+  it('does not forward an invalid gateway response or error details', async () => {
+    const { jwt } = await installLicense();
+    nock(cloudUrlSet.endpoint.origin)
+      .get(gatewayPath)
+      .reply(200, { license: jwt })
+      .get(gatewayPath)
+      .reply(403, { message: jwt, error: { reason: 'license_inactive' } });
+
+    const request = createRequester(requesterOptions);
+    const invalid = await request.get(path).expect(502);
+    expect(invalid.text).not.toContain(jwt);
+    const denied = await request.get(path).expect(403);
+    expect(denied.body).toMatchObject({ data: { reason: 'license_inactive' } });
+    expect(denied.text).not.toContain(jwt);
+  });
+
+  it('requires a self-hosted license and dev features', async () => {
+    const request = createRequester(requesterOptions);
+    const missing = await request.get(path).expect(404);
+    expect(missing.body).toMatchObject({ code: 'license.not_installed' });
+    Reflect.set(EnvSet.values, 'isCloud', true);
+    await request.get(path).expect(501);
+    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
+    await createRequester(requesterOptions).get(path).expect(404);
   });
 });
 

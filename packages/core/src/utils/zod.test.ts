@@ -105,6 +105,10 @@ describe('zodTypeToSwagger', () => {
         type: 'string',
         format: 'cuid',
       });
+      expect(zodTypeToSwagger(string().datetime())).toEqual({
+        type: 'string',
+        format: 'date-time',
+      });
     });
 
     it('combination check', () => {

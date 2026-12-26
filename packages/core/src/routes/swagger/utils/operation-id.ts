@@ -57,6 +57,10 @@ export const customRoutes: Readonly<RouteDictionary> = Object.freeze({
   'get /systems/application': 'GetSystemApplicationConfig',
   'get /systems/license': 'GetSystemLicense',
   'put /systems/license': 'InstallSystemLicense',
+  // Self-hosted built-in messaging
+  ...(EnvSet.values.isDevFeaturesEnabled && {
+    'get /systems/license/messaging-usage': 'GetSystemLicenseMessagingUsage',
+  }),
   'get /systems/license/usage-statement': 'GetSystemLicenseUsageStatement',
   // Applications
   'post /applications/:applicationId/roles': 'AssignApplicationRoles',

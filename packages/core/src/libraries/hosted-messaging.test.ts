@@ -3,10 +3,56 @@ import {
   ConnectorErrorCodes,
   HostedMessagingError,
   HostedMessagingErrorReason,
+  TemplateType,
 } from '@logto/connector-kit';
 import { ResponseError } from '@withtyped/client';
+import nock from 'nock';
 
-import { mapHostedMessagingError } from './hosted-messaging.js';
+import { EnvSet } from '#src/env-set/index.js';
+import { LicenseReader, install, keyPair } from '#src/license/LicenseReader.test-utils.js';
+import { buildLicensePayload, signLicenseKey } from '#src/test-utils/license.js';
+import { mockLogtoConfigsLibrary } from '#src/test-utils/mock-libraries.js';
+
+const { createCloudConnectionLibrary } = await import('./cloud-connection.js');
+const { mapHostedMessagingError } = await import('./hosted-messaging.js');
+
+describe('self-hosted messaging', () => {
+  afterEach(() => {
+    LicenseReader.shared.invalidate();
+    nock.cleanAll();
+  });
+
+  it('uses the current key and can check a pending code after a refused send', async () => {
+    const jwt = await signLicenseKey(buildLicensePayload(), keyPair.privateKey);
+    install(jwt);
+    const client = await createCloudConnectionLibrary(mockLogtoConfigsLibrary).getMessagingClient();
+    const { origin } = EnvSet.values.cloudUrlSet.endpoint;
+    const to = '12025550123';
+    const data = { to, type: TemplateType.SignIn, payload: { locale: 'en' } };
+    nock(origin, { reqheaders: { authorization: `Bearer ${jwt}` } })
+      .post('/self-hosted/api/services/sms', { data })
+      .reply(200, { reference: 'pending' });
+    const { reference } = await client.post('/api/services/sms', { body: { data } });
+
+    const expired = await signLicenseKey(buildLicensePayload({ exp: 1 }), keyPair.privateKey);
+    install(expired);
+    LicenseReader.shared.invalidate();
+    const check = { to, reference, code: '123456' };
+    nock(origin, { reqheaders: { authorization: `Bearer ${expired}` } })
+      .post('/self-hosted/api/services/sms', { data })
+      .reply(403, { error: { reason: 'license_inactive' } })
+      .post('/self-hosted/api/services/sms/verifications/check', check)
+      .reply(200, { result: 'approved' });
+
+    await expect(client.post('/api/services/sms', { body: { data } })).rejects.toMatchObject({
+      name: 'HostedMessagingError',
+      reason: HostedMessagingErrorReason.LicenseInactive,
+    });
+    await expect(
+      client.post('/api/services/sms/verifications/check', { body: check })
+    ).resolves.toEqual({ result: 'approved' });
+  });
+});
 
 describe('mapHostedMessagingError()', () => {
   it('maps withtyped RequestError { message, error: { reason, countryCode } } body', async () => {

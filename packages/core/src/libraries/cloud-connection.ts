@@ -9,7 +9,7 @@ import { z } from 'zod';
 import { EnvSet } from '#src/env-set/index.js';
 import { safeParseJson } from '#src/utils/json.js';
 
-import { mapHostedMessagingError } from './hosted-messaging.js';
+import { createLicenseMessagingClient, mapHostedMessagingError } from './hosted-messaging.js';
 import { type LogtoConfigLibrary } from './logto-config.js';
 
 export const cloudConnectionGuard = cloudConnectionDataGuard.extend({
@@ -133,6 +133,11 @@ export class CloudConnectionLibrary {
   };
 
   public getMessagingClient = async (): Promise<Client<typeof router>> => {
+    if (!EnvSet.values.isCloud) {
+      this.messagingClient ??= createLicenseMessagingClient();
+      return this.messagingClient;
+    }
+
     if (!this.messagingClient) {
       const client = await this.getClient();
       this.messagingClient = new Client<typeof router>({

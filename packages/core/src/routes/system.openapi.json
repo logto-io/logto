@@ -85,6 +85,33 @@
         }
       }
     },
+    "/api/systems/license/messaging-usage": {
+      "get": {
+        "tags": ["Dev feature"],
+        "summary": "Get license messaging usage.",
+        "description": "Get the wallet balance, daily spend and limits, SMS country count, and current UTC calendar month's email allowance and overage for the installed license. Production and non-production keys share these totals. Monetary amounts are in micro-USD. The license key is never returned.",
+        "responses": {
+          "200": {
+            "description": "The license messaging summary."
+          },
+          "403": {
+            "description": "The license cannot access hosted messaging."
+          },
+          "404": {
+            "description": "No license is installed on this deployment."
+          },
+          "429": {
+            "description": "The messaging service rate limit was reached."
+          },
+          "501": {
+            "description": "Licenses are only available on self-hosted deployments."
+          },
+          "502": {
+            "description": "The messaging service did not return a valid summary."
+          }
+        }
+      }
+    },
     "/api/systems/license/usage-statement": {
       "get": {
         "summary": "Get the license usage statement.",
