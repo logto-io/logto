@@ -173,13 +173,8 @@ describe('<VerificationCode />', () => {
           verificationId={verificationId}
         />
       );
-      const inputs = container.querySelectorAll('input');
 
-      for (const input of inputs) {
-        act(() => {
-          fireEvent.input(input, { target: { value: '1' } });
-        });
-      }
+      fillVerificationCode(container);
 
       await waitFor(() => {
         expect(identifyWithVerificationCode).toBeCalledWith({
@@ -194,32 +189,37 @@ describe('<VerificationCode />', () => {
       });
     });
 
-    it('fire phone sign-in validate verification code event', async () => {
-      const { container } = renderWithPageContext(
+    it('waits for a complete new sign-in code after a mismatch', async () => {
+      const mismatch = 'verification_code.code_mismatch';
+      jest.mocked(identifyWithVerificationCode).mockRejectedValueOnce(createRequestError(mismatch));
+
+      const { container, findByText } = renderWithPageContext(
         <VerificationCode
           flow={UserFlow.SignIn}
           identifier={phoneIdentifier}
           verificationId={verificationId}
         />
       );
-      const inputs = container.querySelectorAll('input');
+      const inputs = Array.from(container.querySelectorAll('input'));
 
-      for (const input of inputs) {
-        act(() => {
-          fireEvent.input(input, { target: { value: '1' } });
-        });
+      fillVerificationCode(container);
+      await findByText(mismatch);
+      expect(inputs.every((input) => !input.value)).toBe(true);
+      expect(document.activeElement).toBe(inputs[0]);
+
+      for (const [index, input] of inputs.entries()) {
+        expect(identifyWithVerificationCode).toHaveBeenCalledTimes(1);
+        fireEvent.input(input, { target: { value: '111112'[index] } });
       }
 
       await waitFor(() => {
-        expect(identifyWithVerificationCode).toBeCalledWith({
-          identifier: phoneIdentifier,
-          verificationId,
-          code: '111111',
-        });
-      });
-
-      await waitFor(() => {
         expect(window.location.replace).toBeCalledWith(redirectTo);
+      });
+      expect(identifyWithVerificationCode).toHaveBeenCalledTimes(2);
+      expect(identifyWithVerificationCode).toHaveBeenLastCalledWith({
+        identifier: phoneIdentifier,
+        verificationId,
+        code: '111112',
       });
     });
   });

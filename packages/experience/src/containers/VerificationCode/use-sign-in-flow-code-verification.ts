@@ -119,14 +119,8 @@ const useSignInFlowCodeVerification = (
       'user.user_not_exist': identifierNotExistErrorHandler,
       ...generalVerificationCodeErrorHandlers,
       ...preSignInErrorHandler,
-      callback: errorCallback,
     }),
-    [
-      errorCallback,
-      identifierNotExistErrorHandler,
-      preSignInErrorHandler,
-      generalVerificationCodeErrorHandlers,
-    ]
+    [identifierNotExistErrorHandler, preSignInErrorHandler, generalVerificationCodeErrorHandlers]
   );
 
   const onSubmit = useCallback(
@@ -139,6 +133,7 @@ const useSignInFlowCodeVerification = (
 
       if (error) {
         await handleError(error, errorHandlers);
+        errorCallback?.();
         return;
       }
 
@@ -148,6 +143,7 @@ const useSignInFlowCodeVerification = (
     },
     [
       asyncSignInWithVerificationCodeIdentifier,
+      errorCallback,
       errorHandlers,
       handleError,
       identifier,
