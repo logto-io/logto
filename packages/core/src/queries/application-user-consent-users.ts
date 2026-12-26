@@ -1,4 +1,9 @@
-import { ApplicationUserConsentUsers, type ApplicationUserConsentUser } from '@logto/schemas';
+import {
+  Applications,
+  ApplicationUserConsentUsers,
+  type Application,
+  type ApplicationUserConsentUser,
+} from '@logto/schemas';
 import { sql, type CommonQueryMethods } from '@silverhand/slonik';
 
 import { convertToIdentifiers } from '#src/utils/sql.js';
@@ -14,6 +19,17 @@ const findConsentQuery = (applicationId: string, userId: string) => sql`
 `;
 
 export const createApplicationUserConsentUserQueries = (pool: CommonQueryMethods) => {
+  const findApplicationsByUserId = async (userId: string) => {
+    const applications = convertToIdentifiers(Applications, true);
+
+    return pool.any<Pick<Application, 'id' | 'name'>>(sql`
+      select ${applications.fields.id}, ${applications.fields.name}
+      from ${table}
+      join ${applications.table} on ${fields.applicationId} = ${applications.fields.id}
+      where ${fields.userId} = ${userId} and ${applications.fields.isThirdParty}
+    `);
+  };
+
   /** An older session's Grant stays on the legacy rules even after another session consents. */
   const findConsent = async (applicationId: string, userId: string, grantIssuedAt?: number) => {
     const consent = await pool.maybeOne<ApplicationUserConsentUser>(
@@ -58,5 +74,5 @@ export const createApplicationUserConsentUserQueries = (pool: CommonQueryMethods
     `);
   };
 
-  return { findConsent, upsertConsentedScopes, deleteConsent };
+  return { findApplicationsByUserId, findConsent, upsertConsentedScopes, deleteConsent };
 };

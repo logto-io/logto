@@ -1,5 +1,22 @@
 {
   "paths": {
+    "/api/applications/{id}/users/{userId}/consent": {
+      "delete": {
+        "tags": ["Dev feature"],
+        "summary": "Revoke all access to a user's account for a third-party application",
+        "description": "Revoke the user's unexpired grants and associated credentials for a registered third-party application. Remove the application's authorizations from active sessions and clear its organization consents without signing the user out. Clear user consent only after all grants are revoked, including when no grants remain at the time of the request.",
+        "responses": {
+          "204": {
+            "description": "The user has no remaining authorization for this application, including on repeated requests."
+          },
+          "404": { "description": "The user or application does not exist." },
+          "422": { "description": "The target application is not a third-party application." },
+          "500": {
+            "description": "Revocation was incomplete. Grants or tokens may still be active. `data.details` lists revoked grant IDs, failed grants, failed session authorizations and failed steps. Retry with the same user and application IDs before the grants expire."
+          }
+        }
+      }
+    },
     "/api/applications/{id}/users/{userId}/consent-organizations": {
       "get": {
         "summary": "List all the user consented organizations of a application.",

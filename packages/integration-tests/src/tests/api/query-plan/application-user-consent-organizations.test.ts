@@ -26,6 +26,14 @@ const applicationConsentsStatement = sql`
   order by applications.name, applications.id
 `;
 
+// Mirrors `userConsentUsers.findApplicationsByUserId` in core.
+const userConsentsStatement = sql`
+  select applications.id, applications.name
+  from application_user_consent_users
+  join applications on application_id = applications.id
+  where user_id = ${'qp-engineer-1'} and applications.is_third_party
+`;
+
 const seedRows = async (connection: DatabasePoolConnection) => {
   await connection.query(sql`
     insert into organizations (tenant_id, id, name)
@@ -53,30 +61,37 @@ const seedRows = async (connection: DatabasePoolConnection) => {
     from members cross join apps
     where apps.id in ('qp-wiki-1', 'qp-wiki-2')
   `);
+  await connection.query(sql`
+    insert into application_user_consent_users (tenant_id, application_id, user_id, resource_scopes, created_at)
+    select tenant_id, application_id, user_id, '{}', now()
+    from application_user_consent_organizations
+    where tenant_id = ${defaultTenantId} and organization_id = 'qp-engineering'
+  `);
   // Without fresh app statistics, the planner can underestimate the cost of probing the primary key per app.
-  await connection.query(sql`analyze applications, application_user_consent_organizations`);
+  await connection.query(
+    sql`analyze applications, application_user_consent_organizations, application_user_consent_users`
+  );
 };
 
 // DEV: Incremental organization consent
-devFeatureTest.it(
-  'uses the user index for cross-application consents under the tenant role',
-  async () => {
+devFeatureTest.it.each([
+  {
+    statement: applicationConsentsStatement,
+    index: 'application_user_consent_organizations__user_id',
+  },
+  { statement: userConsentsStatement, index: 'application_user_consent_users__user_id' },
+])(
+  'uses $index for cross-application consents under the tenant role',
+  async ({ statement, index }) => {
     const pool = await createPool(assertEnv('DB_URL'), {
       interceptors: createInterceptorsPreset(),
     });
 
     try {
-      const plan = await explainAsTenant(
-        pool,
-        defaultTenantId,
-        applicationConsentsStatement,
-        seedRows
-      );
+      const plan = await explainAsTenant(pool, defaultTenantId, statement, seedRows);
 
-      // The primary key can also list user_id in Index Cond despite its two intervening columns.
-      expect(plan.join('\n')).toContain(
-        'using application_user_consent_organizations__user_id on '
-      );
+      // The primary key can also list user_id in Index Cond despite intervening columns.
+      expect(plan.join('\n')).toContain(`using ${index} on `);
       expectIndexCondition(plan, 'user_id');
     } finally {
       await pool.end();
