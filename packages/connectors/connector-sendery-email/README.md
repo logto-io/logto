@@ -1,0 +1,38 @@
+# Sendery email connector
+
+Send Logto verification codes and organization invitations using [Sendery](https://sendery.co/) published email templates.
+
+## Configure Sendery
+
+1. Create a Sendery project and configure its sending domain and sender.
+2. Create and publish templates for the Logto flows you use. Verification templates need a `code` variable. Organization invitations need a separate template with a `link` variable.
+3. Create a [project API key](https://sendery.co/en/docs/authentication). Use a Sandbox key to check configuration without delivering emails. Use a Live key and enable live sending on the project for real authentication emails.
+
+Templates, subjects, sender details, and translations are managed in Sendery. This connector sends template keys and variables; it does not use the HTML templates or sender overrides from Logto's email template editor.
+
+## Configure Logto
+
+Select **Sendery Email** under **Connectors → Email and SMS connectors** and enter:
+
+- **Project API Key**: the key for the Sendery project containing your templates.
+- **Templates**: mappings from Logto usage types to published Sendery template keys. Replace the example keys with your own.
+
+For example:
+
+```json
+[
+  { "usageType": "SignIn", "template": "logto-sign-in" },
+  { "usageType": "Register", "template": "logto-register" },
+  { "usageType": "ForgotPassword", "template": "logto-forgot-password" },
+  { "usageType": "OrganizationInvitation", "template": "logto-organization-invitation" },
+  { "usageType": "Generic", "template": "logto-generic" }
+]
+```
+
+`SignIn`, `Register`, `ForgotPassword`, and `Generic` mappings are required. You can map multiple verification flows to the same Sendery template. Unmapped verification types, including MFA, use `Generic`. Organization invitations require their own mapping and never fall back to a verification-code template.
+
+Logto's message payload is passed as the template's `data`, including `code` or `link`. When Logto supplies `locale`, it is also passed to Sendery to select the template language. Publish the corresponding translations in Sendery before using them.
+
+Use Logto's connector test with a Sandbox key first, then test delivery to an address you control with a Live key. A successful API response means the request was accepted; check delivery in Sendery's email activity. Sandbox requests never deliver email and cannot complete a real email-verification flow.
+
+[Send an email API reference](https://sendery.co/en/docs/send-email)

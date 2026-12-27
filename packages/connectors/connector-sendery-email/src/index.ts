@@ -1,0 +1,99 @@
+import { got, HTTPError, ParseError } from 'got';
+import { randomUUID } from 'node:crypto';
+
+import type {
+  CreateConnector,
+  EmailConnector,
+  GetConnectorConfig,
+  SendMessageFunction,
+} from '@logto/connector-kit';
+import {
+  ConnectorError,
+  ConnectorErrorCodes,
+  ConnectorType,
+  TemplateType,
+  getConfigTemplateByType,
+  validateConfig,
+} from '@logto/connector-kit';
+
+import { defaultMetadata, defaultTimeout, endpoint } from './constant.js';
+import { senderyEmailConfigGuard, senderyEmailResponseGuard } from './types.js';
+
+const toConnectorError = (error: unknown): ConnectorError => {
+  if (error instanceof ConnectorError) {
+    return error;
+  }
+
+  if (error instanceof HTTPError) {
+    const { statusCode } = error.response;
+    if (statusCode === 401 || statusCode === 403) {
+      return new ConnectorError(ConnectorErrorCodes.AuthorizationFailed);
+    }
+    if (statusCode === 429) {
+      return new ConnectorError(ConnectorErrorCodes.RateLimitExceeded);
+    }
+    return new ConnectorError(ConnectorErrorCodes.General, { statusCode });
+  }
+
+  if (error instanceof ParseError) {
+    return new ConnectorError(ConnectorErrorCodes.InvalidResponse);
+  }
+
+  return new ConnectorError(ConnectorErrorCodes.General, 'Sendery request failed.');
+};
+
+const sendMessage =
+  (getConfig: GetConnectorConfig): SendMessageFunction =>
+  async ({ to, type, payload }, inputConfig) => {
+    const config = inputConfig ?? (await getConfig(defaultMetadata.id));
+    validateConfig(config, senderyEmailConfigGuard);
+
+    const template = getConfigTemplateByType(type, config);
+
+    // Invitations need a link template; a generic verification-code template cannot replace it.
+    if (
+      !template ||
+      (type === TemplateType.OrganizationInvitation && template.usageType !== type)
+    ) {
+      throw new ConnectorError(ConnectorErrorCodes.TemplateNotFound);
+    }
+
+    try {
+      const response = await got
+        .post(endpoint, {
+          headers: {
+            authorization: `Bearer ${config.apiKey}`,
+            accept: 'application/json',
+            'idempotency-key': randomUUID(),
+          },
+          json: {
+            to,
+            template: template.template,
+            data: payload,
+            ...(payload.locale && { locale: payload.locale }),
+          },
+          timeout: { request: defaultTimeout },
+          retry: { limit: 0 },
+          followRedirect: false,
+        })
+        .json<unknown>();
+      const result = senderyEmailResponseGuard.safeParse(response);
+
+      if (!result.success) {
+        throw new ConnectorError(ConnectorErrorCodes.InvalidResponse);
+      }
+
+      return result.data;
+    } catch (error: unknown) {
+      throw toConnectorError(error);
+    }
+  };
+
+const createSenderyEmailConnector: CreateConnector<EmailConnector> = async ({ getConfig }) => ({
+  metadata: defaultMetadata,
+  type: ConnectorType.Email,
+  configGuard: senderyEmailConfigGuard,
+  sendMessage: sendMessage(getConfig),
+});
+
+export default createSenderyEmailConnector;
