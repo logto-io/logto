@@ -40,8 +40,7 @@ const webhook_details = {
       '您確定要修改簽名密鑰嗎？重新生成將立即生效。請記得同步修改端點中的簽名密鑰。',
     regenerated: '簽名密鑰已重新生成。',
     custom_headers: '自訂標頭',
-    custom_headers_tip:
-      '您可以選擇將自訂標頭加入有效載荷中，以提供有關事件的其他上下文或元資料。',
+    custom_headers_tip: '您可以選擇將自訂標頭加入有效載荷中，以提供有關事件的其他上下文或元資料。',
     key_duplicated_error: 'Key 不能重複。',
     key_missing_error: '必須填寫 Key。',
     value_missing_error: '未填寫值。',
