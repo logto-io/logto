@@ -1,6 +1,6 @@
 const mfa = {
   title: '多因素身份驗證',
-  description: '添加多因素身份驗證以提升你登入體驗的安全性。',
+  description: '加入多因素身份驗證以提升你登入體驗的安全性。',
   factors: '因素',
   multi_factors: '多因素',
   multi_factors_description: '用戶需要驗證啟用的其中一個因素以進行兩步驗證。',
@@ -13,7 +13,7 @@ const mfa = {
   backup_code: '備份代碼',
   backup_code_description: '在用戶設定任何 MFA 方法後生成 10 個一次性備份代碼。',
   backup_code_setup_hint: '當用戶無法驗證上述 MFA 因素時，使用備份選項。',
-  backup_code_error_hint: '要使用備份代碼，你需要至少再添加一種 MFA 方法以成功進行用戶身份驗證。',
+  backup_code_error_hint: '要使用備份代碼，你需要至少再新增一種 MFA 方法以成功進行用戶身份驗證。',
   email_verification_code: '郵件驗證碼',
   email_verification_code_description: '連接郵件地址以接收和驗證驗證碼。',
   phone_verification_code: 'SMS 驗證碼',

@@ -28,7 +28,7 @@ const webhooks = {
   },
   create_form: {
     title: '建立 Webhook',
-    subtitle: '添加 Webhook 以發送 POST 請求到端點 URL，包含任何使用者事件的詳細資訊。',
+    subtitle: '新增 Webhook 以發送 POST 請求到端點 URL，包含任何使用者事件的詳細資訊。',
     events: '事件',
     events_description: '選擇 Logto 將發送 POST 請求的觸發事件。',
     name: '名稱',

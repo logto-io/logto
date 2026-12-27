@@ -52,10 +52,10 @@ const connector_details = {
   type_sms: '簡訊連結器',
   type_social: '社交連結器',
   in_used_social_deletion_description:
-    '您的登入體驗正在使用這個連結器。刪除後，<name/> 登入體驗將在登入體驗設定中被刪除，再次添加需重新配置。',
+    '您的登入體驗正在使用這個連結器。刪除後，<name/> 登入體驗將在登入體驗設定中被刪除，再次新增需重新配置。',
   in_used_passwordless_deletion_description:
-    '您的登入體驗正在使用 {{name}} 連結器。刪除後，您的登入體驗將無法正常工作，直到您解決衝突，再次添加需重新配置。',
-  deletion_description: '您將刪除此連結器。此操作不可撤銷，再次添加需重新配置。',
+    '您的登入體驗正在使用 {{name}} 連結器。刪除後，您的登入體驗將無法正常工作，直到您解決衝突，再次新增需重新配置。',
+  deletion_description: '您將刪除此連結器。此操作不可撤銷，再次新增需重新配置。',
   logto_email: {
     total_email_sent: '總發送郵件數：{{value, number}}',
     total_email_sent_tip:
@@ -98,7 +98,7 @@ const connector_details = {
       '在您的登入體驗中啟用 Google 一鍵登入：讓用戶在他們的裝置上已經登入 Google 帳戶時快速註冊或登入。',
     configure_google_one_tap: '配置 Google 一鍵登入',
     auto_select: '自動選擇憑證（如果可能）',
-    close_on_tap_outside: '在用戶點擊/點擊外面時取消提示',
+    close_on_tap_outside: '在用戶點選/輕觸外面時取消提示',
     itp_support: '啟用 <a>ITP 瀏覽器上的升級一鍵登入用戶體驗</a>',
   },
   sign_in_experience: {

@@ -157,7 +157,7 @@ const tenants = {
     tenant_mfa_setup_action: '設定 MFA',
     enterprise_sso: '企業 SSO',
     enterprise_sso_description:
-      '僅限付費方案。聯繫我們啟用企業 SSO，讓所有成員可以使用您組織的身分提供者登入 Logto Cloud 控制台。',
+      '僅限付費方案。聯絡我們啟用企業 SSO，讓所有成員可以使用您組織的身分提供者登入 Logto Cloud 控制台。',
   },
   full_env_tag: {
     development: '開發',
@@ -216,7 +216,7 @@ const tenants = {
     messaging_credits:
       '您的訊息服務餘額還有 {{balance}} USD。刪除租戶後，您將無法在控制台中使用餘額或查看發票。餘額不會自動退還，如需退款，請在刪除前<supportLink>聯絡支援團隊</supportLink>。請先<invoiceLink>儲存發票</invoiceLink>。',
     description_line2:
-      '在刪除租戶之前，也許我們可以幫助您。 <span><a>透過電子郵件與我們聯繫</a></span>',
+      '在刪除租戶之前，也許我們可以幫助您。 <span><a>透過電子郵件與我們聯絡</a></span>',
     description_line3: '如果確定要繼續，請輸入租戶名稱 "<span>{{name}}</span>" 以確認。',
     delete_button: '永久刪除',
     cannot_delete_title: '無法刪除此租戶',
@@ -230,7 +230,7 @@ const tenants = {
   tenant_landing_page: {
     title: '您尚未建立租戶',
     description:
-      '要開始使用 Logto 配置您的項目，請建立一個新租戶。如果您需要登出或刪除您的帳戶，只需點擊右上角的頭像按鈕。',
+      '要開始使用 Logto 配置您的項目，請建立一個新租戶。如果您需要登出或刪除您的帳戶，只需點選右上角的頭像按鈕。',
     create_tenant_button: '建立租戶',
   },
   status: {
@@ -240,7 +240,7 @@ const tenants = {
     overdue: '逾期',
   },
   tenant_suspended_page: {
-    title: '租戶暫停。聯繫我們以恢復存取。',
+    title: '租戶暫停。聯絡我們以恢復存取。',
     description_1:
       '很抱歉通知您，由於不當使用，包括超過 MAU 限制、逾期付款或其他未經授權的操作，您的租戶帳戶已被暫時停用。',
     description_2:

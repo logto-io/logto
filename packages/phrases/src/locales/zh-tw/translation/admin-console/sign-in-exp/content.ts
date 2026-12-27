@@ -1,7 +1,7 @@
 const content = {
   terms_of_use: {
     title: 'TERMS',
-    description: '添加使用條款和隱私政策以滿足合規要求。',
+    description: '新增使用條款和隱私政策以滿足合規要求。',
     terms_of_use: '使用條款 URL',
     terms_of_use_placeholder: 'https://your.terms.of.use/',
     privacy_policy: '隱私政策 URL',
@@ -41,7 +41,7 @@ const content = {
     logto_source_values: 'Logto 原始值',
     custom_values: '自訂值',
     clear_all_tip: '清除所有數值',
-    unsaved_description: '若未儲存就離開此頁面，變更將不會被保存。',
+    unsaved_description: '若未儲存就離開此頁面，變更將不會被儲存。',
     deletion_tip: '刪除語言',
     deletion_title: '要刪除已新增的語言嗎？',
     deletion_description: '刪除後，使用者將無法再以該語言瀏覽。',

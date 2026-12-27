@@ -33,7 +33,7 @@ const webhook_details = {
     endpoint_url: '端點 URL',
     signing_key: '簽名密鑰',
     signing_key_tip:
-      '將 Logto 提供的密鑰添加到您的端點作為請求標頭，以確保 Webhook 的有效載荷的真實性。',
+      '將 Logto 提供的密鑰加入您的端點作為請求標頭，以確保 Webhook 的有效載荷的真實性。',
     regenerate: '重新生成',
     regenerate_key_title: '重新生成簽名密鑰',
     regenerate_key_reminder:
@@ -41,7 +41,7 @@ const webhook_details = {
     regenerated: '簽名密鑰已重新生成。',
     custom_headers: '自訂標頭',
     custom_headers_tip:
-      '您可以選擇將自訂標頭添加到有效載荷中，以提供有關事件的其他上下文或元數據。',
+      '您可以選擇將自訂標頭加入有效載荷中，以提供有關事件的其他上下文或元資料。',
     key_duplicated_error: 'Key 不能重複。',
     key_missing_error: '必須填寫 Key。',
     value_missing_error: '未填寫值。',

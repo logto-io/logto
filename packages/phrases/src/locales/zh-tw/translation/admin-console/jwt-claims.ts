@@ -7,23 +7,23 @@ const jwt_claims = {
   },
   user_jwt: {
     card_field: '用戶訪問令牌',
-    card_description: '在發出訪問令牌時添加用戶特定數據。',
+    card_description: '在發出訪問令牌時加入用戶特定資料。',
     for: '針對用戶',
   },
   machine_to_machine_jwt: {
     card_field: '機器對機器訪問令牌',
-    card_description: '在發出機器對機器令牌時添加額外數據。',
+    card_description: '在發出機器對機器令牌時加入額外資料。',
     for: '針對 M2M',
   },
   id_token: {
     card_title: 'ID令牌',
-    card_description: 'ID令牌是登入後收到的身份斷言，包含客戶端用於顯示或建立會話的用戶身份聲明。',
+    card_description: 'ID令牌是登入後收到的身份斷言，包含用戶端用於顯示或建立會話的用戶身份聲明。',
     card_field: '用戶ID令牌',
     card_field_description:
       "聲明 'sub'、'email'、'phone'、'profile' 和 'address' 始終可用。其他聲明必須先在此處啟用。在所有情況下，您的應用必須在集成時請求匹配的 scope 才能接收它們。",
   },
   code_editor_title: '自訂 {{token}} 聲明',
-  custom_jwt_create_button: '添加自訂聲明',
+  custom_jwt_create_button: '新增自訂聲明',
   custom_jwt_item: '自訂聲明 {{for}}',
   delete_modal_title: '刪除自訂聲明',
   delete_modal_content: '你確定要刪除自訂聲明嗎？',
@@ -31,14 +31,14 @@ const jwt_claims = {
   cleared: '已清除',
   restore: '恢復預設值',
   restored: '已恢復',
-  data_source_tab: '數據源',
+  data_source_tab: '資料來源',
   error_handling_tab: '錯誤處理',
   test_tab: '測試上下文',
   jwt_claims_description: '預設聲明自動包含在 JWT 中，無法覆蓋。',
   reserved_claims_description:
     '`acr`、`amr` 和 `auth_time` 在用戶訪問令牌中是保留聲明：Logto 一律自行推導這些值，並忽略使用這些鍵的自訂聲明。',
   user_data: {
-    title: '用戶數據',
+    title: '用戶資料',
     subtitle: '使用 `context.user` 輸入參數提供重要用戶資訊。',
   },
   grant_data: {
@@ -58,7 +58,7 @@ const jwt_claims = {
     subtitle: '使用 `context.organization` 輸入參數提供目標組織資訊，僅適用於組織令牌。',
   },
   token_data: {
-    title: '令牌數據',
+    title: '令牌資料',
     subtitle: '使用 `token` 輸入參數取得目前訪問令牌有效載荷。',
   },
   api_context: {
@@ -78,20 +78,20 @@ const jwt_claims = {
       '啟用後，腳本執行期錯誤會以 `invalid_request` (400) 和本地化的 `error_description` 拒絕權杖請求。呼叫 `api.denyAccess` 仍會返回 `access_denied`。',
   },
   fetch_external_data: {
-    title: '提取外部數據',
-    subtitle: '直接將來自外部 APIs 的數據合併到聲明中。',
-    description: '使用 `fetch` 函數調用外部 APIs 並將數據包含在你的自訂聲明中。示例：',
+    title: '取得外部資料',
+    subtitle: '直接將來自外部 APIs 的資料合併到聲明中。',
+    description: '使用 `fetch` 函數調用外部 APIs 並將資料包含在你的自訂聲明中。示例：',
   },
   environment_variables: {
     title: '設定環境變量',
     subtitle: '使用環境變量儲存敏感資訊。',
-    input_field_title: '添加環境變量',
+    input_field_title: '新增環境變量',
     sample_code: '在自訂 JWT 聲明處理程序中訪問環境變量。示例：',
   },
   jwt_claims_hint: '將自訂聲明限制在 50KB 以下。預設 JWT 聲明將自動包含在令牌中，無法覆蓋。',
   tester: {
-    subtitle: '調整測試用的模擬令牌和用戶數據。',
-    run_button: '運行測試',
+    subtitle: '調整測試用的模擬令牌和用戶資料。',
+    run_button: '執行測試',
     result_title: '測試結果',
   },
   sandbox_warning: {

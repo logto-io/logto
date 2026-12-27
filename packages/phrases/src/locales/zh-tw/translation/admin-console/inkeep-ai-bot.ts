@@ -11,7 +11,7 @@ const inkeep_ai_bot = {
   get_help: '取得幫助',
   copy_chat: '複製',
   ask_ai_label: '詢問 AI',
-  contact: '聯繫我們',
+  contact: '聯絡我們',
   discord: 'Discord 社群',
 };
 

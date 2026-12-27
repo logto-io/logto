@@ -4,14 +4,14 @@ const user_identity_details = {
   delete_identity: `移除身份連接`,
   social_account: {
     title: '社交帳戶',
-    description: '查看從連接的 {{connectorName}} 帳戶同步的用戶數據和個人資料資訊。',
+    description: '查看從連接的 {{connectorName}} 帳戶同步的用戶資料與個人檔案資訊。',
     provider_name: '社交身份提供者名稱',
     identity_id: '社交身份 ID',
     user_profile: '從社交身份提供者同步的用戶資料',
   },
   sso_account: {
     title: '企業單點登入帳戶',
-    description: '查看從連接的 {{connectorName}} 帳戶同步的用戶數據和個人資料資訊。',
+    description: '查看從連接的 {{connectorName}} 帳戶同步的用戶資料與個人檔案資訊。',
     provider_name: '企業單點登入身份提供者名稱',
     identity_id: '企業單點登入身份 ID',
     user_profile: '從企業單點登入身份提供者同步的用戶資料',

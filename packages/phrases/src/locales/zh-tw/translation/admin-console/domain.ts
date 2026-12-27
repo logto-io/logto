@@ -5,7 +5,7 @@ const domain = {
     failed_to_connect: '連線失敗',
   },
   update_endpoint_notice:
-    '不要忘記在應用程式中更新社交連接器回調 URI 和 Logto 端點的域，如果您想使用自訂域來使用這些功能。',
+    '不要忘記在應用程式中更新社交連接器回呼 URI 和 Logto 端點的域，如果您想使用自訂域來使用這些功能。',
   error_hint: '請確保您更新了您的 DNS 記錄。 我們將繼續每{{value}}秒檢查一次。',
   custom: {
     custom_domain: '自訂網域',
@@ -19,10 +19,10 @@ const domain = {
     verify_domain: '驗證網域',
     enable_ssl: '啟用 SSL',
     checking_dns_tip:
-      '當您配置 DNS 記錄後，這個過程將自動運行，它可能需要長達 24 小時。 您可以在運行期間離開這個介面。',
-    enable_ssl_tip: '啟用 SSL 將自動運行，可能需要長達 24 小時。您可以在運行期間離開此介面。',
+      '當您配置 DNS 記錄後，這個過程將自動執行，它可能需要長達 24 小時。 您可以在執行期間離開這個介面。',
+    enable_ssl_tip: '啟用 SSL 將自動執行，可能需要長達 24 小時。您可以在執行期間離開此介面。',
     generating_dns_records: '正在生成 DNS 記錄...',
-    add_dns_records: '請將這些 DNS 記錄添加到您的 DNS 供應商。',
+    add_dns_records: '請將這些 DNS 記錄加入您的 DNS 供應商。',
     dns_table: {
       type_field: '類型',
       name_field: '名稱',
