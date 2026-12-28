@@ -25,6 +25,7 @@ import { ssoConnectorFactories } from '#src/sso/index.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 import { isKeyOfI18nPhrases } from '#src/utils/translation.js';
+import { getEffectivePhoneCountryCodeAllowlist } from '#src/utils/verification-code-phone.js';
 
 import type { LogtoConnector } from '../../utils/connectors/types.js';
 
@@ -355,9 +356,11 @@ export const createSignInExperienceLibrary = (
     const hideLogtoBranding =
       publicSignInExperience.hideLogtoBranding &&
       (EnvSet.values.isCloud || (await isHideLogtoBrandingGrantedByLicense()));
+    const phoneCountryCodeAllowlist = getEffectivePhoneCountryCodeAllowlist();
 
     return {
       ...publicSignInExperience,
+      ...(phoneCountryCodeAllowlist.length > 0 && { phoneCountryCodeAllowlist }),
       hideLogtoBranding,
       socialConnectors,
       ssoConnectors,

@@ -378,6 +378,47 @@ describe('getFullSignInExperience() showLastSignInMethod', () => {
   });
 });
 
+describe('getFullSignInExperience() phoneCountryCodeAllowlist', () => {
+  const originalAllowlist = EnvSet.values.phoneCountryCodeAllowlist;
+
+  beforeEach(() => {
+    findDefaultSignInExperience.mockResolvedValueOnce(mockSignInExperience);
+    getLogtoConnectors.mockResolvedValueOnce([]);
+    findAllCustomProfileFields.mockResolvedValueOnce([]);
+    mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
+  });
+
+  afterEach(() => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', originalAllowlist);
+    resetDevFeaturesEnabled();
+  });
+
+  it('returns the configured allowlist when dev features are enabled', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86', '1']);
+
+    await expect(getFullSignInExperience({ locale: 'en' })).resolves.toMatchObject({
+      phoneCountryCodeAllowlist: ['86', '1'],
+    });
+  });
+
+  it('omits the allowlist when dev features are disabled', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86', '1']);
+    setDevFeaturesEnabled(false);
+
+    await expect(getFullSignInExperience({ locale: 'en' })).resolves.not.toHaveProperty(
+      'phoneCountryCodeAllowlist'
+    );
+  });
+
+  it('omits the allowlist when no phone codes are configured', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', []);
+
+    await expect(getFullSignInExperience({ locale: 'en' })).resolves.not.toHaveProperty(
+      'phoneCountryCodeAllowlist'
+    );
+  });
+});
+
 describe('getFullSignInExperience() hideLogtoBranding', () => {
   const originalIsCloud = EnvSet.values.isCloud;
 

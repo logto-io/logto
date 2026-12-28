@@ -74,6 +74,11 @@ export type FullSignInExperience = Omit<
    * and `type`) outside the sign-up field list, such as the account center profile page.
    */
   customProfileFieldCatalog?: Readonly<CustomProfileField[]>;
+  /**
+   * Country calling codes (digits without a leading `+`) whose phone numbers are allowed to
+   * receive verification codes, in configured order. Absent means unrestricted.
+   */
+  phoneCountryCodeAllowlist?: string[];
 };
 
 export const fullSignInExperienceGuard = SignInExperiences.guard
@@ -111,4 +116,5 @@ export const fullSignInExperienceGuard = SignInExperiences.guard
       .optional(),
     customProfileFields: CustomProfileFields.guard.array(),
     customProfileFieldCatalog: CustomProfileFields.guard.array().optional(),
+    phoneCountryCodeAllowlist: z.string().array().optional(),
   }) satisfies ToZodObject<FullSignInExperience>;
