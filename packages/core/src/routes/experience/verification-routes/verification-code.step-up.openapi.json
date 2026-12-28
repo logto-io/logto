@@ -20,9 +20,6 @@
           }
         },
         "responses": {
-          "422": {
-            "description": "The phone number is not allowed to receive verification codes, including when the subject-bound primary phone's country calling code is outside the allowlist (`verification_code.phone_number_not_allowed`)."
-          },
           "404": {
             "description": "The identifier carried only its type but the interaction carries no subject, or the subject has no primary identifier of that type (`session.identifier_not_found`)."
           },

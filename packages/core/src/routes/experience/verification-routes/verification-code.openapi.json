@@ -40,7 +40,7 @@
             "description": "An invalid identifier was provided."
           },
           "422": {
-            "description": "The phone number's country calling code is not allowed to receive verification codes (`verification_code.phone_number_not_allowed`)."
+            "description": "The email address is restricted by the email blocklist policy."
           },
           "501": {
             "description": "The connector for sending the verification code is not configured."
@@ -138,9 +138,6 @@
           },
           "400": {
             "description": "Bad request. <br/>- `session.identifier_not_found:` The user is not identified. <br/>- `session.mfa.mfa_factor_not_enabled:` The MFA factor is not enabled in the sign-in experience settings, or the user has no primary identifier of the specified type. <br/>- `session.mfa.mfa_factor_not_enrolled:` The user has not set up the MFA factor."
-          },
-          "422": {
-            "description": "The bound phone number's country calling code is not allowed to receive verification codes (`verification_code.phone_number_not_allowed`)."
           },
           "404": {
             "description": "User not found."

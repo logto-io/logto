@@ -88,7 +88,7 @@
             }
           },
           "422": {
-            "description": "The email address is restricted by the email blocklist policy, or the phone number's country calling code is not allowed to receive verification codes (`verification_code.phone_number_not_allowed`)."
+            "description": "The email address is restricted by the email blocklist policy."
           },
           "501": {
             "description": "The connector for sending the verification code is not configured."

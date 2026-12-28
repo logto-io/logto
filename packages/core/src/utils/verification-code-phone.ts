@@ -5,6 +5,8 @@ import RequestError from '#src/errors/RequestError/index.js';
 
 export const getEffectivePhoneCountryCodeAllowlist = (): string[] => {
   // Dev feature: phone verification code country code allowlist.
+  // `GlobalValues` already skips parsing the env var when the feature is disabled; keep the
+  // runtime check so an in-process flag override cannot bypass the feature gate.
   return EnvSet.values.isDevFeaturesEnabled ? EnvSet.values.phoneCountryCodeAllowlist : [];
 };
 

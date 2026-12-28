@@ -6,6 +6,7 @@ import {
   verifyVerificationCodePayloadGuard,
 } from '@logto/schemas';
 
+import { EnvSet } from '#src/env-set/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { buildMessageRateGuard, withMessageRateGuard } from '#src/sentinel/message-rate-guard.js';
@@ -26,7 +27,8 @@ export default function verificationCodeRoutes<T extends ManagementApiRouter>(
     koaManagementApiPermission(ManagementApiScope.CreateVerificationCodes),
     koaGuard({
       body: requestVerificationCodePayloadGuard,
-      status: [204, 400, 422, 429, 501],
+      // 422 is only reachable through the dev-feature phone allowlist.
+      status: [204, 400, ...(EnvSet.values.isDevFeaturesEnabled ? [422] : []), 429, 501],
     }),
     async (ctx, next) => {
       const recipient = 'email' in ctx.guard.body ? ctx.guard.body.email : ctx.guard.body.phone;
