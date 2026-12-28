@@ -1,12 +1,12 @@
 import { adminTenantId, defaultTenantId, TenantTag } from '@logto/schemas';
-import { conditionalArray, noop } from '@silverhand/essentials';
+import { conditionalArray, noop, pick } from '@silverhand/essentials';
 import type { ReactNode } from 'react';
 import { useCallback, useMemo, createContext, useState } from 'react';
 import { useMatch, useNavigate } from 'react-router-dom';
 
 import { type TenantResponse } from '@/cloud/types/router';
 import { defaultTenantResponse } from '@/consts';
-import { isCloud } from '@/consts/env';
+import { isCloud, isTenantLinkingEnabled } from '@/consts/env';
 
 /**
  * The reserved routes that don't require authentication.
@@ -63,10 +63,12 @@ type Tenants = {
   resetTenants: (tenants: TenantResponse[]) => void;
   /** Prepend a new tenant to the current tenants data. */
   prependTenant: (tenant: TenantResponse) => void;
-  /** Remove a tenant by ID from the current tenants data. */
-  removeTenant: (tenantId: string) => void;
+  /** Only deletion breaks the link. Leaving a tenant or losing access preserves it. */
+  removeTenant: (tenantId: string, options?: { isDeleted: boolean }) => void;
   /** Update a tenant by ID if it exists in the current tenants data. */
   updateTenant: (tenantId: string, data: Partial<TenantResponse>) => void;
+  linkTenants: (tenantId: string, devTenantId: string) => void;
+  unlinkTenant: (tenantId: string) => void;
   /**
    * The current tenant ID parsed from the URL.
    *
@@ -91,10 +93,19 @@ export const TenantsContext = createContext<Tenants>({
   prependTenant: noop,
   removeTenant: noop,
   updateTenant: noop,
+  linkTenants: noop,
+  unlinkTenant: noop,
   currentTenantId: '',
   isDevTenant: false,
   navigateTenant: noop,
 });
+
+const clearTenantLink = (tenants: readonly TenantResponse[], tenantId: string) =>
+  tenants.map((tenant) =>
+    tenant.id === tenantId || tenant.linkedTenant?.id === tenantId
+      ? { ...tenant, linkedTenant: undefined }
+      : tenant
+  );
 
 type Props = {
   readonly children: ReactNode;
@@ -154,14 +165,55 @@ function TenantsProvider({ children }: Props) {
     setTenants((tenants) => [tenant, ...tenants]);
   }, []);
 
-  const removeTenant = useCallback((tenantId: string) => {
-    setTenants((tenants) => tenants.filter((tenant) => tenant.id !== tenantId));
+  const removeTenant = useCallback<Tenants['removeTenant']>((tenantId, options) => {
+    setTenants((tenants) => {
+      const remaining = tenants.filter((tenant) => tenant.id !== tenantId);
+      return isTenantLinkingEnabled && options?.isDeleted
+        ? clearTenantLink(remaining, tenantId)
+        : remaining;
+    });
   }, []);
 
   const updateTenant = useCallback((tenantId: string, data: Partial<TenantResponse>) => {
     setTenants((tenants) =>
-      tenants.map((tenant) => (tenant.id === tenantId ? { ...tenant, ...data } : tenant))
+      tenants.map((tenant) => {
+        if (tenant.id === tenantId) {
+          return { ...tenant, ...data };
+        }
+        if (
+          isTenantLinkingEnabled &&
+          data.name !== undefined &&
+          tenant.linkedTenant?.id === tenantId
+        ) {
+          return { ...tenant, linkedTenant: { ...tenant.linkedTenant, name: data.name } };
+        }
+        return tenant;
+      })
     );
+  }, []);
+
+  const linkTenants = useCallback((tenantId: string, devTenantId: string) => {
+    setTenants((tenants) => {
+      const production = tenants.find(({ id }) => id === tenantId);
+      const dev = tenants.find(({ id }) => id === devTenantId);
+      if (!production || !dev) {
+        return tenants;
+      }
+
+      return tenants.map((tenant) => {
+        if (tenant === production) {
+          return { ...tenant, linkedTenant: pick(dev, 'id', 'regionName', 'name') };
+        }
+        if (tenant === dev) {
+          return { ...tenant, linkedTenant: pick(production, 'id', 'regionName', 'name') };
+        }
+        return tenant;
+      });
+    });
+  }, []);
+
+  const unlinkTenant = useCallback((tenantId: string) => {
+    setTenants((tenants) => clearTenantLink(tenants, tenantId));
   }, []);
 
   const memorizedContext = useMemo(
@@ -171,6 +223,8 @@ function TenantsProvider({ children }: Props) {
       prependTenant,
       removeTenant,
       updateTenant,
+      linkTenants,
+      unlinkTenant,
       isInitComplete,
       currentTenantId,
       isDevTenant:
@@ -188,6 +242,8 @@ function TenantsProvider({ children }: Props) {
       prependTenant,
       removeTenant,
       updateTenant,
+      linkTenants,
+      unlinkTenant,
     ]
   );
 

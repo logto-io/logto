@@ -1,3 +1,4 @@
+import { TenantTag } from '@logto/schemas';
 import { conditional, conditionalString } from '@silverhand/essentials';
 import { useContext, useEffect, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -10,6 +11,7 @@ import { useCloudApi } from '@/cloud/hooks/use-cloud-api';
 import AppLoading from '@/components/AppLoading';
 import { GtagConversionId, reportToGoogle } from '@/components/Conversion/utils';
 import SkuName from '@/components/SkuName';
+import { isTenantLinkingEnabled } from '@/consts/env';
 import { checkoutStateQueryKey } from '@/consts/subscriptions';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
@@ -29,7 +31,8 @@ function CheckoutSuccessCallback() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console.subscription' });
   const { navigate } = useTenantPathname();
   const cloudApi = useCloudApi({ hideErrorToast: true });
-  const { currentTenantId, navigateTenant, updateTenant } = useContext(TenantsContext);
+  const { currentTenantId, isDevTenant, navigateTenant, updateTenant, unlinkTenant } =
+    useContext(TenantsContext);
   const { onCurrentSubscriptionUpdated } = useContext(SubscriptionDataContext);
   const { search } = useLocation();
   const checkoutState = new URLSearchParams(search).get(checkoutStateQueryKey);
@@ -99,10 +102,17 @@ function CheckoutSuccessCallback() {
       }
 
       onCurrentSubscriptionUpdated(tenantSubscription);
+      // The tenant list may have loaded before Cloud finished converting this Dev tenant.
+      const isConversion =
+        isTenantLinkingEnabled && isDevTenant && checkoutTenantId === currentTenantId;
       updateTenant(checkoutTenantId, {
         subscription: tenantSubscription,
         ...conditional(tenantSubscription?.planId && { planId: tenantSubscription.planId }),
+        ...conditional(isConversion && { tag: TenantTag.Production }),
       });
+      if (isConversion) {
+        unlinkTenant(checkoutTenantId);
+      }
 
       // No need to check `isDowngrade` here, since a downgrade must occur in a tenant with a Pro
       // plan, and the purchase conversion has already been reported using the same tenant ID. We
@@ -127,11 +137,13 @@ function CheckoutSuccessCallback() {
     currentTenantId,
     isCheckoutSuccessful,
     isDowngrade,
+    isDevTenant,
     navigate,
     navigateTenant,
     onCurrentSubscriptionUpdated,
     t,
     tenantSubscription,
+    unlinkTenant,
     updateTenant,
   ]);
 

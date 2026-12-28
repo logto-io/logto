@@ -17,6 +17,9 @@ export const isDevFeaturesEnabled =
   yes(normalizeEnv(import.meta.env.DEV_FEATURES_ENABLED)) ||
   yes(localStorage.getItem(storageKeys.isDevFeaturesEnabled));
 
+// DEV: Linked development tenants and retained test users.
+export const isTenantLinkingEnabled = isCloud && isDevFeaturesEnabled;
+
 export const consoleEmbeddedPricingUrl =
   normalizeEnv(import.meta.env.CONSOLE_EMBEDDED_PRICING_URL) ??
   'https://logto.io/console-embedded-pricing';

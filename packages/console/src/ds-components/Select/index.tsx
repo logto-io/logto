@@ -26,6 +26,7 @@ type Props<T> = {
   readonly className?: string;
   readonly value?: T;
   readonly options: Array<Option<T>>;
+  readonly renderOption?: (option: Option<T>) => ReactNode;
   readonly onChange?: (value?: T) => void;
   readonly isReadOnly?: boolean;
   readonly error?: ReactNode;
@@ -41,6 +42,7 @@ function Select<T extends string>({
   className,
   value,
   options,
+  renderOption = ({ title }) => title,
   onChange,
   isReadOnly,
   error,
@@ -199,26 +201,26 @@ function Select<T extends string>({
             />
           </div>
         )}
-        {filteredOptions.map(({ value: optionValue, title }) => (
+        {filteredOptions.map((option) => (
           <DropdownItem
-            key={optionValue}
+            key={option.value}
             className={classNames(
               hasSelectedOptionIndicator && styles.optionWithIndicator,
-              hasSelectedOptionIndicator && value === optionValue && styles.selectedOption
+              hasSelectedOptionIndicator && value === option.value && styles.selectedOption
             )}
             icon={
               hasSelectedOptionIndicator && (
                 <Tick
-                  className={classNames(value !== optionValue && styles.hiddenSelectedOptionIcon)}
+                  className={classNames(value !== option.value && styles.hiddenSelectedOptionIcon)}
                 />
               )
             }
             iconClassName={hasSelectedOptionIndicator ? styles.selectedOptionIcon : undefined}
             onClick={() => {
-              handleSelect(optionValue);
+              handleSelect(option.value);
             }}
           >
-            {title}
+            {renderOption(option)}
           </DropdownItem>
         ))}
       </Dropdown>
