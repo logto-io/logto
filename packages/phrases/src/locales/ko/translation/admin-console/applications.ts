@@ -121,6 +121,9 @@ const applications = {
       add_consent_prompt_for_offline_access: '오프라인 액세스에 동의 프롬프트 추가',
       add_consent_prompt_for_offline_access_description:
         'OAuth 클라이언트가 `prompt=consent` 없이 `offline_access`를 요청하면 Logto가 동의 프롬프트를 추가하여 클라이언트가 Refresh 토큰을 받을 수 있게 합니다. ChatGPT, Codex 등의 클라이언트에 권장됩니다.',
+      ignore_unavailable_user_scopes: '사용할 수 없는 사용자 스코프 무시',
+      ignore_unavailable_user_scopes_description:
+        'OAuth 클라이언트가 다이나믹 앱 권한에서 활성화되지 않은 사용자 스코프를 요청하면 Logto가 권한 부여를 실패 처리하는 대신 해당 스코프를 무시합니다. ChatGPT, Codex 등의 클라이언트에 권장됩니다.',
     },
   },
   guide: {

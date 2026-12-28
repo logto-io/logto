@@ -120,6 +120,9 @@ const applications = {
       add_consent_prompt_for_offline_access: 'إضافة طلب الموافقة للوصول دون اتصال',
       add_consent_prompt_for_offline_access_description:
         'عندما يطلب عميل OAuth `offline_access` بدون `prompt=consent`، يضيف Logto طلب الموافقة ليتمكن العميل من الحصول على رمز التحديث. يُنصح بتفعيله لعملاء مثل ChatGPT وCodex.',
+      ignore_unavailable_user_scopes: 'تجاهل نطاقات المستخدم (scope) غير المتاحة',
+      ignore_unavailable_user_scopes_description:
+        'عندما يطلب عميل OAuth نطاقات مستخدم (scope) غير مفعّلة في أذونات التطبيق الديناميكي، يتجاهلها Logto بدلاً من إفشال التفويض. يُنصح بتفعيله لعملاء مثل ChatGPT وCodex.',
     },
   },
   guide: {
