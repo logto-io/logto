@@ -17,6 +17,8 @@ import ModalLayout from '@/ds-components/ModalLayout';
 import TextLink from '@/ds-components/TextLink';
 import { useConfirmModal } from '@/hooks/use-confirm-modal';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
+import { EmailAllowance } from '@/pages/ConnectorDetails/EmailUsage';
+import useHostedEmailUsage from '@/pages/ConnectorDetails/EmailUsage/use-hosted-email-usage';
 import NotFound from '@/pages/NotFound';
 import modalStyles from '@/scss/modal.module.scss';
 import { formatMicroUsd } from '@/utils/messaging';
@@ -136,7 +138,8 @@ type WalletControlsProps = {
 
 function WalletControls({ wallet, isEligible, isEditable, onSaved }: WalletControlsProps) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const [dialog, setDialog] = useState<'limit' | 'top-up'>();
+  const [dialog, setDialog] = useState<'limit' | 'email-limit' | 'top-up'>();
+  const { data: email, hasAllowance } = useHostedEmailUsage('messaging');
   const [isDirty, setIsDirty] = useState(false);
   const { show } = useConfirmModal();
   const { hash, search } = useLocation();
@@ -209,6 +212,34 @@ function WalletControls({ wallet, isEligible, isEditable, onSaved }: WalletContr
           )}
         </div>
       )}
+      {isEligible && hasAllowance && email && (
+        <div className={styles.creditRow}>
+          <span>{t('connector_details.logto_email.hosted_email_usage.email')}</span>
+          <div>
+            <EmailAllowance data={email} />
+            {email.mode === 'billing' && (
+              <div className={styles.muted}>
+                {t('tenants.messaging.spent_today', {
+                  amount: formatMicroUsd(wallet.emailDailySpendMicroUsd),
+                })}{' '}
+                /{' '}
+                {wallet.emailDailySpendLimitMicroUsd === null
+                  ? t('tenants.messaging.unlimited')
+                  : formatMicroUsd(wallet.emailDailySpendLimitMicroUsd)}
+              </div>
+            )}
+          </div>
+          {isEditable && email.mode === 'billing' && (
+            <Button
+              type="text"
+              title="tenants.messaging.edit_limit"
+              onClick={() => {
+                setDialog('email-limit');
+              }}
+            />
+          )}
+        </div>
+      )}
       {dialog === 'top-up' && isEditable && (
         <TopUp
           limits={wallet.topUpLimits}
@@ -219,7 +250,7 @@ function WalletControls({ wallet, isEligible, isEditable, onSaved }: WalletContr
           }}
         />
       )}
-      {dialog === 'limit' && isEditable && (
+      {(dialog === 'limit' || dialog === 'email-limit') && isEditable && (
         <Modal
           isOpen
           className={modalStyles.content}
@@ -228,6 +259,7 @@ function WalletControls({ wallet, isEligible, isEditable, onSaved }: WalletContr
         >
           <ModalLayout title="tenants.messaging.edit_limit" onClose={closeLimit}>
             <SpendLimits
+              channel={dialog === 'email-limit' ? 'email' : 'sms'}
               wallet={wallet}
               isManageable={isEditable}
               onDirtyChange={setIsDirty}
