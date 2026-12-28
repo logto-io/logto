@@ -305,12 +305,13 @@ export default class GlobalValues {
   /**
    * Country calling codes (digits without a leading `+`) whose phone numbers may receive
    * verification codes. Comma-separated via `PHONE_COUNTRY_CODE_ALLOWLIST`; unset or empty means
-   * unrestricted. Malformed or unknown entries fail startup. This is a process-wide setting and
-   * requires a restart to change.
+   * unrestricted. Malformed or unknown entries fail startup when the feature is enabled. This is a
+   * process-wide setting and requires a restart to change.
    */
-  public readonly phoneCountryCodeAllowlist = parsePhoneCountryCodeAllowlist(
-    getEnvAsStringArray('PHONE_COUNTRY_CODE_ALLOWLIST')
-  );
+  // Dev feature: phone verification code country code allowlist.
+  public readonly phoneCountryCodeAllowlist = this.isDevFeaturesEnabled
+    ? parsePhoneCountryCodeAllowlist(getEnvAsStringArray('PHONE_COUNTRY_CODE_ALLOWLIST'))
+    : [];
 
   /** Enables protected app local development without Cloud-only behavior. */
   public readonly isProtectedAppLocalDevEnabled =
