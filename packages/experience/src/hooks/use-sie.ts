@@ -211,8 +211,10 @@ export const useForgotPasswordSettings = () => {
   };
 };
 
+const emptyPhoneCountryCodeAllowlist: readonly string[] = [];
+
 export const usePhoneCountryCodeAllowlist = () => {
   const { experienceSettings } = useContext(PageContext);
 
-  return experienceSettings?.phoneCountryCodeAllowlist ?? [];
+  return experienceSettings?.phoneCountryCodeAllowlist ?? emptyPhoneCountryCodeAllowlist;
 };

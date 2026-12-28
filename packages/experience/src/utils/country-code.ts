@@ -57,14 +57,14 @@ const getLocaleDefaultCountryCode = (): CountryCode => {
   return fallbackCountryCode;
 };
 
+const knownCallingCodes = new Set<string>(
+  getCountries().map((country) => getCountryCallingCode(country))
+);
+
 const getValidAllowedCallingCodes = (allowedCountryCallingCodes?: readonly string[]) => {
   if (!allowedCountryCallingCodes?.length) {
     return [];
   }
-
-  const knownCallingCodes = new Set<string>(
-    getCountries().map((country) => getCountryCallingCode(country))
-  );
 
   return [...new Set(allowedCountryCallingCodes.filter((code) => knownCallingCodes.has(code)))];
 };
