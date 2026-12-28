@@ -29,7 +29,10 @@ const toConnectorError = (error: unknown): ConnectorError => {
   if (error instanceof HTTPError) {
     const { statusCode } = error.response;
     if (statusCode === 401 || statusCode === 403) {
-      return new ConnectorError(ConnectorErrorCodes.AuthorizationFailed);
+      return new ConnectorError(ConnectorErrorCodes.General, {
+        statusCode,
+        errorDescription: 'Sendery rejected the API key or project permissions.',
+      });
     }
     if (statusCode === 429) {
       return new ConnectorError(ConnectorErrorCodes.RateLimitExceeded);

@@ -209,9 +209,21 @@ describe('Sendery email connector', () => {
     });
   });
 
+  it.each([401, 403])('reports HTTP %i as a project credential error', async (statusCode) => {
+    request().post('/api/v1/emails').reply(statusCode, { message: 'private-response-content' });
+
+    const result = connector.sendMessage(message);
+    await expect(result).rejects.toMatchObject({
+      code: ConnectorErrorCodes.General,
+      data: {
+        statusCode,
+        errorDescription: 'Sendery rejected the API key or project permissions.',
+      },
+    });
+    await expect(result).rejects.not.toThrow('private-response-content');
+  });
+
   it.each([
-    [401, ConnectorErrorCodes.AuthorizationFailed],
-    [403, ConnectorErrorCodes.AuthorizationFailed],
     [429, ConnectorErrorCodes.RateLimitExceeded],
     [422, ConnectorErrorCodes.General],
     [500, ConnectorErrorCodes.General],
