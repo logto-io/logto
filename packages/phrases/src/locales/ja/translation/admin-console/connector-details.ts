@@ -82,6 +82,10 @@ const connector_details = {
           '組み込みメールの送信が停止しました。超過分の料金を支払うには<wallet>チャージ</wallet>してください。',
         spend_limit:
           '組み込みメールの送信が停止しました。<wallet>メールの 1 日の利用上限額を確認</wallet>してください。',
+        approaching_both:
+          'メールの無料枠が残りわずかです。使い切った後も送信を続けるには、<wallet>チャージしてメールの 1 日の利用上限額を引き上げてください</wallet>。',
+        blocked_by_both:
+          '組み込みメールの送信が停止しました。送信を再開するには、<wallet>チャージしてメールの 1 日の利用上限額を引き上げてください</wallet>。',
         approaching:
           'Logto の組み込みメールサービスの送信上限に近づいています。Logto の組み込みメールサービスを引き続き使用するには、<provider>独自のメールプロバイダーを接続</provider>するか、<upgrade>プランをアップグレード</upgrade>してください。',
         reached:

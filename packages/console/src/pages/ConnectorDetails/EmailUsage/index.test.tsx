@@ -1,10 +1,14 @@
 import { ServiceConnector } from '@logto/connector-kit';
+import { ConnectorType } from '@logto/schemas';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { HTTPError, type NormalizedOptions } from 'ky';
 import type * as React from 'react';
+import { FormProvider, useForm } from 'react-hook-form';
 import ReactModal from 'react-modal';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { SWRConfig } from 'swr';
 
+import ConnectorTester from '@/components/ConnectorTester';
 import HostedEmailCapBanner from '@/components/HostedEmailCapBanner';
 import AppConfirmModalProvider from '@/contexts/AppConfirmModalProvider';
 import { MessagingCredits } from '@/pages/TenantSettings/Messaging';
@@ -16,7 +20,12 @@ const mockCanManageTenant = jest.fn(() => true);
 const mockWallet = jest.fn<unknown, unknown[]>();
 const mockPatch = jest.fn();
 const mockEmailUsage = jest.fn();
+const mockTestSend = jest.fn();
 
+jest.mock('@/hooks/use-api', () => ({
+  __esModule: true,
+  default: () => ({ post: () => ({ json: mockTestSend }) }),
+}));
 jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
 jest.mock('react-hot-toast', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
@@ -100,6 +109,15 @@ it.each([
   { mode: 'hard-cap', periodUsage: 10_000, banner: 'reached' },
   { mode: 'billing', periodUsage: 7999, banner: undefined },
   { mode: 'billing', periodUsage: 8000, banner: 'low_balance' },
+  { mode: 'billing', periodUsage: 8000, limit: 0, banner: 'approaching_both' },
+  { mode: 'billing', periodUsage: 10_000, balance: 899, limit: 1899, banner: 'blocked_by_both' },
+  {
+    mode: 'billing',
+    periodUsage: 10_000,
+    balance: 899,
+    limit: 1900,
+    banner: 'insufficient_balance',
+  },
   { mode: 'billing', periodUsage: 10_000, balance: 899, banner: 'insufficient_balance' },
   { mode: 'billing', periodUsage: 10_500, balance: 900, limit: 1900, banner: undefined },
   { mode: 'billing', periodUsage: 10_500, balance: 900, limit: 1899, banner: 'spend_limit' },
@@ -119,6 +137,33 @@ it.each([
     );
   }
 );
+
+it('refreshes usage without showing success when a built-in email test hits a limit', async () => {
+  const updateUsage = jest.fn();
+  mockTestSend.mockRejectedValueOnce(
+    new HTTPError({ status: 429 } as Response, {} as Request, {} as NormalizedOptions)
+  );
+  function TestForm() {
+    const methods = useForm();
+    return (
+      <FormProvider {...methods}>
+        <ConnectorTester
+          connectorFactoryId={ServiceConnector.Email}
+          connectorType={ConnectorType.Email}
+          parse={() => ({})}
+          updateUsage={updateUsage}
+        />
+      </FormProvider>
+    );
+  }
+  renderUsage(<TestForm />);
+  fireEvent.change(screen.getByRole('textbox'), { target: { value: 'test@example.com' } });
+  fireEvent.click(screen.getByRole('button', { name: 'admin_console.connector_details.send' }));
+  await waitFor(() => {
+    expect(updateUsage).toHaveBeenCalledTimes(1);
+  });
+  expect(screen.queryByText('admin_console.connector_details.test_message_sent')).toBeNull();
+});
 
 it('does not prompt a read-only member to top up an empty wallet', async () => {
   mockCanManageTenant.mockReturnValue(false);

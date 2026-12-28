@@ -81,6 +81,10 @@ const connector_details = {
           '기본 이메일 발송이 중단되었습니다. 추가 이메일 요금을 결제하려면 <wallet>충전하세요</wallet>.',
         spend_limit:
           '기본 이메일 발송이 중단되었습니다. <wallet>이메일 일일 지출 한도를 확인하세요</wallet>.',
+        approaching_both:
+          '기본 제공 이메일이 얼마 남지 않았습니다. 모두 사용한 후에도 계속 보내려면 <wallet>잔액을 충전하고 이메일 일일 지출 한도를 높이세요</wallet>.',
+        blocked_by_both:
+          '기본 이메일 발송이 중단되었습니다. 발송을 재개하려면 <wallet>잔액을 충전하고 이메일 일일 지출 한도를 높이세요</wallet>.',
         approaching:
           'Logto 기본 이메일 서비스 발송 한도에 근접하고 있습니다. Logto 기본 이메일 서비스를 계속 사용하려면 <provider>자체 이메일 공급자를 연결</provider>하거나 <upgrade>요금제를 업그레이드</upgrade>하세요.',
         reached:

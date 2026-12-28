@@ -23,10 +23,12 @@ function HostedEmailCapBanner() {
     access: { canManageTenant },
   } = useCurrentTenantScopes();
   const [dismissedSituation, setDismissedSituation] = useState<string>();
+  const rate = data?.overageRateMicroUsd ?? 0;
   const checkWallet =
     hasAllowance &&
     canManageTenant &&
     data?.mode === 'billing' &&
+    rate > 0 &&
     data.periodLimit !== null &&
     data.periodUsage >= data.periodLimit * bannerThreshold;
   const { data: wallet, error } = useMessagingWallet(checkWallet);
@@ -35,7 +37,7 @@ function HostedEmailCapBanner() {
     return null;
   }
 
-  const { dailyUsage, dailyLimit, periodUsage, periodLimit, overageRateMicroUsd: rate } = data;
+  const { dailyUsage, dailyLimit, periodUsage, periodLimit } = data;
   const situation = (() => {
     if (isHardCap) {
       const ratio = Math.max(
@@ -44,21 +46,19 @@ function HostedEmailCapBanner() {
       );
       return ratio >= 1 ? 'reached' : ratio >= bannerThreshold ? 'approaching' : undefined;
     }
-    if (
-      !checkWallet ||
-      !wallet ||
-      error !== undefined ||
-      rate === undefined ||
-      rate <= 0 ||
-      periodLimit === null
-    ) {
+    if (!checkWallet || !wallet || error !== undefined || periodLimit === null) {
       return;
     }
-    if (wallet.paidBalanceMicroUsd < rate) {
+    const { emailDailySpendLimitMicroUsd: limit, emailDailySpendMicroUsd: spent } = wallet;
+    const hasInsufficientBalance = wallet.paidBalanceMicroUsd < rate;
+    const isSpendLimited = limit !== null && limit - spent < rate;
+    if (hasInsufficientBalance && isSpendLimited) {
+      return periodUsage >= periodLimit ? 'blocked_by_both' : 'approaching_both';
+    }
+    if (hasInsufficientBalance) {
       return periodUsage >= periodLimit ? 'insufficient_balance' : 'low_balance';
     }
-    const { emailDailySpendLimitMicroUsd: limit, emailDailySpendMicroUsd: spent } = wallet;
-    if (periodUsage >= periodLimit && limit !== null && limit - spent < rate) {
+    if (periodUsage >= periodLimit && isSpendLimited) {
       return 'spend_limit';
     }
   })();
@@ -84,9 +84,9 @@ function HostedEmailCapBanner() {
             wallet: (
               <TextLink
                 to={
-                  situation === 'spend_limit'
-                    ? '/tenant-settings/subscription#messaging-credits'
-                    : '/tenant-settings/subscription?action=top-up#messaging-credits'
+                  situation === 'low_balance' || situation === 'insufficient_balance'
+                    ? '/tenant-settings/subscription?action=top-up#messaging-credits'
+                    : '/tenant-settings/subscription#messaging-credits'
                 }
               />
             ),

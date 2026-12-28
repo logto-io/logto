@@ -83,6 +83,10 @@ const connector_details = {
           'L’invio di email integrate è sospeso. <wallet>Ricarica il saldo</wallet> per inviare altre email.',
         spend_limit:
           'L’invio di email integrate è sospeso. <wallet>Controlla il limite di spesa giornaliero per le email</wallet>.',
+        approaching_both:
+          'Le email incluse stanno per esaurirsi. <wallet>Ricarica il saldo e aumenta il limite di spesa giornaliero per le email</wallet> per continuare a inviarle una volta esaurite.',
+        blocked_by_both:
+          'L’invio di email integrate è sospeso. <wallet>Ricarica il saldo e aumenta il limite di spesa giornaliero per le email</wallet> per riprendere l’invio.',
         approaching:
           'Stai per raggiungere il limite di invio del servizio email integrato di Logto. <provider>Collega il tuo provider email</provider> o <upgrade>aggiorna il tuo piano</upgrade> per continuare a usare il servizio email integrato di Logto.',
         reached:

@@ -4,6 +4,7 @@ import { ConnectorType } from '@logto/schemas';
 import { onKeyDownHandler } from '@logto/shared/a11y';
 import { parsePhoneNumber } from '@logto/shared/universal';
 import { conditional } from '@silverhand/essentials';
+import { HTTPError } from 'ky';
 import { useEffect, useState } from 'react';
 import { useForm, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -90,7 +91,18 @@ function ProviderTester({
         ...(isSms ? { phone: parsePhoneNumber(sendTo) } : { email: sendTo }),
       };
 
-      await api.post(`api/connectors/${connectorFactoryId}/test`, { json: data }).json();
+      try {
+        await api.post(`api/connectors/${connectorFactoryId}/test`, { json: data }).json();
+      } catch (error: unknown) {
+        if (
+          isEmailServiceConnector &&
+          error instanceof HTTPError &&
+          error.response.status === 429
+        ) {
+          updateUsage?.();
+        }
+        throw error;
+      }
       updateUsage?.();
       setShowTooltip(true);
     })

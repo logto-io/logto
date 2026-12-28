@@ -82,6 +82,10 @@ const connector_details = {
           'Built-in email sending has stopped. <wallet>Top up</wallet> to cover additional emails.',
         spend_limit:
           'Built-in email sending has stopped. <wallet>Check your daily email spend limit</wallet>.',
+        approaching_both:
+          'Your email allowance is running low. <wallet>Top up and raise your daily email spend limit</wallet> to keep sending once it runs out.',
+        blocked_by_both:
+          'Built-in email sending has stopped. <wallet>Top up and raise your daily email spend limit</wallet> to resume sending.',
         approaching:
           "You're approaching your Logto built-in email service sending limit. <provider>Connect your own email provider</provider>, or <upgrade>upgrade your plan</upgrade> to keep using the Logto built-in email service.",
         reached:

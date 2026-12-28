@@ -83,6 +83,10 @@ const connector_details = {
           'Der integrierte E-Mail-Versand wurde gestoppt. <wallet>Laden Sie Guthaben auf</wallet>, um weitere E-Mails zu senden.',
         spend_limit:
           'Der integrierte E-Mail-Versand wurde gestoppt. <wallet>Prüfen Sie das tägliche Ausgabenlimit für E-Mails</wallet>.',
+        approaching_both:
+          'Ihr E-Mail-Kontingent ist fast aufgebraucht. <wallet>Laden Sie Guthaben auf und erhöhen Sie das tägliche Ausgabenlimit für E-Mails</wallet>, um danach weiter E-Mails zu senden.',
+        blocked_by_both:
+          'Der integrierte E-Mail-Versand wurde gestoppt. <wallet>Laden Sie Guthaben auf und erhöhen Sie das tägliche Ausgabenlimit für E-Mails</wallet>, um den Versand fortzusetzen.',
         approaching:
           'Sie nähern sich dem Sendelimit Ihres integrierten Logto-E-Mail-Dienstes. <provider>Verbinden Sie Ihren eigenen E-Mail-Anbieter</provider> oder <upgrade>aktualisieren Sie Ihren Tarif</upgrade>, um den integrierten Logto-E-Mail-Dienst weiter zu nutzen.',
         reached:

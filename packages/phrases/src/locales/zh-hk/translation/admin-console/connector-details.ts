@@ -75,6 +75,10 @@ const connector_details = {
         low_balance: '電郵配額即將用完。請<wallet>增值</wallet>以便用完後繼續傳送。',
         insufficient_balance: '內置電郵服務已暫停傳送。請<wallet>增值</wallet>以支付超額電郵費用。',
         spend_limit: '內置電郵服務已暫停傳送。請<wallet>查看電郵每日消費上限</wallet>。',
+        approaching_both:
+          '電郵配額即將用完。請<wallet>增值並提高電郵每日消費上限</wallet>，以便配額用完後繼續傳送。',
+        blocked_by_both:
+          '內置電郵服務已暫停傳送。請<wallet>增值並提高電郵每日消費上限</wallet>以恢復傳送。',
         approaching:
           '您即將達到 Logto 內置電郵服務的發送上限。<provider>連接您自己的電子郵件服務商</provider>，或<upgrade>升級您的方案</upgrade>以繼續使用 Logto 內置電郵服務。',
         reached:

@@ -83,6 +83,10 @@ const connector_details = {
           'Yerleşik e-posta gönderimi durdu. Ek e-posta göndermek için <wallet>bakiye yükleyin</wallet>.',
         spend_limit:
           'Yerleşik e-posta gönderimi durdu. <wallet>Günlük e-posta harcama sınırını kontrol edin</wallet>.',
+        approaching_both:
+          'E-posta kotanız tükenmek üzere. Kotanız tükendiğinde gönderime devam etmek için <wallet>bakiye yükleyin ve günlük e-posta harcama sınırını artırın</wallet>.',
+        blocked_by_both:
+          'Yerleşik e-posta gönderimi durdu. Gönderime devam etmek için <wallet>bakiye yükleyin ve günlük e-posta harcama sınırını artırın</wallet>.',
         approaching:
           'Logto yerleşik e-posta hizmeti gönderim sınırınıza yaklaşıyorsunuz. Logto yerleşik e-posta hizmetini kullanmaya devam etmek için <provider>kendi e-posta sağlayıcınızı bağlayın</provider> veya <upgrade>planınızı yükseltin</upgrade>.',
         reached:

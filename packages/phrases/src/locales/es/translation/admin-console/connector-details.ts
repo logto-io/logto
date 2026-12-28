@@ -83,6 +83,10 @@ const connector_details = {
           'Se ha detenido el envío de correo integrado. <wallet>Recarga tu saldo</wallet> para enviar más correos.',
         spend_limit:
           'Se ha detenido el envío de correo integrado. <wallet>Revisa el límite de gasto diario en correos</wallet>.',
+        approaching_both:
+          'Tu cuota de correos está a punto de agotarse. <wallet>Recarga tu saldo y aumenta el límite de gasto diario en correos</wallet> para seguir enviándolos cuando se agote.',
+        blocked_by_both:
+          'Se ha detenido el envío de correo integrado. <wallet>Recarga tu saldo y aumenta el límite de gasto diario en correos</wallet> para reanudar el envío.',
         approaching:
           'Estás alcanzando el límite de envío de tu servicio de correo integrado de Logto. <provider>Conecta tu propio proveedor de correo</provider> o <upgrade>mejora tu plan</upgrade> para seguir usando el servicio de correo integrado de Logto.',
         reached:

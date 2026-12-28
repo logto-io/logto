@@ -75,6 +75,10 @@ const connector_details = {
         low_balance: '邮件额度即将用完。请<wallet>充值</wallet>，以便额度用完后继续发送。',
         insufficient_balance: '内置邮件服务已暂停发送。请<wallet>充值</wallet>以支付超额邮件费用。',
         spend_limit: '内置邮件服务已暂停发送。请<wallet>查看邮件每日消费上限</wallet>。',
+        approaching_both:
+          '邮件额度即将用完。请<wallet>充值并提高邮件每日消费上限</wallet>，以便额度用完后继续发送。',
+        blocked_by_both:
+          '内置邮件服务已暂停发送。请<wallet>充值并提高邮件每日消费上限</wallet>以恢复发送。',
         approaching:
           '您即将达到 Logto 内置邮件服务的发送上限。<provider>连接您自己的电子邮件服务商</provider>，或<upgrade>升级您的方案</upgrade>以继续使用 Logto 内置邮件服务。',
         reached:

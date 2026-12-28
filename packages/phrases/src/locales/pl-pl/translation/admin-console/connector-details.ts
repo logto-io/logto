@@ -83,6 +83,10 @@ const connector_details = {
           'Wysyłanie przez wbudowaną pocztę zostało wstrzymane. <wallet>Doładuj saldo</wallet>, aby wysłać więcej wiadomości.',
         spend_limit:
           'Wysyłanie przez wbudowaną pocztę zostało wstrzymane. <wallet>Sprawdź dzienny limit wydatków na e-maile</wallet>.',
+        approaching_both:
+          'Pakiet e-maili jest na wyczerpaniu. <wallet>Doładuj saldo i zwiększ dzienny limit wydatków na e-maile</wallet>, aby nadal wysyłać wiadomości po wyczerpaniu pakietu.',
+        blocked_by_both:
+          'Wysyłanie przez wbudowaną pocztę zostało wstrzymane. <wallet>Doładuj saldo i zwiększ dzienny limit wydatków na e-maile</wallet>, aby wznowić wysyłanie.',
         approaching:
           'Zbliżasz się do limitu wysyłki wbudowanej usługi e-mail Logto. <provider>Podłącz własnego dostawcę poczty e-mail</provider> lub <upgrade>ulepsz swój plan</upgrade>, aby nadal korzystać z wbudowanej usługi e-mail Logto.',
         reached:

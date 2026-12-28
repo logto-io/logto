@@ -1,57 +1,23 @@
-import { type Nullable } from '@silverhand/essentials';
+import { type tenantMessagingRouter, type tenantWalletRouter } from '@logto/cloud/routes';
+import { type GuardedResponse, type RouterRoutes } from '@withtyped/client';
 
-// Mirrors cloud PRs #2415 and #2416 until their routers are published in @logto/cloud.
-export type MessagingWallet = {
-  hasOwnBillingCustomer: boolean;
-  paidBalanceMicroUsd: number;
-  smsDailySpendMicroUsd: number;
-  smsDailySpendLimitMicroUsd: Nullable<number>;
-  emailDailySpendMicroUsd: number;
-  emailDailySpendLimitMicroUsd: Nullable<number>;
-  usageDate: string;
-  topUpLimits: {
-    topUpMinAmountCents: number;
-    topUpMaxAmountCents: number;
-  };
-};
+type WalletRoutes = RouterRoutes<typeof tenantWalletRouter>;
+type MessagingRoutes = RouterRoutes<typeof tenantMessagingRouter>['get'];
 
-export type MessagingCountries = {
-  smsAllowedCountries: string[];
-  supportedCountries: Array<{ countryCode: string; priceMicroUsd: number }>;
-  excludedCountries: string[];
-};
+export type MessagingWallet = GuardedResponse<WalletRoutes['get']['/api/tenants/:tenantId/wallet']>;
 
-type MessagingLog = {
-  id: string;
-  channel: 'sms' | 'email';
-  templateType: string;
-  recipient: string;
-  countryCode: Nullable<string>;
-  status: 'sent' | 'failed';
-  providerName: Nullable<string>;
-  providerMessageId: Nullable<string>;
-  paidCostMicroUsd: number;
-  errorMessage: Nullable<string>;
-  createdAt: string;
-};
+export type MessagingCountries = GuardedResponse<
+  MessagingRoutes['/api/tenants/:tenantId/messaging']
+>;
 
-export type MessagingLogs = {
-  logs: MessagingLog[];
-  totalCount: number;
-  isTotalCountCapped: boolean;
-};
+export type MessagingLogs = GuardedResponse<
+  MessagingRoutes['/api/tenants/:tenantId/messaging/logs']
+>;
 
-type WalletLedgerEntry = {
-  id: string;
-  type: 'top_up' | 'refund' | 'manual_adjustment' | 'usage';
-  stripeCheckoutSessionId: Nullable<string>;
-  amountMicroUsd: number;
-  createdAt: string;
-};
+export type WalletLedger = GuardedResponse<
+  WalletRoutes['get']['/api/tenants/:tenantId/wallet/ledger']
+>;
 
-export type WalletLedger = { entries: WalletLedgerEntry[]; totalCount: number };
-
-export type TopUpCheckout = {
-  sessionId: string;
-  redirectUri: Nullable<string>;
-};
+export type TopUpCheckout = GuardedResponse<
+  WalletRoutes['post']['/api/tenants/:tenantId/wallet/top-up-checkout']
+>;

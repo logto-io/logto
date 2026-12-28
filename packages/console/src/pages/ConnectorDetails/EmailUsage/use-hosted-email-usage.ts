@@ -4,7 +4,6 @@ import { useContext } from 'react';
 import useSWR from 'swr';
 
 import { useCloudApi } from '@/cloud/hooks/use-cloud-api';
-import { type HostedEmailUsage } from '@/cloud/types/router';
 import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
@@ -33,7 +32,7 @@ const useHostedEmailUsage = (surface: 'connector' | 'messaging' = 'connector') =
       ? isPro
       : connectors?.some((connector) => connector.connectorId === ServiceConnector.Email);
 
-  const { data } = useSWR<HostedEmailUsage>(
+  const { data } = useSWR(
     isEnabled && shouldFetch && currentTenantId && getHostedEmailUsageKey(currentTenantId),
     async () =>
       cloudApi.get('/api/tenants/:tenantId/subscription/hosted-email-usage', {
