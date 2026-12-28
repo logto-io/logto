@@ -12,7 +12,6 @@ import { type EnvTestUtils, mockEnv } from '@/test-utils/env';
 
 import LinkedTenantField from '.';
 
-const mockGet = jest.fn();
 const mockPut = jest.fn();
 const mockDelete = jest.fn();
 const mockCanManage = jest.fn(() => true);
@@ -26,7 +25,6 @@ jest.mock('@/ds-components/OverlayScrollbar', () => ({
   default: ({ children }: { readonly children: ReactNode }) => <div>{children}</div>,
 }));
 jest.mock('@/cloud/hooks/use-cloud-api', () => ({
-  useCloudApi: () => ({ get: mockGet }),
   useAuthedCloudApi: () => ({ put: mockPut, delete: mockDelete }),
 }));
 jest.mock('@/hooks/use-current-tenant-scopes', () => ({
@@ -100,13 +98,14 @@ it('links an eligible cross-region tenant and lets its admin unlink from the oth
   const unlink = 'admin_console.tenants.linked_tenant.unlink';
   fireEvent.click(screen.getByText('admin_console.tenants.linked_tenant.placeholder'));
   expect(screen.getByRole('menuitem').textContent).toContain('JP');
+  expect(screen.getByRole('menuitem').textContent).toContain('admin_console.tenants.full_env_tag.');
+  fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Store' } });
+  expect(screen.queryByRole('menuitem')).toBeNull();
   fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'Sand' } });
   fireEvent.click(screen.getByRole('menuitem'));
+  expect(screen.getByText('Sandbox (JP)')).toBeTruthy();
   expect(mockPut).not.toHaveBeenCalled();
-  mockGet.mockResolvedValueOnce([
-    { ...pro, linkedTenant: dev },
-    { ...dev, linkedTenant: pro },
-  ]);
+  mockPut.mockResolvedValueOnce({ devTenantId: dev.id });
   fireEvent.click(screen.getByRole('button', { name: link }));
   expect(await screen.findByText(dev.name)).toBeTruthy();
   expect(mockPut).toHaveBeenCalledWith('/api/tenants/:tenantId/linked-tenant', {
@@ -122,7 +121,6 @@ it('links an eligible cross-region tenant and lets its admin unlink from the oth
     await screen.findByText('admin_console.tenants.linked_tenant.unlink_warning')
   ).toBeTruthy();
   expect(mockDelete).not.toHaveBeenCalled();
-  mockGet.mockResolvedValueOnce([pro, dev]);
   fireEvent.click(screen.getByRole('button', { name: unlink }));
   await waitFor(() => {
     expect(screen.queryByText(pro.name)).toBeNull();

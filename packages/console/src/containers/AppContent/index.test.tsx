@@ -98,6 +98,8 @@ const renderAppContent = (tenant: TenantResponse) => {
           prependTenant: noop,
           removeTenant: noop,
           updateTenant: noop,
+          linkTenants: noop,
+          unlinkTenant: noop,
           currentTenantId: currentTenant.id,
           currentTenant,
           isDevTenant: true,

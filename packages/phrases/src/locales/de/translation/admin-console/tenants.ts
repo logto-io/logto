@@ -209,7 +209,7 @@ const tenants = {
     convert:
       '{{devTenant}} ist der zugehörige Entwicklungsmandant von {{tenant}}. Nach erfolgreicher Umstellung wird die Verknüpfung automatisch aufgehoben. Alle Nutzer bleiben in {{devTenant}} erhalten.',
     cancel:
-      'Wenn dein Abo endet, wird die Verknüpfung mit dem Entwicklungsmandanten automatisch aufgehoben.',
+      'Beim Wechsel zum kostenlosen Plan wird die Verknüpfung mit deinem Entwicklungsmandanten sofort aufgehoben.',
     delete_dev:
       'Beim Löschen dieses Mandanten wird die Verknüpfung mit {{tenant}} automatisch aufgehoben.',
     delete_production:

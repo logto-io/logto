@@ -1,17 +1,23 @@
+import { ReservedPlanId, TenantTag } from '@logto/schemas';
 import { act, renderHook } from '@testing-library/react';
 import type * as React from 'react';
+import { createElement, useContext } from 'react';
+import { MemoryRouter } from 'react-router-dom';
 
-import type { EnvTestUtils } from '@/test-utils/env';
+import { defaultTenantResponse } from '@/consts';
+import TenantsProvider, { TenantsContext } from '@/contexts/TenantsProvider';
+import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
 
 import useSubscribe from './use-subscribe';
 
 const mockPost = jest.fn();
+const mockGet = jest.fn();
 const mockChooseBillingCustomer = jest.fn();
 const mockLocationAssign = jest.fn();
 
 jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/cloud/hooks/use-cloud-api', () => ({
-  useCloudApi: () => ({ post: mockPost }),
+  useCloudApi: () => ({ post: mockPost, delete: jest.fn(), get: mockGet }),
 }));
 
 jest.mock('./use-billing-customer-choice', () => ({
@@ -23,14 +29,7 @@ jest.mock('./use-tenant-pathname', () => ({
   default: () => ({ getUrl: () => new URL('https://console.test/callback') }),
 }));
 
-jest.mock('@/contexts/TenantsProvider', () => {
-  const { createContext } = jest.requireActual<typeof React>('react');
-
-  return {
-    GlobalRoute: { CheckoutSuccessCallback: '/checkout-success-callback' },
-    TenantsContext: createContext({ updateTenant: jest.fn() }),
-  };
-});
+jest.mock('@/components/Region', () => ({ defaultRegionName: 'EU' }));
 
 jest.mock('@/contexts/SubscriptionDataProvider', () => {
   const { createContext } = jest.requireActual<typeof React>('react');
@@ -58,12 +57,55 @@ const subscribe = async () => {
 describe('useSubscribe', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    resetMockEnv();
     jest.spyOn(window, 'location', 'get').mockReturnValue({
       ...window.location,
       assign: mockLocationAssign,
     });
     mockPost.mockResolvedValue({ redirectUri: 'https://checkout.stripe.test', sessionId: 'cs_1' });
   });
+
+  it.each([
+    { planId: ReservedPlanId.Free, linked: false },
+    { planId: ReservedPlanId.Pro202509, linked: true },
+  ])(
+    'updates both sides locally when cancellation leaves the tenant on $planId',
+    async ({ planId, linked }) => {
+      mockEnv({ isCloud: true, isDevFeaturesEnabled: true });
+      mockGet.mockImplementation(async (path: string) => {
+        if (path === '/api/tenants') {
+          throw new Error('Tenant list unavailable');
+        }
+        return { id: 'subscription', planId };
+      });
+      const { result } = renderHook(() => ({ ...useSubscribe(), ...useContext(TenantsContext) }), {
+        wrapper: ({ children }) =>
+          createElement(
+            MemoryRouter,
+            { initialEntries: ['/prod'] },
+            createElement(TenantsProvider, null, children)
+          ),
+      });
+      const dev = { ...defaultTenantResponse, id: 'dev' };
+      const production = {
+        ...defaultTenantResponse,
+        id: 'prod',
+        tag: TenantTag.Production,
+        subscription: { ...defaultTenantResponse.subscription, planId: ReservedPlanId.Pro202411 },
+      };
+      act(() => {
+        result.current.resetTenants([
+          { ...production, linkedTenant: dev },
+          { ...dev, linkedTenant: production },
+        ]);
+      });
+      await act(async () => result.current.cancelSubscription(production.id));
+      expect(result.current.currentTenant?.subscription.planId).toBe(planId);
+      expect(result.current.tenants.map(({ linkedTenant }) => linkedTenant?.id)).toEqual(
+        linked ? [dev.id, production.id] : [undefined, undefined]
+      );
+    }
+  );
 
   it('does not open Checkout when the billing Customer dialog is cancelled', async () => {
     // eslint-disable-next-line unicorn/no-useless-undefined -- jest requires the resolved value

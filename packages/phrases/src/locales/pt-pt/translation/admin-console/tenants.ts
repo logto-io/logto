@@ -207,7 +207,7 @@ const tenants = {
     convert:
       '{{devTenant}} é o inquilino de desenvolvimento associado a {{tenant}}. Quando a conversão for concluída com êxito, a associação terminará automaticamente e todos os utilizadores permanecerão em {{devTenant}}.',
     cancel:
-      'Quando a sua subscrição terminar, o inquilino de desenvolvimento será automaticamente desassociado.',
+      'A mudança para o plano gratuito desassocia imediatamente o seu inquilino de desenvolvimento.',
     delete_dev: 'A eliminação deste inquilino desassocia-o automaticamente de {{tenant}}.',
     delete_production:
       'A eliminação deste inquilino desassocia automaticamente o inquilino de desenvolvimento.',

@@ -207,8 +207,7 @@ const tenants = {
       'Lors du prochain nettoyage planifié, Logto Cloud supprimera tous les comptes utilisateur de {{tenant}} créés il y a plus de 90 jours.',
     convert:
       '{{devTenant}} est le locataire de développement associé à {{tenant}}. Une fois la conversion réussie, l’association prend fin automatiquement et tous les utilisateurs restent dans {{devTenant}}.',
-    cancel:
-      'À la fin de votre abonnement, le locataire de développement sera automatiquement dissocié.',
+    cancel: 'Le passage au plan gratuit dissocie immédiatement votre locataire de développement.',
     delete_dev: 'La suppression de ce locataire le dissociera automatiquement de {{tenant}}.',
     delete_production:
       'La suppression de ce locataire dissociera automatiquement le locataire de développement.',

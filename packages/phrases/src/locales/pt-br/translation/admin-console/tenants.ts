@@ -208,7 +208,7 @@ const tenants = {
     convert:
       '{{devTenant}} é o locatário de desenvolvimento associado a {{tenant}}. Quando a conversão for concluída com sucesso, o vínculo será removido automaticamente e todos os usuários permanecerão em {{devTenant}}.',
     cancel:
-      'Quando sua assinatura terminar, o locatário de desenvolvimento será desvinculado automaticamente.',
+      'Ao mudar para o plano gratuito, seu locatário de desenvolvimento será desvinculado imediatamente.',
     delete_dev: 'A exclusão deste locatário o desvinculará automaticamente de {{tenant}}.',
     delete_production:
       'A exclusão deste locatário desvinculará automaticamente o locatário de desenvolvimento.',

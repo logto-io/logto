@@ -183,7 +183,7 @@ const tenants = {
       'Logto Cloud 將在下次例行清理時刪除 {{tenant}} 中建立已超過 90 天的所有使用者帳號。',
     convert:
       '{{devTenant}} 是 {{tenant}} 的關聯開發租戶。轉換成功後，系統會自動解除關聯，{{devTenant}} 中的所有使用者都會保留。',
-    cancel: '訂閱結束後，系統會自動解除與開發租戶的關聯。',
+    cancel: '降級至免費方案後，系統會立即解除與開發租戶的關聯。',
     delete_dev: '刪除此租戶會自動解除與 {{tenant}} 的關聯。',
     delete_production: '刪除此租戶會自動解除與開發租戶的關聯。',
   },

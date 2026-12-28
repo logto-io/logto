@@ -195,8 +195,7 @@ const tenants = {
       'During its next scheduled cleanup, Logto Cloud will delete all user accounts in {{tenant}} that are more than 90 days old.',
     convert:
       '{{devTenant}} is the companion development tenant for {{tenant}}. Once the conversion succeeds, the link ends automatically and all users stay in {{devTenant}}.',
-    cancel:
-      'When your subscription ends, the companion development tenant will be unlinked automatically.',
+    cancel: 'Downgrading to Free immediately unlinks your companion development tenant.',
     delete_dev: 'Deleting this tenant will automatically unlink it from {{tenant}}.',
     delete_production:
       'Deleting this tenant will automatically unlink the companion development tenant.',

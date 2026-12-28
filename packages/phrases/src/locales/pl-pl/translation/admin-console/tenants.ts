@@ -205,8 +205,7 @@ const tenants = {
       'Podczas następnego zaplanowanego czyszczenia Logto Cloud usunie z {{tenant}} wszystkie konta użytkowników utworzone ponad 90 dni temu.',
     convert:
       '{{devTenant}} to najemca deweloperski powiązany z {{tenant}}. Po udanej konwersji powiązanie zostanie automatycznie usunięte, a wszyscy użytkownicy pozostaną w {{devTenant}}.',
-    cancel:
-      'Po zakończeniu subskrypcji powiązanie z najemcą deweloperskim zostanie automatycznie usunięte.',
+    cancel: 'Przejście na plan darmowy natychmiast usuwa powiązanie z najemcą deweloperskim.',
     delete_dev: 'Usunięcie tego najemcy automatycznie usunie powiązanie z {{tenant}}.',
     delete_production:
       'Usunięcie tego najemcy automatycznie usunie powiązanie z najemcą deweloperskim.',

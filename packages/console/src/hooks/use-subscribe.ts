@@ -1,3 +1,4 @@
+import { ReservedPlanId } from '@logto/schemas';
 import { nanoid } from 'nanoid';
 import { useContext, useState } from 'react';
 import { toast } from 'react-hot-toast';
@@ -32,7 +33,7 @@ type SubscribeProps = {
 const useSubscribe = () => {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const cloudApi = useCloudApi({ hideErrorToast: true });
-  const { currentTenant, resetTenants, updateTenant } = useContext(TenantsContext);
+  const { unlinkTenant, updateTenant } = useContext(TenantsContext);
   const { currentSubscription, mutateSubscriptionQuotaAndUsages, onCurrentSubscriptionUpdated } =
     useContext(SubscriptionDataContext);
 
@@ -120,16 +121,14 @@ const useSubscribe = () => {
     mutateSubscriptionQuotaAndUsages();
     onCurrentSubscriptionUpdated(subscription);
 
-    if (isTenantLinkingEnabled && currentTenant?.linkedTenant) {
-      resetTenants(await cloudApi.get('/api/tenants'));
-      return;
-    }
-
     const { id, ...rest } = subscription;
     updateTenant(tenantId, {
       planId: rest.planId,
       subscription: rest,
     });
+    if (isTenantLinkingEnabled && subscription.planId === ReservedPlanId.Free) {
+      unlinkTenant(tenantId);
+    }
   };
 
   const visitManagePaymentPage = async (tenantId: string) => {

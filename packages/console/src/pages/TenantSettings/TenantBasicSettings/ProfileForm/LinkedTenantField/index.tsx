@@ -3,7 +3,7 @@ import { useContext } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { useAuthedCloudApi, useCloudApi } from '@/cloud/hooks/use-cloud-api';
+import { useAuthedCloudApi } from '@/cloud/hooks/use-cloud-api';
 import TenantInfo from '@/components/TenantInfo';
 import { latestProPlanId } from '@/consts/subscriptions';
 import { TenantsContext } from '@/contexts/TenantsProvider';
@@ -21,12 +21,12 @@ import styles from './index.module.scss';
 
 function LinkedTenantField() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const { currentTenant, isDevTenant, tenants, resetTenants } = useContext(TenantsContext);
+  const { currentTenant, isDevTenant, tenants, linkTenants, unlinkTenant } =
+    useContext(TenantsContext);
   const { getRegionByName } = useAvailableRegions();
   const {
     access: { canManageTenant },
   } = useCurrentTenantScopes();
-  const api = useCloudApi();
   const tenantApi = useAuthedCloudApi();
   const { show } = useConfirmModal();
   const {
@@ -73,13 +73,14 @@ function LinkedTenantField() {
           return;
         }
         await tenantApi.delete('/api/tenants/:tenantId/linked-tenant', { params });
+        unlinkTenant(currentTenant.id);
       } else {
         await tenantApi.put('/api/tenants/:tenantId/linked-tenant', {
           params,
           body: { devTenantId },
         });
+        linkTenants(currentTenant.id, devTenantId);
       }
-      resetTenants(await api.get('/api/tenants'));
       reset();
     })
   );
@@ -115,22 +116,20 @@ function LinkedTenantField() {
     );
   }
 
-  const options = tenants
-    .filter(
-      (tenant) =>
-        !isFreeTenant &&
-        tenant.tag === TenantTag.Development &&
-        !tenant.linkedTenant &&
-        tenant.roles?.some(({ name }) => name === TenantRole.Admin) &&
-        getRegionByName(tenant.regionName)?.isPrivate === false
-    )
-    .map(({ id, name, regionName, tag }) => ({
-      value: id,
-      title: `${name} (${regionName})`,
-      dropdownTitle: <TenantInfo name={name} regionName={regionName} tag={tag} />,
-    }));
+  const candidates = new Map(
+    tenants
+      .filter(
+        (tenant) =>
+          !isFreeTenant &&
+          tenant.tag === TenantTag.Development &&
+          !tenant.linkedTenant &&
+          tenant.roles?.some(({ name }) => name === TenantRole.Admin) &&
+          getRegionByName(tenant.regionName)?.isPrivate === false
+      )
+      .map((tenant) => [tenant.id, tenant])
+  );
   const description =
-    canManageTenant && options.length === 0
+    canManageTenant && candidates.size === 0
       ? 'tenants.linked_tenant.no_tenants'
       : 'tenants.linked_tenant.description';
 
@@ -145,19 +144,30 @@ function LinkedTenantField() {
           isSearchEnabled
           hasSelectedOptionIndicator
           className={styles.select}
-          options={options}
+          options={Array.from(candidates.values(), ({ id, name, regionName }) => ({
+            value: id,
+            title: `${name} (${regionName})`,
+          }))}
+          renderOption={({ value, title }) => {
+            const tenant = candidates.get(value);
+            return tenant ? (
+              <TenantInfo name={tenant.name} regionName={tenant.regionName} tag={tenant.tag} />
+            ) : (
+              title
+            );
+          }}
           value={field.value}
           placeholder={
             <span className={styles.placeholder}>{t('tenants.linked_tenant.placeholder')}</span>
           }
-          isReadOnly={!canManageTenant || options.length === 0 || isSubmitting}
+          isReadOnly={!canManageTenant || candidates.size === 0 || isSubmitting}
           onChange={field.onChange}
         />
         {canManageTenant && (
           <Button
             type="primary"
             title="tenants.linked_tenant.link"
-            disabled={!options.some(({ value }) => value === field.value)}
+            disabled={!candidates.has(field.value)}
             isLoading={isSubmitting}
             onClick={onSubmit}
           />

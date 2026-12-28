@@ -203,8 +203,7 @@ const tenants = {
       'Logto Cloud bir sonraki planlı temizlikte {{tenant}} içindeki 90 günden eski tüm kullanıcı hesaplarını silecek.',
     convert:
       '{{devTenant}}, {{tenant}} ile bağlantılı geliştirme kiracısıdır. Dönüştürme başarıyla tamamlandığında bağlantı otomatik olarak kaldırılır ve tüm kullanıcılar {{devTenant}} içinde kalır.',
-    cancel:
-      'Aboneliğiniz sona erdiğinde geliştirme kiracısıyla bağlantı otomatik olarak kaldırılır.',
+    cancel: 'Ücretsiz plana geçtiğinizde geliştirme kiracınızla bağlantı hemen kaldırılır.',
     delete_dev: 'Bu kiracıyı sildiğinizde {{tenant}} ile bağlantısı otomatik olarak kaldırılır.',
     delete_production:
       'Bu kiracıyı sildiğinizde geliştirme kiracısıyla bağlantısı otomatik olarak kaldırılır.',
