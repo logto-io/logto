@@ -157,6 +157,28 @@ describe('getUserInfo', () => {
       expect(userInfo.phone).toBeUndefined();
     });
 
+    it.each([
+      '+1 (604) 555-1234;ext=5678',
+      '+1 (604) 555-1234;ext=56-78',
+      'tel:+1-604-555-1234;ext=5678',
+      '+16045551234 ext. 5678',
+      '+16045551234 x5678',
+      '+16045551234#5678',
+      '+16045551234,5678',
+      '+16045551234;isub=5678',
+    ])(
+      'should not reduce a number with an extension to the main number (%s)',
+      async (phoneNumber) => {
+        const userInfo = await getUserInfoByClaims({
+          phone_number: phoneNumber,
+          phone_number_verified: true,
+        });
+
+        expect(userInfo.id).toBe('userId');
+        expect(userInfo.phone).toBeUndefined();
+      }
+    );
+
     it('should keep reading the non-standard claim `phone`', async () => {
       const userInfo = await getUserInfoByClaims({ phone: '14255551212', phone_verified: true });
 
