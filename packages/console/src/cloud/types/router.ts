@@ -7,6 +7,7 @@ import {
   type userStripeCustomersRouter,
   type userSubscriptionsRouter,
 } from '@logto/cloud/routes';
+import { type Nullable } from '@silverhand/essentials';
 import { type GuardedPayload, type GuardedResponse, type RouterRoutes } from '@withtyped/client';
 
 type GetRoutes = RouterRoutes<typeof router>['get'];
@@ -44,7 +45,7 @@ export type HostedEmailUsage = GuardedResponse<
   GetRoutes['/api/tenants/:tenantId/subscription/hosted-email-usage']
 > & {
   mode?: 'count-only' | 'billing' | 'hard-cap';
-  billingStartsAt?: string | undefined;
+  billingStartsAt?: Nullable<string>;
   overageRateMicroUsd?: number;
   overageCostMicroUsd?: number;
 };
