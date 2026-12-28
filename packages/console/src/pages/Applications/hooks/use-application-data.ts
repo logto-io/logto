@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import useSWR from 'swr';
 
 import { defaultPageSize } from '@/consts';
-import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import { type RequestError } from '@/hooks/use-api';
 import useDynamicApp from '@/hooks/use-dynamic-app';
 import useSearchParametersWatcher from '@/hooks/use-search-parameters-watcher';
@@ -92,8 +92,7 @@ const useApplicationsData = (isThirdParty = false) => {
       page_size: String(pageSize),
       isThirdParty: String(thirdParty),
       ...filters,
-      // DEV: Application list icons
-      ...(isDevFeaturesEnabled && { includeBranding: 'true' }),
+      includeBranding: 'true',
     });
 
   const firstPartyApplicationsData = useSWR<[ApplicationWithBranding[], number], RequestError>(
