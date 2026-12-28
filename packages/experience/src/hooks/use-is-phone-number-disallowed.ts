@@ -13,7 +13,7 @@ const useIsPhoneNumberDisallowed = (
 ) => {
   const phoneCountryCodeAllowlist = usePhoneCountryCodeAllowlist();
 
-  if (type !== SignInIdentifier.Phone || !value) {
+  if (type !== SignInIdentifier.Phone || !value || phoneCountryCodeAllowlist.length === 0) {
     return false;
   }
 
