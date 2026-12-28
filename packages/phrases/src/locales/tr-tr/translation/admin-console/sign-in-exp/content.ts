@@ -8,7 +8,7 @@ const content = {
     privacy_policy_placeholder: 'https://your.privacy.policy/',
     append_ui_locales: 'Arayüz dilini URL’lere ekle',
     append_ui_locales_description:
-      'Oturum açma ekranının dilini her iki URL’ye <code>ui_locales</code> olarak ekleyin. Her iki URL’nin de ek sorgu parametrelerini desteklediğinden emin olun.',
+      'Geçerli arayüz dilini her iki URL’ye <code>ui_locales</code> olarak ekleyin. Uygulamaya özel olanlar dahil tüm URL’lerin ek sorgu parametrelerini desteklediğinden emin olun.',
     agree_to_terms: 'Şartları kabul et',
     agree_policies: {
       automatic: 'Şartları otomatik olarak kabul etmeye devam et',

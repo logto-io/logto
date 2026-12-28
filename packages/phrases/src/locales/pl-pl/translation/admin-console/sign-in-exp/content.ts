@@ -8,7 +8,7 @@ const content = {
     privacy_policy_placeholder: 'https://your.privacy.policy/',
     append_ui_locales: 'Dodaj język interfejsu do adresów URL',
     append_ui_locales_description:
-      'Dodaj język strony logowania jako parametr <code>ui_locales</code> do obu adresów URL. Sprawdź, czy oba adresy obsługują dodatkowe parametry zapytania.',
+      'Dodaj bieżący język interfejsu jako parametr <code>ui_locales</code> do obu adresów URL. Sprawdź, czy wszystkie adresy URL, w tym adresy poszczególnych aplikacji, obsługują dodatkowe parametry zapytania.',
     agree_to_terms: 'Zgadzam się na warunki',
     agree_policies: {
       automatic: 'Kontynuuj automatyczne zgadzanie się na warunki',

@@ -28,7 +28,7 @@ function TermsForm() {
         {isDevFeaturesEnabled && (
           <FormField title="sign_in_exp.content.terms_of_use.append_ui_locales">
             <Switch
-              {...register('languageInfo.appendUiLocalesToTermsUrls')}
+              {...register('appendUiLocalesToTermsUrls')}
               aria-label={t('sign_in_exp.content.terms_of_use.append_ui_locales')}
               description={
                 <>

@@ -1,4 +1,4 @@
-import { getTermsUrl } from './use-terms-urls';
+import { getTermsUrl } from './terms-url';
 
 describe('getTermsUrl', () => {
   it.each([

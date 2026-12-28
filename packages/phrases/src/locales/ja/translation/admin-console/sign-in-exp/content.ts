@@ -8,7 +8,7 @@ const content = {
     privacy_policy_placeholder: 'https://your.privacy.policy/',
     append_ui_locales: 'URL に表示言語を追加',
     append_ui_locales_description:
-      'ログイン画面の言語を <code>ui_locales</code> として両方の URL に追加します。両方の URL が追加のクエリパラメーターに対応していることを確認してください。',
+      '現在の表示言語を <code>ui_locales</code> として両方の URL に追加します。アプリ固有の URL を含むすべての URL が追加のクエリパラメーターに対応していることを確認してください。',
     agree_to_terms: '利用規約に同意する',
     agree_policies: {
       automatic: '自動的に利用規約に同意し続ける',

@@ -358,6 +358,9 @@ export const createSignInExperienceLibrary = (
 
     return {
       ...publicSignInExperience,
+      // Localized terms and privacy links use the tenant setting even for app-specific URLs.
+      appendUiLocalesToTermsUrls:
+        EnvSet.values.isDevFeaturesEnabled && signInExperience.appendUiLocalesToTermsUrls,
       hideLogtoBranding,
       socialConnectors,
       ssoConnectors,

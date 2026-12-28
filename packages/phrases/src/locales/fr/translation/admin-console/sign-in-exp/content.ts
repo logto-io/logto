@@ -9,7 +9,7 @@ const content = {
     privacy_policy_placeholder: 'https://your.privacy.policy/',
     append_ui_locales: 'Ajouter la langue de l’interface aux URL',
     append_ui_locales_description:
-      'Ajoutez la langue de la page de connexion aux deux URL via <code>ui_locales</code>. Vérifiez que les deux URL acceptent des paramètres de requête supplémentaires.',
+      'Ajoutez la langue de l’interface aux deux URL via <code>ui_locales</code>. Vérifiez que toutes les URL, y compris celles propres à chaque application, acceptent des paramètres de requête supplémentaires.',
     agree_to_terms: 'Accepter les conditions',
     agree_policies: {
       automatic: 'Continuer à accepter automatiquement les conditions',

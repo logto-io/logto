@@ -20,7 +20,6 @@ describe('TermsAndPrivacy Container', () => {
   });
 
   it.each([
-    [undefined, 'https://example.com/terms', 'https://example.com/privacy'],
     [false, 'https://example.com/terms', 'https://example.com/privacy'],
     [true, 'https://example.com/terms?ui_locales=en', 'https://example.com/privacy?ui_locales=en'],
   ] as const)(
@@ -33,8 +32,8 @@ describe('TermsAndPrivacy Container', () => {
             languageInfo: {
               autoDetect: true,
               fallbackLanguage: 'fr',
-              appendUiLocalesToTermsUrls: enabled,
             },
+            appendUiLocalesToTermsUrls: enabled,
             termsOfUseUrl: 'https://example.com/terms',
             privacyPolicyUrl: 'https://example.com/privacy',
           }}

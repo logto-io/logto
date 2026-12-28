@@ -17,12 +17,12 @@ it('opts in to localized terms without changing language detection', () => {
   const languageInfo = {
     autoDetect: true,
     fallbackLanguage: 'en',
-    appendUiLocalesToTermsUrls: false,
   };
   const { result } = renderHook(() => {
     const form = useForm({
       defaultValues: {
         languageInfo,
+        appendUiLocalesToTermsUrls: false,
         termsOfUseUrl: null,
         privacyPolicyUrl: null,
         agreeToTermsPolicy: AgreeToTermsPolicy.Automatic,
@@ -47,8 +47,8 @@ it('opts in to localized terms without changing language detection', () => {
   expect(result.current.isDirty).toBe(false);
   fireEvent.click(toggle);
   expect(result.current.isDirty).toBe(true);
-  expect(result.current.form.getValues('languageInfo')).toEqual({
-    ...languageInfo,
+  expect(result.current.form.getValues()).toMatchObject({
+    languageInfo,
     appendUiLocalesToTermsUrls: true,
   });
   fireEvent.click(toggle);

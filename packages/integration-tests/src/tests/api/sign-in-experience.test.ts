@@ -15,6 +15,7 @@ import {
   getSignInExperience,
   updateSignInExperience,
 } from '#src/api/index.js';
+import { isDevFeaturesEnabled } from '#src/constants.js';
 import {
   clearConnectorsByTypes,
   setEmailConnector,
@@ -40,6 +41,32 @@ describe('admin console sign-in experience', () => {
       status: 422,
       code: 'entity.invalid_input',
     });
+  });
+
+  it('persists localized terms independently of language detection settings', async () => {
+    const { languageInfo, appendUiLocalesToTermsUrls } = await getSignInExperience();
+    expect(appendUiLocalesToTermsUrls).toBe(false);
+
+    try {
+      await updateSignInExperience({ appendUiLocalesToTermsUrls: true, languageInfo });
+      expect(await getSignInExperience()).toHaveProperty(
+        'appendUiLocalesToTermsUrls',
+        isDevFeaturesEnabled
+      );
+
+      await updateSignInExperience({
+        languageInfo: { autoDetect: !languageInfo.autoDetect, fallbackLanguage: 'fr' },
+      });
+      expect(await getSignInExperience()).toHaveProperty(
+        'appendUiLocalesToTermsUrls',
+        isDevFeaturesEnabled
+      );
+
+      await updateSignInExperience({ appendUiLocalesToTermsUrls: false, languageInfo });
+      expect(await getSignInExperience()).toHaveProperty('appendUiLocalesToTermsUrls', false);
+    } finally {
+      await updateSignInExperience({ appendUiLocalesToTermsUrls, languageInfo });
+    }
   });
 
   it('should update sign-in experience successfully', async () => {

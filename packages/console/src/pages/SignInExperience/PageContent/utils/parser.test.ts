@@ -24,6 +24,7 @@ const mockSignInExperience: SignInExperience = {
     logoUrl: 'https://logto.dev/logo.svg',
   },
   hideLogtoBranding: false,
+  appendUiLocalesToTermsUrls: false,
   showLastSignInMethod: false,
   termsOfUseUrl: null,
   privacyPolicyUrl: null,
@@ -89,20 +90,19 @@ const mockSignInExperience: SignInExperience = {
 
 describe('sign-in experience parser', () => {
   it('gives the terms language switch a stable default for legacy settings', () => {
-    const formData = sieFormDataParser.fromSignInExperience(mockSignInExperience);
-    expect(formData.languageInfo).toEqual({
-      ...mockSignInExperience.languageInfo,
-      appendUiLocalesToTermsUrls: false,
+    const formData = sieFormDataParser.fromSignInExperience({
+      ...mockSignInExperience,
+      appendUiLocalesToTermsUrls: undefined as never,
     });
+    expect(formData.appendUiLocalesToTermsUrls).toBe(false);
   });
 
   it('preserves an enabled terms language switch after saving', () => {
-    const languageInfo = { ...mockSignInExperience.languageInfo, appendUiLocalesToTermsUrls: true };
     const formData = sieFormDataParser.fromSignInExperience({
       ...mockSignInExperience,
-      languageInfo,
+      appendUiLocalesToTermsUrls: true,
     });
-    expect(sieFormDataParser.toSignInExperience(formData).languageInfo).toEqual(languageInfo);
+    expect(sieFormDataParser.toSignInExperience(formData).appendUiLocalesToTermsUrls).toBe(true);
   });
 
   it('round-trips the last sign-in method setting', () => {

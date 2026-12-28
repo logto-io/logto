@@ -8,7 +8,7 @@ const content = {
     privacy_policy_placeholder: 'https://your.privacy.policy/',
     append_ui_locales: 'إضافة لغة الواجهة إلى الرابطين',
     append_ui_locales_description:
-      'أضف لغة صفحة تسجيل الدخول الحالية إلى الرابطين باستخدام المعامل <code>ui_locales</code>. تأكد من أن الرابطين يقبلان معاملات استعلام إضافية.',
+      'أضف لغة الواجهة الحالية إلى الرابطين باستخدام المعامل <code>ui_locales</code>. تأكد من أن جميع الروابط، بما فيها الروابط الخاصة بكل تطبيق، تقبل معاملات استعلام إضافية.',
     agree_to_terms: 'موافقة على الشروط',
     agree_policies: {
       automatic: 'الموافقة التلقائية على الشروط',

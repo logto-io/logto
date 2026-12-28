@@ -292,7 +292,10 @@ describe('getFullSignInExperience()', () => {
 
 describe('getFullSignInExperience() app-level terms configuration', () => {
   beforeEach(() => {
-    findDefaultSignInExperience.mockResolvedValueOnce(mockSignInExperience);
+    findDefaultSignInExperience.mockResolvedValueOnce({
+      ...mockSignInExperience,
+      appendUiLocalesToTermsUrls: true,
+    });
     getLogtoConnectors.mockResolvedValueOnce([]);
     findAllCustomProfileFields.mockResolvedValueOnce([]);
     mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
@@ -306,11 +309,13 @@ describe('getFullSignInExperience() app-level terms configuration', () => {
       agreeToTermsPolicy: AgreeToTermsPolicy.Manual,
     });
 
-    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy } = await getFullSignInExperience({
-      locale: 'en',
-      appId: 'app_id',
-    });
+    const { termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy, appendUiLocalesToTermsUrls } =
+      await getFullSignInExperience({
+        locale: 'en',
+        appId: 'app_id',
+      });
 
+    expect(appendUiLocalesToTermsUrls).toBe(true);
     expect(termsOfUseUrl).toBe('https://app.example.com/terms');
     expect(privacyPolicyUrl).toBe('https://app.example.com/privacy');
     expect(agreeToTermsPolicy).toBe(AgreeToTermsPolicy.Manual);

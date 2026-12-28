@@ -9,7 +9,7 @@ const content = {
     privacy_policy_placeholder: 'https://your.privacy.policy/',
     append_ui_locales: 'Anzeigesprache an URLs anhängen',
     append_ui_locales_description:
-      'Die Sprache der Anmeldeseite wird als <code>ui_locales</code> an beide URLs angehängt. Prüfe, ob beide URLs zusätzliche Abfrageparameter unterstützen.',
+      'Die aktuelle Anzeigesprache wird als <code>ui_locales</code> an beide URLs angehängt. Prüfe, ob alle URLs einschließlich der app-spezifischen URLs zusätzliche Abfrageparameter unterstützen.',
     agree_to_terms: 'Den Bedingungen zustimmen',
     agree_policies: {
       automatic: 'Weiterhin automatisch den Bedingungen zustimmen',

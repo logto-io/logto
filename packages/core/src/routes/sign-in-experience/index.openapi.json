@@ -24,13 +24,7 @@
                       "description": "The primary branding color for the sign-in page (both light/dark mode)."
                     },
                     "languageInfo": {
-                      "description": "The language detection policy for the sign-in page.",
-                      "properties": {
-                        "appendUiLocalesToTermsUrls": {
-                          "description": "Append the current sign-in language as ui_locales to terms of use and privacy policy URLs unless the parameter is already present. Defaults to false.",
-                          "x-logto-dev-feature": true
-                        }
-                      }
+                      "description": "The language detection policy for the sign-in page."
                     },
                     "hideLogtoBranding": {
                       "description": "Cloud only. Whether to hide the Logto branding on hosted sign-in pages."
@@ -134,6 +128,10 @@
                           "description": "Custom blocklist of email addresses, domains, or wildcard email address patterns. Examples: `bar@example.com`, `@example.com`, `foo*@example.com`, `@*.example.com`."
                         }
                       }
+                    },
+                    "appendUiLocalesToTermsUrls": {
+                      "description": "Append the current UI language as ui_locales to terms of use and privacy policy URLs in the sign-in experience and Account Center unless the parameter is already present. Defaults to false.",
+                      "x-logto-dev-feature": true
                     }
                   }
                 }
@@ -167,13 +165,7 @@
                     "description": "Specify the primary branding color for the sign-in page (both light/dark mode)."
                   },
                   "languageInfo": {
-                    "description": "Control the language detection policy for the sign-in page.",
-                    "properties": {
-                      "appendUiLocalesToTermsUrls": {
-                        "description": "Append the current sign-in language as ui_locales to terms of use and privacy policy URLs unless the parameter is already present. Defaults to false.",
-                        "x-logto-dev-feature": true
-                      }
-                    }
+                    "description": "Control the language detection policy for the sign-in page."
                   },
                   "hideLogtoBranding": {
                     "description": "Cloud only. Whether to hide the Logto branding on hosted sign-in pages."
@@ -274,6 +266,10 @@
                         "description": "Custom blocklist of email addresses, domains, or wildcard email address patterns. Examples: `bar@example.com`, `@example.com`, `foo*@example.com`, `@*.example.com`."
                       }
                     }
+                  },
+                  "appendUiLocalesToTermsUrls": {
+                    "description": "Append the current UI language as ui_locales to terms of use and privacy policy URLs in the sign-in experience and Account Center unless the parameter is already present. Defaults to false.",
+                    "x-logto-dev-feature": true
                   }
                 }
               }
@@ -297,13 +293,9 @@
                         }
                       }
                     },
-                    "languageInfo": {
-                      "properties": {
-                        "appendUiLocalesToTermsUrls": {
-                          "description": "Append the current sign-in language as ui_locales to terms of use and privacy policy URLs unless the parameter is already present. Defaults to false.",
-                          "x-logto-dev-feature": true
-                        }
-                      }
+                    "appendUiLocalesToTermsUrls": {
+                      "description": "Append the current UI language as ui_locales to terms of use and privacy policy URLs in the sign-in experience and Account Center unless the parameter is already present. Defaults to false.",
+                      "x-logto-dev-feature": true
                     }
                   }
                 }
