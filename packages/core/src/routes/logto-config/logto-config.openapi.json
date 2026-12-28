@@ -645,6 +645,10 @@
                     "addConsentPromptForOfflineAccess": {
                       "description": "Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`."
                     },
+                    "ignoreUnavailableUserScopes": {
+                      "description": "Dev feature. Experimental. When enabled, Logto removes user scopes that are not enabled for CIMD clients from CIMD authorization requests, instead of rejecting the request with `invalid_scope`. Defaults to `false`.",
+                      "x-logto-dev-feature": true
+                    },
                     "refreshTokenTtlInDays": {
                       "description": "The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days."
                     }
@@ -669,6 +673,10 @@
                   "addConsentPromptForOfflineAccess": {
                     "description": "Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`."
                   },
+                  "ignoreUnavailableUserScopes": {
+                    "description": "Dev feature. Experimental. When enabled, Logto removes user scopes that are not enabled for CIMD clients from CIMD authorization requests, instead of rejecting the request with `invalid_scope`. Defaults to `false`.",
+                    "x-logto-dev-feature": true
+                  },
                   "refreshTokenTtlInDays": {
                     "description": "The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days."
                   }
@@ -686,6 +694,10 @@
                   "properties": {
                     "addConsentPromptForOfflineAccess": {
                       "description": "Experimental. When enabled, Logto adds `consent` to the `prompt` parameter of CIMD authorization requests that include the `offline_access` scope without it, so the client can receive a refresh token. Requests with `prompt=none` are not changed. Defaults to `false`."
+                    },
+                    "ignoreUnavailableUserScopes": {
+                      "description": "Dev feature. Experimental. When enabled, Logto removes user scopes that are not enabled for CIMD clients from CIMD authorization requests, instead of rejecting the request with `invalid_scope`. Defaults to `false`.",
+                      "x-logto-dev-feature": true
                     },
                     "refreshTokenTtlInDays": {
                       "description": "The refresh token lifetime in days (1 to 180) for CIMD clients. Existing refresh tokens keep their expiration. Defaults to 14 days."
