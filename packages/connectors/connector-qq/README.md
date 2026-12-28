@@ -32,14 +32,16 @@ QQ is a social platform by Tencent with over 600 million users. This connector h
 
 ## Choose a user identifier
 
-The default scope is `get_user_info` for the user's nickname and avatar. When the **User identifier** option is available, choose how Logto identifies a user before saving the connector.
+The default scope is `get_user_info` for the user's nickname and avatar. Choose how Logto identifies users in the **User identifier** field.
 
-- **OpenID** is the default for new connectors in Console. It identifies the user within one QQ application. Logto requests and saves `openid` and `client_id` only, with no need for UnionID permission.
+- **OpenID** is preselected when you create a connector in Console. It identifies the user within one QQ application. Logto saves `openid` and `client_id` without requesting UnionID.
 - **UnionID** identifies the user across linked QQ applications. Apply for [UnionID permission](https://wiki.connect.qq.com/unionid介绍/) first. Logto saves `unionid`, `openid`, and `client_id`. Sign-in fails if QQ does not return a UnionID.
 
-Existing connectors without a selection continue to use UnionID. The same applies when the selector is unavailable or you omit `config.identityIdType` when creating a connector through the Management API. Specify `openid` or `unionid` explicitly when available. The choice is fixed at creation and survives configuration replacements.
+Existing connectors with a blank **User identifier** field continue to use UnionID.
 
-Keep the same QQ App ID and identifier type when reconfiguring or recreating the connector. Changing them can prevent existing users from signing in or lead to duplicate accounts.
+**Warning** — Changing the identifier type or QQ App ID does not migrate existing identities. Users may lose access to their accounts or create duplicate accounts. Keep both values unchanged when recreating a connector.
+
+In the Management API, set `config.identityIdType` to `openid` or `unionid`. Omitting this field when creating a connector or replacing its `config` selects UnionID. To keep OpenID, include `identityIdType` in every replacement. A PATCH without `config` preserves the current setting.
 
 ## Find a QQ user
 

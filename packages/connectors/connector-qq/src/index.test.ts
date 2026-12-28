@@ -1,6 +1,6 @@
 import nock from 'nock';
 
-import { ConnectorError } from '@logto/connector-kit';
+import { ConnectorError, ConnectorErrorCodes } from '@logto/connector-kit';
 
 import {
   accessTokenEndpoint,
@@ -18,46 +18,31 @@ import {
 
 const getConfig = vi.fn().mockResolvedValue(mockedConfig);
 
-describe('QQ identity ID type', () => {
+describe('QQ user identifier', () => {
   const callback = { code: 'valid_code', redirectUri: mockedConfig.redirectUri };
   const { client_id, openid, unionid } = mockedOpenIdAndUnionIdResponse;
   const create = async (identityIdType?: 'openid' | 'unionid') =>
     createConnector({
-      getConfig: async () => ({ ...mockedConfig, identityIdType }),
-      isDevFeaturesEnabled: true,
+      getConfig: async () => (identityIdType ? { ...mockedConfig, identityIdType } : mockedConfig),
     });
 
   afterEach(() => {
     nock.cleanAll();
   });
 
-  it('offers OpenID by default only for new connectors with dev features enabled', async () => {
-    const legacy = await createConnector({ getConfig });
-    expect(legacy.metadata.formItems?.some(({ key }) => key === 'identityIdType')).toBe(false);
+  it('preselects OpenID in new forms without requiring a choice in existing configs', async () => {
     const connector = await create();
     expect(connector.metadata.formItems).toContainEqual(
-      expect.objectContaining({ key: 'identityIdType', defaultValue: 'openid', required: true })
+      expect.objectContaining({ key: 'identityIdType', defaultValue: 'openid', required: false })
     );
+    expect(connector.configGuard.safeParse(mockedConfig).success).toBe(true);
+  });
+
+  it('rejects unknown identifier types', async () => {
+    const connector = await create();
     expect(
       connector.configGuard.safeParse({ ...mockedConfig, identityIdType: 'auto' }).success
     ).toBe(false);
-  });
-
-  it('keeps using a saved OpenID after dev features are turned off', async () => {
-    nock(accessTokenEndpoint).get('').query(true).reply(200, mockedAccessTokenResponse);
-    nock(openIdEndpoint)
-      .get('')
-      .query({ access_token: 'access_token', fmt: 'json' })
-      .reply(200, { client_id, openid });
-    nock(userInfoEndpoint).get('').query(true).reply(200, mockedUserInfoResponse);
-
-    const connector = await createConnector({
-      getConfig: async () => ({ ...mockedConfig, identityIdType: 'openid' }),
-      isDevFeaturesEnabled: false,
-    });
-    const result = await connector.getUserInfo(callback, vi.fn());
-    expect(result.id).toBe(openid);
-    expect(result.rawData).toStrictEqual(mockedUserInfoResponse);
   });
 
   it.each([undefined, 'unionid'] as const)(
@@ -103,16 +88,37 @@ describe('QQ identity ID type', () => {
   );
 
   it.each([
-    { openid },
-    { openid, unionid: '' },
-    { openid: '', unionid },
-    { openid, unionid, client_id: 'another-app' },
-  ])('rejects incomplete or mismatched QQ identities %j without falling back', async (response) => {
-    nock(accessTokenEndpoint).get('').query(true).reply(200, mockedAccessTokenResponse);
-    nock(openIdEndpoint).get('').query(true).reply(200, response);
-    const connector = await create('unionid');
-    await expect(connector.getUserInfo(callback, vi.fn())).rejects.toThrow(ConnectorError);
-  });
+    [undefined, { openid }],
+    ['unionid', { openid }],
+    ['unionid', { openid, unionid: '' }],
+  ] as const)(
+    'never falls back to OpenID if UnionID is missing with choice %s and response %j',
+    async (choice, response) => {
+      nock(accessTokenEndpoint).get('').query(true).reply(200, mockedAccessTokenResponse);
+      nock(openIdEndpoint).get('').query(true).reply(200, response);
+      const connector = await create(choice);
+      await expect(connector.getUserInfo(callback, vi.fn())).rejects.toMatchObject({
+        code: ConnectorErrorCodes.General,
+      });
+    }
+  );
+
+  it.each([
+    ['openid', { openid: '' }],
+    ['unionid', { openid: '', unionid }],
+    ['openid', { openid, client_id: 'another-app' }],
+    ['unionid', { openid, unionid, client_id: 'another-app' }],
+  ] as const)(
+    'rejects invalid QQ identities in %s mode with response %j',
+    async (choice, response) => {
+      nock(accessTokenEndpoint).get('').query(true).reply(200, mockedAccessTokenResponse);
+      nock(openIdEndpoint).get('').query(true).reply(200, response);
+      const connector = await create(choice);
+      await expect(connector.getUserInfo(callback, vi.fn())).rejects.toMatchObject({
+        code: ConnectorErrorCodes.InvalidResponse,
+      });
+    }
+  );
 });
 
 describe('getAuthorizationUri', () => {
@@ -222,7 +228,7 @@ describe('getUserInfo', () => {
       id: 'unionid',
       avatar: 'https://example.com/example.jpg',
       name: 'nickname',
-      rawData: mockedUserInfoResponse,
+      rawData: { ...mockedUserInfoResponse, ...mockedOpenIdAndUnionIdResponse },
     });
   });
 
@@ -244,7 +250,7 @@ describe('getUserInfo', () => {
       id: 'unionid',
       avatar: 'https://example.com/example.jpg',
       name: 'nickname',
-      rawData: mockedUserInfoResponse,
+      rawData: { ...mockedUserInfoResponse, ...mockedOpenIdAndUnionIdResponse },
     });
   });
 

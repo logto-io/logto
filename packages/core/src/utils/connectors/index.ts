@@ -146,9 +146,7 @@ export const loadConnectorFactories = async () => {
 
   const connectorFactories = await _loadConnectorFactories(
     connectorPackages,
-    EnvSet.values.isIntegrationTest || EnvSet.values.ignoreConnectorVersionCheck,
-    // QQ user identifier selection.
-    EnvSet.values.isDevFeaturesEnabled
+    EnvSet.values.isIntegrationTest || EnvSet.values.ignoreConnectorVersionCheck
   );
 
   checkDuplicateConnectorFactoriesId(connectorFactories);

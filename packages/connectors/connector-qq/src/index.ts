@@ -13,7 +13,6 @@ import {
   parseJson,
   validateConfig,
   ConnectorType,
-  QQConnector,
 } from '@logto/connector-kit';
 
 import {
@@ -24,12 +23,12 @@ import {
   defaultMetadata,
   defaultScope,
   defaultTimeout,
-  identityIdTypeFormItem,
 } from './constant.js';
 import {
   qqConfigGuard,
   type QQConfig,
   accessTokenResponseGuard,
+  type OpenIdAndUnionIdResponse,
   openIdAndUnionIdResponseGuard,
   userInfoResponseGuard,
   authorizationCallbackErrorGuard,
@@ -160,13 +159,14 @@ export const getAccessToken = async (config: QQConfig, code: string, redirectUri
 };
 
 /**
- * QQ only requires UnionID permission when the request includes unionid=1.
+ * Request UnionID only when needed. Configurations without an explicit choice
+ * must keep using UnionID so existing users can sign in to the same account.
  * @see https://wiki.connect.qq.com/unionid%e4%bb%8b%e7%bb%8d
  */
 const getIdentity = async (
   accessToken: string,
-  { clientId, identityIdType = QQConnector.legacyIdentityIdType }: QQConfig
-) => {
+  { clientId, identityIdType = 'unionid' }: QQConfig
+): Promise<{ id: string; identifiers: OpenIdAndUnionIdResponse }> => {
   try {
     const httpResponse = await got.get(openIdEndpoint, {
       searchParams: {
@@ -192,9 +192,9 @@ const getIdentity = async (
       throw new ConnectorError(ConnectorErrorCodes.InvalidResponse, 'Unexpected QQ client ID.');
     }
 
-    // Honor the saved choice even when the feature is disabled again.
+    const identifiers = { client_id: clientId, openid };
     if (identityIdType === 'openid') {
-      return { id: openid, identifiers: { client_id: clientId, openid } };
+      return { id: openid, identifiers };
     }
 
     // Never fall back to a different identifier for an existing account.
@@ -205,7 +205,7 @@ const getIdentity = async (
       });
     }
 
-    return { id: unionid, identifiers: { client_id: clientId, openid, unionid } };
+    return { id: unionid, identifiers: { ...identifiers, unionid } };
   } catch (error: unknown) {
     // https://wiki.connect.qq.com/%e5%85%ac%e5%85%b1%e8%bf%94%e5%9b%9e%e7%a0%81%e8%af%b4%e6%98%8e
     if (error instanceof HTTPError) {
@@ -224,10 +224,12 @@ const getIdentity = async (
 /**
  * Retrieves user information from QQ using the obtained access token and OpenID.
  *
+ * @param getConfig - A function to retrieve the connector configuration.
+ * @returns A function that fetches user data from QQ.
  * @see https://wiki.connect.qq.com/openapi%e8%b0%83%e7%94%a8%e8%af%b4%e6%98%8e_oauth2-0
  */
 const getUserInfo =
-  (getConfig: GetConnectorConfig, saveIdentifiers: boolean): GetUserInfo =>
+  (getConfig: GetConnectorConfig): GetUserInfo =>
   async (data, getSession) => {
     const { code, redirectUri } = await authorizationCallbackHandler(data);
 
@@ -272,7 +274,7 @@ const getUserInfo =
         name: nickname,
         // Here, we extract the links of the two largest (clearest) profile pictures for storage.
         avatar: figureurl_qq_2 ?? figureurl_qq_1,
-        rawData: saveIdentifiers ? { ...result.data, ...identifiers } : result.data,
+        rawData: { ...result.data, ...identifiers },
       };
     } catch (error: unknown) {
       if (error instanceof HTTPError) {
@@ -288,22 +290,13 @@ const getUserInfo =
     }
   };
 
-const createQQConnector: CreateConnector<SocialConnector> = async ({
-  getConfig,
-  isDevFeaturesEnabled = false,
-}) => {
+const createQQConnector: CreateConnector<SocialConnector> = async ({ getConfig }) => {
   return {
-    // QQ user identifier selection.
-    metadata: isDevFeaturesEnabled
-      ? {
-          ...defaultMetadata,
-          formItems: [...(defaultMetadata.formItems ?? []), identityIdTypeFormItem],
-        }
-      : defaultMetadata,
+    metadata: defaultMetadata,
     type: ConnectorType.Social,
     configGuard: qqConfigGuard,
     getAuthorizationUri: getAuthorizationUri(getConfig),
-    getUserInfo: getUserInfo(getConfig, isDevFeaturesEnabled),
+    getUserInfo: getUserInfo(getConfig),
   };
 };
 

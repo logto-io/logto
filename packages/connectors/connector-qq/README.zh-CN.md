@@ -32,14 +32,16 @@ QQ是腾讯旗下的社交平台，拥有超过6亿用户。本连接器可以�
 
 ## 选择身份标识
 
-默认的 `get_user_info` 权限用于获取用户的昵称和头像。如果控制台显示 **User identifier** 选项，请在保存连接器前选择 Logto 用于识别用户的标识。
+默认的 `get_user_info` 权限用于获取用户的昵称和头像。在 **User identifier** 字段中选择 Logto 用于识别用户的标识。
 
-- **OpenID** 是控制台新建连接器时的默认选项，用于在单个 QQ 应用内识别用户。Logto 只请求和保存 `openid` 和 `client_id` 两个标识，无需申请 UnionID 权限。
+- **OpenID** 是控制台新建连接器时的默认选项，用于在单个 QQ 应用内识别用户。Logto 会保存 `openid` 和 `client_id`，无需申请 UnionID 权限。
 - **UnionID** 用于在已打通的多个 QQ 应用之间识别用户。请先申请 [UnionID 权限](https://wiki.connect.qq.com/unionid介绍/)。Logto 会保存 `unionid`、`openid` 和 `client_id`。如果 QQ 未返回 UnionID，登录将失败。
 
-未设置身份标识类型的已有连接器继续使用 UnionID。控制台未提供该选项时，或通过 Management API 创建连接器时省略了 `config.identityIdType`，也会使用 UnionID。支持选择时，可显式指定 `openid` 或 `unionid`。创建后无法修改身份标识类型，替换配置时省略该字段会保留原有选择。
+已有连接器的 **User identifier** 字段如果为空，Logto 会继续使用 UnionID。
 
-重新配置或重建连接器时，请沿用原来的 QQ App ID 和身份标识类型。更改这些设置可能导致已有用户无法登录原账号或产生重复账号。
+**注意**，更改身份标识类型或 QQ App ID 不会自动迁移已绑定的身份，可能导致已有用户无法登录原账号或产生重复账号。重建连接器时，请沿用原来的身份标识类型和 QQ App ID。
+
+通过 Management API 配置连接器时，可将 `config.identityIdType` 设为 `openid` 或 `unionid`。新建连接器或整体替换 `config` 时，省略此字段会使用 UnionID。要保留 OpenID，每次替换配置时都要传入 `identityIdType`。如果 PATCH 请求未传入 `config`，原有设置会保留。
 
 ## 查询 QQ 用户
 

@@ -1,10 +1,5 @@
-import {
-  type ConnectorConfigFormItem,
-  type ConnectorMetadata,
-  ConnectorPlatform,
-  ConnectorConfigFormItemType,
-  QQConnector,
-} from '@logto/connector-kit';
+import type { ConnectorMetadata } from '@logto/connector-kit';
+import { ConnectorPlatform, ConnectorConfigFormItemType } from '@logto/connector-kit';
 
 /**
  * QQ Connector Constants
@@ -25,23 +20,8 @@ export const openIdEndpoint = 'https://graph.qq.com/oauth2.0/me';
 // Default scopes for QQ OAuth 2.0
 export const defaultScope = 'get_user_info';
 
-export const identityIdTypeFormItem: ConnectorConfigFormItem = {
-  key: 'identityIdType',
-  type: ConnectorConfigFormItemType.Select,
-  label: 'User identifier',
-  required: true,
-  defaultValue: 'openid',
-  selectItems: [
-    { value: 'openid', title: 'OpenID (recommended)' },
-    { value: 'unionid', title: 'UnionID' },
-  ],
-  description:
-    'OpenID identifies a user within this QQ application. UnionID works across linked QQ applications and requires UnionID permission. You cannot change this setting after creation.',
-  isDevFeature: true,
-};
-
 export const defaultMetadata: ConnectorMetadata = {
-  id: QQConnector.factoryId,
+  id: 'qq-universal',
   target: 'qq',
   platform: ConnectorPlatform.Universal,
   name: {
@@ -75,6 +55,20 @@ export const defaultMetadata: ConnectorMetadata = {
       required: true,
       placeholder: '<client-secret>',
       isConfidential: true,
+    },
+    {
+      key: 'identityIdType',
+      type: ConnectorConfigFormItemType.Select,
+      label: 'User identifier',
+      required: false,
+      // Only new Console forms use this default. Existing configurations may have no selection.
+      defaultValue: 'openid',
+      selectItems: [
+        { value: 'openid', title: 'OpenID' },
+        { value: 'unionid', title: 'UnionID' },
+      ],
+      description:
+        'OpenID identifies users within this QQ app. UnionID works across linked apps and requires QQ permission. If left blank, Logto uses UnionID. Changing this setting or the Client ID may prevent users from accessing existing accounts or create duplicate accounts.',
     },
     {
       key: 'scope',
