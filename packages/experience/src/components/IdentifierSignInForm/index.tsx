@@ -1,4 +1,4 @@
-import { AgreeToTermsPolicy, type SignIn } from '@logto/schemas';
+import { AgreeToTermsPolicy, SignInIdentifier, type SignIn } from '@logto/schemas';
 import classNames from 'classnames';
 import { useCallback, useContext, useEffect, useMemo } from 'react';
 import { useForm, Controller } from 'react-hook-form';
@@ -11,6 +11,7 @@ import { SmartInputField } from '@/components/InputFields';
 import CaptchaBox from '@/containers/CaptchaBox';
 import TermsAndPrivacyCheckbox from '@/containers/TermsAndPrivacyCheckbox';
 import usePrefilledIdentifier from '@/hooks/use-prefilled-identifier';
+import { usePhoneCountryCodeAllowlist, useSieMethods } from '@/hooks/use-sie';
 import useSingleSignOnWatch from '@/hooks/use-single-sign-on-watch';
 import useTerms from '@/hooks/use-terms';
 import Button from '@/shared/components/Button';
@@ -42,6 +43,8 @@ const IdentifierSignInForm = ({
 }: Props) => {
   const { t } = useTranslation();
   const { errorMessage, clearErrorMessage, onSubmit } = useOnSubmit(signInMethods);
+  const { passkeySignIn } = useSieMethods();
+  const phoneCountryCodeAllowlist = usePhoneCountryCodeAllowlist();
   const { termsValidation, agreeToTermsPolicy } = useTerms();
   const { setIdentifierInputValue } = useContext(UserInteractionContext);
   const { isPasskeyFlowProcessing } = useContext(WebAuthnContext);
@@ -50,6 +53,15 @@ const IdentifierSignInForm = ({
     () => signInMethods.map(({ identifier }) => identifier),
     [signInMethods]
   );
+  const phoneSignInMethod = signInMethods.find(
+    ({ identifier }) => identifier === SignInIdentifier.Phone
+  );
+  const restrictPhoneCountryCode = Boolean(
+    phoneSignInMethod?.verificationCode && !phoneSignInMethod.password && !passkeySignIn?.enabled
+  );
+  const allowedCountryCallingCodes = restrictPhoneCountryCode
+    ? phoneCountryCodeAllowlist
+    : undefined;
 
   const hasDirectVerificationCode = useMemo(
     () => !signInMethods.every((method) => isPasswordFirst(method)),
@@ -135,7 +147,16 @@ const IdentifierSignInForm = ({
               return getGeneralIdentifierErrorMessage(enabledSignInMethods, 'required');
             }
 
-            const errorMessage = validateIdentifierField(type, value);
+            const errorMessage = validateIdentifierField(
+              type,
+              value,
+              undefined,
+              allowedCountryCallingCodes
+            );
+
+            if (errorMessage === 'phone_number_not_allowed') {
+              return t('error.phone_number_not_allowed');
+            }
 
             return errorMessage
               ? getGeneralIdentifierErrorMessage(enabledSignInMethods, 'invalid')
@@ -151,6 +172,7 @@ const IdentifierSignInForm = ({
             isDanger={!!errors.identifier || !!errorMessage}
             errorMessage={errors.identifier?.message}
             enabledTypes={enabledSignInMethods}
+            allowedCountryCallingCodes={allowedCountryCallingCodes}
             defaultValue={defaultValues?.identifier?.value}
           />
         )}

@@ -131,4 +131,25 @@ describe('PasswordSignInForm', () => {
       }
     }
   );
+
+  it('does not send a code for a cached disallowed phone from the passcode link', async () => {
+    const { getByText } = renderPasswordForm(
+      {
+        identifier: SignInIdentifier.Phone,
+        value: '14155550100',
+        isVerificationCodeEnabled: true,
+      },
+      { phoneCountryCodeAllowlist: ['86'] }
+    );
+    const sendVerificationCodeLink = getByText('action.sign_in_via_passcode');
+
+    act(() => {
+      fireEvent.click(sendVerificationCodeLink);
+    });
+
+    await waitFor(() => {
+      expect(sendVerificationCode).not.toBeCalled();
+      expect(initInteraction).not.toBeCalled();
+    });
+  });
 });

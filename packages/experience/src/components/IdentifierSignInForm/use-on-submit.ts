@@ -8,10 +8,11 @@ import UserInteractionContext from '@/Providers/UserInteractionContextProvider/U
 import useCheckSingleSignOn from '@/hooks/use-check-single-sign-on';
 import useNavigateWithPreservedSearchParams from '@/hooks/use-navigate-with-preserved-search-params';
 import useSendVerificationCode from '@/hooks/use-send-verification-code';
-import { useSieMethods } from '@/hooks/use-sie';
+import { usePhoneCountryCodeAllowlist, useSieMethods } from '@/hooks/use-sie';
 import useStartIdentifierPasskeySignInProcessing from '@/hooks/use-start-identifier-passkey-sign-in-processing';
 import useToast from '@/hooks/use-toast';
 import { UserFlow } from '@/types';
+import { validatePhone } from '@/utils/form';
 
 export const isPasswordFirst = ({
   identifier,
@@ -27,6 +28,7 @@ const useOnSubmit = (signInMethods: SignIn['methods']) => {
   const { setToast } = useToast();
   const { t } = useTranslation();
   const { ssoConnectors, passkeySignIn } = useSieMethods();
+  const phoneCountryCodeAllowlist = usePhoneCountryCodeAllowlist();
   const { onSubmit: checkSingleSignOn } = useCheckSingleSignOn();
   const { setIdentifierInputValue } = useContext(UserInteractionContext);
   const { startProcessing: startIdentifierPasskeySignInProcessing } =
@@ -87,6 +89,16 @@ const useOnSubmit = (signInMethods: SignIn['methods']) => {
         return;
       }
 
+      if (
+        identifier === SignInIdentifier.Phone &&
+        method.password &&
+        validatePhone(value, phoneCountryCodeAllowlist) === 'phone_number_not_allowed'
+      ) {
+        setToast(t('error.phone_number_not_allowed'));
+        navigateToPasswordPage();
+        return;
+      }
+
       if (verificationCode && identifier !== SignInIdentifier.Username) {
         await sendVerificationCode(
           { identifier, value },
@@ -113,6 +125,7 @@ const useOnSubmit = (signInMethods: SignIn['methods']) => {
       checkSingleSignOn,
       startIdentifierPasskeySignInProcessing,
       navigateToPasswordPage,
+      phoneCountryCodeAllowlist,
       sendVerificationCode,
       setToast,
       t,
