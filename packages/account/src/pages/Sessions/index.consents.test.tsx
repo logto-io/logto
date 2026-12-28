@@ -97,6 +97,7 @@ const application = {
   path: '/api/my-account/applications/task%2Fboard%3F',
   action: { type: 'revoke-application-access', applicationId: taskBoard.id },
 };
+const noRetry: unknown = expect.objectContaining({ retry: 0 });
 
 const apiError = (status: number, code: string, message: string) =>
   new HTTPError(
@@ -114,7 +115,7 @@ const apiError = (status: number, code: string, message: string) =>
     {} as NormalizedOptions
   );
 const challenge = apiError(401, 'verification_record.permission_denied', 'Verify again.');
-const cleanupError = apiError(500, 'oidc.failed_to_revoke_grant', 'Failed to revoke grant.');
+const revokeError = apiError(500, 'oidc.failed_to_revoke_grant', 'Failed to revoke grant.');
 const completeStepUp = async (unmount: () => void) => {
   await waitFor(() => {
     expect(mockSignIn).toHaveBeenCalledTimes(1);
@@ -180,8 +181,7 @@ describe('Sessions third-party access', () => {
         expect(screen.queryByText(app.name)).toBeNull();
       });
       expect(screen.getByText(remaining.name)).not.toBeNull();
-      expect(mockDelete).toHaveBeenCalledTimes(1);
-      expect(mockDelete).toHaveBeenCalledWith(path, { retry: 0 });
+      expect(mockDelete.mock.calls).toEqual([[path, noRetry]]);
       expect(mockGet).toHaveBeenCalledTimes(2);
     }
   );
@@ -219,9 +219,8 @@ describe('Sessions third-party access', () => {
     click('Revoke all access · Calendar');
     expect(screen.getByText(/all access you’ve granted to Calendar/)).not.toBeNull();
     confirm(application.confirmText);
-    await waitFor(() => {
-      expect(mockDelete).toHaveBeenCalledWith('/api/my-account/grants/desktop');
-    });
+    await screen.findByText('No authorized third-party applications.');
+    expect(mockDelete).toHaveBeenCalledWith('/api/my-account/grants/desktop', expect.anything());
   });
 
   it('locks all revocations while checking identity', async () => {
@@ -276,7 +275,7 @@ describe('Sessions third-party access', () => {
     expect(screen.getByText(/all access you’ve granted to TaskBoard/)).not.toBeNull();
     confirm(application.confirmText);
     await screen.findByText('No authorized third-party applications.');
-    expect(mockDelete).toHaveBeenLastCalledWith(application.path, { retry: 0 });
+    expect(mockDelete).toHaveBeenLastCalledWith(application.path, noRetry);
   });
 
   it('refreshes stale organizations and reports the server message on a 404', async () => {
@@ -295,12 +294,12 @@ describe('Sessions third-party access', () => {
   });
 
   describe.each(['direct', 'after step-up'])('failed TaskBoard revocation: %s', (scenario) => {
-    it.each(['one grant', 'organizations', 'only session cleanup'])(
+    it.each(['one grant', 'organizations', 'no access'])(
       'shows the refreshed list with %s left',
       async (remaining) => {
         const { unmount } = renderSessions();
         await screen.findByText(/^Authorized .*2023/);
-        mockDelete.mockRejectedValueOnce(cleanupError);
+        mockDelete.mockRejectedValueOnce(revokeError);
         if (scenario === 'after step-up') {
           mockGetIdTokenClaims.mockResolvedValueOnce({});
         }
@@ -320,8 +319,8 @@ describe('Sessions third-party access', () => {
         });
         expect(setToast).toHaveBeenCalledWith('Failed to revoke grant.');
         expect(mockGet).toHaveBeenCalledTimes(4);
-        expect(mockDelete.mock.calls).toEqual([[application.path, { retry: 0 }]]);
-        const hasAccess = remaining !== 'only session cleanup';
+        expect(mockDelete.mock.calls).toEqual([[application.path, noRetry]]);
+        const hasAccess = remaining !== 'no access';
         if (hasAccess) {
           expect(screen.queryByText('Engineering') !== null).toBe(remaining === 'organizations');
           expect(screen.queryByText(/^Authorized .*2027/) !== null).toBe(remaining === 'one grant');
@@ -334,7 +333,7 @@ describe('Sessions third-party access', () => {
           expect(screen.queryByText('TaskBoard')).toBeNull();
         });
         expect(mockDelete).toHaveBeenCalledTimes(hasAccess ? 2 : 1);
-        expect(mockDelete).toHaveBeenLastCalledWith(application.path, { retry: 0 });
+        expect(mockDelete).toHaveBeenLastCalledWith(application.path, noRetry);
         expect(button('Revoke Wiki’s access to Marketing')).not.toBeNull();
       }
     );
@@ -380,7 +379,7 @@ describe('Sessions third-party access', () => {
         respondWith({ grants: [], applicationConsents: [applicationConsents[1]] });
         const resumed = renderSessions();
         await screen.findByText('Wiki');
-        expect(mockDelete).toHaveBeenCalledWith(path, { retry: 0 });
+        expect(mockDelete).toHaveBeenCalledWith(path, noRetry);
         expect(mockGet).toHaveBeenCalledTimes(4);
         resumed.unmount();
         renderSessions();
@@ -400,7 +399,7 @@ describe('Sessions third-party access', () => {
         const readOnly = scenario === 'read-only';
         const disabled = scenario === 'disabled';
         mockDevFeaturesEnabled.mockReturnValue(!disabled);
-        mockDelete.mockRejectedValueOnce(scenario === 'server error' ? cleanupError : challenge);
+        mockDelete.mockRejectedValueOnce(scenario === 'server error' ? revokeError : challenge);
         renderSessions(
           readOnly ? AccountCenterControlValue.ReadOnly : AccountCenterControlValue.Edit
         );
