@@ -112,6 +112,13 @@ const useOnSubmit = (signInMethods: SignIn['methods']) => {
                 setToast(t('error.send_verification_code_failed_use_password'));
                 navigateToPasswordPage();
               },
+              // The client allowlist can be stale or absent (e.g. the page was loaded before the
+              // allowlist was enabled). Mirror the local fallback when the server rejects the
+              // phone, so a dual-method code-first sign-in never strands the user.
+              'verification_code.phone_number_not_allowed': () => {
+                setToast(t('error.phone_number_not_allowed'));
+                navigateToPasswordPage();
+              },
             }
           )
         );
