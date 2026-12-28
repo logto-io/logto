@@ -45,6 +45,20 @@ it.each([false, true])(
   }
 );
 
+it.each([false, true])(
+  'documents Management consent revocation only when enabled (%s)',
+  async (enabled) => {
+    const response = await getDocument('management', enabled);
+    const path = '/api/applications/{id}/users/{userId}/consent';
+
+    if (enabled) {
+      expect(response.body.paths[path].delete.operationId).toBe('DeleteApplicationUserConsent');
+    } else {
+      expect(response.body.paths).not.toHaveProperty(path);
+    }
+  }
+);
+
 describe.each([
   { document: 'management', path: '/api/users/{userId}/grants' },
   { document: 'user', path: '/api/my-account/grants' },

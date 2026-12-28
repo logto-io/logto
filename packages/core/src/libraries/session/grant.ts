@@ -172,9 +172,16 @@ export const createRevokeUserApplication =
     const failedGrants = grantSummary?.failedTasks ?? [];
     const failedSessions = sessions.status === 'fulfilled' ? sessions.value.failedTasks : [];
 
-    if (failedSteps.length > 0 || failedGrants.length > 0 || failedSessions.length > 0) {
+    if ([failedSteps, failedGrants, failedSessions].some((failures) => failures.length > 0)) {
+      const onlySessionCleanupFailed =
+        allGrantsRevoked && failedSteps.every(({ name }) => name === 'sessions');
       const error = new RequestError(
-        { code: 'oidc.failed_to_revoke_grant', status: 500 },
+        {
+          code: onlySessionCleanupFailed
+            ? 'oidc.failed_to_cleanup_session_authorization'
+            : 'oidc.failed_to_revoke_grant',
+          status: 500,
+        },
         {
           details: {
             revokedGrantIds: grantSummary?.succeededNames ?? [],

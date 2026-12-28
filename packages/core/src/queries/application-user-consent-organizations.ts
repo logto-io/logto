@@ -81,7 +81,6 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
       join ${organizations.table} on ${fields.organizationId} = ${organizations.fields.id}
       where ${fields.userId} = ${userId} and ${applications.fields.isThirdParty}
       group by ${applications.fields.id}, ${applications.fields.name}
-      order by ${applications.fields.name}, ${applications.fields.id}
     `);
   }
 

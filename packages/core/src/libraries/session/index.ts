@@ -134,6 +134,29 @@ export const createSessionLibrary = (queries: Queries) => {
     return formatSessionWithExtension(result);
   };
 
+  const findUserApplicationConsents = async (userId: string) => {
+    const { userConsentOrganizations, userConsentUsers } = queries.applications;
+    const [organizationConsents, applications] = await Promise.all([
+      userConsentOrganizations.findApplicationConsentsByUserId(userId),
+      userConsentUsers.findApplicationsByUserId(userId),
+    ]);
+
+    const idsWithOrganizations = new Set(
+      organizationConsents.map(({ application }) => application.id)
+    );
+    const userOnlyConsents = applications
+      .filter(({ id }) => !idsWithOrganizations.has(id))
+      .map((application) => ({ application, organizations: [] }));
+
+    return organizationConsents
+      .concat(userOnlyConsents)
+      .toSorted(({ application: left }, { application: right }) => {
+        const byName = left.name.localeCompare(right.name);
+
+        return byName === 0 ? left.id.localeCompare(right.id) : byName;
+      });
+  };
+
   const findUserApplicationGrants = async (
     userId: string,
     applicationType?: 'thirdParty' | 'firstParty'
@@ -145,7 +168,7 @@ export const createSessionLibrary = (queries: Queries) => {
       applicationType === 'firstParty' ? [] : queries.oidcModelInstances.findUserCimdGrants(userId),
       // DEV: Incremental organization consent
       EnvSet.values.isDevFeaturesEnabled && applicationType !== 'firstParty'
-        ? queries.applications.userConsentOrganizations.findApplicationConsentsByUserId(userId)
+        ? findUserApplicationConsents(userId)
         : undefined,
     ]);
 

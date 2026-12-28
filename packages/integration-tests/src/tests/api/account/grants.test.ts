@@ -7,7 +7,11 @@ import { createPool, sql } from '@silverhand/slonik';
 import { enableAllAccountCenterFields, updateAccountCenter } from '#src/api/account-center.js';
 import { getUserApplicationGrants, revokeUserGrant } from '#src/api/admin-user.js';
 import { authedAdminApi } from '#src/api/api.js';
-import { postApplicationUserConsentOrganization } from '#src/api/application-user-consent-organization.js';
+import {
+  deleteApplicationUserConsent,
+  deleteApplicationUserConsentOrganization,
+  postApplicationUserConsentOrganization,
+} from '#src/api/application-user-consent-organization.js';
 import { deleteApplication } from '#src/api/application.js';
 import { getMyAccountGrants, getSessions, revokeMyAccountGrant } from '#src/api/my-account.js';
 import { OrganizationApi } from '#src/api/organization.js';
@@ -129,7 +133,7 @@ describe('account center grant management', () => {
     });
   });
 
-  devFeatureTest.describe('organization consents in Account and Management grants APIs', () => {
+  devFeatureTest.describe('application consents in Account and Management grants APIs', () => {
     const organizations = new OrganizationApi();
 
     it('lists each application once across devices and retains consent after the last grant is revoked', async () => {
@@ -149,15 +153,18 @@ describe('account center grant management', () => {
         organizations.create({ name: 'Engineering' }),
         organizations.create({ name: 'Marketing' }),
       ]);
+      const wikiApplication = { id: wiki.id, name: wiki.name };
+      const wikiUserConsent = { application: wikiApplication, organizations: [] };
       const pool = await createPool(assertEnv('DB_URL'));
 
       try {
         await signIn();
-        const beforeConsent = await getUserApplicationGrants(alice.id, 'thirdParty');
-        expect(beforeConsent.applicationConsents).toEqual([]);
-        const wikiGrant = beforeConsent.grants.find(
-          ({ application }) => application.id === wiki.id
-        );
+        const before = await getUserApplicationGrants(alice.id, 'thirdParty');
+        expect(before.applicationConsents).toEqual([
+          { application: { id: taskBoard.id, name: taskBoard.name }, organizations: [] },
+          wikiUserConsent,
+        ]);
+        const wikiGrant = before.grants.find(({ application }) => application.id === wiki.id);
         assert(wikiGrant, new Error('Missing Wiki grant'));
 
         await Promise.all([
@@ -180,20 +187,17 @@ describe('account center grant management', () => {
 
         const api = await signInAndGetUserApi(username, password, { scopes: [UserScope.Sessions] });
         const verificationId = await createVerificationRecordByPassword(api, password);
-        const responses = await Promise.all([
-          getMyAccountGrants(api, verificationId, 'thirdParty'),
-          getUserApplicationGrants(alice.id, 'thirdParty'),
-        ]);
-        for (const { grants, applicationConsents } of responses) {
-          expect(grants.map(({ application }) => application.id)).toEqual([
-            taskBoard.id,
-            taskBoard.id,
+        const listThirdPartyGrants = async () =>
+          Promise.all([
+            getMyAccountGrants(api, verificationId, 'thirdParty'),
+            getUserApplicationGrants(alice.id, 'thirdParty'),
           ]);
-          expect(applicationConsents?.map(({ application }) => application.id)).toEqual([
-            taskBoard.id,
-            wiki.id,
-          ]);
+        for (const { grants, applicationConsents } of await listThirdPartyGrants()) {
+          const grantAppIds = grants.map(({ application }) => application.id);
+          expect(grantAppIds).toEqual([taskBoard.id, taskBoard.id]);
+          expect(applicationConsents).toHaveLength(2);
           const [taskBoardConsent, wikiConsent] = applicationConsents ?? [];
+          expect(taskBoardConsent?.application.id).toBe(taskBoard.id);
           expect(taskBoardConsent?.organizations.map(({ name }) => name)).toEqual([
             'Engineering',
             'Engineering',
@@ -203,7 +207,7 @@ describe('account center grant management', () => {
             expect.arrayContaining([engineering.id, regionalEngineering.id, marketing.id])
           );
           expect(wikiConsent).toEqual({
-            application: { id: wiki.id, name: wiki.name },
+            application: wikiApplication,
             organizations: [{ id: marketing.id, name: marketing.name }],
           });
         }
@@ -213,6 +217,30 @@ describe('account center grant management', () => {
         await expect(getUserApplicationGrants(alice.id, 'firstParty')).resolves.not.toHaveProperty(
           'applicationConsents'
         );
+
+        await deleteApplicationUserConsent(taskBoard.id, alice.id);
+        await deleteApplicationUserConsentOrganization(wiki.id, alice.id, marketing.id);
+        for (const response of await listThirdPartyGrants()) {
+          expect(response).toEqual({ grants: [], applicationConsents: [wikiUserConsent] });
+        }
+
+        await deleteApplicationUserConsent(wiki.id, alice.id);
+        for (const response of await listThirdPartyGrants()) {
+          expect(response).toEqual({ grants: [], applicationConsents: [] });
+        }
+        await expect(deleteApplicationUserConsent(wiki.id, alice.id)).resolves.toHaveProperty(
+          'status',
+          204
+        );
+
+        // Bob's organization consent has no corresponding user consent record.
+        const bobGrants = await getUserApplicationGrants(bob.id, 'thirdParty');
+        expect(bobGrants.applicationConsents).toEqual([
+          {
+            application: wikiApplication,
+            organizations: [{ id: engineering.id, name: engineering.name }],
+          },
+        ]);
       } finally {
         await Promise.all([
           pool.end(),
@@ -267,6 +295,10 @@ describe('account center grant management', () => {
           values (${defaultTenantId}, ${intranet.id}, ${alice.id}, ${engineering.id})
         `);
 
+        await expectRejects(deleteApplicationUserConsent(intranet.id, alice.id), {
+          code: 'application.third_party_application_only',
+          status: 422,
+        });
         const api = await signInAndGetUserApi(username, password, { scopes: [UserScope.Sessions] });
         const verificationId = await createVerificationRecordByPassword(api, password);
         const responses = await Promise.all([
