@@ -60,19 +60,12 @@ const respondWith = (data: unknown, sessions: unknown[] = []) => {
 };
 
 const renderSessions = (session = AccountCenterControlValue.Edit) => {
-  const view = renderWithPageContext(
-    <Sessions />,
-    {},
-    {
-      pageContext: {
-        setToast,
-        accountCenterSettings: {
-          ...mockAccountCenterSettings,
-          fields: { ...mockAccountCenterSettings.fields, session },
-        },
-      },
-    }
-  );
+  const accountCenterSettings = {
+    ...mockAccountCenterSettings,
+    fields: { ...mockAccountCenterSettings.fields, session },
+  };
+  const pageContext = { setToast, accountCenterSettings };
+  const view = renderWithPageContext(<Sessions />, {}, { pageContext });
   ReactModal.setAppElement(view.container);
   return view;
 };
@@ -104,6 +97,7 @@ const application = {
   path: '/api/my-account/applications/task%2Fboard%3F',
   action: { type: 'revoke-application-access', applicationId: taskBoard.id },
 };
+const noRetry: unknown = expect.objectContaining({ retry: 0 });
 
 const apiError = (status: number, code: string, message: string) =>
   new HTTPError(
@@ -121,7 +115,7 @@ const apiError = (status: number, code: string, message: string) =>
     {} as NormalizedOptions
   );
 const challenge = apiError(401, 'verification_record.permission_denied', 'Verify again.');
-const cleanupError = apiError(500, 'oidc.failed_to_revoke_grant', 'Failed to revoke grant.');
+const revokeError = apiError(500, 'oidc.failed_to_revoke_grant', 'Failed to revoke grant.');
 const completeStepUp = async (unmount: () => void) => {
   await waitFor(() => {
     expect(mockSignIn).toHaveBeenCalledTimes(1);
@@ -145,7 +139,7 @@ describe('Sessions third-party access', () => {
     respondWith({ grants, applicationConsents });
   });
 
-  it('keeps the earliest active grant after removing the last organization, but drops a consent-only row', async () => {
+  it('keeps the earliest active grant and drops an app only when no access remains', async () => {
     renderSessions();
     await screen.findByText('TaskBoard');
     expect(mockGet).toHaveBeenCalledWith('/api/my-account/grants', {
@@ -163,13 +157,15 @@ describe('Sessions third-party access', () => {
       expect(screen.getAllByText('Marketing')).toHaveLength(1);
     });
     expect(time.isConnected).toBe(true);
+    expect(mockGet).toHaveBeenCalledTimes(2);
+
+    respondWith({ grants, applicationConsents: [] });
     revoke('Revoke Wiki’s access to Marketing', organization.confirmText);
     await waitFor(() => {
       expect(screen.queryByText('Wiki')).toBeNull();
     });
     expect(screen.queryByText('Organizations:')).toBeNull();
     expect(screen.getByText('TaskBoard')).not.toBeNull();
-    expect(mockGet).toHaveBeenCalledTimes(2);
   });
 
   it.each([
@@ -185,8 +181,7 @@ describe('Sessions third-party access', () => {
         expect(screen.queryByText(app.name)).toBeNull();
       });
       expect(screen.getByText(remaining.name)).not.toBeNull();
-      expect(mockDelete).toHaveBeenCalledTimes(1);
-      expect(mockDelete).toHaveBeenCalledWith(path, { retry: 0 });
+      expect(mockDelete.mock.calls).toEqual([[path, noRetry]]);
       expect(mockGet).toHaveBeenCalledTimes(2);
     }
   );
@@ -209,9 +204,7 @@ describe('Sessions third-party access', () => {
     expect(screen.getByRole('dialog').textContent).toContain('Engineering (london) on all devices');
     confirm('Cancel');
     click('Show less');
-    click('Revoke all access · Wiki');
-    expect(screen.getByRole('dialog').textContent).toContain('Marketing, and Engineering (london)');
-    confirm('Cancel');
+    expect(screen.queryByText('Engineering (london)')).toBeNull();
     expect(mockGetIdTokenClaims).toHaveBeenCalledTimes(1);
     expect(mockDelete).not.toHaveBeenCalled();
   });
@@ -224,11 +217,10 @@ describe('Sessions third-party access', () => {
     expect(screen.getByText(/Client ID:/)).not.toBeNull();
     expect(screen.queryByText('Organizations:')).toBeNull();
     click('Revoke all access · Calendar');
-    expect(screen.getByRole('dialog').textContent).not.toContain('organization');
+    expect(screen.getByText(/all access you’ve granted to Calendar/)).not.toBeNull();
     confirm(application.confirmText);
-    await waitFor(() => {
-      expect(mockDelete).toHaveBeenCalledWith('/api/my-account/grants/desktop');
-    });
+    await screen.findByText('No authorized third-party applications.');
+    expect(mockDelete).toHaveBeenCalledWith('/api/my-account/grants/desktop', expect.anything());
   });
 
   it('locks all revocations while checking identity', async () => {
@@ -259,7 +251,7 @@ describe('Sessions third-party access', () => {
     expect(mockDelete).not.toHaveBeenCalled();
   });
 
-  it('refreshes grants when signing out the last device before revoking the last organization', async () => {
+  it('keeps user consent without devices or organizations until all access is revoked', async () => {
     const consent = { application: taskBoard, organizations: [engineering] };
     respondWith({ grants: [phoneGrant], applicationConsents: [consent] }, [
       { payload: { uid: 'phone' } },
@@ -271,9 +263,19 @@ describe('Sessions third-party access', () => {
     expect(button(application.label).hasAttribute('disabled')).toBe(true);
     await screen.findByText('No active device authorizations');
     expect(screen.queryByText('Sign out')).toBeNull();
+
+    respondWith({ grants: [], applicationConsents: [{ ...consent, organizations: [] }] });
     revoke(organization.label, organization.confirmText);
+    await waitFor(() => {
+      expect(screen.queryByText('Organizations:')).toBeNull();
+    });
+    expect(screen.getByText('No active device authorizations')).not.toBeNull();
+
+    click(application.label);
+    expect(screen.getByText(/all access you’ve granted to TaskBoard/)).not.toBeNull();
+    confirm(application.confirmText);
     await screen.findByText('No authorized third-party applications.');
-    expect(screen.queryByText('TaskBoard')).toBeNull();
+    expect(mockDelete).toHaveBeenLastCalledWith(application.path, noRetry);
   });
 
   it('refreshes stale organizations and reports the server message on a 404', async () => {
@@ -292,12 +294,12 @@ describe('Sessions third-party access', () => {
   });
 
   describe.each(['direct', 'after step-up'])('failed TaskBoard revocation: %s', (scenario) => {
-    it.each(['one grant', 'organizations', 'only session cleanup'])(
+    it.each(['one grant', 'organizations', 'no access'])(
       'shows the refreshed list with %s left',
       async (remaining) => {
         const { unmount } = renderSessions();
         await screen.findByText(/^Authorized .*2023/);
-        mockDelete.mockRejectedValueOnce(cleanupError);
+        mockDelete.mockRejectedValueOnce(revokeError);
         if (scenario === 'after step-up') {
           mockGetIdTokenClaims.mockResolvedValueOnce({});
         }
@@ -317,8 +319,8 @@ describe('Sessions third-party access', () => {
         });
         expect(setToast).toHaveBeenCalledWith('Failed to revoke grant.');
         expect(mockGet).toHaveBeenCalledTimes(4);
-        expect(mockDelete.mock.calls).toEqual([[application.path, { retry: 0 }]]);
-        const hasAccess = remaining !== 'only session cleanup';
+        expect(mockDelete.mock.calls).toEqual([[application.path, noRetry]]);
+        const hasAccess = remaining !== 'no access';
         if (hasAccess) {
           expect(screen.queryByText('Engineering') !== null).toBe(remaining === 'organizations');
           expect(screen.queryByText(/^Authorized .*2027/) !== null).toBe(remaining === 'one grant');
@@ -331,7 +333,7 @@ describe('Sessions third-party access', () => {
           expect(screen.queryByText('TaskBoard')).toBeNull();
         });
         expect(mockDelete).toHaveBeenCalledTimes(hasAccess ? 2 : 1);
-        expect(mockDelete).toHaveBeenLastCalledWith(application.path, { retry: 0 });
+        expect(mockDelete).toHaveBeenLastCalledWith(application.path, noRetry);
         expect(button('Revoke Wiki’s access to Marketing')).not.toBeNull();
       }
     );
@@ -377,7 +379,7 @@ describe('Sessions third-party access', () => {
         respondWith({ grants: [], applicationConsents: [applicationConsents[1]] });
         const resumed = renderSessions();
         await screen.findByText('Wiki');
-        expect(mockDelete).toHaveBeenCalledWith(path, { retry: 0 });
+        expect(mockDelete).toHaveBeenCalledWith(path, noRetry);
         expect(mockGet).toHaveBeenCalledTimes(4);
         resumed.unmount();
         renderSessions();
@@ -397,7 +399,7 @@ describe('Sessions third-party access', () => {
         const readOnly = scenario === 'read-only';
         const disabled = scenario === 'disabled';
         mockDevFeaturesEnabled.mockReturnValue(!disabled);
-        mockDelete.mockRejectedValueOnce(scenario === 'server error' ? cleanupError : challenge);
+        mockDelete.mockRejectedValueOnce(scenario === 'server error' ? revokeError : challenge);
         renderSessions(
           readOnly ? AccountCenterControlValue.ReadOnly : AccountCenterControlValue.Edit
         );

@@ -136,18 +136,25 @@ const Sessions = () => {
         }
       }
 
+      // Only the server knows whether user consent remains after the last organization is removed.
+      const mayHaveOnlyUserConsent =
+        action.type === 'revoke-organization-access' &&
+        grantRows.some(
+          (row) =>
+            row.applicationId === action.applicationId &&
+            row.organizations.length === 1 &&
+            row.grantIds.length === 0
+        );
       // Signing out a device also revokes its grants. A failed DELETE may have changed access.
-      const status = error instanceof HTTPError ? error.response.status : undefined;
-      const possiblyIncomplete = Boolean(error) && (status === undefined || status >= 500);
       const refresh =
         showConsents &&
         action.type !== 'revoke-grant' &&
-        (action.type === 'revoke-session' || possiblyIncomplete || status === 404);
+        (action.type === 'revoke-session' || Boolean(error) || mayHaveOnlyUserConsent);
       if (isResumed || refresh) {
         await fetchData(true);
       }
     },
-    [fetchData, showConsents]
+    [fetchData, grantRows, showConsents]
   );
 
   const handleRevoke = useCallback(

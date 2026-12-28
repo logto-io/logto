@@ -313,11 +313,7 @@ const account_center = {
     revoke_all: 'Alle Zugriffe widerrufen',
     revoke_all_title: 'Alle Zugriffe widerrufen?',
     revoke_all_description:
-      '{{app}} verliert auf allen Geräten den Zugriff auf dein Konto. Alle Organisationsfreigaben für diese App werden gelöscht. Du bleibst angemeldet. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
-    revoke_personal_description:
-      '{{app}} verliert auf allen Geräten den Zugriff auf dein Konto. Du bleibst angemeldet. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
-    revoke_organizations_description:
-      'Alle Organisationsfreigaben für {{app}} werden gelöscht: {{organizations}}. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
+      'Damit widerrufst du alle Zugriffsrechte, die du {{app}} gewährt hast. Um den Zugriff wiederherzustellen, musst du die App erneut autorisieren.',
     token_warning: 'Bereits ausgestellte Zugriffstoken können bis zum Ablauf gültig bleiben.',
     dynamic_app: 'Dynamische App',
     client_id: 'Client-ID: {{clientId}}',
