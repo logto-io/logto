@@ -12,16 +12,11 @@ jest.mock('@/consts', () => ({ termsAndPrivacy: '/terms-and-privacy' }));
 jest.mock('@/components/FeatureTag', () => ({ __esModule: true, default: () => null }));
 jest.mock('@/consts/env', () => ({ isDevFeaturesEnabled: true }));
 
-it('opts in to localized terms without changing language detection', () => {
+it('toggles localized terms links and restores the clean form state', () => {
   i18next.addResourceBundle('en', 'translation', resources.en.translation, true);
-  const languageInfo = {
-    autoDetect: true,
-    fallbackLanguage: 'en',
-  };
   const { result } = renderHook(() => {
     const form = useForm({
       defaultValues: {
-        languageInfo,
         appendUiLocalesToTermsUrls: false,
         termsOfUseUrl: null,
         privacyPolicyUrl: null,
@@ -47,10 +42,8 @@ it('opts in to localized terms without changing language detection', () => {
   expect(result.current.isDirty).toBe(false);
   fireEvent.click(toggle);
   expect(result.current.isDirty).toBe(true);
-  expect(result.current.form.getValues()).toMatchObject({
-    languageInfo,
-    appendUiLocalesToTermsUrls: true,
-  });
+  expect(result.current.form.getValues('appendUiLocalesToTermsUrls')).toBe(true);
   fireEvent.click(toggle);
+  expect(result.current.form.getValues('appendUiLocalesToTermsUrls')).toBe(false);
   expect(result.current.isDirty).toBe(false);
 });

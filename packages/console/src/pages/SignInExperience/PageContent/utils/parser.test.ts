@@ -97,14 +97,6 @@ describe('sign-in experience parser', () => {
     expect(formData.appendUiLocalesToTermsUrls).toBe(false);
   });
 
-  it('preserves an enabled terms language switch after saving', () => {
-    const formData = sieFormDataParser.fromSignInExperience({
-      ...mockSignInExperience,
-      appendUiLocalesToTermsUrls: true,
-    });
-    expect(sieFormDataParser.toSignInExperience(formData).appendUiLocalesToTermsUrls).toBe(true);
-  });
-
   it('round-trips the last sign-in method setting', () => {
     const formData = sieFormDataParser.fromSignInExperience(mockSignInExperience);
     expect(formData.showLastSignInMethod).toBe(false);

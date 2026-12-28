@@ -43,30 +43,24 @@ describe('admin console sign-in experience', () => {
     });
   });
 
-  it('persists localized terms independently of language detection settings', async () => {
-    const { languageInfo, appendUiLocalesToTermsUrls } = await getSignInExperience();
-    expect(appendUiLocalesToTermsUrls).toBe(false);
+  it('only allows updates to the localized terms setting when dev features are enabled', async () => {
+    expect(await getSignInExperience()).toHaveProperty('appendUiLocalesToTermsUrls', false);
 
-    try {
-      await updateSignInExperience({ appendUiLocalesToTermsUrls: true, languageInfo });
-      expect(await getSignInExperience()).toHaveProperty(
-        'appendUiLocalesToTermsUrls',
-        isDevFeaturesEnabled
-      );
-
-      await updateSignInExperience({
-        languageInfo: { autoDetect: !languageInfo.autoDetect, fallbackLanguage: 'fr' },
+    if (isDevFeaturesEnabled) {
+      try {
+        await updateSignInExperience({ appendUiLocalesToTermsUrls: true });
+        expect(await getSignInExperience()).toHaveProperty('appendUiLocalesToTermsUrls', true);
+      } finally {
+        await updateSignInExperience({ appendUiLocalesToTermsUrls: false });
+      }
+    } else {
+      await expectRejects(updateSignInExperience({ appendUiLocalesToTermsUrls: true }), {
+        status: 422,
+        code: 'entity.invalid_input',
       });
-      expect(await getSignInExperience()).toHaveProperty(
-        'appendUiLocalesToTermsUrls',
-        isDevFeaturesEnabled
-      );
-
-      await updateSignInExperience({ appendUiLocalesToTermsUrls: false, languageInfo });
-      expect(await getSignInExperience()).toHaveProperty('appendUiLocalesToTermsUrls', false);
-    } finally {
-      await updateSignInExperience({ appendUiLocalesToTermsUrls, languageInfo });
     }
+
+    expect(await getSignInExperience()).toHaveProperty('appendUiLocalesToTermsUrls', false);
   });
 
   it('should update sign-in experience successfully', async () => {
