@@ -6,6 +6,7 @@ import { Route, Routes } from 'react-router-dom';
 import type { PageContextType } from '@ac/Providers/PageContextProvider/PageContext';
 import renderWithPageContext, {
   mockAccountCenterSettings,
+  mockSignInExperienceSettings,
 } from '@ac/__mocks__/RenderWithPageContext';
 import { updatePrimaryPhone } from '@ac/apis/account';
 import { sendPhoneVerificationCode, verifyPhoneVerificationCode } from '@ac/apis/verification';
@@ -71,6 +72,8 @@ const mockVerifyCodeResult = {
 /** US local number; SmartInputField prepends the default country calling code (1). */
 const newPhoneLocalNumber = '4155550101';
 const newPhone = `1${newPhoneLocalNumber}`;
+const allowedPhoneLocalNumber = '13800138000';
+const allowedPhone = `86${allowedPhoneLocalNumber}`;
 
 type PhoneRenderOptions = {
   readonly pageContext?: Omit<Partial<PageContextType>, 'accountCenterSettings'> & {
@@ -184,6 +187,44 @@ describe('<Phone />', () => {
       expect(sendPhoneVerificationCode).toHaveBeenCalledWith('access-token', newPhone);
       expect(getByText('account_center.phone.verification_title')).toBeTruthy();
       expect(container.querySelector('input[name="phoneCode_0"]')).not.toBeNull();
+    });
+  });
+
+  it('sends a verification code for an allowed calling code', async () => {
+    const { getByText, container } = renderPhone({
+      pageContext: {
+        experienceSettings: {
+          ...mockSignInExperienceSettings,
+          phoneCountryCodeAllowlist: ['86'],
+        },
+      },
+    });
+
+    fillPhone(container, allowedPhoneLocalNumber);
+    submitSendStep(getByText);
+
+    await waitFor(() => {
+      expect(sendPhoneVerificationCode).toHaveBeenCalledWith('access-token', allowedPhone);
+      expect(getByText('account_center.phone.verification_title')).toBeTruthy();
+    });
+  });
+
+  it('shows a validation error and does not send for a disallowed phone', async () => {
+    const { getByText, container } = renderPhone({
+      pageContext: {
+        experienceSettings: {
+          ...mockSignInExperienceSettings,
+          phoneCountryCodeAllowlist: ['86'],
+        },
+      },
+    });
+
+    fillPhone(container, '+14155550100');
+    submitSendStep(getByText);
+
+    await waitFor(() => {
+      expect(getByText('error.phone_number_not_allowed')).toBeTruthy();
+      expect(sendPhoneVerificationCode).not.toHaveBeenCalled();
     });
   });
 
