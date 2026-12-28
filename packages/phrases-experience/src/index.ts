@@ -18,6 +18,7 @@ import plPL from './locales/pl-pl/index.js';
 import ptBR from './locales/pt-br/index.js';
 import ptPT from './locales/pt-pt/index.js';
 import ru from './locales/ru/index.js';
+import srME from './locales/sr-me/index.js';
 import th from './locales/th/index.js';
 import trTR from './locales/tr-tr/index.js';
 import ukUA from './locales/uk-ua/index.js';
@@ -46,6 +47,7 @@ export const builtInLanguages = [
   'pt-PT',
   'pt-BR',
   'ru',
+  'sr-ME',
   'th',
   'tr-TR',
   'uk-UA',
@@ -81,6 +83,7 @@ const resource: Resource = {
   'pt-PT': ptPT,
   'pt-BR': ptBR,
   ru,
+  'sr-ME': srME,
   th,
   'tr-TR': trTR,
   'uk-UA': ukUA,
