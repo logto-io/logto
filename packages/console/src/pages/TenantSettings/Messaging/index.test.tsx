@@ -26,7 +26,6 @@ const mockApiPost = jest.fn();
 const mockApiPatch = jest.fn();
 const mockApiGet = jest.fn();
 
-jest.mock('@withtyped/client', () => ({ ResponseError: jest.fn() }), { virtual: true });
 jest.mock('react-hot-toast', () => ({
   toast: { success: jest.fn(), error: jest.fn() },
 }));

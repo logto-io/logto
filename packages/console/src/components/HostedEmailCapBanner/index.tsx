@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { useMessagingWallet } from '@/cloud/hooks/use-messaging';
 import { ConnectorsTabs } from '@/consts/page-tabs';
 import { tenantSettingsPage } from '@/consts/pages';
 import InlineNotification from '@/ds-components/InlineNotification';
 import TextLink from '@/ds-components/TextLink';
-import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useHostedEmailUsage from '@/pages/ConnectorDetails/EmailUsage/use-hosted-email-usage';
 
 import styles from './index.module.scss';
@@ -16,54 +14,38 @@ const bannerThreshold = 0.8;
 
 const connectorsPasswordlessPage = `/connectors/${ConnectorsTabs.Passwordless}`;
 
+/**
+ * Banner for the hosted email service cap, rendered at the top of the page content once daily or
+ * monthly usage crosses {@link bannerThreshold}. Two states — approaching (>=80%) and reached (at
+ * the cap, a hard block that can interrupt sign-in emails) — each offering to connect an own email
+ * provider or upgrade.
+ *
+ * Cloud-only (the usage hook gates on `isCloud`) and effectively limited to capped free/dev
+ * tenants (paid tenants report `null` limits, so nothing renders). Dismissible per session;
+ * re-shown if the state escalates from approaching to reached.
+ */
 function HostedEmailCapBanner() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const { data, isHardCap, hasAllowance } = useHostedEmailUsage();
-  const {
-    access: { canManageTenant },
-  } = useCurrentTenantScopes();
-  const [dismissedSituation, setDismissedSituation] = useState<string>();
-  const rate = data?.overageRateMicroUsd ?? 0;
-  const checkWallet =
-    hasAllowance &&
-    canManageTenant &&
-    data?.mode === 'billing' &&
-    rate > 0 &&
-    data.periodLimit !== null &&
-    data.periodUsage >= data.periodLimit * bannerThreshold;
-  const { data: wallet, error } = useMessagingWallet(checkWallet);
+  const { isEnabled, data } = useHostedEmailUsage();
+  const [dismissedSituation, setDismissedSituation] = useState<'approaching' | 'reached'>();
 
-  if (!data) {
+  if (!isEnabled || !data) {
     return null;
   }
 
   const { dailyUsage, dailyLimit, periodUsage, periodLimit } = data;
-  const situation = (() => {
-    if (isHardCap) {
-      const ratio = Math.max(
-        dailyLimit !== null && dailyLimit > 0 ? dailyUsage / dailyLimit : 0,
-        periodLimit !== null && periodLimit > 0 ? periodUsage / periodLimit : 0
-      );
-      return ratio >= 1 ? 'reached' : ratio >= bannerThreshold ? 'approaching' : undefined;
-    }
-    if (!checkWallet || !wallet || error !== undefined || periodLimit === null) {
-      return;
-    }
-    const { emailDailySpendLimitMicroUsd: limit, emailDailySpendMicroUsd: spent } = wallet;
-    const hasInsufficientBalance = wallet.paidBalanceMicroUsd < rate;
-    const isSpendLimited = limit !== null && limit - spent < rate;
-    if (hasInsufficientBalance && isSpendLimited) {
-      return periodUsage >= periodLimit ? 'blocked_by_both' : 'approaching_both';
-    }
-    if (hasInsufficientBalance) {
-      return periodUsage >= periodLimit ? 'insufficient_balance' : 'low_balance';
-    }
-    if (periodUsage >= periodLimit && isSpendLimited) {
-      return 'spend_limit';
-    }
-  })();
+  // Guard against non-positive limits so a `0` cap can't yield NaN/Infinity ratios.
+  const dailyRatio = dailyLimit !== null && dailyLimit > 0 ? dailyUsage / dailyLimit : 0;
+  const monthlyRatio = periodLimit !== null && periodLimit > 0 ? periodUsage / periodLimit : 0;
+  const ratio = Math.max(dailyRatio, monthlyRatio);
 
-  if (!situation || situation === dismissedSituation) {
+  if (ratio < bannerThreshold) {
+    return null;
+  }
+
+  const situation = ratio >= 1 ? 'reached' : 'approaching';
+
+  if (situation === dismissedSituation) {
     return null;
   }
 
@@ -81,15 +63,6 @@ function HostedEmailCapBanner() {
           components={{
             provider: <TextLink to={connectorsPasswordlessPage} />,
             upgrade: <TextLink to={tenantSettingsPage} />,
-            wallet: (
-              <TextLink
-                to={
-                  situation === 'low_balance' || situation === 'insufficient_balance'
-                    ? '/tenant-settings/subscription?action=top-up#messaging-credits'
-                    : '/tenant-settings/subscription#messaging-credits'
-                }
-              />
-            ),
           }}
         >
           {t(`connector_details.logto_email.hosted_email_usage.banner.${situation}`)}

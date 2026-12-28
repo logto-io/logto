@@ -17,19 +17,17 @@ import styles from './index.module.scss';
 import { formatResetTime, parseUsdCents } from './utils';
 
 type Props = {
-  readonly channel?: 'sms' | 'email';
   readonly wallet: MessagingWallet;
   readonly isManageable: boolean;
   readonly onSaved: (wallet: MessagingWallet) => void;
   readonly onDirtyChange: (isDirty: boolean) => void;
 };
 
-function SpendLimits({ channel = 'sms', wallet, isManageable, onSaved, onDirtyChange }: Props) {
+function SpendLimits({ wallet, isManageable, onSaved, onDirtyChange }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { currentTenantId } = useContext(TenantsContext);
   const api = useMessagingApi();
-  const limitKey = `${channel}DailySpendLimitMicroUsd` as const;
-  const initialLimit = useRef(wallet[limitKey]).current;
+  const initialLimit = useRef(wallet.smsDailySpendLimitMicroUsd).current;
   const initialAmount = initialLimit === null ? '' : String(initialLimit / 1_000_000);
   const {
     control,
@@ -66,7 +64,7 @@ function SpendLimits({ channel = 'sms', wallet, isManageable, onSaved, onDirtyCh
     try {
       const updated = await api
         .patch(`${getMessagingWalletKey(currentTenantId)}/settings`, {
-          json: { [limitKey]: parsed },
+          json: { smsDailySpendLimitMicroUsd: parsed },
         })
         .json<MessagingWallet>();
       onSaved(updated);
@@ -83,7 +81,7 @@ function SpendLimits({ channel = 'sms', wallet, isManageable, onSaved, onDirtyCh
     <div className={styles.fields}>
       <FormField
         className={styles.field}
-        title={`tenants.messaging.${channel}_limit`}
+        title="tenants.messaging.sms_limit"
         description={
           unlimited.value ? (
             'tenants.messaging.balance_only'
@@ -97,15 +95,15 @@ function SpendLimits({ channel = 'sms', wallet, isManageable, onSaved, onDirtyCh
         <div className={styles.actions}>
           <TextInput
             {...amount}
-            id={`${channel}-limit`}
-            aria-label={t(`tenants.messaging.${channel}_limit`)}
+            id="sms-limit"
+            aria-label={t('tenants.messaging.sms_limit')}
             className={styles.amount}
             inputMode="decimal"
             value={unlimited.value ? '' : amount.value}
             disabled={!isManageable || unlimited.value || isSubmitting}
             error={parsed === undefined}
             aria-invalid={parsed === undefined}
-            aria-describedby={parsed === undefined ? `${channel}-limit-error` : undefined}
+            aria-describedby={parsed === undefined ? 'sms-limit-error' : undefined}
           />
           <Checkbox
             className={styles.limitToggle}
@@ -116,7 +114,7 @@ function SpendLimits({ channel = 'sms', wallet, isManageable, onSaved, onDirtyCh
           />
         </div>
         {parsed === undefined && (
-          <div id={`${channel}-limit-error`} role="alert" className={styles.limitError}>
+          <div id="sms-limit-error" role="alert" className={styles.limitError}>
             {t('tenants.messaging.limit_error')}
           </div>
         )}

@@ -39,10 +39,6 @@ export type GetArrayElementType<T> = T extends Array<infer U> ? U : never;
 
 export type Subscription = GuardedResponse<GetRoutes['/api/tenants/:tenantId/subscription']>;
 
-export type HostedEmailUsage = GuardedResponse<
-  GetRoutes['/api/tenants/:tenantId/subscription/hosted-email-usage']
->;
-
 /**
  * A billing Customer linked to the current user. `name` and `email` are `null` when the Stripe
  * Customer has none, and absent when Stripe could not be reached.
