@@ -18,6 +18,7 @@ import {
 
 import { defaultMetadata } from './constant.js';
 import { gatewayApiSmsConfigGuard, type GatewayApiSmsPayload } from './types.js';
+import { isGsm7Text } from './utils.js';
 
 const sendMessage =
   (getConfig: GetConnectorConfig): SendMessageFunction =>
@@ -37,10 +38,13 @@ const sendMessage =
     );
 
     const encodedAuth = Buffer.from(`${apiToken}:`).toString('base64');
+    const message = replaceSendMessageHandlebars(template.content, payload);
     const body: GatewayApiSmsPayload = {
       sender,
-      message: replaceSendMessageHandlebars(template.content, payload),
+      message,
       recipients: [{ msisdn: to }],
+      // GatewayAPI defaults to `UTF8`, which is sent as GSM-7
+      ...(!isGsm7Text(message) && { encoding: 'UCS2' }),
     };
 
     try {

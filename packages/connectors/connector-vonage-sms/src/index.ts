@@ -16,9 +16,11 @@ import {
 } from '@logto/connector-kit';
 import { Auth } from '@vonage/auth';
 import { Vonage } from '@vonage/server-sdk';
+import { TypeEnum } from '@vonage/sms';
 
 import { defaultMetadata } from './constant.js';
 import { vonageSmsConfigGuard } from './types.js';
+import { isGsm7Text } from './utils.js';
 
 const sendMessage =
   (getConfig: GetConnectorConfig): SendMessageFunction =>
@@ -42,12 +44,15 @@ const sendMessage =
       apiSecret,
     });
     const vonage = new Vonage(vonageAuth);
+    const text = replaceSendMessageHandlebars(template.content, payload);
 
     try {
       return await vonage.sms.send({
         from: brandName,
         to,
-        text: replaceSendMessageHandlebars(template.content, payload),
+        text,
+        // Vonage defaults to `text`, which only covers the GSM character set
+        ...(!isGsm7Text(text) && { type: TypeEnum.UNICODE }),
       });
     } catch (error: unknown) {
       if (error instanceof Error) {
