@@ -168,6 +168,25 @@ const tenants = {
     notification: '您对此租户只有查看权限。如需更改，请联系租户管理员。',
     hidden: '对查看者隐藏',
   },
+  linked_tenant: {
+    development: '关联开发租户',
+    production: '关联生产租户',
+    placeholder: '选择开发租户',
+    description: '关联开发租户中最多可以保留 10 个测试用户，不受 90 天清理规则限制。',
+    dev_description: '此租户已关联生产租户，最多可保留 10 个测试用户，不受 90 天清理规则限制。',
+    free_description: '关联开发租户需要 Pro 或 Enterprise 套餐。',
+    link: '关联租户',
+    unlink: '解除关联',
+    no_tenants: '暂无可选租户。你只能关联你担任管理员且尚未关联的开发租户。',
+    unlink_title: '解除 {{devTenant}} 与 {{tenant}} 的关联？',
+    unlink_warning:
+      'Logto Cloud 将在下次例行清理时删除 {{tenant}} 中创建已超过 90 天的所有用户账号。',
+    convert:
+      '{{devTenant}} 是 {{tenant}} 的关联开发租户。转换成功后，系统会自动解除关联，{{devTenant}} 中的所有用户都会保留。',
+    cancel: '订阅结束后，系统会自动解除与开发租户的关联。',
+    delete_dev: '删除此租户会自动解除与 {{tenant}} 的关联。',
+    delete_production: '删除此租户会自动解除与开发租户的关联。',
+  },
   deletion_card: {
     title: '删除',
     tenant_deletion: '删除租户',

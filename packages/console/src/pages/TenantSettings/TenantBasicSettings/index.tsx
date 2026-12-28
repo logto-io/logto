@@ -1,6 +1,7 @@
 import { ReservedPlanId } from '@logto/schemas';
+import { pick } from '@silverhand/essentials';
 import classNames from 'classnames';
-import { useContext, useEffect, useState } from 'react';
+import { useContext, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
@@ -55,8 +56,9 @@ function TenantBasicSettings() {
   );
 
   const methods = useForm<TenantSettingsForm>({
-    defaultValues: {
-      profile: currentTenant,
+    // A change to linkedTenant should not reset unsaved profile edits.
+    values: currentTenant && {
+      profile: pick(currentTenant, 'id', 'name', 'tag', 'regionName'),
       isMfaRequired: tenantSettings?.isMfaRequired ?? false,
     },
   });
@@ -66,13 +68,6 @@ function TenantBasicSettings() {
     handleSubmit,
     formState: { isDirty, isSubmitting, dirtyFields },
   } = methods;
-
-  useEffect(() => {
-    reset({
-      profile: currentTenant,
-      isMfaRequired: tenantSettings?.isMfaRequired ?? false,
-    });
-  }, [currentTenant, tenantSettings, reset]);
 
   const onSubmit = handleSubmit(
     trySubmitSafe(async (formData: TenantSettingsForm) => {
@@ -144,7 +139,7 @@ function TenantBasicSettings() {
     try {
       await api.delete(`/api/tenants/:tenantId`, { params: { tenantId: currentTenantId } });
       setIsDeletionModalOpen(false);
-      removeTenant(currentTenantId);
+      removeTenant(currentTenantId, { isDeleted: true });
       navigateTenant('');
     } finally {
       setIsDeleting(false);

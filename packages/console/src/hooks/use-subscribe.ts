@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import { toastResponseError, useCloudApi } from '@/cloud/hooks/use-cloud-api';
 import { type CreateTenantData } from '@/components/CreateTenantModal/types';
+import { isTenantLinkingEnabled } from '@/consts/env';
 import { checkoutStateQueryKey } from '@/consts/subscriptions';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { GlobalRoute, TenantsContext } from '@/contexts/TenantsProvider';
@@ -31,7 +32,7 @@ type SubscribeProps = {
 const useSubscribe = () => {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const cloudApi = useCloudApi({ hideErrorToast: true });
-  const { updateTenant } = useContext(TenantsContext);
+  const { currentTenant, resetTenants, updateTenant } = useContext(TenantsContext);
   const { currentSubscription, mutateSubscriptionQuotaAndUsages, onCurrentSubscriptionUpdated } =
     useContext(SubscriptionDataContext);
 
@@ -118,8 +119,13 @@ const useSubscribe = () => {
 
     mutateSubscriptionQuotaAndUsages();
     onCurrentSubscriptionUpdated(subscription);
-    const { id, ...rest } = subscription;
 
+    if (isTenantLinkingEnabled && currentTenant?.linkedTenant) {
+      resetTenants(await cloudApi.get('/api/tenants'));
+      return;
+    }
+
+    const { id, ...rest } = subscription;
     updateTenant(tenantId, {
       planId: rest.planId,
       subscription: rest,

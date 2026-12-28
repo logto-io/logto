@@ -188,6 +188,31 @@ const tenants = {
       'Você tem acesso somente de visualização a este locatário. Peça a um administrador do locatário se precisar fazer alterações.',
     hidden: 'Oculto para leitores',
   },
+  linked_tenant: {
+    development: 'Locatário de desenvolvimento associado',
+    production: 'Locatário de produção vinculado',
+    placeholder: 'Selecione um locatário de desenvolvimento',
+    description:
+      'Você pode manter até 10 usuários de teste no locatário de desenvolvimento associado por mais de 90 dias.',
+    dev_description:
+      'Este locatário está vinculado a um locatário de produção e pode manter até 10 usuários de teste por mais de 90 dias.',
+    free_description:
+      'Para vincular um locatário de desenvolvimento, é necessário um plano Pro ou Enterprise.',
+    link: 'Vincular locatário',
+    unlink: 'Desvincular',
+    no_tenants:
+      'Nenhum locatário disponível. Você precisa ser administrador de um locatário de desenvolvimento sem vínculo.',
+    unlink_title: 'Desvincular {{devTenant}} de {{tenant}}?',
+    unlink_warning:
+      'Na próxima limpeza programada, o Logto Cloud excluirá todas as contas de usuário em {{tenant}} criadas há mais de 90 dias.',
+    convert:
+      '{{devTenant}} é o locatário de desenvolvimento associado a {{tenant}}. Quando a conversão for concluída com sucesso, o vínculo será removido automaticamente e todos os usuários permanecerão em {{devTenant}}.',
+    cancel:
+      'Quando sua assinatura terminar, o locatário de desenvolvimento será desvinculado automaticamente.',
+    delete_dev: 'A exclusão deste locatário o desvinculará automaticamente de {{tenant}}.',
+    delete_production:
+      'A exclusão deste locatário desvinculará automaticamente o locatário de desenvolvimento.',
+  },
   deletion_card: {
     title: 'EXCLUIR',
     tenant_deletion: 'Excluir locatário',

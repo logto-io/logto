@@ -1,12 +1,15 @@
 import { act, renderHook } from '@testing-library/react';
 import type * as React from 'react';
 
+import type { EnvTestUtils } from '@/test-utils/env';
+
 import useSubscribe from './use-subscribe';
 
 const mockPost = jest.fn();
 const mockChooseBillingCustomer = jest.fn();
 const mockLocationAssign = jest.fn();
 
+jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/cloud/hooks/use-cloud-api', () => ({
   useCloudApi: () => ({ post: mockPost }),
 }));

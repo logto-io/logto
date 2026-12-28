@@ -189,6 +189,32 @@ const tenants = {
       'Sie haben nur Ansichtszugriff auf diesen Mieter. Wenden Sie sich an einen Mieter-Administrator, wenn Sie Änderungen vornehmen müssen.',
     hidden: 'Für Betrachter ausgeblendet',
   },
+  linked_tenant: {
+    development: 'Zugehöriger Entwicklungsmandant',
+    production: 'Verknüpfter Produktionsmandant',
+    placeholder: 'Entwicklungsmandanten auswählen',
+    description:
+      'Im zugehörigen Entwicklungsmandanten kannst du bis zu 10 Testnutzer länger als 90 Tage behalten.',
+    dev_description:
+      'Dieser Mandant ist mit einem Produktionsmandanten verknüpft und kann bis zu 10 Testnutzer länger als 90 Tage behalten.',
+    free_description:
+      'Zum Verknüpfen eines Entwicklungsmandanten ist ein Pro- oder Enterprise-Abo erforderlich.',
+    link: 'Mandanten verknüpfen',
+    unlink: 'Verknüpfung aufheben',
+    no_tenants:
+      'Keine Mandanten verfügbar. Du musst Admin eines noch nicht verknüpften Entwicklungsmandanten sein.',
+    unlink_title: 'Verknüpfung zwischen {{devTenant}} und {{tenant}} aufheben?',
+    unlink_warning:
+      'Bei der nächsten planmäßigen Bereinigung löscht Logto Cloud alle Nutzerkonten in {{tenant}}, die älter als 90 Tage sind.',
+    convert:
+      '{{devTenant}} ist der zugehörige Entwicklungsmandant von {{tenant}}. Nach erfolgreicher Umstellung wird die Verknüpfung automatisch aufgehoben. Alle Nutzer bleiben in {{devTenant}} erhalten.',
+    cancel:
+      'Wenn dein Abo endet, wird die Verknüpfung mit dem Entwicklungsmandanten automatisch aufgehoben.',
+    delete_dev:
+      'Beim Löschen dieses Mandanten wird die Verknüpfung mit {{tenant}} automatisch aufgehoben.',
+    delete_production:
+      'Beim Löschen dieses Mandanten wird die Verknüpfung mit dem Entwicklungsmandanten automatisch aufgehoben.',
+  },
   deletion_card: {
     title: 'LÖSCHEN',
     tenant_deletion: 'Mieter löschen',

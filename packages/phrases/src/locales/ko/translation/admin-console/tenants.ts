@@ -177,6 +177,28 @@ const tenants = {
       '이 테넌트에 대한 보기 전용 액세스 권한이 있습니다. 변경이 필요하면 테넌트 관리자에게 요청하세요.',
     hidden: '뷰어에게 숨겨짐',
   },
+  linked_tenant: {
+    development: '연결된 개발 테넌트',
+    production: '연결된 프로덕션 테넌트',
+    placeholder: '개발 테넌트 선택',
+    description:
+      '연결된 개발 테넌트에서는 테스트 사용자를 최대 10명까지 90일이 지나도 유지할 수 있습니다.',
+    dev_description:
+      '이 테넌트는 프로덕션 테넌트에 연결되어 있어 테스트 사용자 최대 10명을 90일이 지나도 유지할 수 있습니다.',
+    free_description: '개발 테넌트를 연결하려면 Pro 또는 Enterprise 요금제가 필요합니다.',
+    link: '테넌트 연결',
+    unlink: '연결 해제',
+    no_tenants:
+      '선택할 수 있는 테넌트가 없습니다. 관리자 권한이 있고 아직 연결되지 않은 개발 테넌트만 연결할 수 있습니다.',
+    unlink_title: '{{devTenant}} 및 {{tenant}} 간의 연결을 해제하시겠습니까?',
+    unlink_warning:
+      'Logto Cloud는 다음 정기 정리 시 {{tenant}}에서 생성된 지 90일이 넘은 모든 사용자 계정을 삭제합니다.',
+    convert:
+      '{{devTenant}} 테넌트는 {{tenant}}에 연결된 개발 테넌트입니다. 전환에 성공하면 연결이 자동으로 해제되고 {{devTenant}}의 모든 사용자는 그대로 유지됩니다.',
+    cancel: '구독이 종료되면 개발 테넌트와의 연결이 자동으로 해제됩니다.',
+    delete_dev: '이 테넌트를 삭제하면 {{tenant}}와의 연결이 자동으로 해제됩니다.',
+    delete_production: '이 테넌트를 삭제하면 개발 테넌트와의 연결이 자동으로 해제됩니다.',
+  },
   deletion_card: {
     title: '삭제',
     tenant_deletion: '테넌트 삭제',

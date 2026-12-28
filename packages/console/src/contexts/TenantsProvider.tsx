@@ -6,7 +6,7 @@ import { useMatch, useNavigate } from 'react-router-dom';
 
 import { type TenantResponse } from '@/cloud/types/router';
 import { defaultTenantResponse } from '@/consts';
-import { isCloud } from '@/consts/env';
+import { isCloud, isTenantLinkingEnabled } from '@/consts/env';
 
 /**
  * The reserved routes that don't require authentication.
@@ -63,8 +63,8 @@ type Tenants = {
   resetTenants: (tenants: TenantResponse[]) => void;
   /** Prepend a new tenant to the current tenants data. */
   prependTenant: (tenant: TenantResponse) => void;
-  /** Remove a tenant by ID from the current tenants data. */
-  removeTenant: (tenantId: string) => void;
+  /** Only deletion breaks the link. Leaving a tenant or losing access preserves it. */
+  removeTenant: (tenantId: string, options?: { isDeleted: boolean }) => void;
   /** Update a tenant by ID if it exists in the current tenants data. */
   updateTenant: (tenantId: string, data: Partial<TenantResponse>) => void;
   /**
@@ -154,8 +154,17 @@ function TenantsProvider({ children }: Props) {
     setTenants((tenants) => [tenant, ...tenants]);
   }, []);
 
-  const removeTenant = useCallback((tenantId: string) => {
-    setTenants((tenants) => tenants.filter((tenant) => tenant.id !== tenantId));
+  const removeTenant = useCallback<Tenants['removeTenant']>((tenantId, options) => {
+    setTenants((tenants) => {
+      const remaining = tenants.filter((tenant) => tenant.id !== tenantId);
+      if (!isTenantLinkingEnabled || !options?.isDeleted) {
+        return remaining;
+      }
+
+      return remaining.map((tenant) =>
+        tenant.linkedTenant?.id === tenantId ? { ...tenant, linkedTenant: undefined } : tenant
+      );
+    });
   }, []);
 
   const updateTenant = useCallback((tenantId: string, data: Partial<TenantResponse>) => {

@@ -180,6 +180,27 @@ const tenants = {
       'You have view-only access to this tenant. Ask a tenant admin if you need to make changes.',
     hidden: 'Hidden for viewers',
   },
+  linked_tenant: {
+    development: 'Companion development tenant',
+    production: 'Linked production tenant',
+    placeholder: 'Select a development tenant',
+    description: 'A companion development tenant can keep up to 10 test users beyond 90 days.',
+    dev_description: 'This tenant is linked and can keep up to 10 test users beyond 90 days.',
+    free_description: 'Linking a development tenant requires a Pro or Enterprise plan.',
+    link: 'Link tenant',
+    unlink: 'Unlink',
+    no_tenants: 'No tenants available. You must be an admin of an unlinked development tenant.',
+    unlink_title: 'Unlink {{devTenant}} from {{tenant}}?',
+    unlink_warning:
+      'During its next scheduled cleanup, Logto Cloud will delete all user accounts in {{tenant}} that are more than 90 days old.',
+    convert:
+      '{{devTenant}} is the companion development tenant for {{tenant}}. Once the conversion succeeds, the link ends automatically and all users stay in {{devTenant}}.',
+    cancel:
+      'When your subscription ends, the companion development tenant will be unlinked automatically.',
+    delete_dev: 'Deleting this tenant will automatically unlink it from {{tenant}}.',
+    delete_production:
+      'Deleting this tenant will automatically unlink the companion development tenant.',
+  },
   deletion_card: {
     title: 'DELETE',
     tenant_deletion: 'Delete tenant',

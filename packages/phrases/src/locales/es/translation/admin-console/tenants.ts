@@ -187,6 +187,31 @@ const tenants = {
       'Tienes acceso de solo lectura a este inquilino. Pide a un administrador del inquilino si necesitas hacer cambios.',
     hidden: 'Oculto para lectores',
   },
+  linked_tenant: {
+    development: 'Inquilino de desarrollo asociado',
+    production: 'Inquilino de producción vinculado',
+    placeholder: 'Selecciona un inquilino de desarrollo',
+    description:
+      'Puedes conservar hasta 10 usuarios de prueba durante más de 90 días en el inquilino de desarrollo asociado.',
+    dev_description:
+      'Este inquilino está vinculado a uno de producción y puede conservar hasta 10 usuarios de prueba durante más de 90 días.',
+    free_description:
+      'Para vincular un inquilino de desarrollo se necesita un plan Pro o Enterprise.',
+    link: 'Vincular inquilino',
+    unlink: 'Desvincular',
+    no_tenants:
+      'No hay inquilinos disponibles. Debes ser administrador de un inquilino de desarrollo sin vincular.',
+    unlink_title: '¿Desvincular {{devTenant}} de {{tenant}}?',
+    unlink_warning:
+      'En la próxima limpieza programada, Logto Cloud eliminará todas las cuentas de usuario de {{tenant}} que tengan más de 90 días de antigüedad.',
+    convert:
+      '{{devTenant}} es el inquilino de desarrollo asociado a {{tenant}}. Una vez completada la conversión, se desvincularán automáticamente y todos los usuarios permanecerán en {{devTenant}}.',
+    cancel:
+      'Al finalizar tu suscripción, se desvinculará automáticamente el inquilino de desarrollo asociado.',
+    delete_dev: 'Al eliminar este inquilino, se desvinculará automáticamente de {{tenant}}.',
+    delete_production:
+      'Al eliminar este inquilino, se desvinculará automáticamente el inquilino de desarrollo asociado.',
+  },
   deletion_card: {
     title: 'ELIMINAR',
     tenant_deletion: 'Eliminar inquilino',

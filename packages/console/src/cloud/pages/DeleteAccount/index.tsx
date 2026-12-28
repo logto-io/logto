@@ -145,7 +145,7 @@ export default function DeleteAccount() {
         await cloudApi.delete(`/api/tenants/:tenantId`, {
           params: { tenantId: tenant.id },
         });
-        removeTenant(tenant.id);
+        removeTenant(tenant.id, { isDeleted: true });
       }
 
       for (const tenant of tenantsToQuit) {
