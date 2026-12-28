@@ -7,6 +7,7 @@ const security = {
     password_policy: '密碼政策',
     blocklist: '封鎖名單',
     general: '一般',
+    test_identifiers: '測試識別符',
   },
   bot_protection: {
     title: '機器人保護',
@@ -151,6 +152,19 @@ const security = {
     },
   },
 
+  test_identifiers: {
+    description:
+      '為特定的電子郵件地址和電話號碼設定固定驗證碼，例如供應用程式商店審查人員和自動化測試使用。Logto 不會向其傳送訊息。固定驗證碼不能用於 MFA。',
+    warning:
+      '任何知道驗證碼的人都可以登入對應的帳戶。請僅新增為測試而建立的帳戶的識別符，並在不再需要時將其移除。',
+    identifier: '電子郵件地址或含國碼的電話號碼',
+    code: '6 位數驗證碼',
+    expires_at: '到期日（選填）',
+    add: '新增測試識別符',
+    identifier_error: '請輸入有效的電子郵件地址或電話號碼。',
+    duplicate_error: '此識別符已新增。',
+    code_error: '驗證碼必須為 6 位數字。',
+  },
   sentinel_policy: {
     card_title: '識別符鎖定',
     card_description:

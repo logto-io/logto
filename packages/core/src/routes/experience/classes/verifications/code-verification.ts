@@ -110,11 +110,13 @@ abstract class CodeVerification<T extends CodeVerificationType>
    * Instead of session jti,
    * the verification id is used as `interaction_jti` to uniquely identify the passcode record in DB
    * for the current interaction.
+   *
+   * @returns Whether the identifier is a test identifier, which has a fixed code and gets no message.
    */
   async sendVerificationCode(
     payload?: SendPasscodeContextPayload,
     { skipDelivery, onRefused }: SendPasscodeOptions & { skipDelivery?: boolean } = {}
-  ) {
+  ): Promise<{ isTestIdentifier: boolean }> {
     const { createPasscode, sendPasscode } = this.libraries.passcodes;
 
     const verificationCode = await createPasscode(
@@ -125,10 +127,12 @@ abstract class CodeVerification<T extends CodeVerificationType>
     );
 
     if (skipDelivery) {
-      return;
+      return { isTestIdentifier: false };
     }
 
-    await sendPasscode(verificationCode, payload, { onRefused });
+    const { isTestIdentifier } = await sendPasscode(verificationCode, payload, { onRefused });
+
+    return { isTestIdentifier };
   }
 
   /**

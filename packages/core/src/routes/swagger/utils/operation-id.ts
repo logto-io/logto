@@ -123,6 +123,9 @@ export const customRoutes: Readonly<RouteDictionary> = Object.freeze({
   'get /configs/actions/:actionType': 'GetAction',
   'delete /configs/actions/:actionType': 'DeleteAction',
   'post /configs/actions/test': 'TestAction',
+  // Test identifiers
+  'get /configs/test-identifiers': 'GetTestIdentifiersConfig',
+  'put /configs/test-identifiers': 'UpsertTestIdentifiersConfig',
   // CIMD (client ID metadata document)
   'get /configs/cimd': 'GetCimdConfig',
   'patch /configs/cimd': 'UpdateCimdConfig',

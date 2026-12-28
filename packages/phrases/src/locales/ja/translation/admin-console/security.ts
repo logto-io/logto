@@ -7,6 +7,7 @@ const security = {
     password_policy: 'パスワードポリシー',
     blocklist: 'ブロックリスト',
     general: '一般設定',
+    test_identifiers: 'テスト用識別子',
   },
   bot_protection: {
     title: 'ボット保護',
@@ -162,6 +163,19 @@ const security = {
     },
   },
 
+  test_identifiers: {
+    description:
+      'アプリストアの審査担当者や自動テストなどのために、特定のメールアドレスや電話番号に固定の認証コードを設定します。これらの宛先に Logto からメッセージは送信されません。固定コードは MFA では使用できません。',
+    warning:
+      'コードを知っている人は誰でも該当するアカウントにサインインできます。テスト用に作成したアカウントの識別子のみを追加し、不要になったら削除してください。',
+    identifier: 'メールアドレスまたは国番号付きの電話番号',
+    code: '6 桁のコード',
+    expires_at: '有効期限（任意）',
+    add: 'テスト用識別子を追加',
+    identifier_error: '有効なメールアドレスまたは電話番号を入力してください。',
+    duplicate_error: 'この識別子は既に追加されています。',
+    code_error: 'コードは 6 桁の数字で入力してください。',
+  },
   sentinel_policy: {
     card_title: '識別子によるロックアウト',
     card_description:

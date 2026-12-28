@@ -7,6 +7,7 @@ const security = {
     password_policy: 'Password policy',
     blocklist: 'Blocklist',
     general: 'General',
+    test_identifiers: 'Test identifiers',
   },
   bot_protection: {
     title: 'Bot protection',
@@ -163,6 +164,19 @@ const security = {
     },
   },
 
+  test_identifiers: {
+    description:
+      'Set a fixed verification code for specific email addresses and phone numbers, for example for app store reviewers and automated tests. Logto does not send a message to them. Fixed codes are not accepted for MFA.',
+    warning:
+      'Anyone who knows the code can sign in to the matching account. Only add identifiers of accounts created for testing, and remove them when they are no longer needed.',
+    identifier: 'Email address or phone number with country code',
+    code: '6-digit code',
+    expires_at: 'Expiration date (optional)',
+    add: 'Add test identifier',
+    identifier_error: 'Enter a valid email address or phone number.',
+    duplicate_error: 'This identifier has already been added.',
+    code_error: 'The code must be 6 digits.',
+  },
   sentinel_policy: {
     card_title: 'Identifier lockout',
     card_description:

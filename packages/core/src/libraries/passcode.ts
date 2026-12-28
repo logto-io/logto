@@ -27,6 +27,8 @@ import { unknownConsole } from '#src/utils/console.js';
 import { buildAppInsightsTelemetry } from '#src/utils/request.js';
 import { sanitizeError } from '#src/utils/sanitize-error.js';
 
+import { createTestIdentifierLibrary } from './test-identifier.js';
+
 export const passcodeLength = 6;
 const randomCode = customAlphabet('1234567890', passcodeLength);
 
@@ -102,6 +104,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     setPasscodeVerificationReference,
   } = queries.passcodes;
   const { getLogtoConnectors, getMessageConnector } = connectorLibrary;
+  const { findFixedCode, hasFixedCode } = createTestIdentifierLibrary(queries);
 
   /**
    * Get the limits of a passcode without a verification reference. If the enabled SMS connector is
@@ -189,11 +192,16 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
       await deletePasscodesByIds(passcodes.map(({ id }) => id));
     }
 
+    const code = skipCode
+      ? null
+      : ((await findFixedCode(type, 'email' in payload ? payload.email : payload.phone)) ??
+        randomCode());
+
     return insertPasscode({
       id: nanoid(),
       interactionJti: jti,
       type,
-      code: skipCode ? null : randomCode(),
+      code,
       ...payload,
     });
   };
@@ -219,6 +227,11 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     const connector = await getMessageConnector(expectType);
     const { dbEntry, metadata } = connector;
 
+    // Keep the local code and skip delivery, even if the connector is managed.
+    if (await hasFixedCode(passcode, emailOrPhone)) {
+      return { dbEntry, metadata, response: undefined, isTestIdentifier: true };
+    }
+
     const { ip, ...payloadContext } = contextPayload ?? {};
     const message = { to: emailOrPhone, type: templateType, ...(ip && { ip }) };
 
@@ -235,7 +248,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
         return result;
       }, options);
 
-      return { dbEntry, metadata, response };
+      return { dbEntry, metadata, response, isTestIdentifier: false };
     }
 
     if (!('sendMessage' in connector)) {
@@ -250,7 +263,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
       },
     });
 
-    return { dbEntry, metadata, response };
+    return { dbEntry, metadata, response, isTestIdentifier: false };
   };
 
   // eslint-disable-next-line complexity

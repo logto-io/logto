@@ -1,6 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { safeLazy } from 'react-safe-lazy';
 
+import { isDevFeaturesEnabled } from '@/consts/env';
 import Security, { PasswordPolicy } from '@/pages/Security';
 import { SecurityTabs } from '@/pages/Security/types';
 
@@ -34,5 +35,14 @@ export const security: ConsoleRoute = {
       path: SecurityTabs.Blocklist,
       element: <Security tab={SecurityTabs.Blocklist} />,
     },
+    // Test identifiers
+    ...(isDevFeaturesEnabled
+      ? [
+          {
+            path: SecurityTabs.TestIdentifiers,
+            element: <Security tab={SecurityTabs.TestIdentifiers} />,
+          },
+        ]
+      : []),
   ],
 };

@@ -46,8 +46,7 @@ const mockLogtoConfigs = {
 };
 
 describe('sendCode parameter passing', () => {
-  // To make a void callable function/method
-  const mockSendVerificationCode = jest.fn().mockImplementation(resolveVoid);
+  const mockSendVerificationCode = jest.fn().mockResolvedValue({ isTestIdentifier: false });
 
   const mockCodeVerification = {
     id: 'helper-test-verification-id',
@@ -81,7 +80,7 @@ describe('sendCode parameter passing', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
-    mockSendVerificationCode.mockImplementation(resolveVoid);
+    mockSendVerificationCode.mockResolvedValue({ isTestIdentifier: false });
     mockExperienceInteraction.save.mockImplementation(resolveVoid);
     mockBuildVerificationCodeContext.mockResolvedValue({});
     // Restore the default: registration is enabled, so sign-in delivery is not suppressed.
@@ -119,6 +118,31 @@ describe('sendCode parameter passing', () => {
       })
     );
   });
+
+  it.each([true, false])(
+    'should mark the audit log only for a test identifier (%p)',
+    async (isTestIdentifier) => {
+      mockSendVerificationCode.mockResolvedValueOnce({ isTestIdentifier });
+      const append = jest.fn();
+      const ctx = {
+        request: {},
+        createLog: jest.fn(() => ({ append })),
+        experienceInteraction: mockExperienceInteraction,
+      };
+
+      await sendCode({
+        identifier: { type: SignInIdentifier.Phone, value: '16502530000' },
+        createVerificationRecord: () => mockCodeVerification,
+        libraries: { passcodes: mockPasscodeLibrary } as unknown as Libraries,
+        queries: mockQueries,
+        ctx: ctx as unknown as ExperienceInteractionRouterContext,
+      });
+
+      expect(append.mock.calls.flat().some((entry) => 'isTestIdentifier' in entry)).toBe(
+        isTestIdentifier
+      );
+    }
+  );
 
   it('should skip delivery for forgot-password with non-existing email user', async () => {
     const mockQueriesNoUser = {

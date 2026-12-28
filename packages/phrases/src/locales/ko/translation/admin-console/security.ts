@@ -7,6 +7,7 @@ const security = {
     password_policy: '비밀번호 정책',
     blocklist: '차단 목록',
     general: '일반',
+    test_identifiers: '테스트 식별자',
   },
   bot_protection: {
     title: '봇 보호',
@@ -158,6 +159,19 @@ const security = {
     },
   },
 
+  test_identifiers: {
+    description:
+      '앱 스토어 심사자나 자동화 테스트 등을 위해 특정 이메일 주소와 전화번호에 고정 인증 코드를 설정하세요. Logto는 해당 대상에게 메시지를 보내지 않아요. 고정 코드는 MFA에 사용할 수 없어요.',
+    warning:
+      '코드를 아는 사람은 누구나 해당 계정에 로그인할 수 있어요. 테스트용으로 만든 계정의 식별자만 추가하고, 더 이상 필요하지 않으면 삭제하세요.',
+    identifier: '이메일 주소 또는 국가 코드를 포함한 전화번호',
+    code: '6자리 코드',
+    expires_at: '만료일 (선택 사항)',
+    add: '테스트 식별자 추가',
+    identifier_error: '유효한 이메일 주소 또는 전화번호를 입력하세요.',
+    duplicate_error: '이미 추가된 식별자예요.',
+    code_error: '코드는 숫자 6자리여야 해요.',
+  },
   sentinel_policy: {
     card_title: '식별자 잠금',
     card_description:

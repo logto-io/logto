@@ -176,6 +176,9 @@ const expectedRouteScopes: Readonly<
   'DELETE /configs/actions/:actionType': All,
   'GET /configs/cimd': ReadTenantSettings,
   'PATCH /configs/cimd': All,
+  // The response contains fixed verification codes, so reading it is not a read-only scope.
+  'GET /configs/test-identifiers': All,
+  'PUT /configs/test-identifiers': All,
   'GET /configs/demo-apps': ReadTenantSettings,
   'PUT /configs/demo-apps': All,
   'GET /configs/id-token': ReadTenantSettings,

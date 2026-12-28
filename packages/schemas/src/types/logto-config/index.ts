@@ -1,4 +1,4 @@
-import { extendedIdTokenClaims } from '@logto/core-kit';
+import { emailRegEx, extendedIdTokenClaims, phoneRegEx } from '@logto/core-kit';
 import { type Nullable, type Optional } from '@silverhand/essentials';
 import type { ZodType } from 'zod';
 import { z } from 'zod';
@@ -215,6 +215,27 @@ export type CimdConfig = z.infer<typeof cimdConfigGuard>;
 /** Applied when the `cimd` row is absent: the feature is opt-in per tenant. */
 export const defaultCimdConfig = Object.freeze({ enabled: false } satisfies CimdConfig);
 
+/* --- Test identifiers config --- */
+const testIdentifierBaseGuard = z.object({
+  /** The fixed verification code. It has the same format as a generated one. */
+  code: z.string().regex(/^\d{6}$/),
+  /** The Unix time in milliseconds after which the fixed code is no longer used. */
+  expiresAt: z.number().int().positive().optional(),
+});
+
+export const testIdentifierGuard = z.union([
+  testIdentifierBaseGuard.extend({ email: z.string().regex(emailRegEx) }),
+  testIdentifierBaseGuard.extend({ phone: z.string().regex(phoneRegEx) }),
+]);
+export type TestIdentifier = z.infer<typeof testIdentifierGuard>;
+
+/**
+ * Emails and phone numbers that use a fixed verification code and never receive a message.
+ * The codes are credentials: do not expose this config in any public API.
+ */
+export const testIdentifiersConfigGuard = z.object({ identifiers: testIdentifierGuard.array() });
+export type TestIdentifiersConfig = z.infer<typeof testIdentifiersConfigGuard>;
+
 export enum LogtoTenantConfigKey {
   AdminConsole = 'adminConsole',
   CloudConnection = 'cloudConnection',
@@ -232,6 +253,8 @@ export enum LogtoTenantConfigKey {
   Cimd = 'cimd',
   /** Built-in live preview and device flow demo. */
   DemoApps = 'demoApps',
+  /** Emails and phone numbers with a fixed verification code. */
+  TestIdentifiers = 'testIdentifiers',
 }
 export type LogtoTenantConfigType = {
   [LogtoTenantConfigKey.AdminConsole]: AdminConsoleData;
@@ -243,6 +266,7 @@ export type LogtoTenantConfigType = {
   [LogtoTenantConfigKey.MessageRateLimitOverride]: MessageRateLimitOverride;
   [LogtoTenantConfigKey.DemoApps]: DemoAppsConfig;
   [LogtoTenantConfigKey.Cimd]: CimdConfig;
+  [LogtoTenantConfigKey.TestIdentifiers]: TestIdentifiersConfig;
 };
 
 export const logtoTenantConfigGuard: Readonly<{
@@ -257,6 +281,7 @@ export const logtoTenantConfigGuard: Readonly<{
   [LogtoTenantConfigKey.MessageRateLimitOverride]: messageRateLimitOverrideGuard,
   [LogtoTenantConfigKey.DemoApps]: demoAppsConfigGuard,
   [LogtoTenantConfigKey.Cimd]: cimdConfigGuard,
+  [LogtoTenantConfigKey.TestIdentifiers]: testIdentifiersConfigGuard,
 });
 
 /* --- Summary --- */
