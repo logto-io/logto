@@ -24,6 +24,7 @@ describe('SmartInputField Component', () => {
     defaultValue?: string;
     defaultType?: IdentifierInputType;
     enabledTypes?: IdentifierInputType[];
+    allowedCountryCallingCodes?: readonly string[];
   }) =>
     render(
       <MemoryRouter>
@@ -159,6 +160,35 @@ describe('SmartInputField Component', () => {
       expect(onChange).toHaveBeenLastCalledWith({
         type: SignInIdentifier.Phone,
         value: `${defaultCountryCallingCode}7`,
+      });
+    });
+
+    test('filters country codes and uses the first allowed code as default', () => {
+      const { getByText, queryByText } = renderInputField({
+        enabledTypes: [SignInIdentifier.Phone],
+        allowedCountryCallingCodes: ['86', '852'],
+      });
+
+      expect(getByText('+86')).not.toBeNull();
+      fireEvent.click(getByText('+86'));
+      expect(queryByText('+852')).not.toBeNull();
+      expect(queryByText('+1')).toBeNull();
+    });
+
+    test('keeps a pasted disallowed code visible in the input', () => {
+      const { container, getByText } = renderInputField({
+        enabledTypes: [SignInIdentifier.Phone],
+        allowedCountryCallingCodes: ['86'],
+      });
+      const input = container.querySelector('input');
+      assert(input, new Error('input should not be null'));
+
+      fireEvent.change(input, { target: { value: '+14155550100' } });
+
+      expect(getByText('+1')).not.toBeNull();
+      expect(onChange).toHaveBeenLastCalledWith({
+        type: SignInIdentifier.Phone,
+        value: '14155550100',
       });
     });
 

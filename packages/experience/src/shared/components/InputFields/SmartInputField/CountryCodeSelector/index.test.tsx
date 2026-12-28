@@ -15,4 +15,10 @@ describe('<CountryCodeSelector />', () => {
 
     expect(document.querySelector('input[name="country-code-search"]')).not.toBeNull();
   });
+
+  it('uses the first allowed code as the default', () => {
+    const { getByRole } = render(<CountryCodeSelector allowedCountryCallingCodes={['86']} />);
+
+    expect(getByRole('button', { name: '+86' })).toBeTruthy();
+  });
 });

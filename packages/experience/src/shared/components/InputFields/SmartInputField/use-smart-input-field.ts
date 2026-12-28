@@ -27,9 +27,10 @@ export type IdentifierInputValue = {
 type Props = {
   defaultValue?: string;
   enabledTypes: IdentifierInputType[];
+  allowedCountryCallingCodes?: readonly string[];
 };
 
-const useSmartInputField = ({ defaultValue, enabledTypes }: Props) => {
+const useSmartInputField = ({ defaultValue, enabledTypes, allowedCountryCallingCodes }: Props) => {
   const enabledTypeSet = useMemo(() => new Set(enabledTypes), [enabledTypes]);
 
   // Parse default type from enabled types and default value
@@ -47,7 +48,7 @@ const useSmartInputField = ({ defaultValue, enabledTypes }: Props) => {
   const [currentType, setCurrentType] = useState(defaultType);
 
   const [countryCode, setCountryCode] = useState<string>(
-    defaultCountryCode ?? getDefaultCountryCallingCode()
+    defaultCountryCode ?? getDefaultCountryCallingCode(allowedCountryCallingCodes)
   );
 
   const [inputValue, setInputValue] = useState<string>(defaultInputValue ?? '');
