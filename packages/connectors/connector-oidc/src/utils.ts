@@ -1,5 +1,9 @@
+import { yes } from '@silverhand/essentials';
+
 import { ConnectorError, ConnectorErrorCodes, parseJson } from '@logto/connector-kit';
 import { requestTokenEndpoint } from '@logto/connector-oauth';
+import { PhoneNumberParser } from '@logto/shared/universal';
+import { type JWTPayload } from 'jose';
 import { type KyResponse } from 'ky';
 
 import type { AccessTokenResponse, OidcConnectorConfig } from './types.js';
@@ -86,4 +90,28 @@ export const getAccessTokenByRefreshToken = async (
   });
 
   return accessTokenResponseHandler(tokenResponse);
+};
+
+/**
+ * Get the verified phone number from the standard claims `phone_number` and `phone_number_verified`,
+ * in the digits-only format Logto stores.
+ *
+ * These claims are optional, so a missing, unverified or malformed value never fails the sign-in.
+ *
+ * @param options.fallback The verified value of the non-standard claim `phone`, which some providers use.
+ * @see https://openid.net/specs/openid-connect-core-1_0.html#StandardClaims
+ */
+export const getVerifiedPhone = (
+  { phone_number: phoneNumber, phone_number_verified: isVerified }: JWTPayload,
+  { acceptStringTypedBoolean, fallback }: { acceptStringTypedBoolean: boolean; fallback?: string }
+): string | undefined => {
+  const isPhoneVerified =
+    isVerified === true ||
+    (acceptStringTypedBoolean && typeof isVerified === 'string' && yes(isVerified));
+
+  if (!isPhoneVerified || typeof phoneNumber !== 'string') {
+    return fallback;
+  }
+
+  return new PhoneNumberParser(phoneNumber).internationalNumber ?? fallback;
 };

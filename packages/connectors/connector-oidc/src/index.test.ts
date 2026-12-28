@@ -15,6 +15,29 @@ vi.mock('jose', () => ({
 
 const { default: createConnector } = await import('./index.js');
 
+const getUserInfoByClaims = async (
+  claims: Record<string, unknown>,
+  config: Record<string, unknown> = {}
+) => {
+  jwtVerify.mockResolvedValueOnce({ payload: { sub: 'userId', nonce: 'nonce', ...claims } });
+  const tokenEndpointUrl = new URL(mockConfig.tokenEndpoint);
+  nock(tokenEndpointUrl.origin).post(tokenEndpointUrl.pathname).query(true).reply(200, {
+    id_token: 'id_token',
+    access_token: 'access_token',
+  });
+  const connector = await createConnector({
+    getConfig: vi.fn().mockResolvedValue({ ...mockConfig, ...config }),
+  });
+
+  return connector.getUserInfo(
+    { code: 'code' },
+    vi.fn().mockResolvedValueOnce({
+      nonce: 'nonce',
+      redirectUri: 'http://localhost:3001/callback',
+    })
+  );
+};
+
 describe('getAuthorizationUri', () => {
   afterEach(() => {
     vi.clearAllMocks();
@@ -94,6 +117,51 @@ describe('getUserInfo', () => {
       })
     );
     expect(userInfo).toMatchObject({ id: userId, rawData: { sub: userId, nonce: 'nonce' } });
+  });
+
+  describe('phone', () => {
+    it.each(['+1 (425) 555-1212', '+14255551212', '14255551212'])(
+      'should read the verified standard claim `phone_number` (%s)',
+      async (phoneNumber) => {
+        const userInfo = await getUserInfoByClaims({
+          phone_number: phoneNumber,
+          phone_number_verified: true,
+        });
+
+        expect(userInfo.phone).toBe('14255551212');
+      }
+    );
+
+    it('should accept a string-typed `phone_number_verified` when configured', async () => {
+      const claims = { phone_number: '+14255551212', phone_number_verified: 'true' };
+
+      await expect(
+        getUserInfoByClaims(claims, { acceptStringTypedBooleanClaims: true })
+      ).resolves.toHaveProperty('phone', '14255551212');
+    });
+
+    it.each([
+      { phone_number: '+14255551212', phone_number_verified: false },
+      { phone_number: '+14255551212' },
+      // The verified flag of one claim must not vouch for the other
+      { phone_number: '+14255551212', phone_verified: true },
+      { phone: '14255551212', phone_number_verified: true },
+      { phone_number: 'not a phone number', phone_number_verified: true },
+      // Malformed claims are ignored instead of failing the sign-in
+      { phone_number: '+14255551212', phone_number_verified: 'true' },
+      { phone_number: 14_255_551_212, phone_number_verified: true },
+    ])('should not return an unverified or invalid phone (%j)', async (claims) => {
+      const userInfo = await getUserInfoByClaims(claims);
+
+      expect(userInfo.id).toBe('userId');
+      expect(userInfo.phone).toBeUndefined();
+    });
+
+    it('should keep reading the non-standard claim `phone`', async () => {
+      const userInfo = await getUserInfoByClaims({ phone: '14255551212', phone_verified: true });
+
+      expect(userInfo.phone).toBe('14255551212');
+    });
   });
 });
 
