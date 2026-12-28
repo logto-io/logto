@@ -5,11 +5,19 @@ import { getCountries, getCountryCallingCode } from 'libphonenumber-js/mobile';
 
 export const fallbackCountryCode = 'US';
 
+/**
+ * Default countries for languages whose code is not the code of a country where the language is
+ * mainly spoken, e.g. `ar` is Arabic, but `AR` is Argentina. The countries follow the CLDR likely
+ * subtags.
+ */
 export const countryCallingCodeMap: Record<string, CountryCode> = {
-  zh: 'CN',
+  ar: 'EG',
+  cs: 'CZ',
   en: 'US',
   ja: 'JP',
   ko: 'KR',
+  sv: 'SE',
+  zh: 'CN',
 };
 
 export const isValidCountryCode = (countryCode: string): countryCode is CountryCode => {
@@ -34,13 +42,19 @@ export const getDefaultCountryCode = (): CountryCode => {
     return countryCode;
   }
 
+  const mappedCountryCode = languageCode && countryCallingCodeMap[languageCode];
+
+  if (mappedCountryCode) {
+    return mappedCountryCode;
+  }
+
   const upperCaseLanguageCode = languageCode?.toUpperCase();
 
   if (upperCaseLanguageCode && isValidCountryCode(upperCaseLanguageCode)) {
     return upperCaseLanguageCode;
   }
 
-  return countryCallingCodeMap[language] ?? fallbackCountryCode;
+  return fallbackCountryCode;
 };
 
 export const getDefaultCountryCallingCode = () => getCountryCallingCode(getDefaultCountryCode());
