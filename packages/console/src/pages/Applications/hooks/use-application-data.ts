@@ -1,5 +1,6 @@
 import { type Optional } from '@silverhand/essentials';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { type NavigateOptions } from 'react-router-dom';
 import useSWR from 'swr';
 
 import { defaultPageSize } from '@/consts';
@@ -71,8 +72,8 @@ const useApplicationsData = (isThirdParty = false) => {
   const thirdPartyApplicationPage = isThirdParty ? page : lastThirdPartyPage;
 
   const updatePagination = useCallback(
-    (page: number) => {
-      updateSearchParameters({ page });
+    (page: number, options?: NavigateOptions) => {
+      updateSearchParameters({ page }, options);
     },
     [updateSearchParameters]
   );

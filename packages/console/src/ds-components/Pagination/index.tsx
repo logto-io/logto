@@ -18,7 +18,8 @@ export type Props = {
   readonly pageSize: number;
   readonly className?: string;
   readonly mode?: 'normal' | 'pico';
-  readonly onChange?: (pageIndex: number) => void;
+  /** `replace` is set when the page is corrected automatically, so it adds no browser history entry. */
+  readonly onChange?: (pageIndex: number, options?: { replace?: boolean }) => void;
   /**
    * When `true`, `totalCount` is a lower bound (server short-circuited at a cap).
    * Renders Prev/Next only — the numbered jumper and position label are hidden.

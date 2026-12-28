@@ -198,8 +198,8 @@ function AuditLogTable({ applicationId, userId, className }: Props) {
         totalCount,
         isTotalCountCapped,
         pageSize,
-        onChange: (page) => {
-          updateSearchParameters({ page });
+        onChange: (page, options) => {
+          updateSearchParameters({ page }, options);
         },
       }}
       isLoading={isLoading}
