@@ -10,9 +10,9 @@ export const parseQueryParameters = (parameters: string | URLSearchParams) => {
   const searchParameters =
     parameters instanceof URLSearchParams ? parameters : new URLSearchParams(parameters);
 
-  const result = Object.fromEntries(
-    [...searchParameters.entries()].map(([key, value]) => [key, decodeURIComponent(value)])
-  );
+  // `URLSearchParams` has already decoded the values. Decoding them again would throw on a literal
+  // `%` and corrupt values that contain a percent-encoded sequence.
+  const result = Object.fromEntries(searchParameters.entries());
 
   if (logtoGoogleOneTapCookie) {
     // eslint-disable-next-line @silverhand/fp/no-mutation

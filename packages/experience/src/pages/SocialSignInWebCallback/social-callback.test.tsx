@@ -149,6 +149,31 @@ describe('SocialCallbackPage — social sign-in', () => {
       });
     });
 
+    it('should pass an authorization code containing a percent sign through unchanged', async () => {
+      const code = '4/0Ab%zz%2B';
+      const state = generateState();
+      storeState(state, connectorId);
+
+      mockUseSearchParameters.mockReturnValue([new URLSearchParams({ state, code }), jest.fn()]);
+
+      renderWithPageContext(
+        <SettingsProvider>
+          <UserInteractionContextProvider>
+            <Routes>
+              <Route path="/callback/social/:connectorId" element={<SocialCallback />} />
+            </Routes>
+          </UserInteractionContextProvider>
+        </SettingsProvider>,
+        { initialEntries: [`/callback/social/${connectorId}`] }
+      );
+
+      await waitFor(() => {
+        expect(mockedVerifySocialVerification.mock.calls[0]?.[1].connectorData).toMatchObject({
+          code,
+        });
+      });
+    });
+
     it('continues with an already verified wallet identity without re-verifying', async () => {
       mockUseSearchParameters.mockReturnValue([new URLSearchParams('siwe_callback=1'), jest.fn()]);
 
