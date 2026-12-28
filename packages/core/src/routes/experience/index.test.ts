@@ -33,6 +33,7 @@ import {
   mockUserTotpMfaVerification,
   mockUserWebAuthnMfaVerification,
 } from '#src/__mocks__/user.js';
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
@@ -2506,6 +2507,56 @@ describe('GET /experience/interaction/direct-sign-in', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({});
+  });
+});
+
+describe('phone country code allowlist', () => {
+  const originalAllowlist = EnvSet.values.phoneCountryCodeAllowlist;
+
+  afterEach(() => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', originalAllowlist);
+    resetDevFeaturesEnabled();
+  });
+
+  it('rejects a raw phone identifier outside the allowlist with 422', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86']);
+    const { requester } = createRequesterWithMocks();
+
+    const response = await requester.post('/experience/verification/verification-code').send({
+      identifier: { type: SignInIdentifier.Phone, value: '14155550100' },
+      interactionEvent: InteractionEvent.SignIn,
+    });
+
+    expect(response.status).toBe(422);
+    expect(response.body).toMatchObject({ code: 'verification_code.phone_number_not_allowed' });
+  });
+
+  it('rejects a subject-bound MFA phone outside the allowlist with 422', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86']);
+    const { requester } = createRequesterWithMocks({
+      user: {
+        ...mockUser,
+        primaryPhone: '14155550100',
+        mfaVerifications: [
+          {
+            id: 'phone-mfa',
+            type: MfaFactor.PhoneVerificationCode,
+            createdAt: new Date().toISOString(),
+          },
+        ],
+      },
+      mfa: {
+        policy: MfaPolicy.PromptAtSignInAndSignUp,
+        factors: [MfaFactor.PhoneVerificationCode],
+      },
+    });
+
+    const response = await requester
+      .post('/experience/verification/mfa-verification-code')
+      .send({ identifierType: SignInIdentifier.Phone });
+
+    expect(response.status).toBe(422);
+    expect(response.body).toMatchObject({ code: 'verification_code.phone_number_not_allowed' });
   });
 });
 /* eslint-enable max-lines */

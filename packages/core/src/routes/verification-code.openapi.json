@@ -16,6 +16,9 @@
           },
           "400": {
             "description": "Bad request. The payload may be invalid."
+          },
+          "422": {
+            "description": "The phone number's country calling code is not allowed to receive verification codes (`verification_code.phone_number_not_allowed`)."
           }
         }
       }

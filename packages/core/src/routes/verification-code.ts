@@ -26,7 +26,7 @@ export default function verificationCodeRoutes<T extends ManagementApiRouter>(
     koaManagementApiPermission(ManagementApiScope.CreateVerificationCodes),
     koaGuard({
       body: requestVerificationCodePayloadGuard,
-      status: [204, 400, 429, 501],
+      status: [204, 400, 422, 429, 501],
     }),
     async (ctx, next) => {
       const recipient = 'email' in ctx.guard.body ? ctx.guard.body.email : ctx.guard.body.phone;

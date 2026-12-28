@@ -221,7 +221,7 @@ export default function verificationCodeRoutes<T extends ExperienceInteractionRo
         verificationId: z.string(),
       }),
       // 429: rate limited; 501: connector not found
-      status: [200, 400, 404, 429, 501],
+      status: [200, 400, 404, 422, 429, 501],
     }),
     async (ctx, next) => {
       const { identifierType } = ctx.guard.body;
