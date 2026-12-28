@@ -102,8 +102,8 @@ export const defaultLogtoSku: LogtoSkuResponse = {
 export const defaultSubscriptionQuota: SubscriptionQuota = {
   mauLimit: 50_000,
   tokenLimit: 500_000,
-  hostedEmailLimit: 100_000,
-  hostedEmailDailyLimit: 10_000,
+  hostedEmailLimit: 10_000,
+  hostedEmailDailyLimit: 1000,
   applicationsLimit: 3,
   machineToMachineLimit: 1,
   resourcesLimit: 1,

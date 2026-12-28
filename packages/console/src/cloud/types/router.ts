@@ -7,6 +7,7 @@ import {
   type userStripeCustomersRouter,
   type userSubscriptionsRouter,
 } from '@logto/cloud/routes';
+import { type Nullable } from '@silverhand/essentials';
 import { type GuardedPayload, type GuardedResponse, type RouterRoutes } from '@withtyped/client';
 
 type GetRoutes = RouterRoutes<typeof router>['get'];
@@ -38,6 +39,16 @@ export type TenantEmailLog = TenantEmailLogsResponse['logs'][number];
 export type GetArrayElementType<T> = T extends Array<infer U> ? U : never;
 
 export type Subscription = GuardedResponse<GetRoutes['/api/tenants/:tenantId/subscription']>;
+
+// Older Cloud responses omit the billing fields and enforcement mode.
+export type HostedEmailUsage = GuardedResponse<
+  GetRoutes['/api/tenants/:tenantId/subscription/hosted-email-usage']
+> & {
+  mode?: 'count-only' | 'billing' | 'hard-cap';
+  billingStartsAt?: Nullable<string>;
+  overageRateMicroUsd?: number;
+  overageCostMicroUsd?: number;
+};
 
 /**
  * A billing Customer linked to the current user. `name` and `email` are `null` when the Stripe

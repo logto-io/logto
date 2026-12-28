@@ -129,7 +129,7 @@ function ConnectorContent({ isDeleted, connectorData, onConnectorUpdated }: Prop
     if (isCloud && isEmailServiceConnector && currentTenantId) {
       void mutate(getHostedEmailUsageKey(currentTenantId));
     }
-    if (isSmsServiceConnector && currentTenantId) {
+    if ((isSmsServiceConnector || isEmailServiceConnector) && currentTenantId) {
       void mutate(getMessagingWalletKey(currentTenantId));
     }
     if (connectorData.usage !== undefined) {
