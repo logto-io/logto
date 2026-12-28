@@ -265,6 +265,7 @@ it('retries a failed user consent deletion even with no grants left', async () =
   deleteUserConsent.mockRejectedValueOnce(new Error('Consent storage unavailable'));
   const request = buildRequester();
   const response = await request.delete(applicationPath).expect(500);
+  expect(response.body).toHaveProperty('code', 'oidc.failed_to_revoke_grant');
   expect(response.body).toHaveProperty('data.details.failedSteps', ['userConsent']);
   await request.delete(applicationPath).expect(204);
   expect(deleteUserConsent).toHaveBeenCalledTimes(2);
@@ -273,12 +274,13 @@ it('retries a failed user consent deletion even with no grants left', async () =
 it('rescans sessions after a failed write even when the last grant is gone', async () => {
   const phone = { sessionUid: 'session-phone', grantId: 'grant-taskboard-phone' };
   findGrants.mockResolvedValueOnce([taskBoardGrant(phone.grantId)]);
-  findAuthorizations.mockResolvedValueOnce([phone]).mockResolvedValueOnce([phone]);
+  findAuthorizations.mockResolvedValueOnce([phone]);
   removeAuthorization.mockRejectedValueOnce(new Error('Phone unavailable'));
 
   const request = buildRequester();
   const response = await request.delete(applicationPath).expect(500);
   expect(response.body).toMatchObject({
+    code: 'oidc.failed_to_cleanup_session_authorization',
     data: {
       details: {
         revokedGrantIds: [phone.grantId],
@@ -286,6 +288,8 @@ it('rescans sessions after a failed write even when the last grant is gone', asy
       },
     },
   });
+
+  findAuthorizations.mockResolvedValueOnce([phone]);
   await request.delete(applicationPath).expect(204);
   expect(destroyGrant).toHaveBeenCalledTimes(1);
   expect(removeAuthorization).toHaveBeenCalledTimes(2);
@@ -296,6 +300,7 @@ it('keeps user consent but clears organization consent if grant and session look
   findGrants.mockRejectedValueOnce(new Error('Grant lookup failed'));
   findAuthorizations.mockRejectedValueOnce(new Error('Session lookup failed'));
   const response = await buildRequester().delete(applicationPath).expect(500);
+  expect(response.body).toHaveProperty('code', 'oidc.failed_to_revoke_grant');
   expect(response.body).toHaveProperty('data.details.failedSteps', ['grants', 'sessions']);
   expect(deleteAllConsents).toHaveBeenCalledTimes(1);
   expect(deleteUserConsent).not.toHaveBeenCalled();

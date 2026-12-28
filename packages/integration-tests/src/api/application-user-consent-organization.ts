@@ -2,6 +2,9 @@ import { type Organization } from '@logto/schemas';
 
 import { authedAdminApi } from './api.js';
 
+export const deleteApplicationUserConsent = async (applicationId: string, userId: string) =>
+  authedAdminApi.delete(`applications/${applicationId}/users/${userId}/consent`);
+
 export const postApplicationUserConsentOrganization = async (
   applicationId: string,
   userId: string,
