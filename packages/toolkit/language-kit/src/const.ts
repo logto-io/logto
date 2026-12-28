@@ -104,6 +104,7 @@ export const languages = Object.freeze({
   'sl-SI': 'Slovenščina',
   'sn-ZW': 'Shona',
   'sq-AL': 'Shqip',
+  'sr-ME': 'Crnogorski',
   'sr-RS': 'Српски',
   sv: 'Svenska',
   'sv-SE': 'Svenska',

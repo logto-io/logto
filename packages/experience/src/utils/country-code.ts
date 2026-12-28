@@ -24,11 +24,32 @@ export const isValidCountryCode = (countryCode: string): countryCode is CountryC
   }
 };
 
+/**
+ * Languages whose built-in locale is also shown to users from other regions (e.g. `sr-ME` for an
+ * `sr-RS` browser). For these, the browser region takes precedence over the page language region.
+ */
+const browserRegionLanguages = Object.freeze(['sr']);
+
+/** Get the region of the first browser language matching the given language, e.g. `sr-Latn-RS` -> `RS`. */
+const getBrowserRegion = (languageCode: string) =>
+  navigator.languages
+    .find((tag) => tag.startsWith(`${languageCode}-`))
+    ?.split('-')
+    .at(-1);
+
 export const getDefaultCountryCode = (): CountryCode => {
   const { language } = i18next;
 
   // Extract the country code from language tag suffix
   const [languageCode, countryCode] = language.split('-');
+
+  if (languageCode && browserRegionLanguages.includes(languageCode)) {
+    const browserRegion = getBrowserRegion(languageCode);
+
+    if (browserRegion && isValidCountryCode(browserRegion)) {
+      return browserRegion;
+    }
+  }
 
   if (countryCode && isValidCountryCode(countryCode)) {
     return countryCode;
