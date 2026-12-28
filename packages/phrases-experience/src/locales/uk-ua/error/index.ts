@@ -18,6 +18,7 @@ const error = {
   username_underscore_not_allowed: 'Підкреслення не дозволено в іменах користувачів.',
   invalid_email: 'Недійсна електронна пошта',
   invalid_phone: 'Недійсний номер телефону',
+  phone_number_not_allowed: 'Цей номер телефону не може отримувати коди підтвердження.',
   passwords_do_not_match: 'Паролі не збігаються. Будь ласка, спробуйте ще раз.',
   invalid_passcode: 'Недійсний код підтвердження.',
   device_code_required: 'Необхідно вказати код.',

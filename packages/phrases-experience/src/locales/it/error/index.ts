@@ -19,6 +19,8 @@ const error = {
   username_underscore_not_allowed: 'Gli underscore non sono consentiti negli username.',
   invalid_email: "L'email non è valida",
   invalid_phone: 'Il numero di telefono non è valido',
+  phone_number_not_allowed:
+    'Questo numero di telefono non è autorizzato a ricevere codici di verifica.',
   passwords_do_not_match: 'Le password non corrispondono. Per favore prova di nuovo.',
   invalid_passcode: 'Il codice di verifica non è valido.',
   device_code_required: 'Il codice è richiesto.',

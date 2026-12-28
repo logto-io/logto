@@ -18,6 +18,7 @@ const error = {
   username_underscore_not_allowed: '사용자 이름에는 밑줄 문자가 허용되지 않아요.',
   invalid_email: '이메일이 유효하지 않아요.',
   invalid_phone: '휴대전화번호가 유효하지 않아요.',
+  phone_number_not_allowed: '이 전화번호는 인증 코드를 받을 수 없습니다.',
   passwords_do_not_match: '비밀번호가 일치하지 않아요.',
   invalid_passcode: '비밀번호가 유효하지 않아요.',
   device_code_required: '코드는 필수예요.',

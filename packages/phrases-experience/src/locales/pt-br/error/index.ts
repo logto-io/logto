@@ -19,6 +19,8 @@ const error = {
   username_underscore_not_allowed: 'Sublinhados não são permitidos em nomes de usuário.',
   invalid_email: 'O e-mail é inválido',
   invalid_phone: 'O número de telefone é inválido',
+  phone_number_not_allowed:
+    'Este número de telefone não tem permissão para receber códigos de verificação.',
   passwords_do_not_match: 'Suas senhas não correspondem.',
   invalid_passcode: 'O código de verificação é inválido.',
   device_code_required: 'O código é obrigatório.',

@@ -19,6 +19,7 @@ const error = {
   username_underscore_not_allowed: 'Kullanıcı adlarında alt çizgilere izin verilmiyor.',
   invalid_email: 'E-posta adresi geçersiz',
   invalid_phone: 'Telefon numarası geçersiz',
+  phone_number_not_allowed: 'Bu telefon numarasının doğrulama kodu almasına izin verilmiyor.',
   passwords_do_not_match: 'Şifreler eşleşmiyor',
   invalid_passcode: 'Doğrulama kodu geçersiz.',
   device_code_required: 'Kod gerekli.',

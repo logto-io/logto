@@ -18,6 +18,7 @@ const error = {
   username_underscore_not_allowed: '用戶名不允許使用下劃線。',
   invalid_email: '無效的電子郵件',
   invalid_phone: '無效的手機號碼',
+  phone_number_not_allowed: '此手機號碼不允許接收驗證碼。',
   passwords_do_not_match: '兩次輸入的密碼不一致。',
   invalid_passcode: '無效的驗證碼。',
   device_code_required: '請輸入代碼。',

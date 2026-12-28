@@ -20,6 +20,7 @@ const error = {
   username_underscore_not_allowed: 'ユーザー名にアンダースコアは使用できません。',
   invalid_email: 'メールアドレスが無効です',
   invalid_phone: '電話番号が無効です',
+  phone_number_not_allowed: 'この電話番号は認証コードを受信できません。',
   passwords_do_not_match: 'パスワードが一致しません。もう一度お試しください。',
   invalid_passcode: '検証コードが無効です。',
   device_code_required: 'コードが必要です。',

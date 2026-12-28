@@ -18,6 +18,7 @@ const error = {
   username_underscore_not_allowed: 'ไม่อนุญาตให้ใช้ขีดล่างในชื่อผู้ใช้',
   invalid_email: 'อีเมลไม่ถูกต้อง',
   invalid_phone: 'หมายเลขโทรศัพท์ไม่ถูกต้อง',
+  phone_number_not_allowed: 'หมายเลขโทรศัพท์นี้ไม่ได้รับอนุญาตให้รับรหัสยืนยัน',
   passwords_do_not_match: 'รหัสผ่านไม่ตรงกัน',
   invalid_passcode: 'รหัสยืนยันไม่ถูกต้อง',
   device_code_required: 'จำเป็นต้องระบุรหัส',
