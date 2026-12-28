@@ -39,6 +39,7 @@ const general = {
   copy: 'نسخ',
   copying: 'جاري النسخ',
   copied: 'تم النسخ',
+  copy_failed: 'تعذّر النسخ. تحقّق من أذونات المتصفح أو انسخ النص يدويًا.',
   required: 'مطلوب',
   add_another: 'إضافة آخر',
   create_another: 'إنشاء آخر',

@@ -2,7 +2,6 @@ import type { AdminConsoleKey } from '@logto/phrases';
 import type { UserProfileResponse } from '@logto/schemas';
 import { conditionalArray } from '@silverhand/essentials';
 import { useState } from 'react';
-import { toast } from 'react-hot-toast';
 import { useTranslation } from 'react-i18next';
 import ReactModal from 'react-modal';
 
@@ -10,12 +9,13 @@ import Eye from '@/assets/icons/eye.svg?react';
 import Button from '@/ds-components/Button';
 import IconButton from '@/ds-components/IconButton';
 import ModalLayout from '@/ds-components/ModalLayout';
+import useCopyToClipboard from '@/hooks/use-copy-to-clipboard';
 import modalStyles from '@/scss/modal.module.scss';
 
 import styles from './index.module.scss';
 
 type Props = {
-  readonly user: UserProfileResponse;
+  readonly user: Pick<UserProfileResponse, 'primaryEmail' | 'primaryPhone' | 'username'>;
   readonly password: string;
   readonly title: AdminConsoleKey;
   readonly onClose: () => void;
@@ -34,14 +34,15 @@ function UserAccountInformation({
   confirmButtonTitle,
 }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
+  const copyToClipboard = useCopyToClipboard();
   const [passwordVisible, setPasswordVisible] = useState(false);
   const { primaryEmail, primaryPhone, username } = user;
 
-  const handleCopy = async () => {
-    if (!password) {
-      return null;
-    }
+  if (!password) {
+    return null;
+  }
 
+  const handleCopy = () => {
     const content = conditionalArray(
       primaryEmail && `${t('user_details.created_email')} ${primaryEmail}`,
       primaryPhone && `${t('user_details.created_phone')} ${primaryPhone}`,
@@ -49,13 +50,8 @@ function UserAccountInformation({
       `${passwordLabel ?? t('user_details.created_password')} ${password}`
     ).join('\n');
 
-    await navigator.clipboard.writeText(content);
-    toast.success(t('general.copied'));
+    void copyToClipboard(content, t('general.copied'));
   };
-
-  if (!password) {
-    return null;
-  }
 
   return (
     <ReactModal

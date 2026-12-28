@@ -39,6 +39,7 @@ const general = {
   copy: 'コピーする',
   copying: 'コピー中',
   copied: 'コピーされました',
+  copy_failed: 'コピーに失敗しました。ブラウザーの権限を確認するか、手動でコピーしてください。',
   required: '必須',
   add_another: 'もう一つ追加',
   create_another: 'もう一つ作成する',
