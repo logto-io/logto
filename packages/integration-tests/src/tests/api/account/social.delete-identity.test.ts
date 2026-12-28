@@ -65,7 +65,7 @@ describe('my-account (social delete identity)', () => {
 
       await expectRejects(deleteIdentity(api, mockSocialConnectorTarget, verificationRecordId), {
         code: 'auth.unauthorized',
-        status: 400,
+        status: 401,
       });
 
       await deleteDefaultTenantUser(user.id);

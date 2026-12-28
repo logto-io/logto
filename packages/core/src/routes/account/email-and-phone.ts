@@ -2,6 +2,7 @@ import { emailRegEx, phoneRegEx, UserScope } from '@logto/core-kit';
 import { VerificationType, AccountCenterControlValue } from '@logto/schemas';
 import { z } from 'zod';
 
+import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import { assertFirstPartyClient } from '#src/utils/assert-first-party-client.js';
 import { assertUserHasRemainingIdentifier } from '#src/utils/user.js';
@@ -45,7 +46,10 @@ export default function emailAndPhoneRoutes<T extends UserRouter>(...args: Route
         'account_center.field_not_editable'
       );
 
-      assertThat(scopes.has(UserScope.Email), 'auth.unauthorized');
+      assertThat(
+        scopes.has(UserScope.Email),
+        new RequestError({ code: 'auth.unauthorized', status: 401 })
+      );
       await assertFirstPartyClient(queries, clientId);
 
       // Validate email blocklist policy
@@ -88,7 +92,10 @@ export default function emailAndPhoneRoutes<T extends UserRouter>(...args: Route
         'account_center.field_not_editable'
       );
 
-      assertThat(scopes.has(UserScope.Email), 'auth.unauthorized');
+      assertThat(
+        scopes.has(UserScope.Email),
+        new RequestError({ code: 'auth.unauthorized', status: 401 })
+      );
       await assertFirstPartyClient(queries, clientId);
 
       const [user, ssoIdentities] = await Promise.all([
@@ -126,7 +133,10 @@ export default function emailAndPhoneRoutes<T extends UserRouter>(...args: Route
         'account_center.field_not_editable'
       );
 
-      assertThat(scopes.has(UserScope.Phone), 'auth.unauthorized');
+      assertThat(
+        scopes.has(UserScope.Phone),
+        new RequestError({ code: 'auth.unauthorized', status: 401 })
+      );
       await assertFirstPartyClient(queries, clientId);
 
       // Check new identifier
@@ -165,7 +175,10 @@ export default function emailAndPhoneRoutes<T extends UserRouter>(...args: Route
         'account_center.field_not_editable'
       );
 
-      assertThat(scopes.has(UserScope.Phone), 'auth.unauthorized');
+      assertThat(
+        scopes.has(UserScope.Phone),
+        new RequestError({ code: 'auth.unauthorized', status: 401 })
+      );
       await assertFirstPartyClient(queries, clientId);
 
       const [user, ssoIdentities] = await Promise.all([
