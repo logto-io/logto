@@ -170,8 +170,8 @@ describe('consent api organization scope columns persistence', () => {
       const persistedRow = await findConsentRow(app.id, user.id, organization.id);
       expect(persistedRow?.organizationScopes).toEqual([orgScope.name]);
       expect(Object.keys(persistedRow?.resourceScopes ?? {})).toEqual([resource.indicator]);
-      expect(persistedRow?.resourceScopes?.[resource.indicator]).toHaveLength(2);
-      expect(persistedRow?.resourceScopes?.[resource.indicator]).toEqual(
+      expect(persistedRow?.resourceScopes[resource.indicator]).toHaveLength(2);
+      expect(persistedRow?.resourceScopes[resource.indicator]).toEqual(
         expect.arrayContaining([scope1.name, scope2.name])
       );
 

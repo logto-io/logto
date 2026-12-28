@@ -8,6 +8,7 @@ import {
 } from '@logto/schemas';
 
 import { mockResource } from '#src/__mocks__/index.js';
+import { type OrganizationConsentRow } from '#src/queries/application-user-consent-organizations.js';
 
 import {
   buildIncrementalConsentResourceScopesToGrant,
@@ -242,7 +243,7 @@ describe('organization consent scope helpers', () => {
     });
 
     it('falls back to all enabled app org scopes for pre-backfill legacy (NULL, NULL) rows', () => {
-      const legacyNullRow: ApplicationUserConsentOrganization = {
+      const legacyNullRow: OrganizationConsentRow = {
         tenantId: 'default',
         applicationId: 'app-1',
         userId: 'user-1',

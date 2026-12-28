@@ -193,11 +193,11 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
         orgScopeRead.name,
         orgScopeWrite.name,
       ]);
-      expectSameScopeSet(mergedOrgARow?.resourceScopes?.[resource1.indicator], [
+      expectSameScopeSet(mergedOrgARow?.resourceScopes[resource1.indicator], [
         scope1Read.name,
         scope1Write.name,
       ]);
-      expect(mergedOrgARow?.resourceScopes?.[resource2.indicator]).toEqual([scope2Read.name]);
+      expect(mergedOrgARow?.resourceScopes[resource2.indicator]).toEqual([scope2Read.name]);
 
       // Re-enter Picker Mode requesting scopes Org A already covers: the list keeps name order
       // (Org B, then Org A) instead of moving the covered org first, and Org A reports all consented scopes.

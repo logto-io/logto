@@ -8,7 +8,7 @@ import {
   type ConsentedResourceScopes,
   type UserApplicationConsent,
 } from '@logto/schemas';
-import { deduplicate } from '@silverhand/essentials';
+import { deduplicate, type Nullable } from '@silverhand/essentials';
 import { sql, type CommonQueryMethods } from '@silverhand/slonik';
 
 import RelationQueries from '#src/utils/RelationQueries.js';
@@ -23,6 +23,15 @@ export type ApplicationUserConsentOrganizationScopes = {
   organizationScopes: ConsentedOrganizationScopes;
 };
 
+// Until the backfill has run everywhere, reads may still return legacy rows with NULL scopes.
+export type OrganizationConsentRow = Omit<
+  ApplicationUserConsentOrganization,
+  keyof ApplicationUserConsentOrganizationScopes
+> & {
+  resourceScopes: Nullable<ConsentedResourceScopes>;
+  organizationScopes: Nullable<ConsentedOrganizationScopes>;
+};
+
 type InsertApplicationUserConsentOrganization = {
   applicationId: string;
   userId: string;
@@ -30,7 +39,7 @@ type InsertApplicationUserConsentOrganization = {
 } & ApplicationUserConsentOrganizationScopes;
 
 type ExistingConsentedScopes = Pick<
-  ApplicationUserConsentOrganization,
+  OrganizationConsentRow,
   'organizationId' | 'resourceScopes' | 'organizationScopes'
 >;
 
@@ -86,7 +95,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
 
   /** Get a user's consented organization record for an application by primary key. */
   async findConsent(applicationId: string, userId: string, organizationId: string) {
-    return this.pool.maybeOne<ApplicationUserConsentOrganization>(sql`
+    return this.pool.maybeOne<OrganizationConsentRow>(sql`
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       where ${fields.applicationId} = ${applicationId}
@@ -100,8 +109,8 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     applicationId: string,
     userId: string,
     organizationId?: string
-  ): Promise<readonly ApplicationUserConsentOrganization[]> {
-    return this.pool.any<ApplicationUserConsentOrganization>(sql`
+  ): Promise<readonly OrganizationConsentRow[]> {
+    return this.pool.any<OrganizationConsentRow>(sql`
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       where ${fields.applicationId} = ${applicationId}
