@@ -11,7 +11,7 @@ import { SmartInputField } from '@/components/InputFields';
 import CaptchaBox from '@/containers/CaptchaBox';
 import TermsAndPrivacyCheckbox from '@/containers/TermsAndPrivacyCheckbox';
 import usePrefilledIdentifier from '@/hooks/use-prefilled-identifier';
-import { useUsernamePolicyDescription } from '@/hooks/use-sie';
+import { usePhoneCountryCodeAllowlist, useUsernamePolicyDescription } from '@/hooks/use-sie';
 import useSingleSignOnWatch from '@/hooks/use-single-sign-on-watch';
 import useTerms from '@/hooks/use-terms';
 import Button from '@/shared/components/Button';
@@ -44,6 +44,7 @@ const IdentifierRegisterForm = ({ className, autoFocus, signUpMethods }: Props) 
   const { experienceSettings } = useContext(PageContext);
   const prefilledIdentifier = usePrefilledIdentifier({ enabledIdentifiers: signUpMethods });
   const usernamePolicyDescription = useUsernamePolicyDescription();
+  const phoneCountryCodeAllowlist = usePhoneCountryCodeAllowlist();
 
   const {
     watch,
@@ -119,7 +120,8 @@ const IdentifierRegisterForm = ({ className, autoFocus, signUpMethods }: Props) 
             const errorMessage = validateIdentifierField(
               type,
               value,
-              experienceSettings?.usernamePolicy
+              experienceSettings?.usernamePolicy,
+              phoneCountryCodeAllowlist
             );
 
             if (errorMessage) {
@@ -151,6 +153,7 @@ const IdentifierRegisterForm = ({ className, autoFocus, signUpMethods }: Props) 
             isDanger={!!errors.identifier || !!errorMessage}
             errorMessage={errors.identifier?.message}
             enabledTypes={signUpMethods}
+            allowedCountryCallingCodes={phoneCountryCodeAllowlist}
           />
         )}
       />

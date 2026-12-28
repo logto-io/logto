@@ -48,7 +48,8 @@ jest.mock('@/apis/experience', () => ({
 const renderForm = (
   signUpMethods: SignInIdentifier[] = [SignInIdentifier.Username],
   ssoConnectors: SsoConnectorMetadata[] = [],
-  usernamePolicy: UsernamePolicy = mockSignInExperienceSettings.usernamePolicy
+  usernamePolicy: UsernamePolicy = mockSignInExperienceSettings.usernamePolicy,
+  settings: Partial<typeof mockSignInExperienceSettings> = {}
 ) => {
   return renderWithPageContext(
     <SettingsProvider
@@ -56,6 +57,7 @@ const renderForm = (
         ...mockSignInExperienceSettings,
         ssoConnectors,
         usernamePolicy,
+        ...settings,
       }}
     >
       <ConfirmModalProvider>
@@ -68,6 +70,11 @@ const renderForm = (
     </SettingsProvider>
   );
 };
+
+const renderAllowlistForm = () =>
+  renderForm([SignInIdentifier.Phone], [], mockSignInExperienceSettings.usernamePolicy, {
+    phoneCountryCodeAllowlist: ['86'],
+  });
 
 describe('<IdentifierRegisterForm />', () => {
   afterEach(() => {
@@ -414,6 +421,61 @@ describe('<IdentifierRegisterForm />', () => {
       });
     }
   );
+
+  describe('phone country code allowlist', () => {
+    test('shows an error and does not send for a disallowed number', async () => {
+      const { getByText, queryByText, container } = renderAllowlistForm();
+      const submitButton = getByText('action.create_account');
+      const termsButton = getByText('description.agree_with_terms');
+      const phoneInput = container.querySelector('input[name=identifier]');
+
+      assert(phoneInput, new Error('phone input not found'));
+
+      act(() => {
+        fireEvent.change(phoneInput, { target: { value: '+14155550100' } });
+        fireEvent.click(termsButton);
+      });
+
+      act(() => {
+        fireEvent.submit(submitButton);
+      });
+
+      await waitFor(() => {
+        expect(queryByText('error.phone_number_not_allowed')).not.toBeNull();
+        expect(sendVerificationCodeApi).not.toBeCalled();
+      });
+    });
+
+    test('sends a verification code for an allowed number', async () => {
+      const { getByText, container } = renderAllowlistForm();
+      const submitButton = getByText('action.create_account');
+      const termsButton = getByText('description.agree_with_terms');
+      const phoneInput = container.querySelector('input[name=identifier]');
+
+      assert(phoneInput, new Error('phone input not found'));
+
+      act(() => {
+        fireEvent.change(phoneInput, { target: { value: '13800138000' } });
+        fireEvent.click(termsButton);
+      });
+
+      act(() => {
+        fireEvent.submit(submitButton);
+      });
+
+      await waitFor(() => {
+        expect(sendVerificationCodeApi).toBeCalledWith(
+          UserFlow.Register,
+          {
+            type: SignInIdentifier.Phone,
+            value: '8613800138000',
+          },
+          undefined,
+          undefined
+        );
+      });
+    });
+  });
 
   describe('single sign on register form', () => {
     const email = 'foo@email.com';
