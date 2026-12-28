@@ -2,7 +2,7 @@ import { MfaFactor, type LogContextPayload } from '@logto/schemas';
 
 import { isArray, isRecord } from '#src/utils/type.js';
 
-const sensitiveDataMask = '******';
+export const sensitiveDataMask = '******';
 
 const nullCharacter = String.fromCodePoint(0);
 const safeSensitiveDataKeys = new Set(['passwordverified', 'haspassword']);
