@@ -17,7 +17,10 @@ describe('SignInPasskeyVerification', () => {
   const { result } = renderHook(() => useSessionStorage());
   const { set, remove } = result.current;
 
-  const renderPasskeyVerificationPage = (password: boolean) =>
+  const renderPasskeyVerificationPage = (
+    password: boolean,
+    settings?: Partial<typeof mockSignInExperienceSettings>
+  ) =>
     renderWithPageContext(
       <SettingsProvider
         settings={{
@@ -37,6 +40,7 @@ describe('SignInPasskeyVerification', () => {
             showPasskeyButton: false,
             allowAutofill: false,
           },
+          ...settings,
         }}
       >
         <UserInteractionContextProvider>
@@ -77,6 +81,29 @@ describe('SignInPasskeyVerification', () => {
   it('does not mount the CAPTCHA box when password fallback takes priority', () => {
     const { queryByTestId } = renderPasskeyVerificationPage(true);
 
+    expect(queryByTestId('captcha-box')).toBeNull();
+  });
+
+  it('hides the verification code fallback for a disallowed phone', () => {
+    set(StorageKeys.IdentifierInputValue, {
+      type: SignInIdentifier.Phone,
+      value: '14155550100',
+    });
+    const { queryByTestId, queryByText } = renderPasskeyVerificationPage(false, {
+      signIn: {
+        methods: [
+          {
+            identifier: SignInIdentifier.Phone,
+            password: false,
+            verificationCode: true,
+            isPasswordPrimary: false,
+          },
+        ],
+      },
+      phoneCountryCodeAllowlist: ['86'],
+    });
+
+    expect(queryByText('action.sign_in_via_passcode')).toBeNull();
     expect(queryByTestId('captcha-box')).toBeNull();
   });
 });

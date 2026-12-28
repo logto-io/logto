@@ -95,4 +95,30 @@ describe('SignInPassword', () => {
       remove(StorageKeys.IdentifierInputValue);
     }
   );
+
+  test('hides the passcode link for a disallowed phone', () => {
+    set(StorageKeys.IdentifierInputValue, {
+      type: SignInIdentifier.Phone,
+      value: '14155550100',
+    });
+
+    const { queryByText } = renderPasswordSignInPage({
+      signIn: {
+        methods: [
+          {
+            identifier: SignInIdentifier.Phone,
+            password: true,
+            verificationCode: true,
+            isPasswordPrimary: true,
+          },
+        ],
+      },
+      phoneCountryCodeAllowlist: ['86'],
+    });
+
+    expect(queryByText('description.enter_password')).not.toBeNull();
+    expect(queryByText('action.sign_in_via_passcode')).toBeNull();
+
+    remove(StorageKeys.IdentifierInputValue);
+  });
 });

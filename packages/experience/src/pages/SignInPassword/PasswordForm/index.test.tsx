@@ -132,8 +132,8 @@ describe('PasswordSignInForm', () => {
     }
   );
 
-  it('does not send a code for a cached disallowed phone from the passcode link', async () => {
-    const { getByText } = renderPasswordForm(
+  it('hides the passcode sign-in link for a cached disallowed phone', () => {
+    const { container, queryByText } = renderPasswordForm(
       {
         identifier: SignInIdentifier.Phone,
         value: '14155550100',
@@ -141,15 +141,21 @@ describe('PasswordSignInForm', () => {
       },
       { phoneCountryCodeAllowlist: ['86'] }
     );
-    const sendVerificationCodeLink = getByText('action.sign_in_via_passcode');
 
-    act(() => {
-      fireEvent.click(sendVerificationCodeLink);
-    });
+    expect(queryByText('action.sign_in_via_passcode')).toBeNull();
+    expect(container.querySelector('input[name="password"]')).not.toBeNull();
+  });
 
-    await waitFor(() => {
-      expect(sendVerificationCode).not.toBeCalled();
-      expect(initInteraction).not.toBeCalled();
-    });
+  it('keeps the passcode sign-in link for an allowed phone', () => {
+    const { getByText } = renderPasswordForm(
+      {
+        identifier: SignInIdentifier.Phone,
+        value: '8613800138000',
+        isVerificationCodeEnabled: true,
+      },
+      { phoneCountryCodeAllowlist: ['86'] }
+    );
+
+    expect(getByText('action.sign_in_via_passcode')).not.toBeNull();
   });
 });

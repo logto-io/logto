@@ -9,6 +9,7 @@ import FactorWebAuthn from '@/assets/icons/factor-webauthn.svg?react';
 import LockIcon from '@/assets/icons/lock.svg?react';
 import useVerificationCodeLink from '@/components/SwitchToVerificationMethodsLink/use-verification-code-link';
 import CaptchaBox from '@/containers/CaptchaBox';
+import useIsPhoneNumberDisallowed from '@/hooks/use-is-phone-number-disallowed';
 import useNavigateWithPreservedSearchParams from '@/hooks/use-navigate-with-preserved-search-params';
 import { useSieMethods } from '@/hooks/use-sie';
 import useStartIdentifierPasskeySignInProcessing from '@/hooks/use-start-identifier-passkey-sign-in-processing';
@@ -31,6 +32,10 @@ import styles from './index.module.scss';
 const SignInVerificationMethods = () => {
   const { identifierInputValue, hasBoundPasskey } = useContext(UserInteractionContext);
   const { signInMethods, passkeySignIn } = useSieMethods();
+  const isPhoneNumberDisallowed = useIsPhoneNumberDisallowed(
+    identifierInputValue?.type,
+    identifierInputValue?.value
+  );
 
   const navigate = useNavigateWithPreservedSearchParams();
 
@@ -48,7 +53,9 @@ const SignInVerificationMethods = () => {
   const methodSetting = signInMethods.find((method) => method.identifier === type);
   const hasPassword = Boolean(methodSetting?.password);
   const hasVerificationCode =
-    type !== SignInIdentifier.Username && Boolean(methodSetting?.verificationCode);
+    type !== SignInIdentifier.Username &&
+    Boolean(methodSetting?.verificationCode) &&
+    !isPhoneNumberDisallowed;
 
   return (
     <SecondaryPageLayout

@@ -42,6 +42,11 @@ const useOnSubmit = (signInMethods: SignIn['methods']) => {
     });
   }, [navigate]);
 
+  const handleDisallowedPhone = useCallback(() => {
+    setToast(t('error.phone_number_not_allowed'));
+    navigateToPasswordPage();
+  }, [navigateToPasswordPage, setToast, t]);
+
   const {
     errorMessage,
     clearErrorMessage,
@@ -94,8 +99,7 @@ const useOnSubmit = (signInMethods: SignIn['methods']) => {
         method.password &&
         validatePhone(value, phoneCountryCodeAllowlist) === 'phone_number_not_allowed'
       ) {
-        setToast(t('error.phone_number_not_allowed'));
-        navigateToPasswordPage();
+        handleDisallowedPhone();
         return;
       }
 
@@ -115,10 +119,7 @@ const useOnSubmit = (signInMethods: SignIn['methods']) => {
               // The client allowlist can be stale or absent (e.g. the page was loaded before the
               // allowlist was enabled). Mirror the local fallback when the server rejects the
               // phone, so a dual-method code-first sign-in never strands the user.
-              'verification_code.phone_number_not_allowed': () => {
-                setToast(t('error.phone_number_not_allowed'));
-                navigateToPasswordPage();
-              },
+              'verification_code.phone_number_not_allowed': handleDisallowedPhone,
             }
           )
         );
@@ -132,6 +133,7 @@ const useOnSubmit = (signInMethods: SignIn['methods']) => {
       checkSingleSignOn,
       startIdentifierPasskeySignInProcessing,
       navigateToPasswordPage,
+      handleDisallowedPhone,
       phoneCountryCodeAllowlist,
       sendVerificationCode,
       setToast,
