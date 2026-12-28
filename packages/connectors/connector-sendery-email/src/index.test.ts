@@ -83,14 +83,58 @@ describe('Sendery email connector', () => {
     expect(getConfig).not.toHaveBeenCalled();
   });
 
-  it('passes locale and additional variables to Sendery', async () => {
-    const payload = { code: '654321', locale: 'fr', application: 'Example' };
+  it('sends flat template variables for a localized verification email', async () => {
+    const payload = {
+      code: '054321',
+      locale: 'fr',
+      uiLocales: 'fr en',
+      application: {
+        id: 'app-id',
+        name: 'Example',
+        branding: { logoUrl: 'https://example.com/logo' },
+      },
+      user: { id: 'user-id', name: 'Camille', profile: { givenName: 'Camille' } },
+    };
     request()
       .post('/api/v1/emails', {
         to: recipient,
         template: 'sign-in',
-        data: payload,
+        data: {
+          code: '054321',
+          locale: 'fr',
+          uiLocales: 'fr en',
+          application_name: 'Example',
+          user_name: 'Camille',
+        },
         locale: 'fr',
+      })
+      .reply(202, receipt);
+
+    await connector.sendMessage({ ...message, payload });
+  });
+
+  it('preserves explicit scalar variables and omits unsupported context', async () => {
+    const payload = {
+      ...message.payload,
+      application: { name: 'Example' },
+      application_name: 'Custom name',
+      attempts: 0,
+      verified: false,
+      nickname: null,
+      metadata: { source: 'web' },
+      roles: ['member'],
+    };
+    request()
+      .post('/api/v1/emails', {
+        to: recipient,
+        template: 'sign-in',
+        data: {
+          code: '123456',
+          application_name: 'Custom name',
+          attempts: 0,
+          verified: false,
+          nickname: null,
+        },
       })
       .reply(202, receipt);
 
@@ -109,8 +153,23 @@ describe('Sendery email connector', () => {
     await connector.sendMessage({ ...message, type: TemplateType.MfaVerification });
   });
 
-  it('sends invitation links with the configured invitation template', async () => {
-    const payload = { link: 'https://example.com/invitations/accept' };
+  it.each([
+    { scenario: 'without context', context: {}, names: {} },
+    {
+      scenario: 'without an inviter',
+      context: { organization: { id: 'org-id', name: 'Example', branding: {} } },
+      names: { organization_name: 'Example' },
+    },
+    {
+      scenario: 'with an inviter',
+      context: {
+        organization: { id: 'org-id', name: 'Example', branding: {} },
+        inviter: { id: 'inviter-id', name: 'Sam', profile: { givenName: 'Sam' } },
+      },
+      names: { organization_name: 'Example', inviter_name: 'Sam' },
+    },
+  ])('sends an invitation link $scenario', async ({ context, names }) => {
+    const link = 'https://example.com/invitations/accept';
     const config = {
       ...mockedConfig,
       templates: [
@@ -119,11 +178,11 @@ describe('Sendery email connector', () => {
       ],
     };
     request()
-      .post('/api/v1/emails', { to: recipient, template: 'invitation', data: payload })
+      .post('/api/v1/emails', { to: recipient, template: 'invitation', data: { link, ...names } })
       .reply(202, receipt);
 
     await connector.sendMessage(
-      { to: recipient, type: TemplateType.OrganizationInvitation, payload },
+      { to: recipient, type: TemplateType.OrganizationInvitation, payload: { link, ...context } },
       config
     );
   });

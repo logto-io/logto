@@ -31,7 +31,9 @@ For example:
 
 `SignIn`, `Register`, `ForgotPassword`, and `Generic` mappings are required. You can map multiple verification flows to the same Sendery template. Unmapped verification types, including MFA, use `Generic`. Organization invitations require their own mapping and never fall back to a verification-code template.
 
-Logto's message payload is passed as the template's `data`, including `code` or `link`. When Logto supplies `locale`, it is also passed to Sendery to select the template language. Publish the corresponding translations in Sendery before using them.
+Use `{{ code }}` for verification codes and `{{ link }}` for invitation links. When available, you can also use `{{ application_name }}`, `{{ user_name }}`, `{{ organization_name }}`, and `{{ inviter_name }}`. Top-level text, numbers, booleans, and null values pass through unchanged and take precedence over these names. Objects and arrays are omitted.
+
+When Logto supplies `locale`, it also selects the template language. Publish the corresponding translations in Sendery before using them.
 
 Use Logto's connector test with a Sandbox key first, then test delivery to an address you control with a Live key. A successful API response means the request was accepted; check delivery in Sendery's email activity. Sandbox requests never deliver email and cannot complete a real email-verification flow.
 

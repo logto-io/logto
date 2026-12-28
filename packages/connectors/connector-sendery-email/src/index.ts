@@ -6,6 +6,7 @@ import type {
   EmailConnector,
   GetConnectorConfig,
   SendMessageFunction,
+  SendMessagePayload,
 } from '@logto/connector-kit';
 import {
   ConnectorError,
@@ -13,6 +14,7 @@ import {
   ConnectorType,
   TemplateType,
   getConfigTemplateByType,
+  getValue,
   validateConfig,
 } from '@logto/connector-kit';
 
@@ -42,6 +44,23 @@ const toConnectorError = (error: unknown): ConnectorError => {
   return new ConnectorError(ConnectorErrorCodes.General, 'Sendery request failed.');
 };
 
+const getTemplateData = (payload: SendMessagePayload) => {
+  // Expose names without forwarding profiles or branding. Explicit template variables take precedence.
+  const variables = {
+    application_name: getValue(payload, 'application.name'),
+    user_name: getValue(payload, 'user.name'),
+    organization_name: getValue(payload, 'organization.name'),
+    inviter_name: getValue(payload, 'inviter.name'),
+    ...payload,
+  };
+
+  return Object.fromEntries(
+    Object.entries(variables).filter(
+      ([, value]) => value === null || ['string', 'number', 'boolean'].includes(typeof value)
+    )
+  );
+};
+
 const sendMessage =
   (getConfig: GetConnectorConfig): SendMessageFunction =>
   async ({ to, type, payload }, inputConfig) => {
@@ -69,7 +88,7 @@ const sendMessage =
           json: {
             to,
             template: template.template,
-            data: payload,
+            data: getTemplateData(payload),
             ...(payload.locale && { locale: payload.locale }),
           },
           timeout: { request: defaultTimeout },
