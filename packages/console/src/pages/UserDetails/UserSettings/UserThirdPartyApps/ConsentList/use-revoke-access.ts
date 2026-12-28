@@ -17,15 +17,30 @@ function useRevokeAccess(userId: string) {
     keyPrefix: 'admin_console.user_details.third_party_apps',
   });
 
+  const revoke = async (path: string) => {
+    try {
+      await api.delete(path, { retry: 0 });
+      return true;
+    } catch (error: unknown) {
+      if (!(error instanceof HTTPError)) {
+        return false;
+      }
+
+      // Access has already been revoked when only session cleanup failed.
+      const body = await trySafe(async () => error.response.json<RequestErrorBody>());
+      return body?.code === 'oidc.failed_to_cleanup_session_authorization';
+    }
+  };
+
   return async (
     { applicationId, applicationName, grantIds }: GrantedThirdPartyAppRow,
     organization?: Organization
   ) => {
-    const path = `api/applications/${applicationId}/users/${userId}/consent-organizations`;
+    const userPath = `api/applications/${applicationId}/users/${userId}`;
 
     if (organization) {
       try {
-        await api.delete(`${path}/${organization.id}`, { retry: 0 });
+        await api.delete(`${userPath}/consent-organizations/${organization.id}`, { retry: 0 });
       } catch {
         toast.error(
           t('revoke_organization_access_failed', {
@@ -37,40 +52,19 @@ function useRevokeAccess(userId: string) {
       return;
     }
 
-    const dynamic = isCimdClientId(applicationId);
-    const app = dynamic
-      ? getDynamicAppDisplayName(applicationId, applicationName)
-      : applicationName;
-    if (!dynamic) {
-      try {
-        await api.put(path, { json: { organizationIds: [] }, retry: 0 });
-      } catch {
-        toast.error(`${app}: ${t('clear_failed')}`);
-        return;
+    if (!isCimdClientId(applicationId)) {
+      if (!(await revoke(`${userPath}/consent`))) {
+        toast.error(t('revoke_all_failed', { app: applicationName }));
       }
+      return;
     }
 
-    const results = await Promise.allSettled(
-      grantIds.map(async (grantId) => {
-        try {
-          await api.delete(`api/users/${userId}/grants/${grantId}`, { retry: 0 });
-        } catch (error: unknown) {
-          const body =
-            error instanceof HTTPError &&
-            (await trySafe(async () => error.response.json<RequestErrorBody>()));
-          // This error occurs after revocation. Repeating DELETE cannot repair the session.
-          if (body && body.code === 'oidc.failed_to_cleanup_session_authorization') {
-            toast.error(t('cleanup_failed', { app }), {
-              id: `cleanup-${userId}-${applicationId}`,
-            });
-            return;
-          }
-          throw error;
-        }
-      })
+    const results = await Promise.all(
+      grantIds.map(async (grantId) => revoke(`api/users/${userId}/grants/${grantId}`))
     );
-    const count = results.filter(({ status }) => status === 'rejected').length;
+    const count = results.filter((revoked) => !revoked).length;
     if (count > 0) {
+      const app = getDynamicAppDisplayName(applicationId, applicationName);
       toast.error(t('grants_failed', { app, count }));
     }
   };
