@@ -11,14 +11,14 @@ type KyInstance = typeof ky;
 type WithTotalNumber<T> = Array<Awaited<T> | number | boolean>;
 
 type UseSwrFetcherHook = {
-  <T>(api: KyInstance): Fetcher<T>;
-  <T extends unknown[]>(api: KyInstance): Fetcher<WithTotalNumber<T>>;
+  <T>(api: KyInstance): Fetcher<T, string>;
+  <T extends unknown[]>(api: KyInstance): Fetcher<WithTotalNumber<T>, string>;
 };
 
 const useSwrFetcher: UseSwrFetcherHook = <T>(api: KyInstance) => {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
 
-  const fetcher = useCallback<Fetcher<T | WithTotalNumber<T>>>(
+  const fetcher = useCallback<Fetcher<T | WithTotalNumber<T>, string>>(
     async (resource: string) => {
       try {
         const response = await api.get(resource);

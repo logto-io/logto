@@ -1,3 +1,4 @@
+import type { ResponseError } from '@withtyped/client';
 import { useCallback } from 'react';
 import useSWRImmutable from 'swr/immutable';
 
@@ -11,15 +12,16 @@ export const isDevOnlyRegion = (regionName?: string): boolean =>
 /**
  * Hook to fetch available regions for the current user. Cloud API is required to use this hook.
  */
-const useAvailableRegions = () => {
+const useAvailableRegions = (enabled = true) => {
   const cloudApi = useCloudApi();
-  const { data: regions, error: regionsError } = useSWRImmutable<RegionType[], Error>(
-    'api/me/regions',
-    async () => {
-      const { regions } = await cloudApi.get('/api/me/regions');
-      return regions;
-    }
-  );
+  const {
+    data: regions,
+    error: regionsError,
+    mutate: mutateRegions,
+  } = useSWRImmutable<RegionType[], ResponseError>(enabled && 'api/me/regions', async () => {
+    const { regions } = await cloudApi.get('/api/me/regions');
+    return regions;
+  });
   const getRegionByName = useCallback(
     (name: string) => regions?.find((region) => region.name === name),
     [regions]
@@ -30,6 +32,7 @@ const useAvailableRegions = () => {
     regions,
     /** Error encountered while fetching regions. */
     regionsError,
+    mutateRegions,
     /** Function to get a region by its name. If the region is not found, returns undefined. */
     getRegionByName,
   };
