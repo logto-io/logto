@@ -127,6 +127,38 @@ describe('startupDelaySeconds', () => {
   });
 });
 
+describe('phoneCountryCodeAllowlist', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('defaults to unrestricted when unset', () => {
+    unsetEnvironmentVariable('PHONE_COUNTRY_CODE_ALLOWLIST');
+
+    expect(createGlobalValues().phoneCountryCodeAllowlist).toEqual([]);
+  });
+
+  it.each(['', '   ', ',', ' , '])('treats empty value %j as unrestricted', (value) => {
+    vi.stubEnv('PHONE_COUNTRY_CODE_ALLOWLIST', value);
+
+    expect(createGlobalValues().phoneCountryCodeAllowlist).toEqual([]);
+  });
+
+  it('normalizes, deduplicates, and preserves configured order', () => {
+    vi.stubEnv('PHONE_COUNTRY_CODE_ALLOWLIST', ' +86 , 852, 86, 1, +852 ');
+
+    expect(createGlobalValues().phoneCountryCodeAllowlist).toEqual(['86', '852', '1']);
+  });
+
+  it.each(['abc', '0', '1234', '999'])('rejects invalid entry %s', (entry) => {
+    vi.stubEnv('PHONE_COUNTRY_CODE_ALLOWLIST', entry);
+
+    expect(() => createGlobalValues()).toThrow(
+      `Invalid phone country calling code in \`PHONE_COUNTRY_CODE_ALLOWLIST\`: ${entry}`
+    );
+  });
+});
+
 describe('parseTimeoutEnv', () => {
   it('returns undefined for missing, blank, or invalid values', () => {
     expect(parseTimeoutEnv()).toBeUndefined();
