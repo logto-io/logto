@@ -1,5 +1,7 @@
 const verification_code = {
   phone_email_empty: 'Sowohl Telefon als auch E-Mail sind leer.',
+  phone_number_not_allowed:
+    'Diese Telefonnummer ist nicht berechtigt, Bestätigungscodes zu erhalten.',
   not_found: 'Bestätigungscode nicht gefunden. Bitte senden Sie zuerst den Bestätigungscode.',
   phone_mismatch:
     'Telefonnummer stimmt nicht überein. Bitte fordern Sie einen neuen Bestätigungscode an.',

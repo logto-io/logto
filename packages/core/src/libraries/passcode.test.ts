@@ -9,7 +9,9 @@ import {
   mockSignInExperience,
   mockUser,
 } from '#src/__mocks__/index.js';
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockQueries } from '#src/test-utils/tenant.js';
 
 import { buildUserContextInfo } from '../utils/connectors/extra-information.js';
@@ -155,6 +157,69 @@ describe('createPasscode', () => {
       phone,
     });
     expect(deletePasscodesByIds).toHaveBeenCalledWith(['id']);
+  });
+});
+
+describe('createPasscode phone allowlist', () => {
+  const originalAllowlist = EnvSet.values.phoneCountryCodeAllowlist;
+
+  afterEach(() => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', originalAllowlist);
+    resetDevFeaturesEnabled();
+  });
+
+  it('rejects a disallowed phone before touching passcodes', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86']);
+
+    await expect(
+      createPasscode('jti', TemplateType.SignIn, { phone: '14155550100' })
+    ).rejects.toMatchError(
+      new RequestError({ code: 'verification_code.phone_number_not_allowed', status: 422 })
+    );
+    expect(findUnconsumedPasscodesByJtiAndType).not.toHaveBeenCalled();
+    expect(deletePasscodesByIds).not.toHaveBeenCalled();
+    expect(insertPasscode).not.toHaveBeenCalled();
+  });
+
+  it('rejects a disallowed phone even when the code is skipped', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86']);
+
+    await expect(
+      createPasscode(
+        'jti',
+        TemplateType.ForgotPassword,
+        { phone: '14155550100' },
+        { skipCode: true }
+      )
+    ).rejects.toMatchError(
+      new RequestError({ code: 'verification_code.phone_number_not_allowed', status: 422 })
+    );
+    expect(findUnconsumedPasscodesByJtiAndType).not.toHaveBeenCalled();
+    expect(deletePasscodesByIds).not.toHaveBeenCalled();
+    expect(insertPasscode).not.toHaveBeenCalled();
+  });
+
+  it('creates a passcode for an allowed phone', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86']);
+
+    const passcode = await createPasscode('jti', TemplateType.SignIn, {
+      phone: '8613800138000',
+    });
+
+    expect(passcode.phone).toBe('8613800138000');
+    expect(insertPasscode).toHaveBeenCalledTimes(1);
+  });
+
+  it('skips the allowlist when dev features are disabled', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86']);
+    setDevFeaturesEnabled(false);
+
+    const passcode = await createPasscode('jti', TemplateType.SignIn, {
+      phone: '14155550100',
+    });
+
+    expect(passcode.phone).toBe('14155550100');
+    expect(insertPasscode).toHaveBeenCalledTimes(1);
   });
 });
 

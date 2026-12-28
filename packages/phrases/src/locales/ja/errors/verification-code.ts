@@ -1,5 +1,6 @@
 const verification_code = {
   phone_email_empty: '電話番号とEメールの両方が空です。',
+  phone_number_not_allowed: 'この電話番号は認証コードを受信できません。',
   not_found: '検証コードが見つかりません。先に検証コードを送信してください。',
   phone_mismatch: '電話番号が一致しません。新しい検証コードをリクエストしてください。',
   email_mismatch: 'Eメールが一致しません。新しい検証コードをリクエストしてください。',
