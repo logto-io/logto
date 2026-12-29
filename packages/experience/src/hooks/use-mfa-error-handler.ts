@@ -117,7 +117,21 @@ const useMfaErrorHandler = ({ replace }: Options = {}) => {
           factor === MfaFactor.PhoneVerificationCode) &&
         flow === UserMfaFlow.MfaBinding
       ) {
-        return startIdentifierMfaBinding(factor, state);
+        return startIdentifierMfaBinding(
+          factor,
+          state,
+          factor === MfaFactor.PhoneVerificationCode
+            ? {
+                'verification_code.phone_number_not_allowed': (error) => {
+                  setToast(error.message);
+
+                  if (state.skippable) {
+                    void navigate({ pathname: `/${flow}` }, { replace, state });
+                  }
+                },
+              }
+            : undefined
+        );
       }
 
       if (factor === MfaFactor.EmailVerificationCode && flow === UserMfaFlow.MfaVerification) {
@@ -125,7 +139,24 @@ const useMfaErrorHandler = ({ replace }: Options = {}) => {
       }
 
       if (factor === MfaFactor.PhoneVerificationCode && flow === UserMfaFlow.MfaVerification) {
-        return startMfaVerificationCodeProcessing(SignInIdentifier.Phone, state);
+        return startMfaVerificationCodeProcessing(SignInIdentifier.Phone, state, {
+          'verification_code.phone_number_not_allowed': (error) => {
+            setToast(error.message);
+
+            const remainingFactors = availableFactors.filter(
+              (factor) => factor !== MfaFactor.PhoneVerificationCode
+            );
+
+            if (remainingFactors.length === 0) {
+              return;
+            }
+
+            void navigate(
+              { pathname: `/${flow}` },
+              { replace, state: { ...state, availableFactors: remainingFactors } }
+            );
+          },
+        });
       }
 
       /**

@@ -236,6 +236,37 @@ describe('useStartIdentifierMfaBinding', () => {
     expect(mockedNavigate).not.toHaveBeenCalled();
   });
 
+  it('uses call-specific error handlers when the subject-bound phone code is rejected', async () => {
+    mockedGetVerifiedRegisterCodeRecordId.mockResolvedValue(undefined);
+    mockedSendSubjectBindMfaVerificationCode.mockRejectedValue(
+      createHttpError('verification_code.phone_number_not_allowed')
+    );
+    const sendErrorHandler = jest.fn();
+    const maskedIdentifiers: Partial<NonNullable<MfaFlowState['maskedIdentifiers']>> = {
+      [MfaFactor.PhoneVerificationCode]: '****1234',
+    };
+    const flowState: MfaFlowState = {
+      availableFactors: [MfaFactor.PhoneVerificationCode],
+      maskedIdentifiers: maskedIdentifiers as MfaFlowState['maskedIdentifiers'],
+      skippable: true,
+    };
+
+    const { result } = renderBindingHook({ replace: true });
+
+    await act(async () => {
+      await result.current(MfaFactor.PhoneVerificationCode, flowState, {
+        'verification_code.phone_number_not_allowed': sendErrorHandler,
+      });
+    });
+
+    expect(mockedSendSubjectBindMfaVerificationCode).toHaveBeenCalledWith(SignInIdentifier.Phone);
+    expect(sendErrorHandler).toHaveBeenCalledWith({
+      code: 'verification_code.phone_number_not_allowed',
+      message: 'verification_code.phone_number_not_allowed',
+    });
+    expect(mockedNavigate).not.toHaveBeenCalled();
+  });
+
   it('continues trusted-device opt-in prompts as SignIn', async () => {
     mockedGetVerifiedRegisterCodeRecordId.mockResolvedValue('register-email-vid');
     mockedAddMfa.mockResolvedValue({} as never);

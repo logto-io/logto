@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- MFA error-routing matrix shares the same API mocks and hook harness. */
 import {
   MfaFactor,
   SignInIdentifier,
@@ -16,6 +17,7 @@ import UserInteractionContext, {
 import {
   addMfa,
   getVerifiedRegisterCodeRecordId,
+  sendMfaVerificationCode,
   sendSubjectBindMfaVerificationCode,
   submitInteraction,
 } from '@/apis/experience';
@@ -25,6 +27,7 @@ import useMfaErrorHandler from './use-mfa-error-handler';
 
 const mockedNavigate = jest.fn();
 const mockedRedirectTo = jest.fn();
+const mockedSetToast = jest.fn();
 
 jest.mock('react-i18next', () => ({
   useTranslation: () => ({ t: (key: string) => key }),
@@ -34,6 +37,7 @@ jest.mock('@/apis/experience', () => ({
   ...jest.requireActual('@/apis/experience'),
   addMfa: jest.fn(),
   getVerifiedRegisterCodeRecordId: jest.fn(),
+  sendMfaVerificationCode: jest.fn(),
   sendSubjectBindMfaVerificationCode: jest.fn(),
   submitInteraction: jest.fn(),
 }));
@@ -50,11 +54,6 @@ jest.mock('./use-navigate-with-preserved-search-params', () => ({
 jest.mock('./use-global-redirect-to', () => ({
   __esModule: true,
   default: () => mockedRedirectTo,
-}));
-
-jest.mock('./use-send-mfa-verification-code', () => ({
-  __esModule: true,
-  default: () => ({ onSubmit: jest.fn() }),
 }));
 
 jest.mock('./use-start-backup-code-binding', () => ({
@@ -74,12 +73,15 @@ jest.mock('./use-start-webauthn-processing', () => ({
 
 jest.mock('./use-toast', () => ({
   __esModule: true,
-  default: () => ({ setToast: jest.fn() }),
+  default: () => ({ setToast: mockedSetToast }),
 }));
 
 const mockedAddMfa = addMfa as jest.MockedFunction<typeof addMfa>;
 const mockedGetVerifiedRegisterCodeRecordId =
   getVerifiedRegisterCodeRecordId as jest.MockedFunction<typeof getVerifiedRegisterCodeRecordId>;
+const mockedSendMfaVerificationCode = sendMfaVerificationCode as jest.MockedFunction<
+  typeof sendMfaVerificationCode
+>;
 const mockedSendSubjectBindMfaVerificationCode =
   sendSubjectBindMfaVerificationCode as jest.MockedFunction<
     typeof sendSubjectBindMfaVerificationCode
@@ -377,4 +379,139 @@ describe('useMfaErrorHandler', () => {
       }
     );
   });
+
+  it.each([
+    {
+      availableFactors: [MfaFactor.PhoneVerificationCode, MfaFactor.EmailVerificationCode],
+      remainingFactors: [MfaFactor.EmailVerificationCode],
+      maskedIdentifiers: {
+        [MfaFactor.PhoneVerificationCode]: '****1234',
+        [MfaFactor.EmailVerificationCode]: 'f***@logto.io',
+      },
+    },
+    {
+      availableFactors: [MfaFactor.PhoneVerificationCode, MfaFactor.BackupCode],
+      remainingFactors: [MfaFactor.BackupCode],
+      maskedIdentifiers: { [MfaFactor.PhoneVerificationCode]: '****1234' },
+    },
+    {
+      availableFactors: [
+        MfaFactor.PhoneVerificationCode,
+        MfaFactor.EmailVerificationCode,
+        MfaFactor.BackupCode,
+      ],
+      remainingFactors: [MfaFactor.EmailVerificationCode, MfaFactor.BackupCode],
+      maskedIdentifiers: {
+        [MfaFactor.PhoneVerificationCode]: '****1234',
+        [MfaFactor.EmailVerificationCode]: 'f***@logto.io',
+      },
+    },
+  ])(
+    'routes rejected automatic phone MFA verification to the remaining factors',
+    async ({ availableFactors, remainingFactors, maskedIdentifiers }) => {
+      mockedSendMfaVerificationCode.mockRejectedValueOnce(
+        createHttpError({
+          code: 'verification_code.phone_number_not_allowed',
+          message: 'Phone number not allowed',
+          data: {},
+        })
+      );
+
+      const { result } = renderMfaErrorHandler({ replace: true });
+      const error: RequestErrorBody = {
+        code: 'session.mfa.require_mfa_verification',
+        message: 'MFA required',
+        data: {
+          availableFactors,
+          maskedIdentifiers,
+        },
+      };
+
+      await act(async () => {
+        await result.current['session.mfa.require_mfa_verification']?.(error);
+      });
+
+      expect(mockedSendMfaVerificationCode).toHaveBeenCalledWith(SignInIdentifier.Phone);
+      expect(mockedSetToast).toHaveBeenCalledWith('Phone number not allowed');
+      expect(mockedNavigate).toHaveBeenCalledWith(
+        { pathname: '/mfa-verification' },
+        {
+          replace: true,
+          state: {
+            availableFactors: remainingFactors,
+            maskedIdentifiers,
+          },
+        }
+      );
+    }
+  );
+
+  it('keeps the toast path when no alternative MFA factor remains after a phone verification rejection', async () => {
+    mockedSendMfaVerificationCode.mockRejectedValueOnce(
+      createHttpError({
+        code: 'verification_code.phone_number_not_allowed',
+        message: 'Phone number not allowed',
+        data: {},
+      })
+    );
+
+    const { result } = renderMfaErrorHandler({ replace: true });
+    const error: RequestErrorBody = {
+      code: 'session.mfa.require_mfa_verification',
+      message: 'MFA required',
+      data: {
+        availableFactors: [MfaFactor.PhoneVerificationCode],
+        maskedIdentifiers: { [MfaFactor.PhoneVerificationCode]: '****1234' },
+      },
+    };
+
+    await act(async () => {
+      await result.current['session.mfa.require_mfa_verification']?.(error);
+    });
+
+    expect(mockedSendMfaVerificationCode).toHaveBeenCalledWith(SignInIdentifier.Phone);
+    expect(mockedSetToast).toHaveBeenCalledWith('Phone number not allowed');
+    expect(mockedNavigate).not.toHaveBeenCalled();
+  });
+
+  it('routes a rejected automatic phone MFA binding to the skippable binding chooser', async () => {
+    mockedGetVerifiedRegisterCodeRecordId.mockResolvedValue(undefined);
+    mockedSendSubjectBindMfaVerificationCode.mockRejectedValueOnce(
+      createHttpError({
+        code: 'verification_code.phone_number_not_allowed',
+        message: 'Phone number not allowed',
+        data: {},
+      })
+    );
+
+    const { result } = renderMfaErrorHandler({ replace: true });
+    const error: RequestErrorBody = {
+      code: 'user.missing_mfa',
+      message: 'MFA is missing',
+      data: {
+        availableFactors: [MfaFactor.PhoneVerificationCode],
+        maskedIdentifiers: { [MfaFactor.PhoneVerificationCode]: '****1234' },
+        skippable: true,
+      },
+    };
+
+    await act(async () => {
+      await result.current['user.missing_mfa']?.(error);
+    });
+
+    expect(mockedSendSubjectBindMfaVerificationCode).toHaveBeenCalledWith(SignInIdentifier.Phone);
+    expect(mockedSetToast).toHaveBeenCalledWith('Phone number not allowed');
+    expect(mockedNavigate).toHaveBeenCalledWith(
+      { pathname: '/mfa-binding' },
+      {
+        replace: true,
+        state: {
+          availableFactors: [MfaFactor.PhoneVerificationCode],
+          maskedIdentifiers: { [MfaFactor.PhoneVerificationCode]: '****1234' },
+          skippable: true,
+        },
+      }
+    );
+  });
 });
+/* eslint-enable max-lines */

@@ -25,11 +25,15 @@ const useSendMfaVerificationCode = ({ replace, errorHandlers }: Options = {}) =>
   const { setVerificationId } = useContext(UserInteractionContext);
 
   const onSubmit = useCallback(
-    async (identifier: VerificationCodeIdentifier, flowState: MfaFlowState) => {
+    async (
+      identifier: VerificationCodeIdentifier,
+      flowState: MfaFlowState,
+      errorHandlersOverride?: ErrorHandlers
+    ) => {
       const [error, result] = await asyncSendVerificationCode(identifier);
 
       if (error) {
-        await handleError(error, errorHandlers);
+        await handleError(error, errorHandlersOverride ?? errorHandlers);
 
         return;
       }
