@@ -11,6 +11,7 @@ import {
   useEffect,
   useState,
 } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import EyeClosed from '@/assets/icons/eye-closed.svg?react';
 import Eye from '@/assets/icons/eye.svg?react';
@@ -54,6 +55,7 @@ function TextInput(
 ) {
   const innerRef = useRef<HTMLInputElement>(null);
   const [isContentHidden, setIsContentHidden] = useState(true);
+  const { t } = useTranslation(undefined, { keyPrefix: 'admin_console.general' });
   const isReadOnlyField = useReadOnlyField();
   const isReadOnly = Boolean(readOnly) || isReadOnlyField;
 
@@ -63,7 +65,7 @@ function TextInput(
 
   const suffixIcon =
     isConfidential && type === 'text' ? (
-      <IconButton onClick={toggleHiddenContent}>
+      <IconButton aria-label={t(isContentHidden ? 'view' : 'hide')} onClick={toggleHiddenContent}>
         {isContentHidden ? <EyeClosed /> : <Eye />}
       </IconButton>
     ) : (
