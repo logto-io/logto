@@ -30,6 +30,7 @@ import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type { SubscriptionLibrary } from '#src/libraries/subscription.js';
 import { ssoConnectorFactories } from '#src/sso/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockSsoConnectorLibrary } from '#src/test-utils/mock-libraries.js';
 
 import { createConnectorLibrary } from '../connector.js';
@@ -367,6 +368,31 @@ const setIsCloud = (isCloud: boolean) => {
   // eslint-disable-next-line @silverhand/fp/no-mutation -- Switch the environment under test.
   (EnvSet.values as { isCloud: boolean }).isCloud = isCloud;
 };
+
+describe('getFullSignInExperience() appendUiLocalesToTermsUrls', () => {
+  afterEach(resetDevFeaturesEnabled);
+
+  it.each([
+    { devFeatures: true, stored: true, expected: true },
+    { devFeatures: true, stored: false, expected: false },
+    { devFeatures: false, stored: true, expected: false },
+  ])(
+    'returns $expected when dev features are $devFeatures and the tenant setting is $stored',
+    async ({ devFeatures, stored, expected }) => {
+      setDevFeaturesEnabled(devFeatures);
+      findDefaultSignInExperience.mockResolvedValueOnce({
+        ...mockSignInExperience,
+        appendUiLocalesToTermsUrls: stored,
+      });
+      getLogtoConnectors.mockResolvedValueOnce([]);
+      findAllCustomProfileFields.mockResolvedValueOnce([]);
+      mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
+
+      const { appendUiLocalesToTermsUrls } = await getFullSignInExperience({ locale: 'en' });
+      expect(appendUiLocalesToTermsUrls).toBe(expected);
+    }
+  );
+});
 
 describe('getFullSignInExperience() showLastSignInMethod', () => {
   it.each([true, false])('returns the tenant setting (%s)', async (enabled) => {

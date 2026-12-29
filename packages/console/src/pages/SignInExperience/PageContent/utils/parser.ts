@@ -159,7 +159,6 @@ const normalizeCustomUiCspForSubmit = (
 export const sieFormDataParser = {
   fromSignInExperience: (data: SignInExperience): SignInExperienceForm => {
     const {
-      appendUiLocalesToTermsUrls = false,
       signUp,
       customCss,
       customUiCsp,
@@ -180,8 +179,6 @@ export const sieFormDataParser = {
 
     return {
       ...rest,
-      // Keep the initial form clean when an older server omits the switch.
-      appendUiLocalesToTermsUrls,
       signUp: signUpFormDataParser.fromSignUp(signUp),
       signUpProfileFields: normalizeSignUpProfileFields(rest.signUpProfileFields),
       hasConfiguredSignUpProfileFields: rest.signUpProfileFields !== null,
