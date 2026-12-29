@@ -22,6 +22,12 @@ mockEsm('i18next', () => ({
   },
 }));
 
+const { EnvSet } = await import('#src/env-set/index.js');
+const { resetDevFeaturesEnabled, setDevFeaturesEnabled } = await import(
+  '#src/test-utils/dev-features.js'
+);
+const originalAllowlist = EnvSet.values.phoneCountryCodeAllowlist;
+
 const sieQueries = {
   updateDefaultSignInExperience: jest.fn(),
   findDefaultSignInExperience: jest.fn().mockResolvedValue(mockSignInExperience),
@@ -110,5 +116,33 @@ describe('GET /.well-known/sign-in-exp', () => {
     });
     expect(response.body).not.toHaveProperty('emailBlocklistPolicy');
     expect(response.body).not.toHaveProperty('forgotPasswordMethods');
+  });
+
+  it('should return the phone country code allowlist when dev features are enabled', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86', '852']);
+
+    try {
+      const response = await sessionRequest.get('/.well-known/sign-in-exp');
+
+      expect(response.status).toEqual(200);
+      expect(response.body).toMatchObject({ phoneCountryCodeAllowlist: ['86', '852'] });
+    } finally {
+      Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', originalAllowlist);
+    }
+  });
+
+  it('should omit the phone country code allowlist when dev features are disabled', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86', '852']);
+    setDevFeaturesEnabled(false);
+
+    try {
+      const response = await sessionRequest.get('/.well-known/sign-in-exp');
+
+      expect(response.status).toEqual(200);
+      expect(response.body).not.toHaveProperty('phoneCountryCodeAllowlist');
+    } finally {
+      Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', originalAllowlist);
+      resetDevFeaturesEnabled();
+    }
   });
 });

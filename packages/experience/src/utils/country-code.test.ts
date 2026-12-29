@@ -5,6 +5,7 @@ import {
   getDefaultCountryCode,
   getDefaultCountryCallingCode,
   getCountryList,
+  isAllowedCountryCallingCode,
   formatPhoneNumberWithCountryCallingCode,
 } from './country-code';
 
@@ -116,6 +117,67 @@ describe('country-code', () => {
     );
     expect(countryList[0]?.countryCallingCode).toEqual('86');
   });
+
+  it('filters the country list and falls back to the first allowed calling code', async () => {
+    await i18next.changeLanguage('en');
+
+    expect(getDefaultCountryCallingCode(['86', '852'])).toBe('86');
+    expect(getDefaultCountryCode(['86', '852'])).toBe('CN');
+    expect(
+      getCountryList(['86', '852']).map(({ countryCallingCode }) => countryCallingCode)
+    ).toEqual(['86', '852']);
+  });
+
+  it('keeps the locale default when its calling code is allowed', async () => {
+    await i18next.changeLanguage('zh');
+
+    expect(getDefaultCountryCode(['1', '86'])).toBe('CN');
+    expect(getDefaultCountryCallingCode(['1', '86'])).toBe('86');
+    expect(getCountryList(['1', '86']).map(({ countryCallingCode }) => countryCallingCode)).toEqual(
+      ['86', '1']
+    );
+  });
+
+  it('treats empty or unknown-only allowlists as unrestricted', async () => {
+    await i18next.changeLanguage('en');
+
+    expect(getCountryList([])).toEqual(getCountryList());
+    expect(getCountryList(['999'])).toEqual(getCountryList());
+    expect(getDefaultCountryCallingCode(['999'])).toBe('1');
+  });
+
+  it('checks whether a calling code is allowed', () => {
+    expect(isAllowedCountryCallingCode('86', ['86'])).toBe(true);
+    expect(isAllowedCountryCallingCode('1', ['86'])).toBe(false);
+    expect(isAllowedCountryCallingCode('1')).toBe(true);
+    expect(isAllowedCountryCallingCode('1', [])).toBe(true);
+    expect(isAllowedCountryCallingCode('1', ['999'])).toBe(true);
+  });
+
+  it.each([
+    ['en', ['86']],
+    ['zh', ['1']],
+    ['en-CA', ['86', '852']],
+    ['zh-TW', ['1']],
+    ['ru', ['44', '86']],
+    ['ar', ['852', '886']],
+    ['ja', ['1', '86']],
+  ])(
+    'keeps the default country and list within the allowlist for %s (%j)',
+    async (language, allowlist) => {
+      await i18next.changeLanguage(language);
+
+      const defaultCountryCallingCode = getDefaultCountryCallingCode(allowlist);
+      const countryList = getCountryList(allowlist);
+
+      expect(allowlist).toContain(defaultCountryCallingCode);
+      expect(countryList[0]?.countryCallingCode).toBe(defaultCountryCallingCode);
+
+      for (const { countryCallingCode } of countryList) {
+        expect(allowlist).toContain(countryCallingCode);
+      }
+    }
+  );
 
   it('formatPhoneNumberWithCountryCallingCode', async () => {
     expect(formatPhoneNumberWithCountryCallingCode('18888888888')).toBe('+1 8888888888');

@@ -1,6 +1,11 @@
+import { getCountries, getCountryCallingCode } from 'libphonenumber-js';
+import {
+  getCountries as getMobileCountries,
+  getCountryCallingCode as getMobileCountryCallingCode,
+} from 'libphonenumber-js/mobile';
 import { describe, it, expect } from 'vitest';
 
-import { parsePhoneNumber, PhoneNumberParser } from './phone.js';
+import { isKnownCountryCallingCode, parsePhoneNumber, PhoneNumberParser } from './phone.js';
 
 describe('parsePhoneNumber', () => {
   it('parsePhoneNumber should return if the phone number is valid', () => {
@@ -97,4 +102,28 @@ describe('PhoneNumberParser', () => {
       expect(parser.internationalNumberWithLeadingZero).toEqual(internationalNumberWithLeadingZero);
     }
   );
+});
+
+describe('isKnownCountryCallingCode', () => {
+  it.each(['1', '44', '86', '852'])('returns true for known calling code %s', (code) => {
+    expect(isKnownCountryCallingCode(code)).toBe(true);
+  });
+
+  it.each(['', '0', '999', 'abc', '+86'])('returns false for unknown calling code %j', (code) => {
+    expect(isKnownCountryCallingCode(code)).toBe(false);
+  });
+
+  it('matches the calling code set of the mobile metadata', () => {
+    const defaultCallingCodes = new Set<string>(
+      getCountries().map((country) => getCountryCallingCode(country))
+    );
+    const mobileCallingCodes = new Set<string>(
+      getMobileCountries().map((country) => getMobileCountryCallingCode(country))
+    );
+
+    expect([...defaultCallingCodes].slice().sort()).toEqual([...mobileCallingCodes].slice().sort());
+    for (const code of defaultCallingCodes) {
+      expect(isKnownCountryCallingCode(code)).toBe(true);
+    }
+  });
 });

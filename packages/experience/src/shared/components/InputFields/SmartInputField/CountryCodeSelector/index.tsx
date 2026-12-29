@@ -15,16 +15,31 @@ type Props = {
   readonly inputRef?: React.RefObject<HTMLInputElement | undefined>;
   readonly isVisible?: boolean;
   readonly isInteractive?: boolean;
+  readonly allowedCountryCallingCodes?: readonly string[];
   readonly onChange?: (value: string) => void;
 };
 
 const CountryCodeSelector = (
-  { className, value, inputRef, isVisible = true, isInteractive = true, onChange }: Props,
+  {
+    className,
+    value,
+    inputRef,
+    isVisible = true,
+    isInteractive = true,
+    allowedCountryCallingCodes,
+    onChange,
+  }: Props,
   ref: ForwardedRef<HTMLDivElement>
 ) => {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const countryList = useMemo(getCountryList, []);
-  const defaultCountCode = useMemo(getDefaultCountryCallingCode, []);
+  const countryList = useMemo(
+    () => getCountryList(allowedCountryCallingCodes),
+    [allowedCountryCallingCodes]
+  );
+  const defaultCountCode = useMemo(
+    () => getDefaultCountryCallingCode(allowedCountryCallingCodes),
+    [allowedCountryCallingCodes]
+  );
 
   const showDropDown = () => {
     setIsDropdownOpen(true);

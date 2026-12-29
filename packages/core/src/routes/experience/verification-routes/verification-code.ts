@@ -11,6 +11,7 @@ import {
 import type Router from 'koa-router';
 import { z } from 'zod';
 
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
@@ -220,8 +221,9 @@ export default function verificationCodeRoutes<T extends ExperienceInteractionRo
       response: z.object({
         verificationId: z.string(),
       }),
-      // 429: rate limited; 501: connector not found
-      status: [200, 400, 404, 429, 501],
+      // 422: only reachable through the dev-feature phone allowlist; 429: rate limited; 501:
+      // connector not found
+      status: [200, 400, 404, ...(EnvSet.values.isDevFeaturesEnabled ? [422] : []), 429, 501],
     }),
     async (ctx, next) => {
       const { identifierType } = ctx.guard.body;

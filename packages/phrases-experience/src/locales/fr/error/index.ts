@@ -24,6 +24,8 @@ const error = {
     "Les caractères de soulignement ne sont pas autorisés dans les noms d'utilisateur.",
   invalid_email: "L'email n'est pas valide",
   invalid_phone: "Le numéro de téléphone n'est pas valide",
+  phone_number_not_allowed:
+    'Ce numéro de téléphone n’est pas autorisé à recevoir des codes de vérification.',
   passwords_do_not_match: 'Les mots de passe ne correspondent pas',
   invalid_passcode: 'Le code est invalide.',
   device_code_required: 'Le code est requis.',

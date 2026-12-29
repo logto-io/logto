@@ -9,6 +9,7 @@ import UserInteractionContext from '@/Providers/UserInteractionContextProvider/U
 import SwitchToVerificationMethodsLink from '@/components/SwitchToVerificationMethodsLink';
 import CaptchaBox from '@/containers/CaptchaBox';
 import useIdentifierPasskeySignInVerification from '@/hooks/use-identifier-passkey-sign-in-verification';
+import useIsPhoneNumberDisallowed from '@/hooks/use-is-phone-number-disallowed';
 import { useSieMethods } from '@/hooks/use-sie';
 import ErrorPage from '@/pages/ErrorPage';
 import Button from '@/shared/components/Button';
@@ -38,6 +39,10 @@ const SignInPasskeyVerification = () => {
   const { verificationIdsMap, identifierInputValue } = useContext(UserInteractionContext);
   const verificationId = verificationIdsMap[VerificationType.SignInPasskey];
   const { signInMethods } = useSieMethods();
+  const isPhoneNumberDisallowed = useIsPhoneNumberDisallowed(
+    identifierInputValue?.type,
+    identifierInputValue?.value
+  );
 
   const handleVerify = useIdentifierPasskeySignInVerification();
   const [isVerifying, setIsVerifying] = useState(false);
@@ -59,7 +64,9 @@ const SignInPasskeyVerification = () => {
   const isVerificationCodeIdentifier = type !== SignInIdentifier.Username;
   const hasPassword = Boolean(methodSetting?.password);
   const hasVerificationCode =
-    isVerificationCodeIdentifier && Boolean(methodSetting?.verificationCode);
+    isVerificationCodeIdentifier &&
+    Boolean(methodSetting?.verificationCode) &&
+    !isPhoneNumberDisallowed;
   const shouldRenderCaptcha = hasVerificationCode && !hasPassword;
 
   return (

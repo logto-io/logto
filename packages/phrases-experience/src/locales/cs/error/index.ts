@@ -18,6 +18,7 @@ const error = {
   username_underscore_not_allowed: 'Podtržítka nejsou povolena v uživatelských jménech.',
   invalid_email: 'E-mailová adresa je neplatná',
   invalid_phone: 'Telefonní číslo je neplatné',
+  phone_number_not_allowed: 'Toto telefonní číslo nemá povoleno přijímat ověřovací kódy.',
   passwords_do_not_match: 'Hesla se neshodují. Zkus to prosím znovu.',
   invalid_passcode: 'Ověřovací kód je neplatný.',
   device_code_required: 'Kód je povinný.',

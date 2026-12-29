@@ -18,6 +18,7 @@ const error = {
   username_underscore_not_allowed: 'زیرخط در نام کاربری مجاز نیست.',
   invalid_email: 'آدرس ایمیل نامعتبر است',
   invalid_phone: 'شماره تلفن نامعتبر است',
+  phone_number_not_allowed: 'این شماره تلفن مجاز به دریافت کدهای تأیید نیست.',
   passwords_do_not_match: 'رمزهای عبور شما مطابقت ندارند.',
   invalid_passcode: 'کد تأیید نامعتبر است.',
   device_code_required: 'کد الزامی است.',

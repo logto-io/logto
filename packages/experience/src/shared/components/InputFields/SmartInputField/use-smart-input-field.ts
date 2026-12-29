@@ -2,7 +2,7 @@ import { SignInIdentifier } from '@logto/schemas';
 import { useState, useCallback, useMemo } from 'react';
 import type { ChangeEventHandler } from 'react';
 
-import { getDefaultCountryCallingCode } from '@/utils/country-code';
+import { getDefaultCountryCallingCode, isAllowedCountryCallingCode } from '@/utils/country-code';
 import { parseIdentifierValue, parsePhoneIdentifier } from '@/utils/form';
 
 import { detectIdentifierType } from './utils';
@@ -27,9 +27,10 @@ export type IdentifierInputValue = {
 type Props = {
   defaultValue?: string;
   enabledTypes: IdentifierInputType[];
+  allowedCountryCallingCodes?: readonly string[];
 };
 
-const useSmartInputField = ({ defaultValue, enabledTypes }: Props) => {
+const useSmartInputField = ({ defaultValue, enabledTypes, allowedCountryCallingCodes }: Props) => {
   const enabledTypeSet = useMemo(() => new Set(enabledTypes), [enabledTypes]);
 
   // Parse default type from enabled types and default value
@@ -46,11 +47,26 @@ const useSmartInputField = ({ defaultValue, enabledTypes }: Props) => {
 
   const [currentType, setCurrentType] = useState(defaultType);
 
-  const [countryCode, setCountryCode] = useState<string>(
-    defaultCountryCode ?? getDefaultCountryCallingCode()
-  );
+  const initialValue = useMemo(() => {
+    const allowedDefaultCountryCode = getDefaultCountryCallingCode(allowedCountryCallingCodes);
+    // Do not prefill a number that cannot receive codes; fall back to the allowlist-aware default
+    // and an empty input. Manually pasted international numbers still keep their own calling code
+    // while displayed and are rejected by form validation.
+    const shouldUseParsedDefault =
+      !defaultCountryCode ||
+      isAllowedCountryCallingCode(defaultCountryCode, allowedCountryCallingCodes);
 
-  const [inputValue, setInputValue] = useState<string>(defaultInputValue ?? '');
+    return {
+      countryCode: shouldUseParsedDefault
+        ? (defaultCountryCode ?? allowedDefaultCountryCode)
+        : allowedDefaultCountryCode,
+      inputValue: shouldUseParsedDefault ? (defaultInputValue ?? '') : '',
+    };
+  }, [allowedCountryCallingCodes, defaultCountryCode, defaultInputValue]);
+
+  const [countryCode, setCountryCode] = useState<string>(initialValue.countryCode);
+
+  const [inputValue, setInputValue] = useState<string>(initialValue.inputValue);
 
   const detectInputType = useCallback(
     (value: string) => detectIdentifierType({ value, enabledTypeSet, currentType }),
@@ -67,9 +83,19 @@ const useSmartInputField = ({ defaultValue, enabledTypes }: Props) => {
     [currentType]
   );
 
+  const resetCountryCodeIfDisallowed = useCallback(() => {
+    if (!isAllowedCountryCallingCode(countryCode, allowedCountryCallingCodes)) {
+      setCountryCode(getDefaultCountryCallingCode(allowedCountryCallingCodes));
+    }
+  }, [allowedCountryCallingCodes, countryCode]);
+
   const onInputValueChange = useCallback<ChangeEventHandler<HTMLInputElement>>(
     ({ target: { value } }) => {
       const trimValue = value.trim();
+
+      if (!trimValue) {
+        resetCountryCodeIfDisallowed();
+      }
 
       if (enabledTypeSet.has(SignInIdentifier.Phone) && trimValue.startsWith('+')) {
         const phoneIdentifier = parsePhoneIdentifier(trimValue);
@@ -99,13 +125,14 @@ const useSmartInputField = ({ defaultValue, enabledTypes }: Props) => {
       const type = detectInputType(trimValue);
       setCurrentType(type);
     },
-    [detectInputType, enabledTypeSet]
+    [detectInputType, enabledTypeSet, resetCountryCodeIfDisallowed]
   );
 
   const onInputValueClear = useCallback(() => {
     setInputValue('');
     setCurrentType(enabledTypeSet.size === 1 ? defaultType : undefined);
-  }, [defaultType, enabledTypeSet.size]);
+    resetCountryCodeIfDisallowed();
+  }, [defaultType, enabledTypeSet.size, resetCountryCodeIfDisallowed]);
 
   return {
     countryCode,

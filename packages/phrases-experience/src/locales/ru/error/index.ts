@@ -19,6 +19,7 @@ const error = {
   username_underscore_not_allowed: 'Подчеркивания не разрешены в именах пользователя.',
   invalid_email: 'Электронная почта указана неправильно',
   invalid_phone: 'Номер телефона указан неправильно',
+  phone_number_not_allowed: 'Этот номер телефона не может получать коды подтверждения.',
   passwords_do_not_match: 'Пароли не совпадают. Пожалуйста, попробуйте еще раз.',
   invalid_passcode: 'Неправильный код подтверждения.',
   device_code_required: 'Введите код.',

@@ -1,6 +1,7 @@
 import { InteractionEvent, SignInIdentifier } from '@logto/schemas';
 import { noop } from '@silverhand/essentials';
 import { act, renderHook } from '@testing-library/react';
+import { HTTPError, type NormalizedOptions } from 'ky';
 import { type ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -16,9 +17,14 @@ import { UserFlow } from '@/types';
 import useSendVerificationCode from './use-send-verification-code';
 
 const mockedNavigate = jest.fn();
+const mockUsePhoneCountryCodeAllowlist = jest.fn();
 
 jest.mock('@/apis/utils', () => ({
   sendVerificationCodeApi: jest.fn(),
+}));
+
+jest.mock('@/hooks/use-sie', () => ({
+  usePhoneCountryCodeAllowlist: () => mockUsePhoneCountryCodeAllowlist(),
 }));
 
 jest.mock('./use-navigate-with-preserved-search-params', () => ({
@@ -34,6 +40,17 @@ jest.mock('./use-step-up-context', () => ({
 const mockedSendVerificationCodeApi = sendVerificationCodeApi as jest.MockedFunction<
   typeof sendVerificationCodeApi
 >;
+
+const createHttpError = (code: string, message = code) =>
+  new HTTPError(
+    {
+      status: 422,
+      statusText: 'Unprocessable Entity',
+      json: async () => ({ code, message }),
+    } as unknown as Response,
+    {} as Request,
+    {} as NormalizedOptions
+  );
 
 const createUserInteractionValue = (): UserInteractionContextType => ({
   availableSsoConnectorsMap: new Map(),
@@ -73,6 +90,10 @@ const renderSendVerificationCodeHook = (flow: UserFlow, executeCaptcha: jest.Moc
 };
 
 describe('useSendVerificationCode', () => {
+  beforeEach(() => {
+    mockUsePhoneCountryCodeAllowlist.mockReturnValue([]);
+  });
+
   afterEach(() => {
     jest.clearAllMocks();
   });
@@ -119,5 +140,44 @@ describe('useSendVerificationCode', () => {
       undefined,
       'mock-captcha-token'
     );
+  });
+
+  it('rejects a disallowed phone before CAPTCHA and API calls', async () => {
+    mockUsePhoneCountryCodeAllowlist.mockReturnValue(['86']);
+    const executeCaptcha = jest.fn().mockResolvedValue('mock-captcha-token');
+
+    const { result } = renderSendVerificationCodeHook(UserFlow.SignIn, executeCaptcha);
+
+    await act(async () => {
+      await result.current.onSubmit({
+        identifier: SignInIdentifier.Phone,
+        value: '14155550100',
+      });
+    });
+
+    expect(executeCaptcha).not.toHaveBeenCalled();
+    expect(mockedSendVerificationCodeApi).not.toHaveBeenCalled();
+    expect(result.current.errorMessage).toBeTruthy();
+  });
+
+  it('maps the server phone-not-allowed error to the inline error message', async () => {
+    mockUsePhoneCountryCodeAllowlist.mockReturnValue(['1']);
+    const executeCaptcha = jest.fn().mockResolvedValue('mock-captcha-token');
+    const message = 'This phone number is not allowed to receive verification codes.';
+    mockedSendVerificationCodeApi.mockRejectedValueOnce(
+      createHttpError('verification_code.phone_number_not_allowed', message)
+    );
+
+    const { result } = renderSendVerificationCodeHook(UserFlow.SignIn, executeCaptcha);
+
+    await act(async () => {
+      await result.current.onSubmit({
+        identifier: SignInIdentifier.Phone,
+        value: '14155550100',
+      });
+    });
+
+    expect(mockedSendVerificationCodeApi).toHaveBeenCalledTimes(1);
+    expect(result.current.errorMessage).toBe(message);
   });
 });

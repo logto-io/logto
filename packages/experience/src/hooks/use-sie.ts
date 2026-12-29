@@ -210,3 +210,11 @@ export const useForgotPasswordSettings = () => {
     enabledMethodSet,
   };
 };
+
+const emptyPhoneCountryCodeAllowlist: readonly string[] = [];
+
+export const usePhoneCountryCodeAllowlist = () => {
+  const { experienceSettings } = useContext(PageContext);
+
+  return experienceSettings?.phoneCountryCodeAllowlist ?? emptyPhoneCountryCodeAllowlist;
+};

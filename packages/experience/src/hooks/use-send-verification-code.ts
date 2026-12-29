@@ -9,6 +9,7 @@ import { sendVerificationCodeApi } from '@/apis/utils';
 import useApi from '@/hooks/use-api';
 import useErrorHandler, { type ErrorHandlers } from '@/hooks/use-error-handler';
 import useNavigateWithPreservedSearchParams from '@/hooks/use-navigate-with-preserved-search-params';
+import { usePhoneCountryCodeAllowlist } from '@/hooks/use-sie';
 import useStepUpContext from '@/hooks/use-step-up-context';
 import useToast from '@/hooks/use-toast';
 import {
@@ -16,6 +17,7 @@ import {
   type ContinueFlowInteractionEvent,
   type VerificationCodeIdentifier,
 } from '@/types';
+import { validatePhone } from '@/utils/form';
 import { codeVerificationTypeMap } from '@/utils/sign-in-experience';
 
 type Payload = {
@@ -34,6 +36,7 @@ const useSendVerificationCode = (flow: UserFlow, replaceCurrentPage?: boolean) =
   const asyncSendVerificationCode = useApi(sendVerificationCodeApi);
   const { setVerificationId } = useContext(UserInteractionContext);
   const { isPureStepUp } = useStepUpContext();
+  const phoneCountryCodeAllowlist = usePhoneCountryCodeAllowlist();
 
   const clearErrorMessage = useCallback(() => {
     setErrorMessage('');
@@ -45,6 +48,14 @@ const useSendVerificationCode = (flow: UserFlow, replaceCurrentPage?: boolean) =
       interactionEvent?: ContinueFlowInteractionEvent,
       errorHandlers?: ErrorHandlers
     ) => {
+      if (
+        identifier === SignInIdentifier.Phone &&
+        validatePhone(value, phoneCountryCodeAllowlist) === 'phone_number_not_allowed'
+      ) {
+        setErrorMessage(t('error.phone_number_not_allowed'));
+        return;
+      }
+
       // `UserFlow.Continue` reuses the existing interaction without calling `initInteraction`,
       // so a fresh CAPTCHA token is neither needed nor sent to the server.
       const captchaToken = flow === UserFlow.Continue ? undefined : await executeCaptcha();
@@ -70,6 +81,9 @@ const useSendVerificationCode = (flow: UserFlow, replaceCurrentPage?: boolean) =
             setErrorMessage(error.message);
           },
           'session.email_blocklist.email_subaddressing_not_allowed': (error) => {
+            setErrorMessage(error.message);
+          },
+          'verification_code.phone_number_not_allowed': (error) => {
             setErrorMessage(error.message);
           },
           // The hosted email service usage cap has been reached. Show a friendly, generic "couldn't
@@ -111,6 +125,7 @@ const useSendVerificationCode = (flow: UserFlow, replaceCurrentPage?: boolean) =
       flow,
       handleError,
       isPureStepUp,
+      phoneCountryCodeAllowlist,
       navigate,
       replaceCurrentPage,
       setVerificationId,

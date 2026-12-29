@@ -1,6 +1,7 @@
 import { useLocation } from 'react-router-dom';
 
 import TextLink from '@/components/TextLink';
+import useIsPhoneNumberDisallowed from '@/hooks/use-is-phone-number-disallowed';
 import useIdentifierSignInMethods from '@/pages/IdentifierSignIn/use-identifier-sign-in-methods';
 import SwitchIcon from '@/shared/assets/icons/switch-icon.svg?react';
 import { type VerificationCodeIdentifier } from '@/types';
@@ -36,11 +37,13 @@ const SwitchToVerificationMethodsLink = ({
 }: Props) => {
   const { pathname } = useLocation();
   const { identifierHasBoundPasskey, isPasskeySignInEnabled } = useIdentifierSignInMethods();
+  const isPhoneNumberDisallowed = useIsPhoneNumberDisallowed(identifier, value);
+  const canUseVerificationCode = Boolean(hasVerificationCode) && !isPhoneNumberDisallowed;
 
   const optionCounts = [
     isPasskeySignInEnabled && identifierHasBoundPasskey,
     hasPassword,
-    hasVerificationCode,
+    canUseVerificationCode,
   ].filter(Boolean).length;
 
   if (optionCounts > 2) {
@@ -66,7 +69,7 @@ const SwitchToVerificationMethodsLink = ({
   if (hasPassword && !pathname.endsWith('/sign-in/password')) {
     return <PasswordSignInLink className={className} />;
   }
-  if (hasVerificationCode && !pathname.endsWith('/sign-in/passcode') && identifier && value) {
+  if (canUseVerificationCode && !pathname.endsWith('/sign-in/passcode') && identifier && value) {
     return <VerificationCodeLink className={className} identifier={identifier} value={value} />;
   }
   return null;

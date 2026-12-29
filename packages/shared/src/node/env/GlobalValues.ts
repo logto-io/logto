@@ -9,6 +9,8 @@ import {
   type Optional,
 } from '@silverhand/essentials';
 
+import { isKnownCountryCallingCode } from '../../utils/phone.js';
+
 import UrlSet from './UrlSet.js';
 import { throwErrorWithDsnMessage } from './throw-errors.js';
 
@@ -107,6 +109,42 @@ const parseSsrfAllowedAddresses = (entries: string[]): Optional<BlockList> => {
   }
 
   return list;
+};
+
+/**
+ * Parse a comma-separated allowlist of phone country calling codes.
+ *
+ * Entries are normalized to digits without a leading `+`, validated against known country calling
+ * codes shared with the Experience country picker, and deduplicated while preserving order. Empty
+ * entries are ignored; malformed or unknown entries fail fast at startup.
+ */
+const parsePhoneCountryCodeAllowlist = (entries: string[]): string[] => {
+  const seen = new Set<string>();
+  const result: string[] = [];
+
+  for (const entry of entries) {
+    const trimmed = entry.trim();
+
+    if (!trimmed) {
+      continue;
+    }
+
+    const normalized = trimmed.replace(/^\+/, '');
+
+    if (!/^\+?[1-9]\d{0,2}$/.test(trimmed) || !isKnownCountryCallingCode(normalized)) {
+      throw new Error(
+        `Invalid phone country calling code in \`PHONE_COUNTRY_CODE_ALLOWLIST\`: ${trimmed}`
+      );
+    }
+
+    if (!seen.has(normalized)) {
+      seen.add(normalized);
+      // eslint-disable-next-line @silverhand/fp/no-mutating-methods -- Building the parsed list.
+      result.push(normalized);
+    }
+  }
+
+  return result;
 };
 
 export default class GlobalValues {
@@ -260,6 +298,17 @@ export default class GlobalValues {
   public readonly ssrfAllowedAddressBlockList = parseSsrfAllowedAddresses(
     this.ssrfAllowedAddresses
   );
+
+  /**
+   * Country calling codes (digits without a leading `+`) whose phone numbers may receive
+   * verification codes. Comma-separated via `PHONE_COUNTRY_CODE_ALLOWLIST`; unset or empty means
+   * unrestricted. Malformed or unknown entries fail startup when the feature is enabled. This is a
+   * process-wide setting and requires a restart to change.
+   */
+  // Dev feature: phone verification code country code allowlist.
+  public readonly phoneCountryCodeAllowlist = this.isDevFeaturesEnabled
+    ? parsePhoneCountryCodeAllowlist(getEnvAsStringArray('PHONE_COUNTRY_CODE_ALLOWLIST'))
+    : [];
 
   /** Enables protected app local development without Cloud-only behavior. */
   public readonly isProtectedAppLocalDevEnabled =

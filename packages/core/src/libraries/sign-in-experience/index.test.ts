@@ -30,6 +30,7 @@ import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type { SubscriptionLibrary } from '#src/libraries/subscription.js';
 import { ssoConnectorFactories } from '#src/sso/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockSsoConnectorLibrary } from '#src/test-utils/mock-libraries.js';
 
 import { createConnectorLibrary } from '../connector.js';
@@ -375,6 +376,47 @@ describe('getFullSignInExperience() showLastSignInMethod', () => {
 
     const { showLastSignInMethod } = await getFullSignInExperience({ locale: 'en' });
     expect(showLastSignInMethod).toBe(enabled);
+  });
+});
+
+describe('getFullSignInExperience() phoneCountryCodeAllowlist', () => {
+  const originalAllowlist = EnvSet.values.phoneCountryCodeAllowlist;
+
+  beforeEach(() => {
+    findDefaultSignInExperience.mockResolvedValueOnce(mockSignInExperience);
+    getLogtoConnectors.mockResolvedValueOnce([]);
+    findAllCustomProfileFields.mockResolvedValueOnce([]);
+    mockSsoConnectorLibrary.getAvailableSsoConnectors.mockResolvedValueOnce([]);
+  });
+
+  afterEach(() => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', originalAllowlist);
+    resetDevFeaturesEnabled();
+  });
+
+  it('returns the configured allowlist when dev features are enabled', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86', '1']);
+
+    await expect(getFullSignInExperience({ locale: 'en' })).resolves.toMatchObject({
+      phoneCountryCodeAllowlist: ['86', '1'],
+    });
+  });
+
+  it('omits the allowlist when dev features are disabled', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', ['86', '1']);
+    setDevFeaturesEnabled(false);
+
+    await expect(getFullSignInExperience({ locale: 'en' })).resolves.not.toHaveProperty(
+      'phoneCountryCodeAllowlist'
+    );
+  });
+
+  it('omits the allowlist when no phone codes are configured', async () => {
+    Reflect.set(EnvSet.values, 'phoneCountryCodeAllowlist', []);
+
+    await expect(getFullSignInExperience({ locale: 'en' })).resolves.not.toHaveProperty(
+      'phoneCountryCodeAllowlist'
+    );
   });
 });
 

@@ -1,5 +1,6 @@
 const verification_code = {
   phone_email_empty: '전화번호와 이메일이 모두 비어 있어요.',
+  phone_number_not_allowed: '이 전화번호는 인증 코드를 받을 수 없습니다.',
   not_found: '인증 코드를 찾을 수 없어요. 인증 코드를 먼저 요청하세요.',
   phone_mismatch: '전화번호가 맞지 않아요. 새 인증 코드를 요청해 주세요.',
   email_mismatch: '이메일이 맞지 않아요. 새 인증 코드를 요청해 주세요.',

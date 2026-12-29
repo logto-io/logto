@@ -131,4 +131,31 @@ describe('PasswordSignInForm', () => {
       }
     }
   );
+
+  it('hides the passcode sign-in link for a cached disallowed phone', () => {
+    const { container, queryByText } = renderPasswordForm(
+      {
+        identifier: SignInIdentifier.Phone,
+        value: '14155550100',
+        isVerificationCodeEnabled: true,
+      },
+      { phoneCountryCodeAllowlist: ['86'] }
+    );
+
+    expect(queryByText('action.sign_in_via_passcode')).toBeNull();
+    expect(container.querySelector('input[name="password"]')).not.toBeNull();
+  });
+
+  it('keeps the passcode sign-in link for an allowed phone', () => {
+    const { getByText } = renderPasswordForm(
+      {
+        identifier: SignInIdentifier.Phone,
+        value: '8613800138000',
+        isVerificationCodeEnabled: true,
+      },
+      { phoneCountryCodeAllowlist: ['86'] }
+    );
+
+    expect(getByText('action.sign_in_via_passcode')).not.toBeNull();
+  });
 });

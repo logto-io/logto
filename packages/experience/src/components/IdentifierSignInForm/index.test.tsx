@@ -1,7 +1,8 @@
+/* eslint-disable max-lines -- sign-in method matrix and phone allowlist cases share the same mocks and render helper. */
 import type { SignIn, SsoConnectorMetadata } from '@logto/schemas';
 import { SignInIdentifier, experience } from '@logto/schemas';
 import { assert } from '@silverhand/essentials';
-import { fireEvent, act, waitFor } from '@testing-library/react';
+import { fireEvent, act, waitFor, renderHook } from '@testing-library/react';
 import { HTTPError } from 'ky';
 
 import SingleSignOnFormModeContextProvider from '@/Providers/SingleSignOnFormModeContextProvider';
@@ -14,6 +15,7 @@ import {
   mockSsoConnectors,
 } from '@/__mocks__/logto';
 import { sendVerificationCodeApi } from '@/apis/utils';
+import useSessionStorage, { StorageKeys } from '@/hooks/use-session-storages';
 import { UserFlow } from '@/types';
 import { getDefaultCountryCallingCode } from '@/utils/country-code';
 
@@ -28,6 +30,7 @@ jest.mock('i18next', () => ({
 const mockedNavigate = jest.fn();
 const getSingleSignOnConnectorsMock = jest.fn();
 const mockedSetToast = jest.fn();
+const mockedCreateIdentifierPasskeyAuthentication = jest.fn();
 
 jest.mock('@/containers/CaptchaBox', () => () => <div data-testid="captcha-box" />);
 
@@ -47,18 +50,34 @@ jest.mock('react-router-dom', () => ({
 
 jest.mock('@/apis/experience', () => ({
   getSsoConnectors: (email: string) => getSingleSignOnConnectorsMock(email),
+  createIdentifierPasskeyAuthentication: (...args: unknown[]) =>
+    mockedCreateIdentifierPasskeyAuthentication(...args),
 }));
 
 const username = 'foo';
 const email = 'foo@email.com';
 const phone = '8573333333';
 
-const renderForm = (signInMethods: SignIn['methods'], ssoConnectors: SsoConnectorMetadata[] = []) =>
+const createHttpError = (code: string) =>
+  new HTTPError(
+    {
+      json: async () => ({ code, message: code }),
+    } as Response,
+    {} as Request,
+    {} as never
+  );
+
+const renderForm = (
+  signInMethods: SignIn['methods'],
+  ssoConnectors: SsoConnectorMetadata[] = [],
+  settings?: Partial<typeof mockSignInExperienceSettings>
+) =>
   renderWithPageContext(
     <SettingsProvider
       settings={{
         ...mockSignInExperienceSettings,
         ssoConnectors,
+        ...settings,
       }}
     >
       <UserInteractionContextProvider>
@@ -87,6 +106,9 @@ const renderFormAndSubmitEmail = (signInMethods: SignIn['methods']) => {
 
 describe('IdentifierSignInForm', () => {
   afterEach(() => {
+    const { result } = renderHook(() => useSessionStorage());
+    result.current.remove(StorageKeys.IdentifierInputValue);
+    mockedCreateIdentifierPasskeyAuthentication.mockReset();
     jest.clearAllMocks();
   });
 
@@ -194,6 +216,228 @@ describe('IdentifierSignInForm', () => {
       });
     }
   );
+
+  describe('phone country code allowlist', () => {
+    it('filters and rejects a disallowed phone for code-only sign-in', async () => {
+      const { getByText, container, queryByText } = renderForm(
+        [
+          {
+            identifier: SignInIdentifier.Phone,
+            password: false,
+            verificationCode: true,
+            isPasswordPrimary: false,
+          },
+        ],
+        [],
+        { phoneCountryCodeAllowlist: ['86'] }
+      );
+      const inputField = container.querySelector('input[name="identifier"]');
+      const submitButton = getByText('action.sign_in');
+
+      assert(inputField, new Error('identifier input should exist'));
+      expect(getByText('+86')).not.toBeNull();
+
+      act(() => {
+        fireEvent.change(inputField, { target: { value: '+14155550100' } });
+      });
+
+      act(() => {
+        fireEvent.submit(submitButton);
+      });
+
+      await waitFor(() => {
+        expect(queryByText('error.phone_number_not_allowed')).not.toBeNull();
+        expect(sendVerificationCodeApi).not.toBeCalled();
+      });
+    });
+
+    it('keeps the password page reachable for dual-method code-first sign-in', async () => {
+      const { getByText, container } = renderForm(
+        [
+          {
+            identifier: SignInIdentifier.Phone,
+            password: true,
+            verificationCode: true,
+            isPasswordPrimary: false,
+          },
+        ],
+        [],
+        { phoneCountryCodeAllowlist: ['86'] }
+      );
+      const inputField = container.querySelector('input[name="identifier"]');
+      const submitButton = getByText('action.sign_in');
+
+      assert(inputField, new Error('identifier input should exist'));
+
+      act(() => {
+        fireEvent.change(inputField, { target: { value: '+14155550100' } });
+      });
+
+      act(() => {
+        fireEvent.submit(submitButton);
+      });
+
+      await waitFor(() => {
+        expect(mockedNavigate).toBeCalledWith({ pathname: '/sign-in/password' }, undefined);
+        expect(sendVerificationCodeApi).not.toBeCalled();
+      });
+    });
+
+    it('keeps password-first sign-in for a disallowed phone without a field error', async () => {
+      const { getByText, container, queryByText } = renderForm(
+        [
+          {
+            identifier: SignInIdentifier.Phone,
+            password: true,
+            verificationCode: true,
+            isPasswordPrimary: true,
+          },
+        ],
+        [],
+        { phoneCountryCodeAllowlist: ['86'] }
+      );
+      const inputField = container.querySelector('input[name="identifier"]');
+      const submitButton = getByText('action.sign_in');
+
+      assert(inputField, new Error('identifier input should exist'));
+
+      act(() => {
+        fireEvent.change(inputField, { target: { value: '+14155550100' } });
+      });
+
+      act(() => {
+        fireEvent.submit(submitButton);
+      });
+
+      await waitFor(() => {
+        expect(mockedNavigate).toBeCalledWith({ pathname: '/sign-in/password' }, undefined);
+        expect(sendVerificationCodeApi).not.toBeCalled();
+      });
+      expect(queryByText('error.phone_number_not_allowed')).toBeNull();
+    });
+
+    it('falls back to the password page when the server rejects a disallowed phone', async () => {
+      (sendVerificationCodeApi as jest.Mock).mockRejectedValueOnce(
+        createHttpError('verification_code.phone_number_not_allowed')
+      );
+
+      const { getByText, container, queryByText } = renderForm([
+        {
+          identifier: SignInIdentifier.Phone,
+          password: true,
+          verificationCode: true,
+          isPasswordPrimary: false,
+        },
+      ]);
+      const inputField = container.querySelector('input[name="identifier"]');
+      const submitButton = getByText('action.sign_in');
+
+      assert(inputField, new Error('identifier input should exist'));
+
+      act(() => {
+        fireEvent.change(inputField, { target: { value: '+14155550100' } });
+      });
+
+      act(() => {
+        fireEvent.submit(submitButton);
+      });
+
+      await waitFor(() => {
+        expect(sendVerificationCodeApi).toBeCalled();
+        expect(mockedSetToast).toBeCalledWith('error.phone_number_not_allowed');
+        expect(mockedNavigate).toBeCalledWith({ pathname: '/sign-in/password' }, undefined);
+      });
+      expect(queryByText('error.phone_number_not_allowed')).toBeNull();
+    });
+
+    it('attempts passkey sign-in for a disallowed phone when passkeys are enabled', async () => {
+      const options = { challenge: 'passkey-challenge' };
+      mockedCreateIdentifierPasskeyAuthentication.mockResolvedValueOnce({
+        verificationId: 'passkey-verification-id',
+        options,
+      });
+
+      const { getByText, container } = renderForm(
+        [
+          {
+            identifier: SignInIdentifier.Phone,
+            password: false,
+            verificationCode: true,
+            isPasswordPrimary: false,
+          },
+        ],
+        [],
+        {
+          phoneCountryCodeAllowlist: ['86'],
+          passkeySignIn: { enabled: true, showPasskeyButton: true },
+        }
+      );
+      const inputField = container.querySelector('input[name="identifier"]');
+      const submitButton = getByText('action.sign_in');
+
+      assert(inputField, new Error('identifier input should exist'));
+
+      act(() => {
+        fireEvent.change(inputField, { target: { value: '+14155550100' } });
+      });
+
+      act(() => {
+        fireEvent.submit(submitButton);
+      });
+
+      await waitFor(() => {
+        expect(mockedCreateIdentifierPasskeyAuthentication).toBeCalledWith({
+          type: SignInIdentifier.Phone,
+          value: '14155550100',
+        });
+        expect(mockedNavigate).toBeCalledWith(
+          { pathname: '/sign-in/passkey' },
+          { state: { options } }
+        );
+        expect(sendVerificationCodeApi).not.toBeCalled();
+      });
+    });
+
+    it('shows the allowlist error when passkey fails for a disallowed code-only phone', async () => {
+      mockedCreateIdentifierPasskeyAuthentication.mockRejectedValueOnce(
+        createHttpError('session.mfa.webauthn_verification_not_found')
+      );
+
+      const { getByText, container, queryByText } = renderForm(
+        [
+          {
+            identifier: SignInIdentifier.Phone,
+            password: false,
+            verificationCode: true,
+            isPasswordPrimary: false,
+          },
+        ],
+        [],
+        {
+          phoneCountryCodeAllowlist: ['86'],
+          passkeySignIn: { enabled: true, showPasskeyButton: true },
+        }
+      );
+      const inputField = container.querySelector('input[name="identifier"]');
+      const submitButton = getByText('action.sign_in');
+
+      assert(inputField, new Error('identifier input should exist'));
+
+      act(() => {
+        fireEvent.change(inputField, { target: { value: '+14155550100' } });
+      });
+
+      act(() => {
+        fireEvent.submit(submitButton);
+      });
+
+      await waitFor(() => {
+        expect(mockedCreateIdentifierPasskeyAuthentication).toBeCalled();
+        expect(queryByText('error.phone_number_not_allowed')).not.toBeNull();
+        expect(sendVerificationCodeApi).not.toBeCalled();
+      });
+    });
+  });
 
   describe('email single sign-on tests', () => {
     it('should not call check single sign-on connector when the identifier is not email', async () => {
@@ -417,3 +661,4 @@ describe('IdentifierSignInForm', () => {
     );
   });
 });
+/* eslint-enable max-lines */

@@ -24,13 +24,14 @@ type Props = Omit<HTMLProps<HTMLInputElement>, 'onChange' | 'prefix' | 'value'> 
   readonly isDanger?: boolean;
   readonly enabledTypes?: IdentifierInputType[];
   readonly defaultValue?: string;
+  readonly allowedCountryCallingCodes?: readonly string[];
   readonly onChange?: (data: IdentifierInputValue) => void;
 };
 
 const AnimatedInputField = animated(InputField);
 
 const SmartInputField = (
-  { defaultValue, enabledTypes = [], onChange, ...rest }: Props,
+  { defaultValue, enabledTypes = [], allowedCountryCallingCodes, onChange, ...rest }: Props,
   ref: Ref<Nullable<HTMLInputElement>>
 ) => {
   const { t } = useTranslation();
@@ -48,6 +49,7 @@ const SmartInputField = (
   } = useSmartInputField({
     defaultValue,
     enabledTypes,
+    allowedCountryCallingCodes,
   });
 
   const isPrefixVisible = identifierType === SignInIdentifier.Phone;
@@ -92,6 +94,7 @@ const SmartInputField = (
         <AnimatedPrefix isVisible={isPrefixVisible}>
           <CountryCodeSelector
             value={countryCode}
+            allowedCountryCallingCodes={allowedCountryCallingCodes}
             inputRef={innerRef}
             isInteractive={isInputEditable}
             onChange={(value) => {

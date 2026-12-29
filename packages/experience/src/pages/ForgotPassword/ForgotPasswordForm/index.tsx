@@ -7,6 +7,7 @@ import UserInteractionContext from '@/Providers/UserInteractionContextProvider/U
 import { SmartInputField } from '@/components/InputFields';
 import CaptchaBox from '@/containers/CaptchaBox';
 import useSendVerificationCode from '@/hooks/use-send-verification-code';
+import { usePhoneCountryCodeAllowlist } from '@/hooks/use-sie';
 import Button from '@/shared/components/Button';
 import ErrorMessage from '@/shared/components/ErrorMessage';
 import type { VerificationCodeIdentifier } from '@/types';
@@ -32,6 +33,7 @@ type FormState = {
 
 const ForgotPasswordForm = ({ className, autoFocus, defaultValue = '', enabledTypes }: Props) => {
   const { t } = useTranslation();
+  const phoneCountryCodeAllowlist = usePhoneCountryCodeAllowlist();
   const { errorMessage, clearErrorMessage, onSubmit } = useSendVerificationCode(
     UserFlow.ForgotPassword
   );
@@ -88,7 +90,12 @@ const ForgotPasswordForm = ({ className, autoFocus, defaultValue = '', enabledTy
               return getGeneralIdentifierErrorMessage(enabledTypes, 'required');
             }
 
-            const errorMessage = validateIdentifierField(type, value);
+            const errorMessage = validateIdentifierField(
+              type,
+              value,
+              undefined,
+              phoneCountryCodeAllowlist
+            );
 
             if (errorMessage) {
               return typeof errorMessage === 'string'
@@ -108,6 +115,7 @@ const ForgotPasswordForm = ({ className, autoFocus, defaultValue = '', enabledTy
             isDanger={!!errors.identifier}
             errorMessage={errors.identifier?.message}
             enabledTypes={enabledTypes}
+            allowedCountryCallingCodes={phoneCountryCodeAllowlist}
           />
         )}
       />

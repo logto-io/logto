@@ -1,4 +1,4 @@
-import { PhoneNumberParser } from '@logto/shared/universal';
+import { PhoneNumberParser, isKnownCountryCallingCode } from '@logto/shared/universal';
 import i18next from 'i18next';
 import type { CountryCode, CountryCallingCode } from 'libphonenumber-js/mobile';
 import { getCountries, getCountryCallingCode } from 'libphonenumber-js/mobile';
@@ -32,7 +32,7 @@ export const isValidCountryCode = (countryCode: string): countryCode is CountryC
   }
 };
 
-export const getDefaultCountryCode = (): CountryCode => {
+const getLocaleDefaultCountryCode = (): CountryCode => {
   const { language } = i18next;
 
   // Extract the country code from language tag suffix
@@ -57,7 +57,57 @@ export const getDefaultCountryCode = (): CountryCode => {
   return fallbackCountryCode;
 };
 
-export const getDefaultCountryCallingCode = () => getCountryCallingCode(getDefaultCountryCode());
+const getValidAllowedCallingCodes = (allowedCountryCallingCodes?: readonly string[]) => {
+  if (!allowedCountryCallingCodes?.length) {
+    return [];
+  }
+
+  return [...new Set(allowedCountryCallingCodes.filter((code) => isKnownCountryCallingCode(code)))];
+};
+
+export const isAllowedCountryCallingCode = (
+  countryCallingCode: string,
+  allowedCountryCallingCodes?: readonly string[]
+) => {
+  const allowedCallingCodes = getValidAllowedCallingCodes(allowedCountryCallingCodes);
+
+  return allowedCallingCodes.length === 0 || allowedCallingCodes.includes(countryCallingCode);
+};
+
+export const getDefaultCountryCode = (
+  allowedCountryCallingCodes?: readonly string[]
+): CountryCode => {
+  const localeDefaultCountryCode = getLocaleDefaultCountryCode();
+  const allowedCallingCodes = getValidAllowedCallingCodes(allowedCountryCallingCodes);
+
+  if (allowedCallingCodes.length === 0) {
+    return localeDefaultCountryCode;
+  }
+
+  // Prefer the locale default only when its calling code is allowed; otherwise fall back to the
+  // first configured calling code (using the fallback country for the shared +1 calling code).
+  if (allowedCallingCodes.includes(getCountryCallingCode(localeDefaultCountryCode))) {
+    return localeDefaultCountryCode;
+  }
+
+  const [firstAllowedCallingCode] = allowedCallingCodes;
+
+  if (!firstAllowedCallingCode) {
+    return localeDefaultCountryCode;
+  }
+
+  if (firstAllowedCallingCode === getCountryCallingCode(fallbackCountryCode)) {
+    return fallbackCountryCode;
+  }
+
+  return (
+    getCountries().find((country) => getCountryCallingCode(country) === firstAllowedCallingCode) ??
+    localeDefaultCountryCode
+  );
+};
+
+export const getDefaultCountryCallingCode = (allowedCountryCallingCodes?: readonly string[]) =>
+  getCountryCallingCode(getDefaultCountryCode(allowedCountryCallingCodes));
 
 /**
  * Provide Country Code Options
@@ -67,8 +117,13 @@ export type CountryMetaData = {
   countryCallingCode: CountryCallingCode;
 };
 
-export const getCountryList = (): CountryMetaData[] => {
-  const defaultCountryCode = getDefaultCountryCode();
+export const getCountryList = (
+  allowedCountryCallingCodes?: readonly string[]
+): CountryMetaData[] => {
+  const allowedCallingCodes = getValidAllowedCallingCodes(allowedCountryCallingCodes);
+  const allowedCallingCodeSet =
+    allowedCallingCodes.length > 0 ? new Set<string>(allowedCallingCodes) : undefined;
+  const defaultCountryCode = getDefaultCountryCode(allowedCallingCodes);
   const defaultCountryCallingCode = getCountryCallingCode(defaultCountryCode);
 
   const countryList = getCountries()
@@ -76,6 +131,10 @@ export const getCountryList = (): CountryMetaData[] => {
       countryCode: code,
       countryCallingCode: getCountryCallingCode(code),
     }))
+    .filter(
+      ({ countryCallingCode }) =>
+        !allowedCallingCodeSet?.size || allowedCallingCodeSet.has(countryCallingCode)
+    )
     // Filter the detected default countryCode & duplicates
     .filter(({ countryCallingCode }, index, self) => {
       if (countryCallingCode === defaultCountryCallingCode) {

@@ -72,3 +72,27 @@ describe('validateIdentifierField username policy', () => {
     );
   });
 });
+
+describe('validateIdentifierField phone allowlist', () => {
+  it('accepts allowed calling codes and rejects others', () => {
+    expect(
+      validateIdentifierField(SignInIdentifier.Phone, '8613800138000', undefined, ['86'])
+    ).toBeUndefined();
+    expect(validateIdentifierField(SignInIdentifier.Phone, '14155550100', undefined, ['86'])).toBe(
+      'phone_number_not_allowed'
+    );
+    expect(
+      validateIdentifierField(SignInIdentifier.Phone, '+86 138 0013 8000', undefined, ['86'])
+    ).toBeUndefined();
+  });
+
+  it('keeps invalid_phone first and ignores empty or omitted allowlists', () => {
+    expect(validateIdentifierField(SignInIdentifier.Phone, '123', undefined, ['86'])).toBe(
+      'invalid_phone'
+    );
+    expect(
+      validateIdentifierField(SignInIdentifier.Phone, '14155550100', undefined, [])
+    ).toBeUndefined();
+    expect(validateIdentifierField(SignInIdentifier.Phone, '14155550100')).toBeUndefined();
+  });
+});

@@ -19,6 +19,7 @@ const error = {
   username_underscore_not_allowed: 'Podkreślenia nie są dozwolone w nazwach użytkowników.',
   invalid_email: 'Nieprawidłowy adres e-mail',
   invalid_phone: 'Nieprawidłowy numer telefonu',
+  phone_number_not_allowed: 'Ten numer telefonu nie może otrzymywać kodów weryfikacyjnych.',
   passwords_do_not_match: 'Hasła nie pasują do siebie.',
   invalid_passcode: 'Nieprawidłowy kod weryfikacyjny.',
   device_code_required: 'Kod jest wymagany.',

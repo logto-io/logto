@@ -18,12 +18,22 @@ export const validateEmail = (email: string): ErrorType | undefined => {
   }
 };
 
-export const validatePhone = (value: string): ErrorType | undefined => {
+export const validatePhone = (
+  value: string,
+  allowedCountryCallingCodes?: readonly string[]
+): ErrorType | undefined => {
   try {
     const phoneNumber = PhoneNumberParser.parse(value);
 
     if (!phoneNumber.isValid()) {
       return 'invalid_phone';
+    }
+
+    if (
+      allowedCountryCallingCodes?.length &&
+      !allowedCountryCallingCodes.includes(phoneNumber.countryCallingCode)
+    ) {
+      return 'phone_number_not_allowed';
     }
   } catch (error: unknown) {
     if (error instanceof ParseError) {
@@ -37,7 +47,8 @@ export const validatePhone = (value: string): ErrorType | undefined => {
 export const validateIdentifierField = (
   type: IdentifierInputType,
   value: string,
-  usernamePolicy?: UsernamePolicy
+  usernamePolicy?: UsernamePolicy,
+  allowedCountryCallingCodes?: readonly string[]
 ) => {
   switch (type) {
     case SignInIdentifier.Username: {
@@ -49,7 +60,7 @@ export const validateIdentifierField = (
     }
 
     case SignInIdentifier.Phone: {
-      return validatePhone(value);
+      return validatePhone(value, allowedCountryCallingCodes);
     }
   }
 };

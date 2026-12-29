@@ -26,6 +26,7 @@ import { ConnectorType, type VerificationCodeContextInfo } from '#src/utils/conn
 import { unknownConsole } from '#src/utils/console.js';
 import { buildAppInsightsTelemetry } from '#src/utils/request.js';
 import { sanitizeError } from '#src/utils/sanitize-error.js';
+import { assertPhoneNumberAllowedForVerificationCode } from '#src/utils/verification-code-phone.js';
 
 export const passcodeLength = 6;
 const randomCode = customAlphabet('1234567890', passcodeLength);
@@ -178,6 +179,10 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     payload: { phone: string } | { email: string },
     { skipCode }: { skipCode?: boolean } = {}
   ) => {
+    if ('phone' in payload) {
+      assertPhoneNumberAllowedForVerificationCode(payload.phone);
+    }
+
     // Disable existing passcodes.
     const passcodes = jti
       ? // Session based flows. E.g. SignIn, Register, etc.

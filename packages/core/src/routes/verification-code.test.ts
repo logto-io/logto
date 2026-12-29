@@ -1,6 +1,9 @@
 import { TemplateType } from '@logto/connector-kit';
 import { createMockUtils, pickDefault } from '@logto/shared/esm';
 
+import RequestError from '#src/errors/RequestError/index.js';
+import koaErrorHandler from '#src/middleware/koa-error-handler.js';
+import koaI18next from '#src/middleware/koa-i18next.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createRequester } from '#src/utils/test-utils.js';
 
@@ -30,6 +33,11 @@ describe('Generic verification code flow triggered by management API', () => {
     authedRoutes: verificationCodeRoutes,
     tenantContext,
   });
+  const errorHandlingRequest = createRequester({
+    authedRoutes: verificationCodeRoutes,
+    tenantContext,
+    middlewares: [koaI18next(), koaErrorHandler()],
+  });
   const type = TemplateType.Generic;
 
   afterEach(() => {
@@ -50,6 +58,18 @@ describe('Generic verification code flow triggered by management API', () => {
     expect(response.status).toEqual(204);
     expect(createPasscode).toBeCalledWith(undefined, type, { phone });
     expect(sendPasscode).toBeCalled();
+  });
+
+  test('POST /verification-codes returns 422 when the phone is rejected by the allowlist', async () => {
+    createPasscode.mockRejectedValueOnce(
+      new RequestError({ code: 'verification_code.phone_number_not_allowed', status: 422 })
+    );
+    const response = await errorHandlingRequest
+      .post('/verification-codes')
+      .send({ phone: '14155550100' });
+
+    expect(response.status).toEqual(422);
+    expect(response.body).toMatchObject({ code: 'verification_code.phone_number_not_allowed' });
   });
 
   test('POST /verification-codes with invalid payload should throw', async () => {

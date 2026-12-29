@@ -18,6 +18,7 @@ const error = {
   username_underscore_not_allowed: '用户名中不允许使用下划线。',
   invalid_email: '无效的邮箱',
   invalid_phone: '无效的手机号',
+  phone_number_not_allowed: '此手机号不允许接收验证码。',
   passwords_do_not_match: '两次输入的密码不一致。',
   invalid_passcode: '无效的验证码。',
   device_code_required: '请输入代码。',

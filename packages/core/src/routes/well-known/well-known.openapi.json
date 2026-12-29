@@ -21,6 +21,12 @@
                     "showLastSignInMethod": {
                       "description": "Whether to remember and show the last sign-in method for each application in the browser. Defaults to false."
                     },
+                    "phoneCountryCodeAllowlist": {
+                      "x-logto-dev-feature": true,
+                      "description": "Country calling codes (digits without a leading plus sign) whose phone numbers are allowed to receive verification codes. Absent means unrestricted.",
+                      "type": "array",
+                      "items": { "type": "string" }
+                    },
                     "mfa": {
                       "properties": {
                         "verificationCodeEnrollment": {
@@ -67,6 +73,12 @@
                   "properties": {
                     "showLastSignInMethod": {
                       "description": "Whether to remember and show the last sign-in method for each application in the browser. Defaults to false."
+                    },
+                    "phoneCountryCodeAllowlist": {
+                      "x-logto-dev-feature": true,
+                      "description": "Country calling codes (digits without a leading plus sign) whose phone numbers are allowed to receive verification codes. Absent means unrestricted.",
+                      "type": "array",
+                      "items": { "type": "string" }
                     },
                     "mfa": {
                       "properties": {

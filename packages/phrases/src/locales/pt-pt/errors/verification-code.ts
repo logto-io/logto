@@ -1,5 +1,7 @@
 const verification_code = {
   phone_email_empty: 'Tanto o telefone como o e-mail estão vazios.',
+  phone_number_not_allowed:
+    'Este número de telefone não tem permissão para receber códigos de verificação.',
   not_found:
     'Código de verificação não encontrado. Por favor, envie primeiro o código de verificação.',
   phone_mismatch: 'Telefone não corresponde. Por favor, solicite um novo código de verificação.',

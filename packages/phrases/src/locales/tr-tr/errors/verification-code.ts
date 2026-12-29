@@ -1,5 +1,6 @@
 const verification_code = {
   phone_email_empty: 'Telefon ve e-posta alanları boş.',
+  phone_number_not_allowed: 'Bu telefon numarasının doğrulama kodu almasına izin verilmiyor.',
   not_found: 'Doğrulama kodu bulunamadı. Lütfen önce doğrulama kodu gönderin.',
   phone_mismatch: 'Telefon eşleşmiyor. Lütfen yeni bir doğrulama kodu isteyin.',
   email_mismatch: 'E-posta eşleşmiyor. Lütfen yeni bir doğrulama kodu isteyin.',

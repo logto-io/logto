@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import PageContext from '@/Providers/PageContextProvider/PageContext';
 import { SmartInputField } from '@/components/InputFields';
+import { usePhoneCountryCodeAllowlist } from '@/hooks/use-sie';
 import Button from '@/shared/components/Button';
 import ErrorMessage from '@/shared/components/ErrorMessage';
 import type {
@@ -42,6 +43,7 @@ const IdentifierProfileForm = ({
 }: Props) => {
   const { t } = useTranslation();
   const { experienceSettings } = useContext(PageContext);
+  const phoneCountryCodeAllowlist = usePhoneCountryCodeAllowlist();
   const {
     handleSubmit,
     control,
@@ -93,7 +95,8 @@ const IdentifierProfileForm = ({
             const errorMessage = validateIdentifierField(
               type,
               value,
-              experienceSettings?.usernamePolicy
+              experienceSettings?.usernamePolicy,
+              phoneCountryCodeAllowlist
             );
 
             if (errorMessage) {
@@ -114,6 +117,7 @@ const IdentifierProfileForm = ({
             isDanger={!!errors.identifier || !!errorMessage}
             errorMessage={errors.identifier?.message}
             enabledTypes={enabledTypes}
+            allowedCountryCallingCodes={phoneCountryCodeAllowlist}
           />
         )}
       />

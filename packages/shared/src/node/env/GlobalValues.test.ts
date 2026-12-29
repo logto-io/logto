@@ -127,6 +127,67 @@ describe('startupDelaySeconds', () => {
   });
 });
 
+describe('phoneCountryCodeAllowlist', () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it('defaults to unrestricted when unset', () => {
+    unsetEnvironmentVariable('PHONE_COUNTRY_CODE_ALLOWLIST');
+
+    expect(createGlobalValues().phoneCountryCodeAllowlist).toEqual([]);
+  });
+
+  it.each(['', '   ', ',', ' , '])('treats empty value %j as unrestricted', (value) => {
+    vi.stubEnv('PHONE_COUNTRY_CODE_ALLOWLIST', value);
+
+    expect(createGlobalValues().phoneCountryCodeAllowlist).toEqual([]);
+  });
+
+  it('normalizes, deduplicates, and preserves configured order', () => {
+    vi.stubEnv('PHONE_COUNTRY_CODE_ALLOWLIST', ' +86 , 852, 86, 1, +852 ');
+
+    expect(createGlobalValues().phoneCountryCodeAllowlist).toEqual(['86', '852', '1']);
+  });
+
+  it.each(['abc', '0', '1234', '999'])('rejects invalid entry %s', (entry) => {
+    vi.stubEnv('PHONE_COUNTRY_CODE_ALLOWLIST', entry);
+
+    expect(() => createGlobalValues()).toThrow(
+      `Invalid phone country calling code in \`PHONE_COUNTRY_CODE_ALLOWLIST\`: ${entry}`
+    );
+  });
+
+  it.each(['abc', '0', '1234', '999'])(
+    'ignores invalid entry %s when dev features are disabled',
+    (entry) => {
+      vi.stubEnv('NODE_ENV', 'production');
+      vi.stubEnv('DEV_FEATURES_ENABLED', 'false');
+      vi.stubEnv('PHONE_COUNTRY_CODE_ALLOWLIST', entry);
+
+      expect(createGlobalValues().phoneCountryCodeAllowlist).toEqual([]);
+    }
+  );
+
+  it('ignores a valid allowlist when dev features are disabled', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('DEV_FEATURES_ENABLED', 'false');
+    vi.stubEnv('PHONE_COUNTRY_CODE_ALLOWLIST', '86');
+
+    expect(createGlobalValues().phoneCountryCodeAllowlist).toEqual([]);
+  });
+
+  it('rejects an invalid entry when dev features are explicitly enabled in production', () => {
+    vi.stubEnv('NODE_ENV', 'production');
+    vi.stubEnv('DEV_FEATURES_ENABLED', 'true');
+    vi.stubEnv('PHONE_COUNTRY_CODE_ALLOWLIST', '999');
+
+    expect(() => createGlobalValues()).toThrow(
+      'Invalid phone country calling code in `PHONE_COUNTRY_CODE_ALLOWLIST`: 999'
+    );
+  });
+});
+
 describe('parseTimeoutEnv', () => {
   it('returns undefined for missing, blank, or invalid values', () => {
     expect(parseTimeoutEnv()).toBeUndefined();

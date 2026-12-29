@@ -18,6 +18,7 @@ const error = {
   username_underscore_not_allowed: 'لا يُسمح بالشرطات السفلية في أسماء المستخدمين.',
   invalid_email: 'البريد الإلكتروني غير صالح',
   invalid_phone: 'رقم الهاتف غير صالح',
+  phone_number_not_allowed: 'رقم الهاتف هذا غير مسموح له بتلقي رموز التحقق.',
   passwords_do_not_match: 'كلمات المرور غير متطابقة. يرجى المحاولة مرة أخرى.',
   invalid_passcode: 'رمز التحقق غير صالح.',
   device_code_required: 'الرمز مطلوب.',

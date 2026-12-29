@@ -50,7 +50,8 @@ const useStartIdentifierMfaBinding = ({ replace, submitErrorHandlers }: Options 
   return useCallback(
     async (
       factor: MfaFactor.EmailVerificationCode | MfaFactor.PhoneVerificationCode,
-      flowState: MfaFlowState
+      flowState: MfaFlowState,
+      sendErrorHandlers?: ErrorHandlers
     ) => {
       if (isFactorBoundInSuggestion(factor, flowState)) {
         void navigate({ pathname: `/${UserMfaFlow.MfaBinding}` }, { replace, state: flowState });
@@ -116,7 +117,7 @@ const useStartIdentifierMfaBinding = ({ replace, submitErrorHandlers }: Options 
       const [sendError, sendResult] = await asyncSendSubjectBindMfaVerificationCode(identifierType);
 
       if (sendError) {
-        await handleError(sendError);
+        await handleError(sendError, sendErrorHandlers);
         return;
       }
 

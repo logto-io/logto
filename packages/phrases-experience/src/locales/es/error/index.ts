@@ -20,6 +20,8 @@ const error = {
   username_underscore_not_allowed: 'No se permiten guiones bajos en los nombres de usuario.',
   invalid_email: 'El correo electrónico no es válido',
   invalid_phone: 'El número de teléfono no es válido',
+  phone_number_not_allowed:
+    'Este número de teléfono no está permitido para recibir códigos de verificación.',
   passwords_do_not_match: 'Las contraseñas no coinciden. Por favor intente de nuevo',
   invalid_passcode: 'El código de verificación no es válido.',
   device_code_required: 'Se requiere el código.',

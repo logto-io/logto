@@ -2,6 +2,7 @@ import Button from '@experience/shared/components/Button';
 import SmartInputField, {
   type IdentifierInputValue,
 } from '@experience/shared/components/InputFields/SmartInputField';
+import { validatePhone } from '@experience/utils/form';
 import { emailRegEx } from '@logto/core-kit';
 import { SignInIdentifier, type SignInIdentifier as SignInIdentifierType } from '@logto/schemas';
 import { type TFuncKey } from 'i18next';
@@ -27,6 +28,7 @@ type Props = {
   readonly titleKey: TFuncKey;
   readonly descriptionKey: TFuncKey;
   readonly value: string;
+  readonly allowedCountryCallingCodes?: readonly string[];
   readonly errorMessage?: string;
   readonly clearErrorMessage?: () => void;
   readonly onCodeSent: (identifier: string, verificationRecordId: string) => void;
@@ -51,6 +53,7 @@ const IdentifierSendStep = ({
   titleKey,
   descriptionKey,
   value,
+  allowedCountryCallingCodes,
   errorMessage,
   clearErrorMessage,
   onCodeSent,
@@ -132,6 +135,18 @@ const IdentifierSendStep = ({
                 return t('error.invalid_email');
               }
 
+              if (identifierType === SignInIdentifier.Phone && allowedCountryCallingCodes?.length) {
+                const phoneError = validatePhone(target, allowedCountryCallingCodes);
+
+                if (phoneError === 'invalid_phone') {
+                  return t('error.invalid_phone');
+                }
+
+                if (phoneError === 'phone_number_not_allowed') {
+                  return t('error.phone_number_not_allowed');
+                }
+              }
+
               return true;
             },
           }}
@@ -145,6 +160,7 @@ const IdentifierSendStep = ({
               label={t(labelKey)}
               defaultValue={value}
               enabledTypes={[identifierType]}
+              allowedCountryCallingCodes={allowedCountryCallingCodes}
               isDanger={Boolean(displayError)}
               errorMessage={displayError}
               onBlur={field.onBlur}

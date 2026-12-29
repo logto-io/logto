@@ -1,0 +1,18 @@
+{
+  "tags": [
+    {
+      "name": "Dev feature"
+    }
+  ],
+  "paths": {
+    "/api/verifications/verification-code": {
+      "post": {
+        "responses": {
+          "422": {
+            "description": "The email address is restricted by the email blocklist policy, or the phone number's country calling code is not allowed to receive verification codes (`verification_code.phone_number_not_allowed`)."
+          }
+        }
+      }
+    }
+  }
+}

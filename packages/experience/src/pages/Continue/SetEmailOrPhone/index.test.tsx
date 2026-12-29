@@ -5,6 +5,7 @@ import { act } from 'react-dom/test-utils';
 
 import renderWithPageContext from '@/__mocks__/RenderWithPageContext';
 import SettingsProvider from '@/__mocks__/RenderWithPageContext/SettingsProvider';
+import { mockSignInExperienceSettings } from '@/__mocks__/logto';
 import { sendVerificationCodeApi } from '@/apis/utils';
 import { UserFlow, type VerificationCodeIdentifier } from '@/types';
 import { getDefaultCountryCallingCode } from '@/utils/country-code';
@@ -41,9 +42,14 @@ describe('continue with email or phone', () => {
     jest.clearAllMocks();
   });
 
-  const renderPage = (missingProfile: VerificationCodeProfileType) =>
+  const renderPage = (
+    missingProfile: VerificationCodeProfileType,
+    settings?: Partial<typeof mockSignInExperienceSettings>
+  ) =>
     renderWithPageContext(
-      <SettingsProvider>
+      <SettingsProvider
+        {...(settings ? { settings: { ...mockSignInExperienceSettings, ...settings } } : {})}
+      >
         <SetEmailOrPhone
           missingProfile={missingProfile}
           interactionEvent={InteractionEvent.Register}
@@ -111,4 +117,26 @@ describe('continue with email or phone', () => {
       });
     }
   );
+
+  test('shows an error and does not send for a disallowed phone', async () => {
+    const { getByText, container, queryByText } = renderPage(MissingProfile.phone, {
+      phoneCountryCodeAllowlist: ['86'],
+    });
+    const inputField = container.querySelector('input[name="identifier"]');
+
+    assert(inputField, new Error('input field not found'));
+
+    act(() => {
+      fireEvent.change(inputField, { target: { value: '+14155550100' } });
+    });
+
+    act(() => {
+      fireEvent.click(getByText('action.continue'));
+    });
+
+    await waitFor(() => {
+      expect(queryByText('error.phone_number_not_allowed')).not.toBeNull();
+      expect(sendVerificationCodeApi).not.toBeCalled();
+    });
+  });
 });

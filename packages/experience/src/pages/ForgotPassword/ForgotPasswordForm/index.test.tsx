@@ -4,6 +4,8 @@ import { act, fireEvent, waitFor } from '@testing-library/react';
 
 import UserInteractionContextProvider from '@/Providers/UserInteractionContextProvider';
 import renderWithPageContext from '@/__mocks__/RenderWithPageContext';
+import SettingsProvider from '@/__mocks__/RenderWithPageContext/SettingsProvider';
+import { mockSignInExperienceSettings } from '@/__mocks__/logto';
 import { sendVerificationCodeApi } from '@/apis/utils';
 import { UserFlow, type VerificationCodeIdentifier } from '@/types';
 
@@ -31,8 +33,11 @@ describe('ForgotPasswordForm', () => {
   const phone = '13911111111';
   const originalLocation = window.location;
 
-  const renderForm = (defaultValue?: string) =>
-    renderWithPageContext(
+  const renderForm = (
+    defaultValue?: string,
+    settings?: Partial<typeof mockSignInExperienceSettings>
+  ) => {
+    const form = (
       <UserInteractionContextProvider>
         <ForgotPasswordForm
           enabledTypes={[SignInIdentifier.Email, SignInIdentifier.Phone]}
@@ -40,6 +45,17 @@ describe('ForgotPasswordForm', () => {
         />
       </UserInteractionContextProvider>
     );
+
+    return renderWithPageContext(
+      settings ? (
+        <SettingsProvider settings={{ ...mockSignInExperienceSettings, ...settings }}>
+          {form}
+        </SettingsProvider>
+      ) : (
+        form
+      )
+    );
+  };
 
   afterEach(() => {
     // eslint-disable-next-line @silverhand/fp/no-mutating-methods
@@ -104,4 +120,44 @@ describe('ForgotPasswordForm', () => {
       });
     }
   );
+
+  it('shows an error and does not send for a disallowed phone', async () => {
+    const { container, getByText, queryByText } = renderForm(undefined, {
+      phoneCountryCodeAllowlist: ['86'],
+    });
+    const identifierInput = container.querySelector('input[name="identifier"]');
+    assert(identifierInput, new Error('identifier input should not be null'));
+
+    act(() => {
+      fireEvent.change(identifierInput, { target: { value: '+14155550100' } });
+    });
+
+    act(() => {
+      fireEvent.click(getByText('action.continue'));
+    });
+
+    await waitFor(() => {
+      expect(queryByText('error.phone_number_not_allowed')).not.toBeNull();
+      expect(sendVerificationCodeApi).not.toBeCalled();
+    });
+  });
+
+  it('does not prefill a disallowed phone and does not send', async () => {
+    const { container, getByText, queryByText } = renderForm('14155550100', {
+      phoneCountryCodeAllowlist: ['86'],
+    });
+    const identifierInput = container.querySelector('input[name="identifier"]');
+    assert(identifierInput, new Error('identifier input should not be null'));
+
+    expect(identifierInput.getAttribute('value')).toBe('');
+
+    act(() => {
+      fireEvent.click(getByText('action.continue'));
+    });
+
+    await waitFor(() => {
+      expect(queryByText('error.general_required')).not.toBeNull();
+      expect(sendVerificationCodeApi).not.toBeCalled();
+    });
+  });
 });

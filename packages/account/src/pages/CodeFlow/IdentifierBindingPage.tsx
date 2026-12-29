@@ -80,7 +80,8 @@ const IdentifierBindingPage = <VerifyPayload, BindPayload>({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { loading } = useContext(LoadingContext);
-  const { accountCenterSettings, refreshUserInfo, setToast } = useContext(PageContext);
+  const { accountCenterSettings, experienceSettings, refreshUserInfo, setToast } =
+    useContext(PageContext);
   const [identifier, setIdentifier] = useState(initialValue);
   const [pendingIdentifier, setPendingIdentifier] = useState<string>();
   const [pendingVerificationRecordId, setPendingVerificationRecordId] = useState<string>();
@@ -235,6 +236,7 @@ const IdentifierBindingPage = <VerifyPayload, BindPayload>({
       titleKey={sendStep.titleKey}
       descriptionKey={sendStep.descriptionKey}
       value={identifier}
+      allowedCountryCallingCodes={experienceSettings?.phoneCountryCodeAllowlist}
       errorMessage={errorState.sendError}
       clearErrorMessage={clearSendError}
       sendCode={sendCode}
