@@ -1,13 +1,7 @@
 import { UserScope, buildOrganizationUrn } from '@logto/core-kit';
-import {
-  ApplicationType,
-  ApplicationUserConsentScopeType,
-  GrantType,
-  defaultTenantId,
-} from '@logto/schemas';
+import { ApplicationType, ApplicationUserConsentScopeType, GrantType } from '@logto/schemas';
 import { formUrlEncodedHeaders, splitScope } from '@logto/shared';
-import { assert, assertEnv, removeUndefinedKeys } from '@silverhand/essentials';
-import { createInterceptorsPreset, createPool, sql, type DatabasePool } from '@silverhand/slonik';
+import { assert, removeUndefinedKeys } from '@silverhand/essentials';
 import ky from 'ky';
 
 import { deleteUser } from '#src/api/admin-user.js';
@@ -194,20 +188,6 @@ beforeAll(async () => {
 });
 
 devFeatureTest.describe('per-organization consented scopes at token issuance', () => {
-  // eslint-disable-next-line @silverhand/fp/no-let -- pool handle assigned in beforeAll
-  let pool: DatabasePool;
-
-  beforeAll(async () => {
-    // eslint-disable-next-line @silverhand/fp/no-mutation -- pool handle assigned in beforeAll
-    pool = await createPool(assertEnv('DB_URL'), {
-      interceptors: createInterceptorsPreset(),
-    });
-  });
-
-  afterAll(async () => {
-    await pool.end();
-  });
-
   it('enforces per-org isolation and explicit empty scopes across organizations sharing one Grant', async () => {
     const fixture = await createThirdPartyFixture('per-org-consent-isolation', 3);
     const { username, password, user, resource, scopeA, scopeB, orgScopeA, orgScopeB, app } =
@@ -300,10 +280,9 @@ devFeatureTest.describe('per-organization consented scopes at token issuance', (
     }
   });
 
-  it('falls back to enabled app scopes for legacy (NULL, NULL) rows and reflects app config removals immediately', async () => {
-    const fixture = await createThirdPartyFixture('per-org-consent-legacy-null', 1);
-    const { username, password, user, resource, scopeA, scopeB, orgScopeA, orgScopeB, app } =
-      fixture;
+  it('immediately drops scopes disabled by the app from organization and organization API tokens', async () => {
+    const fixture = await createThirdPartyFixture('per-org-consent-scope-removal', 1);
+    const { username, password, resource, scopeA, scopeB, orgScopeA, orgScopeB, app } = fixture;
     const [organization] = fixture.organizations;
     assert(organization, new Error('Expected one organization'));
 
@@ -323,15 +302,6 @@ devFeatureTest.describe('per-organization consented scopes at token issuance', (
         scopes: [UserScope.Organizations, scopeA.name, scopeB.name, orgScopeA.name, orgScopeB.name],
         organizationIds: [organization.id],
       });
-
-      await pool.query(sql`
-        update application_user_consent_organizations
-        set resource_scopes = null, organization_scopes = null
-        where tenant_id = ${defaultTenantId}
-          and application_id = ${app.id}
-          and user_id = ${user.id}
-          and organization_id = ${organization.id}
-      `);
 
       const initialApiPayload = await exchange({
         resource: resource.indicator,

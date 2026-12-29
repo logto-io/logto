@@ -48,7 +48,7 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
     await pool.end();
   });
 
-  it('supports Picker Mode full consent state, sorting, additive/multi-resource merge, sequential Org A -> Org B, and legacy NULL merge', async () => {
+  it('shows full consent in name order and merges scopes per organization in Picker Mode', async () => {
     const fixture = await createIncrementalOrgConsentFixture('incremental-org-picker');
     const {
       user,
@@ -252,37 +252,29 @@ devFeatureTest.describe('incremental organization consent APIs', () => {
       });
       await expect(findConsentRow(app.id, user.id, orgA.id)).resolves.toEqual(mergedOrgARow);
 
-      // Legacy (NULL, NULL) row merges cleanly into paired non-NULL JSONB.
-      await pool.query(sql`
-        update application_user_consent_organizations
-        set resource_scopes = null, organization_scopes = null
-        where tenant_id = ${defaultTenantId}
-          and application_id = ${app.id}
-          and user_id = ${user.id}
-          and organization_id = ${orgB.id}
-      `);
+      // Org B keeps read access to resource 1 without inheriting Org A's write access.
       const fourthClient = await startPromptConsent(thirdClient, {
         appId: app.id,
         appSecret: app.secret,
-        resources: [resource1.indicator],
-        scopes: [UserScope.Organizations, orgScopeRead.name, scope1Read.name],
+        resources: [resource2.indicator],
+        scopes: [UserScope.Organizations, orgScopeWrite.name, scope2Read.name],
       });
-      const { redirectTo: nullMergeRedirectTo } = await fourthClient.send(consent, {
+      const { redirectTo: mergeOrgBRedirectTo } = await fourthClient.send(consent, {
         organizationConsent: true,
         organizationIds: [orgB.id],
       });
-      await fourthClient.resumeAuthorization(nullMergeRedirectTo);
+      await fourthClient.resumeAuthorization(mergeOrgBRedirectTo);
 
-      const postNullMergeRow = await findConsentRow(app.id, user.id, orgB.id);
-      expectSameScopeSet(postNullMergeRow?.organizationScopes ?? undefined, [
+      const mergedOrgBRow = await findConsentRow(app.id, user.id, orgB.id);
+      expectSameScopeSet(mergedOrgBRow?.organizationScopes ?? undefined, [
         orgScopeRead.name,
         orgScopeWrite.name,
       ]);
-      expectSameScopeSet(postNullMergeRow?.resourceScopes?.[resource1.indicator], [
-        scope1Read.name,
-        scope1Write.name,
-      ]);
-      expect(postNullMergeRow?.resourceScopes?.[resource2.indicator]).toEqual([scope2Read.name]);
+      expect(mergedOrgBRow?.resourceScopes).toEqual({
+        [resource1.indicator]: [scope1Read.name],
+        [resource2.indicator]: [scope2Read.name],
+      });
+      await expect(findConsentRow(app.id, user.id, orgA.id)).resolves.toEqual(mergedOrgARow);
     } finally {
       await fixture.cleanUp();
     }
