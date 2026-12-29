@@ -39,6 +39,7 @@ const general = {
   copy: '복사',
   copying: '복사 중',
   copied: '복사됨',
+  copy_failed: '복사하지 못했습니다. 브라우저 권한을 확인하거나 직접 복사해 주세요.',
   required: '필수',
   add_another: '새로 추가',
   create_another: '또 다른 것 만들기',

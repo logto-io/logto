@@ -39,6 +39,8 @@ const general = {
   copy: 'Copier',
   copying: 'Copie',
   copied: 'Copié',
+  copy_failed:
+    'La copie a échoué. Vérifiez les autorisations du navigateur ou copiez le texte manuellement.',
   required: 'Requis',
   add_another: 'Ajouter un autre',
   create_another: 'Créer un autre',

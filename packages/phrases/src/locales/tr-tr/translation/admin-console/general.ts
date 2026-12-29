@@ -39,6 +39,8 @@ const general = {
   copy: 'Kopyala',
   copying: 'Kopyalanıyor',
   copied: 'Kopyalandı',
+  copy_failed:
+    'Kopyalama başarısız oldu. Tarayıcı izinlerinizi kontrol edin veya metni elle kopyalayın.',
   required: 'Gerekli',
   add_another: 'Bir tane daha ekle',
   create_another: 'Başka bir tane oluştur',

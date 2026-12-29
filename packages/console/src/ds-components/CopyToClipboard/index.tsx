@@ -1,14 +1,10 @@
-import { onKeyDownHandler } from '@logto/shared/a11y';
 import classNames from 'classnames';
-import type { TFuncKey } from 'i18next';
 import {
   type CSSProperties,
   type ForwardedRef,
-  type MouseEventHandler,
+  type KeyboardEventHandler,
   forwardRef,
-  useEffect,
   useMemo,
-  useRef,
   useState,
 } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -16,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import Copy from '@/assets/icons/copy.svg?react';
 import EyeClosed from '@/assets/icons/eye-closed.svg?react';
 import Eye from '@/assets/icons/eye.svg?react';
+import useCopyToClipboard from '@/hooks/use-copy-to-clipboard';
 
 import IconButton from '../IconButton';
 import { Tooltip } from '../Tip';
@@ -35,7 +32,14 @@ type Props = {
   readonly onToggleVisibility?: (isVisible: boolean) => void;
 };
 
-type CopyState = TFuncKey<'translation', 'admin_console.general'>;
+type CopyState = 'copy' | 'copying' | 'copied';
+
+// Keep activation keys inside the row's controls without canceling the native button click.
+const stopActivationKeys: KeyboardEventHandler<HTMLDivElement> = (event) => {
+  if (event.key === 'Enter' || event.key === ' ') {
+    event.stopPropagation();
+  }
+};
 
 function CopyToClipboard(
   {
@@ -52,7 +56,7 @@ function CopyToClipboard(
   }: Props,
   ref: ForwardedRef<HTMLDivElement>
 ) {
-  const copyIconReference = useRef<HTMLButtonElement>(null);
+  const copyToClipboard = useCopyToClipboard();
   const [copyState, setCopyState] = useState<CopyState>('copy');
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console.general' });
   const [showHiddenContent, setShowHiddenContent] = useState(false);
@@ -65,16 +69,14 @@ function CopyToClipboard(
     return <span className={styles.dot}>{'•'.repeat(value.length)}</span>;
   }, [hasVisibilityToggle, showHiddenContent, value]);
 
-  useEffect(() => {
-    copyIconReference.current?.addEventListener('mouseleave', () => {
-      setCopyState('copy');
-    });
-  }, []);
+  const resetCopyState = () => {
+    setCopyState('copy');
+  };
 
-  const copy: MouseEventHandler<HTMLButtonElement> = async () => {
+  const copy = async () => {
     setCopyState('copying');
-    await navigator.clipboard.writeText(value);
-    setCopyState('copied');
+    const copied = await copyToClipboard(value);
+    setCopyState(copied ? 'copied' : 'copy');
   };
 
   const toggleHiddenContent = () => {
@@ -92,12 +94,10 @@ function CopyToClipboard(
         styles[displayType],
         className
       )}
-      role="button"
-      tabIndex={0}
+      role="presentation"
       style={style}
-      onKeyDown={onKeyDownHandler((event) => {
-        event.stopPropagation();
-      })}
+      onKeyDown={stopActivationKeys}
+      onKeyUp={stopActivationKeys}
       onClick={(event) => {
         event.stopPropagation();
       }}
@@ -117,6 +117,7 @@ function CopyToClipboard(
               className={styles.iconButton}
               iconClassName={styles.icon}
               size="small"
+              aria-label={t(showHiddenContent ? 'hide' : 'view')}
               onClick={toggleHiddenContent}
             >
               {showHiddenContent ? <EyeClosed /> : <Eye />}
@@ -125,10 +126,12 @@ function CopyToClipboard(
         )}
         <Tooltip isSuccessful={copyState === 'copied'} content={t(copyState)}>
           <IconButton
-            ref={copyIconReference}
             className={styles.iconButton}
             iconClassName={styles.icon}
             size="small"
+            aria-label={t('copy')}
+            onBlur={resetCopyState}
+            onMouseLeave={resetCopyState}
             onClick={copy}
           >
             <Copy />

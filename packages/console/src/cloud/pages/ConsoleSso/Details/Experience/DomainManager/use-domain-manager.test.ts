@@ -425,7 +425,7 @@ it('expands the pending row to show the TXT record and copies its exact value', 
   expect(screen.getByText('admin_console.cloud.console_sso.domain_bind_step')).not.toBeNull();
   expect(screen.getByText('2')).not.toBeNull();
   const value = screen.getByText('stable-token');
-  const copyButton = value.closest('[role="button"]')?.querySelector('button');
+  const copyButton = value.closest('[role="presentation"]')?.querySelector('button');
   if (!copyButton) {
     throw new Error('TXT copy control not found.');
   }

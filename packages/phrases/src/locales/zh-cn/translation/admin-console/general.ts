@@ -39,6 +39,7 @@ const general = {
   copy: '复制',
   copying: '复制中',
   copied: '已复制',
+  copy_failed: '复制失败，请检查浏览器权限或手动复制。',
   required: '必填',
   add_another: '新增',
   create_another: '创建另一个',
