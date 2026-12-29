@@ -5,7 +5,6 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import InlineNotification from '@/ds-components/InlineNotification';
 
 import { useTopUps } from './History';
-import styles from './index.module.scss';
 
 function CheckoutPending({ refreshWallet }: { readonly refreshWallet: () => Promise<unknown> }) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
@@ -52,7 +51,6 @@ function CheckoutPending({ refreshWallet }: { readonly refreshWallet: () => Prom
 
   return (
     <InlineNotification
-      className={styles.checkoutPending}
       action="general.retry"
       isActionLoading={isValidating}
       onClick={() => {
