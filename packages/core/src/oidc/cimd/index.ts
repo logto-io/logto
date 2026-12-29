@@ -30,6 +30,8 @@ import type Queries from '#src/tenants/Queries.js';
 import { extraClientMetadataKeys } from '../application-access-control.js';
 import { isValidWildcardRedirectUriPattern } from '../redirect-uri/utils.js';
 
+import { getOpenAiPluginClientAuthOverride } from './openai-plugin-client.js';
+
 /**
  * Must not exceed the `cimd_client_id varchar(2048)` column width — neither the draft nor the
  * provider defines a maximum, so this bound is what keeps an over-long identifier an
@@ -168,7 +170,7 @@ export const buildClientIdMetadataDocumentFeature = (
          *   application record; read on every resolution so changes apply to the next token.
          */
         transformClientMetadata: async (
-          _ctx: KoaContextWithOIDC | undefined,
+          ctx: KoaContextWithOIDC | undefined,
           metadata: AllClientMetadata
         ): Promise<AllClientMetadata> => {
           const [userScopes, { refreshTokenTtlInDays }] = await Promise.all([
@@ -178,6 +180,7 @@ export const buildClientIdMetadataDocumentFeature = (
 
           return {
             ...metadata,
+            ...getOpenAiPluginClientAuthOverride(ctx, metadata),
             scope: [ReservedScope.OpenId, ReservedScope.OfflineAccess, ...userScopes].join(' '),
             grant_types: [GrantType.AuthorizationCode, GrantType.RefreshToken],
             response_types: ['code'],

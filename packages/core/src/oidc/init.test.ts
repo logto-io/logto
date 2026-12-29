@@ -1072,6 +1072,39 @@ describe('RefreshToken TTL', () => {
   });
 });
 
+describe('refresh token rotation', () => {
+  it.each([
+    { signedClientId: 'https://chatgpt.com/oauth/rIOdp-d2n-Pb/client.json', expected: true },
+    { signedClientId: 'https://chatgpt.com/oauth/client.json', expected: false },
+    { signedClientId: 'https://client.example.com/client-metadata.json', expected: false },
+  ])(
+    'should resolve to $expected for a fresh token when $signedClientId signs the request',
+    async ({ signedClientId, expected }) => {
+      const { id, queries, libraries, logtoConfigs, subscription } = new MockTenant();
+      const provider = initOidc(id, cimdEnvSet, queries, libraries, logtoConfigs, subscription);
+      const { rotateRefreshToken } = getProviderConfiguration(provider);
+      assert(typeof rotateRefreshToken === 'function');
+      const ctx = createOidcContext({
+        provider,
+        entities: {
+          Client: {
+            clientId: signedClientId,
+            clientAuthMethod: 'private_key_jwt',
+            metadata: () => ({}),
+          },
+          RefreshToken: {
+            totalLifetime: () => 0,
+            isSenderConstrained: () => false,
+            ttlPercentagePassed: () => 0,
+          },
+        },
+      } as unknown as Partial<KoaContextWithOIDC['oidc']>);
+
+      expect(await rotateRefreshToken(ctx)).toBe(expected);
+    }
+  );
+});
+
 const findAccount = async (
   findUserById: () => Promise<typeof mockUser>,
   tenant = new MockTenant()
