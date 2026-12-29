@@ -63,9 +63,22 @@ const alteration: AlterationScript = {
     `);
   },
   down: async (connection) => {
-    // Restore the schema only. The previous snapshots cannot be recovered.
+    // Take ALTER TABLE's lock before checking so no approval can be inserted in between.
     await connection.query(sql`
       set local lock_timeout = '3s';
+      lock table application_user_consent_organizations in access exclusive mode;
+    `);
+
+    const hasConsents = await connection.oneFirst<boolean>(sql`
+      select exists (select 1 from application_user_consent_organizations)
+    `);
+    if (hasConsents) {
+      throw new Error(
+        'Cannot roll back while organization consent records exist. Reapplying the backfill could grant permissions without user approval. Deploy a forward fix instead.'
+      );
+    }
+
+    await connection.query(sql`
       alter table application_user_consent_organizations
         alter column organization_scopes drop not null,
         alter column organization_scopes drop default,

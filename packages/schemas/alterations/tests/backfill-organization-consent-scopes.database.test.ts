@@ -14,13 +14,13 @@ import type { AlterationScript } from '../../lib/types/alteration.js';
 import addScopeColumns from '../1.47.0-1796347176-add-organization-consent-scope-columns.js';
 
 // Releases replace the `next` prefix with the package version.
-const [filename] = globSync('*-1798528555-*.ts', { cwd: new URL('../', import.meta.url) });
+const [filename] = globSync('*-1798534977-*.ts', { cwd: new URL('../', import.meta.url) });
 const { default: backfill } = await vi.importActual<{ default: AlterationScript }>(
   `../${filename}`
 );
 
 it.skipIf(!process.env.CONCURRENCY_TEST_DB_URL)(
-  'refreshes every organization approval and restores only the schema on rollback',
+  'refreshes every organization approval and allows rollback only when the table is empty',
   async () => {
     const pool = await createPool(assertEnv('CONCURRENCY_TEST_DB_URL'), {
       interceptors: createInterceptorsPreset(),
@@ -108,6 +108,11 @@ it.skipIf(!process.env.CONCURRENCY_TEST_DB_URL)(
         organizationScopes: [],
         resourceScopes: {},
       });
+
+      await expect(connection.transaction(backfill.down)).rejects.toThrow(
+        'Cannot roll back while organization consent records exist'
+      );
+      expect(await connection.any(approvals)).toEqual(snapshots);
       await expect(clearColumn('organization_scopes')).rejects.toThrow(
         NotNullIntegrityConstraintViolationError
       );
@@ -115,8 +120,13 @@ it.skipIf(!process.env.CONCURRENCY_TEST_DB_URL)(
         NotNullIntegrityConstraintViolationError
       );
 
+      await connection.query(sql`truncate application_user_consent_organizations`);
       await backfill.down(connection);
-      expect(await connection.any(approvals)).toEqual(snapshots);
+      await connection.query(sql`
+        insert into application_user_consent_organizations
+          (organization_id, organization_scopes, resource_scopes)
+        values ('sales', '[]', '{}'), ('missing', '[]', '{}')
+      `);
       expect(await connection.one(useDefaults)).toEqual({
         organizationScopes: null,
         resourceScopes: null,
