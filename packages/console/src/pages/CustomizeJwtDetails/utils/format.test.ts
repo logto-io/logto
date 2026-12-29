@@ -1,9 +1,12 @@
 import { LogtoJwtTokenKeyType } from '@logto/schemas';
 
+import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
+
 import { Action } from '../../CustomizeJwt/utils/type';
 
 import { formatFormDataToRequestData, formatResponseDataToFormData } from './format';
 
+jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('./config', () => ({
   defaultAccessTokenJwtCustomizerCode: 'default-access-script',
   defaultAccessTokenPayload: { sub: 'user-id' },
@@ -14,7 +17,17 @@ jest.mock('./config', () => ({
 }));
 
 describe('formatResponseDataToFormData', () => {
-  it('defaults blockIssuanceOnError to true when creating a new access token script', () => {
+  beforeEach(resetMockEnv);
+
+  it('defaults blockIssuanceOnError to false for a new script while the setting is hidden', () => {
+    const result = formatResponseDataToFormData(LogtoJwtTokenKeyType.AccessToken, Action.Create);
+
+    expect(result.blockIssuanceOnError).toBe(false);
+  });
+
+  it('defaults blockIssuanceOnError to true for a new script while the setting is visible', () => {
+    mockEnv({ isDevFeaturesEnabled: true });
+
     const result = formatResponseDataToFormData(LogtoJwtTokenKeyType.AccessToken, Action.Create);
 
     expect(result.blockIssuanceOnError).toBe(true);
