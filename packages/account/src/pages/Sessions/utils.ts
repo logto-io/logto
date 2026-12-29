@@ -9,7 +9,6 @@ import {
 import { trySafe } from '@silverhand/essentials';
 import { format } from 'date-fns';
 
-import { isDevFeaturesEnabled } from '@ac/constants/env';
 import { getDateFnsLocale } from '@ac/utils/date';
 import type { PendingStepUpAction } from '@ac/utils/step-up';
 
@@ -46,9 +45,7 @@ export const normalizeGrantRows = ({
   grants,
   applicationConsents,
 }: GetUserApplicationGrantsResponse): GrantedAppRow[] => {
-  // DEV: Incremental organization consent
-  const consents = isDevFeaturesEnabled ? applicationConsents : undefined;
-  return normalizeUserApplicationGrantGroups(grants, consents);
+  return normalizeUserApplicationGrantGroups(grants, applicationConsents);
 };
 
 export const removeRevokedAccess = (rows: GrantedAppRow[], action: RevokeAccessAction) => {

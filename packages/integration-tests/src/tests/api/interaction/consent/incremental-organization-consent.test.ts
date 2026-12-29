@@ -8,7 +8,7 @@ import { getUserApplicationGrants } from '#src/api/admin-user.js';
 import { consent, getConsentInfo } from '#src/api/interaction.js';
 import { logtoUrl } from '#src/constants.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
-import { devFeatureTest, randomString } from '#src/utils.js';
+import { randomString } from '#src/utils.js';
 
 import {
   createIncrementalOrgConsentFixture,
@@ -23,7 +23,7 @@ beforeAll(async () => {
   await enableAllPasswordSignInMethods();
 });
 
-devFeatureTest.describe('incremental organization consent APIs', () => {
+describe('incremental organization consent APIs', () => {
   // eslint-disable-next-line @silverhand/fp/no-let -- pool handle assigned in beforeAll
   let pool: DatabasePool;
 

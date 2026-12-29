@@ -16,7 +16,6 @@ import { consent, getConsentInfo } from '#src/api/interaction.js';
 import { OrganizationScopeApi } from '#src/api/organization-scope.js';
 import { createResource, deleteResource } from '#src/api/resource.js';
 import { createScope } from '#src/api/scope.js';
-import { isDevFeaturesEnabled } from '#src/constants.js';
 import { initExperienceClient } from '#src/helpers/client.js';
 import { OrganizationApiTest, OrganizationRoleApiTest } from '#src/helpers/organization.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
@@ -156,9 +155,7 @@ describe('consent api organization scope columns persistence', () => {
       const apiMissingScopes = orgMissingScopes
         .find(({ resource: { indicator } }) => indicator === resource.indicator)
         ?.scopes.map(({ name }) => name);
-      expect(apiMissingScopes?.slice().sort()).toEqual(
-        isDevFeaturesEnabled ? [scope1.name, scope2.name].slice().sort() : [scope1.name]
-      );
+      expect(apiMissingScopes?.slice().sort()).toEqual([scope1.name, scope2.name].slice().sort());
 
       const { redirectTo: consentRedirectTo } = await client.send(consent, {
         organizationIds: [organization.id],

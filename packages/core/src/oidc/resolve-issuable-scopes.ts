@@ -2,7 +2,7 @@ import { ReservedResource } from '@logto/core-kit';
 import { splitScope } from '@logto/shared';
 import { type Provider } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
+import { type EnvSet } from '#src/env-set/index.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 
@@ -78,13 +78,6 @@ const filterByOrganizationConsent = async ({
 
   const { resourceScopes, organizationScopes } = consent;
 
-  // TODO @xiaoyijun: Remove once legacy NULL records are backfilled and columns become NOT NULL.
-  // Pre-backfill records already narrow to the app's enabled scopes via
-  // `filterResourceScopesForTheThirdPartyApplication`.
-  if (resourceScopes === null || organizationScopes === null) {
-    return scopeNames;
-  }
-
   const consentedScopes = new Set(
     indicator === ReservedResource.Organization
       ? organizationScopes
@@ -125,8 +118,7 @@ const filterIssuableScopes = async ({
   );
   const scopeNames = allowedScopes.map(({ name }) => name);
 
-  // DEV: Incremental user and organization consent
-  if (!EnvSet.values.isDevFeaturesEnabled || scopeNames.length === 0) {
+  if (scopeNames.length === 0) {
     return scopeNames;
   }
 

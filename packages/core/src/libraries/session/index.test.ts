@@ -4,7 +4,6 @@ import type { Provider } from 'oidc-provider';
 import RequestError from '#src/errors/RequestError/index.js';
 import { type ApplicationGrantInstance } from '#src/queries/oidc-model-instance.js';
 import type Queries from '#src/tenants/Queries.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 
 import { createSessionLibrary } from './index.js';
 
@@ -47,12 +46,7 @@ describe('findUserApplicationGrants', () => {
     application: { id: 'app-taskboard', name: 'TaskBoard' },
   };
 
-  beforeEach(() => {
-    setDevFeaturesEnabled(true);
-  });
-
   afterEach(() => {
-    resetDevFeaturesEnabled();
     jest.clearAllMocks();
   });
 
@@ -102,17 +96,6 @@ describe('findUserApplicationGrants', () => {
     expect(findApplicationConsentsByUserId).not.toHaveBeenCalled();
     expect(findApplicationsByUserId).not.toHaveBeenCalled();
     expect(findUserRegisteredApplicationGrants).toHaveBeenCalledWith('user-alice', 'firstParty');
-  });
-
-  it('should skip consent queries when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
-    findUserRegisteredApplicationGrants.mockResolvedValueOnce([registeredGrantRow]);
-
-    await expect(
-      sessionLibrary.findUserApplicationGrants('user-alice', 'thirdParty')
-    ).resolves.toStrictEqual({ grants: [registeredGrantRow] });
-    expect(findApplicationConsentsByUserId).not.toHaveBeenCalled();
-    expect(findApplicationsByUserId).not.toHaveBeenCalled();
   });
 
   it('should throw a server error on an invalid grant payload', async () => {

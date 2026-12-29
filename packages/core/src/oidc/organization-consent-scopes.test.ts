@@ -8,7 +8,6 @@ import {
 } from '@logto/schemas';
 
 import { mockResource } from '#src/__mocks__/index.js';
-import { type OrganizationConsentRow } from '#src/queries/application-user-consent-organizations.js';
 
 import {
   buildIncrementalConsentResourceScopesToGrant,
@@ -242,32 +241,7 @@ describe('organization consent scope helpers', () => {
       ).toBe(true);
     });
 
-    it('falls back to all enabled app org scopes for pre-backfill legacy (NULL, NULL) rows', () => {
-      const legacyNullRow: OrganizationConsentRow = {
-        tenantId: 'default',
-        applicationId: 'app-1',
-        userId: 'user-1',
-        organizationId: 'org-1',
-        organizationScopes: null,
-        resourceScopes: null,
-      };
-
-      const result = computeOrganizationConsentScopes({
-        enabledConfig,
-        requestedOrgConfig,
-        consentRow: legacyNullRow,
-      });
-
-      expect(result.isOrganizationConsented).toBe(true);
-      expect(result.missingResourceScopes).toEqual([]);
-      expect(summarizeScopes(result.consentedResourceScopes)).toEqual([
-        { indicator: ReservedResource.Organization, scopes: ['read:member', 'manage:member'] },
-        { indicator: apiOne.indicator, scopes: ['read:project', 'write:project'] },
-        { indicator: apiTwo.indicator, scopes: ['read:billing'] },
-      ]);
-    });
-
-    it('moves legacy rejected scopes from consented to missing, even for (NULL, NULL) rows', () => {
+    it('moves legacy rejected scopes from consented to missing', () => {
       const result = computeOrganizationConsentScopes({
         enabledConfig,
         requestedOrgConfig,
@@ -276,8 +250,11 @@ describe('organization consent scope helpers', () => {
           applicationId: 'app-1',
           userId: 'user-1',
           organizationId: 'org-1',
-          organizationScopes: null,
-          resourceScopes: null,
+          organizationScopes: ['read:member', 'manage:member'],
+          resourceScopes: {
+            [apiOne.indicator]: ['read:project', 'write:project'],
+            [apiTwo.indicator]: ['read:billing'],
+          },
         },
         // `disabled:scope` is not enabled by the app, so it must not surface anywhere.
         legacyRejectedResourceScopes: { [apiOne.indicator]: ['write:project', 'disabled:scope'] },

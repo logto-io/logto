@@ -5,8 +5,6 @@ import { revokeApplicationAccess, revokeGrant } from './sessions';
 
 const mockFetch = jest.fn();
 
-jest.mock('@ac/constants/env', () => ({ isDevFeaturesEnabled: true }));
-
 // Use Ky's real response handling and retries with an absolute URL for Node's fetch API.
 jest.mock('./base-ky', () => ({
   createAuthenticatedKy: () => ({

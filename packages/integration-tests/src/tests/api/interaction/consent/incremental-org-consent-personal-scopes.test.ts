@@ -13,7 +13,7 @@ import { ExperienceClient } from '#src/client/experience/index.js';
 import { identifyUserWithUsernamePassword } from '#src/helpers/experience/index.js';
 import { findUserConsent } from '#src/helpers/session.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
-import { devFeatureTest, getAccessTokenPayload, randomString } from '#src/utils.js';
+import { getAccessTokenPayload, randomString } from '#src/utils.js';
 
 import {
   authorize,
@@ -36,7 +36,7 @@ const refreshUserScope = async (client: ExperienceClient, indicator: string) => 
   return getAccessTokenPayload(token).scope ?? '';
 };
 
-devFeatureTest.describe('incremental organization consent personal scopes', () => {
+describe('incremental organization consent personal scopes', () => {
   // eslint-disable-next-line @silverhand/fp/no-let -- The suite shares a pool initialized in beforeAll.
   let pool: DatabasePool;
 

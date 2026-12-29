@@ -87,21 +87,11 @@ export type ContextOptions = {
   organizationId?: string;
   scope?: string;
   withAccount?: boolean;
-  hasConsentResult?: boolean;
-  sessionGrantId?: string;
 };
 
 export const resolveScope = async (
   provider: KoaContextWithOIDC['oidc']['provider'],
-  {
-    clientId,
-    route = '',
-    organizationId: orgId,
-    scope,
-    withAccount,
-    hasConsentResult,
-    sessionGrantId,
-  }: ContextOptions,
+  { clientId, route = '', organizationId: orgId, scope, withAccount }: ContextOptions,
   resourceIndicator = indicator
 ) => {
   // eslint-disable-next-line @typescript-eslint/consistent-type-assertions, no-restricted-syntax -- minimal client stub for OIDC context testing
@@ -123,16 +113,6 @@ export const resolveScope = async (
       ...(scope ? { scope } : {}),
     },
     entities: withAccount === false ? {} : { Account: account, Grant: grant },
-    ...(hasConsentResult ? { result: { consent: { grantId: 'grant_1' } } } : {}),
-    ...(sessionGrantId
-      ? {
-          // eslint-disable-next-line no-restricted-syntax -- minimal session stub for grantIdFor testing
-          session: {
-            accountId,
-            grantIdFor: () => sessionGrantId,
-          } as unknown as KoaContextWithOIDC['oidc']['session'],
-        }
-      : {}),
   });
   assert(ctx.oidc.client, new Error('client is required'));
   const { features } = getProviderConfiguration(provider);
@@ -176,7 +156,6 @@ export const createIsolatedTenant = ({ isThirdParty }: { isThirdParty: boolean }
       ];
     }
   );
-  const findOrganizationIds = jest.fn(async (): Promise<readonly string[]> => [organizationId]);
   const findConsent = jest.fn(
     async (
       applicationId: string,
@@ -226,9 +205,6 @@ export const createIsolatedTenant = ({ isThirdParty }: { isThirdParty: boolean }
     .spyOn(tenant.queries.organizations.relations.usersRoles, 'getUserResourceScopes')
     .mockImplementation(getUserResourceScopes);
   jest
-    .spyOn(tenant.queries.applications.userConsentOrganizations, 'findOrganizationIds')
-    .mockImplementation(findOrganizationIds);
-  jest
     .spyOn(tenant.queries.applications.userConsentOrganizations, 'findConsent')
     .mockImplementation(findConsent);
   const findUserConsent = jest
@@ -241,7 +217,6 @@ export const createIsolatedTenant = ({ isThirdParty }: { isThirdParty: boolean }
     findAllOrgScopes,
     findUserScopesForResourceIndicator,
     getUserResourceScopes,
-    findOrganizationIds,
     findConsent,
     findUserConsent,
     getApplicationUserConsentResourceScopes,

@@ -2,7 +2,6 @@ import { UserScope } from '@logto/core-kit';
 import { deviceDemoAppApplicationId } from '@logto/schemas';
 
 import { mockUser } from '#src/__mocks__/index.js';
-import { resetDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 
 import consentRoutes from './index.js';
 import {
@@ -20,10 +19,6 @@ import {
 
 const { jest } = import.meta;
 const setupConsentRouteTest = createConsentRouteTestSetup(consentRoutes);
-
-afterEach(() => {
-  resetDevFeaturesEnabled();
-});
 
 it('records an empty approval for an OIDC-only legacy POST', async () => {
   const { requester, spies } = setupConsentRouteTest({

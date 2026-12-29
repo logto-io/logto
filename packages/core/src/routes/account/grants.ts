@@ -3,7 +3,6 @@ import { AccountCenterControlValue, getUserApplicationGrantsResponseGuard } from
 import { trySafe } from '@silverhand/essentials';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import { assertFirstPartyClient } from '#src/utils/assert-first-party-client.js';
@@ -99,44 +98,41 @@ export default function accountGrantRoutes<T extends UserRouter>(
     }
   );
 
-  // DEV: Incremental organization consent
-  if (EnvSet.values.isDevFeaturesEnabled) {
-    const path = `${accountApiPrefix}/applications/:applicationId`;
-    const params = z.object({ applicationId: z.string().min(1) });
+  const path = `${accountApiPrefix}/applications/:applicationId`;
+  const params = z.object({ applicationId: z.string().min(1) });
 
-    router.delete(
-      `${path}/consent-organizations/:organizationId`,
-      koaGuard({
-        params: params.extend({ organizationId: z.string().min(1) }),
-        status: [204, 400, 401, 403, 404, 422],
-      }),
-      async (ctx, next) => {
-        const { applicationId, organizationId } = ctx.guard.params;
-        await assertCanRevoke(ctx);
-        await libraries.applications.validateThirdPartyApplicationById(applicationId);
-        await queries.applications.userConsentOrganizations.delete({
-          userId: ctx.auth.id,
-          applicationId,
-          organizationId,
-        });
+  router.delete(
+    `${path}/consent-organizations/:organizationId`,
+    koaGuard({
+      params: params.extend({ organizationId: z.string().min(1) }),
+      status: [204, 400, 401, 403, 404, 422],
+    }),
+    async (ctx, next) => {
+      const { applicationId, organizationId } = ctx.guard.params;
+      await assertCanRevoke(ctx);
+      await libraries.applications.validateThirdPartyApplicationById(applicationId);
+      await queries.applications.userConsentOrganizations.delete({
+        userId: ctx.auth.id,
+        applicationId,
+        organizationId,
+      });
 
-        ctx.status = 204;
-        return next();
-      }
-    );
+      ctx.status = 204;
+      return next();
+    }
+  );
 
-    router.delete(
-      path,
-      koaGuard({ params, status: [204, 400, 401, 403, 404, 422, 500] }),
-      async (ctx, next) => {
-        const { applicationId } = ctx.guard.params;
-        await assertCanRevoke(ctx);
-        await libraries.applications.validateThirdPartyApplicationById(applicationId);
-        await sessionLibrary.revokeUserApplication(provider, ctx.auth.id, applicationId);
+  router.delete(
+    path,
+    koaGuard({ params, status: [204, 400, 401, 403, 404, 422, 500] }),
+    async (ctx, next) => {
+      const { applicationId } = ctx.guard.params;
+      await assertCanRevoke(ctx);
+      await libraries.applications.validateThirdPartyApplicationById(applicationId);
+      await sessionLibrary.revokeUserApplication(provider, ctx.auth.id, applicationId);
 
-        ctx.status = 204;
-        return next();
-      }
-    );
-  }
+      ctx.status = 204;
+      return next();
+    }
+  );
 }

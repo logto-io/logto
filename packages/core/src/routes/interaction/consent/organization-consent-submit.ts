@@ -114,13 +114,12 @@ const saveOrganizationConsent = async ({
   });
   const requestedOrgPayload = toConsentedOrganizationScopePayload(requestedOrgConfig);
 
-  // A legacy row with NULL scope columns stands for every app-enabled scope.
-  const legacyNullFallback = toConsentedOrganizationScopePayload(enabledConfig);
-
-  await queries.applications.userConsentOrganizations.upsertConsentedScopes(
-    { applicationId, userId, organizationIds, ...requestedOrgPayload },
-    legacyNullFallback
-  );
+  await queries.applications.userConsentOrganizations.upsertConsentedScopes({
+    applicationId,
+    userId,
+    organizationIds,
+    ...requestedOrgPayload,
+  });
 
   return requestedOrgPayload;
 };

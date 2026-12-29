@@ -12,7 +12,6 @@ import { type IRouterParamContext } from 'koa-router';
 import { errors } from 'oidc-provider';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import { consent, getMissingScopes } from '#src/libraries/session/index.js';
 import koaAppAccessControl from '#src/middleware/koa-app-access-control.js';
 import koaGuard from '#src/middleware/koa-guard.js';
@@ -39,7 +38,7 @@ import {
   buildResourceScopesToReject,
   filterAndParseMissingResourceScopes,
   revalidateConsentClient,
-  saveUserConsentOrganizations,
+  validateConsentOrganizations,
 } from './utils.js';
 
 const { InvalidClient, InvalidRedirectUri } = errors;
@@ -57,15 +56,10 @@ export default function consentRoutes<T extends IRouterParamContext>(
   const { provider, envSet, queries, libraries } = tenant;
   const consentPath = `${interactionPrefix}/consent`;
 
-  // DEV: Incremental organization consent
-  const body: z.ZodType<z.infer<typeof consentBodyGuard>> = EnvSet.values.isDevFeaturesEnabled
-    ? consentBodyGuard
-    : consentBodyGuard.omit({ approvedScopes: true });
-
   router.post(
     consentPath,
     koaGuard({
-      body,
+      body: consentBodyGuard,
       status: [200, 400, 403, 422],
     }),
     koaAppAccessControl(envSet, libraries),
@@ -128,11 +122,8 @@ export default function consentRoutes<T extends IRouterParamContext>(
         return next();
       }
 
-      // Grant the organizations to the application if the user has selected the organizations
-      await saveUserConsentOrganizations({
-        queries,
+      await validateConsentOrganizations({
         libraries,
-        applicationId,
         userId,
         organizationIds,
         treatAsCimdClient,

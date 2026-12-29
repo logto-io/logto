@@ -190,15 +190,9 @@ const user_details = {
     description:
       "Usa Logto come provider di identità per autorizzare app di terze parti. Visualizza e gestisci le app a cui questo utente ha concesso l'accesso.",
     field_name: 'App di terze parti autorizzate',
-    multiple_authorized: 'Questo utente ha autorizzato più app e servizi di terze parti.',
     not_authorized: 'Questo utente non ha ancora autorizzato app o servizi di terze parti.',
-    name_column: 'Nome',
-    app_id_column: 'ID app',
     access_created_at_column: 'Accesso creato il',
     no_active_device_authorizations: 'Nessuna autorizzazione attiva sui dispositivi',
-    revoke_access_title: 'Revocare accesso?',
-    revoke_access_description:
-      "Questa azione revoca l'accesso dell'app all'account di questo utente su tutti i dispositivi. L'utente dovrà autorizzarla di nuovo per ripristinare l'accesso. I token di accesso già emessi potrebbero restare validi fino alla loro scadenza.",
     organizations: 'Organizzazioni:',
     show_more: 'Mostra altri {{count}}',
     show_less: 'Mostra meno',
