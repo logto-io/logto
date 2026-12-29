@@ -71,6 +71,7 @@ import {
 } from './application-access-control.js';
 import { getExtraTokenClaimsForAuthenticationContext } from './authentication-context-claims.js';
 import { buildClientIdMetadataDocumentFeature, shouldTreatAsCimdClient } from './cimd/index.js';
+import { isOpenAiPluginClient } from './cimd/openai-plugin-client.js';
 import { filterResourceScopesForTheCimdClient } from './cimd/resource-scopes.js';
 import { getOidcScopesNoLongerAllowed } from './client-scope.js';
 import defaults from './defaults.js';
@@ -958,6 +959,14 @@ export default function initOidc(
         !(client?.metadata().rotateRefreshToken ?? customClientMetadataDefault.rotateRefreshToken)
       ) {
         return false;
+      }
+
+      /**
+       * These clients can refresh with or without a client assertion. The default rule keeps the
+       * token after a signed refresh, so a leaked copy would stay redeemable without an assertion.
+       */
+      if (client && isOpenAiPluginClient(client.clientId)) {
+        return true;
       }
 
       return defaults.rotateRefreshToken(ctx);
