@@ -110,9 +110,13 @@ const { apiClient } = createManagementApi({
 The SDK calls `getTokenRequestSignal` once per fetch if provided. The first successful fetch
 fills the cache, and subsequent calls reuse the token until it needs refreshing.
 
-On Cloudflare Workers, disable deduplication if you share a client across invocations.
-For compatibility dates before `2026-12-22`, enable the [`fetch_redirect_error` flag](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch)
-because the SDK uses `redirect: "error"` for token requests.
+#### Cloudflare Workers
+
+If you share a client across Worker invocations, set `deduplicateTokenRequests: false` so each
+invocation can fetch its own token on a cache miss.
+
+The SDK uses `redirect: "error"` for token requests regardless of the deduplication setting.
+For compatibility dates before `2026-12-22`, enable the [`fetch_redirect_error` flag](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch).
 
 #### Token refresh
 
