@@ -79,7 +79,7 @@ const renderSettings = (tenants: TenantResponse[]) => {
 };
 
 beforeEach(() => {
-  mockEnv({ isCloud: true, isDevFeaturesEnabled: true });
+  mockEnv({ isCloud: true });
   mockCanManage.mockReturnValue(true);
 });
 
@@ -97,7 +97,8 @@ it('links an eligible cross-region tenant and lets its admin unlink from the oth
   const link = 'admin_console.tenants.linked_tenant.link';
   const unlink = 'admin_console.tenants.linked_tenant.unlink';
   const learnMore = { name: 'admin_console.general.learn_more' };
-  const retentionUrl = 'https://docs.logto.io/logto-cloud/dev-tenant-data-retention';
+  const retentionUrl =
+    'https://docs.logto.io/logto-cloud/dev-tenant-data-retention#companion-development-tenant';
   expect(screen.getByRole('link', learnMore).getAttribute('href')).toBe(retentionUrl);
   fireEvent.click(screen.getByText('admin_console.tenants.linked_tenant.placeholder'));
   expect(screen.getByRole('menuitem').textContent).toContain('JP');

@@ -23,8 +23,6 @@ const users = {
   placeholder_title: 'Zarządzanie użytkownikami',
   placeholder_description:
     'Każdy użytkownik ma profil zawierający wszystkie informacje o użytkowniku. Składa się z podstawowych danych, tożsamości społecznych i niestandardowych danych.',
-  dev_tenant_data_retention_notice:
-    'W tenantach deweloperskich konta użytkowników starsze niż 90 dni są automatycznie usuwane. <a>Dowiedz się więcej</a>',
   retention: {
     unlinked_notice:
       'W tenantach deweloperskich konta użytkowników starsze niż 90 dni są automatycznie usuwane. Połącz tego tenanta z tenantem Pro lub Enterprise, a następnie wybierz użytkowników testowych, których chcesz zachować. <a>Dowiedz się więcej</a>',

@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import { isCloud, isTenantLinkingEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import { logtoCloudDevTenantDataRetention } from '@/consts/external-links';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import InlineNotification from '@/ds-components/InlineNotification';
@@ -37,7 +37,7 @@ function DevTenantDataRetentionNoticeContent() {
           ),
         }}
       >
-        {t(isTenantLinkingEnabled ? notice : 'users.dev_tenant_data_retention_notice')}
+        {t(notice)}
       </Trans>
     </InlineNotification>
   );

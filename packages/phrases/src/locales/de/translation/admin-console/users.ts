@@ -23,8 +23,6 @@ const users = {
   placeholder_title: 'Benutzerverwaltung',
   placeholder_description:
     'Jeder Benutzer hat ein Profil mit allen Benutzerinformationen. Es besteht aus grundlegenden Daten, sozialen Identitäten und benutzerdefinierten Daten.',
-  dev_tenant_data_retention_notice:
-    'In Entwicklungs-Tenants werden Benutzerkonten, die älter als 90 Tage sind, automatisch gelöscht. <a>Mehr erfahren</a>',
   retention: {
     unlinked_notice:
       'In Entwicklungs-Tenants werden Benutzerkonten, die älter als 90 Tage sind, automatisch gelöscht. Verknüpfe diesen Tenant mit einem Pro- oder Enterprise-Tenant und wähle dann aus, welche Testbenutzer du behalten möchtest. <a>Mehr erfahren</a>',

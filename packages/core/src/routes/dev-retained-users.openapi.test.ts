@@ -17,7 +17,7 @@ it.each([
   { isCloud: false, isDevFeaturesEnabled: true },
   { isCloud: true, isDevFeaturesEnabled: false },
   { isCloud: true, isDevFeaturesEnabled: true },
-])('gates retained user routes and OpenAPI together (%j)', async (flags) => {
+])('exposes retained user routes and OpenAPI only in Cloud (%j)', async (flags) => {
   Sinon.stub(EnvSet, 'values').value({ ...EnvSet.values, ...flags });
   const routers = createRouters(new MockTenant());
   const management = routers[2];
@@ -31,7 +31,6 @@ it.each([
     .get('/.well-known/management.openapi.json')
     .expect(200);
   const { paths } = response.body as OpenAPIV3.Document;
-  const enabled = flags.isCloud && flags.isDevFeaturesEnabled;
 
   for (const [method, route] of [
     ['get', path],
@@ -42,10 +41,10 @@ it.each([
       management.stack.some(
         (layer) => layer.path === route && layer.methods.includes(method.toUpperCase())
       )
-    ).toBe(enabled);
+    ).toBe(flags.isCloud);
     const operation = paths[normalizePath(route)]?.[method];
-    if (enabled) {
-      expect(operation?.tags).toEqual(['Users', 'Cloud only', 'Dev feature']);
+    if (flags.isCloud) {
+      expect(operation?.tags).toEqual(['Users', 'Cloud only']);
     } else {
       expect(operation).toBeUndefined();
     }

@@ -22,8 +22,6 @@ const users = {
   placeholder_title: '用戶管理',
   placeholder_description:
     '每個用戶都有一個包含所有用戶資訊的個人資料。它由基本資料、社交身份和自訂資料組成。',
-  dev_tenant_data_retention_notice:
-    '在開發租戶中，超過 90 天的用戶帳戶會被自動刪除。<a>了解更多</a>',
   retention: {
     unlinked_notice:
       '在開發租戶中，建立超過 90 天的用戶帳戶會被自動刪除。將此租戶與 Pro 或 Enterprise 租戶關聯後，即可選擇要保留的測試用戶。<a>了解更多</a>',

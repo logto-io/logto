@@ -22,8 +22,6 @@ const users = {
   placeholder_title: 'Gestión de usuarios',
   placeholder_description:
     'Cada usuario tiene un perfil que contiene toda su información. Consta de datos básicos, identidades sociales y datos personalizados.',
-  dev_tenant_data_retention_notice:
-    'En los tenants de desarrollo, las cuentas de usuario con más de 90 días se eliminan automáticamente. <a>Más información</a>',
   retention: {
     unlinked_notice:
       'En los tenants de desarrollo, las cuentas de usuario con más de 90 días se eliminan automáticamente. Vincula este tenant a un tenant Pro o Enterprise y luego elige qué usuarios de prueba quieres conservar. <a>Más información</a>',

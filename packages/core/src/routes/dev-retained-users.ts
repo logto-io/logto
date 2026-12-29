@@ -15,8 +15,7 @@ const retainedUserGuard = DevRetainedUsers.guard.pick({ userId: true });
 export default function devRetainedUserRoutes<T extends ManagementApiRouter>(
   ...[router, { queries }]: RouterInitArgs<T>
 ) {
-  // DEV: Retained test users in companion Dev tenants
-  if (!EnvSet.values.isCloud || !EnvSet.values.isDevFeaturesEnabled) {
+  if (!EnvSet.values.isCloud) {
     return;
   }
 

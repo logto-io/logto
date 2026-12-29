@@ -9,7 +9,7 @@ import { registerNewUserUsernamePassword } from '#src/helpers/experience/index.j
 import { OrganizationApiTest, OrganizationInvitationApiTest } from '#src/helpers/organization.js';
 import { runAsTenant } from '#src/helpers/tenant-role.js';
 import { UserApiTest } from '#src/helpers/user.js';
-import { devFeatureTest, generateEmail, generatePassword, generateUsername } from '#src/utils.js';
+import { generateEmail, generatePassword, generateUsername } from '#src/utils.js';
 
 it('keeps retained user routes and their documentation out of self-hosted Logto', async () => {
   const path = 'dev-retained-users';
@@ -25,8 +25,7 @@ it('keeps retained user routes and their documentation out of self-hosted Logto'
   expect(paths['/api/dev-retained-users/{userId}']).toBeUndefined();
 });
 
-// DEV: Retained test users in companion Dev tenants
-devFeatureTest.it('allows sign-up and invitations with all 10 retention spots in use', async () => {
+it('allows sign-up and invitations with all 10 retention spots in use', async () => {
   const pool = await createPool(assertEnv('DB_URL'), { interceptors: createInterceptorsPreset() });
   const users = new UserApiTest();
   const organizations = new OrganizationApiTest();

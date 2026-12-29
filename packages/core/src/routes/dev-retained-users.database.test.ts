@@ -77,7 +77,6 @@ describeWithDatabase('retained Dev users', () => {
     Sinon.stub(EnvSet, 'values').value({
       ...EnvSet.values,
       isCloud: true,
-      isDevFeaturesEnabled: true,
     });
   });
 
