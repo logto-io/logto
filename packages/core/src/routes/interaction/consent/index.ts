@@ -3,7 +3,6 @@ import {
   approvedScopesGuard,
   type ConsentInfoResponse,
   consentInfoResponseGuard,
-  Organizations,
   publicUserInfoGuard,
 } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
@@ -136,7 +135,8 @@ export default function consentRoutes<T extends IRouterParamContext>(
 
       /**
        * A CIMD authorization is served by its own grant alone, so the just-validated selection
-       * is its whole organization set; registered applications re-query the cross-grant relation.
+       * is its whole organization set. Registered third-party apps returned above, and the other
+       * clients that reach this point never have organization consent.
        */
       const organizations = treatAsCimdClient
         ? await Promise.all(
@@ -144,9 +144,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
               queries.organizations.findById(organizationId)
             )
           )
-        : await queries.applications.userConsentOrganizations
-            .getEntities(Organizations, { applicationId, userId })
-            .then(([, entities]) => entities);
+        : [];
 
       // The missingResourceScopes from the prompt details are from `getResourceServerInfo`,
       // which contains resource scopes and organization resource scopes.
