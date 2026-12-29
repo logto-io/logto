@@ -1,12 +1,15 @@
 import { GoogleConnector } from '@logto/connector-kit';
+import { AgreeToTermsPolicy } from '@logto/schemas';
 import { useContext, useEffect, useRef } from 'react';
 import { useParams } from 'react-router-dom';
 
 import PageContext from '@/Providers/PageContextProvider/PageContext';
 import useSocial from '@/containers/SocialSignInList/use-social';
 import useFallbackRoute from '@/hooks/use-fallback-route';
+import useNavigateToSignIn from '@/hooks/use-navigate-to-sign-in';
 import { useSieMethods } from '@/hooks/use-sie';
 import useSingleSignOn from '@/hooks/use-single-sign-on';
+import useTerms from '@/hooks/use-terms';
 import { LoadingIconWithContainer } from '@/shared/components/LoadingLayer';
 import { logtoGoogleOneTapCookie } from '@/utils/cookies';
 
@@ -18,6 +21,8 @@ const DirectSignIn = () => {
   const { invokeSocialSignIn } = useSocial();
   const invokeSso = useSingleSignOn();
   const fallback = useFallbackRoute();
+  const navigateToSignIn = useNavigateToSignIn();
+  const { termsValidation, agreeToTermsPolicy } = useTerms();
   const { experienceSettings } = useContext(PageContext);
 
   // Prevent multiple invocations due to `invokeSocialSignIn` or `invokeSso` causing re-renders
@@ -51,20 +56,31 @@ const DirectSignIn = () => {
       const sso = ssoConnectors.find((connector) => connector.id === target);
 
       if (sso) {
-        void invokeSso(sso.id);
+        void (async () => {
+          // The SSO callback skips the terms check for the `Manual` policy, so ask before leaving.
+          if (agreeToTermsPolicy === AgreeToTermsPolicy.Manual && !(await termsValidation())) {
+            navigateToSignIn();
+            return;
+          }
+
+          await invokeSso(sso.id);
+        })();
         return;
       }
     }
 
     window.location.replace('/' + fallback);
   }, [
+    agreeToTermsPolicy,
     fallback,
     invokeSocialSignIn,
     invokeSso,
     method,
+    navigateToSignIn,
     socialConnectors,
     ssoConnectors,
     target,
+    termsValidation,
     experienceSettings?.googleOneTap?.connectorId,
   ]);
 

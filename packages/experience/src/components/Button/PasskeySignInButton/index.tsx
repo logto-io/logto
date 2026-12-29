@@ -1,4 +1,4 @@
-import { InteractionEvent } from '@logto/schemas';
+import { AgreeToTermsPolicy, InteractionEvent } from '@logto/schemas';
 import { browserSupportsWebAuthn } from '@simplewebauthn/browser';
 import classNames from 'classnames';
 import { useCallback, useContext, useState } from 'react';
@@ -12,6 +12,7 @@ import LastSignInBadge from '@/components/LastSignInBadge';
 import badgeStyles from '@/components/LastSignInBadge/index.module.scss';
 import usePasskeySignIn from '@/hooks/use-passkey-sign-in';
 import useSubmitInteractionErrorHandler from '@/hooks/use-submit-interaction-error-handler';
+import useTerms from '@/hooks/use-terms';
 import RotatingRingIcon from '@/shared/components/Button/RotatingRingIcon';
 import buttonStyles from '@/shared/components/Button/index.module.scss';
 
@@ -33,6 +34,7 @@ const PasskeySignInButton = ({ isLastUsed }: Props) => {
     abortConditionalUI,
   } = useContext(WebAuthnContext);
   const { handleVerifyPasskey } = usePasskeySignIn();
+  const { termsValidation, agreeToTermsPolicy } = useTerms();
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const isLoadingActive = useDebouncedLoader(isSubmitting, 300);
@@ -47,6 +49,11 @@ const PasskeySignInButton = ({ isLastUsed }: Props) => {
     if (!authenticationOptions) {
       return;
     }
+
+    if (agreeToTermsPolicy === AgreeToTermsPolicy.Manual && !(await termsValidation())) {
+      return;
+    }
+
     // Abort any pending conditional UI request before starting manual passkey sign-in
     // to prevent `OperationError: A request is already pending`.
     abortConditionalUI();
@@ -61,11 +68,13 @@ const PasskeySignInButton = ({ isLastUsed }: Props) => {
     }
   }, [
     abortConditionalUI,
+    agreeToTermsPolicy,
     authenticationOptions,
     handleVerifyPasskey,
     markAuthenticationOptionsConsumed,
     preSignInErrorHandler,
     setIsPasskeyFlowProcessing,
+    termsValidation,
   ]);
 
   if (!browserSupportsWebAuthn()) {
