@@ -47,6 +47,10 @@ const useSmartInputField = ({ defaultValue, enabledTypes, allowedCountryCallingC
 
   const [currentType, setCurrentType] = useState(defaultType);
 
+  // A parsed prefill or pasted international number keeps its own calling code even when it is
+  // outside the allowlist, so the user can see what was entered; the consuming form validates the
+  // value before sending. The allowlist-aware default is only used when there is no parsed country
+  // code to display.
   const [countryCode, setCountryCode] = useState<string>(
     defaultCountryCode ?? getDefaultCountryCallingCode(allowedCountryCallingCodes)
   );

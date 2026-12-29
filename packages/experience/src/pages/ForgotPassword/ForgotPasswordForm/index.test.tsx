@@ -141,4 +141,19 @@ describe('ForgotPasswordForm', () => {
       expect(sendVerificationCodeApi).not.toBeCalled();
     });
   });
+
+  it('shows an error and does not send for a prefilled disallowed phone', async () => {
+    const { getByText, queryByText } = renderForm('14155550100', {
+      phoneCountryCodeAllowlist: ['86'],
+    });
+
+    act(() => {
+      fireEvent.click(getByText('action.continue'));
+    });
+
+    await waitFor(() => {
+      expect(queryByText('error.phone_number_not_allowed')).not.toBeNull();
+      expect(sendVerificationCodeApi).not.toBeCalled();
+    });
+  });
 });

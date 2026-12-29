@@ -1,4 +1,4 @@
-import { PhoneNumberParser } from '@logto/shared/universal';
+import { PhoneNumberParser, isKnownCountryCallingCode } from '@logto/shared/universal';
 import i18next from 'i18next';
 import type { CountryCode, CountryCallingCode } from 'libphonenumber-js/mobile';
 import { getCountries, getCountryCallingCode } from 'libphonenumber-js/mobile';
@@ -57,16 +57,12 @@ const getLocaleDefaultCountryCode = (): CountryCode => {
   return fallbackCountryCode;
 };
 
-const knownCallingCodes = new Set<string>(
-  getCountries().map((country) => getCountryCallingCode(country))
-);
-
 const getValidAllowedCallingCodes = (allowedCountryCallingCodes?: readonly string[]) => {
   if (!allowedCountryCallingCodes?.length) {
     return [];
   }
 
-  return [...new Set(allowedCountryCallingCodes.filter((code) => knownCallingCodes.has(code)))];
+  return [...new Set(allowedCountryCallingCodes.filter((code) => isKnownCountryCallingCode(code)))];
 };
 
 export const getDefaultCountryCode = (
@@ -79,6 +75,8 @@ export const getDefaultCountryCode = (
     return localeDefaultCountryCode;
   }
 
+  // Prefer the locale default only when its calling code is allowed; otherwise fall back to the
+  // first configured calling code (using the fallback country for the shared +1 calling code).
   if (allowedCallingCodes.includes(getCountryCallingCode(localeDefaultCountryCode))) {
     return localeDefaultCountryCode;
   }

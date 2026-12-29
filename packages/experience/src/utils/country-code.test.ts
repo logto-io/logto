@@ -145,6 +145,31 @@ describe('country-code', () => {
     expect(getDefaultCountryCallingCode(['999'])).toBe('1');
   });
 
+  it.each([
+    ['en', ['86']],
+    ['zh', ['1']],
+    ['en-CA', ['86', '852']],
+    ['zh-TW', ['1']],
+    ['ru', ['44', '86']],
+    ['ar', ['852', '886']],
+    ['ja', ['1', '86']],
+  ])(
+    'keeps the default country and list within the allowlist for %s (%j)',
+    async (language, allowlist) => {
+      await i18next.changeLanguage(language);
+
+      const defaultCountryCallingCode = getDefaultCountryCallingCode(allowlist);
+      const countryList = getCountryList(allowlist);
+
+      expect(allowlist).toContain(defaultCountryCallingCode);
+      expect(countryList[0]?.countryCallingCode).toBe(defaultCountryCallingCode);
+
+      for (const { countryCallingCode } of countryList) {
+        expect(allowlist).toContain(countryCallingCode);
+      }
+    }
+  );
+
   it('formatPhoneNumberWithCountryCallingCode', async () => {
     expect(formatPhoneNumberWithCountryCallingCode('18888888888')).toBe('+1 8888888888');
     expect(formatPhoneNumberWithCountryCallingCode('8618888888888')).toBe('+86 18888888888');

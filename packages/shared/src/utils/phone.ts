@@ -1,4 +1,23 @@
-import { parsePhoneNumberWithError, type PhoneNumber } from 'libphonenumber-js';
+import {
+  getCountries,
+  getCountryCallingCode,
+  parsePhoneNumberWithError,
+  type PhoneNumber,
+} from 'libphonenumber-js';
+
+const knownCountryCallingCodes = new Set<string>(
+  getCountries().map((country) => getCountryCallingCode(country))
+);
+
+/**
+ * Whether the given country calling code is known to `libphonenumber-js`.
+ *
+ * The country calling code set is identical between the default and the mobile metadata used by
+ * the Experience country picker, so this helper can be shared by backend env validation and the
+ * frontend allowlist utilities.
+ */
+export const isKnownCountryCallingCode = (countryCallingCode: string) =>
+  knownCountryCallingCodes.has(countryCallingCode);
 
 /**
  * Parse phone number to E.164 format.

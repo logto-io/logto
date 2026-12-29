@@ -8,7 +8,8 @@ import {
   yes,
   type Optional,
 } from '@silverhand/essentials';
-import { getCountries, getCountryCallingCode } from 'libphonenumber-js/mobile';
+
+import { isKnownCountryCallingCode } from '../../utils/phone.js';
 
 import UrlSet from './UrlSet.js';
 import { throwErrorWithDsnMessage } from './throw-errors.js';
@@ -110,16 +111,12 @@ const parseSsrfAllowedAddresses = (entries: string[]): Optional<BlockList> => {
   return list;
 };
 
-const knownCountryCallingCodes = new Set<string>(
-  getCountries().map((country) => getCountryCallingCode(country))
-);
-
 /**
  * Parse a comma-separated allowlist of phone country calling codes.
  *
- * Entries are normalized to digits without a leading `+`, validated against the mobile calling
- * code metadata used by the Experience country picker, and deduplicated while preserving order.
- * Empty entries are ignored; malformed or unknown entries fail fast at startup.
+ * Entries are normalized to digits without a leading `+`, validated against known country calling
+ * codes shared with the Experience country picker, and deduplicated while preserving order. Empty
+ * entries are ignored; malformed or unknown entries fail fast at startup.
  */
 const parsePhoneCountryCodeAllowlist = (entries: string[]): string[] => {
   const seen = new Set<string>();
@@ -134,7 +131,7 @@ const parsePhoneCountryCodeAllowlist = (entries: string[]): string[] => {
 
     const normalized = trimmed.replace(/^\+/, '');
 
-    if (!/^\+?[1-9]\d{0,2}$/.test(trimmed) || !knownCountryCallingCodes.has(normalized)) {
+    if (!/^\+?[1-9]\d{0,2}$/.test(trimmed) || !isKnownCountryCallingCode(normalized)) {
       throw new Error(
         `Invalid phone country calling code in \`PHONE_COUNTRY_CODE_ALLOWLIST\`: ${trimmed}`
       );

@@ -423,6 +423,34 @@ describe('<IdentifierRegisterForm />', () => {
   );
 
   describe('phone country code allowlist', () => {
+    test('does not affect username registration', async () => {
+      const { getByText, container } = renderForm(
+        [SignInIdentifier.Username],
+        [],
+        mockSignInExperienceSettings.usernamePolicy,
+        { phoneCountryCodeAllowlist: ['86'] }
+      );
+      const submitButton = getByText('action.create_account');
+      const termsButton = getByText('description.agree_with_terms');
+      const usernameInput = container.querySelector('input[name=identifier]');
+
+      assert(usernameInput, new Error('username input not found'));
+
+      act(() => {
+        fireEvent.change(usernameInput, { target: { value: 'username' } });
+        fireEvent.click(termsButton);
+      });
+
+      act(() => {
+        fireEvent.submit(submitButton);
+      });
+
+      await waitFor(() => {
+        expect(registerWithUsername).toBeCalledWith('username', undefined);
+        expect(sendVerificationCodeApi).not.toBeCalled();
+      });
+    });
+
     test('shows an error and does not send for a disallowed number', async () => {
       const { getByText, queryByText, container } = renderAllowlistForm();
       const submitButton = getByText('action.create_account');

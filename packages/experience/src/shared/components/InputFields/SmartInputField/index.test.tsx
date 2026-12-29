@@ -192,6 +192,23 @@ describe('SmartInputField Component', () => {
       });
     });
 
+    test('keeps a prefilled disallowed code visible in the input', () => {
+      const { container, getByText } = renderInputField({
+        defaultValue: '+14155550100',
+        enabledTypes: [SignInIdentifier.Phone],
+        allowedCountryCallingCodes: ['86'],
+      });
+      const input = container.querySelector('input');
+      assert(input, new Error('input should not be null'));
+
+      expect(getByText('+1')).not.toBeNull();
+      expect(input.value).toBe('4155550100');
+      expect(onChange).toHaveBeenLastCalledWith({
+        type: SignInIdentifier.Phone,
+        value: '14155550100',
+      });
+    });
+
     test('clears the input from the named clear button', () => {
       const { container, getByRole } = renderInputField({
         enabledTypes: [SignInIdentifier.Username],
