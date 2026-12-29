@@ -3,6 +3,7 @@ import { pickDefault } from '@logto/shared/esm';
 import Sinon from 'sinon';
 
 import { EnvSet } from '#src/env-set/index.js';
+import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createRequester } from '#src/utils/test-utils.js';
 
@@ -117,6 +118,39 @@ describe('CIMD config routes', () => {
 
       expect(response.status).toEqual(400);
       expect(logtoConfigQueries.upsertCimdConfig).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('PATCH /configs/cimd ignoreUnavailableUserScopes', () => {
+    afterEach(() => {
+      resetDevFeaturesEnabled();
+    });
+
+    it('merges the switch onto the current config', async () => {
+      logtoConfigQueries.getCimdConfig.mockResolvedValueOnce({ enabled: true });
+
+      const response = await routeRequester
+        .patch('/configs/cimd')
+        .send({ ignoreUnavailableUserScopes: true });
+
+      expect(response.status).toEqual(200);
+      expect(logtoConfigQueries.upsertCimdConfig).toHaveBeenCalledWith({
+        enabled: true,
+        ignoreUnavailableUserScopes: true,
+      });
+    });
+
+    it('drops the switch while dev features are disabled', async () => {
+      setDevFeaturesEnabled(false);
+      logtoConfigQueries.getCimdConfig.mockResolvedValueOnce({ enabled: true });
+
+      const response = await routeRequester
+        .patch('/configs/cimd')
+        .send({ ignoreUnavailableUserScopes: true });
+
+      expect(response.status).toEqual(200);
+      expect(logtoConfigQueries.upsertCimdConfig).toHaveBeenCalledWith({ enabled: true });
+      expect(response.body).toEqual({ enabled: true });
     });
   });
 });
