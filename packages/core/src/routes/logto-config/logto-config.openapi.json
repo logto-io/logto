@@ -726,14 +726,14 @@
       "put": {
         "tags": ["Dev feature"],
         "summary": "Replace test identifiers",
-        "description": "Replace all emails and phone numbers that use a fixed verification code. No message is sent to a test identifier. Anyone who knows the code can sign in to the matching account, so only use identifiers of accounts created for testing. Fixed codes are not accepted for MFA. Provide an empty list to remove all test identifiers.",
+        "description": "Replace all emails and phone numbers that use a fixed verification code. No message is sent to a test identifier. Anyone who knows the code can sign in to the matching account, so only use identifiers of accounts created for testing. Fixed codes only work for sign-in, registration, and password reset, and are not accepted for MFA. Provide an empty list to remove all test identifiers.",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "properties": {
                   "identifiers": {
-                    "description": "The test identifiers. Each item has either an `email` or a `phone`, a six-digit `code`, and an optional `expiresAt` (Unix time in milliseconds) after which the fixed code is no longer used."
+                    "description": "The test identifiers, 100 at most. Each item has either an `email` or a `phone`, a six-digit `code`, and an optional `expiresAt` (Unix time in milliseconds) after which the fixed code is no longer used."
                   }
                 }
               }

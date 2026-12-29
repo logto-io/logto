@@ -1,4 +1,4 @@
-import { type TestIdentifiersConfig } from '@logto/schemas';
+import { maxTestIdentifiers, type TestIdentifiersConfig } from '@logto/schemas';
 import { endOfDay, startOfDay } from 'date-fns';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { toast } from 'react-hot-toast';
@@ -164,6 +164,7 @@ function TestIdentifiersForm({ data, onUpdated }: Props) {
               type="text"
               title="security.test_identifiers.add"
               icon={<CirclePlus />}
+              disabled={fields.length >= maxTestIdentifiers}
               onClick={() => {
                 append({ identifier: '', code: '' });
               }}

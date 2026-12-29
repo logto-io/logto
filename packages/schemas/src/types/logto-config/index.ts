@@ -229,11 +229,16 @@ export const testIdentifierGuard = z.union([
 ]);
 export type TestIdentifier = z.infer<typeof testIdentifierGuard>;
 
+/** The config is read on every verification code request, so the list must stay small. */
+export const maxTestIdentifiers = 100;
+
 /**
  * Emails and phone numbers that use a fixed verification code and never receive a message.
  * The codes are credentials: do not expose this config in any public API.
  */
-export const testIdentifiersConfigGuard = z.object({ identifiers: testIdentifierGuard.array() });
+export const testIdentifiersConfigGuard = z.object({
+  identifiers: testIdentifierGuard.array().max(maxTestIdentifiers),
+});
 export type TestIdentifiersConfig = z.infer<typeof testIdentifiersConfigGuard>;
 
 export enum LogtoTenantConfigKey {

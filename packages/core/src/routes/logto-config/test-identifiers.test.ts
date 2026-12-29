@@ -61,6 +61,18 @@ describe('test identifiers routes', () => {
     expect(logtoConfigQueries.upsertTestIdentifiersConfig).not.toHaveBeenCalled();
   });
 
+  it('rejects more than 100 identifiers', async () => {
+    const response = await routeRequester.put('/configs/test-identifiers').send({
+      identifiers: Array.from({ length: 101 }, (_, index) => ({
+        email: `reviewer${index}@example.com`,
+        code: '123456',
+      })),
+    });
+
+    expect(response.status).toEqual(400);
+    expect(logtoConfigQueries.upsertTestIdentifiersConfig).not.toHaveBeenCalled();
+  });
+
   it('rejects duplicate identifiers', async () => {
     const response = await routeRequester.put('/configs/test-identifiers').send({
       identifiers: [

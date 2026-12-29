@@ -756,7 +756,13 @@ const buildEmailRecord = ({
   value = 'foo@example.com',
   verified = true,
   userId,
-}: { value?: string; verified?: boolean; userId?: string } = {}) =>
+  isTestIdentifier,
+}: {
+  value?: string;
+  verified?: boolean;
+  userId?: string;
+  isTestIdentifier?: boolean;
+} = {}) =>
   new EmailCodeVerification({} as Libraries, {} as Queries, {
     id: 'email-verification-id',
     type: VerificationType.EmailVerificationCode,
@@ -764,6 +770,7 @@ const buildEmailRecord = ({
     templateType: TemplateType.BindMfa,
     verified,
     userId,
+    isTestIdentifier,
   });
 
 const buildPhoneRecord = ({
@@ -964,6 +971,15 @@ describe('Email and Phone MFA explicit enrollment', () => {
       code: 'session.verification_session_not_found',
       status: 404,
     });
+
+    await expect(
+      buildWithRecord(buildEmailRecord({ isTestIdentifier: true }), [
+        MfaFactor.EmailVerificationCode,
+      ]).addVerificationCodeByVerificationId(
+        MfaFactor.EmailVerificationCode,
+        'email-verification-id'
+      )
+    ).rejects.toMatchObject({ code: 'session.verification_failed', status: 400 });
   });
 
   it('includes maskedIdentifiers on user.missing_mfa in explicit mode', async () => {

@@ -57,6 +57,27 @@ describe('EmailCodeVerification', () => {
     );
     expect(sendPasscode).not.toHaveBeenCalled();
   });
+
+  it('stores that the code is fixed, but does not reveal it to the client', async () => {
+    const libraries = {
+      passcodes: {
+        createPasscode: jest.fn(),
+        sendPasscode: jest.fn().mockResolvedValue({ isTestIdentifier: true }),
+      } as unknown as PasscodeLibrary,
+    } as unknown as Libraries;
+    const verification = new EmailCodeVerification(libraries, {} as unknown as Queries, {
+      id: 'verification_id',
+      type: VerificationType.EmailVerificationCode,
+      identifier: { type: SignInIdentifier.Email, value: 'foo@example.com' },
+      templateType: TemplateType.SignIn,
+      verified: false,
+    });
+
+    await verification.sendVerificationCode();
+
+    expect(verification.toJson()).toHaveProperty('isTestIdentifier', true);
+    expect(verification.toSanitizedJson()).not.toHaveProperty('isTestIdentifier');
+  });
 });
 
 describe('CodeVerification created for the subject', () => {

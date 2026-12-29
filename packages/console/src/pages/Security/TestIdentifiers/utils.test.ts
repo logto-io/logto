@@ -13,9 +13,12 @@ describe('test identifiers utils', () => {
     }
   );
 
-  it.each(['', 'reviewer', 'reviewer@', '+', '1650abc'])('rejects %p', (identifier) => {
-    expect(isValidIdentifier(identifier)).toBe(false);
-  });
+  it.each(['', 'reviewer', 'reviewer@', '+', '1650abc', '0000', '999'])(
+    'rejects %p',
+    (identifier) => {
+      expect(isValidIdentifier(identifier)).toBe(false);
+    }
+  );
 
   it('finds duplicates regardless of the format', () => {
     const rows = ['+1 650 253 0000', '16502530000', 'A@example.com', 'a@example.com', 'b@b.co'].map(

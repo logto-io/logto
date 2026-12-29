@@ -82,19 +82,26 @@ abstract class CodeVerification<T extends CodeVerificationType>
   public readonly userId?: string;
   public abstract readonly type: T;
   protected verified: boolean;
+  /** Whether the code was the fixed code of a test identifier. Such a record cannot enroll MFA. */
+  #isTestIdentifier: boolean;
 
   constructor(
     private readonly libraries: Libraries,
     private readonly queries: Queries,
     data: CodeVerificationRecordData<T>
   ) {
-    const { id, identifier, verified, templateType, userId } = data;
+    const { id, identifier, verified, templateType, userId, isTestIdentifier = false } = data;
 
     this.id = id;
     this.identifier = identifier;
     this.templateType = templateType;
     this.verified = verified;
     this.userId = userId;
+    this.#isTestIdentifier = isTestIdentifier;
+  }
+
+  get isTestIdentifier() {
+    return this.#isTestIdentifier;
   }
 
   /** Returns true if the identifier has been verified by a given code */
@@ -131,6 +138,8 @@ abstract class CodeVerification<T extends CodeVerificationType>
     }
 
     const { isTestIdentifier } = await sendPasscode(verificationCode, payload, { onRefused });
+
+    this.#isTestIdentifier = isTestIdentifier;
 
     return { isTestIdentifier };
   }
@@ -187,7 +196,7 @@ abstract class CodeVerification<T extends CodeVerificationType>
   }
 
   toJson(): CodeVerificationRecordData<T> {
-    const { id, type, identifier, templateType, verified, userId } = this;
+    const { id, type, identifier, templateType, verified, userId, isTestIdentifier } = this;
 
     return {
       id,
@@ -196,11 +205,13 @@ abstract class CodeVerification<T extends CodeVerificationType>
       templateType,
       verified,
       ...conditional(userId && { userId }),
+      ...conditional(isTestIdentifier && { isTestIdentifier }),
     };
   }
 
   toSanitizedJson(): CodeVerificationRecordData<T> {
-    const data = this.toJson();
+    // Do not reveal to the client which identifiers have a fixed code.
+    const { isTestIdentifier, ...data } = this.toJson();
 
     return data.userId
       ? {

@@ -1,6 +1,6 @@
-import { emailRegEx, phoneInputRegEx, phoneRegEx } from '@logto/core-kit';
+import { emailRegEx, phoneInputRegEx } from '@logto/core-kit';
 import { type TestIdentifier, type TestIdentifiersConfig } from '@logto/schemas';
-import { parsePhoneNumber } from '@logto/shared/universal';
+import { parsePhoneNumber, PhoneNumberParser } from '@logto/shared/universal';
 
 type TestIdentifierRow = {
   /** An email address or a phone number. */
@@ -16,7 +16,9 @@ const isEmail = (identifier: string) => identifier.includes('@');
 /** Emails and phone numbers are compared in the same way as the server does. */
 const normalizeIdentifier = (identifier: string) => {
   const trimmed = identifier.trim();
-  return isEmail(trimmed) ? trimmed.toLowerCase() : parsePhoneNumber(trimmed);
+  return isEmail(trimmed)
+    ? trimmed.toLowerCase()
+    : (new PhoneNumberParser(trimmed).internationalNumber ?? trimmed);
 };
 
 export const isValidIdentifier = (identifier: string) => {
@@ -24,7 +26,7 @@ export const isValidIdentifier = (identifier: string) => {
 
   return isEmail(trimmed)
     ? emailRegEx.test(trimmed)
-    : phoneInputRegEx.test(trimmed) && phoneRegEx.test(parsePhoneNumber(trimmed));
+    : phoneInputRegEx.test(trimmed) && new PhoneNumberParser(trimmed).isValid;
 };
 
 export const isDuplicateIdentifier = (rows: TestIdentifierRow[], index: number) => {

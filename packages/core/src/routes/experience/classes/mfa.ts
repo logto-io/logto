@@ -423,7 +423,7 @@ export class Mfa {
    * When the verified identifier matches the user's existing primary identifier under explicit
    * enrollment, no profile update needs to be staged.
    *
-   * @throws {RequestError} with status 400 if the factor is not enabled or record is not verified
+   * @throws {RequestError} with status 400 if the factor is not enabled, or the record is not verified or was verified with the fixed code of a test identifier
    * @throws {RequestError} with status 404 if the verification record belongs to another user
    */
   async addVerificationCodeByVerificationId(
@@ -451,6 +451,12 @@ export class Mfa {
     assertThat(
       !verificationRecord.userId || verificationRecord.userId === user.id,
       new RequestError({ code: 'session.verification_session_not_found', status: 404 })
+    );
+
+    // A fixed code does not prove the possession of the email or phone.
+    assertThat(
+      !verificationRecord.isTestIdentifier,
+      new RequestError({ code: 'session.verification_failed', status: 400 })
     );
 
     const profile = verificationRecord.toUserProfile();

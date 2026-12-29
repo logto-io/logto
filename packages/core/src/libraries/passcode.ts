@@ -104,7 +104,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     setPasscodeVerificationReference,
   } = queries.passcodes;
   const { getLogtoConnectors, getMessageConnector } = connectorLibrary;
-  const { findFixedCode, hasFixedCode } = createTestIdentifierLibrary(queries);
+  const { findFixedCode } = createTestIdentifierLibrary(queries);
 
   /**
    * Get the limits of a passcode without a verification reference. If the enabled SMS connector is
@@ -192,27 +192,28 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
       await deletePasscodesByIds(passcodes.map(({ id }) => id));
     }
 
-    const code = skipCode
-      ? null
-      : ((await findFixedCode(type, 'email' in payload ? payload.email : payload.phone)) ??
-        randomCode());
+    const fixedCode = skipCode
+      ? undefined
+      : await findFixedCode(type, 'email' in payload ? payload.email : payload.phone);
 
-    return insertPasscode({
+    const passcode = await insertPasscode({
       id: nanoid(),
       interactionJti: jti,
       type,
-      code,
+      code: skipCode ? null : (fixedCode ?? randomCode()),
       ...payload,
     });
+
+    return { ...passcode, isTestIdentifier: fixedCode !== undefined };
   };
 
   /**
    *
-   * @param {Passcode} passcode The passcode object being sent.
+   * @param passcode The passcode object being sent, as returned by `createPasscode`. It is not delivered if it has a fixed code.
    * @param {SendPasscodeContextPayload} contextPayload The extra context information for the verification code email template.
    */
   const sendPasscode = async (
-    passcode: Passcode,
+    passcode: Passcode & { isTestIdentifier?: boolean },
     contextPayload?: SendPasscodeContextPayload,
     options: SendPasscodeOptions = {}
   ) => {
@@ -228,7 +229,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     const { dbEntry, metadata } = connector;
 
     // Keep the local code and skip delivery, even if the connector is managed.
-    if (await hasFixedCode(passcode, emailOrPhone)) {
+    if (passcode.isTestIdentifier) {
       return { dbEntry, metadata, response: undefined, isTestIdentifier: true };
     }
 

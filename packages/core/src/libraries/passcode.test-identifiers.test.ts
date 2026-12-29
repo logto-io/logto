@@ -110,13 +110,24 @@ describe('createPasscode with test identifiers', () => {
     expect(code).toMatch(/^\d{6}$/);
   });
 
-  it.each([TemplateType.MfaVerification, TemplateType.BindMfa])(
-    'uses a random code for %s',
+  it.each([TemplateType.SignIn, TemplateType.Register, TemplateType.ForgotPassword])(
+    'uses the fixed code for %s',
     async (type) => {
       const { code } = await createPasscode('jti', type, { phone });
-      expect(code).toMatch(/^\d{6}$/);
+      expect(code).toBe(fixedCode);
     }
   );
+
+  it.each([
+    TemplateType.MfaVerification,
+    TemplateType.BindMfa,
+    TemplateType.UserPermissionValidation,
+    TemplateType.BindNewIdentifier,
+    TemplateType.Generic,
+  ])('uses a random code for %s', async (type) => {
+    const { code } = await createPasscode('jti', type, { phone });
+    expect(code).toMatch(/^\d{6}$/);
+  });
 
   it('uses a random code when dev features are disabled', async () => {
     Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
@@ -144,6 +155,15 @@ describe('sendPasscode with test identifiers', () => {
     expect(sendMessage).not.toHaveBeenCalled();
     expect(managedSend).not.toHaveBeenCalled();
     expect(passcodeQueries.clearPasscodeCode).not.toHaveBeenCalled();
+  });
+
+  it('does not send the fixed code when the test identifier is removed after creation', async () => {
+    const passcode = await createPasscode('jti', TemplateType.SignIn, { phone });
+    getTestIdentifiersConfig.mockResolvedValue({ identifiers: [] });
+
+    await expect(sendPasscode(passcode)).resolves.toMatchObject({ isTestIdentifier: true });
+    expect(sendMessage).not.toHaveBeenCalled();
+    expect(getTestIdentifiersConfig).toHaveBeenCalledTimes(1);
   });
 
   it.each([
