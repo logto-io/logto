@@ -6,13 +6,12 @@ const alteration: AlterationScript = {
   up: async (connection) => {
     await connection.query(sql`set local statement_timeout = 0`);
 
-    // Take one snapshot per application. The parity check guarantees that both lists are
-    // missing together. An explicit empty list is already a recorded choice.
+    // Re-consent could update a Grant without refreshing the organization's initial snapshot.
+    // Rebuild every approval once, including empty lists and missing snapshots.
     await connection.query(sql`
-      with legacy_apps as (
+      with consented_apps as (
         select distinct tenant_id, application_id
         from application_user_consent_organizations
-        where organization_scopes is null
       ), enabled_organization_scopes as (
         select config.tenant_id, config.application_id, jsonb_agg(scope.name order by scope.name) as names
         from application_user_consent_organization_scopes config
@@ -34,12 +33,11 @@ const alteration: AlterationScript = {
       update application_user_consent_organizations consent
       set organization_scopes = coalesce(enabled_organization_scopes.names, '[]'::jsonb),
           resource_scopes = coalesce(enabled_resource_scopes.scopes, '{}'::jsonb)
-      from legacy_apps
+      from consented_apps
       left join enabled_organization_scopes using (tenant_id, application_id)
       left join enabled_resource_scopes using (tenant_id, application_id)
-      where consent.tenant_id = legacy_apps.tenant_id
-        and consent.application_id = legacy_apps.application_id
-        and consent.organization_scopes is null
+      where consent.tenant_id = consented_apps.tenant_id
+        and consent.application_id = consented_apps.application_id
     `);
 
     const remaining = await connection.oneFirst<number>(sql`
@@ -60,7 +58,7 @@ const alteration: AlterationScript = {
     `);
   },
   down: async (connection) => {
-    // Filled lists cannot be distinguished from later approvals. Keep both intact.
+    // Restore the schema only. The previous snapshots cannot be recovered.
     await connection.query(sql`
       alter table application_user_consent_organizations
         alter column organization_scopes drop not null,
