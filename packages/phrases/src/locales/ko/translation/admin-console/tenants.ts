@@ -180,6 +180,9 @@ const tenants = {
   linked_tenant: {
     development: '연결된 개발 테넌트',
     production: '연결된 프로덕션 테넌트',
+    not_linked: '연결되지 않음',
+    unlinked_dev_description:
+      'Pro 또는 Enterprise 테넌트 설정에서 이 테넌트를 개발 테넌트로 연결하세요. 연결한 후에는 90일이 지나도 유지할 테스트 사용자를 최대 10명까지 선택할 수 있습니다.',
     placeholder: '개발 테넌트 선택',
     description:
       '연결된 개발 테넌트에서는 테스트 사용자를 최대 10명까지 90일이 지나도 유지할 수 있습니다.',

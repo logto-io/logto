@@ -190,6 +190,9 @@ const tenants = {
   linked_tenant: {
     development: 'Powiązany najemca deweloperski',
     production: 'Powiązany najemca produkcyjny',
+    not_linked: 'Brak powiązania',
+    unlinked_dev_description:
+      'W ustawieniach najemcy Pro lub Enterprise wybierz tego najemcę jako powiązanego najemcę deweloperskiego. Następnie możesz wybrać do 10 użytkowników testowych, których chcesz zachować na dłużej niż 90 dni.',
     placeholder: 'Wybierz najemcę deweloperskiego',
     description:
       'U powiązanego najemcy deweloperskiego możesz zachować do 10 użytkowników testowych na dłużej niż 90 dni.',

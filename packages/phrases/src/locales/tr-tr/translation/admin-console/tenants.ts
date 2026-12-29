@@ -188,6 +188,9 @@ const tenants = {
   linked_tenant: {
     development: 'Bağlı geliştirme kiracısı',
     production: 'Bağlı üretim kiracısı',
+    not_linked: 'Bağlı değil',
+    unlinked_dev_description:
+      'Pro veya Enterprise kiracınızın ayarlarında bu kiracıyı geliştirme kiracısı olarak bağlayın. Ardından 90 günden uzun süre saklamak istediğiniz en fazla 10 test kullanıcısını seçebilirsiniz.',
     placeholder: 'Bir geliştirme kiracısı seçin',
     description:
       'Bağlı geliştirme kiracısında en fazla 10 test kullanıcısını 90 günden uzun süre saklayabilirsiniz.',

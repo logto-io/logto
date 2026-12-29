@@ -190,6 +190,9 @@ const tenants = {
   linked_tenant: {
     development: 'Inquilino de desarrollo asociado',
     production: 'Inquilino de producción vinculado',
+    not_linked: 'Sin vincular',
+    unlinked_dev_description:
+      'En la configuración de tu inquilino Pro o Enterprise, vincula este inquilino como su inquilino de desarrollo asociado. Luego podrás elegir hasta 10 usuarios de prueba para conservarlos durante más de 90 días.',
     placeholder: 'Selecciona un inquilino de desarrollo',
     description:
       'Puedes conservar hasta 10 usuarios de prueba durante más de 90 días en el inquilino de desarrollo asociado.',

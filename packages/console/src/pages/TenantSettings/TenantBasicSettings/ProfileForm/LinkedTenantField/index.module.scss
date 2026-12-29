@@ -16,9 +16,22 @@
   color: var(--color-placeholder);
 }
 
-.linked {
-  justify-content: space-between;
+.linked,
+.unlinked {
   border: 1px solid var(--color-divider);
   border-radius: 12px;
   padding: _.unit(5) _.unit(6);
+}
+
+.linked {
+  justify-content: space-between;
+}
+
+.unlinked {
+  font: var(--font-body-2);
+
+  .description {
+    margin-top: _.unit(1);
+    color: var(--color-text-secondary);
+  }
 }

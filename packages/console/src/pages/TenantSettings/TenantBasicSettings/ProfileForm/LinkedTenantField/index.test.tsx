@@ -96,6 +96,9 @@ it('links an eligible cross-region tenant and lets its admin unlink from the oth
   ]);
   const link = 'admin_console.tenants.linked_tenant.link';
   const unlink = 'admin_console.tenants.linked_tenant.unlink';
+  const learnMore = { name: 'admin_console.general.learn_more' };
+  const retentionUrl = 'https://docs.logto.io/logto-cloud/dev-tenant-data-retention';
+  expect(screen.getByRole('link', learnMore).getAttribute('href')).toBe(retentionUrl);
   fireEvent.click(screen.getByText('admin_console.tenants.linked_tenant.placeholder'));
   expect(screen.getByRole('menuitem').textContent).toContain('JP');
   expect(screen.getByRole('menuitem').textContent).toContain('admin_console.tenants.full_env_tag.');
@@ -125,6 +128,12 @@ it('links an eligible cross-region tenant and lets its admin unlink from the oth
   await waitFor(() => {
     expect(screen.queryByText(pro.name)).toBeNull();
   });
+  expect(screen.getByText('admin_console.tenants.linked_tenant.not_linked')).toBeTruthy();
+  expect(
+    screen.getByText('admin_console.tenants.linked_tenant.unlinked_dev_description')
+  ).toBeTruthy();
+  expect(screen.getByRole('link', learnMore).getAttribute('href')).toBe(retentionUrl);
+  expect(screen.queryByRole('button')).toBeNull();
   expect(mockDelete).toHaveBeenCalledWith('/api/tenants/:tenantId/linked-tenant', {
     params: { tenantId: dev.id },
   });
