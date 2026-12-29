@@ -17,6 +17,9 @@ const useGeneralVerificationCodeErrorHandler = () => {
       'verification_code.exceed_max_try': (error) => {
         setErrorMessage(error.message);
       },
+      'verification_code.provider_unavailable': (error) => {
+        setErrorMessage(error.message);
+      },
     }),
     []
   );

@@ -9,14 +9,22 @@ import { UserFlow } from '@/types';
 
 import VerificationCode from '.';
 
+const mockedSetToast = jest.fn();
+
+jest.mock('@/hooks/use-toast', () => ({
+  __esModule: true,
+  default: () => ({ setToast: mockedSetToast }),
+}));
+
 jest.mock('@/apis/experience', () => ({
   ...jest.requireActual('@/apis/experience'),
   identifyWithVerificationCode: jest.fn(),
 }));
 
 it.each([UserFlow.SignIn, UserFlow.ForgotPassword])(
-  'replaces the inline mismatch message when the code reaches its attempt limit in %s',
+  'shows only the latest verification error inline in %s',
   async (flow) => {
+    mockedSetToast.mockClear();
     const { getAllByRole, getByRole } = renderWithPageContext(
       <VerificationCode
         flow={flow}
@@ -27,9 +35,9 @@ it.each([UserFlow.SignIn, UserFlow.ForgotPassword])(
     const [firstInput] = getAllByRole('spinbutton');
     assert(firstInput, new Error('Verification code input not found'));
 
-    const submitCode = async (value: string, code: string, message: string) => {
+    const submitCode = async (value: string, code: string, message: string, status = 400) => {
       const response = {
-        status: 400,
+        status,
         json: async () => ({ code, message }),
       } as unknown as Response;
       jest
@@ -41,9 +49,16 @@ it.each([UserFlow.SignIn, UserFlow.ForgotPassword])(
       await waitFor(() => {
         expect(getByRole('alert').textContent).toBe(message);
       });
+      expect(mockedSetToast).not.toHaveBeenCalled();
     };
 
     await submitCode('123456', 'verification_code.code_mismatch', 'Invalid verification code.');
+    await submitCode(
+      '234567',
+      'verification_code.provider_unavailable',
+      'Unable to check the verification code right now. Please try again or request a new verification code.',
+      502
+    );
     await submitCode(
       '654321',
       'verification_code.exceed_max_try',

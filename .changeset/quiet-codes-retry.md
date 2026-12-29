@@ -2,4 +2,4 @@
 "@logto/experience": patch
 ---
 
-show the attempt limit below the verification code input and prompt users to request a new code
+show the latest retry instructions below the verification code input when verification is temporarily unavailable or the attempt limit is reached
