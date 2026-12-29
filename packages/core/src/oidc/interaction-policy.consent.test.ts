@@ -2,6 +2,7 @@ import { ReservedResource, UserScope } from '@logto/core-kit';
 import {
   defaultTenantId,
   deviceDemoAppApplicationId,
+  type ApplicationUserConsentOrganization,
   type OrganizationScope,
   type Scope,
 } from '@logto/schemas';
@@ -10,8 +11,6 @@ import { type KoaContextWithOIDC } from 'oidc-provider';
 
 import { mockResource } from '#src/__mocks__/index.js';
 import { EnvSet } from '#src/env-set/index.js';
-import { type OrganizationConsentRow } from '#src/queries/application.user-consent-organizations.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -60,9 +59,9 @@ const orgRead = buildOrgScope('org_read', 'org:read');
 const orgWrite = buildOrgScope('org_write', 'org:write');
 
 const buildConsentRow = (
-  organizationScopes: Nullable<string[]>,
-  resourceScopes: Nullable<Record<string, string[]>>
-): OrganizationConsentRow => ({
+  organizationScopes: string[],
+  resourceScopes: Record<string, string[]>
+): ApplicationUserConsentOrganization => ({
   tenantId: defaultTenantId,
   applicationId: registeredClientId,
   userId: accountId,
@@ -78,7 +77,7 @@ const setup = ({
 }: {
   isThirdParty?: boolean;
   isCimd?: boolean;
-  consentRow?: Nullable<OrganizationConsentRow>;
+  consentRow?: Nullable<ApplicationUserConsentOrganization>;
 } = {}) => {
   const findApplicationById = jest.fn().mockResolvedValue({ isThirdParty });
   const tenant = new MockTenant(undefined, { applications: { findApplicationById } }, undefined, {
@@ -184,14 +183,6 @@ const buildContext = ({
   });
 
 describe('buildInteractionPolicy consent checks', () => {
-  beforeEach(() => {
-    setDevFeaturesEnabled(true);
-  });
-
-  afterEach(() => {
-    resetDevFeaturesEnabled();
-  });
-
   it('registers the incremental consent checks after the existing consent checks', () => {
     const { consentPrompt } = setup();
     const reasons = consentPrompt?.checks.map(({ reason }) => reason);
@@ -265,15 +256,6 @@ describe('buildInteractionPolicy consent checks', () => {
       ).resolves.toBe(false);
       expect(findUserConsent).not.toHaveBeenCalled();
     });
-
-    it('skips the lookup when dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-      const { getCheck, findUserConsent } = setup();
-      await expect(getCheck(userConsentRequiredReason).check(buildContext(request))).resolves.toBe(
-        false
-      );
-      expect(findUserConsent).not.toHaveBeenCalled();
-    });
   });
 
   describe('organization_consent_required', () => {
@@ -294,7 +276,6 @@ describe('buildInteractionPolicy consent checks', () => {
         buildConsentRow([orgRead.name, orgWrite.name], { [api]: [apiRead.name, apiWrite.name] }),
         false,
       ],
-      ['a legacy (NULL, NULL) row', buildConsentRow(null, null), false],
     ])('defers the check for %s until the next authorization', async (_, consentRow, expected) => {
       const { getCheck, findConsent, membershipExists } = setup({ consentRow });
       const check = getCheck(organizationConsentRequiredReason);
@@ -353,16 +334,6 @@ describe('buildInteractionPolicy consent checks', () => {
       ).resolves.toBe(false);
       expect(findConsent).not.toHaveBeenCalled();
     });
-
-    it('does not prompt when dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-      const { getCheck, findConsent } = setup();
-
-      await expect(
-        getCheck(organizationConsentRequiredReason).check(buildContext({ organizationId }))
-      ).resolves.toBe(false);
-      expect(findConsent).not.toHaveBeenCalled();
-    });
   });
 
   describe('legacy_rejected_scopes', () => {
@@ -404,15 +375,6 @@ describe('buildInteractionPolicy consent checks', () => {
 
       await expect(
         getCheck(legacyRejectedScopesReason).check(buildContext(contextOptions))
-      ).resolves.toBe(false);
-    });
-
-    it('does not prompt when dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-      const { getCheck } = setup();
-
-      await expect(
-        getCheck(legacyRejectedScopesReason).check(buildContext(healableContext))
       ).resolves.toBe(false);
     });
   });

@@ -14,7 +14,6 @@ import { mockApplication, mockUser } from '#src/__mocks__/index.js';
 import { EnvSet } from '#src/env-set/index.js';
 import { markAppLevelAccessControlChecked } from '#src/oidc/application-access-control.js';
 import type Queries from '#src/tenants/Queries.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { GrantMock, createMockProvider } from '#src/test-utils/oidc-provider.js';
 import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
@@ -107,7 +106,6 @@ describe('consent', () => {
   afterEach(() => {
     Sinon.restore();
     jest.clearAllMocks();
-    resetDevFeaturesEnabled();
     // eslint-disable-next-line @silverhand/fp/no-mutation -- reset the shared Grant mock
     existGrant.rejected = undefined;
   });
@@ -286,18 +284,8 @@ describe('consent', () => {
     };
 
     it('clears granted scopes from Grant.rejected before saving', async () => {
-      setDevFeaturesEnabled(true);
-
       await expect(consentWithRejectedGrant()).resolves.toEqual({
         resources: { resource1: 'write' },
-      });
-    });
-
-    it('keeps Grant.rejected untouched when dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-
-      await expect(consentWithRejectedGrant()).resolves.toEqual({
-        resources: { resource1: 'read write' },
       });
     });
   });
@@ -402,7 +390,6 @@ describe('consent', () => {
       const cimdEnvSet = { oidc: { cimdEnabled: true } } as EnvSet;
       Sinon.stub(EnvSet, 'values').value({
         ...EnvSet.values,
-        isDevFeaturesEnabled: true,
         isSsrfProtectionEnabled: true,
       });
 

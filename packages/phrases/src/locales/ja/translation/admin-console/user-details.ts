@@ -183,15 +183,9 @@ const user_details = {
     description:
       'Logto を ID プロバイダーとして利用し、サードパーティアプリを認可します。このユーザーがアクセスを許可したアプリを表示して管理します。',
     field_name: '許可済みのサードパーティアプリ',
-    multiple_authorized: 'このユーザーは複数のサードパーティアプリとサービスを許可しています。',
     not_authorized: 'このユーザーはまだサードパーティアプリやサービスを許可していません。',
-    name_column: '名前',
-    app_id_column: 'アプリ ID',
     access_created_at_column: 'アクセス作成日時',
     no_active_device_authorizations: '有効なデバイス認可はありません',
-    revoke_access_title: 'アクセスを取り消しますか？',
-    revoke_access_description:
-      'この操作により、すべてのデバイスでこのユーザーのアカウントに対するアプリのアクセスが取り消されます。アクセスを復元するには、ユーザーによる再認可が必要です。すでに発行されたアクセストークンは、有効期限が切れるまで有効なままの場合があります。',
     organizations: '許可済みの組織：',
     show_more: 'さらに {{count}} 件を表示',
     show_less: '折りたたむ',

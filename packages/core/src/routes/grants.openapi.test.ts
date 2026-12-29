@@ -6,10 +6,14 @@ import { MockTenant } from '#src/test-utils/tenant.js';
 
 import { createRouters } from './init.js';
 
+// Public documents must describe application consent without dev features.
+beforeEach(() => {
+  setDevFeaturesEnabled(false);
+});
+
 afterEach(resetDevFeaturesEnabled);
 
-const getDocument = async (document: string, enabled: boolean) => {
-  setDevFeaturesEnabled(enabled);
+const getDocument = async (document: string) => {
   const router = createRouters(new MockTenant())[3];
   if (!router) {
     throw new Error('Missing public documentation router');
@@ -20,73 +24,48 @@ const getDocument = async (document: string, enabled: boolean) => {
     .expect(200);
 };
 
-it.each([false, true])(
-  'documents Account consent revocation only when enabled (%s)',
-  async (enabled) => {
-    const response = await getDocument('user', enabled);
-    const application = '/api/my-account/applications/{applicationId}';
-    const organization = `${application}/consent-organizations/{organizationId}`;
+it('documents Account consent revocation', async () => {
+  const response = await getDocument('user');
+  const application = '/api/my-account/applications/{applicationId}';
+  const organization = `${application}/consent-organizations/{organizationId}`;
 
-    if (enabled) {
-      expect(response.body.paths).toMatchObject({
-        [application]: { delete: { operationId: 'RevokeApplicationConsent' } },
-        [organization]: { delete: { operationId: 'RevokeApplicationOrganizationConsent' } },
-      });
-      expect(response.body.components.parameters).toMatchObject({
-        applicationId: { name: 'applicationId', in: 'path', required: true },
-        organizationId: { name: 'organizationId', in: 'path', required: true },
-      });
-    } else {
-      expect(response.body.paths).not.toHaveProperty(application);
-      expect(response.body.paths).not.toHaveProperty(organization);
-      expect(response.body.components.parameters).not.toHaveProperty('applicationId');
-      expect(response.body.components.parameters).not.toHaveProperty('organizationId');
-    }
-  }
-);
+  expect(response.body.paths).toMatchObject({
+    [application]: { delete: { operationId: 'RevokeApplicationConsent' } },
+    [organization]: { delete: { operationId: 'RevokeApplicationOrganizationConsent' } },
+  });
+  expect(response.body.components.parameters).toMatchObject({
+    applicationId: { name: 'applicationId', in: 'path', required: true },
+    organizationId: { name: 'organizationId', in: 'path', required: true },
+  });
+});
 
-it.each([false, true])(
-  'documents Management consent revocation only when enabled (%s)',
-  async (enabled) => {
-    const response = await getDocument('management', enabled);
-    const path = '/api/applications/{id}/users/{userId}/consent';
+it('documents Management consent revocation', async () => {
+  const response = await getDocument('management');
+  const path = '/api/applications/{id}/users/{userId}/consent';
 
-    if (enabled) {
-      expect(response.body.paths[path].delete.operationId).toBe('DeleteApplicationUserConsent');
-    } else {
-      expect(response.body.paths).not.toHaveProperty(path);
-    }
-  }
-);
+  expect(response.body.paths[path].delete.operationId).toBe('DeleteApplicationUserConsent');
+});
 
 describe.each([
   { document: 'management', path: '/api/users/{userId}/grants' },
   { document: 'user', path: '/api/my-account/grants' },
 ])('GET $path OpenAPI', ({ document, path }) => {
-  it.each([false, true])(
-    'documents application consents only when enabled (%s)',
-    async (enabled) => {
-      const response = await getDocument(document, enabled);
-      const responseSchema: unknown =
-        response.body.paths[path].get.responses['200'].content['application/json'].schema;
-      expect(responseSchema).toMatchObject({
-        required: ['grants'],
-        properties: { grants: { type: 'array' } },
-      });
-      if (enabled) {
-        expect(responseSchema).toMatchObject({
-          properties: {
-            applicationConsents: {
-              type: 'array',
-              items: {
-                properties: { application: { type: 'object' }, organizations: { type: 'array' } },
-              },
-            },
+  it('documents application consents', async () => {
+    const response = await getDocument(document);
+    const responseSchema: unknown =
+      response.body.paths[path].get.responses['200'].content['application/json'].schema;
+
+    expect(responseSchema).toMatchObject({
+      required: ['grants'],
+      properties: {
+        grants: { type: 'array' },
+        applicationConsents: {
+          type: 'array',
+          items: {
+            properties: { application: { type: 'object' }, organizations: { type: 'array' } },
           },
-        });
-      } else {
-        expect(responseSchema).not.toHaveProperty('properties.applicationConsents');
-      }
-    }
-  );
+        },
+      },
+    });
+  });
 });

@@ -190,16 +190,10 @@ const user_details = {
     description:
       'Use o Logto como fornecedor de identidade para autorizar aplicações de terceiros. Veja e gira as aplicações às quais este utilizador concedeu acesso.',
     field_name: 'Aplicações de terceiros autorizadas',
-    multiple_authorized: 'Este utilizador autorizou várias aplicações e serviços de terceiros.',
     not_authorized:
       'Este utilizador ainda não autorizou quaisquer aplicações ou serviços de terceiros.',
-    name_column: 'Nome',
-    app_id_column: 'ID da aplicação',
     access_created_at_column: 'Acesso criado em',
     no_active_device_authorizations: 'Sem autorizações de dispositivo ativas',
-    revoke_access_title: 'Revogar acesso?',
-    revoke_access_description:
-      'Isto irá revogar o acesso da aplicação à conta deste utilizador em todos os dispositivos. O utilizador terá de autorizar novamente para restaurar o acesso. Os tokens de acesso emitidos anteriormente podem permanecer válidos até expirarem.',
     organizations: 'Organizações:',
     show_more: 'Mostrar mais {{count}}',
     show_less: 'Mostrar menos',

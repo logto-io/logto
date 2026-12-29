@@ -2,7 +2,6 @@ import { ReservedResource, UserScope } from '@logto/core-kit';
 import Sinon from 'sinon';
 
 import { mockApplication } from '#src/__mocks__/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
@@ -142,7 +141,6 @@ afterAll(() => {
 describe('refresh token grant for registered third-party applications', () => {
   afterEach(() => {
     assertUserHasApplicationAccess.mockClear();
-    resetDevFeaturesEnabled();
   });
 
   it('should issue enabled and consented organization scopes normally', async () => {
@@ -284,7 +282,6 @@ describe('refresh token grant for registered third-party applications', () => {
 
   describe('per-organization consented organization scopes', () => {
     it('narrows issued organization token scopes via findConsent', async () => {
-      setDevFeaturesEnabled(true);
       const { tenant, findConsent } = createThirdPartyTenant({
         roleScopes: ['invite:member', 'manage:billing'],
         enabledOrganizationScopes: ['invite:member', 'manage:billing'],
@@ -301,28 +298,6 @@ describe('refresh token grant for registered third-party applications', () => {
       expect(findConsent.calledOnceWith(clientId, accountId, 'some_org_id')).toBe(true);
       expectIssuedAccessToken(entityStub, {
         scope: 'invite:member',
-        aud: 'urn:logto:organization:some_org_id',
-      });
-    });
-
-    it('skips per-org consent enforcement when dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-      const { tenant, findConsent } = createThirdPartyTenant({
-        roleScopes: ['invite:member', 'manage:billing'],
-        enabledOrganizationScopes: ['invite:member', 'manage:billing'],
-        consentedOrganizationScopes: [],
-      });
-      const { ctx } = createThirdPartyContext({
-        refreshTokenScopes: [UserScope.Organizations, 'invite:member', 'manage:billing'],
-        grantedOrganizationScopes: 'invite:member manage:billing',
-      });
-
-      const entityStub = Sinon.stub(ctx.oidc, 'entity');
-      await expect(mockHandler(tenant)(ctx)).resolves.toBeUndefined();
-
-      expect(findConsent.called).toBe(false);
-      expectIssuedAccessToken(entityStub, {
-        scope: 'invite:member manage:billing',
         aud: 'urn:logto:organization:some_org_id',
       });
     });

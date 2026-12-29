@@ -8,7 +8,6 @@ import {
 } from '@logto/schemas';
 
 import { mockUser } from '#src/__mocks__/index.js';
-import { EnvSet } from '#src/env-set/index.js';
 
 import consentRoutes from './index.js';
 import {
@@ -45,12 +44,6 @@ const summarizeScopes = (list: readonly MissingResourceScopes[] = []) =>
     indicator,
     scopes: scopes.map(({ name }) => name),
   }));
-
-const originalIsDevFeaturesEnabled = EnvSet.values.isDevFeaturesEnabled;
-
-afterAll(() => {
-  Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', originalIsDevFeaturesEnabled);
-});
 
 describe('GET /interaction/consent', () => {
   it('shows prior user approvals only for requested scopes on the requested API', async () => {
@@ -323,7 +316,6 @@ describe('GET /interaction/consent', () => {
   });
 
   it.each<[string, SetupConsentRouteOptions]>([
-    ['isDevFeaturesEnabled is false', { isDevFeaturesEnabled: false }],
     ['application is first-party', { app: firstPartyApp }],
     ['client is CIMD', { cimdClientId: 'https://client.example.com/metadata.json' }],
   ])('preserves legacy behavior when %s', async (_label, options) => {
@@ -399,12 +391,9 @@ describe('GET /interaction/consent', () => {
     ]);
   });
 
-  it.each<[string, SetupConsentRouteOptions]>([
-    ['dev features are disabled', { isDevFeaturesEnabled: false }],
-    ['the application is first-party', { app: firstPartyApp }],
-  ])('does not read the session Grant when %s', async (_, options) => {
+  it('does not read the session Grant for a first-party application', async () => {
     const { requester, spies } = setupConsentRouteTest({
-      ...options,
+      app: firstPartyApp,
       grantRejectedResources: { [apiResource.indicator]: orgApiWriteScope.name },
     });
 

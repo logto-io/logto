@@ -173,15 +173,9 @@ const user_details = {
     description:
       '使用 Logto 作為身分提供者來授權第三方應用程式。檢視並管理此使用者已授權存取的應用程式。',
     field_name: '已授權第三方應用程式',
-    multiple_authorized: '此使用者已授權多個第三方應用程式與服務。',
     not_authorized: '此使用者尚未授權任何第三方應用程式或服務。',
-    name_column: '名稱',
-    app_id_column: '應用程式 ID',
     access_created_at_column: '授權建立時間',
     no_active_device_authorizations: '已無有效的裝置授權',
-    revoke_access_title: '要撤銷存取權嗎？',
-    revoke_access_description:
-      '此操作會撤銷該應用程式在所有裝置上存取此使用者帳戶的權限。使用者必須重新授權才能恢復存取。先前已簽發的存取權杖可能在過期前仍然有效。',
     organizations: '已授權組織：',
     show_more: '另有 {{count}} 個組織',
     show_less: '收起組織',

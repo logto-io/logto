@@ -111,7 +111,6 @@ const makeCimdTable = <T>(rows: T[]) => ({
 });
 
 export type SetupConsentRouteOptions = {
-  isDevFeaturesEnabled?: boolean;
   app?: Application;
   cimdClientId?: string;
   interactionParams?: Record<string, unknown>;
@@ -132,7 +131,6 @@ const noopAsync = async () => {
 export const createConsentRouteTestSetup =
   (routes: typeof consentRoutes) =>
   ({
-    isDevFeaturesEnabled = true,
     app = thirdPartyApp,
     cimdClientId,
     interactionParams = {},
@@ -142,8 +140,6 @@ export const createConsentRouteTestSetup =
     memberOrgIds = userOrganizations.map(({ id }) => id),
     grantRejectedResources,
   }: SetupConsentRouteOptions = {}) => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', isDevFeaturesEnabled);
-
     const clientId = cimdClientId ?? app.id;
     const defaultScope = `${ReservedScope.OpenId} ${ReservedScope.OfflineAccess} ${UserScope.Organizations} ${orgReadScope.name} ${orgWriteScope.name} ${orgApiReadScope.name} ${orgApiWriteScope.name}`;
     const interactionDetails = {
@@ -238,13 +234,6 @@ export const createConsentRouteTestSetup =
             { resource: apiResource, scopes: [orgApiReadScope, orgApiWriteScope] },
             { resource: extraApiResource, scopes: [extraBillingScope] },
           ]),
-          getApplicationEnabledOrganizationConsentScopes: jest.fn().mockResolvedValue({
-            organizationScopes: [orgReadScope.name, orgWriteScope.name],
-            resourceScopes: {
-              [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
-              [extraApiResource.indicator]: [extraBillingScope.name],
-            },
-          }),
           validateUserConsentOrganizationMembership: jest.fn(noopAsync),
         },
       }

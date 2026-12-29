@@ -107,6 +107,9 @@ const otherSession = {
   isCurrent: false,
 } satisfies AccountSession;
 
+// Only a dynamic (CIMD) app is revoked by grant; registered apps revoke all their access.
+const dynamicAppId = 'https://client.example.com/metadata.json';
+
 const createGrant = (id: string) =>
   ({
     id,
@@ -115,11 +118,11 @@ const createGrant = (id: string) =>
       iat: 1_800_000_000,
       jti: `${id}-jti`,
       kind: 'Grant',
-      clientId: 'app-id',
+      clientId: dynamicAppId,
       accountId: 'user-id',
     },
     expiresAt: 1_900_000_000,
-    application: { id: 'app-id', name: 'Third-party app' },
+    application: { id: dynamicAppId, name: 'Third-party app' },
   }) satisfies AccountGrant;
 
 const grants = [createGrant('grant-1'), createGrant('grant-2')];
@@ -255,10 +258,10 @@ describe('<Sessions /> OIDC step-up', () => {
     const { getAllByText, getByText } = renderSessions();
 
     await waitFor(() => {
-      expect(getByText('account_center.sessions.revoke_grant')).not.toBeNull();
+      expect(getByText('account_center.sessions.revoke_all')).not.toBeNull();
     });
-    fireEvent.click(getByText('account_center.sessions.revoke_grant'));
-    fireEvent.click(getAllByText('account_center.sessions.revoke_grant').at(-1)!);
+    fireEvent.click(getByText('account_center.sessions.revoke_all'));
+    fireEvent.click(getAllByText('account_center.sessions.revoke_all').at(-1)!);
 
     await waitFor(() => {
       expect(mockSignIn).toHaveBeenCalledTimes(1);
@@ -266,7 +269,11 @@ describe('<Sessions /> OIDC step-up', () => {
     expect(mockRevokeGrant).toHaveBeenCalledWith('access-token', 'grant-1');
     expect(mockRevokeGrant).toHaveBeenCalledWith('access-token', 'grant-2');
     expect(accountStorage.pendingStepUp.get()).toMatchObject({
-      action: { type: 'revoke-grant', applicationId: 'app-id', grantIds: ['grant-1', 'grant-2'] },
+      action: {
+        type: 'revoke-grant',
+        applicationId: dynamicAppId,
+        grantIds: ['grant-1', 'grant-2'],
+      },
       phase: 'authorizing',
     });
   });
@@ -274,7 +281,7 @@ describe('<Sessions /> OIDC step-up', () => {
   it('runs the resumed grant revocation once and reloads the list', async () => {
     prepareResumableStepUp({
       type: 'revoke-grant',
-      applicationId: 'app-id',
+      applicationId: dynamicAppId,
       grantIds: ['grant-1', 'grant-2'],
     });
 
@@ -318,14 +325,14 @@ describe('<Sessions /> OIDC step-up', () => {
     mockRevokeGrant.mockRejectedValueOnce(createNotFoundError());
     prepareResumableStepUp({
       type: 'revoke-grant',
-      applicationId: 'app-id',
+      applicationId: dynamicAppId,
       grantIds: ['grant-1', 'grant-2'],
     });
 
     const { getByText } = renderSessions();
 
     await waitFor(() => {
-      expect(getByText('account_center.sessions.revoke_grant')).not.toBeNull();
+      expect(getByText('account_center.sessions.revoke_all')).not.toBeNull();
     });
 
     expect(mockRevokeGrant).toHaveBeenCalledTimes(2);

@@ -5,7 +5,7 @@ import type { PromptDetail, Provider } from 'oidc-provider';
 import { errors } from 'oidc-provider';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
+import { type EnvSet } from '#src/env-set/index.js';
 import { markAppLevelAccessControlChecked } from '#src/oidc/application-access-control.js';
 import { shouldTreatAsCimdClient } from '#src/oidc/cimd/index.js';
 import { clearLegacyRejectedScopesFromGrant } from '#src/oidc/legacy-grant-rejection.js';
@@ -133,8 +133,7 @@ const clearLegacyRejection = (
   resourceScopesToGrant: Record<string, string[]>,
   { registeredClientId }: ClientIdentifiers
 ) => {
-  // DEV: Incremental organization consent
-  if (EnvSet.values.isDevFeaturesEnabled && registeredClientId) {
+  if (registeredClientId) {
     clearLegacyRejectedScopesFromGrant(grant, resourceScopesToGrant);
   }
 };

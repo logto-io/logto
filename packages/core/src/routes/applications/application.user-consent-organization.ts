@@ -1,7 +1,6 @@
 import { ManagementApiScope, Organizations, PredefinedScope } from '@logto/schemas';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import koaPagination from '#src/middleware/koa-pagination.js';
@@ -42,21 +41,18 @@ export default function applicationUserConsentOrganizationRoutes<T extends Manag
     return next();
   });
 
-  // DEV: Incremental organization consent
-  if (EnvSet.values.isDevFeaturesEnabled) {
-    router.delete(
-      `${userPath}/consent`,
-      koaManagementApiPermission(PredefinedScope.All),
-      koaGuard({ params: z.object(params), status: [204, 404, 422, 500] }),
-      async (ctx, next) => {
-        const { id, userId } = ctx.guard.params;
-        await session.revokeUserApplication(provider, userId, id);
+  router.delete(
+    `${userPath}/consent`,
+    koaManagementApiPermission(PredefinedScope.All),
+    koaGuard({ params: z.object(params), status: [204, 404, 422, 500] }),
+    async (ctx, next) => {
+      const { id, userId } = ctx.guard.params;
+      await session.revokeUserApplication(provider, userId, id);
 
-        ctx.status = 204;
-        return next();
-      }
-    );
-  }
+      ctx.status = 204;
+      return next();
+    }
+  );
 
   router.get(
     organizationPath,

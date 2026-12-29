@@ -188,17 +188,10 @@ const user_details = {
     description:
       "Üçüncü taraf uygulamaları yetkilendirmek için Logto'yu kimlik sağlayıcınız olarak kullanın. Bu kullanıcının erişim verdiği uygulamaları görüntüleyin ve yönetin.",
     field_name: 'Yetkili üçüncü taraf uygulamalar',
-    multiple_authorized:
-      'Bu kullanıcı birden fazla üçüncü taraf uygulama ve hizmeti yetkilendirdi.',
     not_authorized:
       'Bu kullanıcı henüz herhangi bir üçüncü taraf uygulama veya hizmeti yetkilendirmedi.',
-    name_column: 'Ad',
-    app_id_column: 'Uygulama Kimliği',
     access_created_at_column: 'Erişim oluşturulma zamanı',
     no_active_device_authorizations: 'Etkin cihaz yetkilendirmesi yok',
-    revoke_access_title: 'Erişim iptal edilsin mi?',
-    revoke_access_description:
-      'Bu işlem uygulamanın bu kullanıcının hesabına tüm cihazlardaki erişimini iptal eder. Erişimi geri yüklemek için kullanıcı yeniden yetkilendirme yapmalıdır. Daha önce verilmiş erişim belirteçleri süreleri dolana kadar geçerli kalabilir.',
     organizations: 'Kuruluşlar:',
     show_more: '{{count}} tane daha göster',
     show_less: 'Daha az göster',

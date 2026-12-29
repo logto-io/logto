@@ -181,15 +181,9 @@ const user_details = {
     description:
       'Logto를 ID 공급자로 사용해 서드파티 앱을 승인할 수 있습니다. 이 사용자가 접근 권한을 부여한 앱을 확인하고 관리하세요.',
     field_name: '승인된 서드파티 앱',
-    multiple_authorized: '이 사용자는 여러 서드파티 앱 및 서비스를 승인했습니다.',
     not_authorized: '이 사용자는 아직 어떤 서드파티 앱이나 서비스도 승인하지 않았습니다.',
-    name_column: '이름',
-    app_id_column: '앱 ID',
     access_created_at_column: '접근 권한 부여 시각',
     no_active_device_authorizations: '활성 기기 승인이 없습니다',
-    revoke_access_title: '접근 권한을 취소하시겠습니까?',
-    revoke_access_description:
-      '이 작업은 모든 기기에서 이 사용자의 계정에 대한 앱 접근 권한을 취소합니다. 접근 권한을 복구하려면 사용자가 다시 승인해야 합니다. 이미 발급된 액세스 토큰은 만료될 때까지 유효할 수 있습니다.',
     organizations: '승인된 조직:',
     show_more: '{{count}}개 더 보기',
     show_less: '접기',
