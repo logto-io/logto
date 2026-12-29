@@ -28,7 +28,3 @@ Users can review and revoke this access themselves in Account Center, and admins
 Custom consent pages built on `GET /api/interaction/consent` and `POST /api/interaction/consent` should move to the new format. When the GET response includes `organizationConsent: true`, submit `organizationConsent: true` and `approvedScopes` with every user-level scope and every scope of the selected organization that the page shows, including previously approved ones from `consentedResourceScopes`. The built-in consent page already does this.
 
 Pages that still use the old format keep working for 365 days after this release reaches Logto Cloud production. We will announce the exact date in advance. After that date, users can no longer finish consent on those pages.
-
-#### Self-hosted instances with dev features enabled
-
-The database migration in this release replaces each saved organization approval with the permissions the app enabled at migration time. If you enabled dev features and users already made per-organization choices, those choices are overwritten. After the migration commits, rolling it back restores the previous schema but can't recover those choices.
