@@ -4,10 +4,11 @@ import type { AlterationScript } from '../lib/types/alteration.js';
 
 const alteration: AlterationScript = {
   up: async (connection) => {
-    // Allow the backfill to finish, but don't queue consent traffic behind a long lock wait.
+    // Queue writers before updating rows so they can't deadlock with ALTER TABLE. Reads can continue.
     await connection.query(sql`
       set local statement_timeout = 0;
       set local lock_timeout = '3s';
+      lock table application_user_consent_organizations in exclusive mode;
     `);
 
     // Re-consent could update a Grant without refreshing the organization's initial snapshot.
