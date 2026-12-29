@@ -12,6 +12,7 @@ import {
   userOnboardingDataKey,
 } from '@logto/schemas';
 import { createMockUtils } from '@logto/shared/esm';
+import { type Nullable } from '@silverhand/essentials';
 
 import { mockUser } from '#src/__mocks__/user.js';
 import { EnvSet } from '#src/env-set/index.js';
@@ -92,6 +93,13 @@ const createProvisionLibrary = ({
       id: userId,
     })
   );
+  const updateUserByIdIfNoPassword = jest.fn(
+    async (userId: string, payload: Partial<CreateUser>): Promise<Nullable<User>> => ({
+      ...user,
+      ...payload,
+      id: userId,
+    })
+  );
   const checkIdentifierCollision = jest.fn();
   const generateUserId = jest.fn().mockResolvedValue('uid');
   const insertUser = jest.fn(async (user: CreateUser): Promise<InsertUserResult> => [user as User]);
@@ -114,6 +122,7 @@ const createProvisionLibrary = ({
         findUserByWebAuthnCredential,
         hasActiveUsers,
         updateUserById,
+        updateUserByIdIfNoPassword,
       },
       signInExperiences: {
         updateDefaultSignInExperience,
@@ -162,6 +171,7 @@ const createProvisionLibrary = ({
     findUserByWebAuthnCredential,
     hasActiveUsers,
     updateUserById,
+    updateUserByIdIfNoPassword,
     checkIdentifierCollision,
     insertUser,
     provisionOrganizations,
@@ -734,6 +744,62 @@ describe('ProvisionLibrary', () => {
 
       expect(findUserById).not.toHaveBeenCalled();
       expect(updateUserById).toHaveBeenCalledWith('user-id', { name: 'Jane Doe' }, 'merge');
+    });
+
+    it('writes only while the user has no password', async () => {
+      const { provisionLibrary, ctx, updateUserById, updateUserByIdIfNoPassword } =
+        createProvisionLibrary({
+          user: { ...mockUser, id: 'user-id' },
+        });
+      const passwordPayload = {
+        passwordEncrypted: 'hashed-password',
+        passwordEncryptionMethod: UsersPasswordEncryptionMethod.Argon2i,
+      };
+
+      const updatedUser = await provisionLibrary.updateUser(
+        'user-id',
+        { name: 'Jane Doe', ...passwordPayload },
+        { onlyIfNoPassword: true }
+      );
+
+      expect(updateUserById).not.toHaveBeenCalled();
+      expect(updateUserByIdIfNoPassword).toHaveBeenCalledWith(
+        'user-id',
+        expect.objectContaining({ name: 'Jane Doe', ...passwordPayload }),
+        'merge'
+      );
+      expect(updatedUser).toEqual(expect.objectContaining({ id: 'user-id', name: 'Jane Doe' }));
+      expect(ctx.appendDataHookContext).toHaveBeenCalledWith('User.Data.Updated', {
+        user: updatedUser,
+      });
+    });
+
+    it('skips the update and hook when the no-password condition misses', async () => {
+      const { provisionLibrary, ctx, updateUserById, updateUserByIdIfNoPassword } =
+        createProvisionLibrary({
+          user: { ...mockUser, id: 'user-id' },
+        });
+      updateUserByIdIfNoPassword.mockResolvedValueOnce(null);
+
+      await expect(
+        provisionLibrary.updateUser(
+          'user-id',
+          {
+            name: 'Jane Doe',
+            passwordEncrypted: 'hashed-password',
+            passwordEncryptionMethod: UsersPasswordEncryptionMethod.Argon2i,
+          },
+          { onlyIfNoPassword: true }
+        )
+      ).resolves.toBeNull();
+
+      expect(updateUserById).not.toHaveBeenCalled();
+      expect(updateUserByIdIfNoPassword).toHaveBeenCalledWith(
+        'user-id',
+        expect.objectContaining({ name: 'Jane Doe' }),
+        'merge'
+      );
+      expect(ctx.appendDataHookContext).not.toHaveBeenCalled();
     });
 
     it('replaces customData without reading the existing user when mergeCustomData is false', async () => {

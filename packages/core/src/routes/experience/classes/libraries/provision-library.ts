@@ -24,7 +24,13 @@ import {
   type UserOnboardingData,
 } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
-import { condArray, conditional, conditionalArray, trySafe } from '@silverhand/essentials';
+import {
+  condArray,
+  conditional,
+  conditionalArray,
+  type Nullable,
+  trySafe,
+} from '@silverhand/essentials';
 
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
@@ -77,7 +83,11 @@ type CreateUserOptions = {
 } & ProvisioningCustomDataOptions &
   ProvisionMfaVerificationsOptions;
 
-type UpdateUserOptions = ProvisioningCustomDataOptions & ProvisionMfaVerificationsOptions;
+type UpdateUserOptions = ProvisioningCustomDataOptions &
+  ProvisionMfaVerificationsOptions & {
+    /** Write only when the user has no local password; returns `null` when the condition misses. */
+    onlyIfNoPassword?: boolean;
+  };
 
 type MfaUpdate = {
   mfaVerifications: MfaVerification[];
@@ -347,8 +357,12 @@ export class ProvisionLibrary {
   async updateUser(
     userId: string,
     provisioningProfile: InteractionUserProvisioningProfile,
-    { mergeCustomData: shouldMergeCustomData = false, mfaVerifications }: UpdateUserOptions = {}
-  ) {
+    {
+      mergeCustomData: shouldMergeCustomData = false,
+      mfaVerifications,
+      onlyIfNoPassword = false,
+    }: UpdateUserOptions = {}
+  ): Promise<Nullable<User>> {
     const { queries, libraries } = this.tenantContext;
 
     await libraries.users.checkIdentifierCollision(
@@ -384,11 +398,14 @@ export class ProvisionLibrary {
       return queries.users.findUserById(userId);
     }
 
-    const user = await queries.users.updateUserById(
-      userId,
-      updatePayload,
-      customDataForUpdate === undefined ? 'merge' : 'replace'
-    );
+    const jsonbMode = customDataForUpdate === undefined ? 'merge' : 'replace';
+    const user = onlyIfNoPassword
+      ? await queries.users.updateUserByIdIfNoPassword(userId, updatePayload, jsonbMode)
+      : await queries.users.updateUserById(userId, updatePayload, jsonbMode);
+
+    if (!user) {
+      return null;
+    }
 
     this.ctx.appendDataHookContext('User.Data.Updated', { user });
 

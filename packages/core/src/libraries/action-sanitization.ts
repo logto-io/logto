@@ -101,6 +101,7 @@ const loggableResultPathSegments: ReadonlySet<string> = new Set([
   'action',
   'user',
   'passwordVerified',
+  'onlyIfNoPassword',
   'mfaVerifications',
   ...actionUserPatchFields,
   ...userProfileKeys,

@@ -67,7 +67,13 @@ export type ActionExecutionRequestBody = z.infer<typeof actionExecutionRequestBo
 export type ActionUser = Pick<
   UserInfo,
   'id' | 'username' | 'primaryEmail' | 'primaryPhone' | 'name' | 'avatar' | 'customData' | 'profile'
->;
+> & {
+  /**
+   * Whether the user already has a local password when the Action starts. This is a snapshot;
+   * the conditional write protects passwords set while the Action is still running.
+   */
+  hasPassword: boolean;
+};
 
 export const actionUserPatchGuard = userInfoGuard
   .pick({
@@ -168,6 +174,8 @@ export const postFirstFactorVerificationResultGuard = z.discriminatedUnion('acti
     action: z.literal('updateUser'),
     user: actionUserPatchGuard.passthrough(),
     passwordVerified: z.literal(true),
+    /** Only write the result when the user has no local password yet. */
+    onlyIfNoPassword: z.boolean().optional(),
     mfaVerifications: actionMfaVerificationGuard.array().optional(),
   }),
 ]);
@@ -293,6 +301,8 @@ export const actionResultRejectionReasons = Object.freeze([
   'sign_in_identifier_changed',
   /** The requested action does not match whether the end user exists. */
   'identity_conflict',
+  /** The result only applies when the user has no local password, but the user has one. */
+  'password_already_set',
 ] as const);
 
 export const actionMfaVerificationRejectionReasons = Object.freeze([

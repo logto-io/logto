@@ -7,7 +7,7 @@ import type { CommonQueryMethods } from '@silverhand/slonik';
 import { sql } from '@silverhand/slonik';
 
 import { buildUpdateWhereWithPool } from '#src/database/update-where.js';
-import { DeletionError } from '#src/errors/SlonikError/index.js';
+import { DeletionError, UpdateError } from '#src/errors/SlonikError/index.js';
 import type { Search } from '#src/utils/search.js';
 import { buildConditionsFromSearch } from '#src/utils/search.js';
 import type { OmitAutoSetFields } from '#src/utils/sql.js';
@@ -29,6 +29,21 @@ const lowerCaseEachCodePoint = (value: string) =>
 const isSameEmailIgnoringCase = (left: string, right: string) =>
   left.toLowerCase() === right.toLowerCase() &&
   lowerCaseEachCodePoint(left) === lowerCaseEachCodePoint(right);
+
+const normalizeUpdateUserSet = (set: Partial<OmitAutoSetFields<CreateUser>>) => {
+  if (set.primaryPhone) {
+    validatePhoneNumber(set.primaryPhone);
+  }
+
+  return {
+    ...set,
+    ...cond(
+      set.primaryPhone && {
+        primaryPhone: new PhoneNumberParser(set.primaryPhone).internationalNumber,
+      }
+    ),
+  };
+};
 
 /**
  * The conditions that connected with `and` operator for finding users. It supports the
@@ -452,23 +467,35 @@ export const createUserQueries = (pool: CommonQueryMethods) => {
     id: string,
     set: Partial<OmitAutoSetFields<CreateUser>>,
     jsonbMode: 'replace' | 'merge' = 'merge'
-  ) => {
-    if (set.primaryPhone) {
-      validatePhoneNumber(set.primaryPhone);
-    }
-
-    return updateUser({
-      set: {
-        ...set,
-        ...cond(
-          set.primaryPhone && {
-            primaryPhone: new PhoneNumberParser(set.primaryPhone).internationalNumber,
-          }
-        ),
-      },
+  ) =>
+    updateUser({
+      set: normalizeUpdateUserSet(set),
       where: { id },
       jsonbMode,
     });
+
+  /**
+   * Update a user only while the user still has no local password. Returns `null` when the
+   * condition does not match, including when a concurrent reset set one while the Action ran.
+   */
+  const updateUserByIdIfNoPassword = async (
+    id: string,
+    set: Partial<OmitAutoSetFields<CreateUser>>,
+    jsonbMode: 'replace' | 'merge' = 'merge'
+  ): Promise<Nullable<User>> => {
+    try {
+      return await updateUser({
+        set: normalizeUpdateUserSet(set),
+        where: { id, passwordEncrypted: null },
+        jsonbMode,
+      });
+    } catch (error: unknown) {
+      if (error instanceof UpdateError) {
+        return null;
+      }
+
+      throw error;
+    }
   };
 
   const updateUserTotpMfaVerificationLastUsed = async (
@@ -589,6 +616,7 @@ export const createUserQueries = (pool: CommonQueryMethods) => {
     findUsers,
     findUsersByIds,
     updateUserById,
+    updateUserByIdIfNoPassword,
     updateUserTotpMfaVerificationLastUsed,
     insertUser,
     deleteUserById,
