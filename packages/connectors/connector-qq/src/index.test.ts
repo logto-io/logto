@@ -30,10 +30,10 @@ describe('QQ user identifier', () => {
     nock.cleanAll();
   });
 
-  it('preselects OpenID in new forms without requiring a choice in existing configs', async () => {
+  it('preselects UnionID in new forms without requiring a choice in existing configs', async () => {
     const connector = await create();
     expect(connector.metadata.formItems).toContainEqual(
-      expect.objectContaining({ key: 'identityIdType', defaultValue: 'openid', required: false })
+      expect.objectContaining({ key: 'identityIdType', defaultValue: 'unionid', required: false })
     );
     expect(connector.configGuard.safeParse(mockedConfig).success).toBe(true);
   });

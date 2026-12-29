@@ -34,8 +34,8 @@ QQ is a social platform by Tencent with over 600 million users. This connector h
 
 The default scope is `get_user_info` for the user's nickname and avatar. Choose how Logto identifies users in the **User identifier** field.
 
-- **OpenID** is preselected when you create a connector in Console. It identifies the user within one QQ application. Logto saves `openid` and `client_id` without requesting UnionID.
-- **UnionID** identifies the user across linked QQ applications. Apply for [UnionID permission](https://wiki.connect.qq.com/unionid介绍/) first. Logto saves `unionid`, `openid`, and `client_id`. Sign-in fails if QQ does not return a UnionID.
+- **UnionID** is the default in Console and the Management API. It identifies the user across linked QQ applications. Apply for [UnionID permission](https://wiki.connect.qq.com/unionid介绍/) first. Logto saves `unionid`, `openid`, and `client_id`. Sign-in fails if QQ does not return a UnionID.
+- **OpenID** identifies the user within one QQ application. Select it if your app does not have UnionID permission. Logto saves `openid` and `client_id` without requesting UnionID.
 
 Existing connectors with a blank **User identifier** field continue to use UnionID.
 

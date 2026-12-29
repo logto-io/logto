@@ -61,11 +61,10 @@ export const defaultMetadata: ConnectorMetadata = {
       type: ConnectorConfigFormItemType.Select,
       label: 'User identifier',
       required: false,
-      // Only new Console forms use this default. Existing configurations may have no selection.
-      defaultValue: 'openid',
+      defaultValue: 'unionid',
       selectItems: [
-        { value: 'openid', title: 'OpenID' },
         { value: 'unionid', title: 'UnionID' },
+        { value: 'openid', title: 'OpenID' },
       ],
       description:
         'OpenID identifies users within this QQ app. UnionID works across linked apps and requires QQ permission. If left blank, Logto uses UnionID. Changing this setting or the Client ID may prevent users from accessing existing accounts or create duplicate accounts.',

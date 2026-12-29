@@ -34,8 +34,8 @@ QQ是腾讯旗下的社交平台，拥有超过6亿用户。本连接器可以�
 
 默认的 `get_user_info` 权限用于获取用户的昵称和头像。在 **User identifier** 字段中选择 Logto 用于识别用户的标识。
 
-- **OpenID** 是控制台新建连接器时的默认选项，用于在单个 QQ 应用内识别用户。Logto 会保存 `openid` 和 `client_id`，无需申请 UnionID 权限。
-- **UnionID** 用于在已打通的多个 QQ 应用之间识别用户。请先申请 [UnionID 权限](https://wiki.connect.qq.com/unionid介绍/)。Logto 会保存 `unionid`、`openid` 和 `client_id`。如果 QQ 未返回 UnionID，登录将失败。
+- **UnionID** 是控制台和 Management API 的默认选项，用于在已打通的多个 QQ 应用之间识别用户。请先申请 [UnionID 权限](https://wiki.connect.qq.com/unionid介绍/)。Logto 会保存 `unionid`、`openid` 和 `client_id`。如果 QQ 未返回 UnionID，登录将失败。
+- **OpenID** 用于在单个 QQ 应用内识别用户。如果应用没有 UnionID 权限，可选择此项。Logto 会保存 `openid` 和 `client_id`，不会请求 UnionID。
 
 已有连接器的 **User identifier** 字段如果为空，Logto 会继续使用 UnionID。
 
