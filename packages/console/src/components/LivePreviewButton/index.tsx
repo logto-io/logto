@@ -1,14 +1,13 @@
 import { conditional } from '@silverhand/essentials';
-import { useContext } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ExternalLinkIcon from '@/assets/icons/external-link.svg?react';
 import DemoAppEntry from '@/components/DemoAppEntry';
-import { AppDataContext } from '@/contexts/AppDataProvider';
 import type { Props as ButtonProps, ButtonType } from '@/ds-components/Button';
 import Button from '@/ds-components/Button';
 import FlipOnRtl from '@/ds-components/FlipOnRtl';
 import { Tooltip } from '@/ds-components/Tip';
+import usePublicTenantEndpoint from '@/hooks/use-public-tenant-endpoint';
 
 import styles from './index.module.scss';
 
@@ -19,7 +18,7 @@ type Props = {
 };
 
 function LivePreviewButton({ size, type, isDisabled }: Props) {
-  const { tenantEndpoint } = useContext(AppDataContext);
+  const tenantEndpoint = usePublicTenantEndpoint();
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
 
   return (
@@ -33,7 +32,7 @@ function LivePreviewButton({ size, type, isDisabled }: Props) {
           <Button
             size={size}
             type={type}
-            disabled={isDemoDisabled || isDisabled}
+            disabled={isDemoDisabled || isDisabled || !tenantEndpoint}
             title="sign_in_exp.preview.live_preview"
             trailingIcon={
               <FlipOnRtl>

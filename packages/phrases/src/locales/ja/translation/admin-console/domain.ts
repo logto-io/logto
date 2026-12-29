@@ -10,7 +10,7 @@ const domain = {
   custom: {
     custom_domain: 'カスタムドメイン',
     custom_domain_description:
-      'ブランディングを向上させるために、カスタムドメインを利用してください。このドメインは、サインインエクスペリエンスで使用されます。',
+      'サインインに独自のドメインを使用できます。Cloudflare DNS をお使いの場合は、プロキシを有効にしたまま CNAME レコードを追加できます。',
     custom_domain_field: 'カスタムドメイン',
     custom_domain_placeholder: 'auth.domain.com',
     add_custom_domain_field: 'カスタムドメインを追加',
@@ -64,6 +64,12 @@ const domain = {
     },
   },
   default: {
+    disabled: '無効',
+    active_custom_domain_required:
+      'デフォルトドメインが無効な間は、少なくとも 1 つのカスタムドメインを有効にしてください。',
+    disable_title: 'デフォルトドメインを無効にしますか？',
+    disable_notice:
+      '{{domain}} への公開リクエストが拒否されます。先に SDK のエンドポイント、トークンの発行者、コールバック URL を更新してください。このドメインで登録したパスキーはカスタムドメインでは使えません。',
     default_domain: 'デフォルトドメイン',
     default_domain_description:
       'Logtoは、追加のセットアップなしで使用できる事前に構成されたデフォルトドメインを提供しています。このデフォルトドメインは、カスタムドメインを有効にしていない場合でもバックアップオプションとして機能します。',

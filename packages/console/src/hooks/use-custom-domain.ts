@@ -10,9 +10,9 @@ import { TenantsContext } from '@/contexts/TenantsProvider';
 
 import { type RequestError } from './use-api';
 
-const useCustomDomain = (autoSync = false) => {
+const useCustomDomain = (autoSync = false, shouldFetch = true) => {
   const { data, error, mutate } = useSWR<Domain[], RequestError>(
-    isCloud && 'api/domains',
+    isCloud && shouldFetch && 'api/domains',
     conditional(
       autoSync && {
         refreshInterval: customDomainSyncInterval * 1000,

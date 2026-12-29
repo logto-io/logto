@@ -10,7 +10,7 @@ const domain = {
   custom: {
     custom_domain: '사용자 지정 도메인',
     custom_domain_description:
-      '브랜딩을 개선하고 사용자 지정 도메인을 활용하세요. 이 도메인은 로그인 경험에서 사용됩니다.',
+      '로그인에 자체 도메인을 사용하세요. Cloudflare DNS를 사용하는 경우 프록시를 켠 상태로 CNAME 레코드를 추가할 수 있습니다.',
     custom_domain_field: '사용자 지정 도메인',
     custom_domain_placeholder: 'auth.domain.com',
     add_custom_domain_field: '사용자 지정 도메인 추가',
@@ -64,6 +64,12 @@ const domain = {
     },
   },
   default: {
+    disabled: '비활성화됨',
+    active_custom_domain_required:
+      '기본 도메인이 비활성화된 동안에는 하나 이상의 사용자 지정 도메인을 활성 상태로 유지하세요.',
+    disable_title: '기본 도메인을 비활성화할까요?',
+    disable_notice:
+      '{{domain}}에 대한 공개 요청이 차단됩니다. 먼저 SDK 엔드포인트, 토큰 발급자 및 콜백 URL을 업데이트하세요. 이 도메인에 등록한 패스키는 사용자 지정 도메인에서 사용할 수 없습니다.',
     default_domain: '기본 도메인',
     default_domain_description:
       'Logto는 추가 구성 없이 사용할 수 있는 미리 구성된 기본 도메인을 제공합니다. 이 기본 도메인은 사용자 지정 도메인을 사용하지 않더라도 백업 옵션으로 사용됩니다.',

@@ -9,14 +9,14 @@ import type { ConnectorMetadata, ConnectorResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import classNames from 'classnames';
 import { format } from 'date-fns';
-import { useContext, useRef, useMemo, useCallback, useEffect, useState } from 'react';
+import { useRef, useMemo, useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 
 import PhoneInfo from '@/assets/images/phone-info.svg?react';
-import { AppDataContext } from '@/contexts/AppDataProvider';
 import type { RequestError } from '@/hooks/use-api';
 import useDemoAppsConfig from '@/hooks/use-demo-apps-config';
+import usePublicTenantEndpoint from '@/hooks/use-public-tenant-endpoint';
 import useUiLanguages from '@/hooks/use-ui-languages';
 import { type SignInExperiencePageManagedData } from '@/pages/SignInExperience/types';
 
@@ -55,7 +55,7 @@ function SignInExperiencePreview({
 
   const { customPhrases } = useUiLanguages();
   const { data: demoApps } = useDemoAppsConfig(disabled);
-  const { tenantEndpoint } = useContext(AppDataContext);
+  const tenantEndpoint = usePublicTenantEndpoint();
   const endpoint = endpointInput ?? tenantEndpoint;
   const previewRef = useRef<HTMLIFrameElement>(null);
   const { data: allConnectors } = useSWR<ConnectorResponse[], RequestError>('api/connectors');

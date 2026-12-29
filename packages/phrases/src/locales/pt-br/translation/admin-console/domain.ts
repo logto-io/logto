@@ -11,7 +11,7 @@ const domain = {
   custom: {
     custom_domain: 'Domínios personalizados',
     custom_domain_description:
-      'Melhore sua marca utilizando um domínio personalizado. Este domínio será utilizado em sua experiência de login.',
+      'Use seu próprio domínio para fazer login. Se você usa o Cloudflare DNS, pode manter o proxy ativado ao adicionar o registro CNAME.',
     custom_domain_field: 'Domínios personalizados',
     custom_domain_placeholder: 'auth.domain.com',
     add_custom_domain_field: 'Adicionar um domínio personalizado',
@@ -65,6 +65,12 @@ const domain = {
     },
   },
   default: {
+    disabled: 'Desativado',
+    active_custom_domain_required:
+      'Mantenha pelo menos um domínio personalizado ativo enquanto o domínio padrão estiver desativado.',
+    disable_title: 'Desativar o domínio padrão?',
+    disable_notice:
+      'As solicitações públicas a {{domain}} deixarão de funcionar. Atualize primeiro os endpoints do SDK, os emissores de tokens e as URLs de callback. As chaves de acesso registradas neste domínio não funcionarão em um domínio personalizado.',
     default_domain: 'Domínio padrão',
     default_domain_description:
       'Logto oferece um domínio padrão pré-configurado, pronto para uso sem nenhuma configuração adicional. Este domínio padrão serve como uma opção de backup mesmo se você habilitou um domínio personalizado.',

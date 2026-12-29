@@ -19,7 +19,6 @@ import { useApiGuideMetadata, useAppGuideMetadata } from '@/components/Guide/hoo
 import PageMeta from '@/components/PageMeta';
 import { ConnectorsTabs, convertToProductionThresholdDays } from '@/consts';
 import { isCloud } from '@/consts/env';
-import { AppDataContext } from '@/contexts/AppDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button, { LinkButton } from '@/ds-components/Button';
 import Card from '@/ds-components/Card';
@@ -29,6 +28,7 @@ import TextLink from '@/ds-components/TextLink';
 import { isDevOnlyRegion } from '@/hooks/use-available-regions';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
+import usePublicTenantEndpoint from '@/hooks/use-public-tenant-endpoint';
 import useTenantPathname from '@/hooks/use-tenant-pathname';
 import useTheme from '@/hooks/use-theme';
 import useUserPreferences from '@/hooks/use-user-preferences';
@@ -53,7 +53,7 @@ function GetStarted() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const { navigate } = useTenantPathname();
   const { getDocumentationUrl } = useDocumentationUrl();
-  const { tenantEndpoint } = useContext(AppDataContext);
+  const tenantEndpoint = usePublicTenantEndpoint();
   const { currentTenant, isDevTenant } = useContext(TenantsContext);
   const [selectedGuide, setSelectedGuide] = useState<SelectedGuide>();
   const { getStructuredAppGuideMetadata } = useAppGuideMetadata();
@@ -238,7 +238,7 @@ function GetStarted() {
             />
             <DemoAppEntry>
               {(isDemoDisabled) =>
-                isDemoDisabled ? (
+                isDemoDisabled || !tenantEndpoint ? (
                   <Button disabled title="get_started.customize.try_now" />
                 ) : (
                   <LinkButton

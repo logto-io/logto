@@ -6,14 +6,16 @@ import { GuideContext } from '@/components/Guide';
 import { openIdProviderConfigPath } from '@/consts/oidc';
 import CopyToClipboard from '@/ds-components/CopyToClipboard';
 import { type RequestError } from '@/hooks/use-api';
+import { applyDomain } from '@/utils/url';
 
 export default function EnvironmentVariables() {
-  const { app } = useContext(GuideContext);
+  const { app, endpoint } = useContext(GuideContext);
   const { id, secret } = app ?? {};
   const { data } = useSWR<SnakeCaseOidcConfig, RequestError>(openIdProviderConfigPath);
-  const authorizationEndpoint = data?.authorization_endpoint ?? '[LOADING]';
-  const tokenEndpoint = data?.token_endpoint ?? '[LOADING]';
-  const userinfoEndpoint = data?.userinfo_endpoint ?? '[LOADING]';
+  const domain = endpoint ? new URL(endpoint).host : undefined;
+  const authorizationEndpoint = applyDomain(data?.authorization_endpoint ?? '[LOADING]', domain);
+  const tokenEndpoint = applyDomain(data?.token_endpoint ?? '[LOADING]', domain);
+  const userinfoEndpoint = applyDomain(data?.userinfo_endpoint ?? '[LOADING]', domain);
 
   return (
     <table>

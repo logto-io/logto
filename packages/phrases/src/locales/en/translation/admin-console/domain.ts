@@ -11,7 +11,7 @@ const domain = {
   custom: {
     custom_domain: 'Custom Domains',
     custom_domain_description:
-      'Improve your branding by utilizing a custom domain. This domain will be used in your sign-in experience.',
+      'Use your own domain for sign-in. If you use Cloudflare DNS, you can leave the proxy enabled when adding the CNAME record.',
     custom_domain_field: 'Custom domains',
     custom_domain_placeholder: 'auth.domain.com',
     add_custom_domain_field: 'Add a custom domain',
@@ -65,6 +65,12 @@ const domain = {
     },
   },
   default: {
+    disabled: 'Disabled',
+    active_custom_domain_required:
+      'Keep at least one custom domain active while the default domain is disabled.',
+    disable_title: 'Disable the default domain?',
+    disable_notice:
+      'Public requests to {{domain}} will stop working. Update SDK endpoints, token issuers and callback URLs first. Passkeys registered on this domain won’t work on a custom domain.',
     default_domain: 'Default domain',
     default_domain_description:
       'Logto offers a pre-configured default domain, ready to use without any additional setup. This default domain serves as a backup option even if you enabled a custom domain.',

@@ -1,13 +1,12 @@
-import { useContext } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
 import FormCard from '@/components/FormCard';
-import { AppDataContext } from '@/contexts/AppDataProvider';
 import DynamicT from '@/ds-components/DynamicT';
 import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
 import TextLink from '@/ds-components/TextLink';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
+import usePublicTenantEndpoint from '@/hooks/use-public-tenant-endpoint';
 import useUserPreferences from '@/hooks/use-user-preferences';
 
 import type { AccountCenterFormValues, SignInExperienceForm } from '../../../types';
@@ -96,7 +95,7 @@ type Props = {
 
 function IntegratePrebuiltUi({ getProfileFieldDisabledReason }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const { tenantEndpoint } = useContext(AppDataContext);
+  const tenantEndpoint = usePublicTenantEndpoint();
   const { getDocumentationUrl } = useDocumentationUrl();
   const {
     data: { prebuiltUiPermissionNoticeAcknowledged },

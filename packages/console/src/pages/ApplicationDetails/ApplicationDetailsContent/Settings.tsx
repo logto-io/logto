@@ -1,7 +1,6 @@
 import { validateRedirectUrl } from '@logto/core-kit';
 import type { ApplicationApiResponse } from '@logto/schemas';
 import { ApplicationType } from '@logto/schemas';
-import { useContext } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { Trans, useTranslation } from 'react-i18next';
 
@@ -10,7 +9,6 @@ import DemoAppEntry from '@/components/DemoAppEntry';
 import FormCard from '@/components/FormCard';
 import MultiTextInputField from '@/components/MultiTextInputField';
 import { applicationDataStructure, deviceFlow, thirdPartyApp } from '@/consts';
-import { AppDataContext } from '@/contexts/AppDataProvider';
 import Button from '@/ds-components/Button';
 import CodeEditor from '@/ds-components/CodeEditor';
 import FlipOnRtl from '@/ds-components/FlipOnRtl';
@@ -24,6 +22,7 @@ import {
 import TextInput from '@/ds-components/TextInput';
 import TextLink from '@/ds-components/TextLink';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
+import usePublicTenantEndpoint from '@/hooks/use-public-tenant-endpoint';
 import { isJsonObject } from '@/utils/json';
 
 import ProtectedAppSettings from './ProtectedAppSettings';
@@ -89,7 +88,7 @@ function Settings({ data }: Props) {
     watch,
     formState: { errors },
   } = useFormContext<ApplicationForm>();
-  const { tenantEndpoint } = useContext(AppDataContext);
+  const tenantEndpoint = usePublicTenantEndpoint();
   const { getDocumentationUrl } = useDocumentationUrl();
 
   const { type: applicationType, isThirdParty, customClientMetadata } = data;
@@ -138,7 +137,7 @@ function Settings({ data }: Props) {
           <DemoAppEntry>
             {(isDemoDisabled) => (
               <Button
-                disabled={isDemoDisabled}
+                disabled={isDemoDisabled || !tenantEndpoint}
                 className={styles.deviceFlowTryDemoButton}
                 size="small"
                 title="application_details.device_flow_try_demo"

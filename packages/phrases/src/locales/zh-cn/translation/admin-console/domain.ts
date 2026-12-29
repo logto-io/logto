@@ -9,7 +9,8 @@ const domain = {
   error_hint: '请确保更新你的 DNS 记录。我们将继续每 {{value}} 秒检查一次。',
   custom: {
     custom_domain: '自定义域名',
-    custom_domain_description: '通过使用自定义域名来提高品牌形象。此域名将用于你的登录体验。',
+    custom_domain_description:
+      '使用你自己的域名登录。如果你使用 Cloudflare DNS，添加 CNAME 记录时无需关闭代理。',
     custom_domain_field: '自定义域名',
     custom_domain_placeholder: 'auth.domain.com',
     add_custom_domain_field: '添加自定义域名',
@@ -59,6 +60,11 @@ const domain = {
     },
   },
   default: {
+    disabled: '已停用',
+    active_custom_domain_required: '停用默认域名时，至少需要保留一个已激活的自定义域名。',
+    disable_title: '停用默认域名？',
+    disable_notice:
+      '停用后，{{domain}} 将不再接受公开请求。请先更新 SDK 端点、令牌签发者和回调 URL。在此域名上注册的通行密钥无法用于自定义域名。',
     default_domain: '默认域名',
     default_domain_description:
       'Logto 提供了一个预配置的默认域名，无需任何其他设置即可使用。即使你启用了自定义域名，此默认域名也可作为备用选项。',

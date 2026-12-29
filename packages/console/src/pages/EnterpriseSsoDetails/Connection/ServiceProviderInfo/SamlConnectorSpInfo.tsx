@@ -19,6 +19,10 @@ type Props = {
 function SamlConnectorSpInfo({ samlProviderConfig }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
   const [selectedDomain, setSelectedDomain] = useDomainSelection();
+  if (isCloud && !selectedDomain) {
+    return null;
+  }
+
   /**
    * Should not fallback to some other manually concatenated URL, show empty string instead.
    * Empty string should never show up unless the API does not work properly.

@@ -1,40 +1,15 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import useAvailableDomains from '@/hooks/use-available-domains';
 
-/**
- * Domain selection hook that prefers custom domains.
- *
- * Behavior:
- * - Auto-selects the first available domain (customs come first) when mounting.
- * - If custom domains load later, it auto-switches to the first custom domain
- *   as long as the user has not manually selected a domain.
- * - Once the user selects a domain, the hook will not auto-change it anymore.
- */
+/** Prefer the newest custom domain unless the user selected a domain that is still available. */
 const useDomainSelection = () => {
   const availableDomains = useAvailableDomains();
+  const [selection, setSelection] = useState<string>();
+  const selectedDomain =
+    selection && availableDomains.includes(selection) ? selection : availableDomains[0];
 
-  const [selectedDomain, setSelectedDomain] = useState<string | undefined>();
-  const [isUserSelected, setIsUserSelected] = useState(false);
-
-  // Auto-select preferred domain (custom domain first) before any user interaction.
-  useEffect(() => {
-    if (isUserSelected) {
-      return;
-    }
-
-    const preferred = availableDomains[0];
-    if (preferred && preferred !== selectedDomain) {
-      setSelectedDomain(preferred);
-    }
-  }, [availableDomains, isUserSelected, selectedDomain]);
-
-  const updateSelectedDomain = useCallback((value?: string) => {
-    setIsUserSelected(true);
-    setSelectedDomain(value);
-  }, []);
-
-  return [selectedDomain, updateSelectedDomain] as const;
+  return [selectedDomain, setSelection] as const;
 };
 
 export default useDomainSelection;

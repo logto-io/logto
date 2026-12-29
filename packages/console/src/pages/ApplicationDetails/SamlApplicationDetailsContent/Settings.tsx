@@ -247,7 +247,7 @@ function Settings({ data, mutateApplication, isDeleted }: Props) {
               onChange={setSelectedDomain}
             />
           )}
-          {tenantEndpoint && (
+          {tenantEndpoint && (!isCloud || selectedDomain) && (
             <>
               <FormField title="application_details.saml_idp_config.metadata_url_label">
                 <CopyToClipboard
