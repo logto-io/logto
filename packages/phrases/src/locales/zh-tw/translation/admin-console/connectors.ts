@@ -2,8 +2,8 @@ const connectors = {
   page_title: '連接器',
   title: '連接器',
   subtitle: '設定連接器，啟用無密碼和社交登入',
-  create: '添加社交連接器',
-  config_sie_notice: '你已經配置了社交連接器，記得在<a>{{link}}</a>上添加使之生效。',
+  create: '新增社交連接器',
+  config_sie_notice: '你已經配置了社交連接器，記得在<a>{{link}}</a>上新增使之生效。',
   config_sie_link_text: '登入體驗',
   tab_email_sms: '郵件與簡訊連接器',
   tab_social: '社交連接器',
@@ -14,7 +14,7 @@ const connectors = {
   placeholder_title: '社交連接器',
   placeholder_description:
     'Logto 提供了許多廣泛使用的社交登入連接器，同時你還可以使用標準協議建立自己的連接器。',
-  save_and_done: '保存並完成',
+  save_and_done: '儲存並完成',
   sms: {
     setup: '使用 Logto 內建服務或第三方服務供應商傳送簡訊驗證碼。<a>了解更多</a>',
     external_setup: '連接簡訊服務供應商以傳送驗證碼。<a>了解更多</a>',
@@ -45,7 +45,7 @@ const connectors = {
   setup_title: {
     email: '設定郵件連接器',
     sms: '設定簡訊連接器',
-    social: '添加社交連接器',
+    social: '新增社交連接器',
   },
   guide: {
     subtitle: '參考以下步驟完成你的連接器設定',
@@ -59,11 +59,11 @@ const connectors = {
     connector_logo_tip: '標誌將顯示在連接器登入按鈕上。',
     target: '身份提供商名稱',
     target_placeholder: '輸入身份提供商的名稱',
-    target_tip: '在“身份供應商名稱”字段中輸入唯一的標識符字符串，用於區分社交身份來源。',
+    target_tip: '在“身份供應商名稱”欄位中輸入唯一的標識符字串，用於區分社交身份來源。',
     target_tip_standard:
-      '在“身份供應商名稱”字段中輸入唯一的標識符字符串，用於區分社交身份來源。注意，在連接器建立成功後，無法再次修改此設定。',
+      '在“身份供應商名稱”欄位中輸入唯一的標識符字串，用於區分社交身份來源。注意，在連接器建立成功後，無法再次修改此設定。',
     target_tooltip:
-      'Logto 社交連接器的「target」指的是社交身份的「來源」。在 Logto 的設計裡，我們不允許某一平台的連接器中有相同的「target」以避免身份的衝突。在添加連接器時，你需要格外小心，我們「不允許」用戶在建立之後更改「target」的值。<a>了解更多</a>',
+      'Logto 社交連接器的「target」指的是社交身份的「來源」。在 Logto 的設計裡，我們不允許某一平台的連接器中有相同的「target」以避免身份的衝突。在新增連接器時，你需要格外小心，我們「不允許」用戶在建立之後更改「target」的值。<a>了解更多</a>',
     target_conflict:
       '此「身份供應商名稱」值與現有的 <span>name</span> 連接器相同。使用相同的身份供應商名稱會導致不符合預期的登入行為，用戶可能通過兩個不同的連接器訪問同一個帳戶。',
     target_conflict_line2:
@@ -82,7 +82,7 @@ const connectors = {
     enable_token_storage: {
       title: '儲存令牌以持續訪問 API',
       description:
-        '在 Secret Vault 中儲存訪問和刷新令牌。允許自動 API 調用而無需重複用戶授權。例如：讓你的 AI 代理通過持續授權添加事件到 Google 日曆。<a>了解如何調用第三方 API</a>',
+        '在 Secret Vault 中儲存訪問和刷新令牌。允許自動 API 調用而無需重複用戶授權。例如：讓你的 AI 代理通過持續授權新增事件到 Google 日曆。<a>了解如何調用第三方 API</a>',
     },
     callback_uri: '重新導向 URI（回呼 URI）',
     callback_uri_description:

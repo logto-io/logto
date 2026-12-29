@@ -82,7 +82,7 @@ const sign_up_and_sign_in = {
       '手機驗證碼已啟用作為多因素驗證 (MFA)，因此不能重用作為主要登入方式以確保安全。',
     delete_sign_in_method: '因註冊設定啟用了{{identifier}}標誌。在使用者登入時，這些資訊是必填的。',
     password_disabled_notification:
-      '用於使用者名稱註冊的"建立密碼"選項已被禁用，可能會阻止使用者登入。確認後繼續保存。',
+      '用於使用者名稱註冊的"建立密碼"選項已被禁用，可能會阻止使用者登入。確認後繼續儲存。',
   },
   advanced_options: {
     title: '進階選項',

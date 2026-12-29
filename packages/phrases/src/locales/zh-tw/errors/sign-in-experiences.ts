@@ -1,5 +1,5 @@
 const sign_in_experiences = {
-  empty_content_url_of_terms_of_use: '你啟用了“使用條款”，請添加使用條款 URL。',
+  empty_content_url_of_terms_of_use: '你啟用了“使用條款”，請新增使用條款 URL。',
   empty_social_connectors: '你啟用了社交登入的方式。請至少選擇一個社交連接器。',
   enabled_connector_not_found: '未找到已啟用的 {{type}} 連接器',
   not_one_and_only_one_primary_sign_in_method: '主要的登入方式必須有且僅有一個，請檢查你的輸入。',

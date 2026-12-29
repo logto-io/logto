@@ -1,6 +1,6 @@
 const contact = {
   title: '取得協助',
-  description: '若需協助申請或產品反饋，請透過下列方法與我們聯繫。',
+  description: '若需協助申請或產品反饋，請透過下列方法與我們聯絡。',
   discord: {
     title: '加入 Discord 社群',
     description: '與其他開發人員一起尋找解決方案',
@@ -12,7 +12,7 @@ const contact = {
     button: '開啟',
   },
   email: {
-    title: '透過電子郵件聯繫支援',
+    title: '透過電子郵件聯絡支援',
     description: '發送電子郵件以獲得更多資訊和協助',
     button: '發送',
   },

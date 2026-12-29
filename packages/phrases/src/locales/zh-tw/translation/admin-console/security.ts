@@ -179,7 +179,7 @@ const security = {
       placeholder: '輸入識別符或用戶 ID（電子郵件地址 / 電話號碼 / 用戶名 / 用戶 ID）',
       confirm_button_text: '立即解鎖',
       success_toast: '解鎖成功',
-      duplicate_identifier_error: '識別符或用戶 ID 已添加',
+      duplicate_identifier_error: '識別符或用戶 ID 已新增',
       empty_identifier_error: '請輸入至少一個識別符或用戶 ID',
     },
   },
@@ -216,7 +216,7 @@ const security = {
       description:
         '新增規則，封鎖特定的電子郵件網域、電子郵件地址或萬用字元模式透過 UI 註冊或連結。例如：bar@example.com、@example.com、foo*@example.com、*@example.com。gmail.com 和 googlemail.com 網域會被視為等同，且本地部分中的點號會被忽略，因此 foo.bar@gmail.com 與 foobar@googlemail.com 相符。',
       placeholder: '輸入電子郵件地址、網域或萬用字元模式',
-      duplicate_error: '電子郵件地址、域或萬用字元電子郵件地址模式已添加',
+      duplicate_error: '電子郵件地址、域或萬用字元電子郵件地址模式已新增',
       invalid_format_error:
         '必須是有效的電子郵件地址（bar@example.com）、域（@example.com）或萬用字元電子郵件地址模式（foo*@example.com, *@example.com）',
     },

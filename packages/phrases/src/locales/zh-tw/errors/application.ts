@@ -1,6 +1,6 @@
 const application = {
   invalid_type: '僅允許機器對機器應用程式附加角色。',
-  role_exists: '該角色 ID {{roleId}} 已被添加至此應用程式。',
+  role_exists: '該角色 ID {{roleId}} 已被加入此應用程式。',
   invalid_role_type: '無法將使用者類型的角色指派給機器對機器應用程式。',
   invalid_third_party_application_type:
     '僅傳統網頁應用程式、單頁應用程式和原生應用程式可以標記為第三方應用程式。',
@@ -10,7 +10,7 @@ const application = {
   consent_management_api_scopes_not_allowed: '管理 API 範圍不被允許。',
   device_flow_native_only: 'Device flow 僅適用於原生應用。',
   device_flow_not_changeable: 'Device flow 在應用建立後不可更改。',
-  protected_app_metadata_is_required: '需要保護應用程式元數據。',
+  protected_app_metadata_is_required: '需要受保護應用程式的元資料。',
   protected_app_not_configured: '保護應用程式提供者未配置。此功能不適用於開源版本。',
   cloudflare_unknown_error: '在請求 Cloudflare API 時發生未知錯誤',
   protected_application_only: '該功能僅適用於受保護的應用程式。',
@@ -30,7 +30,7 @@ const application = {
     acs_url_scheme_not_supported: '斷言消費者服務（ACS）URL 僅支援 HTTP 和 HTTPS 協定。',
     can_not_delete_active_secret: '無法刪除活躍的秘鑰。',
     no_active_secret: '找不到活躍的秘鑰。',
-    entity_id_required: '需要提供實體 ID 來生成元數據。',
+    entity_id_required: '需要提供實體 ID 來生成元資料。',
     name_id_format_required: '需要提供名稱 ID 格式。',
     unsupported_name_id_format: '不支援的名稱 ID 格式。',
     missing_email_address: '使用者沒有電子郵件地址。',

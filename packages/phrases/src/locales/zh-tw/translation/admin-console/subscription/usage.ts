@@ -19,15 +19,15 @@ const usage = {
     tooltip: '附加功能，每月固定費用 ${{price, number}}。價格不受組織數量或其活動水平的影響。',
     description_for_enterprise: '（包含在內）',
     tooltip_for_enterprise:
-      '是否包含取決於你的方案。如果組織功能不在你的初始合約中，啟用時將添加到你的帳單中。附加功能每月收費 ${{price, number}}，無論組織數量或活動如何。',
+      '是否包含取決於你的方案。如果組織功能不在你的初始合約中，啟用時將加入你的帳單中。附加功能每月收費 ${{price, number}}，無論組織數量或活動如何。',
     tooltip_for_enterprise_with_numbered_basic_quota:
-      '你的方案包含前 {{basicQuota}} 個組織免費使用。如果你需要更多，可以以每月固定費用 ${{price, number}} 添加組織附加功能，無論組織的數量或活動水平。',
+      '你的方案包含前 {{basicQuota}} 個組織免費使用。如果你需要更多，可以以每月固定費用 ${{price, number}} 新增組織附加功能，無論組織的數量或活動水平。',
   },
   mfa: {
     title: '多重身份驗證',
     tooltip: '附加功能，每月固定費用 ${{price, number}}。價格不受使用身份驗證因素數量的影響。',
     tooltip_for_enterprise:
-      '是否包含取決於你的方案。如果多重身份驗證功能不在你的初始合約中，啟用時將添加到你的帳單中。附加功能每月收費 ${{price, number}}，無論身份驗證因素的數量。',
+      '是否包含取決於你的方案。如果多重身份驗證功能不在你的初始合約中，啟用時將加入你的帳單中。附加功能每月收費 ${{price, number}}，無論身份驗證因素的數量。',
   },
   enterprise_sso: {
     title: '企業單一登入',

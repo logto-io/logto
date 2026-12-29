@@ -7,14 +7,14 @@ const organization_details = {
   description_placeholder: '組織的描述。',
   member: '成員',
   member_other: '成員',
-  add_members_to_organization: '將成員添加到 {{name}} 組織',
+  add_members_to_organization: '將成員加入 {{name}} 組織',
   add_members_to_organization_description:
     '通過搜尋名稱、電子郵件、電話或用戶 ID 來查找適合的用戶。現有成員不會顯示在搜尋結果中。',
-  add_with_organization_role: '添加組織角色',
+  add_with_organization_role: '以組織角色加入',
   user: '用戶',
   application: '應用程式',
   application_other: '應用程式',
-  add_applications_to_organization: '將應用程式添加到組織 {{name}}',
+  add_applications_to_organization: '將應用程式加入組織 {{name}}',
   add_applications_to_organization_description:
     '通過搜尋應用程式 ID、名稱或描述來查找適合的應用程式。現有的應用程式不會顯示在搜尋結果中。',
   at_least_one_application: '至少需要一個應用程式。',
@@ -32,8 +32,8 @@ const organization_details = {
   search_user_placeholder: '按名稱、電子郵件、電話或用戶 ID 搜尋',
   at_least_one_user: '至少需要一個用戶。',
   organization_roles_tooltip: '分配給此組織中的 {{type}} 的角色。',
-  custom_data: '自訂數據',
-  custom_data_tip: '自訂數據是一個可用於儲存與組織相關的附加數據的 JSON 對象。',
+  custom_data: '自訂資料',
+  custom_data_tip: '自訂資料是一個可用於儲存與組織相關的附加資料的 JSON 對象。',
   invalid_json_object: '無效的 JSON 對象。',
   branding: {
     name: '品牌',
@@ -54,13 +54,13 @@ const organization_details = {
       '新用戶使用驗證的電子郵件地址註冊或通過社交登入時，將自動加入組織。<a>了解更多</a>',
     email_domain_placeholder: '輸入電子郵件域以進行即時配置',
     invalid_domain: '無效的網域',
-    domain_already_added: '網域已添加',
+    domain_already_added: '網域已新增',
     sso_enabled_domain_warning:
       '你已輸入一個或多個與企業 SSO 相關的電子郵件域。擁有這些電子郵件的用戶將遵循標準 SSO 流程，除非配置了企業 SSO 配置，否則不會配置到此組織。',
     enterprise_sso: '企業 SSO 配置',
     no_enterprise_connector_set:
-      '您尚未設定任何企業 SSO 連接器。請先添加連接器以啟用企業 SSO 配置。<a>設定</a>',
-    add_enterprise_connector: '添加企業連接器',
+      '您尚未設定任何企業 SSO 連接器。請先新增連接器以啟用企業 SSO 配置。<a>設定</a>',
+    add_enterprise_connector: '新增企業連接器',
     enterprise_sso_description:
       '首次通過企業 SSO 登入的新用戶或現有用戶將自動加入組織。<a>了解更多</a>',
     organization_roles: '預設組織角色',

@@ -1,9 +1,9 @@
 const protected_app = {
   name: '受保護應用程式',
-  title: '建立受保護應用程式：使用簡單和極速添加身份驗證',
+  title: '建立受保護應用程式：使用簡單和極速加入身份驗證',
   fast_create: '快速建立',
   modal_title: '建立受保護應用程式',
-  modal_subtitle: '點擊啟用安全且高速的保護。輕鬆地為現有的 Web 應用程式添加身份驗證。',
+  modal_subtitle: '點選啟用安全且高速的保護。輕鬆地為現有的 Web 應用程式加入身份驗證。',
   form: {
     url_field_label: '您的原始 URL',
     url_field_placeholder: 'https://domain.com/',

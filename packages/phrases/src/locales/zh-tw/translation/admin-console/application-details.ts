@@ -208,9 +208,9 @@ const application_details = {
     user_profile: '用戶資料',
     api_permissions: 'API 權限',
     organization: '組織權限',
-    user_permissions_assignment_form_title: '添加用戶資料權限',
-    organization_permissions_assignment_form_title: '添加組織權限',
-    api_resource_permissions_assignment_form_title: '添加 API 資源權限',
+    user_permissions_assignment_form_title: '新增用戶資料權限',
+    organization_permissions_assignment_form_title: '新增組織權限',
+    api_resource_permissions_assignment_form_title: '新增 API 資源權限',
     user_data_permission_description_tips:
       '你可以通過「登入體驗 > 內容 > 管理語言」修改個人用戶資料權限的描述。',
     permission_description_tips:
@@ -243,7 +243,7 @@ const application_details = {
       '機器對機器應用程式必須具有機器對機器角色才能存取相關的 API 資源。當指派多個角色時，應用程式會獲得所有這些角色的合併權限。',
     assign_role_field: '分配機器對機器角色',
     role_search_placeholder: '按角色名稱搜尋',
-    added_text: '{{value, number}} 已添加',
+    added_text: '{{value, number}} 已新增',
     assigned_app_count: '{{value, number}} 應用程式',
     confirm_assign: '分配機器對機器角色',
     role_assigned: '成功分配角色',
@@ -330,13 +330,13 @@ const application_details = {
   saml_app_attribute_mapping: {
     name: '屬性映射',
     title: '基礎屬性映射',
-    description: '添加屬性映射以將使用者配置文件從 Logto 同步到你的應用程式。',
+    description: '新增屬性映射以將使用者配置文件從 Logto 同步到你的應用程式。',
     col_logto_claims: 'Logto 的值',
     col_sp_claims: '你應用程式的值名稱',
-    add_button: '添加其他',
+    add_button: '新增其他',
     static_attributes_title: '靜態屬性',
     static_attributes_description:
-      '添加在每個 SAML 斷言中發送的固定屬性，例如你的應用程式需要的常數值。',
+      '新增在每個 SAML 斷言中發送的固定屬性，例如你的應用程式需要的常數值。',
   },
   concurrent_device_limit,
 };

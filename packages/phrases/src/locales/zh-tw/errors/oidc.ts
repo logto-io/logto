@@ -2,7 +2,7 @@ const oidc = {
   aborted: '使用者終止了互動。',
   invalid_scope: '無效的範圍: {{scope}}。',
   invalid_token: 'Token 無效',
-  invalid_client_metadata: '無效的用戶端元數據',
+  invalid_client_metadata: '無效的用戶端元資料',
   insufficient_scope: 'Token 缺少範圍 `{{scope}}`。',
   invalid_request: '請求無效',
   invalid_grant: '授權請求無效',

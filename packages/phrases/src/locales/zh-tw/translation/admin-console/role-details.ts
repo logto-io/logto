@@ -12,7 +12,7 @@ const role_details = {
   permissions_tab: '權限',
   settings: '設定',
   settings_description:
-    '角色是一組權限，可以分配給用戶。它們還提供了一種聚合不同 API 定義的權限的方法，使得添加、刪除或調整權限比將其單獨分配給用戶更有效率。',
+    '角色是一組權限，可以分配給用戶。它們還提供了一種聚合不同 API 定義的權限的方法，使得新增、刪除或調整權限比將其單獨分配給用戶更有效率。',
   field_name: '名稱',
   field_description: '描述',
   field_is_default: '預設角色',
@@ -25,12 +25,12 @@ const role_details = {
   permission: {
     assign_button: '分配權限',
     assign_title: '分配權限',
-    assign_subtitle: '將權限分配給此角色。角色將獲得添加的權限，具有此角色的用戶將繼承這些權限。',
+    assign_subtitle: '將權限分配給此角色。角色將獲得新增的權限，具有此角色的用戶將繼承這些權限。',
     assign_m2m_subtitle:
       '將權限指派給此機器對機器角色。被指派多個角色的應用程式會獲得所有這些角色的合併權限。',
     assign_form_field: '分配權限',
-    added_text: '添加了 {{count, number}} 個權限',
-    added_text_other: '添加了 {{count, number}} 個權限',
+    added_text: '新增了 {{count, number}} 個權限',
+    added_text_other: '新增了 {{count, number}} 個權限',
     api_permission_count: '{{count, number}} 個權限',
     api_permission_count_other: '{{count, number}} 個權限',
     confirm_assign: '分配權限',

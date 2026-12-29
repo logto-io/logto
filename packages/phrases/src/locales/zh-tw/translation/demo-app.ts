@@ -7,7 +7,7 @@ const demo_app = {
   continue_explore: '或繼續探索',
   customize_sign_in_experience: '自訂登入體驗',
   enable_passwordless: '啟用無密碼登入',
-  add_social_connector: '添加社交連接器',
+  add_social_connector: '新增社交連接器',
 };
 
 export default Object.freeze(demo_app);

@@ -23,12 +23,12 @@ const applications = {
   type: {
     native: {
       title: '原生應用',
-      subtitle: '在原生環境中運行的應用程式',
+      subtitle: '在原生環境中執行的應用程式',
       description: '例如 iOS 應用程式、Android 應用程式、桌面應用程式、電視、CLI',
     },
     spa: {
       title: '單頁應用',
-      subtitle: '在瀏覽器中運行並動態更新數據的應用程式',
+      subtitle: '在瀏覽器中執行並動態更新資料的應用程式',
       description: '例如 React DOM 應用程式，Vue 應用程式',
     },
     traditional: {

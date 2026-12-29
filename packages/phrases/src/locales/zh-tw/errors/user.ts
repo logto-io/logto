@@ -37,7 +37,7 @@ const user = {
   suspended: '帳戶已被禁用。',
   user_not_exist: '未找到與 {{identifier}} 相關聯的用戶。',
   missing_profile: '請於登入時提供必要的用戶補充資訊。',
-  role_exists: '角色 ID {{roleId}} 已添加到此用戶',
+  role_exists: '角色 ID {{roleId}} 已加入此用戶',
   invalid_role_type: '無效角色類型，無法將機器對機器角色分配給用戶。',
   suggest_mfa: '為了提升帳戶安全性，我們建議你將 MFA 綁定到你的帳戶。',
   missing_mfa: '在登入前需要綁定額外的多因素驗證。',

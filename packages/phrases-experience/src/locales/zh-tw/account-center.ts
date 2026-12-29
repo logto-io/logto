@@ -141,7 +141,7 @@ const account_center = {
       expiration: '有效期',
       expiration_days: '{{count}} 天',
       created_modal_title: '個人存取權杖已建立',
-      show_once_warning: '你將無法再次查看此權杖。請立即複製並保存在安全的地方。',
+      show_once_warning: '你將無法再次查看此權杖。請立即複製並儲存在安全的地方。',
       copied: '個人存取權杖已複製。',
       rename_modal_title: '重新命名個人存取權杖',
       rename_modal_description: '為此個人存取權杖輸入新名稱。',
@@ -178,11 +178,11 @@ const account_center = {
   },
   mfa: {
     totp_already_added: '您已新增過身份驗證器應用程式，請先移除現有的。',
-    totp_not_enabled: '身份驗證器應用程式 OTP 未啟用。請聯繫管理員尋求協助。',
+    totp_not_enabled: '身份驗證器應用程式 OTP 未啟用。請聯絡管理員尋求協助。',
     backup_code_already_added: '您已擁有有效的備份碼，請先使用或移除它們再產生新的。',
-    backup_code_not_enabled: '備份碼未啟用。請聯繫管理員尋求協助。',
+    backup_code_not_enabled: '備份碼未啟用。請聯絡管理員尋求協助。',
     backup_code_requires_other_mfa: '備份碼需要先設定其他 MFA 方式。',
-    passkey_not_enabled: '通行密鑰未啟用。請聯繫管理員尋求協助。',
+    passkey_not_enabled: '通行密鑰未啟用。請聯絡管理員尋求協助。',
     passkey_already_registered: '此通行密鑰已綁定到您的帳戶，請使用其他認證器。',
   },
   update_success: {
@@ -231,7 +231,7 @@ const account_center = {
     title: '備用碼',
     description:
       '如果您在兩步驗證時遇到問題，可以使用這些備用碼中的一個來存取您的帳戶。每個代碼只能使用一次。',
-    copy_hint: '請務必複製並保存在安全的地方。',
+    copy_hint: '請務必複製並儲存在安全的地方。',
     generate_new_title: '產生新的備用碼',
     generate_new: '產生新的備用碼',
   },
@@ -286,7 +286,7 @@ const account_center = {
       '將撤銷你授予 {{app}} 的所有存取權限。如需恢復存取權限，你必須重新授權。',
     token_warning: '先前核發的存取權杖在到期前可能仍然有效。',
     dynamic_app: '動態應用',
-    client_id: '客戶端 ID：{{clientId}}',
+    client_id: '用戶端 ID：{{clientId}}',
     revoke_grant: '移除',
     revoke_grant_title: '移除第三方應用程式存取權限',
     revoke_grant_description:

@@ -8,7 +8,7 @@ const action = {
   enter_passcode: '輸入驗證碼',
   confirm: '確認',
   cancel: '取消',
-  save_password: '保存密碼',
+  save_password: '儲存密碼',
   bind: '綁定到 {{address}}',
   bind_and_continue: '綁定並繼續',
   back: '返回',

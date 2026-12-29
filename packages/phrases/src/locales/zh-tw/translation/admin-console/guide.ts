@@ -16,7 +16,7 @@ const guide = {
     placeholder: '搜尋框架',
   },
   checkout_tutorial: '查看 {{name}} 教程',
-  do_not_need_tutorial: '如果你現在不需要教程，可以點擊右側按鈕繼續建立應用',
+  do_not_need_tutorial: '如果你現在不需要教程，可以點選右側按鈕繼續建立應用',
   finish_and_done: '完成',
   cannot_find_guide: '找不到你想要的教程？',
   describe_guide_looking_for: '描述你正在尋找的教程',

@@ -4,7 +4,7 @@ const session = {
   invalid_sign_in_method: '目前登入方式不可用',
   invalid_connector_id: '找不到 ID 為 {{connectorId}} 的可用連接器。',
   insufficient_info: '登入資訊缺失，請檢查你的輸入。',
-  connector_id_mismatch: '傳入的連接器 ID 與 session 中保存的記錄不一致',
+  connector_id_mismatch: '傳入的連接器 ID 與 session 中儲存的記錄不一致',
   connector_session_not_found: '無法找到連接器登入資訊，請嘗試重新登入。',
   verification_session_not_found: '驗證失敗，請重新驗證。',
   verification_expired: '目前頁面已超時。為確保你的帳號安全，請重新驗證。',

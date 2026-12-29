@@ -63,7 +63,7 @@ const general = {
   demo: '演示',
   unnamed: '未命名',
   view: '查看',
-  open: '打開',
+  open: '開啟',
   hide: '隱藏',
   unknown_error: '未知錯誤，請稍後重試。',
   select: '選擇',

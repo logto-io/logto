@@ -6,8 +6,8 @@ const invitation = {
   email_not_match_title: '您目前以\n{{email}}\n登入',
   email_not_match_description: '請使用正確的帳戶登入以接受邀請並成為組織成員。',
   switch_account: '登入到另一個帳戶',
-  invalid_invitation_status: '無效的邀請。請聯繫管理員並重試。',
-  invitation_not_found: '找不到邀請。請聯繫管理員。',
+  invalid_invitation_status: '無效的邀請。請聯絡管理員並重試。',
+  invitation_not_found: '找不到邀請。請聯絡管理員。',
 };
 
 export default Object.freeze(invitation);
