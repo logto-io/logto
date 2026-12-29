@@ -49,7 +49,7 @@ export type CreateManagementApiOptions = {
   scopes?: readonly string[];
   /**
    * Share an in-flight token request across concurrent cache misses. Set to `false` when
-   * requests must own their I/O, as in Cloudflare Workers. Valid cached tokens are still reused.
+   * callers need to cancel token requests independently. Valid cached tokens are still reused.
    * @default true
    */
   deduplicateTokenRequests?: boolean;

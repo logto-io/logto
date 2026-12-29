@@ -89,27 +89,30 @@ with `tokenRequestTimeout`, and the first one to abort cancels the token request
 `signal` is similarly composed with `requestTimeout` for the Management API request. Timeouts and
 custom cancellation reject the API call instead of returning a response object.
 
-#### Cloudflare Workers
-
-The SDK uses `redirect: "error"` for token requests. For Workers compatibility dates before
-`2026-12-22`, enable the [`fetch_redirect_error` flag](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch).
+#### Concurrent token requests
 
 By default, concurrent calls share one token request when the cache is empty or the token is
-about to expire. If you reuse a client across Worker invocations, set `deduplicateTokenRequests`
-to `false` so cancelling one invocation won't interrupt another invocation's token request.
+about to expire. If your runtime ties network I/O to the incoming request, cancelling that
+request can interrupt the token fetch for every caller waiting on it.
+
+Set `deduplicateTokenRequests` to `false` to let each caller fetch a token independently on a
+cache miss.
 
 ```ts
 const { apiClient } = createManagementApi({
-  tenantId: env.LOGTO_TENANT_ID,
-  clientId: env.LOGTO_CLIENT_ID,
-  clientSecret: env.LOGTO_CLIENT_SECRET,
+  tenantId: 'your-tenant-id',
+  clientId: 'your-client-id',
+  clientSecret: 'your-client-secret',
   deduplicateTokenRequests: false,
 });
 ```
 
-Each cache miss starts a separate fetch and calls `getTokenRequestSignal` independently if provided.
-The first successful fetch fills the cache. Later calls reuse the cached token until it needs
-refreshing.
+The SDK calls `getTokenRequestSignal` once per fetch if provided. The first successful fetch
+fills the cache, and subsequent calls reuse the token until it needs refreshing.
+
+On Cloudflare Workers, disable deduplication if you share a client across invocations.
+For compatibility dates before `2026-12-22`, enable the [`fetch_redirect_error` flag](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch)
+because the SDK uses `redirect: "error"` for token requests.
 
 #### Token refresh
 
