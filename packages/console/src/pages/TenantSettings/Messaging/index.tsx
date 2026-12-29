@@ -5,13 +5,13 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { useHostedSmsAvailability, useMessagingWallet } from '@/cloud/hooks/use-messaging';
 import { type MessagingWallet } from '@/cloud/types/messaging';
-import { FormCardSkeleton } from '@/components/FormCard';
+import FormCard, { FormCardSkeleton } from '@/components/FormCard';
 import PageMeta from '@/components/PageMeta';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
-import Card from '@/ds-components/Card';
+import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
 import ModalLayout from '@/ds-components/ModalLayout';
 import TextLink from '@/ds-components/TextLink';
@@ -64,15 +64,16 @@ export function MessagingCredits() {
 
   return (
     <div ref={card} id="messaging-credits" className={styles.credits}>
-      <Card>
-        <div className={styles.row}>
-          <h2 className={styles.heading}>{t('tenants.messaging.title')}</h2>
-          {hasBillingHistory && (
+      <FormCard
+        title="tenants.messaging.title"
+        introductionAction={
+          hasBillingHistory && (
             <TextLink to="/tenant-settings/billing-history?type=top-ups">
               {t('tenants.messaging.history')}
             </TextLink>
-          )}
-        </div>
+          )
+        }
+      >
         <CheckoutPending refreshWallet={wallet.mutate} />
         {wallet.error && (
           <InlineNotification
@@ -96,14 +97,17 @@ export function MessagingCredits() {
           />
         )}
         {latest && (
-          <div className={styles.creditRow}>
-            <span>{t('tenants.messaging.last_top_up')}</span>
-            <div>
-              {formatMicroUsd(latest.amountMicroUsd)}
-              <div className={styles.muted}>{new Date(latest.createdAt).toLocaleDateString()}</div>
+          <FormField title="tenants.messaging.last_top_up">
+            <div className={styles.creditRow}>
+              <div>
+                {formatMicroUsd(latest.amountMicroUsd)}
+                <div className={styles.muted}>
+                  {new Date(latest.createdAt).toLocaleDateString()}
+                </div>
+              </div>
+              {canManageTenant && <InvoiceButton entryId={latest.id} />}
             </div>
-            {canManageTenant && <InvoiceButton entryId={latest.id} />}
-          </div>
+          </FormField>
         )}
         {history.error && hasBillingHistory && (
           <InlineNotification
@@ -116,7 +120,7 @@ export function MessagingCredits() {
             {history.error.message}
           </InlineNotification>
         )}
-      </Card>
+      </FormCard>
       {!hasBillingHistory && (
         <section>
           <h2 className={styles.sectionTitle}>{t('tenants.messaging.history')}</h2>
@@ -171,43 +175,46 @@ function WalletControls({ wallet, isEligible, isEditable, onSaved }: WalletContr
   };
   return (
     <>
-      <div className={styles.creditRow}>
-        <span>{t('tenants.messaging.balance')}</span>
-        <strong className={styles.balance}>{formatMicroUsd(wallet.paidBalanceMicroUsd)}</strong>
-        {isEditable && (
-          <Button
-            type="primary"
-            title="tenants.messaging.top_up"
-            onClick={() => {
-              setDialog('top-up');
-            }}
-          />
-        )}
-      </div>
-      {isEligible && (
+      <FormField title="tenants.messaging.balance">
         <div className={styles.creditRow}>
-          <span>{t('tenants.messaging.sms_today')}</span>
-          <div>
-            {formatMicroUsd(wallet.smsDailySpendMicroUsd)} /{' '}
-            {limit === null ? t('tenants.messaging.unlimited') : formatMicroUsd(limit)}
-            <div className={styles.muted}>
-              {t('tenants.messaging.available_today', {
-                amount: formatMicroUsd(getAvailableSmsSpend(wallet)),
-              })}
-              {' · '}
-              {t('tenants.messaging.reset', { time: formatResetTime(wallet.usageDate) })}
-            </div>
-          </div>
+          <strong className={styles.balance}>{formatMicroUsd(wallet.paidBalanceMicroUsd)}</strong>
           {isEditable && (
             <Button
-              type="text"
-              title="tenants.messaging.edit_limit"
+              type="primary"
+              title="tenants.messaging.top_up"
               onClick={() => {
-                setDialog('limit');
+                setDialog('top-up');
               }}
             />
           )}
         </div>
+      </FormField>
+      {isEligible && (
+        <FormField title="tenants.messaging.sms_today">
+          <div className={styles.creditRow}>
+            <div>
+              {formatMicroUsd(wallet.smsDailySpendMicroUsd)} /{' '}
+              {limit === null ? t('tenants.messaging.unlimited') : formatMicroUsd(limit)}
+              <div className={styles.muted}>
+                {t('tenants.messaging.available_today', {
+                  amount: formatMicroUsd(getAvailableSmsSpend(wallet)),
+                })}
+                {' · '}
+                {t('tenants.messaging.reset', { time: formatResetTime(wallet.usageDate) })}
+              </div>
+            </div>
+            {isEditable && (
+              <Button
+                type="text"
+                size="small"
+                title="tenants.messaging.edit_limit"
+                onClick={() => {
+                  setDialog('limit');
+                }}
+              />
+            )}
+          </div>
+        </FormField>
       )}
       {dialog === 'top-up' && isEditable && (
         <TopUp
