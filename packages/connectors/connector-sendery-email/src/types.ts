@@ -21,6 +21,7 @@ const templateGuard = z.object({
 
 export const senderyEmailConfigGuard = z.object({
   apiKey: nonEmptyString,
+  supportedLocales: z.string().optional(),
   templates: z
     .array(templateGuard)
     .refine(
@@ -37,4 +38,8 @@ export type SenderyEmailConfig = z.infer<typeof senderyEmailConfigGuard>;
 export const senderyEmailResponseGuard = z.object({
   id: z.string().min(1),
   status: z.string().min(1),
+});
+
+export const senderyCapacityErrorGuard = z.object({
+  code: z.literal('email_capacity_exceeded'),
 });

@@ -19,7 +19,11 @@ import {
 } from '@logto/connector-kit';
 
 import { defaultMetadata, defaultTimeout, endpoint } from './constant.js';
-import { senderyEmailConfigGuard, senderyEmailResponseGuard } from './types.js';
+import {
+  senderyCapacityErrorGuard,
+  senderyEmailConfigGuard,
+  senderyEmailResponseGuard,
+} from './types.js';
 
 const toConnectorError = (error: unknown): ConnectorError => {
   if (error instanceof ConnectorError) {
@@ -35,7 +39,11 @@ const toConnectorError = (error: unknown): ConnectorError => {
       });
     }
     if (statusCode === 429) {
-      return new ConnectorError(ConnectorErrorCodes.RateLimitExceeded);
+      return new ConnectorError(
+        senderyCapacityErrorGuard.safeParse(error.response.body).success
+          ? ConnectorErrorCodes.UsageLimitExceeded
+          : ConnectorErrorCodes.RateLimitExceeded
+      );
     }
     return new ConnectorError(ConnectorErrorCodes.General, { statusCode });
   }
@@ -80,26 +88,32 @@ const sendMessage =
       throw new ConnectorError(ConnectorErrorCodes.TemplateNotFound);
     }
 
+    const { locale } = payload;
+    const useLocale =
+      locale &&
+      config.supportedLocales
+        ?.split(',')
+        .some((tag) => tag.trim().toLowerCase() === locale.toLowerCase());
+
     try {
-      const response = await got
-        .post(endpoint, {
-          headers: {
-            authorization: `Bearer ${config.apiKey}`,
-            accept: 'application/json',
-            'idempotency-key': randomUUID(),
-          },
-          json: {
-            to,
-            template: template.template,
-            data: getTemplateData(payload),
-            ...(payload.locale && { locale: payload.locale }),
-          },
-          timeout: { request: defaultTimeout },
-          retry: { limit: 0 },
-          followRedirect: false,
-        })
-        .json<unknown>();
-      const result = senderyEmailResponseGuard.safeParse(response);
+      const response = await got.post(endpoint, {
+        headers: {
+          authorization: `Bearer ${config.apiKey}`,
+          accept: 'application/json',
+          'idempotency-key': randomUUID(),
+        },
+        json: {
+          to,
+          template: template.template,
+          data: getTemplateData(payload),
+          ...(useLocale && { locale }),
+        },
+        responseType: 'json',
+        timeout: { request: defaultTimeout },
+        retry: { limit: 0 },
+        followRedirect: false,
+      });
+      const result = senderyEmailResponseGuard.safeParse(response.body);
 
       if (!result.success) {
         throw new ConnectorError(ConnectorErrorCodes.InvalidResponse);

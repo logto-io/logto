@@ -1,6 +1,11 @@
 import nock from 'nock';
 
-import { ConnectorErrorCodes, ConnectorType, TemplateType } from '@logto/connector-kit';
+import {
+  ConnectorConfigFormItemType,
+  ConnectorErrorCodes,
+  ConnectorType,
+  TemplateType,
+} from '@logto/connector-kit';
 
 import { defaultMetadata } from './constant.js';
 import createConnector from './index.js';
@@ -60,6 +65,16 @@ describe('Sendery email connector', () => {
     );
   });
 
+  it('offers one optional language list for all templates', () => {
+    expect(defaultMetadata.formItems).toContainEqual(
+      expect.objectContaining({
+        key: 'supportedLocales',
+        type: ConnectorConfigFormItemType.Text,
+        required: false,
+      })
+    );
+  });
+
   it.each(mockedConfig.templates)('sends the $usageType template and payload', async (template) => {
     request()
       .post('/api/v1/emails', {
@@ -84,6 +99,7 @@ describe('Sendery email connector', () => {
   });
 
   it('sends flat template variables for a localized verification email', async () => {
+    getConfig.mockResolvedValue({ ...mockedConfig, supportedLocales: 'en, fr, ja' });
     const payload = {
       code: '054321',
       locale: 'fr',
@@ -111,6 +127,44 @@ describe('Sendery email connector', () => {
       .reply(202, receipt);
 
     await connector.sendMessage({ ...message, payload });
+  });
+
+  it.each([
+    { supportedLocales: undefined, locale: 'fr' },
+    { supportedLocales: '', locale: 'fr' },
+    { supportedLocales: '  ', locale: 'fr' },
+    { supportedLocales: 'en, fr', locale: undefined },
+    { supportedLocales: 'en, fr', locale: '' },
+    { supportedLocales: 'en, fr', locale: 'fr-CA' },
+    { supportedLocales: 'en, fr-CA', locale: 'fr' },
+  ])(
+    'uses the template default for $locale with list "$supportedLocales"',
+    async ({ supportedLocales, locale }) => {
+      getConfig.mockResolvedValue({ ...mockedConfig, supportedLocales });
+      const payload = { ...message.payload, ...(locale !== undefined && { locale }) };
+      request()
+        .post('/api/v1/emails', { to: recipient, template: 'sign-in', data: payload })
+        .reply(202, receipt);
+
+      await connector.sendMessage({ ...message, payload });
+    }
+  );
+
+  it('matches complete language tags case-insensitively across templates', async () => {
+    const payload = { ...message.payload, locale: 'zh-Hant-TW' };
+    request()
+      .post('/api/v1/emails', {
+        to: recipient,
+        template: 'verification',
+        data: payload,
+        locale: payload.locale,
+      })
+      .reply(202, receipt);
+
+    await connector.sendMessage(
+      { ...message, type: TemplateType.MfaVerification, payload },
+      { ...mockedConfig, supportedLocales: 'sw, ZH-hant-tw , ar' }
+    );
   });
 
   it('preserves explicit scalar variables and omits unsupported context', async () => {
@@ -197,6 +251,7 @@ describe('Sendery email connector', () => {
     {},
     { ...mockedConfig, apiKey: '' },
     { ...mockedConfig, apiKey: '   ' },
+    { ...mockedConfig, supportedLocales: 123 },
     { ...mockedConfig, templates: [] },
     { ...mockedConfig, templates: mockedConfig.templates.slice(1) },
     {
@@ -221,6 +276,26 @@ describe('Sendery email connector', () => {
       },
     });
     await expect(result).rejects.not.toThrow('private-response-content');
+  });
+
+  it.each([
+    ['email_capacity_exceeded', ConnectorErrorCodes.UsageLimitExceeded],
+    ['rate_limited', ConnectorErrorCodes.RateLimitExceeded],
+    ['unknown', ConnectorErrorCodes.RateLimitExceeded],
+  ])('maps HTTP 429 with code %s without exposing the response', async (code, expected) => {
+    request().post('/api/v1/emails').reply(429, { code, message: 'private-response-content' });
+
+    const result = connector.sendMessage(message);
+    await expect(result).rejects.toMatchObject({ code: expected });
+    await expect(result).rejects.not.toThrow('private-response-content');
+  });
+
+  it('treats a non-JSON 429 as a rate limit', async () => {
+    request().post('/api/v1/emails').reply(429, 'email_capacity_exceeded');
+
+    await expect(connector.sendMessage(message)).rejects.toMatchObject({
+      code: ConnectorErrorCodes.RateLimitExceeded,
+    });
   });
 
   it.each([

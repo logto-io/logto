@@ -27,6 +27,15 @@ export const defaultMetadata: ConnectorMetadata = {
       placeholder: '<your-sendery-project-api-key>',
     },
     {
+      key: 'supportedLocales',
+      label: 'Supported languages',
+      type: ConnectorConfigFormItemType.Text,
+      required: false,
+      placeholder: 'en, fr-CA, ja',
+      description:
+        'Enter comma-separated language tags published for every template. Leave blank to use each template’s default language.',
+    },
+    {
       key: 'templates',
       label: 'Templates',
       type: ConnectorConfigFormItemType.Json,

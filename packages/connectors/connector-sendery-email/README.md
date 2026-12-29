@@ -15,6 +15,7 @@ Templates, subjects, sender details, and translations are managed in Sendery. Th
 Select **Sendery Email** under **Connectors → Email and SMS connectors** and enter:
 
 - **Project API Key**: the key for the Sendery project containing your templates.
+- **Supported languages** (optional) accepts comma-separated language tags published for every configured template, such as `en, fr-CA, ja`. Leave it blank to use each template’s default language.
 - **Templates**: mappings from Logto usage types to published Sendery template keys. Replace the example keys with your own.
 
 For example:
@@ -33,7 +34,7 @@ For example:
 
 Use `{{ code }}` for verification codes and `{{ link }}` for invitation links. When available, you can also use `{{ application_name }}`, `{{ user_name }}`, `{{ organization_name }}`, and `{{ inviter_name }}`. Top-level text, numbers, booleans, and null values pass through unchanged and take precedence over these names. Objects and arrays are omitted.
 
-When Logto supplies `locale`, it also selects the template language. Publish the corresponding translations in Sendery before using them.
+Logto requests a translation only when the user's language matches a listed tag exactly, ignoring case. For example, `fr-CA` matches `fr-ca`. If only `fr` is listed, Sendery uses the template's default language.
 
 Use Logto's connector test with a Sandbox key first, then test delivery to an address you control with a Live key. A successful API response means the request was accepted; check delivery in Sendery's email activity. Sandbox requests never deliver email and cannot complete a real email-verification flow.
 
