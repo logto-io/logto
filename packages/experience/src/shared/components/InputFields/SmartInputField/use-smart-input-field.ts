@@ -2,7 +2,7 @@ import { SignInIdentifier } from '@logto/schemas';
 import { useState, useCallback, useMemo } from 'react';
 import type { ChangeEventHandler } from 'react';
 
-import { getDefaultCountryCallingCode } from '@/utils/country-code';
+import { getDefaultCountryCallingCode, isAllowedCountryCallingCode } from '@/utils/country-code';
 import { parseIdentifierValue, parsePhoneIdentifier } from '@/utils/form';
 
 import { detectIdentifierType } from './utils';
@@ -47,15 +47,26 @@ const useSmartInputField = ({ defaultValue, enabledTypes, allowedCountryCallingC
 
   const [currentType, setCurrentType] = useState(defaultType);
 
-  // A parsed prefill or pasted international number keeps its own calling code even when it is
-  // outside the allowlist, so the user can see what was entered; the consuming form validates the
-  // value before sending. The allowlist-aware default is only used when there is no parsed country
-  // code to display.
-  const [countryCode, setCountryCode] = useState<string>(
-    defaultCountryCode ?? getDefaultCountryCallingCode(allowedCountryCallingCodes)
-  );
+  const initialValue = useMemo(() => {
+    const allowedDefaultCountryCode = getDefaultCountryCallingCode(allowedCountryCallingCodes);
+    // Do not prefill a number that cannot receive codes; fall back to the allowlist-aware default
+    // and an empty input. Manually pasted international numbers still keep their own calling code
+    // while displayed and are rejected by form validation.
+    const shouldUseParsedDefault =
+      !defaultCountryCode ||
+      isAllowedCountryCallingCode(defaultCountryCode, allowedCountryCallingCodes);
 
-  const [inputValue, setInputValue] = useState<string>(defaultInputValue ?? '');
+    return {
+      countryCode: shouldUseParsedDefault
+        ? (defaultCountryCode ?? allowedDefaultCountryCode)
+        : allowedDefaultCountryCode,
+      inputValue: shouldUseParsedDefault ? (defaultInputValue ?? '') : '',
+    };
+  }, [allowedCountryCallingCodes, defaultCountryCode, defaultInputValue]);
+
+  const [countryCode, setCountryCode] = useState<string>(initialValue.countryCode);
+
+  const [inputValue, setInputValue] = useState<string>(initialValue.inputValue);
 
   const detectInputType = useCallback(
     (value: string) => detectIdentifierType({ value, enabledTypeSet, currentType }),

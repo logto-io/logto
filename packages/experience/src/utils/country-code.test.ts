@@ -5,6 +5,7 @@ import {
   getDefaultCountryCode,
   getDefaultCountryCallingCode,
   getCountryList,
+  isAllowedCountryCallingCode,
   formatPhoneNumberWithCountryCallingCode,
 } from './country-code';
 
@@ -143,6 +144,14 @@ describe('country-code', () => {
     expect(getCountryList([])).toEqual(getCountryList());
     expect(getCountryList(['999'])).toEqual(getCountryList());
     expect(getDefaultCountryCallingCode(['999'])).toBe('1');
+  });
+
+  it('checks whether a calling code is allowed', () => {
+    expect(isAllowedCountryCallingCode('86', ['86'])).toBe(true);
+    expect(isAllowedCountryCallingCode('1', ['86'])).toBe(false);
+    expect(isAllowedCountryCallingCode('1')).toBe(true);
+    expect(isAllowedCountryCallingCode('1', [])).toBe(true);
+    expect(isAllowedCountryCallingCode('1', ['999'])).toBe(true);
   });
 
   it.each([

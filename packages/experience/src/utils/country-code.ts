@@ -65,6 +65,15 @@ const getValidAllowedCallingCodes = (allowedCountryCallingCodes?: readonly strin
   return [...new Set(allowedCountryCallingCodes.filter((code) => isKnownCountryCallingCode(code)))];
 };
 
+export const isAllowedCountryCallingCode = (
+  countryCallingCode: string,
+  allowedCountryCallingCodes?: readonly string[]
+) => {
+  const allowedCallingCodes = getValidAllowedCallingCodes(allowedCountryCallingCodes);
+
+  return allowedCallingCodes.length === 0 || allowedCallingCodes.includes(countryCallingCode);
+};
+
 export const getDefaultCountryCode = (
   allowedCountryCallingCodes?: readonly string[]
 ): CountryCode => {

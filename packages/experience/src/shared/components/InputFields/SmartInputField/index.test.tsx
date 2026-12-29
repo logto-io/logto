@@ -192,7 +192,7 @@ describe('SmartInputField Component', () => {
       });
     });
 
-    test('keeps a prefilled disallowed code visible in the input', () => {
+    test('drops a prefilled disallowed code and uses the allowed default', () => {
       const { container, getByText } = renderInputField({
         defaultValue: '+14155550100',
         enabledTypes: [SignInIdentifier.Phone],
@@ -201,11 +201,28 @@ describe('SmartInputField Component', () => {
       const input = container.querySelector('input');
       assert(input, new Error('input should not be null'));
 
-      expect(getByText('+1')).not.toBeNull();
-      expect(input.value).toBe('4155550100');
+      expect(getByText('+86')).not.toBeNull();
+      expect(input.value).toBe('');
       expect(onChange).toHaveBeenLastCalledWith({
         type: SignInIdentifier.Phone,
-        value: '14155550100',
+        value: '',
+      });
+    });
+
+    test('keeps a prefilled allowed phone', () => {
+      const { container, getByText } = renderInputField({
+        defaultValue: '+8613800138000',
+        enabledTypes: [SignInIdentifier.Phone],
+        allowedCountryCallingCodes: ['86'],
+      });
+      const input = container.querySelector('input');
+      assert(input, new Error('input should not be null'));
+
+      expect(getByText('+86')).not.toBeNull();
+      expect(input.value).toBe('13800138000');
+      expect(onChange).toHaveBeenLastCalledWith({
+        type: SignInIdentifier.Phone,
+        value: '8613800138000',
       });
     });
 
