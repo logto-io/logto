@@ -83,9 +83,19 @@ const useSmartInputField = ({ defaultValue, enabledTypes, allowedCountryCallingC
     [currentType]
   );
 
+  const resetCountryCodeIfDisallowed = useCallback(() => {
+    if (!isAllowedCountryCallingCode(countryCode, allowedCountryCallingCodes)) {
+      setCountryCode(getDefaultCountryCallingCode(allowedCountryCallingCodes));
+    }
+  }, [allowedCountryCallingCodes, countryCode]);
+
   const onInputValueChange = useCallback<ChangeEventHandler<HTMLInputElement>>(
     ({ target: { value } }) => {
       const trimValue = value.trim();
+
+      if (!trimValue) {
+        resetCountryCodeIfDisallowed();
+      }
 
       if (enabledTypeSet.has(SignInIdentifier.Phone) && trimValue.startsWith('+')) {
         const phoneIdentifier = parsePhoneIdentifier(trimValue);
@@ -115,13 +125,14 @@ const useSmartInputField = ({ defaultValue, enabledTypes, allowedCountryCallingC
       const type = detectInputType(trimValue);
       setCurrentType(type);
     },
-    [detectInputType, enabledTypeSet]
+    [detectInputType, enabledTypeSet, resetCountryCodeIfDisallowed]
   );
 
   const onInputValueClear = useCallback(() => {
     setInputValue('');
     setCurrentType(enabledTypeSet.size === 1 ? defaultType : undefined);
-  }, [defaultType, enabledTypeSet.size]);
+    resetCountryCodeIfDisallowed();
+  }, [defaultType, enabledTypeSet.size, resetCountryCodeIfDisallowed]);
 
   return {
     countryCode,

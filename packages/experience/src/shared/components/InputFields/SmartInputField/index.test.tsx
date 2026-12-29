@@ -226,6 +226,66 @@ describe('SmartInputField Component', () => {
       });
     });
 
+    test('resets a pasted disallowed code to the allowed default when cleared', () => {
+      const { container, getByRole, getByText, queryByText } = renderInputField({
+        enabledTypes: [SignInIdentifier.Phone],
+        allowedCountryCallingCodes: ['86'],
+      });
+      const input = container.querySelector('input');
+      assert(input, new Error('input should not be null'));
+
+      fireEvent.change(input, { target: { value: '+14155550100' } });
+      expect(getByText('+1')).not.toBeNull();
+
+      fireEvent.click(getByRole('button', { name: 'action.clear' }));
+
+      expect(getByText('+86')).not.toBeNull();
+      expect(queryByText('+1')).toBeNull();
+      expect(input.value).toBe('');
+      expect(onChange).toHaveBeenLastCalledWith({
+        type: SignInIdentifier.Phone,
+        value: '',
+      });
+    });
+
+    test('resets a pasted disallowed code when the input is emptied manually', () => {
+      const { container, getByText } = renderInputField({
+        enabledTypes: [SignInIdentifier.Phone],
+        allowedCountryCallingCodes: ['86'],
+      });
+      const input = container.querySelector('input');
+      assert(input, new Error('input should not be null'));
+
+      fireEvent.change(input, { target: { value: '+14155550100' } });
+      expect(getByText('+1')).not.toBeNull();
+
+      fireEvent.change(input, { target: { value: '' } });
+
+      expect(getByText('+86')).not.toBeNull();
+      expect(input.value).toBe('');
+      expect(onChange).toHaveBeenLastCalledWith({
+        type: SignInIdentifier.Phone,
+        value: '',
+      });
+    });
+
+    test('keeps an allowed country code when clearing the input', () => {
+      const { container, getByRole, getByText } = renderInputField({
+        enabledTypes: [SignInIdentifier.Phone],
+        allowedCountryCallingCodes: ['86', '852'],
+      });
+      const input = container.querySelector('input');
+      assert(input, new Error('input should not be null'));
+
+      fireEvent.change(input, { target: { value: '+85291234567' } });
+      expect(getByText('+852')).not.toBeNull();
+
+      fireEvent.click(getByRole('button', { name: 'action.clear' }));
+
+      expect(getByText('+852')).not.toBeNull();
+      expect(input.value).toBe('');
+    });
+
     test('clears the input from the named clear button', () => {
       const { container, getByRole } = renderInputField({
         enabledTypes: [SignInIdentifier.Username],
