@@ -33,6 +33,13 @@ describe('licensePayloadGuard', () => {
     expect(licensePayloadGuard.parse(validPayload)).toEqual(validPayload);
   });
 
+  it('keeps SMS locked for older keys until a refreshed key grants it', () => {
+    const { quota } = licensePayloadGuard.parse(validPayload);
+    expect(resolveLicenseQuota(quota).hostedSms).toBe(false);
+    const refreshed = licensePayloadGuard.parse({ ...validPayload, quota: { hostedSms: true } });
+    expect(resolveLicenseQuota(refreshed.quota).hostedSms).toBe(true);
+  });
+
   it('parses a non-production Enterprise license payload', () => {
     const payload = {
       ...validPayload,
@@ -112,6 +119,7 @@ describe('ossDefaultQuota', () => {
       consoleCollaboration: false,
       mandatoryMfa: false,
       hostedEmail: false,
+      hostedSms: false,
       samlApplicationsLimit: 3,
     });
   });
@@ -130,6 +138,7 @@ describe('resolveLicenseQuota', () => {
       consoleCollaboration: true,
       mandatoryMfa: true,
       hostedEmail: false,
+      hostedSms: false,
       samlApplicationsLimit: null,
     });
   });

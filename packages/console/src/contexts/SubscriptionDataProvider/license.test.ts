@@ -80,6 +80,7 @@ describe('getEffectiveLicenseQuota', () => {
       consoleCollaboration: true,
       mandatoryMfa: true,
       hostedEmail: false,
+      hostedSms: true,
       samlApplicationsLimit: null,
     },
   };
@@ -97,6 +98,7 @@ describe('getEffectiveLicenseQuota', () => {
       consoleCollaboration: false,
       mandatoryMfa: false,
       hostedEmail: false,
+      hostedSms: false,
       samlApplicationsLimit: 3,
     });
     expect(fullLicense.quota.bringYourUi).toBe(true);

@@ -53,14 +53,10 @@ export type LicenseQuota = {
   consoleCollaboration: boolean;
   /** Whether self-hosted Console members may be required to configure MFA. */
   mandatoryMfa: boolean;
-  /**
-   * Whether Logto's hosted email service may be used.
-   *
-   * Always `false` for {@link ReservedPlanId.SelfHostedPro}. The Enterprise offering is deferred,
-   * so the flag is carried from the first signed key onwards and simply never set, which keeps the
-   * signed shape stable when Enterprise ships.
-   */
+  /** Whether Logto's hosted email service may be used. */
   hostedEmail: boolean;
+  /** Whether Logto's hosted SMS service may be used. */
+  hostedSms: boolean;
   /** How many SAML applications the instance may create. `null` means unlimited. */
   samlApplicationsLimit: number | null;
 };
@@ -72,6 +68,7 @@ export const licenseQuotaGuard = z.object({
   consoleCollaboration: z.boolean(),
   mandatoryMfa: z.boolean(),
   hostedEmail: z.boolean(),
+  hostedSms: z.boolean(),
   samlApplicationsLimit: z.number().int().nonnegative().nullable(),
 }) satisfies ToZodObject<LicenseQuota>;
 
@@ -269,6 +266,7 @@ export const ossDefaultQuota = Object.freeze({
   consoleCollaboration: false,
   mandatoryMfa: false,
   hostedEmail: false,
+  hostedSms: false,
   samlApplicationsLimit: 3,
 } satisfies LicenseQuota);
 
@@ -287,6 +285,7 @@ export const resolveLicenseQuota = (overrides: LicenseQuotaOverrides = {}): Lice
   consoleCollaboration: overrides.consoleCollaboration ?? ossDefaultQuota.consoleCollaboration,
   mandatoryMfa: overrides.mandatoryMfa ?? ossDefaultQuota.mandatoryMfa,
   hostedEmail: overrides.hostedEmail ?? ossDefaultQuota.hostedEmail,
+  hostedSms: overrides.hostedSms ?? ossDefaultQuota.hostedSms,
   samlApplicationsLimit:
     overrides.samlApplicationsLimit === undefined
       ? ossDefaultQuota.samlApplicationsLimit
