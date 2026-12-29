@@ -42,9 +42,13 @@ export const sendVerificationCodeToIdentifier = async (
   log.append(identifier);
 
   const verificationCode = await createPasscode(jti, messageType, identifier);
-  const { dbEntry } = await sendPasscode(verificationCode, { locale, ...messageContext, ip });
+  const { dbEntry, isTestIdentifier } = await sendPasscode(verificationCode, {
+    locale,
+    ...messageContext,
+    ip,
+  });
 
-  log.append({ connectorId: dbEntry.id });
+  log.append({ connectorId: dbEntry.id, ...(isTestIdentifier && { isTestIdentifier }) });
 };
 
 export const verifyIdentifierByVerificationCode = async (

@@ -28,6 +28,7 @@ import demoAppsRoutes from './demo-apps.js';
 import idTokenRoutes from './id-token.js';
 import logtoConfigJwtCustomizerRoutes from './jwt-customizer.js';
 import oidcConformanceRoutes from './oidc-conformance.js';
+import testIdentifiersRoutes from './test-identifiers.js';
 
 /**
  * Provide a simple API router key type and DB config key mapping
@@ -242,4 +243,9 @@ export default function logtoConfigRoutes<T extends ManagementApiRouter>(
   oidcConformanceRoutes(router, tenant);
   logtoConfigActionRoutes(router, tenant);
   logtoConfigCimdRoutes(router, tenant);
+
+  // Test identifiers
+  if (EnvSet.values.isDevFeaturesEnabled) {
+    testIdentifiersRoutes(router, tenant);
+  }
 }

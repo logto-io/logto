@@ -7,6 +7,7 @@ const security = {
     password_policy: 'Parola politikası',
     blocklist: 'Engellenen liste',
     general: 'Genel',
+    test_identifiers: 'Test tanımlayıcıları',
   },
   bot_protection: {
     title: 'Bot Koruması',
@@ -163,6 +164,19 @@ const security = {
     },
   },
 
+  test_identifiers: {
+    description:
+      'Belirli e-posta adresleri ve telefon numaraları için sabit bir doğrulama kodu belirleyin; örneğin uygulama mağazası incelemecileri ve otomatik testler için. Logto bu alıcılara mesaj göndermez. Sabit kodlar MFA için kabul edilmez.',
+    warning:
+      'Kodu bilen herkes eşleşen hesapta oturum açabilir. Yalnızca test için oluşturulmuş hesapların tanımlayıcılarını ekleyin ve artık gerekmediğinde kaldırın.',
+    identifier: 'E-posta adresi veya ülke koduyla telefon numarası',
+    code: '6 haneli kod',
+    expires_at: 'Son kullanma tarihi (isteğe bağlı)',
+    add: 'Test tanımlayıcısı ekle',
+    identifier_error: 'Geçerli bir e-posta adresi veya telefon numarası girin.',
+    duplicate_error: 'Bu tanımlayıcı zaten eklendi.',
+    code_error: 'Kod 6 rakamdan oluşmalıdır.',
+  },
   sentinel_policy: {
     card_title: 'Kimlik kilitleme',
     card_description:

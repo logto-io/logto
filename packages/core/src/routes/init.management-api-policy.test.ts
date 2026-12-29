@@ -56,6 +56,7 @@ const readScopeNonGetAllowlist = new Set<string>(['POST /sign-in-exp/default/che
 
 // Credential retrieval requires full Management API access even though it uses GET.
 const allOnlyGetAllowlist = new Set<string>([
+  'GET /configs/test-identifiers',
   'GET /users/:userId/social-connectors/:connectorId/access-token',
 ]);
 

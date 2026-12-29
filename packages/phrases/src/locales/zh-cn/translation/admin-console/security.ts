@@ -7,6 +7,7 @@ const security = {
     password_policy: '密码策略',
     blocklist: '阻止列表',
     general: '常规',
+    test_identifiers: '测试标识符',
   },
   bot_protection: {
     title: '机器人保护',
@@ -150,6 +151,19 @@ const security = {
     },
   },
 
+  test_identifiers: {
+    description:
+      '为特定的邮箱地址和手机号码设置固定验证码，例如用于应用商店审核人员和自动化测试。Logto 不会向其发送消息。固定验证码不能用于 MFA。',
+    warning:
+      '任何知道验证码的人都可以登录对应的账户。请仅添加为测试而创建的账户的标识符，并在不再需要时将其移除。',
+    identifier: '邮箱地址或带国家/地区代码的手机号码',
+    code: '6 位验证码',
+    expires_at: '过期日期（可选）',
+    add: '添加测试标识符',
+    identifier_error: '请输入有效的邮箱地址或手机号码。',
+    duplicate_error: '该标识符已添加。',
+    code_error: '验证码必须为 6 位数字。',
+  },
   sentinel_policy: {
     card_title: '标识符锁定',
     card_description:

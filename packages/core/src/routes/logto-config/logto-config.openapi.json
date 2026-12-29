@@ -700,6 +700,66 @@
           }
         }
       }
+    },
+    "/api/configs/test-identifiers": {
+      "get": {
+        "tags": ["Dev feature"],
+        "summary": "Get test identifiers",
+        "description": "Get the emails and phone numbers that use a fixed verification code. The response contains the codes, so this endpoint requires full Management API access.",
+        "responses": {
+          "200": {
+            "description": "The test identifiers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "identifiers": {
+                      "description": "The test identifiers. Each item has either an `email` or a `phone`, a six-digit `code`, and an optional `expiresAt` (Unix time in milliseconds) after which the fixed code is no longer used."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": ["Dev feature"],
+        "summary": "Replace test identifiers",
+        "description": "Replace all emails and phone numbers that use a fixed verification code. No message is sent to a test identifier. Anyone who knows the code can sign in to the matching account, so only use identifiers of accounts created for testing. Fixed codes only work for sign-in, registration, and password reset, and are not accepted for MFA. Provide an empty list to remove all test identifiers.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "identifiers": {
+                    "description": "The test identifiers, 100 at most. Each item has either an `email` or a `phone`, a six-digit `code`, and an optional `expiresAt` (Unix time in milliseconds) after which the fixed code is no longer used."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated test identifiers.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "identifiers": {
+                      "description": "The test identifiers. Each item has either an `email` or a `phone`, a six-digit `code`, and an optional `expiresAt` (Unix time in milliseconds) after which the fixed code is no longer used."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The list contains the same email or phone number more than once."
+          }
+        }
+      }
     }
   }
 }

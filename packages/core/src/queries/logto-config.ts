@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- all queries of the `logto_configs` table are in one place */
 import {
   type actionConfigGuard,
   type jwtCustomizerConfigGuard,
@@ -23,6 +24,8 @@ import {
   signingKeyRotationStateGuard,
   type SigningKeyRotationState,
   messageRateLimitOverrideGuard,
+  type TestIdentifiersConfig,
+  testIdentifiersConfigGuard,
 } from '@logto/schemas';
 import type { CommonQueryMethods } from '@silverhand/slonik';
 import { sql } from '@silverhand/slonik';
@@ -303,6 +306,20 @@ export const createLogtoConfigQueries = (
         returning *
     `);
 
+  // Not cached, so that a removed identifier stops working immediately and no code is stored in the cache.
+  const getTestIdentifiersConfig = async (): Promise<TestIdentifiersConfig> => {
+    const { rows } = await getRowsByKeys([LogtoTenantConfigKey.TestIdentifiers]);
+
+    return rows[0] ? testIdentifiersConfigGuard.parse(rows[0].value) : { identifiers: [] };
+  };
+
+  const upsertTestIdentifiersConfig = async (value: TestIdentifiersConfig) =>
+    pool.query(sql`
+      insert into ${table} (${fields.key}, ${fields.value})
+        values (${LogtoTenantConfigKey.TestIdentifiers}, ${sql.jsonb(value)})
+        on conflict (${fields.tenantId}, ${fields.key}) do update set ${fields.value} = excluded.${fields.value}
+    `);
+
   // Internal, ops-only per-tenant override of the system message send-rate-limit policy. There is
   // intentionally no upsert counterpart: the key is set by direct DB write only (no API), so the
   // cache picks it up on its next expiry (or tenant restart).
@@ -341,6 +358,9 @@ export const createLogtoConfigQueries = (
     upsertDemoAppsConfig,
     getCimdConfig,
     upsertCimdConfig,
+    getTestIdentifiersConfig,
+    upsertTestIdentifiersConfig,
     getMessageRateLimitOverride,
   };
 };
+/* eslint-enable max-lines */

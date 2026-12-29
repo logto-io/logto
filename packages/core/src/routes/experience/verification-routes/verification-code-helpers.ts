@@ -196,7 +196,7 @@ export const sendCode = async ({
   // The rate guard runs even for suppressed and refused sends: both must still count toward the
   // per-recipient cap, otherwise an unknown recipient never hits 429 while a registered one does —
   // leaking registration status (account enumeration) and defeating the point of suppression.
-  await withMessageRateGuard(
+  const { isTestIdentifier } = await withMessageRateGuard(
     await buildMessageRateGuard(queries),
     {
       ...messageRateLimit,
@@ -206,6 +206,10 @@ export const sendCode = async ({
     },
     send
   );
+
+  if (isTestIdentifier) {
+    log.append({ isTestIdentifier });
+  }
 
   // Save state
   experienceInteraction.setVerificationRecord(codeVerification);

@@ -7,6 +7,7 @@ const security = {
     password_policy: 'Politica password',
     blocklist: 'Lista di blocco',
     general: 'Generale',
+    test_identifiers: 'Identificatori di test',
   },
   bot_protection: {
     title: 'Protezione dei bot',
@@ -167,6 +168,19 @@ const security = {
     },
   },
 
+  test_identifiers: {
+    description:
+      'Imposta un codice di verifica fisso per indirizzi email e numeri di telefono specifici, ad esempio per i revisori degli app store e i test automatici. Logto non invia loro alcun messaggio. I codici fissi non sono accettati per la MFA.',
+    warning:
+      'Chiunque conosca il codice può accedere all’account corrispondente. Aggiungi solo identificatori di account creati per i test e rimuovili quando non servono più.',
+    identifier: 'Indirizzo email o numero di telefono con prefisso internazionale',
+    code: 'Codice a 6 cifre',
+    expires_at: 'Data di scadenza (facoltativa)',
+    add: 'Aggiungi identificatore di test',
+    identifier_error: 'Inserisci un indirizzo email o un numero di telefono valido.',
+    duplicate_error: 'Questo identificatore è già stato aggiunto.',
+    code_error: 'Il codice deve essere di 6 cifre.',
+  },
   sentinel_policy: {
     card_title: 'Blocco identificatore',
     card_description:

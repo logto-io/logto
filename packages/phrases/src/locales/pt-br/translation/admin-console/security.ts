@@ -7,6 +7,7 @@ const security = {
     password_policy: 'Política de senha',
     blocklist: 'Lista de bloqueio',
     general: 'Geral',
+    test_identifiers: 'Identificadores de teste',
   },
   bot_protection: {
     title: 'Proteção contra bots',
@@ -167,6 +168,19 @@ const security = {
     },
   },
 
+  test_identifiers: {
+    description:
+      'Defina um código de verificação fixo para endereços de e-mail e números de telefone específicos, por exemplo, para revisores de lojas de aplicativos e testes automatizados. O Logto não envia mensagens para eles. Códigos fixos não são aceitos para MFA.',
+    warning:
+      'Qualquer pessoa que saiba o código pode entrar na conta correspondente. Adicione apenas identificadores de contas criadas para testes e remova-os quando não forem mais necessários.',
+    identifier: 'E-mail ou número de telefone com código do país',
+    code: 'Código de 6 dígitos',
+    expires_at: 'Data de expiração (opcional)',
+    add: 'Adicionar identificador de teste',
+    identifier_error: 'Insira um endereço de e-mail ou número de telefone válido.',
+    duplicate_error: 'Este identificador já foi adicionado.',
+    code_error: 'O código deve ter 6 dígitos.',
+  },
   sentinel_policy: {
     card_title: 'Bloqueio de identificador',
     card_description:

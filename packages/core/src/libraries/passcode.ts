@@ -27,6 +27,8 @@ import { unknownConsole } from '#src/utils/console.js';
 import { buildAppInsightsTelemetry } from '#src/utils/request.js';
 import { sanitizeError } from '#src/utils/sanitize-error.js';
 
+import { createTestIdentifierLibrary } from './test-identifier.js';
+
 export const passcodeLength = 6;
 const randomCode = customAlphabet('1234567890', passcodeLength);
 
@@ -102,6 +104,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     setPasscodeVerificationReference,
   } = queries.passcodes;
   const { getLogtoConnectors, getMessageConnector } = connectorLibrary;
+  const { findFixedCode } = createTestIdentifierLibrary(queries);
 
   /**
    * Get the limits of a passcode without a verification reference. If the enabled SMS connector is
@@ -189,22 +192,28 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
       await deletePasscodesByIds(passcodes.map(({ id }) => id));
     }
 
-    return insertPasscode({
+    const fixedCode = skipCode
+      ? undefined
+      : await findFixedCode(type, 'email' in payload ? payload.email : payload.phone);
+
+    const passcode = await insertPasscode({
       id: nanoid(),
       interactionJti: jti,
       type,
-      code: skipCode ? null : randomCode(),
+      code: skipCode ? null : (fixedCode ?? randomCode()),
       ...payload,
     });
+
+    return { ...passcode, isTestIdentifier: fixedCode !== undefined };
   };
 
   /**
    *
-   * @param {Passcode} passcode The passcode object being sent.
+   * @param passcode The passcode object being sent, as returned by `createPasscode`. It is not delivered if it has a fixed code.
    * @param {SendPasscodeContextPayload} contextPayload The extra context information for the verification code email template.
    */
   const sendPasscode = async (
-    passcode: Passcode,
+    passcode: Passcode & { isTestIdentifier?: boolean },
     contextPayload?: SendPasscodeContextPayload,
     options: SendPasscodeOptions = {}
   ) => {
@@ -218,6 +227,11 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     const expectType = passcode.phone ? ConnectorType.Sms : ConnectorType.Email;
     const connector = await getMessageConnector(expectType);
     const { dbEntry, metadata } = connector;
+
+    // Keep the local code and skip delivery, even if the connector is managed.
+    if (passcode.isTestIdentifier) {
+      return { dbEntry, metadata, response: undefined, isTestIdentifier: true };
+    }
 
     const { ip, ...payloadContext } = contextPayload ?? {};
     const message = { to: emailOrPhone, type: templateType, ...(ip && { ip }) };
@@ -235,7 +249,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
         return result;
       }, options);
 
-      return { dbEntry, metadata, response };
+      return { dbEntry, metadata, response, isTestIdentifier: false };
     }
 
     if (!('sendMessage' in connector)) {
@@ -250,7 +264,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
       },
     });
 
-    return { dbEntry, metadata, response };
+    return { dbEntry, metadata, response, isTestIdentifier: false };
   };
 
   // eslint-disable-next-line complexity

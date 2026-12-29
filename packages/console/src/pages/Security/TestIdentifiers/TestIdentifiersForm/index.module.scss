@@ -1,0 +1,33 @@
+@use '@/scss/underscore' as _;
+
+.warning {
+  margin-bottom: _.unit(4);
+}
+
+.row {
+  margin-bottom: _.unit(3);
+}
+
+.inputs {
+  display: flex;
+  gap: _.unit(2);
+  align-items: center;
+}
+
+.identifier {
+  flex: 2;
+}
+
+.code {
+  flex: 1;
+}
+
+.expiresAt {
+  flex: 0 0 220px;
+}
+
+.error {
+  font: var(--font-body-2);
+  color: var(--color-error);
+  margin-top: _.unit(1);
+}

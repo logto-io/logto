@@ -35,6 +35,8 @@ export type CodeVerificationRecordData<T extends CodeVerificationType = CodeVeri
    * interaction carries rather than from a client-supplied identifier.
    */
   userId?: string;
+  /** Whether the code was the fixed code of a test identifier. Such a record cannot enroll MFA. */
+  isTestIdentifier?: boolean;
 };
 
 const basicCodeVerificationRecordDataGuard = z.object({
@@ -42,6 +44,7 @@ const basicCodeVerificationRecordDataGuard = z.object({
   templateType: z.nativeEnum(TemplateType),
   verified: z.boolean(),
   userId: z.string().optional(),
+  isTestIdentifier: z.boolean().optional(),
 });
 
 export const emailCodeVerificationRecordDataGuard = basicCodeVerificationRecordDataGuard.extend({

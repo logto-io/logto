@@ -15,6 +15,7 @@ import {
   type OidcSessionConfig,
   type LogtoActionKey,
   type LogtoAction,
+  type TestIdentifiersConfig,
 } from '@logto/schemas';
 
 import { waitFor } from '#src/utils.js';
@@ -153,3 +154,9 @@ export const updateCimdConfig = async (payload: Partial<CimdConfig>) => {
   await waitForTenantCacheInvalidation();
   return cimdConfig;
 };
+
+export const getTestIdentifiersConfig = async () =>
+  authedAdminApi.get('configs/test-identifiers').json<TestIdentifiersConfig>();
+
+export const updateTestIdentifiersConfig = async (payload: TestIdentifiersConfig) =>
+  authedAdminApi.put('configs/test-identifiers', { json: payload }).json<TestIdentifiersConfig>();

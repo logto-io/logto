@@ -7,6 +7,7 @@ const security = {
     password_policy: 'Passwortpolitik',
     blocklist: 'Blockliste',
     general: 'Allgemein',
+    test_identifiers: 'Test-Identifikatoren',
   },
   bot_protection: {
     title: 'Bot-Schutz',
@@ -167,6 +168,19 @@ const security = {
     },
   },
 
+  test_identifiers: {
+    description:
+      'Legen Sie einen festen Verifizierungscode für bestimmte E-Mail-Adressen und Telefonnummern fest, zum Beispiel für App-Store-Prüfer und automatisierte Tests. Logto sendet keine Nachricht an sie. Feste Codes werden für MFA nicht akzeptiert.',
+    warning:
+      'Jeder, der den Code kennt, kann sich beim zugehörigen Konto anmelden. Fügen Sie nur Identifikatoren von Konten hinzu, die zum Testen erstellt wurden, und entfernen Sie sie, wenn sie nicht mehr benötigt werden.',
+    identifier: 'E-Mail-Adresse oder Telefonnummer mit Ländervorwahl',
+    code: '6-stelliger Code',
+    expires_at: 'Ablaufdatum (optional)',
+    add: 'Test-Identifikator hinzufügen',
+    identifier_error: 'Geben Sie eine gültige E-Mail-Adresse oder Telefonnummer ein.',
+    duplicate_error: 'Dieser Identifikator wurde bereits hinzugefügt.',
+    code_error: 'Der Code muss aus 6 Ziffern bestehen.',
+  },
   sentinel_policy: {
     card_title: 'Identifier-Sperre',
     card_description:
