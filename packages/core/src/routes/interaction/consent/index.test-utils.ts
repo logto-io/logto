@@ -252,7 +252,6 @@ export const createConsentRouteTestSetup =
       applications: { userConsentOrganizations, userConsentUsers },
     } = tenant.queries;
     jest.spyOn(orgScopes, 'findAll').mockResolvedValue([2, [orgReadScope, orgWriteScope]]);
-    jest.spyOn(userConsentOrganizations, 'getEntities').mockImplementation(async () => [1, [orgA]]);
 
     const spies = {
       findGrant,
