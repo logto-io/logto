@@ -28,4 +28,4 @@ Users can review and revoke this access themselves in Account Center, and admins
 
 Custom consent pages built on `GET /api/interaction/consent` and `POST /api/interaction/consent` should move to the new format. When the GET response includes `organizationConsent: true`, submit `organizationConsent: true` and `approvedScopes` with every user-level scope and every scope of the selected organization that the page shows, including previously approved ones from `consentedResourceScopes`. The built-in consent page already does this.
 
-Pages that still use the old format keep working for 365 days after this release reaches Logto Cloud production. We will announce the exact date in advance. After that date, users can no longer finish consent on those pages.
+Pages that still use the old format keep working, but the format is deprecated, so move to the new format as soon as you can. We will announce it in advance before we remove support for the old format.
