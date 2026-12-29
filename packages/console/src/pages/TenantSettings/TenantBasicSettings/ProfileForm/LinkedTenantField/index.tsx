@@ -1,13 +1,17 @@
+import { type AdminConsoleKey } from '@logto/phrases';
 import { ReservedPlanId, TenantRole, TenantTag } from '@logto/schemas';
 import { useContext } from 'react';
 import { useController, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { useAuthedCloudApi } from '@/cloud/hooks/use-cloud-api';
+import LearnMore from '@/components/LearnMore';
 import TenantInfo from '@/components/TenantInfo';
+import { logtoCloudDevTenantDataRetention } from '@/consts/external-links';
 import { latestProPlanId } from '@/consts/subscriptions';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import Button from '@/ds-components/Button';
+import DangerousRaw from '@/ds-components/DangerousRaw';
 import DynamicT from '@/ds-components/DynamicT';
 import FormField from '@/ds-components/FormField';
 import Select from '@/ds-components/Select';
@@ -18,6 +22,13 @@ import { trySubmitSafe } from '@/utils/form';
 import { isPaidPlan } from '@/utils/subscription';
 
 import styles from './index.module.scss';
+
+const renderDescription = (key: AdminConsoleKey) => (
+  <DangerousRaw>
+    <DynamicT forKey={key} />
+    <LearnMore href={logtoCloudDevTenantDataRetention} />
+  </DangerousRaw>
+);
 
 function LinkedTenantField() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
@@ -42,17 +53,6 @@ function LinkedTenantField() {
   }
 
   const { linkedTenant, subscription } = currentTenant;
-  const isFreeTenant = subscription.planId === ReservedPlanId.Free;
-  const showSelector =
-    currentTenant.tag === TenantTag.Production &&
-    !currentTenant.isSuspended &&
-    subscription.status !== 'canceled' &&
-    (isFreeTenant || isPaidPlan(subscription.planId, subscription.isEnterprisePlan));
-
-  if (!linkedTenant && !showSelector) {
-    return null;
-  }
-
   const onSubmit = handleSubmit(
     trySubmitSafe(async ({ devTenantId }) => {
       const params = { tenantId: currentTenant.id };
@@ -91,11 +91,11 @@ function LinkedTenantField() {
         title={
           isDevTenant ? 'tenants.linked_tenant.production' : 'tenants.linked_tenant.development'
         }
-        description={
+        description={renderDescription(
           isDevTenant
             ? 'tenants.linked_tenant.dev_description'
             : 'tenants.linked_tenant.description'
-        }
+        )}
       >
         <div className={styles.linked}>
           <TenantInfo
@@ -114,6 +114,30 @@ function LinkedTenantField() {
         </div>
       </FormField>
     );
+  }
+
+  if (isDevTenant) {
+    return (
+      <FormField title="tenants.linked_tenant.production">
+        <div className={styles.unlinked}>
+          {t('tenants.linked_tenant.not_linked')}
+          <div className={styles.description}>
+            {renderDescription('tenants.linked_tenant.unlinked_dev_description')}
+          </div>
+        </div>
+      </FormField>
+    );
+  }
+
+  const isFreeTenant = subscription.planId === ReservedPlanId.Free;
+  const showSelector =
+    currentTenant.tag === TenantTag.Production &&
+    !currentTenant.isSuspended &&
+    subscription.status !== 'canceled' &&
+    (isFreeTenant || isPaidPlan(subscription.planId, subscription.isEnterprisePlan));
+
+  if (!showSelector) {
+    return null;
   }
 
   const candidates = new Map(
@@ -137,7 +161,9 @@ function LinkedTenantField() {
     <FormField
       title="tenants.linked_tenant.development"
       featureTag={{ isVisible: isFreeTenant, plan: latestProPlanId }}
-      description={isFreeTenant ? 'tenants.linked_tenant.free_description' : description}
+      description={renderDescription(
+        isFreeTenant ? 'tenants.linked_tenant.free_description' : description
+      )}
     >
       <div className={styles.row}>
         <Select

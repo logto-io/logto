@@ -191,6 +191,9 @@ const tenants = {
   linked_tenant: {
     development: 'Locataire de développement associé',
     production: 'Locataire de production associé',
+    not_linked: 'Non associé',
+    unlinked_dev_description:
+      'Dans les paramètres de votre locataire Pro ou Enterprise, associez-lui ce locataire en tant que locataire de développement. Vous pourrez ensuite choisir jusqu’à 10 utilisateurs de test à conserver au-delà de 90 jours.',
     placeholder: 'Sélectionner un locataire de développement',
     description:
       'Vous pouvez conserver jusqu’à 10 utilisateurs de test pendant plus de 90 jours dans le locataire de développement associé.',

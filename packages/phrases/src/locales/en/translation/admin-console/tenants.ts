@@ -183,6 +183,9 @@ const tenants = {
   linked_tenant: {
     development: 'Companion development tenant',
     production: 'Linked production tenant',
+    not_linked: 'Not linked',
+    unlinked_dev_description:
+      'In your Pro or Enterprise tenant’s settings, link this tenant as its companion development tenant. You can then choose up to 10 test users to keep beyond 90 days.',
     placeholder: 'Select a development tenant',
     description: 'A companion development tenant can keep up to 10 test users beyond 90 days.',
     dev_description: 'This tenant is linked and can keep up to 10 test users beyond 90 days.',

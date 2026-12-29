@@ -186,6 +186,9 @@ const tenants = {
   linked_tenant: {
     development: '連携する開発テナント',
     production: 'リンクされた本番テナント',
+    not_linked: '未リンク',
+    unlinked_dev_description:
+      'Pro または Enterprise テナントの設定で、このテナントを「連携する開発テナント」としてリンクしてください。リンク後は、90 日を超えて保持するテストユーザーを最大 10 人まで選択できます。',
     placeholder: '開発テナントを選択',
     description:
       '連携した開発テナントでは、最大 10 人のテストユーザーを 90 日を超えて保持できます。',
