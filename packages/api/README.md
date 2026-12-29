@@ -89,6 +89,28 @@ with `tokenRequestTimeout`, and the first one to abort cancels the token request
 `signal` is similarly composed with `requestTimeout` for the Management API request. Timeouts and
 custom cancellation reject the API call instead of returning a response object.
 
+#### Cloudflare Workers
+
+The SDK uses `redirect: "error"` for token requests. For Workers compatibility dates before
+`2026-12-22`, enable the [`fetch_redirect_error` flag](https://developers.cloudflare.com/workers/configuration/compatibility-flags/#reject-redirects-in-fetch).
+
+By default, concurrent calls share one token request when the cache is empty or the token is
+about to expire. If you reuse a client across Worker invocations, set `deduplicateTokenRequests`
+to `false` so cancelling one invocation won't interrupt another invocation's token request.
+
+```ts
+const { apiClient } = createManagementApi({
+  tenantId: env.LOGTO_TENANT_ID,
+  clientId: env.LOGTO_CLIENT_ID,
+  clientSecret: env.LOGTO_CLIENT_SECRET,
+  deduplicateTokenRequests: false,
+});
+```
+
+Each cache miss starts a separate fetch and calls `getTokenRequestSignal` independently if provided.
+The first successful fetch fills the cache. Later calls reuse the cached token until it needs
+refreshing.
+
 #### Token refresh
 
 After a Management API request returns `401`, the next request fetches a new token. If the replacement
