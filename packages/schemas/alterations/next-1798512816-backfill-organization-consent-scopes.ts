@@ -4,7 +4,11 @@ import type { AlterationScript } from '../lib/types/alteration.js';
 
 const alteration: AlterationScript = {
   up: async (connection) => {
-    await connection.query(sql`set local statement_timeout = 0`);
+    // Allow the backfill to finish, but don't queue consent traffic behind a long lock wait.
+    await connection.query(sql`
+      set local statement_timeout = 0;
+      set local lock_timeout = '3s';
+    `);
 
     // Re-consent could update a Grant without refreshing the organization's initial snapshot.
     // Rebuild every approval once, including empty lists and missing snapshots.
@@ -60,6 +64,7 @@ const alteration: AlterationScript = {
   down: async (connection) => {
     // Restore the schema only. The previous snapshots cannot be recovered.
     await connection.query(sql`
+      set local lock_timeout = '3s';
       alter table application_user_consent_organizations
         alter column organization_scopes drop not null,
         alter column organization_scopes drop default,
