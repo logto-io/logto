@@ -6,6 +6,7 @@
 "@logto/phrases": minor
 "@logto/phrases-experience": minor
 "@logto/schemas": minor
+"@logto/shared": minor
 ---
 
 ask users to approve third-party app permissions for each organization they share
