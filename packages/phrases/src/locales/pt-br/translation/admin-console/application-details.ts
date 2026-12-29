@@ -191,8 +191,6 @@ const application_details = {
       'Personalize o nome e logotipo da exibição da sua aplicação na tela de consentimento.',
     app_logo: 'Logo do aplicativo',
     app_level_sie: 'Experiência de login ao nível do aplicativo',
-    app_level_sie_switch:
-      'Ative a experiência de login ao nível do aplicativo e configure o branding específico do aplicativo. Se desativado, a experiência de login omnicanal será usada.',
     app_level_sie_switch_with_terms:
       'Ative a experiência de login ao nível do aplicativo para personalizar o branding e os termos deste aplicativo. Se desativado, a experiência de login omnicanal será usada.',
     app_level_sie_no_overrides:

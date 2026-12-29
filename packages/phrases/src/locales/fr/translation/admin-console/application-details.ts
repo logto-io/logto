@@ -191,8 +191,6 @@ const application_details = {
       "Personnalisez le nom d'affichage et le logo de votre application sur l'écran de consentement.",
     app_logo: 'Logo de l’application',
     app_level_sie: 'Expérience de connexion au niveau de l’application',
-    app_level_sie_switch:
-      'Activez l’expérience de connexion au niveau de l’application et configurez le branding spécifique à l’application. Si désactivée, l’expérience de connexion omni sera utilisée.',
     app_level_sie_switch_with_terms:
       'Activez l’expérience de connexion au niveau de l’application pour personnaliser le branding et les conditions de cette application. Si désactivée, l’expérience de connexion omni sera utilisée.',
     app_level_sie_no_overrides:

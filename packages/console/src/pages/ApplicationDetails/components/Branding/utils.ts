@@ -5,7 +5,6 @@ import {
   type PartialColor,
 } from '@logto/schemas';
 
-import { isDevFeaturesEnabled } from '@/consts/env';
 import { removeFalsyValues } from '@/utils/object';
 
 export type ApplicationSignInExperienceForm = ApplicationSignInExperience & {
@@ -37,8 +36,9 @@ export const hasAppLevelOverrides = ({
     ...Object.values(branding ?? {}),
     ...Object.values(color ?? {}),
     customCss,
-    // App-level terms configuration is still in development.
-    ...(isDevFeaturesEnabled ? [termsOfUseUrl, privacyPolicyUrl, agreeToTermsPolicy] : []),
+    termsOfUseUrl,
+    privacyPolicyUrl,
+    agreeToTermsPolicy,
   ].some(Boolean);
 
 /**
@@ -61,11 +61,7 @@ export const formatFormToSubmitData = (
     agreeToTermsPolicy,
     ...rest
   } = data;
-  // App-level terms configuration is still in development.
-  const shouldSubmitTerms = isDevFeaturesEnabled && !isThirdParty;
-  // App-level terms configuration is still in development.
   const shouldInheritTenantColor =
-    isDevFeaturesEnabled &&
     !isThirdParty &&
     inheritedColor !== undefined &&
     color.primaryColor === inheritedColor.primaryColor &&
@@ -78,13 +74,13 @@ export const formatFormToSubmitData = (
           color: shouldInheritTenantColor ? {} : color,
           branding: removeFalsyValues(branding),
           customCss,
-          ...(shouldSubmitTerms && { agreeToTermsPolicy: agreeToTermsPolicy ?? null }),
+          ...(!isThirdParty && { agreeToTermsPolicy: agreeToTermsPolicy ?? null }),
         }
       : {
           color: {},
           branding: {},
           customCss: '',
-          ...(shouldSubmitTerms && {
+          ...(!isThirdParty && {
             termsOfUseUrl: '',
             privacyPolicyUrl: '',
             agreeToTermsPolicy: null,
@@ -101,8 +97,6 @@ export const isMissingAppLevelOverrides = (
   isThirdParty: boolean,
   inheritedColor?: PartialColor
 ): boolean =>
-  // App-level terms configuration is still in development.
-  isDevFeaturesEnabled &&
   !isThirdParty &&
   data.isAppLevelSieEnabled &&
   !hasAppLevelOverrides(formatFormToSubmitData(data, isThirdParty, inheritedColor));
