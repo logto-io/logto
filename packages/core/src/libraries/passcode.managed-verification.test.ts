@@ -1,14 +1,8 @@
 import { defaultConnectorMethods } from '@logto/cli/lib/connector/index.js';
-import {
-  ConnectorError,
-  ConnectorErrorCodes,
-  ConnectorType,
-  TemplateType,
-} from '@logto/connector-kit';
+import { ConnectorType, TemplateType } from '@logto/connector-kit';
 import { type Passcode } from '@logto/schemas';
 
 import { mockConnector, mockMetadata, mockSignInExperience } from '#src/__mocks__/index.js';
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { MockQueries } from '#src/test-utils/tenant.js';
 
@@ -81,17 +75,13 @@ const passcode: Passcode = {
 
 const verify = async () => verifyPasscode('jti', TemplateType.SignIn, code, { phone });
 
-const { isDevFeaturesEnabled } = EnvSet.values;
-
 beforeEach(() => {
-  Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
   findUnconsumedPasscodeByJtiAndType.mockResolvedValue({ ...passcode, createdAt: Date.now() });
   increasePasscodeTryCount.mockResolvedValue(passcode);
   consumePasscode.mockResolvedValue(passcode);
 });
 
 afterEach(() => {
-  Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', isDevFeaturesEnabled);
   jest.clearAllMocks();
 });
 
@@ -136,17 +126,6 @@ describe('sendPasscode with a managed connector', () => {
     await expect(sendPasscode(localPasscode)).rejects.toThrow('outage');
     expect(clearPasscodeCode).toHaveBeenCalledWith(passcode.id);
     expect(setPasscodeVerificationReference).not.toHaveBeenCalled();
-  });
-
-  it('does not send when dev features are disabled', async () => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
-    const connector = createManagedConnector('enabled');
-    getMessageConnector.mockResolvedValueOnce(connector);
-
-    await expect(sendPasscode(localPasscode)).rejects.toMatchError(
-      new ConnectorError(ConnectorErrorCodes.NotImplemented)
-    );
-    expect(connector.managedVerification.send).not.toHaveBeenCalled();
   });
 });
 
@@ -285,12 +264,6 @@ describe('verifyPasscode without a verification reference', () => {
     });
 
     await verifyPasscode('jti', TemplateType.SignIn, code, { email });
-    expect(increasePasscodeTryCount).toHaveBeenCalledWith(passcode.id, tenantMaxRetryAttempts);
-  });
-
-  it('does not look up connectors when dev features are disabled', async () => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
-    await verify();
     expect(getLogtoConnectors).not.toHaveBeenCalled();
     expect(increasePasscodeTryCount).toHaveBeenCalledWith(passcode.id, tenantMaxRetryAttempts);
   });

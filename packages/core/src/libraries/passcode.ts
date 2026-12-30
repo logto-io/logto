@@ -12,7 +12,6 @@ import {
 import { conditional } from '@silverhand/essentials';
 import { customAlphabet, nanoid } from 'nanoid';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import type { ConnectorLibrary } from '#src/libraries/connector.js';
 import { type WithLogContext } from '#src/middleware/koa-audit-log.js';
@@ -110,8 +109,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
    * phone number is registered.
    */
   const getLocalLimits = async ({ phone }: Passcode) => {
-    // Built-in SMS service
-    if (EnvSet.values.isDevFeaturesEnabled && phone) {
+    if (phone) {
       const connectors = await getLogtoConnectors();
       const connector = connectors.find(({ type }) => type === ConnectorType.Sms);
 
@@ -222,8 +220,7 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
     const { ip, ...payloadContext } = contextPayload ?? {};
     const message = { to: emailOrPhone, type: templateType, ...(ip && { ip }) };
 
-    // Built-in SMS service
-    if (EnvSet.values.isDevFeaturesEnabled && 'managedVerification' in connector) {
+    if ('managedVerification' in connector) {
       // Clear the code before sending so a failed send leaves no code that can match.
       await clearPasscodeCode(passcode.id);
 
@@ -236,10 +233,6 @@ export const createPasscodeLibrary = (queries: Queries, connectorLibrary: Connec
       }, options);
 
       return { dbEntry, metadata, response };
-    }
-
-    if (!('sendMessage' in connector)) {
-      throw new ConnectorError(ConnectorErrorCodes.NotImplemented);
     }
 
     const response = await connector.sendMessage({

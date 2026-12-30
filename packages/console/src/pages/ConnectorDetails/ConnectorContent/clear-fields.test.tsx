@@ -59,6 +59,7 @@ const renderConnector = (type: ConnectorType) => {
     metadata: {},
     syncProfile: false,
     enableTokenStorage: false,
+    managedVerificationLimits: null,
     formItems: [
       { key: 'host', label: 'Host', type: ConnectorConfigFormItemType.Text, required: true },
       {

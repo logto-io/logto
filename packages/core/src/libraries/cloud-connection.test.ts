@@ -18,7 +18,6 @@ const { mockEsmWithActual } = createMockUtils(jest);
 const adminEndpoint = 'http://mock.com';
 const cloudEndpoint = 'https://cloud.logto.dev';
 const mockAccessToken = 'mockAccessToken';
-const getIsDevFeaturesEnabled = jest.fn(() => false);
 await mockEsmWithActual('#src/env-set/index.js', () => ({
   EnvSet: {
     get values() {
@@ -26,7 +25,6 @@ await mockEsmWithActual('#src/env-set/index.js', () => ({
 
       return {
         ...values,
-        isDevFeaturesEnabled: getIsDevFeaturesEnabled(),
         adminUrlSet: {
           ...values.adminUrlSet,
           endpoint: new URL(adminEndpoint),
@@ -76,27 +74,7 @@ describe('getAccessToken()', () => {
     expect(cachedToken).toBe(mockAccessToken);
   });
 
-  it('omits send:sms scope when isDevFeaturesEnabled is false', async () => {
-    getIsDevFeaturesEnabled.mockReturnValue(false);
-    const { getAccessToken: getFreshAccessToken } = createCloudConnectionLibrary(logtoConfigs);
-
-    nock(adminEndpoint)
-      .post(
-        '/oidc/token',
-        (body: Record<string, string>) =>
-          typeof body.scope === 'string' && !body.scope.split(' ').includes('send:sms')
-      )
-      .reply(200, {
-        access_token: mockAccessToken,
-        expires_in: 3600,
-        token_type: 'Bearer',
-      });
-
-    await expect(getFreshAccessToken()).resolves.toBe(mockAccessToken);
-  });
-
-  it('includes send:sms scope when isDevFeaturesEnabled is true', async () => {
-    getIsDevFeaturesEnabled.mockReturnValue(true);
+  it('requests the send:sms scope for the Cloud API', async () => {
     const { getAccessToken: getFreshAccessToken } = createCloudConnectionLibrary(logtoConfigs);
 
     nock(adminEndpoint)
@@ -112,7 +90,6 @@ describe('getAccessToken()', () => {
       });
 
     await expect(getFreshAccessToken()).resolves.toBe(mockAccessToken);
-    getIsDevFeaturesEnabled.mockReturnValue(false);
   });
 });
 

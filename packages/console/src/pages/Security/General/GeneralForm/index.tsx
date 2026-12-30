@@ -11,7 +11,6 @@ import { addOnLabels, CombinedAddOnAndFeatureTag } from '@/components/FeatureTag
 import FormCard from '@/components/FormCard';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { sentinel } from '@/consts';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import { latestProPlanId } from '@/consts/subscriptions';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import Button from '@/ds-components/Button';
@@ -44,10 +43,7 @@ function GeneralForm({ formData }: Props) {
     access: { isReadOnly },
   } = useCurrentTenantScopes();
   const { mutateSubscriptionQuotaAndUsages } = useContext(SubscriptionDataContext);
-  // Managed SMS verification
-  const { data: connectors } = useSWR<ConnectorResponse[], RequestError>(
-    isDevFeaturesEnabled && 'api/connectors'
-  );
+  const { data: connectors } = useSWR<ConnectorResponse[], RequestError>('api/connectors');
   const managedSmsLimits = connectors?.find(
     ({ type }) => type === ConnectorType.Sms
   )?.managedVerificationLimits;

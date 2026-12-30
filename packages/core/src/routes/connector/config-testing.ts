@@ -6,8 +6,6 @@ import {
   type ManagedSmsConnector,
   type EmailConnector,
   type ManagedVerification,
-  ConnectorError,
-  ConnectorErrorCodes,
   demoConnectorIds,
   HostedMessagingError,
   serviceConnectorIds,
@@ -18,7 +16,6 @@ import { jsonObjectGuard, ConnectorType } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
 import { string, object } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -31,13 +28,8 @@ const sendTestMessage = async (
   { payload, ...data }: Parameters<ManagedVerification['send']>[0],
   config: unknown
 ) => {
-  // Built-in SMS service
-  if (EnvSet.values.isDevFeaturesEnabled && 'managedVerification' in connector) {
+  if ('managedVerification' in connector) {
     return connector.managedVerification.send({ ...data, payload });
-  }
-
-  if (!('sendMessage' in connector)) {
-    throw new ConnectorError(ConnectorErrorCodes.NotImplemented);
   }
 
   return connector.sendMessage({ ...data, payload: { ...payload, code: '000000' } }, config);

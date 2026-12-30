@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import { useForm, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import Button from '@/ds-components/Button';
 import FormField from '@/ds-components/FormField';
 import TextInput from '@/ds-components/TextInput';
@@ -32,8 +32,7 @@ type FormData = {
 };
 
 function ConnectorTester(props: Props) {
-  // Built-in SMS and prepaid messaging billing.
-  if (isCloud && isDevFeaturesEnabled && props.connectorFactoryId === ServiceConnector.Sms) {
+  if (isCloud && props.connectorFactoryId === ServiceConnector.Sms) {
     return <HostedSmsTester className={props.className} updateUsage={props.updateUsage} />;
   }
 

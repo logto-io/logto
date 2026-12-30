@@ -25,13 +25,11 @@ export const connectorResponseGuard = Connectors.guard
       usage: z.number().optional(),
       /**
        * The verification code limits of a connector that sends and checks codes itself, or `null`
-       * for other connectors. `expirationDuration` is in seconds. Omitted when dev features are
-       * disabled.
+       * for other connectors. `expirationDuration` is in seconds.
        */
       managedVerificationLimits: z
         .object({ expirationDuration: z.number(), maxRetryAttempts: z.number() })
-        .nullable()
-        .optional(),
+        .nullable(),
     })
   );
 
