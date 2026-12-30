@@ -8,6 +8,7 @@
     "got": "^14.0.0",
     "@silverhand/essentials": "^2.9.3",
     "ky": "^1.2.3",
+    "ua-parser-js": "^2.0.3",
     "zod": "3.24.3"
   },
   "main": "./lib/index.js",
@@ -56,6 +57,7 @@
     "@silverhand/ts-config": "^6.1.0",
     "@types/node": "^26.0.0",
     "@types/supertest": "^6.0.2",
+    "@types/ua-parser-js": "^0.7.39",
     "@vitest/coverage-v8": "^4.1.12",
     "eslint": "^8.56.0",
     "lint-staged": "^15.0.2",

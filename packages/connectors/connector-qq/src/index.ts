@@ -14,6 +14,7 @@ import {
   validateConfig,
   ConnectorType,
 } from '@logto/connector-kit';
+import { UAParser } from 'ua-parser-js';
 
 import {
   authorizationEndpoint,
@@ -62,6 +63,16 @@ const authorizationCallbackHandler = async (parameterObject: unknown) => {
   return result.data;
 };
 
+const isMobileDevice = (userAgent?: string): boolean => {
+  if (!userAgent) {
+    return false;
+  }
+
+  const device = new UAParser(userAgent).getDevice();
+
+  return device.type === 'mobile' || device.type === 'tablet';
+};
+
 /**
  * Creates the authorization URI used to redirect the user to the QQ login page.
  *
@@ -71,7 +82,7 @@ const authorizationCallbackHandler = async (parameterObject: unknown) => {
  */
 const getAuthorizationUri =
   (getConfig: GetConnectorConfig): GetAuthorizationUri =>
-  async ({ state, redirectUri, scope: customScope }, setSession) => {
+  async ({ state, redirectUri, scope: customScope, headers }, setSession) => {
     const config = await getConfig(defaultMetadata.id);
     validateConfig(config, qqConfigGuard);
 
@@ -85,6 +96,10 @@ const getAuthorizationUri =
       state,
       scope: customScope ?? scope ?? 'get_user_info',
     });
+
+    if (isMobileDevice(headers.userAgent)) {
+      queryParameters.set('display', 'mobile');
+    }
 
     return `${authorizationEndpoint}?${queryParameters.toString()}`;
   };
