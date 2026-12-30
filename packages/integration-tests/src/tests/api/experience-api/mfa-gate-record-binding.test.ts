@@ -21,7 +21,7 @@ import {
   resetMfaSettings,
 } from '#src/helpers/sign-in-experience.js';
 import { generateNewUserProfile, UserApiTest } from '#src/helpers/user.js';
-import { devFeatureTest, generateEmail } from '#src/utils.js';
+import { generateEmail } from '#src/utils.js';
 
 const domain = 'mfa-gate-record-binding.com';
 
@@ -143,7 +143,7 @@ describe('the MFA exemption of a first-factor record is bound to the account it 
     });
   });
 
-  devFeatureTest.describe('a connector with bypass on replaces one with bypass off', () => {
+  describe('a connector with bypass on replaces one with bypass off', () => {
     const mfaRequired = { code: 'session.mfa.require_mfa_verification', status: 403 };
 
     it.each([{ linked: true }, { linked: false }])(

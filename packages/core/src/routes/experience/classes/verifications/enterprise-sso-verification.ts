@@ -14,7 +14,6 @@ import {
 import { generateStandardId } from '@logto/shared';
 import { conditional } from '@silverhand/essentials';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import {
   assertSsoIdentityMatchesConnector,
@@ -234,12 +233,6 @@ export class EnterpriseSsoVerification
     user: User,
     { enterpriseSsoIdentity }: Pick<InteractionProfile, 'enterpriseSsoIdentity'>
   ): Promise<boolean> {
-    // The enterprise SSO MFA bypass setting is still in development. Without dev features every
-    // connector bypasses MFA.
-    if (!EnvSet.values.isDevFeaturesEnabled) {
-      return true;
-    }
-
     const { bypassMfa } = await this.getConnectorData();
 
     if (!bypassMfa || !this.issuer || !this.enterpriseSsoUserInfo) {

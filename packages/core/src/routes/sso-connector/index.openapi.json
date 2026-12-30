@@ -34,7 +34,6 @@
                   "items": {
                     "properties": {
                       "bypassMfa": {
-                        "x-logto-dev-feature": true,
                         "description": "Whether users who sign in through this connector skip Logto MFA."
                       }
                     }
@@ -57,7 +56,6 @@
                     "description": "The connector config. Its shape depends on the connector's provider. For the `SAML` and `AzureAD` providers, set `disableEmailSync` to `true` to keep the email address from the SAML assertion only on the SSO identity `detail` as `unverifiedEmail`: it is then neither saved as a new user's primary email nor used to link an existing account."
                   },
                   "bypassMfa": {
-                    "x-logto-dev-feature": true,
                     "default": false,
                     "description": "Whether users who sign in through this connector skip Logto MFA. If `false`, the tenant's MFA settings apply to them, as they do for other sign-in methods. Set it to `true` only if the identity provider enforces MFA."
                   }
@@ -74,7 +72,6 @@
                 "schema": {
                   "properties": {
                     "bypassMfa": {
-                      "x-logto-dev-feature": true,
                       "description": "Whether users who sign in through this connector skip Logto MFA."
                     }
                   }
@@ -100,7 +97,6 @@
                 "schema": {
                   "properties": {
                     "bypassMfa": {
-                      "x-logto-dev-feature": true,
                       "description": "Whether users who sign in through this connector skip Logto MFA."
                     }
                   }
@@ -137,7 +133,6 @@
                     "description": "The connector config. Its shape depends on the connector's provider. For the `SAML` and `AzureAD` providers, set `disableEmailSync` to `true` to keep the email address from the SAML assertion only on the SSO identity `detail` as `unverifiedEmail`: it is then neither saved as a new user's primary email nor used to link an existing account. Unlike the other fields, `config` is not merged: send the complete config, as it replaces the stored one."
                   },
                   "bypassMfa": {
-                    "x-logto-dev-feature": true,
                     "description": "Whether users who sign in through this connector skip Logto MFA. If `false`, the tenant's MFA settings apply to them, as they do for other sign-in methods. Set it to `true` only if the identity provider enforces MFA. Omit it to keep the current value."
                   }
                 }
@@ -153,7 +148,6 @@
                 "schema": {
                   "properties": {
                     "bypassMfa": {
-                      "x-logto-dev-feature": true,
                       "description": "Whether users who sign in through this connector skip Logto MFA."
                     }
                   }

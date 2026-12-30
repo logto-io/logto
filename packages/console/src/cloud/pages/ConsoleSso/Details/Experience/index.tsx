@@ -12,7 +12,6 @@ import ContactUsPhraseLink from '@/components/ContactUsPhraseLink';
 import DetailsForm from '@/components/DetailsForm';
 import FormCard from '@/components/FormCard';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import CopyToClipboard from '@/ds-components/CopyToClipboard';
 import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
@@ -150,9 +149,8 @@ function Experience({ data, isDeleted, onUpdated }: Props) {
               />
             </div>
           )}
-          {/* Enterprise SSO MFA bypass is still in development. A missing value means the API does not
-          support the setting yet, not that the bypass is off. */}
-          {isDevFeaturesEnabled && data.bypassMfa !== undefined && (
+          {/* A missing value means the API predates the setting, not that the bypass is off. */}
+          {data.bypassMfa !== undefined && (
             <FormField title="enterprise_sso_details.bypass_mfa.field_name">
               <div className={styles.mfaNotice}>
                 <Trans components={{ a: <ContactUsPhraseLink /> }}>

@@ -18,7 +18,6 @@
                   "items": {
                     "properties": {
                       "bypassMfa": {
-                        "x-logto-dev-feature": true,
                         "description": "Whether users who sign in through this connector skip Logto MFA."
                       }
                     }

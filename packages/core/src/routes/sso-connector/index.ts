@@ -163,9 +163,8 @@ export default function singleSignOnConnectorsRoutes<T extends ManagementApiRout
         connectorName,
         ...conditional(config && { config: parsedConfig }),
         ...conditional(domains && { domains }),
-        // The enterprise SSO MFA bypass setting is still in development. Without dev features the
-        // column keeps its database default. With them, an omitted value is stored as false.
-        ...conditional(EnvSet.values.isDevFeaturesEnabled && { bypassMfa: bypassMfa ?? false }),
+        // The database default is `true`, for connectors created before this setting existed.
+        bypassMfa: bypassMfa ?? false,
         ...rest,
       });
 

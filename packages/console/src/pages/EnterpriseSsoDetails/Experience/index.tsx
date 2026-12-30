@@ -18,7 +18,6 @@ import DetailsForm from '@/components/DetailsForm';
 import FormCard from '@/components/FormCard';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
 import { retrieveTokenStorage, spInitiatedSsoFlow } from '@/consts';
-import { isDevFeaturesEnabled } from '@/consts/env';
 import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
 import Select from '@/ds-components/Select';
@@ -94,9 +93,9 @@ const dataToFormParser = (data: DataType) => {
     domains: domains.map((domain) => ({ value: domain, id: generateStandardShortId() })),
     syncProfile: syncProfile ? SyncProfileMode.EachSignIn : SyncProfileMode.OnlyAtRegister,
     ...conditional(providerType === SsoProviderType.OIDC && { enableTokenStorage }),
-    // Enterprise SSO MFA bypass is still in development. A missing value hides the switch. Do not
-    // default it to `false`, or saving another field could turn the bypass off.
-    ...conditional(isDevFeaturesEnabled && bypassMfa !== undefined && { bypassMfa }),
+    // A missing value hides the switch. Do not default it to `false`, or saving another field could
+    // turn the bypass off.
+    ...conditional(bypassMfa !== undefined && { bypassMfa }),
   };
 };
 

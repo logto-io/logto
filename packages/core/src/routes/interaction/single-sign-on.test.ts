@@ -4,7 +4,6 @@ import { createMockUtils } from '@logto/shared/esm';
 import { mockSignInExperience } from '#src/__mocks__/index.js';
 import { wellConfiguredSsoConnector } from '#src/__mocks__/sso.js';
 import type koaAuditLog from '#src/middleware/koa-audit-log.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createMockLogContext } from '#src/test-utils/koa-audit-log.js';
 import { createMockProvider } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -75,14 +74,9 @@ describe('interaction single sign on routes', () => {
       .post(`${interactionPrefix}/${ssoPath}/${wellConfiguredSsoConnector.id}/${path}`)
       .send({});
   };
-  const allowedCases = [
-    { bypassMfa: true, isDevFeaturesEnabled: true },
-    { bypassMfa: false, isDevFeaturesEnabled: false },
-  ];
 
   afterEach(() => {
     jest.clearAllMocks();
-    resetDevFeaturesEnabled();
   });
 
   describe('POST /interaction/single-sign-on/:connectorId/authentication', () => {
@@ -94,16 +88,12 @@ describe('interaction single sign on routes', () => {
       expect(handleSsoAuthentication).not.toBeCalled();
     });
 
-    it.each(allowedCases)(
-      'should sign in with bypass: $bypassMfa, dev features: $isDevFeaturesEnabled',
-      async ({ bypassMfa, isDevFeaturesEnabled }) => {
-        setDevFeaturesEnabled(isDevFeaturesEnabled);
-        const response = await post('authentication', bypassMfa);
+    it('should sign in with a connector with bypass on', async () => {
+      const response = await post('authentication', true);
 
-        expect(response.status).toBe(200);
-        expect(response.body).toEqual({ redirectTo: 'redirectTo' });
-      }
-    );
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual({ redirectTo: 'redirectTo' });
+    });
   });
 
   describe('POST /interaction/single-sign-on/:connectorId/registration', () => {
@@ -114,16 +104,11 @@ describe('interaction single sign on routes', () => {
       expect(registerWithSsoAuthentication).not.toBeCalled();
     });
 
-    it.each(allowedCases)(
-      'should register with bypass: $bypassMfa, dev features: $isDevFeaturesEnabled',
-      async ({ bypassMfa, isDevFeaturesEnabled }) => {
-        setDevFeaturesEnabled(isDevFeaturesEnabled);
-        const response = await post('registration', bypassMfa);
+    it('should register with a connector with bypass on', async () => {
+      const response = await post('registration', true);
 
-        expect(response.status).toBe(200);
-        expect(registerWithSsoAuthentication).toBeCalledTimes(1);
-        expect(getSsoConnectorById).toBeCalledTimes(isDevFeaturesEnabled ? 1 : 0);
-      }
-    );
+      expect(response.status).toBe(200);
+      expect(registerWithSsoAuthentication).toBeCalledTimes(1);
+    });
   });
 });

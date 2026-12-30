@@ -5,7 +5,7 @@ import i18next from 'i18next';
 import { type ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils } from '@/test-utils/env';
 
 import Experience from '.';
 
@@ -105,7 +105,6 @@ describe('Enterprise SSO experience details', () => {
   });
 
   beforeEach(() => {
-    resetMockEnv();
     mockPatch.mockReset();
   });
 
@@ -121,10 +120,6 @@ describe('Enterprise SSO experience details', () => {
   });
 
   describe('Bypass Logto MFA', () => {
-    beforeEach(() => {
-      mockEnv({ isDevFeaturesEnabled: true });
-    });
-
     it.each([true, false])('shows the saved value %s', (bypassMfa) => {
       renderExperience({ ...data, bypassMfa });
 
@@ -162,20 +157,15 @@ describe('Enterprise SSO experience details', () => {
       expect(getBypassMfaSwitch()).toHaveProperty('checked', true);
     });
 
-    it.each([
-      { condition: 'dev features are disabled', isDevFeaturesEnabled: false, connector: data },
-      {
-        condition: 'the API does not return the field',
-        isDevFeaturesEnabled: true,
-        connector: dataWithoutBypassMfa,
-      },
-    ])('is hidden and not sent when $condition', async ({ isDevFeaturesEnabled, connector }) => {
-      mockEnv({ isDevFeaturesEnabled });
-      renderExperience(connector);
+    it('is hidden and not sent when the API does not return the field', async () => {
+      renderExperience(dataWithoutBypassMfa);
       expect(screen.queryByRole('checkbox', { name: 'Bypass Logto MFA' })).toBeNull();
       renameConnector();
 
-      const body = await saveAndGetRequestBody({ ...connector, connectorName: 'New name' });
+      const body = await saveAndGetRequestBody({
+        ...dataWithoutBypassMfa,
+        connectorName: 'New name',
+      });
 
       expect(body).toHaveProperty('connectorName', 'New name');
       expect(body).not.toHaveProperty('bypassMfa');

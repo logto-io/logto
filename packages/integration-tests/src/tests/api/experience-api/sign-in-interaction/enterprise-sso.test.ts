@@ -44,7 +44,7 @@ import {
   resetMfaSettings,
 } from '#src/helpers/sign-in-experience.js';
 import { UserApiTest } from '#src/helpers/user.js';
-import { devFeatureTest, generateEmail, generatePassword } from '#src/utils.js';
+import { generateEmail, generatePassword } from '#src/utils.js';
 
 describe('enterprise sso sign-in and sign-up', () => {
   const ssoConnectorApi = new SsoConnectorApi();
@@ -355,7 +355,7 @@ describe('enterprise sso connector mfa bypass on sign-in', () => {
     });
   });
 
-  devFeatureTest.describe('bypass off', () => {
+  describe('bypass off', () => {
     it('should challenge a user who has a factor', async () => {
       const connectorId = await createConnector(false);
       const { userId, identity } = await createLinkedUser(connectorId);
