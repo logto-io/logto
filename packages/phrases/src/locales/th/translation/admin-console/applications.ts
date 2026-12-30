@@ -118,6 +118,9 @@ const applications = {
       add_consent_prompt_for_offline_access: 'เพิ่มการขอความยินยอมสำหรับการเข้าถึงแบบออฟไลน์',
       add_consent_prompt_for_offline_access_description:
         'เมื่อไคลเอนต์ OAuth ขอ `offline_access` โดยไม่มี `prompt=consent` Logto จะเพิ่มการขอความยินยอม เพื่อให้ไคลเอนต์สามารถรับ refresh token ได้ แนะนำสำหรับไคลเอนต์อย่าง ChatGPT และ Codex',
+      ignore_unavailable_user_scopes: 'ละเว้น user scope ที่ไม่พร้อมใช้งาน',
+      ignore_unavailable_user_scopes_description:
+        'เมื่อไคลเอนต์ OAuth ขอ user scope ที่ไม่ได้เปิดใช้งานในสิทธิ์ของแอปแบบไดนามิก Logto จะละเว้น scope เหล่านั้นแทนที่จะทำให้การอนุญาตล้มเหลว แนะนำสำหรับไคลเอนต์อย่าง ChatGPT และ Codex',
     },
   },
   guide: {

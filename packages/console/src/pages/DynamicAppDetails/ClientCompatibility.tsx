@@ -1,6 +1,7 @@
 import { useFormContext } from 'react-hook-form';
 
 import FormCard from '@/components/FormCard';
+import { isDevFeaturesEnabled } from '@/consts/env';
 import FormField from '@/ds-components/FormField';
 import Switch from '@/ds-components/Switch';
 
@@ -20,6 +21,15 @@ function ClientCompatibility() {
           {...register('addConsentPromptForOfflineAccess')}
         />
       </FormField>
+      {/* DEV: Ignore unavailable user scopes */}
+      {isDevFeaturesEnabled && (
+        <FormField title="applications.dynamic_app.client_compatibility.ignore_unavailable_user_scopes">
+          <Switch
+            description="applications.dynamic_app.client_compatibility.ignore_unavailable_user_scopes_description"
+            {...register('ignoreUnavailableUserScopes')}
+          />
+        </FormField>
+      )}
     </FormCard>
   );
 }

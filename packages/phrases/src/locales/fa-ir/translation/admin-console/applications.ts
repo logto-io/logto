@@ -121,6 +121,9 @@ const applications = {
       add_consent_prompt_for_offline_access: 'افزودن درخواست رضایت برای دسترسی آفلاین',
       add_consent_prompt_for_offline_access_description:
         'وقتی یک کلاینت OAuth `offline_access` را بدون `prompt=consent` درخواست می‌کند، Logto درخواست رضایت را اضافه می‌کند تا کلاینت بتواند توکن بازیابی دریافت کند. برای کلاینت‌هایی مانند ChatGPT و Codex توصیه می‌شود.',
+      ignore_unavailable_user_scopes: 'نادیده گرفتن scopeهای کاربر که در دسترس نیستند',
+      ignore_unavailable_user_scopes_description:
+        'وقتی یک کلاینت OAuth آن دسته از scopeهای کاربر را درخواست می‌کند که در مجوزهای برنامه پویا فعال نیستند، Logto به‌جای رد کردن درخواست مجوز، آن‌ها را نادیده می‌گیرد. برای کلاینت‌هایی مانند ChatGPT و Codex توصیه می‌شود.',
     },
   },
   guide: {

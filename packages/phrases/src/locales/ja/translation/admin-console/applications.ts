@@ -121,6 +121,9 @@ const applications = {
       add_consent_prompt_for_offline_access: 'オフラインアクセスに同意プロンプトを追加',
       add_consent_prompt_for_offline_access_description:
         'OAuth クライアントが `prompt=consent` なしで `offline_access` を要求した場合、Logto は同意プロンプトを追加し、クライアントがリフレッシュトークンを受け取れるようにします。ChatGPT や Codex などのクライアントでの利用を推奨します。',
+      ignore_unavailable_user_scopes: '利用できないユーザースコープを無視',
+      ignore_unavailable_user_scopes_description:
+        'OAuth クライアントが、ダイナミックアプリの権限で有効になっていないユーザースコープを要求した場合、Logto は認可を失敗させずに、それらのスコープを無視します。ChatGPT や Codex などのクライアントでの利用を推奨します。',
     },
   },
   guide: {

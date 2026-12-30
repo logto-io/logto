@@ -125,6 +125,9 @@ const applications = {
         "Aggiungi la richiesta di consenso per l'accesso offline",
       add_consent_prompt_for_offline_access_description:
         'Quando un client OAuth richiede `offline_access` senza `prompt=consent`, Logto aggiunge la richiesta di consenso affinché il client possa ricevere un token di aggiornamento. Consigliato per client come ChatGPT e Codex.',
+      ignore_unavailable_user_scopes: 'Ignora gli scope utente non disponibili',
+      ignore_unavailable_user_scopes_description:
+        "Quando un client OAuth richiede scope utente non abilitati nelle autorizzazioni dell'app dinamica, Logto li ignora invece di far fallire l'autorizzazione. Consigliato per client come ChatGPT e Codex.",
     },
   },
   guide: {

@@ -117,6 +117,9 @@ const applications = {
       add_consent_prompt_for_offline_access: '為離線存取新增同意提示',
       add_consent_prompt_for_offline_access_description:
         '當 OAuth 用戶端要求 `offline_access` 但未附帶 `prompt=consent` 時，Logto 會新增同意提示，以便用戶端取得 Refresh Token。建議在串接 ChatGPT、Codex 等用戶端時開啟。',
+      ignore_unavailable_user_scopes: '忽略不可用的用戶 scope',
+      ignore_unavailable_user_scopes_description:
+        '當 OAuth 用戶端要求動態應用權限中未啟用的用戶 scope 時，Logto 會忽略這些 scope，而不會讓授權失敗。建議在串接 ChatGPT、Codex 等用戶端時開啟。',
     },
   },
   guide: {

@@ -10,6 +10,7 @@ import { useSWRConfig } from 'swr';
 
 import DetailsForm from '@/components/DetailsForm';
 import UnsavedChangesAlertModal from '@/components/UnsavedChangesAlertModal';
+import { isDevFeaturesEnabled } from '@/consts/env';
 import useApi from '@/hooks/use-api';
 import { cimdConfigEndpoint } from '@/hooks/use-dynamic-app';
 import { trySubmitSafe } from '@/utils/form';
@@ -27,9 +28,11 @@ type Props = {
 
 const toFormData = ({
   addConsentPromptForOfflineAccess,
+  ignoreUnavailableUserScopes,
   refreshTokenTtlInDays,
 }: CimdConfig): SettingsFormData => ({
   addConsentPromptForOfflineAccess: addConsentPromptForOfflineAccess ?? false,
+  ignoreUnavailableUserScopes: ignoreUnavailableUserScopes ?? false,
   refreshTokenTtlInDays: refreshTokenTtlInDays ?? customClientMetadataDefault.refreshTokenTtlInDays,
 });
 
@@ -46,8 +49,13 @@ function SettingsForm({ data, oidcConfig }: Props) {
   } = formMethods;
 
   const onSubmit = handleSubmit(
-    trySubmitSafe(async (formData) => {
-      const updated = await api.patch(cimdConfigEndpoint, { json: formData }).json<CimdConfig>();
+    trySubmitSafe(async ({ ignoreUnavailableUserScopes, ...formData }) => {
+      const updated = await api
+        .patch(cimdConfigEndpoint, {
+          // DEV: Ignore unavailable user scopes
+          json: isDevFeaturesEnabled ? { ...formData, ignoreUnavailableUserScopes } : formData,
+        })
+        .json<CimdConfig>();
 
       reset(toFormData(updated));
       void mutate(cimdConfigEndpoint, updated, { revalidate: false });
