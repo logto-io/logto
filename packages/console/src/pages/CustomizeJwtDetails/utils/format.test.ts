@@ -1,12 +1,9 @@
 import { LogtoJwtTokenKeyType } from '@logto/schemas';
 
-import { mockEnv, resetMockEnv, type EnvTestUtils } from '@/test-utils/env';
-
 import { Action } from '../../CustomizeJwt/utils/type';
 
 import { formatFormDataToRequestData, formatResponseDataToFormData } from './format';
 
-jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('./config', () => ({
   defaultAccessTokenJwtCustomizerCode: 'default-access-script',
   defaultAccessTokenPayload: { sub: 'user-id' },
@@ -17,17 +14,7 @@ jest.mock('./config', () => ({
 }));
 
 describe('formatResponseDataToFormData', () => {
-  beforeEach(resetMockEnv);
-
-  it('defaults blockIssuanceOnError to false for a new script while the setting is hidden', () => {
-    const result = formatResponseDataToFormData(LogtoJwtTokenKeyType.AccessToken, Action.Create);
-
-    expect(result.blockIssuanceOnError).toBe(false);
-  });
-
-  it('defaults blockIssuanceOnError to true for a new script while the setting is visible', () => {
-    mockEnv({ isDevFeaturesEnabled: true });
-
+  it('defaults blockIssuanceOnError to true for a new script', () => {
     const result = formatResponseDataToFormData(LogtoJwtTokenKeyType.AccessToken, Action.Create);
 
     expect(result.blockIssuanceOnError).toBe(true);
@@ -82,5 +69,16 @@ describe('formatFormDataToRequestData', () => {
     });
 
     expect(payload.environmentVariables).toEqual({ API_KEY: 'secret' });
+  });
+
+  it.each([true, false])('submits blockIssuanceOnError as %s', (blockIssuanceOnError) => {
+    const payload = formatFormDataToRequestData({
+      tokenType: LogtoJwtTokenKeyType.AccessToken,
+      script: 'return token;',
+      blockIssuanceOnError,
+      testSample: {},
+    });
+
+    expect(payload.blockIssuanceOnError).toBe(blockIssuanceOnError);
   });
 });

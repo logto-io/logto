@@ -228,8 +228,6 @@ export const getExtraTokenClaimsForJwtCustomization = async (
     return;
   }
 
-  const shouldBlockIssuanceOnError =
-    EnvSet.values.isDevFeaturesEnabled && Boolean(blockIssuanceOnError);
   const defaultJwtCustomizerErrorMessage = 'Failed to customize token claims';
 
   try {
@@ -388,7 +386,7 @@ export const getExtraTokenClaimsForJwtCustomization = async (
         throw new errors.AccessDenied(errorResponse.message);
       }
 
-      if (shouldBlockIssuanceOnError) {
+      if (blockIssuanceOnError) {
         throwJwtCustomizerInvalidRequest(
           ctx,
           typeof errorResponse?.message === 'string'
@@ -403,11 +401,9 @@ export const getExtraTokenClaimsForJwtCustomization = async (
     const stringifiedError = String(error);
     ctx.prependAllLogEntries({ customJwtError: stringifiedError });
 
-    if (shouldBlockIssuanceOnError) {
-      throwJwtCustomizerInvalidRequest(
-        ctx,
-        error instanceof Error && error.message ? error.message : defaultJwtCustomizerErrorMessage
-      );
+    if (blockIssuanceOnError) {
+      // Not a script failure, so the message may carry internal details such as a database address.
+      throwJwtCustomizerInvalidRequest(ctx, defaultJwtCustomizerErrorMessage);
     }
   }
 };

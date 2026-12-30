@@ -5,7 +5,6 @@ import { useState } from 'react';
 import { Controller, useFormContext } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { isDevFeaturesEnabled } from '@/consts/env';
 import FormField from '@/ds-components/FormField';
 import InlineNotification from '@/ds-components/InlineNotification';
 import Switch from '@/ds-components/Switch';
@@ -48,16 +47,14 @@ type Props = {
 /* Instructions and environment variable settings for the custom JWT claims script. */
 function InstructionTab({ isActive, section, action }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const [expendCard, setExpendCard] = useState<CardType>();
+  const isDataSourceSection = section === InstructionTabSection.DataSource;
+  const isErrorHandlingSection = section === InstructionTabSection.ErrorHandling;
+  const [expendCard, setExpendCard] = useState<CardType | undefined>(
+    isErrorHandlingSection ? CardType.ErrorHandling : undefined
+  );
 
   const { watch, control } = useFormContext<JwtCustomizerForm>();
   const tokenType = watch('tokenType');
-  const isDataSourceSection = section === InstructionTabSection.DataSource;
-  const isErrorHandlingSection = section === InstructionTabSection.ErrorHandling;
-
-  if (isErrorHandlingSection && !isDevFeaturesEnabled) {
-    return null;
-  }
 
   return (
     <div className={classNames(tabContentStyles.tabContent, isActive && tabContentStyles.active)}>
@@ -230,7 +227,7 @@ function InstructionTab({ isActive, section, action }: Props) {
           </GuideCard>
         </>
       )}
-      {isErrorHandlingSection && isDevFeaturesEnabled && (
+      {isErrorHandlingSection && (
         <GuideCard
           name={CardType.ErrorHandling}
           isExpanded={expendCard === CardType.ErrorHandling}
