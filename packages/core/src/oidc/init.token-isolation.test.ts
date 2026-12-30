@@ -12,7 +12,6 @@ import {
   createIsolatedTenant,
   createProvider,
   firstPartyClientId,
-  grantIssuedAt,
   indicator,
   orgAuthScope,
   organizationId,
@@ -22,6 +21,14 @@ import {
 } from './init.token-isolation.test-utils.js';
 
 const { jest } = import.meta;
+
+const userConsent = {
+  tenantId: defaultTenantId,
+  applicationId: registeredClientId,
+  userId: accountId,
+  createdAt: 0,
+  resourceScopes: { [indicator]: ['global:billing'] },
+};
 
 const setupEmptyOrgConsent = () => {
   const { tenant, findConsent } = createIsolatedTenant({ isThirdParty: true });
@@ -84,6 +91,7 @@ describe('getResourceServerInfo token-route context isolation', () => {
   ])('$label', ({ clientId, isCimd }) => {
     const setup = () => {
       const mocks = createIsolatedTenant({ isThirdParty: true });
+      mocks.findUserConsent.mockResolvedValue(userConsent);
       const provider = createProvider(mocks.tenant, isCimd);
       const resolve = async (
         options: Omit<ContextOptions, 'clientId'>,
@@ -103,7 +111,7 @@ describe('getResourceServerInfo token-route context isolation', () => {
         expect(ctx.findApplicationById).not.toHaveBeenCalled();
         expect(ctx.tenant.queries.cimd.organizationResourceScopes.findAll).not.toHaveBeenCalled();
       } else {
-        expect(ctx.findUserConsent).toHaveBeenCalledWith(clientId, accountId, grantIssuedAt);
+        expect(ctx.findUserConsent).toHaveBeenCalledWith(clientId, accountId);
         expect(ctx.getApplicationUserConsentOrganizationResourceScopes).not.toHaveBeenCalled();
       }
     });
@@ -256,18 +264,13 @@ describe('getResourceServerInfo token-route context isolation', () => {
 
   it('limits user tokens to approvals for this API that roles and app settings still allow', async () => {
     const { resolve, findUserConsent } = setupRegistered();
-    const consent = {
-      tenantId: defaultTenantId,
-      applicationId: registeredClientId,
-      userId: accountId,
-      createdAt: grantIssuedAt * 1000,
-    };
+    expect(await resolve({ route: 'token' })).toBe('');
 
-    findUserConsent.mockResolvedValue({ ...consent, resourceScopes: {} });
+    findUserConsent.mockResolvedValue({ ...userConsent, resourceScopes: {} });
     expect(await resolve({ route: 'token' })).toBe('');
 
     findUserConsent.mockResolvedValue({
-      ...consent,
+      ...userConsent,
       resourceScopes: {
         [indicator]: ['global:only'],
         'https://other.example.com': ['global:billing'],
@@ -276,13 +279,13 @@ describe('getResourceServerInfo token-route context isolation', () => {
     expect(await resolve({ route: 'token' })).toBe('');
 
     findUserConsent.mockResolvedValue({
-      ...consent,
+      ...userConsent,
       resourceScopes: { [indicator]: ['global:billing', 'global:only', 'org:only'] },
     });
     expect(await resolve({ route: 'token' })).toBe('global:billing');
   });
 
-  it('skips user consent at issuance when dev features are disabled', async () => {
+  it('keeps user scopes for an existing Grant without user consent when dev features are disabled', async () => {
     const { resolve, findUserConsent } = setupRegistered();
     setDevFeaturesEnabled(false);
     expect(await resolve({ route: 'token' })).toBe('global:billing');

@@ -25,13 +25,11 @@ afterEach(() => {
   jest.restoreAllMocks();
 });
 
-it('keeps older Grants on legacy rules and applies consent from the same second onward', async () => {
+it('returns the stored user consent or null when absent', async () => {
   query.mockResolvedValueOnce(createMockQueryResult([])).mockResolvedValue(existing);
 
-  await expect(findConsent(applicationId, userId, 1_700_000_000)).resolves.toBeNull();
-  await expect(findConsent(applicationId, userId, 1_699_999_999)).resolves.toBeNull();
-  await expect(findConsent(applicationId, userId, 1_700_000_000)).resolves.toEqual(firstApproval);
-  await expect(findConsent(applicationId, userId, 1_700_000_001)).resolves.toEqual(firstApproval);
+  await expect(findConsent(applicationId, userId)).resolves.toBeNull();
+  await expect(findConsent(applicationId, userId)).resolves.toEqual(firstApproval);
 });
 
 it('merges API scopes per resource without changing the first approval time', async () => {

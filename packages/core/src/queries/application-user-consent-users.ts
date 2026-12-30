@@ -30,18 +30,8 @@ export const createApplicationUserConsentUserQueries = (pool: CommonQueryMethods
     `);
   };
 
-  /** An older session's Grant stays on the legacy rules even after another session consents. */
-  const findConsent = async (applicationId: string, userId: string, grantIssuedAt?: number) => {
-    const consent = await pool.maybeOne<ApplicationUserConsentUser>(
-      findConsentQuery(applicationId, userId)
-    );
-
-    return consent &&
-      grantIssuedAt !== undefined &&
-      grantIssuedAt < Math.floor(consent.createdAt / 1000)
-      ? null
-      : consent;
-  };
+  const findConsent = async (applicationId: string, userId: string) =>
+    pool.maybeOne<ApplicationUserConsentUser>(findConsentQuery(applicationId, userId));
 
   const upsertConsentedScopes = async ({
     applicationId,
@@ -55,7 +45,6 @@ export const createApplicationUserConsentUserQueries = (pool: CommonQueryMethods
       `);
       const merged = mergeConsentedResourceScopes(existing?.resourceScopes ?? {}, resourceScopes);
 
-      // Match oidc-provider's clock and second precision. The first approval is the cutoff forever.
       await transaction.query(sql`
         insert into ${table} (
           ${fields.applicationId}, ${fields.userId}, ${fields.resourceScopes}, ${fields.createdAt}

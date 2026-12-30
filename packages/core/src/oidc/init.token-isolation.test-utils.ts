@@ -26,7 +26,6 @@ export const registeredClientId = 'third_party_app_id';
 export const firstPartyClientId = 'first_party_app_id';
 export const cimdClientId = 'https://client.example.com/client-metadata.json';
 export const accountId = 'alice';
-export const grantIssuedAt = 1_700_000_000;
 export const organizationId = 'org_a';
 const otherOrganizationId = 'org_b';
 export const orgAuthScope = `openid ${UserScope.Organizations}`;
@@ -112,7 +111,7 @@ export const resolveScope = async (
     accountId,
     claims: async () => ({ sub: accountId }),
   } as KoaContextWithOIDC['oidc']['entities']['Account'];
-  const grantPayload = { clientId, accountId, iat: grantIssuedAt };
+  const grantPayload = { clientId, accountId, jti: 'grant_1' };
   const grant = route === 'token' ? new provider.Grant(grantPayload) : undefined;
   const ctx = createOidcContext({
     provider,

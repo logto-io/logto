@@ -136,8 +136,8 @@ type OidcContext = KoaContextWithOIDC['oidc'];
 const sessionStub = { accountId } as unknown as NonNullable<OidcContext['session']>;
 const buildClientStub = (clientId: string) =>
   ({ clientId }) as unknown as NonNullable<OidcContext['client']>;
-const buildGrantStub = (iat?: number, resources?: Record<string, string>) =>
-  ({ iat, rejected: { resources } }) as unknown as NonNullable<OidcContext['entities']['Grant']>;
+const buildGrantStub = (jti?: string, resources?: Record<string, string>) =>
+  ({ jti, rejected: { resources } }) as unknown as NonNullable<OidcContext['entities']['Grant']>;
 
 type ContextOptions = {
   clientId?: string;
@@ -145,7 +145,7 @@ type ContextOptions = {
   resource?: string | string[];
   organizationId?: string;
   withSession?: boolean;
-  grantIssuedAt?: number;
+  grantId?: string;
   rejectedResources?: Record<string, string>;
   resourceServers?: Record<string, string>;
   result?: KoaContextWithOIDC['oidc']['result'];
@@ -166,7 +166,7 @@ const buildContext = ({
   resource = [api, ReservedResource.Organization],
   organizationId: orgId,
   withSession = true,
-  grantIssuedAt,
+  grantId,
   rejectedResources,
   resourceServers = {},
   result,
@@ -176,7 +176,7 @@ const buildContext = ({
     client: buildClientStub(clientId),
     params: { scope, resource, ...(orgId ? { organization_id: orgId } : {}) },
     requestParamScopes: new Set(scope.split(' ')),
-    entities: { Grant: buildGrantStub(grantIssuedAt, rejectedResources) },
+    entities: { Grant: buildGrantStub(grantId, rejectedResources) },
     resourceServers: Object.fromEntries(
       Object.entries(resourceServers).map(([indicator, scopes]) => [indicator, { scope: scopes }])
     ),
@@ -210,26 +210,24 @@ describe('buildInteractionPolicy consent checks', () => {
   });
 
   describe('user_consent_required', () => {
-    const grantIssuedAt = 1_700_000_000;
-    const request = { grantIssuedAt, scope: `openid ${apiRead.name}`, resource: api };
+    const request = { grantId: 'grant_1', scope: `openid ${apiRead.name}`, resource: api };
     const emptyConsent = {
       tenantId: defaultTenantId,
       applicationId: registeredClientId,
       userId: accountId,
-      createdAt: grantIssuedAt * 1000,
+      createdAt: 0,
       resourceScopes: {},
     };
 
-    it('uses the Grant creation time and distinguishes a legacy Grant from an empty approval', async () => {
+    it('prompts for a requested user scope until the user approves it', async () => {
       const { getCheck, findUserConsent } = setup();
       const check = getCheck(userConsentRequiredReason);
 
-      await expect(check.check(buildContext(request))).resolves.toBe(false);
-      expect(findUserConsent).toHaveBeenCalledWith(registeredClientId, accountId, grantIssuedAt);
+      await expect(check.check(buildContext(request))).resolves.toBe(true);
+      expect(check.error).toBe('consent_required');
 
       findUserConsent.mockResolvedValue(emptyConsent);
       await expect(check.check(buildContext(request))).resolves.toBe(true);
-      expect(check.error).toBe('consent_required');
 
       findUserConsent.mockResolvedValue({
         ...emptyConsent,
@@ -242,16 +240,15 @@ describe('buildInteractionPolicy consent checks', () => {
       ['a different API', { resource: 'https://other.example.com' }],
       ['a disabled API scope', { scope: 'openid api:disabled' }],
       ['profile scopes', { scope: 'openid profile email' }],
-    ])('does not prompt for %s', async (_, options) => {
-      const { getCheck, findUserConsent } = setup();
-      findUserConsent.mockResolvedValue(emptyConsent);
+    ])('does not prompt for %s even without a user consent record', async (_, options) => {
+      const { getCheck } = setup();
       await expect(
         getCheck(userConsentRequiredReason).check(buildContext({ ...request, ...options }))
       ).resolves.toBe(false);
     });
 
     it.each<[string, ContextOptions, Parameters<typeof setup>[0]]>([
-      ['an unsaved Grant', { grantIssuedAt: undefined }, {}],
+      ['an unsaved Grant', { grantId: undefined }, {}],
       ['a consent submission', { result: { consent: { grantId: 'grant_1' } } }, {}],
       ['no session', { withSession: false }, {}],
       ['only the organization resource', { resource: ReservedResource.Organization }, {}],
@@ -266,7 +263,7 @@ describe('buildInteractionPolicy consent checks', () => {
       expect(findUserConsent).not.toHaveBeenCalled();
     });
 
-    it('skips the lookup when dev features are disabled', async () => {
+    it('does not prompt for an existing Grant without user consent when dev features are disabled', async () => {
       setDevFeaturesEnabled(false);
       const { getCheck, findUserConsent } = setup();
       await expect(getCheck(userConsentRequiredReason).check(buildContext(request))).resolves.toBe(

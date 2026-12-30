@@ -311,11 +311,10 @@ const buildUserConsentCheck = (dependencies: InteractionPolicyDependencies) =>
     'consent_required',
     async (ctx) => {
       const { session, client, params, entities, result } = ctx.oidc;
-      const grantIssuedAt = entities.Grant?.iat;
       const requestedResourceIndicators = getRequestedResourceIndicators(params?.resource);
 
       if (
-        grantIssuedAt === undefined ||
+        !entities.Grant?.jti ||
         result?.consent !== undefined ||
         !session?.accountId ||
         !client ||
@@ -325,20 +324,16 @@ const buildUserConsentCheck = (dependencies: InteractionPolicyDependencies) =>
         return Check.NO_NEED_TO_PROMPT;
       }
 
-      const { findConsent } = dependencies.queries.applications.userConsentUsers;
-      const consent = await findConsent(client.clientId, session.accountId, grantIssuedAt);
-
-      // A missing row or one created after this Grant keeps the session on legacy rules.
-      if (!consent) {
-        return Check.NO_NEED_TO_PROMPT;
-      }
-
-      const { getApplicationUserConsentResourceScopes } = dependencies.libraries.applications;
+      const { queries, libraries } = dependencies;
+      const [enabledScopes, consent] = await Promise.all([
+        libraries.applications.getApplicationUserConsentResourceScopes(client.clientId),
+        queries.applications.userConsentUsers.findConsent(client.clientId, session.accountId),
+      ]);
       const { missingResourceScopes } = computeUserConsentScopes({
-        enabledScopes: await getApplicationUserConsentResourceScopes(client.clientId),
+        enabledScopes,
         requestedScopes: parseRequestedScopes(params?.scope),
         requestedResourceIndicators,
-        consentedScopes: consent.resourceScopes,
+        consentedScopes: consent?.resourceScopes ?? {},
         legacyRejectedResourceScopes: {},
       });
 

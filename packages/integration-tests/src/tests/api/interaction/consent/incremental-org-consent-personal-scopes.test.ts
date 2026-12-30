@@ -82,7 +82,6 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
     assert(first && grant, new Error('Expected both the user consent and the session Grant'));
     expect(grant.payload.resources).toEqual({ [resource1.indicator]: scope1Read.name });
     expect(first.resourceScopes).toEqual({});
-    expect(first.createdAt).toBeLessThanOrEqual(grant.payload.iat * 1000);
     return { laptop, first, grant };
   };
 
@@ -178,48 +177,47 @@ devFeatureTest.describe('incremental organization consent personal scopes', () =
     }
   });
 
-  it('preserves silent authorization and refresh for older Grants but checks same-second Grants', async () => {
+  it('requires user consent for a pre-launch Grant and honors later approval on another device', async () => {
     const fixture = await createIncrementalOrgConsentFixture('TaskBoard');
     const { user, resource1, scope1Read, app } = fixture;
+    const request = { resources: [resource1.indicator], scopes: [scope1Read.name] };
     const role = await createRole({ scopeIds: [scope1Read.id] });
 
     try {
       await assignUsersToRole([user.id], role.id);
       const { laptop, grant } = await approveReadForEngineering(fixture);
-      const silent = async () =>
-        authorize(laptop, app.id, {
-          scopes: [scope1Read.name],
-          resources: [resource1.indicator],
-          prompt: 'none',
-        });
-
       await removeUserConsent(app.id, user.id);
-      await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe('');
+      // Make the Grant older than the phone's approval even if both happen in the same second.
+      await pool.one(sql`
+        update oidc_model_instances set payload = payload || ${sql.jsonb({ iat: grant.payload.iat - 1 })}
+        where tenant_id = ${defaultTenantId} and model_name = 'Grant' and id = ${grant.id}
+        returning id
+      `);
       await assignUserConsentScopes(app.id, { resourceScopes: [scope1Read.id] });
-      expectCode(await silent());
-      await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe(scope1Read.name);
+      const silent = async () => authorize(laptop, app.id, { ...request, prompt: 'none' });
+      await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe('');
+      expectError(await silent(), 'consent_required');
+      expectConsentPage(await authorize(laptop, app.id, request), app.id);
+      const info = await laptop.send(getConsentInfo);
+      expect(extractScopeNames(info.missingResourceScopes, resource1.indicator)).toEqual([
+        scope1Read.name,
+      ]);
 
+      // A newer approval for profile alone still does not cover the laptop's API request.
       const phone = await fixture.signInToConsent({ resources: [], scopes: [] });
-      const { redirectTo } = await phone.send(consent, { organizationConsent: true });
-      expectCode(await followRedirect(phone, redirectTo));
-      const first = await findUserConsent(pool, app.id, user.id);
-      assert(first, new Error('Expected a user consent record from the phone'));
-      expect(first.resourceScopes).toEqual({});
-
-      // Set both sides of the cutoff deterministically, without waiting for a clock tick.
-      const setGrantIssuedAt = async (iat: number) =>
-        pool.one(sql`
-          update oidc_model_instances set payload = payload || ${sql.jsonb({ iat })}
-          where tenant_id = ${defaultTenantId} and model_name = 'Grant' and id = ${grant.id}
-          returning id
-        `);
-      const createdAt = Math.floor(first.createdAt / 1000);
-      await setGrantIssuedAt(createdAt - 1);
-      expectCode(await silent());
-      await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe(scope1Read.name);
-      await setGrantIssuedAt(createdAt);
+      const profile = await phone.send(consent, { organizationConsent: true });
+      await phone.resumeAuthorization(profile.redirectTo);
       expectError(await silent(), 'consent_required');
       await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe('');
+
+      expectConsentPage(await authorize(phone, app.id, request), app.id);
+      const { redirectTo } = await phone.send(consent, {
+        organizationConsent: true,
+        approvedScopes: { user: { [resource1.indicator]: [scope1Read.name] }, organization: {} },
+      });
+      expectCode(await followRedirect(phone, redirectTo));
+      expectCode(await silent());
+      await expect(refreshUserScope(laptop, resource1.indicator)).resolves.toBe(scope1Read.name);
     } finally {
       await Promise.all([deleteRole(role.id), fixture.cleanUp()]);
     }

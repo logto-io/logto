@@ -159,7 +159,6 @@ export const createRevokeUserApplication =
       grantRevocationResult.status === 'fulfilled' ? grantRevocationResult.value : undefined;
     const allGrantsRevoked = grantSummary?.failedTasks.length === 0;
 
-    // A surviving Grant without a user consent record would be mistaken for a legacy Grant.
     if (allGrantsRevoked) {
       try {
         await applications.userConsentUsers.deleteConsent(applicationId, userId);

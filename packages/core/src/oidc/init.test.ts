@@ -792,6 +792,14 @@ describe('getResourceServerInfo for CIMD clients', () => {
         getApplicationUserConsentOrganizationResourceScopes,
       },
     });
+    // With CIMD disabled, the third-party app filter must still exclude the disabled write scope.
+    jest.spyOn(tenant.queries.applications.userConsentUsers, 'findConsent').mockResolvedValue({
+      tenantId: defaultTenantId,
+      applicationId: cimdClientId,
+      userId: accountId,
+      createdAt: 0,
+      resourceScopes: { [indicator]: ['read:api', 'write:api'] },
+    });
 
     const provider = createProvider(tenant);
     const ctx = createCimdContext(provider);

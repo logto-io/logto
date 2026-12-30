@@ -154,6 +154,13 @@ export const createMocks = ({
   jest
     .spyOn(tenant.queries.organizations.relations.usersRoles, 'getUserScopes')
     .mockImplementation(getUserScopes);
+  jest.spyOn(tenant.queries.applications.userConsentUsers, 'findConsent').mockResolvedValue({
+    tenantId: defaultTenantId,
+    applicationId: registeredClientId,
+    userId,
+    createdAt: 0,
+    resourceScopes: { [indicator]: enabledPersonalScopes.map(({ name }) => name) },
+  });
   const findConsent = jest
     .spyOn(tenant.queries.applications.userConsentOrganizations, 'findConsent')
     .mockImplementation(async (applicationId, resolvedUserId, resolvedOrgId) => {
