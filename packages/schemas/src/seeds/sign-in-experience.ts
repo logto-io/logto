@@ -31,6 +31,7 @@ export const createDefaultSignInExperience = (
       darkLogoUrl: isCloud ? undefined : 'https://logto.io/logo-dark.svg',
     },
     hideLogtoBranding: false,
+    appendUiLocalesToTermsUrls: false,
     showLastSignInMethod: false,
     languageInfo: {
       autoDetect: true,

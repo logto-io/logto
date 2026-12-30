@@ -14,6 +14,7 @@ create table sign_in_experiences (
   privacy_policy_url varchar(2048),
   /** The policy that determines how users agree to the terms of use and privacy policy. */
   agree_to_terms_policy agree_to_terms_policy not null default 'Automatic',
+  append_ui_locales_to_terms_urls boolean not null default false,
   sign_in jsonb /* @use SignIn */ not null,
   sign_up jsonb /* @use SignUp */ not null,
   social_sign_in jsonb /* @use SocialSignIn */ not null default '{}'::jsonb,

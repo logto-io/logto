@@ -89,6 +89,20 @@ describe('privacy policy url', () => {
   });
 });
 
+describe('appendUiLocalesToTermsUrls', () => {
+  test.each(validBooleans)('preserves %p', async (appendUiLocalesToTermsUrls) => {
+    const response = await signInExperienceRequester
+      .patch('/sign-in-exp')
+      .send({ appendUiLocalesToTermsUrls });
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ appendUiLocalesToTermsUrls });
+  });
+
+  it('rejects a non-boolean value', async () => {
+    await expectPatchResponseStatus({ appendUiLocalesToTermsUrls: 'true' }, 400);
+  });
+});
+
 describe('languageInfo', () => {
   describe('autoDetect', () => {
     test.each(validBooleans)('%p should success', async (autoDetect) => {

@@ -6,6 +6,9 @@ const content = {
     terms_of_use_placeholder: 'https://your.terms.of.use/',
     privacy_policy: '隐私政策 URL',
     privacy_policy_placeholder: 'https://your.privacy.policy/',
+    append_ui_locales: '在 URL 中附加界面语言',
+    append_ui_locales_description:
+      '将当前界面语言作为 <code>ui_locales</code> 参数附加到两个 URL。请确认所有 URL（包括应用单独配置的 URL）都支持额外的查询参数。',
     agree_to_terms: '同意条款',
     agree_policies: {
       automatic: '继续自动同意条款',

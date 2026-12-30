@@ -1,15 +1,12 @@
-import { conditional } from '@silverhand/essentials';
-import { useContext } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 
-import PageContext from '@/Providers/PageContextProvider/PageContext';
 import TermsLinks from '@/components/TermsLinks';
+import useTermsUrls from '@/hooks/use-terms-urls';
 
 // Used by useTerms hook to display the terms and privacy policy confirmation modal
 // This component should be used as the ModalContent prop in the useConfirmModal hook
 const TermsAndPrivacyConfirmModalContent = () => {
-  const { experienceSettings } = useContext(PageContext);
-  const { termsOfUseUrl, privacyPolicyUrl } = experienceSettings ?? {};
+  const { termsOfUseUrl, privacyPolicyUrl } = useTermsUrls();
 
   const { t } = useTranslation();
 
@@ -20,8 +17,8 @@ const TermsAndPrivacyConfirmModalContent = () => {
           <TermsLinks
             inline
             linkType="primary"
-            termsOfUseUrl={conditional(termsOfUseUrl)}
-            privacyPolicyUrl={conditional(privacyPolicyUrl)}
+            termsOfUseUrl={termsOfUseUrl}
+            privacyPolicyUrl={privacyPolicyUrl}
           />
         ),
       }}

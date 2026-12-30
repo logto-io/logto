@@ -6,6 +6,9 @@ const content = {
     terms_of_use_placeholder: 'https://your.terms.of.use/',
     privacy_policy: "Gizlilik politikası URL'si",
     privacy_policy_placeholder: 'https://your.privacy.policy/',
+    append_ui_locales: 'Arayüz dilini URL’lere ekle',
+    append_ui_locales_description:
+      'Geçerli arayüz dilini her iki URL’ye <code>ui_locales</code> olarak ekleyin. Uygulamaya özel olanlar dahil tüm URL’lerin ek sorgu parametrelerini desteklediğinden emin olun.',
     agree_to_terms: 'Şartları kabul et',
     agree_policies: {
       automatic: 'Şartları otomatik olarak kabul etmeye devam et',
