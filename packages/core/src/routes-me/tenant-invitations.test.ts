@@ -16,10 +16,10 @@ import type TenantContext from '#src/tenants/TenantContext.js';
 import type { Partial2 } from '#src/test-utils/tenant.js';
 
 const { jest } = import.meta;
-const { mockEsm } = createMockUtils(jest);
+const { mockEsm, mockEsmWithActual } = createMockUtils(jest);
 
 const read = jest.fn(async (): Promise<unknown> => undefined);
-mockEsm('#src/license/LicenseReader.js', () => ({
+await mockEsmWithActual('#src/license/LicenseReader.js', () => ({
   default: { shared: { read } },
 }));
 

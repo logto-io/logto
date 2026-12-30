@@ -105,7 +105,7 @@ export const isLicenseUsageReportingEnabled = () => !EnvSet.values.isLicenseUsag
  * Integration tests run a production build that trusts a fixture public key (see
  * `./public-key.ts`), so their keys must never reach the production license service either.
  */
-const getLicenseServiceUrl = () => {
+export const getLicenseServiceUrl = () => {
   const { isProduction, isIntegrationTest, cloudUrlSet } = EnvSet.values;
 
   return isProduction && !isIntegrationTest ? selfHostedLicenseServiceUrl : cloudUrlSet.endpoint;
@@ -118,6 +118,12 @@ const isOlderThan = (value: string | undefined, age: number) =>
   value === undefined || Date.parse(value) + age <= Date.now();
 
 type RefreshState = z.infer<typeof licenseRefreshStateGuard>;
+
+type VerifiedInstallation = {
+  license: VerifiedLicense;
+  jwt: string;
+  deploymentId?: string;
+};
 
 type RefreshContext = {
   pool: CommonQueryMethods;
@@ -149,7 +155,7 @@ export default class LicenseReader {
    * The in-flight or resolved read, so concurrent requests share one database round trip and one
    * signature verification. Empty means the next read starts a new one.
    */
-  readonly #cache = new TtlCache<string, Promise<Optional<VerifiedLicense>>>(licenseCacheTtl);
+  readonly #cache = new TtlCache<string, Promise<Optional<VerifiedInstallation>>>(licenseCacheTtl);
 
   /** A refresh is intentionally not awaited by a request, but only one may run per instance. */
   #refreshing?: Promise<void>;
@@ -164,6 +170,12 @@ export default class LicenseReader {
    * Whichever pool reads first answers every caller until the cache is invalidated or expires.
    */
   async read(pool: CommonQueryMethods): Promise<Optional<VerifiedLicense>> {
+    const installation = await this.readWithKey(pool);
+    return installation?.license;
+  }
+
+  /** Only for authenticating server-to-server requests. Keep the JWT out of `read()` results. */
+  async readWithKey(pool: CommonQueryMethods): Promise<Optional<VerifiedInstallation>> {
     const cached = this.#cache.get(cacheKey);
 
     if (cached) {
@@ -190,7 +202,7 @@ export default class LicenseReader {
     this.#cache.clear();
   }
 
-  async #read(pool: CommonQueryMethods): Promise<Optional<VerifiedLicense>> {
+  async #read(pool: CommonQueryMethods): Promise<Optional<VerifiedInstallation>> {
     const { findSystemByKey } = createSystemsQuery(pool);
     const [record, refreshStateRecord, deploymentIdRecord] = await Promise.all([
       findSystemByKey(LicenseKey.License),
@@ -225,7 +237,7 @@ export default class LicenseReader {
     installed: InstalledLicense,
     refreshStateRecord: Record<string, unknown> | undefined,
     deploymentIdRecord: Record<string, unknown> | undefined
-  ): Promise<VerifiedLicense | undefined> {
+  ): Promise<VerifiedInstallation | undefined> {
     try {
       const payload = await verifyLicenseKey(installed.jwt);
       const parsedRefreshState = licenseRefreshStateGuard.safeParse(refreshStateRecord?.value);
@@ -261,7 +273,7 @@ export default class LicenseReader {
         });
       }
 
-      return license;
+      return { license, jwt: installed.jwt, deploymentId };
     } catch (error: unknown) {
       if (!(error instanceof LicenseVerificationError)) {
         throw error;

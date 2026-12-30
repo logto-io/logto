@@ -33,7 +33,7 @@ const link: CommandModule<{ path?: string }, { path?: string; cloud: boolean; mo
 
     await Promise.all(
       packages.map(async ([packageName, packagePath]) => {
-        if (!cloud && packageName.startsWith('connector-logto-')) {
+        if (!cloud && packageName === 'connector-logto-social-demo') {
           return;
         }
 

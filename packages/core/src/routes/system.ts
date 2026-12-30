@@ -1,4 +1,9 @@
 import {
+  ConnectorError,
+  HostedMessagingError,
+  HostedMessagingErrorReason,
+} from '@logto/connector-kit';
+import {
   BuildIntegrityStatus,
   LicenseEnv,
   LicenseKey,
@@ -13,11 +18,13 @@ import {
 } from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { type CommonQueryMethods } from '@silverhand/slonik';
+import { ResponseError } from '@withtyped/client';
 import { z } from 'zod';
 
 import BuildIntegrityChecker from '#src/build-integrity/index.js';
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
+import { createLicenseMessagingClient } from '#src/libraries/hosted-messaging.js';
 import LicenseReader, {
   isLicenseUsageReportingEnabled,
   type VerifiedLicense,
@@ -65,6 +72,25 @@ const licenseResponseGuard = z.object({
   usageReportingEnabled: z.boolean().optional(),
   /** Whether this deployment runs an official Logto release build. */
   buildIntegrity: z.nativeEnum(BuildIntegrityStatus).optional(),
+});
+
+// LOG-14900: confirm the combined summary with the license gateway before release.
+const messagingUsageGuard = z.object({
+  paidBalanceMicroUsd: z.number(),
+  smsDailySpendMicroUsd: z.number(),
+  smsDailySpendLimitMicroUsd: z.number().nullable(),
+  allowedCountriesCount: z.number(),
+  emailDailySpendMicroUsd: z.number(),
+  emailDailySpendLimitMicroUsd: z.number().nullable(),
+  email: z.object({
+    periodStart: z.string().datetime(),
+    periodEnd: z.string().datetime(),
+    periodUsage: z.number(),
+    periodLimit: z.number().nullable(),
+    overageCount: z.number(),
+    overageCostMicroUsd: z.number(),
+    overageMicroUsdPerEmail: z.number(),
+  }),
 });
 
 /**
@@ -203,6 +229,51 @@ export default function systemRoutes<T extends ManagementApiRouter>(
       return next();
     }
   );
+
+  // Self-hosted built-in messaging
+  if (EnvSet.values.isDevFeaturesEnabled) {
+    router.get(
+      '/systems/license/messaging-usage',
+      koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
+      koaGuard({
+        response: messagingUsageGuard,
+        status: [200, 403, 404, 429, 501, 502],
+      }),
+      async (ctx, next) => {
+        assertNotCloud();
+        const license = await LicenseReader.shared.read(await EnvSet.sharedPool);
+        assertThat(license, 'license.not_installed', 404);
+
+        try {
+          const client = createLicenseMessagingClient();
+          ctx.body = messagingUsageGuard.parse(await client.get('/api/services/usage'));
+        } catch (error: unknown) {
+          if (
+            error instanceof HostedMessagingError &&
+            (error.reason === HostedMessagingErrorReason.LicenseInactive ||
+              error.reason === HostedMessagingErrorReason.EntitlementRequired)
+          ) {
+            throw new RequestError(
+              { code: 'auth.forbidden', status: 403 },
+              { reason: error.reason }
+            );
+          }
+
+          if (error instanceof ResponseError && (error.status === 401 || error.status === 403)) {
+            throw new RequestError({ code: 'auth.forbidden', status: 403 });
+          }
+
+          if (error instanceof ConnectorError) {
+            throw new RequestError({ code: 'request.rate_limited', status: 429 });
+          }
+
+          throw new RequestError({ code: 'request.general', status: 502 });
+        }
+
+        return next();
+      }
+    );
+  }
 
   router.put(
     '/systems/license',

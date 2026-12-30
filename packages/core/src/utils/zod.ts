@@ -68,15 +68,17 @@ export const translationSchemas: Record<string, OpenAPIV3.SchemaObject> = {
 export type ZodStringCheck = ValuesOf<ZodStringDef['checks']>;
 
 const zodStringCheckToSwaggerFormat = (zodStringCheck: ZodStringCheck) => {
-  const { kind } = zodStringCheck;
-
-  switch (kind) {
+  switch (zodStringCheck.kind) {
     case 'email':
     case 'url':
     case 'uuid':
     case 'cuid':
     case 'regex': {
-      return kind;
+      return zodStringCheck.kind;
+    }
+
+    case 'datetime': {
+      return 'date-time';
     }
 
     case 'min':
@@ -95,9 +97,7 @@ const zodStringCheckToSwaggerFormat = (zodStringCheck: ZodStringCheck) => {
 const zodStringToSwagger = (zodString: ZodString): OpenAPIV3.SchemaObject => {
   const { checks } = zodString._def;
 
-  const formats = checks
-    .map((zodStringCheck) => zodStringCheckToSwaggerFormat(zodStringCheck))
-    .filter(Boolean);
+  const formats = checks.map((check) => zodStringCheckToSwaggerFormat(check)).filter(Boolean);
   const minLength = checks.find(
     (check): check is { kind: 'min'; value: number } => check.kind === 'min'
   )?.value;

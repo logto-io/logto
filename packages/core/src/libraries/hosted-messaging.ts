@@ -1,12 +1,16 @@
+import type router from '@logto/cloud/routes';
 import {
   ConnectorError,
   ConnectorErrorCodes,
   HostedMessagingError,
   HostedMessagingErrorReason,
 } from '@logto/connector-kit';
-import { trySafe } from '@silverhand/essentials';
-import { ResponseError } from '@withtyped/client';
+import { assert, trySafe } from '@silverhand/essentials';
+import Client, { type PathGuard, ResponseError, type RouterRoutes } from '@withtyped/client';
 import { z } from 'zod';
+
+import { EnvSet } from '#src/env-set/index.js';
+import LicenseReader, { getLicenseServiceUrl } from '#src/license/LicenseReader.js';
 
 const hostedMessagingErrorDetailsGuard = z.object({
   reason: z.string().nullish(),
@@ -76,3 +80,28 @@ export const mapHostedMessagingError = async (error: unknown): Promise<unknown> 
 
   return error;
 };
+
+// LOG-14900: the license gateway mirrors tenant messaging and adds a combined usage summary.
+type LicenseMessagingRoutes = RouterRoutes<typeof router> & {
+  get: { '/api/services/usage': PathGuard<'/api/services/usage', unknown, unknown, unknown> };
+};
+
+export const createLicenseMessagingClient = () =>
+  new Client<typeof router, LicenseMessagingRoutes>({
+    baseUrl: new URL('/self-hosted', getLicenseServiceUrl()),
+    headers: async () => {
+      // Resolve the current key after rotation. Cloud checks subscription status for sends only:
+      // a signed key can still check an outstanding verification after a renewal fails.
+      const installation = await LicenseReader.shared.readWithKey(await EnvSet.sharedPool);
+      assert(
+        installation,
+        new HostedMessagingError({ reason: HostedMessagingErrorReason.LicenseInactive })
+      );
+
+      return {
+        Authorization: `Bearer ${installation.jwt}`,
+        ...(installation.deploymentId && { 'X-Logto-Deployment-Id': installation.deploymentId }),
+      };
+    },
+    before: { error: mapHostedMessagingError },
+  });
