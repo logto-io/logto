@@ -1,4 +1,6 @@
 const domain = {
+  active_custom_domain_required:
+    'تا زمانی که دامنهٔ پیش‌فرض غیرفعال است، حداقل یک دامنهٔ سفارشی را فعال نگه دارید.',
   not_configured: 'ارائه‌دهنده hostname دامنه پیکربندی نشده است.',
   cloudflare_data_missing: 'cloudflare_data وجود ندارد، لطفاً بررسی کنید.',
   cloudflare_unknown_error: 'هنگام درخواست API مربوط به Cloudflare خطای ناشناخته رخ داد',

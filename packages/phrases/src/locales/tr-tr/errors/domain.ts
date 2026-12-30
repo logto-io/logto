@@ -1,4 +1,6 @@
 const domain = {
+  active_custom_domain_required:
+    'Varsayılan alan adı devre dışıyken en az bir özel alan adını etkin tutun.',
   not_configured: 'Alan adı ana bilgisayar sağlayıcısı yapılandırılmamış.',
   cloudflare_data_missing: 'cloudflare_data eksik, lütfen kontrol edin.',
   cloudflare_unknown_error: 'Cloudflare API isteği yapılırken bilinmeyen bir hata oluştu.',

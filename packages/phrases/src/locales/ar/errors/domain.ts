@@ -1,4 +1,6 @@
 const domain = {
+  active_custom_domain_required:
+    'أبقِ نطاقًا مخصصًا واحدًا على الأقل نشطًا عند تعطيل النطاق الافتراضي.',
   not_configured: 'مزود اسم المضيف غير مكون.',
   cloudflare_data_missing: 'البيانات الخاصة بـ cloudflare مفقودة، يرجى التحقق.',
   cloudflare_unknown_error: 'حدث خطأ غير معروف عند طلب واجهة برمجة تطبيقات Cloudflare',

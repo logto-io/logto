@@ -37,10 +37,11 @@ const insertDomain = jest.fn(async (data) => data);
 const findDomainById = jest.fn(async () => mockDomain);
 const findAllDomains = jest.fn(async () => [mockDomain]);
 const deleteDomainById = jest.fn();
-const { syncDomainStatus, addDomain, deleteDomain, cleanupDomains } = createDomainLibrary(
+const { syncDomainStatuses, addDomain, deleteDomain, cleanupDomains } = createDomainLibrary(
   new MockQueries({
     domains: { updateDomainById, insertDomain, findDomainById, findAllDomains, deleteDomainById },
-  })
+  }),
+  'mock_id'
 );
 
 beforeAll(() => {
@@ -89,7 +90,15 @@ describe('addDomain()', () => {
   });
 });
 
-describe('syncDomainStatus()', () => {
+const syncDomainStatus = async (domain: typeof mockDomain) => {
+  const [result] = await syncDomainStatuses([domain]);
+  if (!result) {
+    throw new Error('Expected a synced domain');
+  }
+  return result;
+};
+
+describe('syncDomainStatuses()', () => {
   it('should fail if domain.cloudflareData is missing', async () => {
     await expect(syncDomainStatus(mockDomain)).rejects.toMatchError(
       new RequestError({ code: 'domain.cloudflare_data_missing' })
@@ -232,7 +241,11 @@ describe('cleanupDomains()', () => {
       skippedActiveCount: 0,
       failedCount: 0,
     });
-    expect(deleteCustomHostname).toHaveBeenCalledWith(expect.anything(), mockCloudflareData.id);
+    expect(deleteCustomHostname).toHaveBeenCalledWith(
+      expect.anything(),
+      mockCloudflareData.id,
+      undefined
+    );
     expect(deleteDomainById).toHaveBeenCalledWith(staleDomain.id);
   });
 

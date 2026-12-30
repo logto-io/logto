@@ -1,4 +1,5 @@
 const domain = {
+  active_custom_domain_required: '停用預設網域時，至少需要保留一個已啟用的自訂網域。',
   not_configured: '網域主機名稱提供者未配置。',
   cloudflare_data_missing: 'cloudflare_data 缺失，請確認。',
   cloudflare_unknown_error: '在請求 Cloudflare API 時出現未知錯誤',

@@ -1,4 +1,6 @@
 const domain = {
+  active_custom_domain_required:
+    'Keep at least one custom domain active while the default domain is disabled.',
   not_configured: 'Domain hostname provider is not configured.',
   cloudflare_data_missing: 'cloudflare_data is missing, please check.',
   cloudflare_unknown_error: 'Got unknown error when requesting Cloudflare API',

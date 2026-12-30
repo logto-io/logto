@@ -1,9 +1,16 @@
+import { adminTenantId } from '@logto/schemas';
+
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 
 import { maxCustomDomains } from '../constants/index.js';
 import { type QuotaLibrary } from '../libraries/quota.js';
 
 import assertThat from './assert-that.js';
+
+// DEV: Default domain controls.
+export const supportsDefaultDomainControl = (tenantId: string) =>
+  EnvSet.values.isCloud && EnvSet.values.isDevFeaturesEnabled && tenantId !== adminTenantId;
 
 /**
  * Checks if the given domain is a subdomain of a domain.

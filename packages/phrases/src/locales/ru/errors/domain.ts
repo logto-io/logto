@@ -1,4 +1,6 @@
 const domain = {
+  active_custom_domain_required:
+    'При отключённом домене по умолчанию хотя бы один пользовательский домен должен оставаться активным.',
   not_configured: 'Провайдер доменных имен хоста не настроен.',
   cloudflare_data_missing: 'cloudflare_data отсутствует, проверьте, пожалуйста.',
   cloudflare_unknown_error: 'Получена неизвестная ошибка при запросе к API Cloudflare',

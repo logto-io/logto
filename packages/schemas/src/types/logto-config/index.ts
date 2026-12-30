@@ -216,7 +216,11 @@ export type CimdConfig = z.infer<typeof cimdConfigGuard>;
 /** Applied when the `cimd` row is absent: the feature is opt-in per tenant. */
 export const defaultCimdConfig = Object.freeze({ enabled: false } satisfies CimdConfig);
 
+export const defaultDomainConfigGuard = z.object({ isDefaultDomainEnabled: z.boolean() });
+export type DefaultDomainConfig = z.infer<typeof defaultDomainConfigGuard>;
+
 export enum LogtoTenantConfigKey {
+  DefaultDomain = 'defaultDomain',
   AdminConsole = 'adminConsole',
   CloudConnection = 'cloudConnection',
   /** The URL to redirect when session not found in Sign-in Experience. */
@@ -235,6 +239,7 @@ export enum LogtoTenantConfigKey {
   DemoApps = 'demoApps',
 }
 export type LogtoTenantConfigType = {
+  [LogtoTenantConfigKey.DefaultDomain]: DefaultDomainConfig;
   [LogtoTenantConfigKey.AdminConsole]: AdminConsoleData;
   [LogtoTenantConfigKey.CloudConnection]: CloudConnectionData;
   [LogtoTenantConfigKey.SessionNotFoundRedirectUrl]: { url: string };
@@ -249,6 +254,7 @@ export type LogtoTenantConfigType = {
 export const logtoTenantConfigGuard: Readonly<{
   [key in LogtoTenantConfigKey]: ZodType<LogtoTenantConfigType[key]>;
 }> = Object.freeze({
+  [LogtoTenantConfigKey.DefaultDomain]: defaultDomainConfigGuard,
   [LogtoTenantConfigKey.AdminConsole]: adminConsoleDataGuard,
   [LogtoTenantConfigKey.CloudConnection]: cloudConnectionDataGuard,
   [LogtoTenantConfigKey.SessionNotFoundRedirectUrl]: z.object({ url: z.string() }),
