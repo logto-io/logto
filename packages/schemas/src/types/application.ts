@@ -61,8 +61,17 @@ export const applicationPatchGuard = applicationCreateGuard.partial().omit({
   isThirdParty: true,
 });
 
-const applicationAccessControlRuleLimit = 1000;
-const applicationAccessControlRawRuleLimit = applicationAccessControlRuleLimit * 2;
+/**
+ * Maximum number of unique entries allowed per application access-control rule list
+ * (`userIds`, `userRoleIds`, `organizationIds`, `organizationRoleRules`, and each group's
+ * `organizationRoleIds`) after deduplication and organization-group merging.
+ */
+export const applicationAccessControlRuleLimit = 1000;
+/**
+ * Maximum raw array length accepted per rule list before deduplication/merging to bound
+ * validation-time memory and CPU usage.
+ */
+export const applicationAccessControlRawRuleLimit = applicationAccessControlRuleLimit * 2;
 const uniqueStringArrayGuard = z
   .array(z.string())
   .max(applicationAccessControlRawRuleLimit)

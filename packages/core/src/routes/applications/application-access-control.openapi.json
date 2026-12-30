@@ -6,7 +6,43 @@
         "description": "Get the app-level access-control rule configuration for the specified application.",
         "responses": {
           "200": {
-            "description": "The app-level access-control rule configuration."
+            "description": "The app-level access-control rule configuration.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "userIds": {
+                      "description": "An array of user IDs that can access the application (up to 1,000 unique items).",
+                      "maxItems": 1000
+                    },
+                    "userRoleIds": {
+                      "description": "An array of user role IDs whose assigned users can access the application (up to 1,000 unique items).",
+                      "maxItems": 1000
+                    },
+                    "organizationIds": {
+                      "description": "An array of organization IDs whose members can access the application (up to 1,000 unique items).",
+                      "maxItems": 1000
+                    },
+                    "organizationRoleRules": {
+                      "description": "An array of organization-role rule groups (up to 1,000 unique organizations). Each group contains an organization ID and the organization role IDs that can access the application in that organization.",
+                      "maxItems": 1000,
+                      "items": {
+                        "properties": {
+                          "organizationId": {
+                            "description": "The organization ID for this rule group."
+                          },
+                          "organizationRoleIds": {
+                            "description": "An array of organization role IDs that can access the application in this organization (1 to 1,000 unique items).",
+                            "minItems": 1,
+                            "maxItems": 1000
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
           },
           "404": {
             "description": "The application was not found."
@@ -15,27 +51,36 @@
       },
       "put": {
         "summary": "Replace application access-control rules",
-        "description": "Replace the app-level access-control rule configuration for the specified application.",
+        "description": "Replace the app-level access-control rule configuration for the specified application.\n\nDuplicate IDs are deduplicated and organization-role rule groups sharing the same `organizationId` are merged before saving. After normalization, `userIds`, `userRoleIds`, `organizationIds`, `organizationRoleRules`, and each group's `organizationRoleIds` can each contain up to 1,000 unique items (raw input arrays before deduplication are capped at 2,000 items). For larger user populations, grant access through user roles or organizations instead of listing individual user IDs.",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
                 "properties": {
                   "userIds": {
-                    "description": "An array of user IDs that can access the application."
+                    "description": "An array of user IDs that can access the application (up to 1,000 unique items after deduplication; raw input capped at 2,000 items).",
+                    "maxItems": 1000
                   },
                   "userRoleIds": {
-                    "description": "An array of user role IDs whose assigned users can access the application."
+                    "description": "An array of user role IDs whose assigned users can access the application (up to 1,000 unique items after deduplication; raw input capped at 2,000 items).",
+                    "maxItems": 1000
                   },
                   "organizationIds": {
-                    "description": "An array of organization IDs whose members can access the application."
+                    "description": "An array of organization IDs whose members can access the application (up to 1,000 unique items after deduplication; raw input capped at 2,000 items).",
+                    "maxItems": 1000
                   },
                   "organizationRoleRules": {
-                    "description": "An array of organization-role rule groups. Each group contains an organization ID and the organization role IDs that can access the application in that organization.",
+                    "description": "An array of organization-role rule groups (up to 1,000 unique organizations after merging by `organizationId`; raw input capped at 2,000 groups). Each group contains an organization ID and the organization role IDs that can access the application in that organization.",
+                    "maxItems": 1000,
                     "items": {
                       "properties": {
+                        "organizationId": {
+                          "description": "The organization ID for this rule group."
+                        },
                         "organizationRoleIds": {
-                          "minItems": 1
+                          "description": "An array of organization role IDs that can access the application in this organization (1 to 1,000 unique items after deduplication and group merging; raw input capped at 2,000 items).",
+                          "minItems": 1,
+                          "maxItems": 1000
                         }
                       }
                     }
@@ -47,7 +92,46 @@
         },
         "responses": {
           "200": {
-            "description": "The app-level access-control rule configuration was replaced successfully."
+            "description": "The app-level access-control rule configuration was replaced successfully.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "properties": {
+                    "userIds": {
+                      "description": "An array of user IDs that can access the application (up to 1,000 unique items).",
+                      "maxItems": 1000
+                    },
+                    "userRoleIds": {
+                      "description": "An array of user role IDs whose assigned users can access the application (up to 1,000 unique items).",
+                      "maxItems": 1000
+                    },
+                    "organizationIds": {
+                      "description": "An array of organization IDs whose members can access the application (up to 1,000 unique items).",
+                      "maxItems": 1000
+                    },
+                    "organizationRoleRules": {
+                      "description": "An array of organization-role rule groups (up to 1,000 unique organizations). Each group contains an organization ID and the organization role IDs that can access the application in that organization.",
+                      "maxItems": 1000,
+                      "items": {
+                        "properties": {
+                          "organizationId": {
+                            "description": "The organization ID for this rule group."
+                          },
+                          "organizationRoleIds": {
+                            "description": "An array of organization role IDs that can access the application in this organization (1 to 1,000 unique items).",
+                            "minItems": 1,
+                            "maxItems": 1000
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request payload is invalid or exceeds the per-list rule limit (1,000 unique items after deduplication, or 2,000 raw items before deduplication)."
           },
           "404": {
             "description": "The application or referenced entities were not found."
