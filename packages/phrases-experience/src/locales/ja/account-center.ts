@@ -63,8 +63,10 @@ const account_center = {
     email_verification_code: 'メール認証コード',
     phone_verification_code: '電話認証コード',
     passkeys_count_one: '{{count}} 個のパスキー',
+    passkeys_count_few: '{{count}} 個のパスキー',
     passkeys_count_other: '{{count}} 個のパスキー',
     backup_codes_count_one: '{{count}} 個のコード',
+    backup_codes_count_few: '{{count}} 個のコード',
     backup_codes_count_other: '{{count}} 個のコード',
     manage: '管理',
     turn_on_2_step_verification_description:

@@ -66,8 +66,10 @@ const account_center = {
     email_verification_code: 'Код підтвердження електронної пошти',
     phone_verification_code: 'Код підтвердження телефону',
     passkeys_count_one: '{{count}} passkey',
+    passkeys_count_few: '{{count}} passkeys',
     passkeys_count_other: '{{count}} passkeys',
     backup_codes_count_one: '{{count}} код залишився',
+    backup_codes_count_few: '{{count}} коди залишилось',
     backup_codes_count_other: '{{count}} кодів залишилось',
     manage: 'Керування',
     turn_on_2_step_verification_description:

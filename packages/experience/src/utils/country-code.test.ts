@@ -55,6 +55,12 @@ describe('country-code', () => {
     { browserLanguages: ['sr-RS'], countryCode: 'RS', callingCode: '381' },
     { browserLanguages: ['en-US', 'sr-Cyrl-RS'], countryCode: 'RS', callingCode: '381' },
     { browserLanguages: ['sr-BA'], countryCode: 'BA', callingCode: '387' },
+    { browserLanguages: ['sr-rs'], countryCode: 'RS', callingCode: '381' },
+    { browserLanguages: ['SR-Latn-rs'], countryCode: 'RS', callingCode: '381' },
+    { browserLanguages: ['sr-Latn', 'sr-RS'], countryCode: 'RS', callingCode: '381' },
+    { browserLanguages: ['sr-Latn-RS-u-ca-gregory'], countryCode: 'RS', callingCode: '381' },
+    { browserLanguages: ['sr-Latn-u-ca-gregory'], countryCode: 'ME', callingCode: '382' },
+    { browserLanguages: ['sr_BA', 'sr-RS'], countryCode: 'RS', callingCode: '381' },
     { browserLanguages: ['sr'], countryCode: 'ME', callingCode: '382' },
     { browserLanguages: ['en-US'], countryCode: 'ME', callingCode: '382' },
   ])(

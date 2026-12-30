@@ -63,8 +63,10 @@ const account_center = {
     email_verification_code: 'รหัสยืนยันทางอีเมล',
     phone_verification_code: 'รหัสยืนยันทางโทรศัพท์',
     passkeys_count_one: '{{count}} passkey',
+    passkeys_count_few: '{{count}} passkeys',
     passkeys_count_other: '{{count}} passkeys',
     backup_codes_count_one: 'เหลือ {{count}} รหัส',
+    backup_codes_count_few: 'เหลือ {{count}} รหัส',
     backup_codes_count_other: 'เหลือ {{count}} รหัส',
     manage: 'จัดการ',
     turn_on_2_step_verification_description:

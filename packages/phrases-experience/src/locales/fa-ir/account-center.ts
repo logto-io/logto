@@ -63,8 +63,10 @@ const account_center = {
     email_verification_code: 'کد تأیید ایمیل',
     phone_verification_code: 'کد تأیید تلفن',
     passkeys_count_one: '{{count}} کلید عبور',
+    passkeys_count_few: '{{count}} کلید عبور',
     passkeys_count_other: '{{count}} کلید عبور',
     backup_codes_count_one: '{{count}} کد باقی‌مانده',
+    backup_codes_count_few: '{{count}} کد باقی‌مانده',
     backup_codes_count_other: '{{count}} کد باقی‌مانده',
     manage: 'مدیریت',
     turn_on_2_step_verification_description:

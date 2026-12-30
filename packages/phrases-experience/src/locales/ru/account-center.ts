@@ -64,8 +64,10 @@ const account_center = {
     email_verification_code: 'Код подтверждения по электронной почте',
     phone_verification_code: 'Код подтверждения по телефону',
     passkeys_count_one: '{{count}} passkey',
+    passkeys_count_few: '{{count}} passkeys',
     passkeys_count_other: '{{count}} passkeys',
     backup_codes_count_one: '{{count}} код остался',
+    backup_codes_count_few: '{{count}} кода осталось',
     backup_codes_count_other: '{{count}} кодов осталось',
     manage: 'Управление',
     turn_on_2_step_verification_description:

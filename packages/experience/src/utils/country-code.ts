@@ -1,4 +1,5 @@
 import { PhoneNumberParser } from '@logto/shared/universal';
+import { trySafe } from '@silverhand/essentials';
 import i18next from 'i18next';
 import type { CountryCode, CountryCallingCode } from 'libphonenumber-js/mobile';
 import { getCountries, getCountryCallingCode } from 'libphonenumber-js/mobile';
@@ -30,12 +31,14 @@ export const isValidCountryCode = (countryCode: string): countryCode is CountryC
  */
 const browserRegionLanguages = Object.freeze(['sr']);
 
-/** Get the region of the first browser language matching the given language, e.g. `sr-Latn-RS` -> `RS`. */
+/** Get the first valid region among the browser languages matching the given language, e.g. `sr-Latn-RS` -> `RS`. */
 const getBrowserRegion = (languageCode: string) =>
   navigator.languages
-    .find((tag) => tag.startsWith(`${languageCode}-`))
-    ?.split('-')
-    .at(-1);
+    // `Intl.Locale` throws on malformed tags
+    .map((tag) => trySafe(() => new Intl.Locale(tag)))
+    .filter((locale) => locale?.language === languageCode)
+    .map((locale) => locale?.region)
+    .find((region): region is CountryCode => region !== undefined && isValidCountryCode(region));
 
 export const getDefaultCountryCode = (): CountryCode => {
   const { language } = i18next;
@@ -46,7 +49,7 @@ export const getDefaultCountryCode = (): CountryCode => {
   if (languageCode && browserRegionLanguages.includes(languageCode)) {
     const browserRegion = getBrowserRegion(languageCode);
 
-    if (browserRegion && isValidCountryCode(browserRegion)) {
+    if (browserRegion) {
       return browserRegion;
     }
   }

@@ -63,8 +63,10 @@ const account_center = {
     email_verification_code: 'رمز التحقق عبر البريد الإلكتروني',
     phone_verification_code: 'رمز التحقق عبر الهاتف',
     passkeys_count_one: '{{count}} مفتاح مرور',
+    passkeys_count_few: '{{count}} مفاتيح مرور',
     passkeys_count_other: '{{count}} مفاتيح مرور',
     backup_codes_count_one: '{{count}} رمز متبقٍ',
+    backup_codes_count_few: '{{count}} رموز متبقية',
     backup_codes_count_other: '{{count}} رموز متبقية',
     manage: 'إدارة',
     turn_on_2_step_verification_description:

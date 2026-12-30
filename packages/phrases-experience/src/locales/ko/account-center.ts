@@ -64,8 +64,10 @@ const account_center = {
     email_verification_code: '이메일 인증 코드',
     phone_verification_code: '전화 인증 코드',
     passkeys_count_one: '{{count}}개의 패스키',
+    passkeys_count_few: '{{count}}개의 패스키',
     passkeys_count_other: '{{count}}개의 패스키',
     backup_codes_count_one: '{{count}}개의 코드',
+    backup_codes_count_few: '{{count}}개의 코드',
     backup_codes_count_other: '{{count}}개의 코드',
     manage: '관리',
     turn_on_2_step_verification_description:

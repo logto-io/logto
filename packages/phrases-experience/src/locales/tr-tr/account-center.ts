@@ -65,8 +65,10 @@ const account_center = {
     email_verification_code: 'E-posta doğrulama kodu',
     phone_verification_code: 'Telefon doğrulama kodu',
     passkeys_count_one: '{{count}} passkey',
+    passkeys_count_few: '{{count}} passkey',
     passkeys_count_other: '{{count}} passkey',
     backup_codes_count_one: '{{count}} kod kaldı',
+    backup_codes_count_few: '{{count}} kod kaldı',
     backup_codes_count_other: '{{count}} kod kaldı',
     manage: 'Yönet',
     turn_on_2_step_verification_description:

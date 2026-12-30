@@ -64,8 +64,10 @@ const account_center = {
     email_verification_code: 'Ověřovací kód z e-mailu',
     phone_verification_code: 'Ověřovací kód z telefonu',
     passkeys_count_one: '{{count}} přístupový klíč',
+    passkeys_count_few: '{{count}} přístupové klíče',
     passkeys_count_other: '{{count}} přístupové klíče',
     backup_codes_count_one: 'zbývá {{count}} kód',
+    backup_codes_count_few: 'zbývají {{count}} kódy',
     backup_codes_count_other: 'zbývá {{count}} kódů',
     manage: 'Spravovat',
     turn_on_2_step_verification_description:

@@ -67,8 +67,10 @@ const account_center = {
     email_verification_code: 'Código de verificação por e-mail',
     phone_verification_code: 'Código de verificação por telefone',
     passkeys_count_one: '{{count}} passkey',
+    passkeys_count_few: '{{count}} passkeys',
     passkeys_count_other: '{{count}} passkeys',
     backup_codes_count_one: '{{count}} código restante',
+    backup_codes_count_few: '{{count}} códigos restantes',
     backup_codes_count_other: '{{count}} códigos restantes',
     manage: 'Gerenciar',
     turn_on_2_step_verification_description:
