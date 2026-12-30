@@ -17,8 +17,9 @@ Existing users may see the consent screen again when:
 
 - An app requests an enabled API or organization permission that their earlier authorization lacked or rejected because they didn't have a role for it then.
 - An app requests `organization_id` with the `urn:logto:scope:organizations` scope for an organization they haven't approved yet.
+- An app requests an API permission for tokens that aren't tied to an organization, and the user hasn't approved it since this release.
 
-Authorizations created before this release keep their user-level permissions.
+The last case is a breaking security fix. Earlier authorizations didn't record whether a permission was approved for an organization or for the user, so an approval given only for an organization could reach tokens that aren't tied to one. Authorizations created before this release no longer grant those user-level API permissions on their own.
 
 Until a user approves, `prompt=none` returns `consent_required`, so start an interactive authorization request. Refreshing a token never opens the consent screen: refreshed tokens leave out unapproved permissions. Tokens still require a role for each permission. Once a user approves a permission, gaining its role later doesn't require approval again. First-party apps and Client ID Metadata Document (CIMD) clients are unaffected.
 
