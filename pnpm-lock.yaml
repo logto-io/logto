@@ -2972,12 +2972,9 @@ importers:
       '@types/supertest':
         specifier: ^6.0.2
         version: 6.0.2
-      '@types/ua-parser-js':
-        specifier: ^0.7.39
-        version: 0.7.39
       '@vitest/coverage-v8':
         specifier: ^4.1.12
-        version: 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+        version: 4.1.12(vitest@4.1.12)
       eslint:
         specifier: ^8.56.0
         version: 8.57.0(supports-color@10.0.0)
@@ -19403,7 +19400,7 @@ snapshots:
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       eslint-plugin-consistent-default-export-name: 0.0.15
       eslint-plugin-eslint-comments: 3.2.0(eslint@8.57.0(supports-color@10.0.0))
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       eslint-plugin-n: 17.2.1(eslint@8.57.0(supports-color@10.0.0))
       eslint-plugin-no-use-extend-native: 0.5.0
       eslint-plugin-prettier: 5.1.3(eslint-config-prettier@9.1.0(eslint@8.57.0(supports-color@10.0.0)))(eslint@8.57.0(supports-color@10.0.0))(prettier@3.5.3)
@@ -19431,7 +19428,7 @@ snapshots:
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       eslint-plugin-consistent-default-export-name: 0.0.15
       eslint-plugin-eslint-comments: 3.2.0(eslint@8.57.0(supports-color@5.5.0))
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       eslint-plugin-n: 17.2.1(eslint@8.57.0(supports-color@5.5.0))
       eslint-plugin-no-use-extend-native: 0.5.0
       eslint-plugin-prettier: 5.1.3(eslint-config-prettier@9.1.0(eslint@8.57.0(supports-color@5.5.0)))(eslint@8.57.0(supports-color@5.5.0))(prettier@3.5.3)
@@ -20722,7 +20719,7 @@ snapshots:
       obug: 2.1.1
       std-env: 4.1.0
       tinyrainbow: 3.1.0
-      vitest: 4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.6(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
+      vitest: 4.1.12(@opentelemetry/api@1.8.0)(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(jsdom@20.0.2(supports-color@10.0.0))(vite@6.4.6(@types/node@26.6.5)(jiti@1.21.0)(sass@1.77.8)(yaml@2.8.4))
 
   '@vitest/expect@4.1.12':
     dependencies:
@@ -21267,8 +21264,8 @@ snapshots:
     optionalDependencies:
       ajv: 8.20.0
 
-  ajv-formats@2.1.1:
-    dependencies:
+  ajv-formats@2.1.1(ajv@8.20.0):
+    optionalDependencies:
       ajv: 8.20.0
 
   ajv@6.15.0:
@@ -22981,8 +22978,8 @@ snapshots:
       debug: 4.4.3(supports-color@10.0.0)
       enhanced-resolve: 5.16.0
       eslint: 8.57.0(supports-color@10.0.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       fast-glob: 3.3.2
       get-tsconfig: 4.7.3
       is-core-module: 2.13.1
@@ -22998,8 +22995,8 @@ snapshots:
       debug: 4.4.3(supports-color@5.5.0)
       enhanced-resolve: 5.16.0
       eslint: 8.57.0(supports-color@5.5.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
-      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-plugin-import: 2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       fast-glob: 3.3.2
       get-tsconfig: 4.7.3
       is-core-module: 2.13.1
@@ -23010,7 +23007,7 @@ snapshots:
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
+  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
     dependencies:
       debug: 3.2.7(supports-color@10.0.0)
     optionalDependencies:
@@ -23019,10 +23016,9 @@ snapshots:
       eslint-import-resolver-node: 0.3.9(supports-color@10.0.0)
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
     transitivePeerDependencies:
-      - eslint-plugin-import
       - supports-color
 
-  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
+  eslint-module-utils@2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
     dependencies:
       debug: 3.2.7(supports-color@5.5.0)
     optionalDependencies:
@@ -23031,7 +23027,6 @@ snapshots:
       eslint-import-resolver-node: 0.3.9(supports-color@5.5.0)
       eslint-import-resolver-typescript: 3.6.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
     transitivePeerDependencies:
-      - eslint-plugin-import
       - supports-color
 
   eslint-plugin-consistent-default-export-name@0.0.15:
@@ -23065,7 +23060,7 @@ snapshots:
       eslint: 8.57.0(supports-color@5.5.0)
       ignore: 5.3.1
 
-  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
+  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0):
     dependencies:
       array-includes: 3.1.8
       array.prototype.findlastindex: 1.2.5
@@ -23075,7 +23070,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 8.57.0(supports-color@10.0.0)
       eslint-import-resolver-node: 0.3.9(supports-color@10.0.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@10.0.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)
       hasown: 2.0.4
       is-core-module: 2.13.1
       is-glob: 4.0.3
@@ -23088,12 +23083,11 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/parser': 7.7.0(eslint@8.57.0(supports-color@10.0.0))(supports-color@10.0.0)(typescript@5.9.3)
     transitivePeerDependencies:
-      - eslint-import-resolver-node
       - eslint-import-resolver-typescript
       - eslint-import-resolver-webpack
       - supports-color
 
-  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
+  eslint-plugin-import@2.29.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0):
     dependencies:
       array-includes: 3.1.8
       array.prototype.findlastindex: 1.2.5
@@ -23103,7 +23097,7 @@ snapshots:
       doctrine: 2.1.0
       eslint: 8.57.0(supports-color@5.5.0)
       eslint-import-resolver-node: 0.3.9(supports-color@5.5.0)
-      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint-plugin-import@2.29.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
+      eslint-module-utils: 2.8.1(@typescript-eslint/parser@7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3))(eslint-import-resolver-node@0.3.9(supports-color@5.5.0))(eslint-import-resolver-typescript@3.6.1)(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)
       hasown: 2.0.4
       is-core-module: 2.13.1
       is-glob: 4.0.3
@@ -23116,7 +23110,6 @@ snapshots:
     optionalDependencies:
       '@typescript-eslint/parser': 7.7.0(eslint@8.57.0(supports-color@5.5.0))(supports-color@5.5.0)(typescript@5.9.3)
     transitivePeerDependencies:
-      - eslint-import-resolver-node
       - eslint-import-resolver-typescript
       - eslint-import-resolver-webpack
       - supports-color
@@ -27015,7 +27008,7 @@ snapshots:
   openapi-schema-validator@12.1.3:
     dependencies:
       ajv: 8.20.0
-      ajv-formats: 2.1.1
+      ajv-formats: 2.1.1(ajv@8.20.0)
       lodash.merge: 4.6.2
       openapi-types: 12.1.3
 
@@ -29516,7 +29509,7 @@ snapshots:
     optionalDependencies:
       '@opentelemetry/api': 1.8.0
       '@types/node': 26.6.5
-      '@vitest/coverage-v8': 4.1.12(@opentelemetry/api@1.8.0)(vitest@4.1.12)
+      '@vitest/coverage-v8': 4.1.12(vitest@4.1.12)
       jsdom: 20.0.2(supports-color@10.0.0)
     transitivePeerDependencies:
       - msw
