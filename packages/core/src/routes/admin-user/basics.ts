@@ -23,7 +23,7 @@ import {
   buildAdminUserLogtoConfigResponse,
   buildUpdatedUserLogtoConfig,
 } from '#src/libraries/user-logto-config.js';
-import { isPasswordDigestCostAllowed } from '#src/libraries/user-password-verification.js';
+import { isPasswordDigestCostAllowed } from '#src/libraries/user.password-verification.js';
 import {
   buildUserPasswordPayload,
   buildUserPasswordPayloadFromPassword,

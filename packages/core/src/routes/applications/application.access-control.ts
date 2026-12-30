@@ -13,7 +13,7 @@ import assertThat from '#src/utils/assert-that.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 
-import { assertApplicationAccessControlHasRules } from './application-access-control/utils.js';
+import { assertApplicationAccessControlHasRules } from './application.access-control.utils.js';
 
 // Keep this OpenAPI-friendly guard in sync with the canonical guard below. The canonical guard
 // uses transforms for dedupe/merge/limits, which do not round-trip cleanly through OpenAPI output.

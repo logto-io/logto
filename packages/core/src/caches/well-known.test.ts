@@ -2,7 +2,7 @@ import { TemplateType } from '@logto/schemas';
 import { TtlCache } from '@logto/shared';
 import { pick } from '@silverhand/essentials';
 
-import { mockConnector0 } from '#src/__mocks__/connector-base-data.js';
+import { mockConnector0 } from '#src/__mocks__/connector.base-data.js';
 import { mockResource } from '#src/__mocks__/index.js';
 import { mockSignInExperience } from '#src/__mocks__/sign-in-experience.js';
 

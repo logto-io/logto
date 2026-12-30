@@ -37,7 +37,7 @@ const { findApplicationsRolesByApplicationId, insertApplicationsRoles, deleteApp
 
 const tenantContext = new MockTenant(undefined, { applicationsRoles, applications, roles });
 
-const applicationRoleRoutes = await pickDefault(import('./application-role.js'));
+const applicationRoleRoutes = await pickDefault(import('./application.role.js'));
 
 describe('application role routes', () => {
   const applicationRoleRequester = createRequester({

@@ -32,7 +32,7 @@ async function resolveVoid(): Promise<void> {
   await Promise.resolve();
 }
 
-const { sendCode, getMfaIdentifier } = await import('./verification-code-helpers.js');
+const { sendCode, getMfaIdentifier } = await import('./verification-code.helpers.js');
 
 // Provide a permissive activity store so the message rate guard allows sends by default.
 const mockSentinelActivities = {

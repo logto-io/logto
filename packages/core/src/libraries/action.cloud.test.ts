@@ -7,8 +7,8 @@ import nock from 'nock';
 import { EnvSet } from '#src/env-set/index.js';
 import { createMockLogContext } from '#src/test-utils/koa-audit-log.js';
 
-import { actionMetricNames } from './action-telemetry.js';
 import { ActionLibrary } from './action.js';
+import { actionMetricNames } from './action.telemetry.js';
 import type { CloudConnectionLibrary } from './cloud-connection.js';
 import type { LogtoConfigLibrary } from './logto-config.js';
 import type { SubscriptionLibrary } from './subscription.js';

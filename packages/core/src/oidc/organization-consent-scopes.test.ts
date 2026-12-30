@@ -8,7 +8,7 @@ import {
 } from '@logto/schemas';
 
 import { mockResource } from '#src/__mocks__/index.js';
-import { type OrganizationConsentRow } from '#src/queries/application-user-consent-organizations.js';
+import { type OrganizationConsentRow } from '#src/queries/application.user-consent-organizations.js';
 
 import {
   buildIncrementalConsentResourceScopesToGrant,

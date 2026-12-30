@@ -2,7 +2,7 @@ import type { Profile, User } from '@logto/schemas';
 import { InteractionEvent, UsersPasswordEncryptionMethod } from '@logto/schemas';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { isPasswordValid } from '#src/libraries/user-password-verification.js';
+import { isPasswordValid } from '#src/libraries/user.password-verification.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';
 

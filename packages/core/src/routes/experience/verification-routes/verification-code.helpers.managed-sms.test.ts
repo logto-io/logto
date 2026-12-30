@@ -34,7 +34,7 @@ import {
 } from '../classes/verifications/code-verification.js';
 import { type ExperienceInteractionRouterContext } from '../types.js';
 
-import { sendCode, verifyCode } from './verification-code-helpers.js';
+import { sendCode, verifyCode } from './verification-code.helpers.js';
 
 const { jest } = import.meta;
 

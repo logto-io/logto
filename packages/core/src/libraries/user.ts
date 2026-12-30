@@ -27,7 +27,7 @@ import type { OmitAutoSetFields } from '#src/utils/sql.js';
 
 import { captureDeveloperEvent } from '../utils/posthog.js';
 
-import { isPasswordValid, rejectInvalidCredentials } from './user-password-verification.js';
+import { isPasswordValid, rejectInvalidCredentials } from './user.password-verification.js';
 import { convertBindMfaToMfaVerification, encryptUserPassword } from './user.utils.js';
 
 export type InsertUserResult = [User];

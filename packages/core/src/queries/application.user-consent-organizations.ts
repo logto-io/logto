@@ -14,7 +14,7 @@ import { sql, type CommonQueryMethods } from '@silverhand/slonik';
 import RelationQueries from '#src/utils/RelationQueries.js';
 import { conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
 
-import { lockUserQuery, mergeConsentedResourceScopes } from './application-user-consent-utils.js';
+import { lockUserQuery, mergeConsentedResourceScopes } from './application.user-consent-utils.js';
 
 const { table, fields } = convertToIdentifiers(ApplicationUserConsentOrganizations);
 

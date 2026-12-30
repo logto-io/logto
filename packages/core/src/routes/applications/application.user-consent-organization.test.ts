@@ -8,7 +8,7 @@ import { createRequester } from '#src/utils/test-utils.js';
 const { jest } = import.meta;
 
 const applicationUserConsentOrganizationRoutes = await pickDefault(
-  import('./application-user-consent-organization.js')
+  import('./application.user-consent-organization.js')
 );
 
 describe('application user consent organization routes', () => {

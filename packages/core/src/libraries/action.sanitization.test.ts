@@ -12,7 +12,7 @@ import {
   toLoggableActionEvent,
   toLoggableActionResult,
   toLoggableActionResultIssues,
-} from './action-sanitization.js';
+} from './action.sanitization.js';
 
 describe('toLoggableActionEvent', () => {
   it('drops the end user password from post first factor verification events', () => {

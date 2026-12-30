@@ -16,7 +16,7 @@ import assertThat from '#src/utils/assert-that.js';
 
 import { type ManagementApiRouter, type RouterInitArgs } from '../types.js';
 
-import { omitInternalApplicationSecret } from './application-response.js';
+import { omitInternalApplicationSecret } from './application.response.js';
 
 export const generateInternalSecret = () => internalPrefix + generateStandardSecret();
 

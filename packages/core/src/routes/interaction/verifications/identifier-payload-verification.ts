@@ -14,7 +14,7 @@ import { type Optional, isKeyInObject } from '@silverhand/essentials';
 import { sha256 } from 'hash-wasm';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { verifySsoOnlyEmailIdentifier } from '#src/libraries/verification-helpers/single-sign-on-guard.js';
+import { verifySsoOnlyEmailIdentifier } from '#src/libraries/verification-helpers/single-sign-on.guard.js';
 import { verifySocialIdentity } from '#src/libraries/verification-helpers/social-verification.js';
 import type { WithLogContext } from '#src/middleware/koa-audit-log.js';
 import { resolveLockoutTarget } from '#src/routes/experience/classes/libraries/sentinel-guard.js';

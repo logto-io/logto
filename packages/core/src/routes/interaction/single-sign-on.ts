@@ -6,7 +6,6 @@ import { z } from 'zod';
 import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { assignInteractionResults } from '#src/libraries/session/index.js';
-import { getSingleSignOnAuthenticationResult } from '#src/libraries/verification-helpers/single-sign-on-session.js';
 import {
   authorizationUrlPayloadGuard,
   getSsoAuthentication,
@@ -14,6 +13,7 @@ import {
   handleSsoAuthentication,
   registerWithSsoAuthentication,
 } from '#src/libraries/verification-helpers/single-sign-on.js';
+import { getSingleSignOnAuthenticationResult } from '#src/libraries/verification-helpers/single-sign-on.session.js';
 import { type WithLogContext } from '#src/middleware/koa-audit-log.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import type { WithInteractionDetailsContext } from '#src/middleware/koa-interaction-details.js';

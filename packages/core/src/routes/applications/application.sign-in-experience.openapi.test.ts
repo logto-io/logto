@@ -12,7 +12,7 @@ import { validateSupplement } from '../swagger/utils/general.js';
 import { buildRouterObjects, groupRoutesByPath } from '../swagger/utils/operation.js';
 import type { ManagementApiRouter } from '../types.js';
 
-import applicationSignInExperienceRoutes from './application-sign-in-experience.js';
+import applicationSignInExperienceRoutes from './application.sign-in-experience.js';
 
 const path = '/api/applications/{applicationId}/sign-in-experience';
 const policyDescription =

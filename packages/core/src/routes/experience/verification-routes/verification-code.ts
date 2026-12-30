@@ -28,15 +28,15 @@ import { experienceRoutes } from '../const.js';
 import { type ExperienceInteractionRouterContext } from '../types.js';
 
 import {
-  getSubjectCodeRecordIdentifier,
-  getSubjectIdentifier,
-} from './subject-verification-code-helpers.js';
-import {
   sendCode,
   verifyCode,
   getMfaIdentifier,
   getMfaVerificationType,
-} from './verification-code-helpers.js';
+} from './verification-code.helpers.js';
+import {
+  getSubjectCodeRecordIdentifier,
+  getSubjectIdentifier,
+} from './verification-code.subject-helpers.js';
 
 /**
  * A pure step-up never accepts a raw identifier to verify with: the subject-bound variant reads

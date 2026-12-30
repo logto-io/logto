@@ -42,7 +42,7 @@ const tenantContext = new MockTenant(undefined, {
 });
 
 const applicationSignInExperienceRoutes = await pickDefault(
-  import('./application-sign-in-experience.js')
+  import('./application.sign-in-experience.js')
 );
 const requester = createRequester({
   authedRoutes: applicationSignInExperienceRoutes,
