@@ -1,4 +1,6 @@
 import {
+  type DefaultDomainConfig,
+  defaultDomainConfigGuard,
   type EmailTemplate,
   EmailTemplates,
   type SignInExperience,
@@ -25,6 +27,7 @@ import { type ConnectorWellKnown, connectorWellKnownGuard } from '#src/utils/con
 import { BaseCache } from './base-cache.js';
 
 type WellKnownMap = {
+  'default-domain': DefaultDomainConfig;
   sie: SignInExperience;
   'connectors-well-known': ConnectorWellKnown[];
   'email-templates': Nullable<EmailTemplate>;
@@ -46,6 +49,7 @@ type WellKnownMap = {
 type WellKnownCacheType = keyof WellKnownMap;
 
 const valueGuards: { [Key in WellKnownCacheType]: ZodType<WellKnownMap[Key]> } = {
+  'default-domain': defaultDomainConfigGuard,
   sie: SignInExperiences.guard,
   'connectors-well-known': connectorWellKnownGuard.array(),
   'email-templates': EmailTemplates.guard.nullable(),

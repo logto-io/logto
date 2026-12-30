@@ -9,13 +9,12 @@ import { createRequester } from '#src/utils/test-utils.js';
 const { jest } = import.meta;
 const { mockEsmWithActual } = createMockUtils(jest);
 
-const { assertCustomDomainLimit: mockAssertCustomDomainLimit } = await mockEsmWithActual(
-  '#src/utils/domain.js',
-  () => ({
+const { assertCustomDomainLimit: mockAssertCustomDomainLimit, supportsDefaultDomainControl } =
+  await mockEsmWithActual('#src/utils/domain.js', () => ({
+    supportsDefaultDomainControl: jest.fn(() => false),
     // eslint-disable-next-line unicorn/no-useless-undefined -- Mock the void quota check.
     assertCustomDomainLimit: jest.fn(async () => undefined),
-  })
-);
+  }));
 
 const domains = {
   findAllDomains: jest.fn(async (): Promise<Domain[]> => [mockDomain]),
@@ -73,6 +72,20 @@ describe('domain routes', () => {
 
   afterEach(() => {
     jest.clearAllMocks();
+  });
+
+  it('does not register default domain settings when unavailable', async () => {
+    await domainRequest.get('/domains/default/config').expect(404);
+    await domainRequest.put('/domains/default/config').expect(404);
+  });
+
+  it('validates updates to the default domain setting', async () => {
+    supportsDefaultDomainControl.mockReturnValueOnce(true);
+    const client = createRequester({ authedRoutes: domainRoutes, tenantContext });
+    await client
+      .put('/domains/default/config')
+      .send({ isDefaultDomainEnabled: 'false' })
+      .expect(400);
   });
 
   it('GET /domains', async () => {

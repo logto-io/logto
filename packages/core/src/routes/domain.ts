@@ -2,6 +2,7 @@ import {
   Domains,
   ManagementApiScope,
   ProductEvent,
+  defaultDomainConfigGuard,
   domainResponseGuard,
   domainSelectFields,
   domainVerificationFilesGuard,
@@ -118,6 +119,34 @@ export default function domainRoutes<T extends ManagementApiRouter>(
     }
   );
 
+  const hasDefaultDomainControl = supportsDefaultDomainControl(tenantId);
+  if (hasDefaultDomainControl) {
+    const path = '/domains/default/config';
+    router.get(
+      path,
+      koaManagementApiPermission(ManagementApiScope.ReadTenantSettings),
+      koaGuard({ response: defaultDomainConfigGuard, status: 200 }),
+      async (ctx, next) => {
+        ctx.body = await libraries.domains.getDefaultDomainConfig();
+        return next();
+      }
+    );
+
+    router.put(
+      path,
+      koaGuard({
+        body: defaultDomainConfigGuard,
+        response: defaultDomainConfigGuard,
+        status: [200, 400, 422],
+      }),
+      async (ctx, next) => {
+        await libraries.domains.updateDefaultDomainConfig(ctx.guard.body);
+        ctx.body = ctx.guard.body;
+        return next();
+      }
+    );
+  }
+
   const verificationFilesPath = '/domains/:id/verification-files';
 
   router.get(
@@ -230,7 +259,7 @@ export default function domainRoutes<T extends ManagementApiRouter>(
     '/domains/:id',
     koaGuard({
       params: z.object({ id: z.string() }),
-      status: supportsDefaultDomainControl(tenantId) ? [204, 404, 422] : [204, 404],
+      status: hasDefaultDomainControl ? [204, 404, 422] : [204, 404],
     }),
     async (ctx, next) => {
       const { id } = ctx.guard.params;

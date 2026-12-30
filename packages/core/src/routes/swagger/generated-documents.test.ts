@@ -93,7 +93,7 @@ describe('OpenAPI feature gates', () => {
     }
   });
 
-  it('documents the last active domain restriction only for eligible tenants', async () => {
+  it('documents default domain controls only for eligible tenants', async () => {
     const admin = new MockTenant();
     const id = Sinon.stub(admin, 'id').value(adminTenantId);
     try {
@@ -102,9 +102,14 @@ describe('OpenAPI feature gates', () => {
         admin
       );
       for (const api of ['management', 'swagger'] as const) {
+        const configPath = '/api/domains/default/config';
+        const config = fullDocuments[api].paths[configPath];
+        expect(config?.get?.operationId).toBe('GetDefaultDomainConfig');
+        expect(config?.put?.operationId).toBe('UpdateDefaultDomainConfig');
         const path = '/api/domains/{id}';
         expect(fullDocuments[api].paths[path]?.delete?.responses).toHaveProperty('422');
         for (const documents of [publicDocuments, adminDocuments]) {
+          expect(documents[api].paths[configPath]).toBeUndefined();
           const responses = documents[api].paths[path]?.delete?.responses;
           expect(responses).toHaveProperty('204');
           expect(responses).not.toHaveProperty('422');
