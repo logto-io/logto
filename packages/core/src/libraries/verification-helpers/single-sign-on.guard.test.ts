@@ -4,7 +4,7 @@ import RequestError from '#src/errors/RequestError/index.js';
 import { type SsoConnectorLibrary } from '#src/libraries/sso-connector.js';
 import { mockSsoConnectorLibrary } from '#src/test-utils/mock-libraries.js';
 
-import { verifySsoOnlyEmailIdentifier } from './single-sign-on-guard.js';
+import { verifySsoOnlyEmailIdentifier } from './single-sign-on.guard.js';
 
 const { jest } = import.meta;
 

@@ -33,7 +33,7 @@ import {
   assignSingleSignOnAuthenticationResult,
   assignSingleSignOnSessionResult,
   getSingleSignOnSessionResult,
-} from './single-sign-on-session.js';
+} from './single-sign-on.session.js';
 
 type WithAppendDataHookContext = WithLogContext & {
   appendDataHookContext: HookContextManager['appendDataHookContext'];

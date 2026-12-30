@@ -16,7 +16,7 @@ import {
   orgReadScope,
   thirdPartyApp,
 } from './index.test-utils.js';
-import { submitThirdPartyConsent } from './organization-consent-submit.js';
+import { submitThirdPartyConsent } from './organization-consent.submit.js';
 
 const { jest } = import.meta;
 

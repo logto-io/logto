@@ -22,7 +22,7 @@ const { getSsoAuthentication, handleSsoAuthentication, registerWithSsoAuthentica
     registerWithSsoAuthentication: jest.fn().mockResolvedValue({ id: 'foo' }),
   }));
 
-await mockEsmWithActual('#src/libraries/verification-helpers/single-sign-on-session.js', () => ({
+await mockEsmWithActual('#src/libraries/verification-helpers/single-sign-on.session.js', () => ({
   getSingleSignOnAuthenticationResult: jest.fn().mockResolvedValue({ userInfo: { id: 'foo' } }),
 }));
 

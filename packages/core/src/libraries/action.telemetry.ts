@@ -9,7 +9,7 @@ import {
 } from '@logto/schemas';
 import { isPlainObject, trySafe } from '@silverhand/essentials';
 
-import { doesActionPreserveSignInIdentifier } from './action-identifier-validation.js';
+import { doesActionPreserveSignInIdentifier } from './action.identifier-validation.js';
 
 export const actionMetricNames = Object.freeze({
   executionCount: 'core/action/execution_count',

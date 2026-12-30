@@ -28,11 +28,11 @@ import assertThat from '#src/utils/assert-that.js';
 import { interactionPrefix } from '../const.js';
 
 import { getConsentApplicationDisplayData } from './application-display.js';
-import { submitThirdPartyConsent } from './organization-consent-submit.js';
 import {
   findLegacyRejectedResourceScopes,
   resolveOrganizationConsentInfo,
 } from './organization-consent.js';
+import { submitThirdPartyConsent } from './organization-consent.submit.js';
 import { resolveUserConsentInfo } from './user-consent.js';
 import {
   buildResourceScopesToGrant,

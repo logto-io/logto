@@ -9,7 +9,7 @@ import koaManagementApiPermission from '#src/middleware/koa-management-api-permi
 import koaPagination from '#src/middleware/koa-pagination.js';
 import { parseSearchParamsForSearch } from '#src/utils/search.js';
 
-import { omitInternalApplicationSecret } from './applications/application-response.js';
+import { omitInternalApplicationSecret } from './applications/application.response.js';
 import type { ManagementApiRouter, RouterInitArgs } from './types.js';
 
 export default function roleApplicationRoutes<T extends ManagementApiRouter>(

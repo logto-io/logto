@@ -4,7 +4,7 @@ import { createContextWithRouteParameters } from '#src/utils/test-utils.js';
 import {
   assignSingleSignOnSessionResult,
   getSingleSignOnSessionResult,
-} from './single-sign-on-session.js';
+} from './single-sign-on.session.js';
 import { assignConnectorSessionResult, getConnectorSessionResult } from './social-verification.js';
 
 const { jest } = import.meta;

@@ -23,7 +23,7 @@ import {
   mockMetadata4,
   mockMetadata5,
   mockMetadata6,
-} from './connector-base-data.js';
+} from './connector.base-data.js';
 
 export {
   mockConnector0,
@@ -33,7 +33,7 @@ export {
   mockMetadata1,
   mockMetadata2,
   mockMetadata3,
-} from './connector-base-data.js';
+} from './connector.base-data.js';
 
 const { jest } = import.meta;
 

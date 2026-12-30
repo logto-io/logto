@@ -19,14 +19,14 @@ import { buildConditionsFromSearch } from '#src/utils/search.js';
 import type { OmitAutoSetFields } from '#src/utils/sql.js';
 import { conditionalArraySql, conditionalSql, convertToIdentifiers } from '#src/utils/sql.js';
 
-import ApplicationUserConsentOrganizationsQuery from './application-user-consent-organizations.js';
+import ApplicationUserConsentOrganizationsQuery from './application.user-consent-organizations.js';
 import {
   ApplicationUserConsentOrganizationResourceScopeQueries,
   ApplicationUserConsentOrganizationScopeQueries,
   ApplicationUserConsentResourceScopeQueries,
   createApplicationUserConsentUserScopeQueries,
-} from './application-user-consent-scopes.js';
-import { createApplicationUserConsentUserQueries } from './application-user-consent-users.js';
+} from './application.user-consent-scopes.js';
+import { createApplicationUserConsentUserQueries } from './application.user-consent-users.js';
 
 const { table, fields } = convertToIdentifiers(Applications);
 const organizationApplicationRelations = convertToIdentifiers(OrganizationApplicationRelations);

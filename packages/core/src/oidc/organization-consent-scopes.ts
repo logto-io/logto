@@ -14,7 +14,7 @@ import RequestError from '#src/errors/RequestError/index.js';
 import {
   type ApplicationUserConsentOrganizationScopes,
   type OrganizationConsentRow,
-} from '#src/queries/application-user-consent-organizations.js';
+} from '#src/queries/application.user-consent-organizations.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';

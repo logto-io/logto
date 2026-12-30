@@ -2,7 +2,7 @@ import { internalPrefix } from '@logto/schemas';
 
 import { mockApplication } from '#src/__mocks__/index.js';
 
-import { omitInternalApplicationSecret } from './application-response.js';
+import { omitInternalApplicationSecret } from './application.response.js';
 
 describe('omitInternalApplicationSecret', () => {
   it('omits an internal secret', () => {

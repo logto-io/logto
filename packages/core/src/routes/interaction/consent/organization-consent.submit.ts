@@ -18,7 +18,7 @@ import {
 } from '#src/oidc/organization-consent-scopes.js';
 import { findResource } from '#src/oidc/resource.js';
 import { readOptionalQueryString } from '#src/oidc/utils.js';
-import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
+import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application.user-consent-organizations.js';
 import type Queries from '#src/tenants/Queries.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
 import assertThat from '#src/utils/assert-that.js';

@@ -69,7 +69,7 @@ const {
   assignSingleSignOnSessionResult: assignSingleSignOnSessionResultMock,
   getSingleSignOnSessionResult: getSingleSignOnSessionResultMock,
   assignSingleSignOnAuthenticationResult: assignSingleSignOnAuthenticationResultMock,
-} = await mockEsmWithActual('./single-sign-on-session.js', () => ({
+} = await mockEsmWithActual('./single-sign-on.session.js', () => ({
   assignSingleSignOnSessionResult: jest.fn(),
   getSingleSignOnSessionResult: jest.fn(),
   assignSingleSignOnAuthenticationResult: jest.fn(),

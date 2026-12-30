@@ -8,7 +8,7 @@ import type ExperienceInteraction from '../classes/experience-interaction.js';
 import {
   getSubjectCodeRecordIdentifier,
   getSubjectIdentifier,
-} from './subject-verification-code-helpers.js';
+} from './verification-code.subject-helpers.js';
 
 const { jest } = import.meta;
 

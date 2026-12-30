@@ -2,7 +2,7 @@ import { createMockPool, createMockQueryResult, type QueryResultRow } from '@sil
 
 import { type QueryType } from '#src/utils/test-utils.js';
 
-import { createApplicationUserConsentUserQueries } from './application-user-consent-users.js';
+import { createApplicationUserConsentUserQueries } from './application.user-consent-users.js';
 
 const { jest } = import.meta;
 const query: jest.MockedFunction<QueryType> = jest.fn();

@@ -8,7 +8,7 @@ import {
 } from '@logto/schemas';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
+import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application.user-consent-organizations.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 

@@ -9,7 +9,7 @@ import { type PrimitiveValueExpression } from '@silverhand/slonik/dist/src/types
 
 import { expectSqlAssert } from '#src/utils/test-utils.js';
 
-import ApplicationUserConsentOrganizationsQuery from './application-user-consent-organizations.js';
+import ApplicationUserConsentOrganizationsQuery from './application.user-consent-organizations.js';
 
 const createCapturingPool = (responses: Array<Nullable<Record<string, unknown>>>) => {
   const captured: Array<{ sql: string; values: readonly PrimitiveValueExpression[] }> = [];

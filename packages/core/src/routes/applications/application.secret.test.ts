@@ -57,7 +57,7 @@ const tenantContext = new MockTenant(
   }
 );
 
-const applicationSecretRoutes = await pickDefault(import('./application-secret.js'));
+const applicationSecretRoutes = await pickDefault(import('./application.secret.js'));
 
 describe('application secret routes', () => {
   const applicationSecretRequest = createRequester({

@@ -29,18 +29,18 @@ import { parseSearchParamsForSearch } from '#src/utils/search.js';
 import { captureEvent } from '../../utils/posthog.js';
 import type { ManagementApiRouter, RouterInitArgs } from '../types.js';
 
-import { assertApplicationAccessControlHasRules } from './application-access-control/utils.js';
-import applicationAccessControlRoutes from './application-access-control.js';
-import applicationCustomDataRoutes from './application-custom-data.js';
-import applicationOrganizationRoutes from './application-organization.js';
-import applicationProtectedAppMetadataRoutes from './application-protected-app-metadata.js';
-import applicationProviderTokenGrantRoutes from './application-provider-token-grant.js';
-import { omitInternalApplicationSecret } from './application-response.js';
-import applicationRoleRoutes from './application-role.js';
-import applicationSecretRoutes, { generateInternalSecret } from './application-secret.js';
-import applicationSignInExperienceRoutes from './application-sign-in-experience.js';
-import applicationUserConsentOrganizationRoutes from './application-user-consent-organization.js';
-import applicationUserConsentScopeRoutes from './application-user-consent-scope.js';
+import applicationAccessControlRoutes from './application.access-control.js';
+import { assertApplicationAccessControlHasRules } from './application.access-control.utils.js';
+import applicationCustomDataRoutes from './application.custom-data.js';
+import applicationOrganizationRoutes from './application.organization.js';
+import applicationProtectedAppMetadataRoutes from './application.protected-app-metadata.js';
+import applicationProviderTokenGrantRoutes from './application.provider-token-grant.js';
+import { omitInternalApplicationSecret } from './application.response.js';
+import applicationRoleRoutes from './application.role.js';
+import applicationSecretRoutes, { generateInternalSecret } from './application.secret.js';
+import applicationSignInExperienceRoutes from './application.sign-in-experience.js';
+import applicationUserConsentOrganizationRoutes from './application.user-consent-organization.js';
+import applicationUserConsentScopeRoutes from './application.user-consent-scope.js';
 import { applicationCreateGuard, applicationPatchGuard } from './types.js';
 
 const includesInternalAdminRole = (roles: Readonly<Array<{ role: Role }>>) =>

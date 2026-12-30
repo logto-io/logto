@@ -15,7 +15,7 @@ import RequestError from '#src/errors/RequestError/index.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createRequester } from '#src/utils/test-utils.js';
 
-import routes from './application-provider-token-grant.js';
+import routes from './application.provider-token-grant.js';
 
 const { jest } = import.meta;
 const collection = '/applications/worker/provider-token-grants';

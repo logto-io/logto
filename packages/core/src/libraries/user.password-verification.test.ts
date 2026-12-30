@@ -1,6 +1,6 @@
 import { UsersPasswordEncryptionMethod } from '@logto/schemas';
 
-import { isPasswordDigestCostAllowed, isPasswordValid } from './user-password-verification.js';
+import { isPasswordDigestCostAllowed, isPasswordValid } from './user.password-verification.js';
 
 const { Argon2id, Bcrypt } = UsersPasswordEncryptionMethod;
 

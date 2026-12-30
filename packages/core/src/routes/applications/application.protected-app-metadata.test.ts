@@ -63,7 +63,7 @@ const tenantContext = new MockTenant(
 
 const { createRequester } = await import('#src/utils/test-utils.js');
 const applicationProtectedAppMetadataRoutes = await pickDefault(
-  import('./application-protected-app-metadata.js')
+  import('./application.protected-app-metadata.js')
 );
 
 describe('application protected app metadata routes', () => {
