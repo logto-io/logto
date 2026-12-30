@@ -1,6 +1,5 @@
 import { ReservedResource } from '@logto/core-kit';
 import {
-  type ApplicationUserConsentOrganization,
   type ConsentedResourceScopes,
   type MissingResourceScopes,
   type OrganizationScope,
@@ -12,7 +11,10 @@ import { splitScope } from '@logto/shared';
 import { deduplicate, type Nullable } from '@silverhand/essentials';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application-user-consent-organizations.js';
+import {
+  type ApplicationUserConsentOrganizationScopes,
+  type OrganizationConsentRow,
+} from '#src/queries/application-user-consent-organizations.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -193,7 +195,7 @@ const toMissingResourceScopesList = ({
 ];
 
 const getEffectivePersistedScopes = (
-  consentRow: Nullable<ApplicationUserConsentOrganization>,
+  consentRow: Nullable<OrganizationConsentRow>,
   enabledConfig: EnabledOrganizationConsentConfig
 ): {
   organizationScopes: ReadonlySet<string>;
@@ -244,7 +246,7 @@ export const computeOrganizationConsentScopes = ({
 }: {
   enabledConfig: EnabledOrganizationConsentConfig;
   requestedOrgConfig: EnabledOrganizationConsentConfig;
-  consentRow: Nullable<ApplicationUserConsentOrganization>;
+  consentRow: Nullable<OrganizationConsentRow>;
   legacyRejectedResourceScopes?: Readonly<Record<string, readonly string[]>>;
 }): OrganizationConsentScopes => {
   const persisted = getEffectivePersistedScopes(consentRow, enabledConfig);

@@ -365,8 +365,8 @@ describe('assign user consent organizations to application', () => {
           expect.arrayContaining([orgScope1.name, orgScope2.name])
         );
         expect(Object.keys(thirdOrgRow?.resourceScopes ?? {})).toEqual([resource.indicator]);
-        expect(thirdOrgRow?.resourceScopes?.[resource.indicator]).toHaveLength(2);
-        expect(thirdOrgRow?.resourceScopes?.[resource.indicator]).toEqual(
+        expect(thirdOrgRow?.resourceScopes[resource.indicator]).toHaveLength(2);
+        expect(thirdOrgRow?.resourceScopes[resource.indicator]).toEqual(
           expect.arrayContaining([orgResourceScope1.name, orgResourceScope2.name])
         );
       } finally {

@@ -195,7 +195,7 @@ devFeatureTest.describe('incremental organization consent policy', () => {
         orgScopeRead.name,
         orgScopeWrite.name,
       ]);
-      expectSameScopeSet(row?.resourceScopes?.[resource1.indicator], [
+      expectSameScopeSet(row?.resourceScopes[resource1.indicator], [
         scope1Read.name,
         scope1Write.name,
       ]);

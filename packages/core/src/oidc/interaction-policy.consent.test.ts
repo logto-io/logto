@@ -2,7 +2,6 @@ import { ReservedResource, UserScope } from '@logto/core-kit';
 import {
   defaultTenantId,
   deviceDemoAppApplicationId,
-  type ApplicationUserConsentOrganization,
   type OrganizationScope,
   type Scope,
 } from '@logto/schemas';
@@ -11,6 +10,7 @@ import { type KoaContextWithOIDC } from 'oidc-provider';
 
 import { mockResource } from '#src/__mocks__/index.js';
 import { EnvSet } from '#src/env-set/index.js';
+import { type OrganizationConsentRow } from '#src/queries/application-user-consent-organizations.js';
 import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
@@ -62,7 +62,7 @@ const orgWrite = buildOrgScope('org_write', 'org:write');
 const buildConsentRow = (
   organizationScopes: Nullable<string[]>,
   resourceScopes: Nullable<Record<string, string[]>>
-): ApplicationUserConsentOrganization => ({
+): OrganizationConsentRow => ({
   tenantId: defaultTenantId,
   applicationId: registeredClientId,
   userId: accountId,
@@ -78,7 +78,7 @@ const setup = ({
 }: {
   isThirdParty?: boolean;
   isCimd?: boolean;
-  consentRow?: Nullable<ApplicationUserConsentOrganization>;
+  consentRow?: Nullable<OrganizationConsentRow>;
 } = {}) => {
   const findApplicationById = jest.fn().mockResolvedValue({ isThirdParty });
   const tenant = new MockTenant(undefined, { applications: { findApplicationById } }, undefined, {
