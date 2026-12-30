@@ -459,7 +459,7 @@ importers:
         version: 7.8.6
       tar:
         specifier: ^8.0.2
-        version: 8.1.4
+        version: 8.2.1
       yargs:
         specifier: ^17.6.0
         version: 17.7.2
@@ -15267,8 +15267,8 @@ packages:
   tar-stream@3.1.6:
     resolution: {integrity: sha512-B/UyjYwPpMBv+PaFSWAmtYjwdrlEaZQEhMIBFNC5oEG8lpiW8XjcSdmEaClj28ArfKScKHs2nshz3k2le6crsg==}
 
-  tar@8.1.4:
-    resolution: {integrity: sha512-ECla8hXoVFtWxeDk4vZe7841EcAwLBP+W6YqKHZ95O+GEiyw5xI94UF6fKe4jTg+fa+njyf2iaBLtpn3zzPx/g==}
+  tar@8.2.1:
+    resolution: {integrity: sha512-UEFA/1FvBZJDftJjqng+aNGmjCOno9kKg2dpKeXDFwn08CwPCfkPOsVj1ChABiMDs/BMPvRMo11KAsKAxh+C5A==}
     engines: {node: '>=22'}
 
   teeny-request@9.0.0:
@@ -28943,7 +28943,7 @@ snapshots:
       fast-fifo: 1.3.2
       streamx: 2.22.0
 
-  tar@8.1.4: {}
+  tar@8.2.1: {}
 
   teeny-request@9.0.0(supports-color@5.5.0):
     dependencies:
