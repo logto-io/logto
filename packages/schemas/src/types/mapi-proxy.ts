@@ -39,6 +39,9 @@ export const getMapiProxyRole = (tenantId: string): Readonly<Role> =>
     isDefault: false,
   });
 
+/** The client ID used for a tenant's Management API requests. */
+export const getMapiProxyClientId = (tenantId: string) => `m-${tenantId}`;
+
 /**
  * Given a tenant ID, return the application create data for the mapi proxy. The proxy will use the
  * application to access the Management API.
@@ -49,7 +52,7 @@ export const getMapiProxyRole = (tenantId: string): Readonly<Role> =>
 export const getMapiProxyM2mApp = (tenantId: string): Readonly<CreateApplication> =>
   Object.freeze({
     tenantId: adminTenantId,
-    id: `m-${tenantId}`,
+    id: getMapiProxyClientId(tenantId),
     secret: generateStandardSecret(32),
     name: `Management API access for ${tenantId}`,
     description: `Machine-to-machine app for accessing Management API of tenant '${tenantId}'.`,

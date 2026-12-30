@@ -8,6 +8,7 @@ import {
   type CimdConfig,
   cimdConfigGuard,
   defaultCimdConfig,
+  type DefaultDomainConfig,
   defaultDomainConfigGuard,
   type DemoAppsConfig,
   type IdTokenConfig,
@@ -301,6 +302,9 @@ export const createLogtoConfigQueries = (
     return rows[0] ? rows[0].value : initialDomainConfig;
   };
 
+  const getDefaultDomainConfig = async (): Promise<DefaultDomainConfig> =>
+    defaultDomainConfigGuard.parse(await readDomainConfig());
+
   const getPendingDomainDeletions = async () =>
     domainStateGuard.parse(await readDomainConfig()).pendingDeletions;
 
@@ -376,6 +380,7 @@ export const createLogtoConfigQueries = (
     getOidcConformanceConfig,
     upsertOidcConformanceConfig,
     upsertDemoAppsConfig,
+    getDefaultDomainConfig,
     getPendingDomainDeletions,
     lockDomainState,
     saveDomainState,

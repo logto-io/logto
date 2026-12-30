@@ -83,6 +83,40 @@ afterEach(() => {
   Sinon.restore();
 });
 
+it('defaults to enabled, invalidates cached settings and allows recovery without any active domain', async () => {
+  const { query, lockState, getDefaultDomainConfig, updateDefaultDomainConfig } = setup();
+  query.mockResolvedValueOnce(empty);
+  await expect(getDefaultDomainConfig()).resolves.toEqual(enabled);
+  await expect(getDefaultDomainConfig()).resolves.toEqual(enabled);
+  expect(query).toHaveBeenCalledTimes(1);
+  lockState(enabled)
+    .mockResolvedValueOnce(createMockQueryResult([active]))
+    .mockResolvedValueOnce(empty);
+  await updateDefaultDomainConfig(disabled);
+  query.mockResolvedValueOnce(stateRow({ ...disabled, pendingDeletions: { request: stale } }));
+  await expect(getDefaultDomainConfig()).resolves.toEqual(disabled);
+  lockState(disabled).mockResolvedValueOnce(empty).mockResolvedValueOnce(empty);
+  await updateDefaultDomainConfig(enabled);
+  query.mockResolvedValueOnce(empty);
+  await expect(getDefaultDomainConfig()).resolves.toEqual(enabled);
+});
+
+it('requires an active custom domain, even when there are pending domains', async () => {
+  const { lockState, updateDefaultDomainConfig } = setup();
+  lockState(enabled).mockResolvedValueOnce(
+    createMockQueryResult([{ id: mockDomain.id, status: DomainStatus.PendingVerification }])
+  );
+  await expect(updateDefaultDomainConfig(disabled)).rejects.toMatchObject(required);
+});
+
+it('cannot disable the default domain while the only active domain is being deleted', async () => {
+  const { lockState, updateDefaultDomainConfig } = setup();
+  lockState({ ...enabled, pendingDeletions: { request: stale } }).mockResolvedValueOnce(
+    createMockQueryResult([active])
+  );
+  await expect(updateDefaultDomainConfig(disabled)).rejects.toMatchObject(required);
+});
+
 it('cannot delete the last active domain, including when another deletion is pending', async () => {
   const timeout = Sinon.spy(AbortSignal, 'timeout');
   const { lockState, deleteDomain } = setup();

@@ -6,8 +6,7 @@ import {
 } from '@logto/schemas';
 import { ConsoleLog } from '@logto/shared';
 import { once } from '@silverhand/essentials';
-import type { MiddlewareType } from 'koa';
-import Koa from 'koa';
+import Koa, { type MiddlewareType } from 'koa';
 import compose from 'koa-compose';
 import koaCompress from 'koa-compress';
 import mount from 'koa-mount';
@@ -24,6 +23,7 @@ import koaAccountCenterSsr from '#src/middleware/koa-account-center-ssr.js';
 import koaAutoConsent from '#src/middleware/koa-auto-consent.js';
 import koaConnectorErrorHandler from '#src/middleware/koa-connector-error-handler.js';
 import koaConsoleRedirectProxy from '#src/middleware/koa-console-redirect-proxy.js';
+import koaDefaultDomain from '#src/middleware/koa-default-domain.js';
 import koaDeviceFlowShortcut from '#src/middleware/koa-device-flow-shortcut.js';
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaExperienceSsr from '#src/middleware/koa-experience-ssr.js';
@@ -174,6 +174,7 @@ export default class Tenant implements TenantContext {
     app.use(koaConnectorErrorHandler());
     app.use(koaCompress());
     app.use(koaSecurityHeaders(mountedApps, id));
+    app.use(koaDefaultDomain(id, this.libraries, this.customDomain));
 
     // Mount OIDC
     const provider = initOidc(id, envSet, queries, this.libraries, logtoConfigs, subscription);

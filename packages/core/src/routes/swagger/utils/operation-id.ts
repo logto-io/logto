@@ -27,6 +27,11 @@ const methodToVerb = Object.freeze({
 
 type RouteDictionary = Record<`${OpenAPIV3.HttpMethods} ${string}`, string>;
 
+export const defaultDomainRoutes = {
+  'get /domains/default/config': 'GetDefaultDomainConfig',
+  'put /domains/default/config': 'UpdateDefaultDomainConfig',
+} satisfies RouteDictionary;
+
 export const customRoutes: Readonly<RouteDictionary> = Object.freeze({
   // Authn
   'get /authn/hasura': 'GetHasuraAuth',
@@ -103,6 +108,7 @@ export const customRoutes: Readonly<RouteDictionary> = Object.freeze({
   'post /custom-profile-fields/batch': 'CreateCustomProfileFieldsBatch',
   'post /custom-profile-fields/properties/sie-order': 'UpdateCustomProfileFieldsSieOrder',
   // Domains
+  ...defaultDomainRoutes,
   'post /domains/cleanup': 'CleanupDomains',
   // ID token config
   'get /configs/id-token': 'GetIdTokenConfig',

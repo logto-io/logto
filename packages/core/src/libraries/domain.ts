@@ -1,4 +1,10 @@
-import { type CloudflareData, type Domain, Domains, DomainStatus } from '@logto/schemas';
+import {
+  type CloudflareData,
+  type DefaultDomainConfig,
+  type Domain,
+  Domains,
+  DomainStatus,
+} from '@logto/schemas';
 import { generateStandardId } from '@logto/shared';
 import { trySafe } from '@silverhand/essentials';
 import { RequestError as GotRequestError } from 'got';
@@ -47,6 +53,28 @@ export const createDomainLibrary = (queries: Queries, tenantId: string) => {
   const {
     domains: { updateDomainById, insertDomain, findAllDomains, findDomainById },
   } = queries;
+
+  const getDefaultDomainConfig = queries.wellKnownCache.memoize(
+    queries.logtoConfigs.getDefaultDomainConfig,
+    ['default-domain']
+  );
+
+  const updateDefaultDomainConfig = queries.wellKnownCache.mutate(
+    async (config: DefaultDomainConfig) => {
+      await queries.pool.transaction(async (connection) => {
+        const domains = createDomainsQueries(connection);
+        const logtoConfigs = createLogtoConfigQueries(connection, queries.wellKnownCache);
+        const { state, active } = await lockActiveDomains(domains, logtoConfigs);
+        assertThat(
+          config.isDefaultDomainEnabled || active.length > 0,
+          'domain.active_custom_domain_required',
+          422
+        );
+        await logtoConfigs.saveDomainState({ ...state, ...config });
+      });
+    },
+    ['default-domain']
+  );
 
   const syncDomainStatusFromCloudflareData = async (
     domain: Domain,
@@ -275,6 +303,8 @@ export const createDomainLibrary = (queries: Queries, tenantId: string) => {
   };
 
   return {
+    getDefaultDomainConfig,
+    updateDefaultDomainConfig,
     syncDomainStatuses,
     addDomain,
     deleteDomain,

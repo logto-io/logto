@@ -1,5 +1,43 @@
 {
   "paths": {
+    "/api/domains/default/config": {
+      "get": {
+        "tags": ["Cloud only", "Dev feature"],
+        "summary": "Get default domain settings",
+        "description": "The default Logto domain is enabled unless explicitly disabled.",
+        "responses": {
+          "200": {
+            "description": "The tenant's default domain settings."
+          }
+        }
+      },
+      "put": {
+        "tags": ["Cloud only", "Dev feature"],
+        "summary": "Update default domain settings",
+        "description": "Disabling the default domain blocks public requests on that host. At least one custom domain must be active and not pending deletion. The Management API resource indicator stays the same.",
+        "responses": {
+          "200": {
+            "description": "The updated settings."
+          },
+          "422": {
+            "description": "No active custom domain is available outside pending deletions."
+          }
+        },
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "properties": {
+                  "isDefaultDomainEnabled": {
+                    "description": "Whether the default Logto domain accepts public requests."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/domains/{id}": {
       "delete": {
         "responses": {

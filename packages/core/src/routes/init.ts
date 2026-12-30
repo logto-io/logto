@@ -53,6 +53,7 @@ import ssoConnectors from './sso-connector/index.js';
 import statusRoutes from './status.js';
 import subjectTokenRoutes from './subject-token.js';
 import swaggerRoutes from './swagger/index.js';
+import { defaultDomainRoutes } from './swagger/utils/operation-id.js';
 import systemRoutes from './system.js';
 import type { AnonymousRouter, ManagementApiRouter, UserRouter } from './types.js';
 import userAssetsRoutes from './user-assets.js';
@@ -137,7 +138,10 @@ export const createRouters = (tenant: TenantContext) => {
 
   const managementExclusions = supportsDefaultDomainControl(tenant.id)
     ? undefined
-    : { supplementFiles: ['default-domain.openapi.json'] };
+    : {
+        customRoutes: Object.keys(defaultDomainRoutes),
+        supplementFiles: ['default-domain.openapi.json'],
+      };
 
   wellKnownOpenApiRoutes(anonymousRouter, {
     managementExclusions,
