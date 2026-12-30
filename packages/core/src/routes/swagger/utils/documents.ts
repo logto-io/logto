@@ -1,4 +1,5 @@
 import fs from 'node:fs/promises';
+import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { managementApiScopeCatalog, PredefinedScope } from '@logto/schemas';
@@ -249,7 +250,7 @@ export const buildUserApiBaseDocument = (
 
 export const getSupplementDocuments = async (
   directory = 'routes',
-  option?: FindSupplementFilesOptions
+  option?: FindSupplementFilesOptions & { excludeFiles?: readonly string[] }
 ) => {
   // Find supplemental documents
   const routesDirectory = await findUp(directory, {
@@ -258,13 +259,15 @@ export const getSupplementDocuments = async (
   });
   assertThat(routesDirectory, new Error('Cannot find routes directory.'));
 
-  const supplementPaths = await findSupplementFiles(routesDirectory, option);
+  const excluded = new Set(option?.excludeFiles?.map((file) => path.join(routesDirectory, file)));
+  const files = await findSupplementFiles(routesDirectory, option);
+  const supplementPaths = files.filter((file) => !excluded.has(file));
 
   const allSupplementDocuments = await Promise.all(
-    supplementPaths.map(async (path) =>
+    supplementPaths.map(async (file) =>
       removeUnnecessaryOperations(
         // eslint-disable-next-line no-restricted-syntax -- trust the type here as we'll validate it later
-        JSON.parse(await fs.readFile(path, 'utf8')) as DeepPartial<OpenAPIV3.Document>
+        JSON.parse(await fs.readFile(file, 'utf8')) as DeepPartial<OpenAPIV3.Document>
       )
     )
   );

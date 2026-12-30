@@ -135,29 +135,32 @@ export const customRoutes: Readonly<RouteDictionary> = Object.freeze({
  * Given a set of built custom routes, throws an error if there are any differences between the
  * built routes and the routes defined in `customRoutes`.
  */
-export const throwByDifference = (builtCustomRoutes: Set<string>) => {
+export const throwByDifference = (
+  builtCustomRoutes: Set<string>,
+  excludedRoutes: readonly string[] = []
+) => {
   // Unit tests are hard to cover the full list of custom routes, skip the check.
   if (EnvSet.values.isUnitTest) {
     return;
   }
 
-  if (shouldThrow() && builtCustomRoutes.size !== Object.keys(customRoutes).length) {
-    const missingRoutes = Object.entries(customRoutes).filter(
-      ([path]) => !builtCustomRoutes.has(path)
+  if (shouldThrow()) {
+    const expectedRoutes = new Set(
+      Object.keys(customRoutes).filter((path) => !excludedRoutes.includes(path))
     );
+    const missingRoutes = [...expectedRoutes].filter((path) => !builtCustomRoutes.has(path));
 
     if (missingRoutes.length > 0) {
       throw new Error(
-        'Not all custom routes are built.\n' +
-          `Missing routes: ${missingRoutes.map(([path]) => path).join(', ')}.`
+        `Not all custom routes are built.\nMissing routes: ${missingRoutes.join(', ')}.`
       );
     }
 
-    const extraRoutes = [...builtCustomRoutes].filter((path) => !(path in customRoutes));
+    const extraRoutes = [...builtCustomRoutes].filter((path) => !expectedRoutes.has(path));
 
     if (extraRoutes.length > 0) {
       throw new Error(
-        'There are extra routes that are built but not defined in `customRoutes`.\n' +
+        'There are extra routes that are built but not expected for this tenant.\n' +
           `Extra routes: ${extraRoutes.join(', ')}.`
       );
     }
