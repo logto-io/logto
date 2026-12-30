@@ -1,4 +1,6 @@
 const domain = {
+  active_custom_domain_required:
+    'Solange die Standarddomain deaktiviert ist, muss mindestens eine benutzerdefinierte Domain aktiv bleiben.',
   not_configured: 'Der Domain-Hostname-Anbieter ist nicht konfiguriert.',
   cloudflare_data_missing: 'cloudflare_data fehlt, bitte überprüfen Sie es.',
   cloudflare_unknown_error:

@@ -20,6 +20,15 @@ export const createDomainsQueries = (pool: CommonQueryMethods) => {
       `)
     );
 
+  // Lock in a consistent order before checking the active domains and the default domain setting.
+  const lockDomains = async () =>
+    manyRows(
+      pool.query<Pick<Domain, 'id' | 'status'>>(sql`
+      select ${fields.id}, ${fields.status} from ${table}
+      order by ${fields.id} for update
+    `)
+    );
+
   const findDomainById = buildFindEntityByIdWithPool(pool)(Domains);
 
   const findActiveDomain = async (domain: string) =>
@@ -62,6 +71,7 @@ export const createDomainsQueries = (pool: CommonQueryMethods) => {
 
   return {
     findAllDomains,
+    lockDomains,
     findDomainById,
     findActiveDomain,
     findDomain,

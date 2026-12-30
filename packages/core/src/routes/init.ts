@@ -10,6 +10,7 @@ import { registerManagementApiPolicyEnforcer } from '#src/middleware/koa-managem
 import koaReadOnlyAccess from '#src/middleware/koa-read-only-access.js';
 import koaTenantGuard from '#src/middleware/koa-tenant-guard.js';
 import type TenantContext from '#src/tenants/TenantContext.js';
+import { supportsDefaultDomainControl } from '#src/utils/domain.js';
 
 import koaAuth from '../middleware/koa-auth/index.js';
 import koaOidcAuth from '../middleware/koa-auth/koa-oidc-auth.js';
@@ -134,14 +135,23 @@ export const createRouters = (tenant: TenantContext) => {
   authnRoutes(anonymousRouter, tenant);
   samlApplicationAnonymousRoutes(anonymousRouter, tenant);
 
+  const managementExclusions = supportsDefaultDomainControl(tenant.id)
+    ? undefined
+    : { supplementFiles: ['default-domain.openapi.json'] };
+
   wellKnownOpenApiRoutes(anonymousRouter, {
+    managementExclusions,
     experienceRouters: [experienceRouter],
     managementRouters: [managementRouter, anonymousRouter],
     userRouters: [userRouter],
   });
 
   // The swagger.json should contain all API routers.
-  swaggerRoutes(anonymousRouter, [managementRouter, anonymousRouter, experienceRouter, userRouter]);
+  swaggerRoutes(
+    anonymousRouter,
+    [managementRouter, anonymousRouter, experienceRouter, userRouter],
+    managementExclusions
+  );
 
   return [experienceRouter, interactionRouter, managementRouter, anonymousRouter, userRouter];
 };

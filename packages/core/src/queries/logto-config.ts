@@ -1,3 +1,4 @@
+/* eslint-disable max-lines -- Keep tenant config queries together until this module is split. */
 import {
   type actionConfigGuard,
   type jwtCustomizerConfigGuard,
@@ -7,6 +8,7 @@ import {
   type CimdConfig,
   cimdConfigGuard,
   defaultCimdConfig,
+  defaultDomainConfigGuard,
   type DemoAppsConfig,
   type IdTokenConfig,
   type LogtoConfig,
@@ -26,7 +28,7 @@ import {
 } from '@logto/schemas';
 import type { CommonQueryMethods } from '@silverhand/slonik';
 import { sql } from '@silverhand/slonik';
-import { type z } from 'zod';
+import { z } from 'zod';
 
 import { type WellKnownCache } from '#src/caches/well-known.js';
 import { DeletionError } from '#src/errors/SlonikError/index.js';
@@ -34,6 +36,13 @@ import { convertToIdentifiers } from '#src/utils/sql.js';
 
 const { table, fields } = convertToIdentifiers(LogtoConfigs);
 const qualifiedValueField = sql.identifier([LogtoConfigs.table, LogtoConfigs.fields.value]);
+
+const initialDomainConfig = { isDefaultDomainEnabled: true };
+
+// Internal reservations are never part of the public config or the well-known cache.
+const domainStateGuard = defaultDomainConfigGuard.extend({
+  pendingDeletions: z.record(z.object({ domainId: z.string(), createdAt: z.number() })).default({}),
+});
 
 export const createLogtoConfigQueries = (
   pool: CommonQueryMethods,
@@ -287,6 +296,34 @@ export const createLogtoConfigQueries = (
         on conflict (${fields.tenantId}, ${fields.key}) do update set ${fields.value} = excluded.${fields.value}
     `);
 
+  const readDomainConfig = async () => {
+    const { rows } = await getRowsByKeys([LogtoTenantConfigKey.DefaultDomain]);
+    return rows[0] ? rows[0].value : initialDomainConfig;
+  };
+
+  const getPendingDomainDeletions = async () =>
+    domainStateGuard.parse(await readDomainConfig()).pendingDeletions;
+
+  // Initialize on first write so concurrent toggles and deletes can lock the same tenant row.
+  const lockDomainState = async () => {
+    await pool.query(sql`
+      insert into ${table} (${fields.key}, ${fields.value})
+      values (${LogtoTenantConfigKey.DefaultDomain}, ${sql.jsonb(initialDomainConfig)})
+      on conflict (${fields.tenantId}, ${fields.key}) do nothing
+    `);
+    const { value } = await pool.one<{ value: unknown }>(sql`
+      select ${fields.value} from ${table}
+      where ${fields.key} = ${LogtoTenantConfigKey.DefaultDomain} for update
+    `);
+    return domainStateGuard.parse(value);
+  };
+
+  const saveDomainState = async (state: z.infer<typeof domainStateGuard>) =>
+    pool.query(sql`
+      update ${table} set ${fields.value} = ${sql.jsonb(state)}
+      where ${fields.key} = ${LogtoTenantConfigKey.DefaultDomain}
+    `);
+
   const getCimdConfig = async (): Promise<CimdConfig> => {
     const { rows } = await getRowsByKeys([LogtoTenantConfigKey.Cimd]);
 
@@ -339,8 +376,12 @@ export const createLogtoConfigQueries = (
     getOidcConformanceConfig,
     upsertOidcConformanceConfig,
     upsertDemoAppsConfig,
+    getPendingDomainDeletions,
+    lockDomainState,
+    saveDomainState,
     getCimdConfig,
     upsertCimdConfig,
     getMessageRateLimitOverride,
   };
 };
+/* eslint-enable max-lines */

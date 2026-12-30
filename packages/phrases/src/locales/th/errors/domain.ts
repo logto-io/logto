@@ -1,4 +1,6 @@
 const domain = {
+  active_custom_domain_required:
+    'เมื่อปิดใช้งานโดเมนเริ่มต้น ต้องมีโดเมนแบบกำหนดเองที่ใช้งานอยู่อย่างน้อยหนึ่งโดเมน',
   not_configured: 'ยังไม่ได้กำหนดผู้ให้บริการชื่อโดเมน',
   cloudflare_data_missing: 'ขาดข้อมูล cloudflare_data โปรดตรวจสอบ',
   cloudflare_unknown_error: 'เกิดข้อผิดพลาดที่ไม่ทราบสาเหตุขณะร้องขอ API ของ Cloudflare',

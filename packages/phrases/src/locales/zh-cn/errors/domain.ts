@@ -1,4 +1,5 @@
 const domain = {
+  active_custom_domain_required: '停用默认域名时，至少需要保留一个已激活的自定义域名。',
   not_configured: '域名主机提供商尚未配置。',
   cloudflare_data_missing: 'cloudflare_data 缺失，请检查。',
   cloudflare_unknown_error: '请求 Cloudflare API 时出现未知错误。',

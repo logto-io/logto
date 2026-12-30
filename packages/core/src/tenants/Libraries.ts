@@ -65,7 +65,7 @@ export default class Libraries {
   samlApplications = createSamlApplicationsLibrary(this.queries);
   samlSsoConnectorSigningKeys = createSamlSsoConnectorSigningKeyLibrary(this.queries);
   roleScopes = createRoleScopeLibrary(this.queries);
-  domains = createDomainLibrary(this.queries);
+  domains = createDomainLibrary(this.queries, this.tenantId);
   protectedApps = createProtectedAppLibrary(this.queries);
 
   quota = new QuotaLibrary(

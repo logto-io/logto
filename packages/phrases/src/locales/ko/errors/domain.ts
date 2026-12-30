@@ -1,4 +1,6 @@
 const domain = {
+  active_custom_domain_required:
+    '기본 도메인이 비활성화된 동안에는 하나 이상의 사용자 지정 도메인을 활성 상태로 유지하세요.',
   not_configured: '도메인 호스트 이름 공급 업체가 구성되어 있지 않습니다.',
   cloudflare_data_missing: 'cloudflare_data 가 없습니다. 확인하십시오.',
   cloudflare_unknown_error: 'Cloudflare API 요청시 알 수 없는 오류 발생',

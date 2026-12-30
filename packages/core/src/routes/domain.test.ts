@@ -7,12 +7,12 @@ import { MockTenant } from '#src/test-utils/tenant.js';
 import { createRequester } from '#src/utils/test-utils.js';
 
 const { jest } = import.meta;
-const { mockEsm } = createMockUtils(jest);
+const { mockEsmWithActual } = createMockUtils(jest);
 
-const { assertCustomDomainLimit: mockAssertCustomDomainLimit } = mockEsm(
+const { assertCustomDomainLimit: mockAssertCustomDomainLimit } = await mockEsmWithActual(
   '#src/utils/domain.js',
   () => ({
-    // eslint-disable-next-line unicorn/no-useless-undefined
+    // eslint-disable-next-line unicorn/no-useless-undefined -- Mock the void quota check.
     assertCustomDomainLimit: jest.fn(async () => undefined),
   })
 );
@@ -38,7 +38,7 @@ const domains = {
   ),
 };
 
-const syncDomainStatus = jest.fn(async (domain: Domain): Promise<Domain> => domain);
+const syncDomainStatuses = jest.fn(async (domains: readonly Domain[]) => [...domains]);
 const addDomain = jest.fn(
   async (domain: string): Promise<Domain> => ({
     ...mockDomain,
@@ -50,7 +50,7 @@ const cleanupDomains = jest.fn();
 
 const mockLibraries = {
   domains: {
-    syncDomainStatus,
+    syncDomainStatuses,
     addDomain,
     deleteDomain,
     cleanupDomains,
@@ -85,6 +85,12 @@ describe('domain routes', () => {
     const response = await domainRequest.get(`/domains/${mockDomain.id}`);
     expect(response.status).toEqual(200);
     expect(response.body).toMatchObject(mockDomainResponse);
+  });
+
+  it('omits reconciled deletions from the list and returns 404 for the individual domain', async () => {
+    syncDomainStatuses.mockResolvedValueOnce([]).mockResolvedValueOnce([]);
+    await domainRequest.get('/domains').expect(200, []);
+    await domainRequest.get(`/domains/${mockDomain.id}`).expect(404);
   });
 
   it('POST /domains', async () => {

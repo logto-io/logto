@@ -1,3 +1,4 @@
+import { adminTenantId } from '@logto/schemas';
 import Koa from 'koa';
 import { OpenAPIV3 } from 'openapi-types';
 import Sinon from 'sinon';
@@ -12,7 +13,7 @@ import { devFeatureSchemaExtension, devFeatureTag } from './utils/general.js';
 
 type Flags = { isCloud: boolean; isDevFeaturesEnabled: boolean };
 
-const getDocuments = async (flags: Flags) => {
+const getDocuments = async (flags: Flags, tenant = new MockTenant()) => {
   // Use the full router so the generator can validate supplements and operation IDs.
   const stub = Sinon.stub(EnvSet, 'values').value({
     ...EnvSet.values,
@@ -22,7 +23,7 @@ const getDocuments = async (flags: Flags) => {
   });
 
   try {
-    const anonymous = createRouters(new MockTenant())[3];
+    const anonymous = createRouters(tenant)[3];
     if (!anonymous) {
       throw new Error('Missing documentation router');
     }
@@ -89,6 +90,28 @@ describe('OpenAPI feature gates', () => {
   it('strips internal markers even when all features are enabled', () => {
     for (const document of Object.values(fullDocuments)) {
       expect(JSON.stringify(document)).not.toContain(devFeatureSchemaExtension);
+    }
+  });
+
+  it('documents the last active domain restriction only for eligible tenants', async () => {
+    const admin = new MockTenant();
+    const id = Sinon.stub(admin, 'id').value(adminTenantId);
+    try {
+      const adminDocuments = await getDocuments(
+        { isCloud: true, isDevFeaturesEnabled: true },
+        admin
+      );
+      for (const api of ['management', 'swagger'] as const) {
+        const path = '/api/domains/{id}';
+        expect(fullDocuments[api].paths[path]?.delete?.responses).toHaveProperty('422');
+        for (const documents of [publicDocuments, adminDocuments]) {
+          const responses = documents[api].paths[path]?.delete?.responses;
+          expect(responses).toHaveProperty('204');
+          expect(responses).not.toHaveProperty('422');
+        }
+      }
+    } finally {
+      id.restore();
     }
   });
 

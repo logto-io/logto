@@ -15,7 +15,7 @@ import koaManagementApiPermission from '#src/middleware/koa-management-api-permi
 import assertThat from '#src/utils/assert-that.js';
 
 import { EnvSet } from '../env-set/index.js';
-import { assertCustomDomainLimit } from '../utils/domain.js';
+import { assertCustomDomainLimit, supportsDefaultDomainControl } from '../utils/domain.js';
 import { captureEvent } from '../utils/posthog.js';
 
 import type { ManagementApiRouter, RouterInitArgs } from './types.js';
@@ -27,13 +27,22 @@ export default function domainRoutes<T extends ManagementApiRouter>(
     domains: { findAllDomains, findDomainById, findDomain, updateDomainById },
   } = queries;
   const {
-    domains: { syncDomainStatus, addDomain, deleteDomain, cleanupDomains },
+    domains: { addDomain, deleteDomain, cleanupDomains },
     samlApplications: { syncCustomDomainsToSamlApplicationRedirectUrls },
     protectedApps: { syncAllAppConfigsToRemote },
     quota,
   } = libraries;
 
   const isPrivateRegionFeature = EnvSet.values.isMultipleCustomDomainsEnabled;
+  const syncDomainStatuses = async (domains: Awaited<ReturnType<typeof findAllDomains>>) => {
+    const synced = await libraries.domains.syncDomainStatuses(domains);
+    // A status check can finish a deletion interrupted after Cloudflare removed the hostname.
+    if (!isPrivateRegionFeature && synced.length < domains.length) {
+      void quota.reportSubscriptionUpdatesUsage('customDomainsLimit');
+    }
+    return synced;
+  };
+
   const hasDomainStatusChanged = (
     domains: Awaited<ReturnType<typeof findAllDomains>>,
     syncedDomains: Awaited<ReturnType<typeof findAllDomains>>
@@ -64,9 +73,7 @@ export default function domainRoutes<T extends ManagementApiRouter>(
     koaGuard({ response: domainResponseGuard.array(), status: 200 }),
     async (ctx, next) => {
       const domains = await findAllDomains();
-      const syncedDomains = await Promise.all(
-        domains.map(async (domain) => syncDomainStatus(domain))
-      );
+      const syncedDomains = await syncDomainStatuses(domains);
 
       void syncCustomDomainDependentConfigs(
         syncedDomains,
@@ -93,19 +100,18 @@ export default function domainRoutes<T extends ManagementApiRouter>(
       } = ctx.guard;
 
       const domain = await findDomainById(id);
-      const syncedDomain = await syncDomainStatus(domain);
+      const [syncedDomain] = await syncDomainStatuses([domain]);
 
       void trySafe(async () => {
         const domains = await findAllDomains();
-        const syncedDomains = await Promise.all(
-          domains.map(async (domain) => syncDomainStatus(domain))
-        );
+        const syncedDomains = await syncDomainStatuses(domains);
         await syncCustomDomainDependentConfigs(
           syncedDomains,
-          domain.status !== syncedDomain.status || hasDomainStatusChanged(domains, syncedDomains)
+          domain.status !== syncedDomain?.status || hasDomainStatusChanged(domains, syncedDomains)
         );
       });
 
+      assertThat(syncedDomain, 'entity.not_found', 404);
       ctx.body = pick(syncedDomain, ...domainSelectFields);
 
       return next();
@@ -210,9 +216,7 @@ export default function domainRoutes<T extends ManagementApiRouter>(
 
       await trySafe(async () => {
         const domains = await findAllDomains();
-        const syncedDomains = await Promise.all(
-          domains.map(async (domain) => syncDomainStatus(domain))
-        );
+        const syncedDomains = await syncDomainStatuses(domains);
         await syncCustomDomainDependentConfigs(syncedDomains, true);
       });
 
@@ -224,7 +228,10 @@ export default function domainRoutes<T extends ManagementApiRouter>(
 
   router.delete(
     '/domains/:id',
-    koaGuard({ params: z.object({ id: z.string() }), status: [204, 404] }),
+    koaGuard({
+      params: z.object({ id: z.string() }),
+      status: supportsDefaultDomainControl(tenantId) ? [204, 404, 422] : [204, 404],
+    }),
     async (ctx, next) => {
       const { id } = ctx.guard.params;
       await deleteDomain(id);
@@ -235,9 +242,7 @@ export default function domainRoutes<T extends ManagementApiRouter>(
 
       await trySafe(async () => {
         const domains = await findAllDomains();
-        const syncedDomains = await Promise.all(
-          domains.map(async (domain) => syncDomainStatus(domain))
-        );
+        const syncedDomains = await syncDomainStatuses(domains);
         await syncCustomDomainDependentConfigs(syncedDomains, true);
       });
 

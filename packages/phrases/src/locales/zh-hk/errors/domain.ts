@@ -1,4 +1,5 @@
 const domain = {
+  active_custom_domain_required: '停用默認域名時，至少須保留一個已啟用的自定義域名。',
   not_configured: '域名主機供應商未設定。',
   cloudflare_data_missing: 'cloudflare_data 缺失，請檢查。',
   cloudflare_unknown_error: '獲取 Cloudflare API 時發生未知錯誤',

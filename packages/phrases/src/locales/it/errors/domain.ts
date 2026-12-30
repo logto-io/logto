@@ -1,4 +1,6 @@
 const domain = {
+  active_custom_domain_required:
+    'Mantieni attivo almeno un dominio personalizzato quando il dominio predefinito è disattivato.',
   not_configured: "Il fornitore del nome di dominio dell'host non è configurato.",
   cloudflare_data_missing: 'Dati cloudflare mancanti, per favore verificare.',
   cloudflare_unknown_error: 'Errore sconosciuto durante la richiesta di API Cloudflare',

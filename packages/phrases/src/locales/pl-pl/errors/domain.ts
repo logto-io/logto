@@ -1,4 +1,6 @@
 const domain = {
+  active_custom_domain_required:
+    'Gdy domena domyślna jest wyłączona, co najmniej jedna domena niestandardowa musi pozostać aktywna.',
   not_configured: 'Dostawca nazw domen dla hosta nie jest skonfigurowany.',
   cloudflare_data_missing: 'brak danych cloudflare, proszę sprawdzić.',
   cloudflare_unknown_error: 'Otrzymano nieznany błąd podczas żądania API Cloudflare',

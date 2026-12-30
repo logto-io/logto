@@ -1,4 +1,6 @@
 const domain = {
+  active_custom_domain_required:
+    'デフォルトドメインが無効な間は、少なくとも 1 つのカスタムドメインを有効にしてください。',
   not_configured: 'Domain hostname provider が設定されていません。',
   cloudflare_data_missing: 'cloudflare_data が見つかりませんでした。確認してください。',
   cloudflare_unknown_error: 'Cloudflare API のリクエスト中に未知のエラーが発生しました。',

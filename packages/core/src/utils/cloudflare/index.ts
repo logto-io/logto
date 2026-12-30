@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import { type HostnameProviderData, cloudflareDataGuard } from '@logto/schemas';
-import { got } from 'got';
+import { got, type OptionsInit } from 'got';
 
 import RequestError from '#src/errors/RequestError/index.js';
 
@@ -12,6 +12,13 @@ import { buildHandleResponse } from './utils.js';
 
 export * from './kv.js';
 
+// Preserve the upstream status for reconciliation without changing the public error response.
+export class CloudflareRequestError extends RequestError {
+  constructor(readonly upstreamStatus: number) {
+    super({ code: 'domain.cloudflare_unknown_error', status: 500 });
+  }
+}
+
 const handleResponse = buildHandleResponse((statusCode) => {
   if (statusCode === 409) {
     throw new RequestError('domain.hostname_already_exists');
@@ -21,10 +28,7 @@ const handleResponse = buildHandleResponse((statusCode) => {
     throw new RequestError('domain.cloudflare_not_found');
   }
 
-  throw new RequestError({
-    code: 'domain.cloudflare_unknown_error',
-    status: 500,
-  });
+  throw new CloudflareRequestError(statusCode);
 });
 
 export const getFallbackOrigin = async (auth: HostnameProviderData): Promise<string> => {
@@ -107,7 +111,13 @@ export const getCustomHostname = async (auth: HostnameProviderData, identifier: 
   return handleResponse(response, cloudflareDataGuard);
 };
 
-export const deleteCustomHostname = async (auth: HostnameProviderData, identifier: string) => {
+export type DeleteCustomHostnameOptions = Pick<OptionsInit, 'signal' | 'retry'>;
+
+export const deleteCustomHostname = async (
+  auth: HostnameProviderData,
+  identifier: string,
+  options?: DeleteCustomHostnameOptions
+) => {
   const {
     EnvSet: {
       values: { isIntegrationTest },
@@ -123,6 +133,7 @@ export const deleteCustomHostname = async (auth: HostnameProviderData, identifie
       baseUrl
     ),
     {
+      ...options,
       headers: {
         Authorization: `Bearer ${auth.apiToken}`,
       },

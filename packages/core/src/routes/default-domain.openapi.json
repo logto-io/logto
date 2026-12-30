@@ -1,0 +1,13 @@
+{
+  "paths": {
+    "/api/domains/{id}": {
+      "delete": {
+        "responses": {
+          "422": {
+            "description": "The last active custom domain cannot be deleted while the default domain is disabled."
+          }
+        }
+      }
+    }
+  }
+}

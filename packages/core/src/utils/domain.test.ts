@@ -1,9 +1,13 @@
+import { adminTenantId } from '@logto/schemas';
+import Sinon from 'sinon';
+
+import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 
 import { maxCustomDomains } from '../constants/index.js';
 
-import { assertCustomDomainLimit, isSubdomainOf } from './domain.js';
+import { assertCustomDomainLimit, isSubdomainOf, supportsDefaultDomainControl } from './domain.js';
 
 const { jest } = import.meta;
 
@@ -17,6 +21,22 @@ const createQuotaLibraryMock = () => {
     guardTenantUsageByKey,
   };
 };
+
+describe('supportsDefaultDomainControl()', () => {
+  afterEach(() => {
+    Sinon.restore();
+  });
+
+  it.each([
+    { isCloud: false, isDevFeaturesEnabled: true, tenantId: 'tenant', expected: false },
+    { isCloud: true, isDevFeaturesEnabled: false, tenantId: 'tenant', expected: false },
+    { isCloud: true, isDevFeaturesEnabled: true, tenantId: adminTenantId, expected: false },
+    { isCloud: true, isDevFeaturesEnabled: true, tenantId: 'tenant', expected: true },
+  ])('checks eligibility for %j', ({ tenantId, expected, ...flags }) => {
+    Sinon.stub(EnvSet, 'values').value({ ...EnvSet.values, ...flags });
+    expect(supportsDefaultDomainControl(tenantId)).toBe(expected);
+  });
+});
 
 describe('isSubdomainOf()', () => {
   it('should return true if the given domain is a subdomain of a domain', () => {
