@@ -41,7 +41,10 @@ export default function logtoConfigCimdRoutes<T extends ManagementApiRouter>(
       status: [200, 422],
     }),
     async (ctx, next) => {
-      const { body } = ctx.guard;
+      // DEV: Ignore unavailable user scopes
+      // Drop the field while the feature is off, so a stored value can't take effect on release.
+      const { ignoreUnavailableUserScopes, ...releasedBody } = ctx.guard.body;
+      const body = EnvSet.values.isDevFeaturesEnabled ? ctx.guard.body : releasedBody;
 
       /**
        * Fail fast so enabling never looks successful while the protection is off. This is not the

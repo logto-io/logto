@@ -207,6 +207,7 @@ export type DemoAppsConfig = z.infer<typeof demoAppsConfigGuard>;
 export const cimdConfigGuard = z.object({
   enabled: z.boolean(),
   addConsentPromptForOfflineAccess: z.boolean().optional(),
+  ignoreUnavailableUserScopes: z.boolean().optional(),
   /** Fixed refresh token lifetime for CIMD clients, with the same bounds as registered apps. */
   refreshTokenTtlInDays: customClientMetadataGuard.shape.refreshTokenTtlInDays,
 });
