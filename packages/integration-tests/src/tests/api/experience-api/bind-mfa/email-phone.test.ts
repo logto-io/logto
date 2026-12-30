@@ -55,6 +55,12 @@ const mfaConfigs = [
   },
 ] as const;
 
+const usernameSignUp = {
+  identifiers: [SignInIdentifier.Username],
+  password: true,
+  verify: false,
+};
+
 describe.each(mfaConfigs)('$type MFA binding API tests', (config) => {
   const {
     type,
@@ -71,7 +77,7 @@ describe.each(mfaConfigs)('$type MFA binding API tests', (config) => {
   beforeAll(async () => {
     await clearConnectorsByTypes([connectorType]);
     await setConnector();
-    await enableAllPasswordSignInMethods();
+    await enableAllPasswordSignInMethods(usernameSignUp);
   });
 
   afterAll(async () => {
@@ -220,7 +226,7 @@ describe.each(mfaConfigs)('$type MFA binding API tests', (config) => {
 
     // Clean up
     await deleteUser(userId);
-    await enableAllPasswordSignInMethods();
+    await enableAllPasswordSignInMethods(usernameSignUp);
   });
 
   it(`should bind ${type} MFA on sign-in`, async () => {

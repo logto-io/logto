@@ -260,6 +260,7 @@ const createSignInInteraction = ({
       userSsoIdentities: {
         findUserSsoIdentityBySsoIdentityId: jest.fn().mockResolvedValue(null),
         findUserSsoIdentitiesByUserId: jest.fn().mockResolvedValue([]),
+        insert: jest.fn(),
       },
     },
     { getLogtoConnectors: jest.fn().mockResolvedValue(connectors) },
@@ -353,6 +354,13 @@ const createRegisterInteraction = () => {
   return { ...interaction, record };
 };
 
+const createInteractionWithoutSignUpIdentifiers = (interactionResult: Record<string, unknown>) =>
+  createSignInInteraction({
+    interactionEvent: InteractionEvent.Register,
+    interactionResult: { userId: undefined, ...interactionResult },
+    signInExperienceOverrides: { signUp: { identifiers: [], password: false, verify: false } },
+  }).experienceInteraction;
+
 describe('ExperienceInteraction class', () => {
   const tenant = new MockTenant(
     createMockProvider(mockProviderInteractionDetails),
@@ -436,6 +444,92 @@ describe('ExperienceInteraction class', () => {
         mockEmail,
         []
       );
+    });
+
+    describe('without sign-up identifiers', () => {
+      const usernameProfile = {
+        username: 'foo',
+        passwordEncrypted: 'password',
+        passwordEncryptionMethod: UsersPasswordEncryptionMethod.Argon2i,
+      };
+      const oneTimeToken = {
+        id: 'one-time-token',
+        type: VerificationType.OneTimeToken,
+        identifier: { type: SignInIdentifier.Email, value: 'invited@logto.io' },
+        verified: true,
+      };
+
+      beforeEach(() => {
+        userLibraries.insertUser.mockClear();
+      });
+
+      it.each([
+        { name: 'an empty profile', interactionResult: {} },
+        { name: 'a username and password', interactionResult: { profile: usernameProfile } },
+        {
+          name: 'an email verification code',
+          interactionResult: { verificationRecords: [emailVerificationRecord.toJson()] },
+          verificationId: emailVerificationRecord.id,
+        },
+        {
+          name: 'a username and password alongside a one-time token',
+          interactionResult: { verificationRecords: [oneTimeToken], profile: usernameProfile },
+        },
+        {
+          name: 'an email other than the one of the one-time token',
+          interactionResult: {
+            verificationRecords: [oneTimeToken, emailVerificationRecord.toJson()],
+          },
+          verificationId: emailVerificationRecord.id,
+        },
+      ])('refuses to create a user from $name', async ({ interactionResult, verificationId }) => {
+        const experienceInteraction = createInteractionWithoutSignUpIdentifiers(interactionResult);
+
+        await expect(experienceInteraction.createUser(verificationId)).rejects.toMatchError(
+          new RequestError({ code: 'user.sign_in_method_not_enabled', status: 422 })
+        );
+        expect(userLibraries.insertUser).not.toHaveBeenCalled();
+      });
+
+      it.each([
+        {
+          name: 'a social identity',
+          interactionResult: {
+            profile: { socialIdentity: { target: 'github', userInfo: { id: 'social-user-id' } } },
+          },
+        },
+        {
+          name: 'an enterprise SSO identity',
+          interactionResult: {
+            profile: {
+              enterpriseSsoIdentity: {
+                identityId: 'sso-user-id',
+                ssoConnectorId: 'sso-connector-id',
+                issuer: 'issuer',
+                detail: {},
+              },
+            },
+          },
+        },
+        {
+          name: 'a one-time token',
+          interactionResult: { verificationRecords: [oneTimeToken] },
+          verificationId: oneTimeToken.id,
+        },
+        {
+          name: 'a one-time token on a retry without its id',
+          interactionResult: {
+            verificationRecords: [oneTimeToken],
+            profile: { primaryEmail: oneTimeToken.identifier.value },
+          },
+        },
+      ])('creates a user from $name', async ({ interactionResult, verificationId }) => {
+        const experienceInteraction = createInteractionWithoutSignUpIdentifiers(interactionResult);
+
+        await experienceInteraction.createUser(verificationId);
+
+        expect(experienceInteraction.identifiedUserId).toBe('uid');
+      });
     });
   });
 

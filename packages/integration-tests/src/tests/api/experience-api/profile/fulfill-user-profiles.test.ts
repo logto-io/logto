@@ -36,7 +36,11 @@ describe('Fulfill User Profiles', () => {
   beforeAll(async () => {
     await clearConnectorsByTypes([ConnectorType.Email, ConnectorType.Sms]);
     await Promise.all([setEmailConnector(), setSmsConnector()]);
-    await enableAllPasswordSignInMethods();
+    await enableAllPasswordSignInMethods({
+      identifiers: [SignInIdentifier.Username],
+      password: true,
+      verify: false,
+    });
   });
 
   afterEach(async () => {

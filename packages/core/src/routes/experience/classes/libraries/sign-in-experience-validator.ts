@@ -17,9 +17,11 @@ import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
 
+import { type InteractionProfile } from '../../types.js';
 import { sortMfaFactors } from '../helpers.js';
 import { type EnterpriseSsoVerification } from '../verifications/enterprise-sso-verification.js';
 import { type VerificationRecord } from '../verifications/index.js';
+import { type OneTimeTokenVerification } from '../verifications/one-time-token-verification.js';
 
 const getEmailIdentifierFromVerificationRecord = (verificationRecord: VerificationRecord) => {
   switch (verificationRecord.type) {
@@ -125,6 +127,30 @@ export class SignInExperienceValidator {
         break;
       }
     }
+  }
+
+  /**
+   * Without sign-up identifiers, a new user can only be created from a social identity, an
+   * enterprise SSO identity or the email of a verified one-time token.
+   *
+   * @throws {RequestError} with status 422 if the new user has none of them
+   */
+  public async guardSignUpMethod(
+    { socialIdentity, enterpriseSsoIdentity, primaryEmail }: InteractionProfile,
+    oneTimeToken?: OneTimeTokenVerification
+  ) {
+    const {
+      signUp: { identifiers },
+    } = await this.getSignInExperienceData();
+    const isOneTimeTokenEmail =
+      oneTimeToken?.isVerified && oneTimeToken.identifier.value === primaryEmail;
+
+    assertThat(
+      identifiers.length > 0 ||
+        Boolean(socialIdentity ?? enterpriseSsoIdentity) ||
+        isOneTimeTokenEmail,
+      new RequestError({ code: 'user.sign_in_method_not_enabled', status: 422 })
+    );
   }
 
   public async guardIdentificationMethod(

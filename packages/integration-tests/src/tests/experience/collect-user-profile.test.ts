@@ -31,7 +31,11 @@ describe('collect user profile', () => {
   const createdFieldNames: string[] = [];
 
   beforeAll(async () => {
-    await enableAllPasswordSignInMethods();
+    await enableAllPasswordSignInMethods({
+      identifiers: [SignInIdentifier.Username],
+      password: true,
+      verify: false,
+    });
   });
 
   afterEach(async () => {

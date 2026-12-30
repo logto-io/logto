@@ -562,6 +562,7 @@ export default class ExperienceInteraction {
    * @throws {RequestError} with 400 if the verification record can not be used for creating a new user or not verified
    * @throws {RequestError} with 422 if the profile data is not unique across users
    * @throws {RequestError} with 422 if any of required profile fields are missing
+   * @throws {RequestError} with 422 if the sign-up method is not enabled
    * @throws {RequestError} with 422 if the email domain is SSO only
    */
   public async createUser(verificationId?: string, log?: LogEntry) {
@@ -594,6 +595,10 @@ export default class ExperienceInteraction {
     await this.signInExperienceValidator.guardInteractionEvent(
       InteractionEvent.Register,
       this.verificationRecords.get(VerificationType.OneTimeToken)?.isVerified
+    );
+    await this.signInExperienceValidator.guardSignUpMethod(
+      this.profile.data,
+      this.verificationRecords.get(VerificationType.OneTimeToken)
     );
     await this.guardCaptcha();
     await this.profile.assertUserMandatoryProfileFulfilled({
