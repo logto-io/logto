@@ -11,7 +11,7 @@ const domain = {
   custom: {
     custom_domain: 'Benutzerdefinierte Domains',
     custom_domain_description:
-      'Verbessern Sie Ihre Markenbildung durch die Verwendung einer benutzerdefinierten Domain. Diese Domain wird in Ihrem Anmeldeerlebnis verwendet.',
+      'Verwenden Sie Ihre eigene Domain für die Anmeldung. Wenn Sie Cloudflare DNS nutzen, können Sie den Proxy beim Hinzufügen des CNAME-Eintrags aktiviert lassen.',
     custom_domain_field: 'Benutzerdefinierte Domains',
     custom_domain_placeholder: 'auth.domain.com',
     add_custom_domain_field: 'Benutzerdefinierte Domain hinzufügen',
@@ -65,6 +65,12 @@ const domain = {
     },
   },
   default: {
+    disabled: 'Deaktiviert',
+    active_custom_domain_required:
+      'Solange die Standarddomain deaktiviert ist, muss mindestens eine benutzerdefinierte Domain aktiv bleiben.',
+    disable_title: 'Standarddomain deaktivieren?',
+    disable_notice:
+      'Öffentliche Anfragen an {{domain}} funktionieren dann nicht mehr. Aktualisieren Sie zuerst die SDK-Endpunkte, Token-Aussteller und Callback-URLs. Auf dieser Domain registrierte Passkeys funktionieren auf einer benutzerdefinierten Domain nicht.',
     default_domain: 'Standarddomain',
     default_domain_description:
       'Logto bietet eine vorkonfigurierte Standarddomain, die ohne zusätzliche Einrichtung verwendet werden kann. Diese Standarddomain dient als Backup-Option, auch wenn Sie eine benutzerdefinierte Domain aktiviert haben.',

@@ -43,6 +43,10 @@ function OidcEndpoints({ oidcConfig, hasLogtoEndpoint = false }: Props) {
     setShowMoreEndpoints((previous) => !previous);
   }, []);
 
+  if (isCloud && !selectedDomain) {
+    return null;
+  }
+
   const ToggleVisibleCaretIcon = showMoreEndpoints ? CaretUp : CaretDown;
 
   return (

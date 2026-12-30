@@ -3,6 +3,7 @@ import { FormCardsSkeleton } from '@/components/FormCard/Skeleton';
 import PageMeta from '@/components/PageMeta';
 import FormField from '@/ds-components/FormField';
 import useCustomDomain from '@/hooks/use-custom-domain';
+import useDefaultDomain from '@/hooks/use-default-domain';
 import useDocumentationUrl from '@/hooks/use-documentation-url';
 
 import DefaultDomain from './DefaultDomain';
@@ -11,9 +12,10 @@ import styles from './index.module.scss';
 
 function TenantDomainSettings() {
   const { isLoading: isLoadingCustomDomain } = useCustomDomain(true);
+  const { isDefaultDomainEnabled, isLoading } = useDefaultDomain();
   const { getDocumentationUrl } = useDocumentationUrl();
 
-  if (isLoadingCustomDomain) {
+  if (isLoadingCustomDomain || isLoading) {
     return <FormCardsSkeleton fieldCounts={[1, 1]} />;
   }
 
@@ -32,7 +34,11 @@ function TenantDomainSettings() {
       </FormCard>
       <FormCard
         title="domain.default.default_domain"
-        description="domain.default.default_domain_description"
+        description={
+          isDefaultDomainEnabled
+            ? 'domain.default.default_domain_description'
+            : 'domain.default.active_custom_domain_required'
+        }
       >
         <FormField title="domain.default.default_domain_field">
           <DefaultDomain />

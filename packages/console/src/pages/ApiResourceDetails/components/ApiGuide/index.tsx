@@ -1,10 +1,10 @@
 import { type Resource } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
-import { useContext, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { guides } from '@/assets/docs/guides';
 import Guide, { GuideContext, type GuideContextType } from '@/components/Guide';
-import { AppDataContext } from '@/contexts/AppDataProvider';
+import usePublicTenantEndpoint from '@/hooks/use-public-tenant-endpoint';
 
 type Props = {
   readonly className?: string;
@@ -15,7 +15,7 @@ type Props = {
 };
 
 function ApiGuide({ className, guideId, apiResource, isCompact, onClose }: Props) {
-  const { tenantEndpoint } = useContext(AppDataContext);
+  const tenantEndpoint = usePublicTenantEndpoint();
   const [showAppSecret, setShowAppSecret] = useState(false);
 
   const guide = guides.find(({ id }) => id === guideId);
@@ -37,7 +37,7 @@ function ApiGuide({ className, guideId, apiResource, isCompact, onClose }: Props
     [apiResource, guide, isCompact, showAppSecret, tenantEndpoint?.href]
   );
 
-  return memorizedContext ? (
+  return tenantEndpoint && memorizedContext ? (
     <GuideContext.Provider value={memorizedContext}>
       <Guide className={className} guideId={guideId} isLoading={!guide} onClose={onClose} />
     </GuideContext.Provider>

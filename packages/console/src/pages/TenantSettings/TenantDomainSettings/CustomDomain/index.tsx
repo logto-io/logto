@@ -13,6 +13,7 @@ type Props = {
   readonly hasExtraTipsOnDelete?: boolean;
   readonly hasOpenExternalLink?: boolean;
   readonly isReadonly?: boolean;
+  readonly isDeleteDisabled?: boolean;
   readonly onDeleteCustomDomain: () => Promise<void>;
 };
 
@@ -23,6 +24,7 @@ function CustomDomain({
   hasExtraTipsOnDelete,
   hasOpenExternalLink,
   isReadonly,
+  isDeleteDisabled,
   onDeleteCustomDomain,
 }: Props) {
   return (
@@ -32,6 +34,7 @@ function CustomDomain({
         hasExtraTipsOnDelete={hasExtraTipsOnDelete}
         hasOpenExternalLink={hasOpenExternalLink}
         isReadonly={isReadonly}
+        isDeleteDisabled={isDeleteDisabled}
         onDeleteCustomDomain={onDeleteCustomDomain}
       />
       {customDomain.status !== DomainStatus.Active && (

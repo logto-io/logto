@@ -1,14 +1,19 @@
 import { type SnakeCaseOidcConfig } from '@logto/schemas';
+import { useContext } from 'react';
 import useSWR from 'swr';
 
+import { GuideContext } from '@/components/Guide';
 import { openIdProviderConfigPath } from '@/consts/oidc';
 import CodeEditor from '@/ds-components/CodeEditor';
 import { type RequestError } from '@/hooks/use-api';
+import { applyDomain } from '@/utils/url';
 
 export default function AiPluginJson() {
+  const { endpoint } = useContext(GuideContext);
   const { data } = useSWR<SnakeCaseOidcConfig, RequestError>(openIdProviderConfigPath);
-  const authorizationEndpoint = data?.authorization_endpoint ?? '[LOADING]';
-  const authorizationUrl = data?.token_endpoint ?? '[LOADING]';
+  const domain = endpoint ? new URL(endpoint).host : undefined;
+  const authorizationEndpoint = applyDomain(data?.authorization_endpoint ?? '[LOADING]', domain);
+  const authorizationUrl = applyDomain(data?.token_endpoint ?? '[LOADING]', domain);
 
   return (
     <CodeEditor

@@ -13,6 +13,7 @@ import FormField from '@/ds-components/FormField';
 import useApi from '@/hooks/use-api';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
 import useCustomDomain from '@/hooks/use-custom-domain';
+import useDefaultDomain from '@/hooks/use-default-domain';
 import usePaywall from '@/hooks/use-paywall';
 
 import AddDomainForm from '../AddDomainForm';
@@ -23,8 +24,14 @@ import styles from './index.module.scss';
 
 function MultipleCustomDomainsFormField() {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
-  const { allDomains, mutate, shouldDisplayFeatureAddOnTag, shouldDisplayUpsellNotification } =
-    useCustomDomain(true);
+  const { isDefaultDomainEnabled } = useDefaultDomain();
+  const {
+    activeCustomDomains,
+    allDomains,
+    mutate,
+    shouldDisplayFeatureAddOnTag,
+    shouldDisplayUpsellNotification,
+  } = useCustomDomain(true);
   const api = useApi();
   const {
     access: { canManageTenant },
@@ -95,6 +102,11 @@ function MultipleCustomDomainsFormField() {
               domainId={domain.id}
               className={styles.domainItem}
               isReadonly={!canManageTenant}
+              isDeleteDisabled={
+                !isDefaultDomainEnabled &&
+                domain.status === DomainStatus.Active &&
+                activeCustomDomains.length === 1
+              }
               customDomain={domain}
               onDeleteCustomDomain={async () => {
                 await api.delete(`api/domains/${domain.id}`);

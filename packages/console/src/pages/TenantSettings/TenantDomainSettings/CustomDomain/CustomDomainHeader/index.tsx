@@ -19,6 +19,7 @@ type Props = {
   readonly hasExtraTipsOnDelete?: boolean;
   readonly hasOpenExternalLink?: boolean;
   readonly isReadonly?: boolean;
+  readonly isDeleteDisabled?: boolean;
   readonly onDeleteCustomDomain: () => Promise<void>;
 };
 
@@ -27,6 +28,7 @@ function CustomDomainHeader({
   hasExtraTipsOnDelete,
   hasOpenExternalLink,
   isReadonly,
+  isDeleteDisabled,
   onDeleteCustomDomain,
 }: Props) {
   const { t } = useTranslation(undefined, { keyPrefix: 'admin_console' });
@@ -80,7 +82,13 @@ function CustomDomainHeader({
           iconSize="small"
           title={<DynamicT forKey="general.more_options" />}
         >
-          <ActionMenuItem icon={<Delete />} type="danger" onClick={handleDelete}>
+          <ActionMenuItem
+            icon={<Delete />}
+            type="danger"
+            isDisabled={isDeleteDisabled}
+            tooltip={t('domain.default.active_custom_domain_required')}
+            onClick={handleDelete}
+          >
             <DynamicT forKey="general.delete" />
           </ActionMenuItem>
         </ActionMenu>

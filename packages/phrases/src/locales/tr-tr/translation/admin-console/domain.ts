@@ -11,7 +11,7 @@ const domain = {
   custom: {
     custom_domain: 'Özel Alan Adları',
     custom_domain_description:
-      'Markalaşmanızı geliştirin ve özel bir alan adı kullanın. Bu alan adı oturum açma deneyiminizde kullanılacaktır.',
+      'Oturum açmak için kendi alan adınızı kullanın. Cloudflare DNS kullanıyorsanız CNAME kaydını eklerken proxy’yi açık bırakabilirsiniz.',
     custom_domain_field: 'Özel alan adları',
     custom_domain_placeholder: 'auth.domain.com',
     add_custom_domain_field: 'Özel bir alan adı ekle',
@@ -65,6 +65,12 @@ const domain = {
     },
   },
   default: {
+    disabled: 'Devre dışı',
+    active_custom_domain_required:
+      'Varsayılan alan adı devre dışıyken en az bir özel alan adını etkin tutun.',
+    disable_title: 'Varsayılan alan adı devre dışı bırakılsın mı?',
+    disable_notice:
+      '{{domain}} adresine yapılan genel istekler artık çalışmayacak. Önce SDK uç noktalarını, belirteç sağlayıcılarını ve geri çağırma URL’lerini güncelleyin. Bu alan adına kayıtlı geçiş anahtarları özel alan adlarında çalışmaz.',
     default_domain: 'Varsayılan Alan Adı',
     default_domain_description:
       'Logto, ek bir yapılandırma olmadan kullanıma hazır önceden yapılandırılmış bir varsayılan alan adı sunar. Bu varsayılan alan adı, özel bir alan adı etkinleştirdiyseniz bile yedek seçeneği olarak hizmet verir.',

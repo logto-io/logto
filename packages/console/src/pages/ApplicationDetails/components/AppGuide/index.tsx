@@ -1,10 +1,10 @@
 import { type ApplicationResponse } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
-import { useContext, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 
 import { guides } from '@/assets/docs/guides';
 import Guide, { GuideContext, type GuideContextType } from '@/components/Guide';
-import { AppDataContext } from '@/contexts/AppDataProvider';
+import usePublicTenantEndpoint from '@/hooks/use-public-tenant-endpoint';
 
 import { type ApplicationSecretRow } from '../../ApplicationDetailsContent/EndpointsAndCredentials';
 
@@ -18,7 +18,7 @@ type Props = {
 };
 
 function AppGuide({ className, guideId, app, secrets, isCompact, onClose }: Props) {
-  const { tenantEndpoint } = useContext(AppDataContext);
+  const tenantEndpoint = usePublicTenantEndpoint();
   const guide = guides.find(({ id }) => id === guideId);
   const [showAppSecret, setShowAppSecret] = useState(false);
 
@@ -41,7 +41,7 @@ function AppGuide({ className, guideId, app, secrets, isCompact, onClose }: Prop
     [guide, app, secrets, tenantEndpoint?.href, isCompact, showAppSecret]
   );
 
-  return memorizedContext ? (
+  return tenantEndpoint && memorizedContext ? (
     <GuideContext.Provider value={memorizedContext}>
       <Guide
         className={className}

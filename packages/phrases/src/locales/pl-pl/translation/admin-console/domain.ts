@@ -11,7 +11,7 @@ const domain = {
   custom: {
     custom_domain: 'Niestandardowe domeny',
     custom_domain_description:
-      'Ulepsz swoją markę, wykorzystując niestandardową domenę. Ta domena będzie używana w Twoim procesie logowania.',
+      'Używaj własnej domeny do logowania. Jeśli korzystasz z Cloudflare DNS, możesz pozostawić włączony serwer proxy podczas dodawania rekordu CNAME.',
     custom_domain_field: 'Niestandardowe domeny',
     custom_domain_placeholder: 'auth.domain.com',
     add_custom_domain_field: 'Dodaj domenę niestandardową',
@@ -65,6 +65,12 @@ const domain = {
     },
   },
   default: {
+    disabled: 'Wyłączona',
+    active_custom_domain_required:
+      'Gdy domena domyślna jest wyłączona, co najmniej jedna domena niestandardowa musi pozostać aktywna.',
+    disable_title: 'Wyłączyć domenę domyślną?',
+    disable_notice:
+      'Publiczne żądania do {{domain}} przestaną działać. Najpierw zaktualizuj punkty końcowe SDK, wystawców tokenów i adresy URL wywołań zwrotnych. Klucze dostępu zarejestrowane w tej domenie nie będą działać w domenie niestandardowej.',
     default_domain: 'Domyślna domena',
     default_domain_description:
       'Logto oferuje prekonfigurowaną domenę domyślną, gotową do użycia bez dodatkowej konfiguracji. Ta domyślna domena służy jako opcja zapasowa, nawet jeśli włączyłeś niestandardową domenę.',

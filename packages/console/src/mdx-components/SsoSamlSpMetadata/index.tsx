@@ -79,6 +79,10 @@ function TenantSsoSamlSpMetadata({ providerConfig }: { readonly providerConfig: 
     [providerConfig]
   );
 
+  if (isCloud && !selectedDomain) {
+    return null;
+  }
+
   return (
     <div>
       {isCloud && (
