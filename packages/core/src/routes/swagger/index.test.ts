@@ -173,6 +173,19 @@ describe('GET /swagger.json', () => {
     });
   });
 
+  it('excludes selected supplements without dropping registered routes', async () => {
+    const router: AnonymousRouter = new Router();
+    const status = new Router();
+    status.get('/status', () => ({}));
+    swaggerRoutes(router, [status], { supplementFiles: ['status.openapi.json'] });
+    const response = await request(new Koa().use(router.routes()).callback())
+      .get('/swagger.json')
+      .expect(200);
+    const { paths } = response.body as OpenAPIV3.Document;
+    expect(paths['/api/status']?.get).toBeDefined();
+    expect(paths['/api/status']?.get?.summary).toBeUndefined();
+  });
+
   describe('parse query parameters', () => {
     it('should parse the normal query parameters', async () => {
       const queryParametersRouter = new Router();

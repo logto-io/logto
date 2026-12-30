@@ -1,10 +1,13 @@
 import {
   buildExperienceApiBaseDocument,
-  buildManagementApiBaseDocument,
   getSupplementDocuments,
   assembleSwaggerDocument,
   buildUserApiBaseDocument,
 } from '#src/routes/swagger/utils/documents.js';
+import {
+  buildManagementApiDocument,
+  type ManagementApiExclusions,
+} from '#src/routes/swagger/utils/management.js';
 import {
   buildRouterObjects,
   groupRoutesByPath,
@@ -14,6 +17,7 @@ import { type AnonymousRouter } from '#src/routes/types.js';
 import { getRequestOrigin } from '#src/utils/request.js';
 
 type OpenApiRouters<R> = {
+  managementExclusions?: ManagementApiExclusions;
   managementRouters: R[];
   experienceRouters: R[];
   userRouters: UnknownRouter[];
@@ -21,31 +25,15 @@ type OpenApiRouters<R> = {
 
 export default function openapiRoutes<T extends AnonymousRouter, R extends UnknownRouter>(
   router: T,
-  { managementRouters, experienceRouters, userRouters }: OpenApiRouters<R>
+  { managementRouters, experienceRouters, userRouters, managementExclusions }: OpenApiRouters<R>
 ) {
   router.get('/.well-known/management.openapi.json', async (ctx, next) => {
-    const managementApiRoutes = buildRouterObjects(managementRouters, {
-      guardCustomRoutes: true,
-    });
-
-    const { pathMap, tags } = groupRoutesByPath(managementApiRoutes);
-
-    // Find supplemental documents
-    const supplementDocuments = await getSupplementDocuments('routes', {
-      excludeDirectories: ['experience', 'interaction', 'account', 'verification'],
-    });
-    const baseDocument = buildManagementApiBaseDocument(
-      pathMap,
-      tags,
-      getRequestOrigin(ctx.request)
+    ctx.body = await buildManagementApiDocument(
+      managementRouters,
+      ['experience', 'interaction', 'account', 'verification'],
+      ctx,
+      managementExclusions
     );
-
-    const data = assembleSwaggerDocument(supplementDocuments, baseDocument, ctx);
-
-    ctx.body = {
-      ...data,
-      tags: data.tags?.slice().sort((tagA, tagB) => tagA.name.localeCompare(tagB.name)),
-    };
 
     return next();
   });

@@ -1,6 +1,36 @@
 import { OpenAPIV3 } from 'openapi-types';
+import Sinon from 'sinon';
 
-import { buildOperationId, customRoutes } from './operation-id.js';
+import { EnvSet } from '#src/env-set/index.js';
+
+import { buildOperationId, customRoutes, throwByDifference } from './operation-id.js';
+
+describe('throwByDifference', () => {
+  afterEach(() => {
+    Sinon.restore();
+  });
+
+  it('rejects missing or unexpected custom routes after exclusions', () => {
+    Sinon.stub(EnvSet, 'values').value({
+      ...EnvSet.values,
+      isUnitTest: false,
+      isIntegrationTest: true,
+    });
+    const routes = Object.keys(customRoutes);
+    const excluded = routes.slice(0, 1);
+    const enabled = new Set(routes.slice(1));
+
+    expect(() => {
+      throwByDifference(enabled, excluded);
+    }).not.toThrow();
+    expect(() => {
+      throwByDifference(enabled);
+    }).toThrow('Missing routes');
+    expect(() => {
+      throwByDifference(new Set(routes), excluded);
+    }).toThrow('Extra routes');
+  });
+});
 
 describe('buildOperationId', () => {
   it('should return the custom operation id if it exists', () => {

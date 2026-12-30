@@ -165,6 +165,7 @@ export type UnknownRouter = Router<unknown, any>;
 
 type Options = {
   guardCustomRoutes?: boolean;
+  excludedCustomRoutes?: readonly string[];
 };
 
 export const buildRouterObjects = <T extends UnknownRouter>(routers: T[], options?: Options) => {
@@ -206,7 +207,7 @@ export const buildRouterObjects = <T extends UnknownRouter>(routers: T[], option
 
   // Ensure all custom routes are built.
   if (options?.guardCustomRoutes) {
-    throwByDifference(builtCustomRoutes);
+    throwByDifference(builtCustomRoutes, options.excludedCustomRoutes);
   }
 
   return routes;
