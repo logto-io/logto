@@ -76,7 +76,6 @@ describe('Management API end-to-end scoped M2M admission and route boundaries', 
     const stub = Sinon.stub(EnvSet, 'values').value({
       ...EnvSet.values,
       isCloud: true,
-      isDevFeaturesEnabled: true,
     });
     try {
       const tenant = new MockTenant(undefined, {

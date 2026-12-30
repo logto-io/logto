@@ -3,7 +3,7 @@ import { useContext } from 'react';
 import useSWR from 'swr';
 
 import { useCloudApi } from '@/cloud/hooks/use-cloud-api';
-import { isTenantLinkingEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import useApi, { type RequestError } from '@/hooks/use-api';
 import useAvailableRegions from '@/hooks/use-available-regions';
@@ -17,7 +17,7 @@ type RetainedUsers = { userIds: string[] };
 export default function useDevRetainedUsers() {
   const { currentTenant, isDevTenant, resetTenants } = useContext(TenantsContext);
   // Cloud owns link eligibility. Dev-only members may not see the production tenant's plan.
-  const isLinked = isTenantLinkingEnabled && isDevTenant && Boolean(currentTenant?.linkedTenant);
+  const isLinked = isCloud && isDevTenant && Boolean(currentTenant?.linkedTenant);
   const { regions, regionsError, mutateRegions, getRegionByName } = useAvailableRegions(isLinked);
   const enabled =
     isLinked && currentTenant && getRegionByName(currentTenant.regionName)?.isPrivate === false;

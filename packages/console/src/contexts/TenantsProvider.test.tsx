@@ -17,7 +17,7 @@ const linkedProduction = { ...production, linkedTenant: dev };
 const other = { ...dev, id: 'other', linkedTenant: { id: 'another-prod', regionName: 'JP' } };
 
 const renderLinkedTenants = () => {
-  mockEnv({ isCloud: true, isDevFeaturesEnabled: true });
+  mockEnv({ isCloud: true });
   const { result } = renderHook(() => useContext(TenantsContext), {
     wrapper: ({ children }) => (
       <MemoryRouter>

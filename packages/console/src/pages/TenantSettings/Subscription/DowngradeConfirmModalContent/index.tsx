@@ -5,7 +5,7 @@ import { Trans, useTranslation } from 'react-i18next';
 
 import { type LogtoSkuResponse } from '@/cloud/types/router';
 import SkuName from '@/components/SkuName';
-import { isTenantLinkingEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import { comingSoonSkuQuotaKeys, hiddenQuotaDiffUsageKeys } from '@/consts/plan-quotas';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import InlineNotification from '@/ds-components/InlineNotification';
@@ -62,16 +62,14 @@ function DowngradeConfirmModalContent({ currentSku, targetSku, balanceMicroUsd }
           {t('subscription.downgrade_modal.description')}
         </Trans>
       </div>
-      {isTenantLinkingEnabled &&
-        targetSku.id === ReservedPlanId.Free &&
-        currentTenant?.linkedTenant && (
-          <InlineNotification severity="alert">
-            {t('tenants.linked_tenant.cancel')}{' '}
-            {t('tenants.linked_tenant.unlink_warning', {
-              tenant: currentTenant.linkedTenant.name ?? currentTenant.linkedTenant.id,
-            })}
-          </InlineNotification>
-        )}
+      {isCloud && targetSku.id === ReservedPlanId.Free && currentTenant?.linkedTenant && (
+        <InlineNotification severity="alert">
+          {t('tenants.linked_tenant.cancel')}{' '}
+          {t('tenants.linked_tenant.unlink_warning', {
+            tenant: currentTenant.linkedTenant.name ?? currentTenant.linkedTenant.id,
+          })}
+        </InlineNotification>
+      )}
       {balanceMicroUsd !== undefined && balanceMicroUsd > 0 && (
         <InlineNotification>
           {t('subscription.downgrade_modal.messaging_credits', {

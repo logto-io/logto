@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 
 import { toastResponseError, useCloudApi } from '@/cloud/hooks/use-cloud-api';
 import { type CreateTenantData } from '@/components/CreateTenantModal/types';
-import { isTenantLinkingEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import { checkoutStateQueryKey } from '@/consts/subscriptions';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { GlobalRoute, TenantsContext } from '@/contexts/TenantsProvider';
@@ -126,7 +126,7 @@ const useSubscribe = () => {
       planId: rest.planId,
       subscription: rest,
     });
-    if (isTenantLinkingEnabled && subscription.planId === ReservedPlanId.Free) {
+    if (isCloud && subscription.planId === ReservedPlanId.Free) {
       unlinkTenant(tenantId);
     }
   };

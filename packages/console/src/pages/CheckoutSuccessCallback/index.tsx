@@ -11,7 +11,7 @@ import { useCloudApi } from '@/cloud/hooks/use-cloud-api';
 import AppLoading from '@/components/AppLoading';
 import { GtagConversionId, reportToGoogle } from '@/components/Conversion/utils';
 import SkuName from '@/components/SkuName';
-import { isTenantLinkingEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import { checkoutStateQueryKey } from '@/consts/subscriptions';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
@@ -103,8 +103,7 @@ function CheckoutSuccessCallback() {
 
       onCurrentSubscriptionUpdated(tenantSubscription);
       // The tenant list may have loaded before Cloud finished converting this Dev tenant.
-      const isConversion =
-        isTenantLinkingEnabled && isDevTenant && checkoutTenantId === currentTenantId;
+      const isConversion = isCloud && isDevTenant && checkoutTenantId === currentTenantId;
       updateTenant(checkoutTenantId, {
         subscription: tenantSubscription,
         ...conditional(tenantSubscription?.planId && { planId: tenantSubscription.planId }),

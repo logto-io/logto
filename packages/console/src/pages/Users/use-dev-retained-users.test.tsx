@@ -52,7 +52,7 @@ const renderRetention = () =>
 beforeEach(() => {
   mockGet.mockReset();
   mockGetTenants.mockReset().mockResolvedValue([linked]);
-  mockEnv({ isCloud: true, isDevFeaturesEnabled: true });
+  mockEnv({ isCloud: true });
 });
 
 it('follows the link without needing access to the production tenant and hides cached IDs on unlink', async () => {
@@ -128,9 +128,9 @@ it.each([
   ['production', { ...linked, tag: TenantTag.Production }, true],
   ['private region', { ...linked, regionName: 'private' }, true],
   ['unknown region', { ...linked, regionName: 'unknown' }, true],
-  ['disabled feature', linked, false],
-] as const)('skips retention requests for %s', async (_, tenant, isDevFeaturesEnabled) => {
-  mockEnv({ isDevFeaturesEnabled });
+  ['self-hosted', { ...linked, id: defaultTenantResponse.id }, false],
+] as const)('skips retention requests for %s', async (_, tenant, isCloud) => {
+  mockEnv({ isCloud });
   const result = renderRetention();
   act(() => {
     result.current.resetTenants([tenant]);
@@ -138,5 +138,6 @@ it.each([
   await waitFor(() => {
     expect(result.current.isLoading).toBe(false);
   });
+  expect(mockGetTenants).not.toHaveBeenCalled();
   expect(mockGet).not.toHaveBeenCalled();
 });

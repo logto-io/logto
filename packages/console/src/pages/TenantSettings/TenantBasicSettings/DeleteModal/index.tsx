@@ -6,7 +6,7 @@ import { useMessagingWallet } from '@/cloud/hooks/use-messaging';
 import { type TenantResponse } from '@/cloud/types/router';
 import ContactUsPhraseLink from '@/components/ContactUsPhraseLink';
 import { tenantAbbreviatedTagNameMap } from '@/components/TenantEnvTag';
-import { isTenantLinkingEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import DeleteConfirmModal from '@/ds-components/DeleteConfirmModal';
@@ -66,7 +66,7 @@ function DeleteModal({ isOpen, isLoading, onClose, onDelete, tenant }: Props) {
             {t('tenants.delete_modal.description_line2')}
           </Trans>
         </p>
-        {isTenantLinkingEnabled && currentTenant?.linkedTenant && (
+        {isCloud && currentTenant?.linkedTenant && (
           <InlineNotification severity="alert" className={styles.notice}>
             {isDevTenant ? (
               t('tenants.linked_tenant.delete_dev', {

@@ -71,7 +71,7 @@ describe('useSubscribe', () => {
   ])(
     'updates both sides locally when cancellation leaves the tenant on $planId',
     async ({ planId, linked }) => {
-      mockEnv({ isCloud: true, isDevFeaturesEnabled: true });
+      mockEnv({ isCloud: true });
       mockGet.mockImplementation(async (path: string) => {
         if (path === '/api/tenants') {
           throw new Error('Tenant list unavailable');

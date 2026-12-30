@@ -6,7 +6,7 @@ import { useMatch, useNavigate } from 'react-router-dom';
 
 import { type TenantResponse } from '@/cloud/types/router';
 import { defaultTenantResponse } from '@/consts';
-import { isCloud, isTenantLinkingEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 
 /**
  * The reserved routes that don't require authentication.
@@ -168,9 +168,7 @@ function TenantsProvider({ children }: Props) {
   const removeTenant = useCallback<Tenants['removeTenant']>((tenantId, options) => {
     setTenants((tenants) => {
       const remaining = tenants.filter((tenant) => tenant.id !== tenantId);
-      return isTenantLinkingEnabled && options?.isDeleted
-        ? clearTenantLink(remaining, tenantId)
-        : remaining;
+      return isCloud && options?.isDeleted ? clearTenantLink(remaining, tenantId) : remaining;
     });
   }, []);
 
@@ -180,11 +178,7 @@ function TenantsProvider({ children }: Props) {
         if (tenant.id === tenantId) {
           return { ...tenant, ...data };
         }
-        if (
-          isTenantLinkingEnabled &&
-          data.name !== undefined &&
-          tenant.linkedTenant?.id === tenantId
-        ) {
+        if (isCloud && data.name !== undefined && tenant.linkedTenant?.id === tenantId) {
           return { ...tenant, linkedTenant: { ...tenant.linkedTenant, name: data.name } };
         }
         return tenant;

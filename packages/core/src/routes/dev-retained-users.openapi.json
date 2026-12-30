@@ -2,7 +2,7 @@
   "paths": {
     "/api/dev-retained-users": {
       "get": {
-        "tags": ["Cloud only", "Dev feature"],
+        "tags": ["Cloud only"],
         "summary": "List users marked for retention",
         "description": "List the user IDs marked for retention in this tenant. The list does not indicate whether the tenant currently has an active companion link.",
         "responses": {
@@ -10,7 +10,7 @@
         }
       },
       "post": {
-        "tags": ["Cloud only", "Dev feature"],
+        "tags": ["Cloud only"],
         "summary": "Mark a user for retention",
         "description": "Mark a user in this Development tenant for retention beyond the 90-day cleanup period. Retention only takes effect while the Development tenant is linked to a paid Pro or public-region Enterprise tenant. You can mark up to 10 users per tenant. Repeating a request for a user already on the list succeeds even when the list is full.",
         "responses": {
@@ -26,7 +26,7 @@
     },
     "/api/dev-retained-users/{userId}": {
       "delete": {
-        "tags": ["Cloud only", "Dev feature"],
+        "tags": ["Cloud only"],
         "summary": "Stop retaining a user",
         "description": "Remove a user from the retention list without deleting their account. The usual age-based cleanup rules apply again. This operation succeeds even if the user was not on the list.",
         "responses": {
