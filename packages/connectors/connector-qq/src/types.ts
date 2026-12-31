@@ -5,6 +5,7 @@ export const qqConfigGuard = z.object({
   clientSecret: z.string(),
   scope: z.string().optional(),
   redirectUri: z.string().optional(),
+  identityIdType: z.enum(['openid', 'unionid']).optional(),
 });
 
 export type QQConfig = z.infer<typeof qqConfigGuard>;
@@ -19,8 +20,8 @@ export type AccessTokenResponse = z.infer<typeof accessTokenResponseGuard>;
 
 export const openIdAndUnionIdResponseGuard = z.object({
   client_id: z.string().optional(),
-  openid: z.string(),
-  unionid: z.string(),
+  openid: z.string().min(1),
+  unionid: z.string().optional(),
 });
 
 export type OpenIdAndUnionIdResponse = z.infer<typeof openIdAndUnionIdResponseGuard>;

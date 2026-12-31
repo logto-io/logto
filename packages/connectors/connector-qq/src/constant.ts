@@ -18,7 +18,7 @@ export const userInfoEndpoint = 'https://graph.qq.com/user/get_user_info';
 export const openIdEndpoint = 'https://graph.qq.com/oauth2.0/me';
 
 // Default scopes for QQ OAuth 2.0
-export const defaultScope = 'get_user_info,get_unionId';
+export const defaultScope = 'get_user_info';
 
 export const defaultMetadata: ConnectorMetadata = {
   id: 'qq-universal',
@@ -57,12 +57,25 @@ export const defaultMetadata: ConnectorMetadata = {
       isConfidential: true,
     },
     {
+      key: 'identityIdType',
+      type: ConnectorConfigFormItemType.Select,
+      label: 'User identifier',
+      required: false,
+      defaultValue: 'unionid',
+      selectItems: [
+        { value: 'unionid', title: 'UnionID' },
+        { value: 'openid', title: 'OpenID' },
+      ],
+      description:
+        'OpenID identifies users within this QQ app. UnionID works across linked apps and requires QQ permission. If left blank, Logto uses UnionID. Changing this setting or the Client ID may prevent users from accessing existing accounts or create duplicate accounts.',
+    },
+    {
       key: 'scope',
       type: ConnectorConfigFormItemType.MultilineText,
       label: 'Scope',
       required: false,
-      placeholder: 'get_user_info,get_unionId',
-      description: '逗号分隔的 scope 列表。如果不提供，默认为 "get_user_info,get_unionId"。',
+      placeholder: defaultScope,
+      description: 'Comma-separated list of scopes. Defaults to "get_user_info".',
     },
   ],
 };

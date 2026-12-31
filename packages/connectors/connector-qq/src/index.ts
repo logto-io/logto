@@ -21,12 +21,14 @@ import {
   openIdEndpoint,
   userInfoEndpoint,
   defaultMetadata,
+  defaultScope,
   defaultTimeout,
 } from './constant.js';
 import {
   qqConfigGuard,
   type QQConfig,
   accessTokenResponseGuard,
+  type OpenIdAndUnionIdResponse,
   openIdAndUnionIdResponseGuard,
   userInfoResponseGuard,
   authorizationCallbackErrorGuard,
@@ -83,7 +85,7 @@ const getAuthorizationUri =
       client_id: clientId,
       redirect_uri: redirectUri,
       state,
-      scope: customScope ?? scope ?? 'get_user_info',
+      scope: customScope ?? scope ?? defaultScope,
     });
 
     return `${authorizationEndpoint}?${queryParameters.toString()}`;
@@ -157,21 +159,20 @@ export const getAccessToken = async (config: QQConfig, code: string, redirectUri
 };
 
 /**
- * Retrieves the user's OpenID and UnionID.
- * UnionID uniquely identifies the user across different QQ applications.
- *
- * @param accessToken - The access token obtained from getAccessToken.
- * @returns An object containing unionid and openid.
- * @throws ConnectorError If the UnionID is not found or the request fails.
+ * Request UnionID only when needed. Configurations without an explicit choice
+ * must keep using UnionID so existing users can sign in to the same account.
  * @see https://wiki.connect.qq.com/unionid%e4%bb%8b%e7%bb%8d
  */
-const getOpenIdAndUnionId = async (accessToken: string) => {
+const getIdentity = async (
+  accessToken: string,
+  { clientId, identityIdType = 'unionid' }: QQConfig
+): Promise<{ id: string; identifiers: OpenIdAndUnionIdResponse }> => {
   try {
     const httpResponse = await got.get(openIdEndpoint, {
       searchParams: {
         access_token: accessToken,
         fmt: 'json',
-        unionid: '1',
+        ...(identityIdType === 'unionid' && { unionid: '1' }),
       },
       timeout: { request: defaultTimeout },
     });
@@ -185,9 +186,18 @@ const getOpenIdAndUnionId = async (accessToken: string) => {
       throw new ConnectorError(ConnectorErrorCodes.InvalidResponse, result.error);
     }
 
-    const { unionid, openid } = result.data;
+    const { client_id, unionid, openid } = result.data;
 
-    // No unionid => throw error
+    if (client_id !== undefined && client_id !== clientId) {
+      throw new ConnectorError(ConnectorErrorCodes.InvalidResponse, 'Unexpected QQ client ID.');
+    }
+
+    const identifiers = { client_id: clientId, openid };
+    if (identityIdType === 'openid') {
+      return { id: openid, identifiers };
+    }
+
+    // Never fall back to a different identifier for an existing account.
     if (!unionid) {
       throw new ConnectorError(ConnectorErrorCodes.General, {
         errorDescription:
@@ -195,7 +205,7 @@ const getOpenIdAndUnionId = async (accessToken: string) => {
       });
     }
 
-    return { unionid, openid };
+    return { id: unionid, identifiers: { ...identifiers, unionid } };
   } catch (error: unknown) {
     // https://wiki.connect.qq.com/%e5%85%ac%e5%85%b1%e8%bf%94%e5%9b%9e%e7%a0%81%e8%af%b4%e6%98%8e
     if (error instanceof HTTPError) {
@@ -232,14 +242,14 @@ const getUserInfo =
       code,
       await getRedirectUri(redirectUri, getSession)
     );
-    const { unionid, openid } = await getOpenIdAndUnionId(accessToken);
+    const { id, identifiers } = await getIdentity(accessToken, config);
 
     try {
       const httpResponse = await got.get(userInfoEndpoint, {
         searchParams: {
           access_token: accessToken,
           oauth_consumer_key: clientId,
-          openid,
+          openid: identifiers.openid,
         },
         timeout: { request: defaultTimeout },
       });
@@ -260,11 +270,11 @@ const getUserInfo =
       const { nickname, figureurl_qq_2, figureurl_qq_1 } = result.data;
 
       return {
-        id: unionid,
+        id,
         name: nickname,
         // Here, we extract the links of the two largest (clearest) profile pictures for storage.
         avatar: figureurl_qq_2 ?? figureurl_qq_1,
-        rawData: result.data,
+        rawData: { ...result.data, ...identifiers },
       };
     } catch (error: unknown) {
       if (error instanceof HTTPError) {

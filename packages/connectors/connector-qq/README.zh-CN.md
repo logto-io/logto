@@ -7,7 +7,8 @@ QQ社交登录 Logto 官方连接器 [English Documentation](https://github.com/
 - [QQ社交连接器](#qq社交连接器)
   - [开始上手](#开始上手)
   - [配置QQ Connect应用](#配置qq-connect应用)
-  - [权限要求](#权限要求)
+  - [选择身份标识](#选择身份标识)
+  - [查询 QQ 用户](#查询-qq-用户)
   - [测试QQ连接器](#测试qq连接器)
   - [参考](#参考)
 
@@ -29,16 +30,24 @@ QQ是腾讯旗下的社交平台，拥有超过6亿用户。本连接器可以�
 3. 从应用信息页获取 `APP ID` 和 `APP Key`
 4. 将第 3 步获取的值填入 Logto 管理控制台的 `clientId` 和 `clientSecret` 字段
 
-## 权限要求
+## 选择身份标识
 
-使用此连接器需要在QQ互联平台申请以下权限：
+默认的 `get_user_info` 权限用于获取用户的昵称和头像。在 **User identifier** 字段中选择 Logto 用于识别用户的标识。
 
-1. **UnionID权限**：必须申请`UnionID`接口调用权限，这确保我们能获取用户的唯一标识。
-   请通过[QQ互联平台](https://connect.qq.com/)申请此权限。
+- **UnionID** 是控制台和 Management API 的默认选项，用于在已打通的多个 QQ 应用之间识别用户。请先申请 [UnionID 权限](https://wiki.connect.qq.com/unionid介绍/)。Logto 会保存 `unionid`、`openid` 和 `client_id`。如果 QQ 未返回 UnionID，登录将失败。
+- **OpenID** 用于在单个 QQ 应用内识别用户。如果应用没有 UnionID 权限，可选择此项。Logto 会保存 `openid` 和 `client_id`，不会请求 UnionID。
 
-2. **默认scope**：`get_user_info`
-   用于获取用户的基本信息，如昵称、头像等。
-   默认情况下，如果不设置scope参数，系统会使用此权限。
+已有连接器的 **User identifier** 字段如果为空，Logto 会继续使用 UnionID。
+
+**注意**，更改身份标识类型或 QQ App ID 不会自动迁移已绑定的身份，可能导致已有用户无法登录原账号或产生重复账号。重建连接器时，请沿用原来的身份标识类型和 QQ App ID。
+
+通过 Management API 配置连接器时，可将 `config.identityIdType` 设为 `openid` 或 `unionid`。新建连接器或整体替换 `config` 时，省略此字段会使用 UnionID。要保留 OpenID，每次替换配置时都要传入 `identityIdType`。如果 PATCH 请求未传入 `config`，原有设置会保留。
+
+## 查询 QQ 用户
+
+新绑定 QQ 身份时，Logto 会将标识保存到 `identities.qq.details.rawData`。已绑定的用户再次登录时，不会自动补齐缺失的标识。
+
+使用 `GET /api/users?identityType=social&identityProvider=qq&identityId=<id>` 查询。OpenID 模式下，传入当前 QQ 应用的 OpenID。UnionID 模式下，传入 UnionID。即使 `rawData` 中保存了两种标识，该接口也只匹配 `identities.qq.userId`。
 
 ## 测试QQ连接器
 
