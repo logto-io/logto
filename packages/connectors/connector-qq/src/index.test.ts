@@ -106,6 +106,27 @@ describe('getAuthorizationUri', () => {
     );
   });
 
+  it('should add display=mobile parameter for Android devices', async () => {
+    const connector = await createConnector({ getConfig });
+    const authorizationUri = await connector.getAuthorizationUri(
+      {
+        state: 'some_state',
+        redirectUri: 'http://localhost:3000/callback',
+        connectorId: 'connector_id',
+        connectorFactoryId: 'connector_factory_id',
+        jti: 'some_jti',
+        headers: {
+          userAgent:
+            'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Mobile Safari/537.36',
+        },
+      },
+      vi.fn()
+    );
+    expect(authorizationUri).toEqual(
+      `${authorizationEndpoint}?response_type=code&client_id=%3Cclient-id%3E&redirect_uri=http%3A%2F%2Flocalhost%3A3000%2Fcallback&state=some_state&scope=get_user_info&display=mobile`
+    );
+  });
+
   it('should not add display parameter for desktop devices', async () => {
     const connector = await createConnector({ getConfig });
     const authorizationUri = await connector.getAuthorizationUri(

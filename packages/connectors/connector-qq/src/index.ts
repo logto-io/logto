@@ -14,7 +14,6 @@ import {
   validateConfig,
   ConnectorType,
 } from '@logto/connector-kit';
-import { UAParser } from 'ua-parser-js';
 
 import {
   authorizationEndpoint,
@@ -63,15 +62,8 @@ const authorizationCallbackHandler = async (parameterObject: unknown) => {
   return result.data;
 };
 
-const isMobileDevice = (userAgent?: string): boolean => {
-  if (!userAgent) {
-    return false;
-  }
-
-  const device = new UAParser(userAgent).getDevice();
-
-  return device.type === 'mobile' || device.type === 'tablet';
-};
+const isMobileDevice = (userAgent?: string): boolean =>
+  Boolean(userAgent && /mobi|android|iphone|ipad|ipod/i.test(userAgent));
 
 /**
  * Creates the authorization URI used to redirect the user to the QQ login page.
