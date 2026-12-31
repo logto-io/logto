@@ -517,7 +517,7 @@
       "get": {
         "operationId": "GetMfaVerifications",
         "summary": "Get MFA verifications",
-        "description": "Get MFA verifications for the user.",
+        "description": "Get MFA verifications for the user. Requires the Account Center `mfa` or `passkey` field to be enabled (`ReadOnly` or `Edit`), and only returns verification types allowed by the corresponding field controls.",
         "responses": {
           "200": {
             "description": "The MFA verifications were retrieved successfully."

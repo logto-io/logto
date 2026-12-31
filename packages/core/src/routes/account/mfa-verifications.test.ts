@@ -416,6 +416,95 @@ describe('account mfa verification routes', () => {
         },
       ]);
     });
+
+    const createGetRequester = (fields: {
+      mfa?: AccountCenterControlValue;
+      passkey?: AccountCenterControlValue;
+    }) =>
+      createRequester({
+        middlewares: [koaI18next(), koaErrorHandler()],
+        authedRoutes: [
+          (router) => {
+            router.use(async (ctx, next) => {
+              ctx.auth = {
+                ...ctx.auth,
+                id: mockUser.id,
+                identityVerified: true,
+                scopes: new Set([UserScope.Identities]),
+              };
+              ctx.accountCenter = {
+                enabled: true,
+                fields,
+              };
+              return next();
+            });
+          },
+          accountMfaRoutes as never,
+        ],
+        tenantContext,
+      });
+
+    it.each([AccountCenterControlValue.Edit, AccountCenterControlValue.ReadOnly])(
+      'should return only WebAuthn verifications when fields.mfa is Off and fields.passkey is %s',
+      async (passkeyControl) => {
+        findUserById.mockResolvedValueOnce({
+          ...mockUser,
+          mfaVerifications: [mockUserTotpMfaVerification, mockUserWebAuthnMfaVerification],
+        });
+
+        const requester = createGetRequester({
+          mfa: AccountCenterControlValue.Off,
+          passkey: passkeyControl,
+        });
+
+        const response = await requester.get('/my-account/mfa-verifications');
+
+        expect(response.status).toBe(200);
+        expect(response.body).toEqual([
+          {
+            id: mockUserWebAuthnMfaVerification.id,
+            type: MfaFactor.WebAuthn,
+            createdAt: mockUserWebAuthnMfaVerification.createdAt,
+            agent: 'agent',
+          },
+        ]);
+      }
+    );
+
+    it('should return only non-WebAuthn verifications when fields.mfa is ReadOnly and fields.passkey is Off', async () => {
+      findUserById.mockResolvedValueOnce({
+        ...mockUser,
+        mfaVerifications: [mockUserTotpMfaVerification, mockUserWebAuthnMfaVerification],
+      });
+
+      const requester = createGetRequester({
+        mfa: AccountCenterControlValue.ReadOnly,
+        passkey: AccountCenterControlValue.Off,
+      });
+
+      const response = await requester.get('/my-account/mfa-verifications');
+
+      expect(response.status).toBe(200);
+      expect(response.body).toEqual([
+        {
+          id: mockUserTotpMfaVerification.id,
+          type: MfaFactor.TOTP,
+          createdAt: mockUserTotpMfaVerification.createdAt,
+        },
+      ]);
+    });
+
+    it.each([
+      { mfa: AccountCenterControlValue.Off, passkey: AccountCenterControlValue.Off },
+      { mfa: AccountCenterControlValue.Off },
+    ])('should reject with 400 when neither mfa nor passkey is readable (%j)', async (fields) => {
+      const requester = createGetRequester(fields);
+
+      const response = await requester.get('/my-account/mfa-verifications');
+
+      expect(response.status).toBe(400);
+      expect(response.body).toMatchObject({ code: 'account_center.field_not_enabled' });
+    });
   });
 
   describe('GET /api/my-account/mfa-verifications/backup-codes', () => {
