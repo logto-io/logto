@@ -231,8 +231,8 @@ const getEffectivePersistedScopes = (
 };
 
 /**
- * Report prior organization access consent separately from newly requested vs previously consented
- * permissions, computed from app-enabled config and the stored consent row (no live-role queries).
+ * Report prior organization access separately from the requested permissions, which are split
+ * by prior approval for this organization (no live-role queries).
  *
  * Requested scopes the session Grant still rejects from a pre-launch consent
  * (`legacyRejectedResourceScopes`) count as missing even when the row approved them, since the
@@ -267,7 +267,7 @@ export const computeOrganizationConsentScopes = ({
     isOrganizationConsented: Boolean(consentRow),
     missingResourceScopes,
     consentedResourceScopes: toMissingResourceScopesList(
-      filterOrganizationConsentConfig(enabledConfig, isPersistedScope)
+      filterOrganizationConsentConfig(requestedOrgConfig, isPersistedScope)
     ),
   };
 };

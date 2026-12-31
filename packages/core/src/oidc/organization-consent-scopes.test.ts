@@ -153,7 +153,7 @@ describe('organization consent scope helpers', () => {
       ]);
     });
 
-    it('splits missing vs consented scopes and includes cross-device previously consented app-enabled scopes', () => {
+    it('splits requested scopes by prior approval and omits unrequested APIs', () => {
       const consentRow: ApplicationUserConsentOrganization = {
         tenantId: 'default',
         applicationId: 'app-1',
@@ -178,12 +178,9 @@ describe('organization consent scope helpers', () => {
         { indicator: ReservedResource.Organization, scopes: ['manage:member'] },
         { indicator: apiOne.indicator, scopes: ['write:project'] },
       ]);
-      // Includes apiTwo ('read:billing') even though current request only asked for apiOne,
-      // and excludes scopes/resources no longer enabled on the application.
       expect(summarizeScopes(result.consentedResourceScopes)).toEqual([
         { indicator: ReservedResource.Organization, scopes: ['read:member'] },
         { indicator: apiOne.indicator, scopes: ['read:project'] },
-        { indicator: apiTwo.indicator, scopes: ['read:billing'] },
       ]);
     });
 
@@ -218,8 +215,8 @@ describe('organization consent scope helpers', () => {
         applicationId: 'app-1',
         userId: 'user-1',
         organizationId: 'org-1',
-        organizationScopes: [],
-        resourceScopes: {},
+        organizationScopes: ['read:member'],
+        resourceScopes: { [apiOne.indicator]: ['read:project'] },
       };
 
       expect(
@@ -238,11 +235,15 @@ describe('organization consent scope helpers', () => {
           enabledConfig,
           requestedOrgConfig: emptyRequest,
           consentRow: connectedRow,
-        }).isOrganizationConsented
-      ).toBe(true);
+        })
+      ).toEqual({
+        isOrganizationConsented: true,
+        missingResourceScopes: [],
+        consentedResourceScopes: [],
+      });
     });
 
-    it('falls back to all enabled app org scopes for pre-backfill legacy (NULL, NULL) rows', () => {
+    it('shows only requested scopes for pre-backfill legacy (NULL, NULL) rows', () => {
       const legacyNullRow: OrganizationConsentRow = {
         tenantId: 'default',
         applicationId: 'app-1',
@@ -263,7 +264,6 @@ describe('organization consent scope helpers', () => {
       expect(summarizeScopes(result.consentedResourceScopes)).toEqual([
         { indicator: ReservedResource.Organization, scopes: ['read:member', 'manage:member'] },
         { indicator: apiOne.indicator, scopes: ['read:project', 'write:project'] },
-        { indicator: apiTwo.indicator, scopes: ['read:billing'] },
       ]);
     });
 
@@ -290,7 +290,6 @@ describe('organization consent scope helpers', () => {
       expect(summarizeScopes(result.consentedResourceScopes)).toEqual([
         { indicator: ReservedResource.Organization, scopes: ['read:member', 'manage:member'] },
         { indicator: apiOne.indicator, scopes: ['read:project'] },
-        { indicator: apiTwo.indicator, scopes: ['read:billing'] },
       ]);
     });
   });
