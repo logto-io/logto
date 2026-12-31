@@ -1,5 +1,120 @@
 # Change Log
 
+## 1.26.0
+
+### Minor Changes
+
+- afa703a: support FCaptcha as a self-hosted CAPTCHA provider
+
+  [FCaptcha](https://docs.webdecoy.com/fcaptcha/quickstart/) checks for bots in the background without asking users to solve a visual puzzle.
+
+  In Console > Security > CAPTCHA, select FCaptcha, enter your instance endpoint, site key, and verification secret, then enable CAPTCHA. You can also configure the provider through `PUT /api/captcha-provider` with `type: "FCaptcha"`.
+
+- 2650751: ask users to approve third-party app permissions for each organization they share
+
+  Third-party apps now keep a separate approval for each organization. For example, when Alice signs in to TaskBoard, a third-party project management app, and selects her Engineering organization, she approves the permissions TaskBoard requests for Engineering. TaskBoard can't use that approval for another organization or for tokens that aren't tied to an organization; each needs its own approval. Approvals add up: when TaskBoard later requests a permission Alice hasn't approved, she approves it on top of her earlier approvals, even for a permission you enable for the app after this release that Alice's role already allows. The consent screen shows only the permissions requested this time. It marks those already approved, including on other devices, as Consented. Approvals for permissions the app leaves out stay saved.
+
+  Existing users may see the consent screen again when:
+
+  - An app requests an enabled API or organization permission that their earlier authorization lacked or rejected because they didn't have a role for it then.
+  - An app requests `organization_id` with the `urn:logto:scope:organizations` scope for an organization they haven't approved yet.
+
+  Authorizations created before this release keep their user-level permissions.
+
+  Until a user approves, `prompt=none` returns `consent_required`, so start an interactive authorization request. Refreshing a token never opens the consent screen: refreshed tokens leave out unapproved permissions. Tokens still require a role for each permission. Once a user approves a permission, gaining its role later doesn't require approval again. First-party apps and Client ID Metadata Document (CIMD) clients are unaffected.
+
+  Users can review and revoke this access themselves in Account Center, and admins can do so in the user details page of the Console. Revoking access to one organization keeps the app's other access. Revoking all access removes the app's user-level and organization approvals and its authorizations on every device. Access tokens already issued stay valid until they expire. The Account API adds `DELETE /api/my-account/applications/{applicationId}/consent-organizations/{organizationId}` and `DELETE /api/my-account/applications/{applicationId}`, the Management API adds `DELETE /api/applications/{id}/users/{userId}/consent`, and both grants list endpoints return `applicationConsents`.
+
+  #### Custom consent pages
+
+  Custom consent pages built on `GET /api/interaction/consent` and `POST /api/interaction/consent` should move to the new format. When the GET response includes `organizationConsent: true`, submit `organizationConsent: true` and `approvedScopes` with every user-level scope and every scope of the selected organization that the page shows, including previously approved ones from `consentedResourceScopes`. The built-in consent page already does this.
+
+  Pages that still use the old format keep working, but the format is deprecated, so move to the new format as soon as you can. We will announce it in advance before we remove support for the old format.
+
+- 6bb7857: support OIDC `prompt=select_account` for single-session account selection
+
+  When an authorization request includes `prompt=select_account` and an active session exists, users can confirm continuing with the current account (preserving the original `auth_time` while still applying consent and authentication requirements) or choose to use another account, which signs out and replaces the current session when signing in with a different account. Without an active session, Logto proceeds directly to standard sign-in.
+
+- e75bac3: show returning users the sign-in method they used last time
+
+  Turn on **Show last sign-in method** in Logto Console, under the advanced options of the sign-up and sign-in settings, or set `showLastSignInMethod` with `PATCH /api/sign-in-exp`. It is off by default.
+
+  When more than one sign-in method is available, the sign-in page marks the one last used for the application in that browser, such as a social provider, passkey, enterprise SSO, or email. The browser stores only the type of method and the social connector ID, never the email address, phone number, or username.
+
+  For custom sign-in pages, `POST /api/experience/submit` returns the method as `signInMethod` when the setting is on.
+
+### Patch Changes
+
+- db0aa5c: fix the social and enterprise SSO callback pages failing when a query parameter contains a percent sign
+
+  The callback parameters were URL-decoded twice, so an authorization code or error description with a literal `%` crashed the page, and a value such as `a%2Bb` reached the connector as `a+b`.
+
+- c88d5ad: fix the default country calling code of the phone number input for Arabic, Czech and Swedish
+
+  Arabic defaulted to Argentina (+54), Czech to the United States (+1) and Swedish to El Salvador (+503). They now default to Egypt (+20), Czechia (+420) and Sweden (+46). A region in the language tag, such as `es-MX`, still takes precedence.
+
+- aa95849: skip the completed extra profile page when going back from MFA setup during registration
+- 2829081: fix username registration from the identifier register first screen landing on an error page instead of the password page
+
+  When a username-only sign-up with a required password started from `first_screen=identifier:register`, submitting the username navigated to a page that does not exist. It now opens the password page, as registration from the main register page does.
+
+- 86a50ad: ignore keyboard actions during IME composition in interactive inputs and controls
+- b9d58a0: keep the requested language and organization when a sign-in page is reloaded
+
+  Reloading a hosted sign-in or registration page, or returning from a social or enterprise SSO provider, dropped the `ui_locales` and `organization_id` of the authentication request, so the page switched to the default language and lost the organization branding. Both values are now kept until the next authentication request. The page is also rendered on the server in the language requested by `ui_locales`.
+
+- e855929: make text links that trigger an action reachable by keyboard on the sign-in pages
+
+  Links such as "Single Sign-On", "Forgot your password?" and "Resend verification code" were skipped when moving through the page with Tab. They can now be focused with Tab and activated with Enter or Space, and screen readers announce them as buttons.
+
+- 67fe972: fix the word order of the single sign-on prompt on the sign-in and registration pages in Japanese and other languages
+
+  Both pages now use the full sentence phrase `description.use_single_sign_on` instead of combining `description.use` and `action.single_sign_on`. Tenants that customized `description.use` or `action.single_sign_on` for this prompt will need to customize `description.use_single_sign_on` instead (other buttons and titles continue to use `action.single_sign_on`). Custom (non-built-in) languages will display the English sentence until `description.use_single_sign_on` is translated.
+
+- c81d726: prevent each digit from using up a verification attempt when re-entering a sign-in code
+- e75bac3: fix passkey wording, blank social connector names, and SSO-only spacing on the sign-in page
+
+  - Spanish and Russian now say "Passkey" for passkeys. They used the word for "password" before.
+  - A social connector whose name is blank in the current language now shows its English name on the button.
+  - When enterprise SSO is the only sign-in method and users must agree to the terms, the checkbox now has more space below it.
+
+- b0728b7: pressing Enter on a Terms of Use or Privacy Policy link now opens the document without changing the agreement checkbox
+- c49bebe: avoid unnecessary CAPTCHA challenges during sign-in and account setup
+
+  - When all sign-in methods lead to the password screen, CAPTCHA now appears only on that screen.
+  - Users no longer need to solve an extra CAPTCHA when verifying an email address or phone number to complete their profile.
+
+- 7d0db86: reset social and enterprise SSO sign-in button loading state when a native sign-in sheet is dismissed or the page returns
+
+  On iOS and macOS Safari, tapping "Continue with Apple" opens Apple's native sign-in sheet over the current page without navigating away. Dismissing the sheet without signing in, or returning to the sign-in page from the browser's back-forward cache, previously left the button spinning and the page unresponsive until reloaded. The loading state now clears so the user can retry or choose another sign-in method.
+
+- a788101: fix enterprise SSO stopping with an error when an application requests `acr_values`
+
+  When an application requested an authentication context through `acr_values`, enterprise SSO users could not get past the callback page:
+
+  - An existing user was sent back to the sign-in page with an error message instead of being asked to verify, or set up, the sign-in method the requested context needs.
+  - A new user who had to set up an MFA factor to reach the requested context was left on the callback page with an error message.
+
+  The enterprise SSO callback now opens the page the response asks for, as the other sign-in methods do.
+
+- e77d38c: fix the social and enterprise SSO callback landing on an unusable sign-in page when the session has expired
+
+  When the user came back from the identity provider after the interaction had expired, the callback page navigated to the hosted sign-in page on the client side. That page cannot work without a session, and the unknown session redirect URL of the sign-in experience was ignored. The callback now leaves through the same path as any other arrival without a session: the unknown session redirect URL when one is set, the unknown session page otherwise.
+
+- f69629c: fix sign-in getting stuck when the user goes back during the steps an application requires through `acr_values`
+
+  When an application requested an authentication context through `acr_values`, a user who chose a verification method, verified it, and then pressed the browser's Back button on the next page could not finish signing in:
+
+  - On the profile completion page, the trusted device page, or an MFA page required by the tenant's own MFA policy, going back showed the "No verification method available" page.
+  - On the MFA setup page, when the requested context needs a new factor, going back showed the "Session not found" page.
+
+  Going back now returns the user to the step that is still required.
+
+- da29f0f: ask users to agree to the terms on every sign-in path that requires it
+
+  - When users must agree on both registration and sign-in, direct enterprise SSO sign-in, Google One Tap, and passkey sign-in (button and autofill) now ask for agreement before continuing. Previously, these paths skipped it.
+  - When an in-app browser opens a social or enterprise SSO callback in a new WebView, the page now loads the sign-in experience of the application that started the sign-in. Previously, it could load the tenant's default settings.
+
 ## 1.25.0
 
 ### Minor Changes

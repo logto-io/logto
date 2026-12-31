@@ -1,6 +1,6 @@
 {
   "name": "@logto/connector-farazsms",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Faraz SMS connector implementation.",
   "author": "Faraz SMS",
   "dependencies": {

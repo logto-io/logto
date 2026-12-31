@@ -1,5 +1,22 @@
 # @logto/connector-slack
 
+## 0.3.9
+
+### Patch Changes
+
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
+- d185465: return the profile picture as `avatar` in the social user info
+
+  Users who sign up with Slack or LinkedIn now get their profile picture as their Logto avatar. Previously the picture was returned under a different key and dropped.
+
+- Updated dependencies [b4907dd]
+- Updated dependencies [26c7487]
+- Updated dependencies [2ab61ec]
+  - @logto/connector-kit@5.3.0
+
 ## 0.3.8
 
 ### Patch Changes

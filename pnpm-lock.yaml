@@ -1721,7 +1721,7 @@ importers:
   packages/connectors/connector-http-sms:
     dependencies:
       '@logto/connector-kit':
-        specifier: workspace:^5.2.0
+        specifier: workspace:^5.3.0
         version: link:../../toolkit/connector-kit
       '@silverhand/essentials':
         specifier: ^2.9.3
@@ -4781,7 +4781,7 @@ importers:
   packages/create:
     dependencies:
       '@logto/cli':
-        specifier: workspace:^1.47.0
+        specifier: workspace:^1.48.0
         version: link:../cli
 
   packages/demo-app:
@@ -13577,6 +13577,7 @@ packages:
 
   openapi-typescript@7.8.0:
     resolution: {integrity: sha512-1EeVWmDzi16A+siQlo/SwSGIT7HwaFAVjvMA7/jG5HMLSnrUOzPL7uSTRZZa4v/LCRxHTApHKtNY6glApEoiUQ==}
+    deprecated: openapi-typescript is in maintenance mode, and will not be getting any new updates or security fixes. please move to an alternative package.
     hasBin: true
     peerDependencies:
       typescript: ^5.x
