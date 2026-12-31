@@ -21,7 +21,6 @@ import {
 } from '@logto/schemas';
 
 import { mockConnector, mockMetadata, mockSignInExperience } from '#src/__mocks__/index.js';
-import { EnvSet } from '#src/env-set/index.js';
 import { type ConnectorLibrary } from '#src/libraries/connector.js';
 import { createPasscodeLibrary } from '#src/libraries/passcode.js';
 import type Libraries from '#src/tenants/Libraries.js';
@@ -261,14 +260,7 @@ const setup = (
 const repeat = async (times: number, run: () => Promise<unknown>): Promise<unknown[]> =>
   times === 0 ? [] : [await run(), ...(await repeat(times - 1, run))];
 
-const { isDevFeaturesEnabled } = EnvSet.values;
-
-beforeEach(() => {
-  Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
-});
-
 afterEach(() => {
-  Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', isDevFeaturesEnabled);
   jest.restoreAllMocks();
 });
 

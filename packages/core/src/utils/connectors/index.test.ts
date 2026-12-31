@@ -9,7 +9,6 @@ import {
   mockAliyunSmsConnector,
   mockLogtoConnector,
 } from '#src/__mocks__/connector.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { type LogtoConnector } from '#src/utils/connectors/types.js';
 
 const { jest } = import.meta;
@@ -73,13 +72,7 @@ describe('transpileLogtoConnector managedVerificationLimits', () => {
     managedVerification: { limits, send: jest.fn(), check: jest.fn() },
   };
 
-  afterEach(() => {
-    resetDevFeaturesEnabled();
-  });
-
   it('returns the limits of a managed connector and null for other connectors', async () => {
-    setDevFeaturesEnabled(true);
-
     await expect(transpileLogtoConnector(managedConnector)).resolves.toHaveProperty(
       'managedVerificationLimits',
       limits
@@ -87,14 +80,6 @@ describe('transpileLogtoConnector managedVerificationLimits', () => {
     await expect(transpileLogtoConnector(mockAliyunSmsConnector)).resolves.toHaveProperty(
       'managedVerificationLimits',
       null
-    );
-  });
-
-  it('omits the property when dev features are disabled', async () => {
-    setDevFeaturesEnabled(false);
-
-    await expect(transpileLogtoConnector(managedConnector)).resolves.not.toHaveProperty(
-      'managedVerificationLimits'
     );
   });
 });

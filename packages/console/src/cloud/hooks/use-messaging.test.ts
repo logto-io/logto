@@ -56,7 +56,7 @@ const renderAvailability = ({
 describe('useHostedSmsAvailability', () => {
   beforeEach(() => {
     resetMockEnv();
-    mockEnv({ isCloud: true, isDevFeaturesEnabled: true });
+    mockEnv({ isCloud: true });
   });
 
   it.each([
@@ -110,17 +110,8 @@ describe('useHostedSmsAvailability', () => {
     }
   );
 
-  it('disables hosted SMS when not in Cloud or dev features are off', () => {
-    mockEnv({ isCloud: false, isDevFeaturesEnabled: true });
-    expect(
-      renderAvailability({
-        isDevTenant: false,
-        planId: ReservedPlanId.Pro202509,
-        isEnterprisePlan: false,
-      }).result.current.isEnabled
-    ).toBe(false);
-
-    mockEnv({ isCloud: true, isDevFeaturesEnabled: false });
+  it('disables hosted SMS outside Cloud', () => {
+    mockEnv({ isCloud: false });
     expect(
       renderAvailability({
         isDevTenant: false,

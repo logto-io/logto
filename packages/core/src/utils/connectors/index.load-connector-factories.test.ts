@@ -7,20 +7,6 @@ import { mockConnectorFactory, mockMetadata } from '#src/__mocks__/index.js';
 const { jest } = import.meta;
 const { mockEsmWithActual } = createMockUtils(jest);
 
-const getIsDevFeaturesEnabled = jest.fn(() => false);
-
-await mockEsmWithActual('#src/env-set/index.js', () => ({
-  EnvSet: {
-    get values() {
-      return {
-        isIntegrationTest: false,
-        ignoreConnectorVersionCheck: false,
-        isDevFeaturesEnabled: getIsDevFeaturesEnabled(),
-      };
-    },
-  },
-}));
-
 await mockEsmWithActual('node:fs', () => ({
   existsSync: () => true,
 }));
@@ -63,18 +49,7 @@ await mockEsmWithActual('@logto/cli/lib/connector/index.js', () => ({
 const { loadConnectorFactories } = await import('./index.js');
 
 describe('loadConnectorFactories()', () => {
-  it('filters out only built-in SMS when isDevFeaturesEnabled is false', async () => {
-    getIsDevFeaturesEnabled.mockReturnValue(false);
-    const factories = await loadConnectorFactories();
-    expect(factories.map(({ metadata }) => metadata.id)).toEqual([
-      ServiceConnector.Email,
-      'didww-short-message-service',
-      'other-sms',
-    ]);
-  });
-
-  it('includes all factories in order when isDevFeaturesEnabled is true', async () => {
-    getIsDevFeaturesEnabled.mockReturnValue(true);
+  it('includes built-in and third-party factories in order', async () => {
     const factories = await loadConnectorFactories();
     expect(factories.map(({ metadata }) => metadata.id)).toEqual([
       ServiceConnector.Email,

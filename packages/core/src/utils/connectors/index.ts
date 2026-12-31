@@ -11,7 +11,6 @@ import type router from '@logto/cloud/routes';
 import {
   demoConnectorIds,
   ConnectorType,
-  ServiceConnector,
   type EmailConnector,
   type GetUsageFunction,
   type ManagedSmsConnector,
@@ -93,13 +92,8 @@ export const transpileLogtoConnector = async (
     // Hide demo connector config
     config: isDemo ? {} : config,
     ...usagePayload,
-    // Managed SMS verification
-    ...conditional(
-      EnvSet.values.isDevFeaturesEnabled && {
-        managedVerificationLimits:
-          'managedVerification' in connector ? connector.managedVerification.limits : null,
-      }
-    ),
+    managedVerificationLimits:
+      'managedVerification' in connector ? connector.managedVerification.limits : null,
   };
 };
 
@@ -151,9 +145,5 @@ export const loadConnectorFactories = async () => {
 
   checkDuplicateConnectorFactoriesId(connectorFactories);
 
-  return connectorFactories.filter(
-    ({ metadata }) =>
-      // Built-in SMS service
-      EnvSet.values.isDevFeaturesEnabled || metadata.id !== ServiceConnector.Sms
-  );
+  return connectorFactories;
 };

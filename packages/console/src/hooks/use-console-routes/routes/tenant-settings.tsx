@@ -4,7 +4,7 @@ import { Navigate } from 'react-router-dom';
 
 import { lazyPanel, PanelSkeleton } from '@/components/LazyComponent';
 import { TenantSettingsTabs } from '@/consts';
-import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import useCurrentTenantScopes from '@/hooks/use-current-tenant-scopes';
@@ -79,8 +79,7 @@ const useCloudTenantSettings = () => {
         },
         { path: TenantSettingsTabs.Domains, element: <TenantDomainSettings /> },
         { path: TenantSettingsTabs.OidcConfigs, element: <OidcConfigs /> },
-        // Built-in SMS and prepaid messaging billing; write controls check ManageTenant.
-        isDevFeaturesEnabled && { path: TenantSettingsTabs.Messaging, element: <Messaging /> },
+        { path: TenantSettingsTabs.Messaging, element: <Messaging /> },
         !isDevTenant &&
           canManageTenant && [
             { path: TenantSettingsTabs.Subscription, element: <Subscription /> },

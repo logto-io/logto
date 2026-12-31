@@ -72,7 +72,7 @@ describe('DeleteModal messaging credits', () => {
     jest.clearAllMocks();
     mockQuotaScope.mockReturnValue('dedicated');
     resetMockEnv();
-    mockEnv({ isCloud: true, isDevFeaturesEnabled: true });
+    mockEnv({ isCloud: true });
   });
 
   it('shows a Free tenant its remaining balance with support and invoice links', async () => {

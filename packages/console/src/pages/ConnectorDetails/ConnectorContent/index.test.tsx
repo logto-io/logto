@@ -62,6 +62,7 @@ const createMockConnector = (overrides: Partial<ConnectorResponse>): ConnectorRe
   metadata: { name: { en: 'Test' } },
   syncProfile: true,
   enableTokenStorage: false,
+  managedVerificationLimits: null,
   formItems: [clientIdField, emailSyncSwitch],
   config: {},
   ...overrides,

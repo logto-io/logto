@@ -2,7 +2,7 @@ import { useContext } from 'react';
 import useSWR from 'swr';
 
 import { cloudApi } from '@/consts';
-import { isCloud, isDevFeaturesEnabled } from '@/consts/env';
+import { isCloud } from '@/consts/env';
 import { SubscriptionDataContext } from '@/contexts/SubscriptionDataProvider';
 import { TenantsContext } from '@/contexts/TenantsProvider';
 import { useStaticApi } from '@/hooks/use-api';
@@ -17,13 +17,11 @@ export const getMessagingCountriesKey = (tenantId: string) => `/api/tenants/${te
 export const useHostedSmsAvailability = () => {
   const { isDevTenant } = useContext(TenantsContext);
   const { currentSubscription } = useContext(SubscriptionDataContext);
-  // Built-in SMS and prepaid messaging billing.
-  const isEnabled = isCloud && isDevFeaturesEnabled;
   const isEligible =
     currentSubscription.isEnterprisePlan ||
     (!isDevTenant && isPaidPlan(currentSubscription.planId, false));
 
-  return { isEnabled, isEligible };
+  return { isEnabled: isCloud, isEligible };
 };
 
 export const useMessagingApi = () => useStaticApi({ resourceIndicator: cloudApi.indicator });
