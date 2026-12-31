@@ -4,6 +4,7 @@ import { ResponseError } from '@withtyped/client';
 import Router from 'koa-router';
 import { errors, type AccessToken, type KoaContextWithOIDC } from 'oidc-provider';
 
+import { ScriptExecutionError } from '#src/libraries/script-runner/errors.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
@@ -261,11 +262,33 @@ describe('getExtraTokenClaimsForJwtCustomization', () => {
     });
   });
 
-  it('throws invalid request with parsed response error message when blocking is enabled', async () => {
+  it('hides the message of a non-script response error when blocking is enabled', async () => {
     runScriptLocally.mockRejectedValue(
-      createResponseError(422, {
-        message: "'abc' not exists in 'context'.",
-      })
+      createResponseError(404, { message: "Can not find the resource with id 'foo'." })
+    );
+
+    await expect(
+      callGetExtraTokenClaimsForJwtCustomization({ blockIssuanceOnError: true })
+    ).rejects.toMatchObject({
+      error: 'invalid_request',
+      error_description: 'Custom claims script error: Failed to customize token claims',
+    });
+  });
+
+  it('falls back to the default message when the script error message is empty', async () => {
+    runScriptLocally.mockRejectedValue(new ScriptExecutionError({ message: '' }, 500));
+
+    await expect(
+      callGetExtraTokenClaimsForJwtCustomization({ blockIssuanceOnError: true })
+    ).rejects.toMatchObject({
+      error: 'invalid_request',
+      error_description: 'Custom claims script error: Failed to customize token claims',
+    });
+  });
+
+  it('throws invalid request with the script error message when blocking is enabled', async () => {
+    runScriptLocally.mockRejectedValue(
+      new ScriptExecutionError({ message: "'abc' not exists in 'context'." }, 422)
     );
 
     await expect(
@@ -292,13 +315,10 @@ describe('getExtraTokenClaimsForJwtCustomization', () => {
     'throws access denied on denyAccess when blocking is %s',
     async (blockIssuanceOnError) => {
       runScriptLocally.mockRejectedValue(
-        createResponseError(403, {
-          message: 'blocked',
-          error: {
-            code: 'AccessDenied',
-            message: 'blocked',
-          },
-        })
+        new ScriptExecutionError(
+          { message: 'blocked', error: { code: 'AccessDenied', message: 'blocked' } },
+          403
+        )
       );
 
       await expect(

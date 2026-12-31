@@ -82,11 +82,11 @@ const jwt_claims = {
     input_field_title: 'Comportamiento de emisión del token cuando el script falla',
     block_issuance_switch: 'Bloquear la emisión del token cuando el script produce errores',
     default_hint_create:
-      'Los scripts nuevos de claims personalizados bloquean por defecto la emisión del token cuando el script falla. Si la API ya devuelve un valor, se usará ese valor guardado.',
+      'Los scripts nuevos de claims personalizados bloquean por defecto la emisión del token cuando el script falla.',
     default_hint_edit:
-      'Los scripts existentes de claims personalizados sin esta configuración mantienen el comportamiento heredado con esta opción desactivada hasta que guardes un valor explícitamente.',
+      'Los scripts creados antes de que existiera esta opción la mantienen desactivada hasta que la actives.',
     warning:
-      'Cuando está habilitado, los errores de ejecución del script rechazan la solicitud de token con `invalid_request` (400) y un `error_description` localizado. Las llamadas a `api.denyAccess` siguen devolviendo `access_denied`.',
+      'Cuando está habilitado, los fallos del script, incluidos los errores de ejecución, los errores de sintaxis, los tiempos de espera agotados y los fallos del ejecutor de scripts, rechazan la solicitud de token con `invalid_request` (400) y un `error_description`. Las llamadas a `api.denyAccess` siguen devolviendo `access_denied`.',
   },
   fetch_external_data: {
     title: 'Obtener datos externos',

@@ -78,11 +78,11 @@ const jwt_claims = {
     input_field_title: 'Token issuance behavior on script error',
     block_issuance_switch: 'Block token issuance when the script errors',
     default_hint_create:
-      'New custom claims scripts default to blocking token issuance when the script fails. If the API already provides a value, the saved value is used instead.',
+      'New custom claims scripts default to blocking token issuance when the script fails.',
     default_hint_edit:
-      'Existing custom claims scripts without this setting keep the legacy default off until you explicitly save a value.',
+      'Scripts created before this setting was available keep it off until you turn it on.',
     warning:
-      'When enabled, script runtime errors reject the token request with `invalid_request` (400) and a localized `error_description`. Calls to `api.denyAccess` still return `access_denied`.',
+      'When enabled, script failures, including runtime errors, syntax errors, timeouts, and script runner failures, reject the token request with `invalid_request` (400) and an `error_description`. Calls to `api.denyAccess` still return `access_denied`.',
   },
   fetch_external_data: {
     title: 'Fetch external data',

@@ -2,6 +2,7 @@ import { ResponseError } from '@withtyped/client';
 import type { HTTPError } from 'got';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { ScriptExecutionError } from '#src/libraries/script-runner/errors.js';
 
 import { parseAzureFunctionsResponseError, parseCustomJwtResponseError } from './index.js';
 
@@ -41,7 +42,7 @@ describe('parseAzureFunctionsResponseError', () => {
     headers: { 'content-type': 'application/json' },
   };
 
-  it('wraps HTTPError with JSON body into ResponseError', async () => {
+  it('wraps HTTPError with JSON body into ScriptExecutionError', async () => {
     const body = { message: 'function failed' };
     const httpError = {
       message: 'Response code 500 (Internal Server Error)',
@@ -53,6 +54,7 @@ describe('parseAzureFunctionsResponseError', () => {
 
     const wrapped = parseAzureFunctionsResponseError(httpError);
 
+    expect(wrapped).toBeInstanceOf(ScriptExecutionError);
     await expect(wrapped.response.json()).resolves.toEqual({
       message: 'function failed',
       error: body,

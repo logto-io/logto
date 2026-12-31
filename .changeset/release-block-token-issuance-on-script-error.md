@@ -1,6 +1,7 @@
 ---
 "@logto/console": minor
 "@logto/core": minor
+"@logto/phrases": patch
 ---
 
 support blocking token issuance when a custom JWT script fails

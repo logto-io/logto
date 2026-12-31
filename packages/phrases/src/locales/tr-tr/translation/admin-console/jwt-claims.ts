@@ -81,11 +81,11 @@ const jwt_claims = {
     input_field_title: 'Betik hatasında token verme davranışı',
     block_issuance_switch: 'Betik hata verdiğinde token verilmesini engelle',
     default_hint_create:
-      "Yeni özel claim script'leri, script başarısız olduğunda varsayılan olarak token verilmesini engeller. API zaten bir değer sağlıyorsa bunun yerine kaydedilmiş değer kullanılır.",
+      "Yeni özel claim script'leri, script başarısız olduğunda varsayılan olarak token verilmesini engeller.",
     default_hint_edit:
-      "Bu ayara sahip olmayan mevcut özel claim script'leri, siz açıkça bir değer kaydedene kadar bu seçeneği eski varsayılan olan kapalı durumda tutar.",
+      'Bu ayar kullanıma sunulmadan önce oluşturulan betiklerde, siz açana kadar bu seçenek kapalı kalır.',
     warning:
-      'Etkinleştirildiğinde, betik çalışma zamanı hataları token isteğini `invalid_request` (400) ve yerelleştirilmiş bir `error_description` ile reddeder. `api.denyAccess` çağrıları ise hâlâ `access_denied` döndürür.',
+      'Etkinleştirildiğinde, çalışma zamanı hataları, söz dizimi hataları, zaman aşımları ve betik çalıştırıcı arızaları dahil olmak üzere betik hataları token isteğini `invalid_request` (400) ve bir `error_description` ile reddeder. `api.denyAccess` çağrıları ise hâlâ `access_denied` döndürür.',
   },
   fetch_external_data: {
     title: 'Harici veri al',

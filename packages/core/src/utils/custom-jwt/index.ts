@@ -4,11 +4,12 @@ import {
   CustomJwtErrorCode,
 } from '@logto/schemas';
 import { conditional, trySafe } from '@silverhand/essentials';
-import { ResponseError } from '@withtyped/client';
+import { type ResponseError } from '@withtyped/client';
 import { type HTTPError } from 'got';
 import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
+import { ScriptExecutionError } from '#src/libraries/script-runner/errors.js';
 
 /**
  * Parse the withtyped ResponseError body.
@@ -59,14 +60,14 @@ export const isAccessDeniedError = (
 
 /**
  * This function is used to convert the GOT @see {HTTPError} from Azure Functions response
- * to WithTyped client @see {ResponseError} for unified error handling.
+ * to @see {ScriptExecutionError} for unified error handling.
  *
  * - extract the response body from  @see {HTTPError}
  * - convert to @see {ErrorResponseBody}
- * - create a new @see {ResponseError} with the extracted data
+ * - create a new @see {ScriptExecutionError} with the extracted data
  */
-export const parseAzureFunctionsResponseError = (error: HTTPError): ResponseError => {
-  const { statusCode, statusMessage, headers, body } = error.response;
+export const parseAzureFunctionsResponseError = (error: HTTPError): ScriptExecutionError => {
+  const { statusCode, body } = error.response;
 
   const responseBody =
     conditional(
@@ -82,13 +83,5 @@ export const parseAzureFunctionsResponseError = (error: HTTPError): ResponseErro
     error: responseBody,
   };
 
-  // Generate a new Response object to create ResponseError
-  const errorResponse = new Response(JSON.stringify(errorResponseData), {
-    status: statusCode,
-    statusText: statusMessage,
-    // eslint-disable-next-line no-restricted-syntax
-    headers: headers as HeadersInit,
-  });
-
-  return new ResponseError(errorResponse);
+  return new ScriptExecutionError(errorResponseData, statusCode);
 };
