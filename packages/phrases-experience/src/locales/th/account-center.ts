@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- Locale catalog mirrors the complete Account Center phrase schema. */
 const account_center = {
   home: {
     title: 'ไม่พบหน้าเว็บ',
@@ -294,13 +293,8 @@ const account_center = {
     token_warning: 'โทเค็นการเข้าถึงที่ออกไปแล้วอาจยังใช้ได้จนกว่าจะหมดอายุ',
     dynamic_app: 'แอปแบบไดนามิก',
     client_id: 'Client ID: {{clientId}}',
-    revoke_grant: 'ลบ',
-    revoke_grant_title: 'ลบการเข้าถึงแอปบุคคลที่สาม',
-    revoke_grant_description:
-      'การดำเนินการนี้จะเพิกถอนการเข้าถึงที่มอบให้แอปพลิเคชันนี้ โทเค็นการเข้าถึงที่ออกไปก่อนหน้านี้อาจยังใช้งานได้จนกว่าจะหมดอายุ คุณแน่ใจหรือไม่ว่าต้องการดำเนินการต่อ?',
     revoke_grant_failed: 'การเพิกถอนสิทธิ์บางรายการล้มเหลว กรุณาลองอีกครั้ง',
   },
 };
 
 export default Object.freeze(account_center);
-/* eslint-enable max-lines */

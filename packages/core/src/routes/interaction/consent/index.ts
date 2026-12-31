@@ -3,7 +3,6 @@ import {
   approvedScopesGuard,
   type ConsentInfoResponse,
   consentInfoResponseGuard,
-  Organizations,
   publicUserInfoGuard,
 } from '@logto/schemas';
 import { conditional } from '@silverhand/essentials';
@@ -12,7 +11,6 @@ import { type IRouterParamContext } from 'koa-router';
 import { errors } from 'oidc-provider';
 import { z } from 'zod';
 
-import { EnvSet } from '#src/env-set/index.js';
 import { consent, getMissingScopes } from '#src/libraries/session/index.js';
 import koaAppAccessControl from '#src/middleware/koa-app-access-control.js';
 import koaGuard from '#src/middleware/koa-guard.js';
@@ -28,18 +26,18 @@ import assertThat from '#src/utils/assert-that.js';
 import { interactionPrefix } from '../const.js';
 
 import { getConsentApplicationDisplayData } from './application-display.js';
-import { submitThirdPartyConsent } from './organization-consent-submit.js';
 import {
   findLegacyRejectedResourceScopes,
   resolveOrganizationConsentInfo,
 } from './organization-consent.js';
+import { submitThirdPartyConsent } from './organization-consent.submit.js';
 import { resolveUserConsentInfo } from './user-consent.js';
 import {
   buildResourceScopesToGrant,
   buildResourceScopesToReject,
   filterAndParseMissingResourceScopes,
   revalidateConsentClient,
-  saveUserConsentOrganizations,
+  validateConsentOrganizations,
 } from './utils.js';
 
 const { InvalidClient, InvalidRedirectUri } = errors;
@@ -57,15 +55,10 @@ export default function consentRoutes<T extends IRouterParamContext>(
   const { provider, envSet, queries, libraries } = tenant;
   const consentPath = `${interactionPrefix}/consent`;
 
-  // DEV: Incremental organization consent
-  const body: z.ZodType<z.infer<typeof consentBodyGuard>> = EnvSet.values.isDevFeaturesEnabled
-    ? consentBodyGuard
-    : consentBodyGuard.omit({ approvedScopes: true });
-
   router.post(
     consentPath,
     koaGuard({
-      body,
+      body: consentBodyGuard,
       status: [200, 400, 403, 422],
     }),
     koaAppAccessControl(envSet, libraries),
@@ -128,11 +121,8 @@ export default function consentRoutes<T extends IRouterParamContext>(
         return next();
       }
 
-      // Grant the organizations to the application if the user has selected the organizations
-      await saveUserConsentOrganizations({
-        queries,
+      await validateConsentOrganizations({
         libraries,
-        applicationId,
         userId,
         organizationIds,
         treatAsCimdClient,
@@ -145,7 +135,8 @@ export default function consentRoutes<T extends IRouterParamContext>(
 
       /**
        * A CIMD authorization is served by its own grant alone, so the just-validated selection
-       * is its whole organization set; registered applications re-query the cross-grant relation.
+       * is its whole organization set. Registered third-party apps returned above, and the other
+       * clients that reach this point never have organization consent.
        */
       const organizations = treatAsCimdClient
         ? await Promise.all(
@@ -153,9 +144,7 @@ export default function consentRoutes<T extends IRouterParamContext>(
               queries.organizations.findById(organizationId)
             )
           )
-        : await queries.applications.userConsentOrganizations
-            .getEntities(Organizations, { applicationId, userId })
-            .then(([, entities]) => entities);
+        : [];
 
       // The missingResourceScopes from the prompt details are from `getResourceServerInfo`,
       // which contains resource scopes and organization resource scopes.

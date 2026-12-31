@@ -907,6 +907,22 @@ describe('sign-in experience routes with dev features disabled', () => {
     (EnvSet.values as { isProduction: boolean }).isProduction = originalIsProduction;
   });
 
+  it('preserves the stored terms language setting when the Console saves other changes', async () => {
+    const { requester, updateDefaultSignInExperience } = createDevFeaturesDisabledRequester({
+      ...mockSignInExperience,
+      appendUiLocalesToTermsUrls: true,
+    });
+    const { languageInfo } = mockSignInExperience;
+    const response = await requester.patch('/sign-in-exp').send({
+      languageInfo,
+      appendUiLocalesToTermsUrls: false,
+    });
+
+    expect(response.status).toBe(200);
+    expect(updateDefaultSignInExperience).toHaveBeenCalledWith({ languageInfo });
+    expect(response.body).toHaveProperty('appendUiLocalesToTermsUrls', true);
+  });
+
   it('should update the last sign-in method setting', async () => {
     const { requester, updateDefaultSignInExperience } = createDevFeaturesDisabledRequester();
     const response = await requester.patch('/sign-in-exp').send({ showLastSignInMethod: true });

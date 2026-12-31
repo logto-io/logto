@@ -17,14 +17,7 @@ const mockGetIdTokenClaims = jest.fn();
 const mockSignIn = jest.fn();
 const mockGet = jest.fn();
 const mockDelete = jest.fn();
-const mockDevFeaturesEnabled = jest.fn(() => true);
 const setToast = jest.fn();
-
-jest.mock('@ac/constants/env', () => ({
-  get isDevFeaturesEnabled() {
-    return mockDevFeaturesEnabled();
-  },
-}));
 
 jest.mock('@logto/react', () => ({
   useLogto: () => ({
@@ -130,7 +123,6 @@ describe('Sessions third-party access', () => {
   beforeAll(async () => setupI18nForTesting(resource.en));
   beforeEach(() => {
     jest.resetAllMocks();
-    mockDevFeaturesEnabled.mockReturnValue(true);
     window.sessionStorage.clear();
     mockGetIdTokenClaims.mockResolvedValue({
       acr: LogtoAcr.FirstFactor,
@@ -388,7 +380,7 @@ describe('Sessions third-party access', () => {
       }
     );
 
-    it.each(['read-only', 'disabled', 'repeated challenge', 'server error'])(
+    it.each(['read-only', 'repeated challenge', 'server error'])(
       'reloads after step-up: %s',
       async (scenario) => {
         const { unmount } = renderSessions();
@@ -397,23 +389,18 @@ describe('Sessions third-party access', () => {
         revoke(label, confirmText);
         await completeStepUp(unmount);
         const readOnly = scenario === 'read-only';
-        const disabled = scenario === 'disabled';
-        mockDevFeaturesEnabled.mockReturnValue(!disabled);
         mockDelete.mockRejectedValueOnce(scenario === 'server error' ? revokeError : challenge);
         renderSessions(
           readOnly ? AccountCenterControlValue.ReadOnly : AccountCenterControlValue.Edit
         );
         await screen.findByText('TaskBoard');
-        expect(mockDelete).toHaveBeenCalledTimes(readOnly || disabled ? 0 : 1);
+        expect(mockDelete).toHaveBeenCalledTimes(readOnly ? 0 : 1);
         expect(mockGet).toHaveBeenCalledTimes(4);
         expect(mockSignIn).toHaveBeenCalledTimes(1);
         expect(accountStorage.pendingStepUp.get()).toBeUndefined();
         if (readOnly) {
           expect(screen.queryByRole('button')).toBeNull();
           expect(screen.getByText('Engineering')).not.toBeNull();
-        } else if (disabled) {
-          expect(button('Remove')).not.toBeNull();
-          expect(screen.queryByText('Wiki')).toBeNull();
         } else {
           expect(setToast).toHaveBeenCalledWith(
             scenario === 'server error' ? 'Failed to revoke grant.' : 'Verify again.'

@@ -14,9 +14,9 @@ import {
   type CreateJobQueueQueriesOptions,
   type JobLogUpsert,
   createParkDueGroup,
-} from './job-queue-park.js';
+} from './job-queue.park.js';
 
-export type { ExpiredJobRow, JobLogUpsert } from './job-queue-park.js';
+export type { ExpiredJobRow, JobLogUpsert } from './job-queue.park.js';
 
 export type CoreJobSettlementMeta = { log?: JobLogUpsert };
 

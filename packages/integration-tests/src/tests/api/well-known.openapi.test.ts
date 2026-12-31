@@ -23,6 +23,30 @@ describe('.well-known openapi.json endpoints', () => {
     await expect(SwaggerParser.default.validate(json)).resolves.not.toThrow();
   });
 
+  it('gates localized terms in management and public experience schemas', async () => {
+    const { paths } = await adminTenantApi
+      .get('.well-known/management.openapi.json')
+      .json<OpenAPIV3.Document>();
+    const signInExperience = paths['/api/sign-in-exp'];
+    const schemas = [
+      signInExperience?.patch?.requestBody,
+      signInExperience?.patch?.responses['200'],
+      signInExperience?.get?.responses['200'],
+      paths['/api/.well-known/sign-in-exp']?.get?.responses['200'],
+      paths['/api/.well-known/experience']?.get?.responses['200'],
+    ];
+
+    for (const entry of schemas) {
+      const schema = entry && 'content' in entry && entry.content?.['application/json']?.schema;
+      expect(schema).toHaveProperty('properties.termsOfUseUrl');
+      if (isDevFeaturesEnabled) {
+        expect(schema).toHaveProperty('properties.appendUiLocalesToTermsUrls.type', 'boolean');
+      } else {
+        expect(schema).not.toHaveProperty('properties.appendUiLocalesToTermsUrls');
+      }
+    }
+  });
+
   it('publishes license operations without releasing IdP-initiated SSO', async () => {
     const json = await adminTenantApi
       .get('.well-known/management.openapi.json')

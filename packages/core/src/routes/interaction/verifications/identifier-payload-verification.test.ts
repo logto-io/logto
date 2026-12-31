@@ -22,7 +22,7 @@ await mockEsmWithActual('../utils/interaction.js', () => ({
 }));
 
 const { verifySsoOnlyEmailIdentifier } = mockEsm(
-  '#src/libraries/verification-helpers/single-sign-on-guard.js',
+  '#src/libraries/verification-helpers/single-sign-on.guard.js',
   () => ({
     verifySsoOnlyEmailIdentifier: jest.fn(),
   })

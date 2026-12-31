@@ -1,5 +1,6 @@
 import { ReservedResource } from '@logto/core-kit';
 import {
+  type ApplicationUserConsentOrganization,
   type ConsentedResourceScopes,
   type MissingResourceScopes,
   type OrganizationScope,
@@ -11,10 +12,7 @@ import { splitScope } from '@logto/shared';
 import { deduplicate, type Nullable } from '@silverhand/essentials';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import {
-  type ApplicationUserConsentOrganizationScopes,
-  type OrganizationConsentRow,
-} from '#src/queries/application-user-consent-organizations.js';
+import { type ApplicationUserConsentOrganizationScopes } from '#src/queries/application.user-consent-organizations.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
 import assertThat from '#src/utils/assert-that.js';
@@ -194,62 +192,39 @@ const toMissingResourceScopesList = ({
   ...organizationResourceScopes,
 ];
 
-const getEffectivePersistedScopes = (
-  consentRow: Nullable<OrganizationConsentRow>,
-  enabledConfig: EnabledOrganizationConsentConfig
+const getPersistedScopes = (
+  consentRow: Nullable<ApplicationUserConsentOrganization>
 ): {
   organizationScopes: ReadonlySet<string>;
   resourceScopes: Record<string, ReadonlySet<string>>;
-} => {
-  if (!consentRow) {
-    return { organizationScopes: new Set(), resourceScopes: {} };
-  }
-
-  // Temporary fallback: a legacy row with NULL scope columns (not yet backfilled) stands for every
-  // app-enabled scope.
-  if (consentRow.organizationScopes === null && consentRow.resourceScopes === null) {
-    return {
-      organizationScopes: new Set(enabledConfig.organizationScopes.map(({ name }) => name)),
-      resourceScopes: Object.fromEntries(
-        enabledConfig.organizationResourceScopes.map(({ resource, scopes }) => [
-          resource.indicator,
-          new Set(scopes.map(({ name }) => name)),
-        ])
-      ),
-    };
-  }
-
-  return {
-    organizationScopes: new Set(consentRow.organizationScopes ?? []),
-    resourceScopes: Object.fromEntries(
-      Object.entries(consentRow.resourceScopes ?? {}).map(([indicator, scopes]) => [
-        indicator,
-        new Set(scopes),
-      ])
-    ),
-  };
-};
+} => ({
+  organizationScopes: new Set(consentRow?.organizationScopes),
+  resourceScopes: Object.fromEntries(
+    Object.entries(consentRow?.resourceScopes ?? {}).map(([indicator, scopes]) => [
+      indicator,
+      new Set(scopes),
+    ])
+  ),
+});
 
 /**
- * Report prior organization access consent separately from newly requested vs previously consented
- * permissions, computed from app-enabled config and the stored consent row (no live-role queries).
+ * Report prior organization access separately from the requested permissions, which are split
+ * by prior approval for this organization (no live-role queries).
  *
  * Requested scopes the session Grant still rejects from a pre-launch consent
  * (`legacyRejectedResourceScopes`) count as missing even when the row approved them, since the
  * Grant withholds them from tokens until the user confirms them again.
  */
 export const computeOrganizationConsentScopes = ({
-  enabledConfig,
   requestedOrgConfig,
   consentRow,
   legacyRejectedResourceScopes = {},
 }: {
-  enabledConfig: EnabledOrganizationConsentConfig;
   requestedOrgConfig: EnabledOrganizationConsentConfig;
-  consentRow: Nullable<OrganizationConsentRow>;
+  consentRow: Nullable<ApplicationUserConsentOrganization>;
   legacyRejectedResourceScopes?: Readonly<Record<string, readonly string[]>>;
 }): OrganizationConsentScopes => {
-  const persisted = getEffectivePersistedScopes(consentRow, enabledConfig);
+  const persisted = getPersistedScopes(consentRow);
   const isPersistedScope = (indicator: string, scopeName: string) =>
     !legacyRejectedResourceScopes[indicator]?.includes(scopeName) &&
     (indicator === ReservedResource.Organization
@@ -267,7 +242,7 @@ export const computeOrganizationConsentScopes = ({
     isOrganizationConsented: Boolean(consentRow),
     missingResourceScopes,
     consentedResourceScopes: toMissingResourceScopesList(
-      filterOrganizationConsentConfig(enabledConfig, isPersistedScope)
+      filterOrganizationConsentConfig(requestedOrgConfig, isPersistedScope)
     ),
   };
 };

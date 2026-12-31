@@ -17,7 +17,7 @@ const findUserById = jest.fn().mockResolvedValue({
 
 const tenantContext = new MockTenant(undefined, { users: { findUserById } });
 
-const { isPasswordValid } = mockEsm('#src/libraries/user-password-verification.js', () => ({
+const { isPasswordValid } = mockEsm('#src/libraries/user.password-verification.js', () => ({
   isPasswordValid: jest.fn(),
 }));
 

@@ -8,7 +8,6 @@ import {
 } from '@logto/schemas';
 
 import { mockResource } from '#src/__mocks__/index.js';
-import { type OrganizationConsentRow } from '#src/queries/application-user-consent-organizations.js';
 
 import {
   buildIncrementalConsentResourceScopesToGrant,
@@ -140,7 +139,6 @@ describe('organization consent scope helpers', () => {
 
     it('returns all valid requested scopes as missing when the organization is unconnected', () => {
       const result = computeOrganizationConsentScopes({
-        enabledConfig,
         requestedOrgConfig,
         consentRow: null,
       });
@@ -153,7 +151,7 @@ describe('organization consent scope helpers', () => {
       ]);
     });
 
-    it('splits missing vs consented scopes and includes cross-device previously consented app-enabled scopes', () => {
+    it('splits requested scopes by prior approval and omits unrequested APIs', () => {
       const consentRow: ApplicationUserConsentOrganization = {
         tenantId: 'default',
         applicationId: 'app-1',
@@ -168,7 +166,6 @@ describe('organization consent scope helpers', () => {
       };
 
       const result = computeOrganizationConsentScopes({
-        enabledConfig,
         requestedOrgConfig,
         consentRow,
       });
@@ -178,12 +175,9 @@ describe('organization consent scope helpers', () => {
         { indicator: ReservedResource.Organization, scopes: ['manage:member'] },
         { indicator: apiOne.indicator, scopes: ['write:project'] },
       ]);
-      // Includes apiTwo ('read:billing') even though current request only asked for apiOne,
-      // and excludes scopes/resources no longer enabled on the application.
       expect(summarizeScopes(result.consentedResourceScopes)).toEqual([
         { indicator: ReservedResource.Organization, scopes: ['read:member'] },
         { indicator: apiOne.indicator, scopes: ['read:project'] },
-        { indicator: apiTwo.indicator, scopes: ['read:billing'] },
       ]);
     });
 
@@ -198,7 +192,6 @@ describe('organization consent scope helpers', () => {
       };
 
       const result = computeOrganizationConsentScopes({
-        enabledConfig,
         requestedOrgConfig,
         consentRow,
       });
@@ -218,13 +211,12 @@ describe('organization consent scope helpers', () => {
         applicationId: 'app-1',
         userId: 'user-1',
         organizationId: 'org-1',
-        organizationScopes: [],
-        resourceScopes: {},
+        organizationScopes: ['read:member'],
+        resourceScopes: { [apiOne.indicator]: ['read:project'] },
       };
 
       expect(
         computeOrganizationConsentScopes({
-          enabledConfig,
           requestedOrgConfig: emptyRequest,
           consentRow: null,
         })
@@ -235,49 +227,29 @@ describe('organization consent scope helpers', () => {
       });
       expect(
         computeOrganizationConsentScopes({
-          enabledConfig,
           requestedOrgConfig: emptyRequest,
           consentRow: connectedRow,
-        }).isOrganizationConsented
-      ).toBe(true);
-    });
-
-    it('falls back to all enabled app org scopes for pre-backfill legacy (NULL, NULL) rows', () => {
-      const legacyNullRow: OrganizationConsentRow = {
-        tenantId: 'default',
-        applicationId: 'app-1',
-        userId: 'user-1',
-        organizationId: 'org-1',
-        organizationScopes: null,
-        resourceScopes: null,
-      };
-
-      const result = computeOrganizationConsentScopes({
-        enabledConfig,
-        requestedOrgConfig,
-        consentRow: legacyNullRow,
+        })
+      ).toEqual({
+        isOrganizationConsented: true,
+        missingResourceScopes: [],
+        consentedResourceScopes: [],
       });
-
-      expect(result.isOrganizationConsented).toBe(true);
-      expect(result.missingResourceScopes).toEqual([]);
-      expect(summarizeScopes(result.consentedResourceScopes)).toEqual([
-        { indicator: ReservedResource.Organization, scopes: ['read:member', 'manage:member'] },
-        { indicator: apiOne.indicator, scopes: ['read:project', 'write:project'] },
-        { indicator: apiTwo.indicator, scopes: ['read:billing'] },
-      ]);
     });
 
-    it('moves legacy rejected scopes from consented to missing, even for (NULL, NULL) rows', () => {
+    it('moves legacy rejected scopes from consented to missing', () => {
       const result = computeOrganizationConsentScopes({
-        enabledConfig,
         requestedOrgConfig,
         consentRow: {
           tenantId: 'default',
           applicationId: 'app-1',
           userId: 'user-1',
           organizationId: 'org-1',
-          organizationScopes: null,
-          resourceScopes: null,
+          organizationScopes: ['read:member', 'manage:member'],
+          resourceScopes: {
+            [apiOne.indicator]: ['read:project', 'write:project'],
+            [apiTwo.indicator]: ['read:billing'],
+          },
         },
         // `disabled:scope` is not enabled by the app, so it must not surface anywhere.
         legacyRejectedResourceScopes: { [apiOne.indicator]: ['write:project', 'disabled:scope'] },
@@ -290,7 +262,6 @@ describe('organization consent scope helpers', () => {
       expect(summarizeScopes(result.consentedResourceScopes)).toEqual([
         { indicator: ReservedResource.Organization, scopes: ['read:member', 'manage:member'] },
         { indicator: apiOne.indicator, scopes: ['read:project'] },
-        { indicator: apiTwo.indicator, scopes: ['read:billing'] },
       ]);
     });
   });

@@ -10,9 +10,9 @@ import {
   extractScopeNames,
 } from '#src/tests/api/interaction/consent/incremental-org-consent.helpers.js';
 import ExpectExperience from '#src/ui-helpers/expect-experience.js';
-import { devFeatureTest, randomString } from '#src/utils.js';
+import { randomString } from '#src/utils.js';
 
-devFeatureTest.describe('incremental consent in two tabs', () => {
+describe('incremental consent in two tabs', () => {
   beforeAll(async () => {
     await setUsernamePasswordOnly();
     await updateSignInExperience({

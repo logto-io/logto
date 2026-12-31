@@ -29,7 +29,6 @@ import {
   findSessionByAppId,
 } from '#src/helpers/session.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
-import { devFeatureTest } from '#src/utils.js';
 
 describe('account center grant management', () => {
   beforeAll(async () => {
@@ -133,7 +132,7 @@ describe('account center grant management', () => {
     });
   });
 
-  devFeatureTest.describe('application consents in Account and Management grants APIs', () => {
+  describe('application consents in Account and Management grants APIs', () => {
     const organizations = new OrganizationApi();
 
     it('lists each application once across devices and retains consent after the last grant is revoked', async () => {

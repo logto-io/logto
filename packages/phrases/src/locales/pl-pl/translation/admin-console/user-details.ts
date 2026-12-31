@@ -186,16 +186,10 @@ const user_details = {
     description:
       'Użyj Logto jako dostawcy tożsamości, aby autoryzować aplikacje zewnętrzne. Przeglądaj i zarządzaj aplikacjami, którym ten użytkownik przyznał dostęp.',
     field_name: 'Autoryzowane aplikacje zewnętrzne',
-    multiple_authorized: 'Ten użytkownik autoryzował wiele aplikacji i usług zewnętrznych.',
     not_authorized:
       'Ten użytkownik nie autoryzował jeszcze żadnych aplikacji ani usług zewnętrznych.',
-    name_column: 'Nazwa',
-    app_id_column: 'ID aplikacji',
     access_created_at_column: 'Dostęp utworzono',
     no_active_device_authorizations: 'Brak aktywnych autoryzacji urządzeń',
-    revoke_access_title: 'Cofnąć dostęp?',
-    revoke_access_description:
-      'Ta operacja cofnie dostęp aplikacji do konta tego użytkownika na wszystkich urządzeniach. Użytkownik musi ponownie udzielić autoryzacji, aby przywrócić dostęp. Wcześniej wydane tokeny dostępu mogą pozostać ważne do czasu ich wygaśnięcia.',
     organizations: 'Organizacje:',
     show_more: 'Pokaż więcej ({{count}})',
     show_less: 'Pokaż mniej',

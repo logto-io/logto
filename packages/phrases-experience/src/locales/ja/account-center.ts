@@ -301,10 +301,6 @@ const account_center = {
     token_warning: '発行済みのアクセストークンは、有効期限まで使用できる場合があります。',
     dynamic_app: 'ダイナミックアプリ',
     client_id: 'クライアント ID: {{clientId}}',
-    revoke_grant: '削除',
-    revoke_grant_title: 'サードパーティアプリのアクセスを削除',
-    revoke_grant_description:
-      'このアプリケーションに付与されたアクセスを取り消します。すでに発行されたアクセストークンは、有効期限が切れるまで有効なままの場合があります。続行しますか？',
     revoke_grant_failed: '一部の認可の取り消しに失敗しました。もう一度お試しください。',
   },
 };

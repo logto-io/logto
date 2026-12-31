@@ -44,7 +44,7 @@ const { argon2Verify, bcryptVerify } = await import('hash-wasm');
 
 const { MockQueries } = await import('#src/test-utils/tenant.js');
 const { createUserLibrary } = await import('./user.js');
-const { decoyArgon2Hash } = await import('./user-password-verification.js');
+const { decoyArgon2Hash } = await import('./user.password-verification.js');
 const { encryptUserPassword } = await import('./user.utils.js');
 
 const hasUserWithId = jest.fn();

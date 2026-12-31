@@ -19,7 +19,7 @@ import { createScope } from '#src/api/scope.js';
 import { type ExperienceClient } from '#src/client/experience/index.js';
 import { logtoUrl } from '#src/constants.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
-import { devFeatureTest, getAccessTokenPayload, randomString } from '#src/utils.js';
+import { getAccessTokenPayload, randomString } from '#src/utils.js';
 
 import {
   authorize,
@@ -53,7 +53,7 @@ beforeAll(async () => {
   await enableAllPasswordSignInMethods();
 });
 
-devFeatureTest.describe('incremental organization consent policy', () => {
+describe('incremental organization consent policy', () => {
   // eslint-disable-next-line @silverhand/fp/no-let -- pool handle assigned in beforeAll
   let pool: DatabasePool;
 

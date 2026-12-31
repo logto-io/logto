@@ -304,10 +304,6 @@ const account_center = {
     token_warning: 'Dříve vydané přístupové tokeny mohou zůstat platné až do vypršení platnosti.',
     dynamic_app: 'Dynamická aplikace',
     client_id: 'ID klienta: {{clientId}}',
-    revoke_grant: 'Odebrat',
-    revoke_grant_title: 'Odebrat přístup aplikace třetí strany',
-    revoke_grant_description:
-      'Tímto se zruší přístup udělený této aplikaci. Dříve vydané přístupové tokeny mohou zůstat platné až do svého vypršení. Opravdu chcete pokračovat?',
     revoke_grant_failed: 'Nepodařilo se zrušit některá oprávnění. Zkuste to prosím znovu.',
   },
 };

@@ -14,7 +14,7 @@ import { mockId, mockIdGenerators } from '#src/test-utils/nanoid.js';
 import { createMockQuotaLibrary } from '#src/test-utils/quota.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
-import { omitInternalApplicationSecret } from './application-response.js';
+import { omitInternalApplicationSecret } from './application.response.js';
 
 const { jest } = import.meta;
 

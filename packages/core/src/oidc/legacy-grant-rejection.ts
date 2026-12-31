@@ -5,11 +5,11 @@
  * resource scopes a user could not use at that moment (no role yet, or a role only in an
  * unselected organization) into `Grant.rejected`. `oidc-provider` counts rejected scopes as
  * already decided, so they never reopen consent and are subtracted from every token for the
- * Grant's whole lifetime (up to 180 days).
+ * Grant's whole lifetime (180 days by default, up to 365 days with `grantTtlInDays`).
  *
  * The helpers here only read and mutate the in-memory Grant and never query the database. Remove
  * this module together with its call sites (the interaction policy, the consent GET route,
- * and `consent()`) 180 days after incremental organization consent launches, once every
+ * and `consent()`) 365 days after incremental organization consent launches, once every
  * Grant created before the launch has expired.
  */
 import { splitScope } from '@logto/shared';

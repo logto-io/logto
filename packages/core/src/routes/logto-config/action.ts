@@ -9,7 +9,7 @@ import { ResponseError } from '@withtyped/client';
 import { z } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { buildSafeActionErrorSummary } from '#src/libraries/action-sanitization.js';
+import { buildSafeActionErrorSummary } from '#src/libraries/action.sanitization.js';
 import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { koaQuotaGuard } from '#src/middleware/koa-quota-guard.js';

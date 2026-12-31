@@ -7,6 +7,9 @@ const content = {
     terms_of_use_placeholder: 'https://your.terms.of.use/',
     privacy_policy: 'URL der Datenschutzerklärung',
     privacy_policy_placeholder: 'https://your.privacy.policy/',
+    append_ui_locales: 'Anzeigesprache an URLs anhängen',
+    append_ui_locales_description:
+      'Die aktuelle Anzeigesprache wird als <code>ui_locales</code> an beide URLs angehängt. Prüfe, ob alle URLs einschließlich der app-spezifischen URLs zusätzliche Abfrageparameter unterstützen.',
     agree_to_terms: 'Den Bedingungen zustimmen',
     agree_policies: {
       automatic: 'Weiterhin automatisch den Bedingungen zustimmen',

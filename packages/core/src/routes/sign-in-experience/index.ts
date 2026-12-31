@@ -184,6 +184,7 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
           signUpProfileFields,
           customUiCsp,
           usernamePolicy,
+          appendUiLocalesToTermsUrls,
           ...rest
         },
       } = ctx.guard;
@@ -478,6 +479,11 @@ export default function signInExperiencesRoutes<T extends ManagementApiRouter>(
 
       const payload = {
         ...rest,
+        // Localized terms and privacy links. Preserve the saved value when disabled.
+        ...conditional(
+          EnvSet.values.isDevFeaturesEnabled &&
+            appendUiLocalesToTermsUrls !== undefined && { appendUiLocalesToTermsUrls }
+        ),
         ...conditional(normalizedAdaptiveMfa && { adaptiveMfa: normalizedAdaptiveMfa }),
         ...conditional(
           filteredSocialSignInConnectorTargets && {

@@ -125,6 +125,9 @@ const applications = {
       add_consent_prompt_for_offline_access: 'Добавлять запрос согласия для офлайн-доступа',
       add_consent_prompt_for_offline_access_description:
         'Когда OAuth-клиент запрашивает `offline_access` без `prompt=consent`, Logto добавляет запрос согласия, чтобы клиент мог получить Refresh Token. Рекомендуется для таких клиентов, как ChatGPT и Codex.',
+      ignore_unavailable_user_scopes: 'Игнорировать недоступные пользовательские области (scopes)',
+      ignore_unavailable_user_scopes_description:
+        'Когда OAuth-клиент запрашивает пользовательские области (scopes), которые не включены в разрешениях динамического приложения, Logto игнорирует их, а не отклоняет авторизацию. Рекомендуется для таких клиентов, как ChatGPT и Codex.',
     },
   },
   guide: {

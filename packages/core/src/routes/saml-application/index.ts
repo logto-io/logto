@@ -24,13 +24,13 @@ import koaGuard from '#src/middleware/koa-guard.js';
 import koaManagementApiPermission from '#src/middleware/koa-management-api-permission.js';
 import { koaQuotaGuard } from '#src/middleware/koa-quota-guard.js';
 import { buildOidcClientMetadata } from '#src/oidc/utils.js';
-import { generateInternalSecret } from '#src/routes/applications/application-secret.js';
+import { generateInternalSecret } from '#src/routes/applications/application.secret.js';
 import type { ManagementApiRouter, RouterInitArgs } from '#src/routes/types.js';
 import { getSamlAppCallbackUrl } from '#src/saml-application/SamlApplication/utils.js';
 import assertThat from '#src/utils/assert-that.js';
 
 import { captureEvent } from '../../utils/posthog.js';
-import { assertApplicationAccessControlHasRules } from '../applications/application-access-control/utils.js';
+import { assertApplicationAccessControlHasRules } from '../applications/application.access-control.utils.js';
 
 import { samlApplicationPatchGuard } from './types.js';
 

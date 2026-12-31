@@ -7,7 +7,6 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import useSWR from 'swr';
 
-import { isDevFeaturesEnabled } from '@/consts/env';
 import type { RequestError } from '@/hooks/use-api';
 
 export type GrantedThirdPartyAppRow = UserApplicationGrantGroup & {
@@ -21,15 +20,15 @@ function useUserThirdPartyGrants(userId: string) {
   );
 
   const rowData = useMemo<GrantedThirdPartyAppRow[]>(() => {
-    // DEV: Incremental organization consent
-    const consents = isDevFeaturesEnabled ? data?.applicationConsents : undefined;
-    return normalizeUserApplicationGrantGroups(data?.grants ?? [], consents).map((group) => ({
-      ...group,
-      createdAt:
-        group.iat === undefined
-          ? undefined
-          : new Date(group.iat * 1000).toLocaleString(i18n.language),
-    }));
+    return normalizeUserApplicationGrantGroups(data?.grants ?? [], data?.applicationConsents).map(
+      (group) => ({
+        ...group,
+        createdAt:
+          group.iat === undefined
+            ? undefined
+            : new Date(group.iat * 1000).toLocaleString(i18n.language),
+      })
+    );
   }, [data, i18n.language]);
 
   return {

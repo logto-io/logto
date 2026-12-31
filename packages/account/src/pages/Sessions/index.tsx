@@ -9,7 +9,6 @@ import { getSessions, getGrants } from '@ac/apis/sessions';
 import AccountPageHeader from '@ac/components/AccountPageHeader';
 import ConfirmModal from '@ac/components/ConfirmModal';
 import PageFooter from '@ac/components/PageFooter';
-import { isDevFeaturesEnabled } from '@ac/constants/env';
 import { layoutClassNames } from '@ac/constants/layout';
 import useApi from '@ac/hooks/use-api';
 import useErrorHandler from '@ac/hooks/use-error-handler';
@@ -57,9 +56,7 @@ const Sessions = () => {
 
   const sessionControl = accountCenterSettings?.fields.session;
   const isEditable = isEditableField(sessionControl);
-  // DEV: Incremental organization consent
-  const showConsents = isDevFeaturesEnabled;
-  const lockRevocations = showConsents && Boolean(revoking);
+  const lockRevocations = Boolean(revoking);
 
   const fetchData = useCallback(
     async (isResumed = false) => {
@@ -147,22 +144,19 @@ const Sessions = () => {
         );
       // Signing out a device also revokes its grants. A failed DELETE may have changed access.
       const refresh =
-        showConsents &&
         action.type !== 'revoke-grant' &&
         (action.type === 'revoke-session' || Boolean(error) || mayHaveOnlyUserConsent);
       if (isResumed || refresh) {
         await fetchData(true);
       }
     },
-    [fetchData, grantRows, showConsents]
+    [fetchData, grantRows]
   );
 
   const handleRevoke = useCallback(
     async (action: RevokeAction, isResumed = false) => {
-      // A redirect can restore an action after the feature or edit permission was disabled.
-      const isConsent =
-        action.type === 'revoke-application-access' || action.type === 'revoke-organization-access';
-      if (!isEditable || (isConsent && !showConsents)) {
+      // A redirect can restore an action after edit permission was disabled.
+      if (!isEditable) {
         if (isResumed) {
           await fetchData(true);
         }
@@ -205,7 +199,6 @@ const Sessions = () => {
       requestStepUp,
       revokeAccess,
       setToast,
-      showConsents,
       startStepUp,
       syncAfterRevoke,
       t,

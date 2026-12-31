@@ -123,6 +123,9 @@ const applications = {
       add_consent_prompt_for_offline_access: 'Çevrimdışı erişim için onay istemi ekle',
       add_consent_prompt_for_offline_access_description:
         'Bir OAuth istemcisi `prompt=consent` olmadan `offline_access` istediğinde Logto, istemcinin bir yenileme belirteci alabilmesi için onay istemini ekler. ChatGPT ve Codex gibi istemciler için önerilir.',
+      ignore_unavailable_user_scopes: 'Kullanılamayan kullanıcı kapsamlarını yok say',
+      ignore_unavailable_user_scopes_description:
+        'Bir OAuth istemcisi dinamik uygulama izinlerinde etkinleştirilmemiş kullanıcı kapsamları istediğinde Logto, yetkilendirmeyi başarısız kılmak yerine bunları yok sayar. ChatGPT ve Codex gibi istemciler için önerilir.',
     },
   },
   guide: {

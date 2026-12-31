@@ -26,13 +26,13 @@ import {
   getActionEventCredentials,
   toLoggableActionEvent,
   toLoggableActionResult,
-} from './action-sanitization.js';
+} from './action.sanitization.js';
 import {
   getActionExecutionErrorTelemetryProperties,
   getActionResultTelemetryProperties,
   type ActionRuntimeLocation,
   trackActionExecutionMetrics,
-} from './action-telemetry.js';
+} from './action.telemetry.js';
 import { type CloudConnectionLibrary } from './cloud-connection.js';
 import {
   buildCloudScriptFailureError,

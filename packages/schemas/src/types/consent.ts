@@ -83,7 +83,7 @@ export const publicOrganizationGuard = Organizations.guard
      */
     isOrganizationConsented: z.boolean().optional(),
     missingResourceScopes: missingResourceScopesGuard.array().optional(),
-    /** App-enabled scopes previously approved for this organization across devices. */
+    /** Requested, app-enabled scopes previously approved for this organization across devices. */
     consentedResourceScopes: missingResourceScopesGuard.array().optional(),
   });
 
@@ -100,7 +100,7 @@ export const consentInfoResponseGuard = z.object({
   organizations: publicOrganizationGuard.array().optional(),
   missingOIDCScope: z.string().array().optional(),
   missingResourceScopes: missingResourceScopesGuard.array().optional(),
-  /** App-enabled user-level API scopes previously approved across devices. */
+  /** Requested, app-enabled user-level API scopes previously approved across devices. */
   consentedResourceScopes: missingResourceScopesGuard.array().optional(),
   // Device flow consent does not require a redirect_uri.
   redirectUri: z.string().optional(),

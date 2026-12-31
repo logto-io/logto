@@ -16,9 +16,9 @@ import { conditional, isPlainObject } from '@silverhand/essentials';
 import { ZodError } from 'zod';
 
 import RequestError from '#src/errors/RequestError/index.js';
-import { doesActionPreserveSignInIdentifier } from '#src/libraries/action-identifier-validation.js';
-import { toLoggableActionResultIssues } from '#src/libraries/action-sanitization.js';
+import { doesActionPreserveSignInIdentifier } from '#src/libraries/action.identifier-validation.js';
 import { type ActionResultValidation } from '#src/libraries/action.js';
+import { toLoggableActionResultIssues } from '#src/libraries/action.sanitization.js';
 import {
   backupCodeCount,
   isValidBackupCode,

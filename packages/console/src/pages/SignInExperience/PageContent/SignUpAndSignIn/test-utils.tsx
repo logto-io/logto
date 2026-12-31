@@ -41,6 +41,7 @@ const baseSignInExperience: SignInExperience = {
     logoUrl: 'https://logto.dev/logo.svg',
   },
   hideLogtoBranding: false,
+  appendUiLocalesToTermsUrls: false,
   showLastSignInMethod: false,
   termsOfUseUrl: null,
   privacyPolicyUrl: null,

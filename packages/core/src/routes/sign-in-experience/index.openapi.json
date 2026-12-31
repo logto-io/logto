@@ -128,6 +128,10 @@
                           "description": "Custom blocklist of email addresses, domains, or wildcard email address patterns. Examples: `bar@example.com`, `@example.com`, `foo*@example.com`, `@*.example.com`."
                         }
                       }
+                    },
+                    "appendUiLocalesToTermsUrls": {
+                      "description": "Append the current UI language as ui_locales to terms of use and privacy policy URLs in the sign-in experience and Account Center unless the parameter is already present. Defaults to false.",
+                      "x-logto-dev-feature": true
                     }
                   }
                 }
@@ -262,6 +266,10 @@
                         "description": "Custom blocklist of email addresses, domains, or wildcard email address patterns. Examples: `bar@example.com`, `@example.com`, `foo*@example.com`, `@*.example.com`."
                       }
                     }
+                  },
+                  "appendUiLocalesToTermsUrls": {
+                    "description": "Append the current UI language as ui_locales to terms of use and privacy policy URLs in the sign-in experience and Account Center unless the parameter is already present. Defaults to false.",
+                    "x-logto-dev-feature": true
                   }
                 }
               }
@@ -284,6 +292,10 @@
                           "description": "Which users count as enrolled in the email and phone verification code MFA factors. `Implicit` (the default when absent): every user with a primary email or phone. `Explicit`: only users who enrolled the factor and have the primary email or phone."
                         }
                       }
+                    },
+                    "appendUiLocalesToTermsUrls": {
+                      "description": "Append the current UI language as ui_locales to terms of use and privacy policy URLs in the sign-in experience and Account Center unless the parameter is already present. Defaults to false.",
+                      "x-logto-dev-feature": true
                     }
                   }
                 }
