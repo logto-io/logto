@@ -1,5 +1,22 @@
 # @logto/connector-github
 
+## 1.7.9
+
+### Patch Changes
+
+- 2ab61ec: report an authorization failure when GitHub rejects a GitHub App refresh token
+
+  The connector now returns `ConnectorErrorCodes.AuthorizationFailed`, so applications can prompt the user to reconnect GitHub.
+
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
+- Updated dependencies [b4907dd]
+- Updated dependencies [26c7487]
+- Updated dependencies [2ab61ec]
+  - @logto/connector-kit@5.3.0
+
 ## 1.7.8
 
 ### Patch Changes

@@ -1,5 +1,21 @@
 # Change Log
 
+## 1.48.0
+
+### Patch Changes
+
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
+- Updated dependencies [d9cd487]
+- Updated dependencies [1d26c6b]
+- Updated dependencies [bbacc14]
+- Updated dependencies [b4907dd]
+- Updated dependencies [5c9347b]
+- Updated dependencies [e3b86dd]
+  - @logto/cli@1.48.0
+
 ## 1.47.0
 
 ### Patch Changes

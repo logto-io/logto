@@ -1,5 +1,22 @@
 # @logto/connector-mock-email
 
+## 3.0.5
+
+### Patch Changes
+
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
+- 26c7487: normalize and validate rendered email template fields across email connectors
+
+  Add `renderTemplate`, `renderEmailTemplate`, `parseMailbox`, and post-render optional field guards in `@logto/connector-kit` so template fields are interpolated before validation, and harden `parseSendFrom` to reject invalid override addresses and unresolved placeholders. Update all email connectors to use the shared renderer so empty, whitespace-only, unresolved, or invalid rendered optional fields (such as `replyTo`, `sendFrom`, and Mailgun delivery options) cleanly fall back to connector defaults or are omitted instead of being sent to email providers. In SMTP and Mailgun, name-only `sendFrom` values in i18n email templates are now combined with the configured sender address, and Mailgun `DeliveryConfig.replyTo` now supports Handlebars interpolation and validation.
+
+- Updated dependencies [b4907dd]
+- Updated dependencies [26c7487]
+- Updated dependencies [2ab61ec]
+  - @logto/connector-kit@5.3.0
+
 ## 3.0.4
 
 ### Patch Changes

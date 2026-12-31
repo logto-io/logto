@@ -1,5 +1,20 @@
 # @logto/connector-tencent-sms
 
+## 1.4.8
+
+### Patch Changes
+
+- b4907dd: require Node.js security releases in package engines
+
+  The minimum supported Node.js versions are now `22.24.0`, `24.24.0`, and `26.15.1` to cover the December 2026 Node.js security fixes, including CVE-2026-143945.
+
+- 7534710: do not send `uiLocales` as an SMS template parameter when the authentication request has `ui_locales`
+- 2eaf0c9: fall back to `TemplateType.Generic` if a usage-specific template is not found
+- Updated dependencies [b4907dd]
+- Updated dependencies [26c7487]
+- Updated dependencies [2ab61ec]
+  - @logto/connector-kit@5.3.0
+
 ## 1.4.7
 
 ### Patch Changes
