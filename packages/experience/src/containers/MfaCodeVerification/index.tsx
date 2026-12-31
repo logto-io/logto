@@ -61,6 +61,7 @@ const MfaCodeVerification = ({ identifierType, verificationId, verifyCode, resen
       }
 
       setInputErrorMessage(undefined);
+      clearErrorMessage();
       setIsSubmitting(true);
 
       try {
@@ -69,7 +70,7 @@ const MfaCodeVerification = ({ identifierType, verificationId, verifyCode, resen
         setIsSubmitting(false);
       }
     },
-    [onSubmit, isSubmitting]
+    [clearErrorMessage, onSubmit, isSubmitting]
   );
 
   return (

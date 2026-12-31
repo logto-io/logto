@@ -56,6 +56,7 @@ const StepUpCodeVerification = ({ identifierType, verificationId }: Props) => {
       }
 
       setInputErrorMessage(undefined);
+      clearErrorMessage();
       setIsSubmitting(true);
 
       try {
@@ -65,7 +66,7 @@ const StepUpCodeVerification = ({ identifierType, verificationId }: Props) => {
         setIsSubmitting(false);
       }
     },
-    [isSubmitting, onSubmit]
+    [clearErrorMessage, isSubmitting, onSubmit]
   );
 
   return (

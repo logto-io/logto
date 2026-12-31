@@ -22,10 +22,10 @@ jest.mock('@/apis/experience', () => ({
 }));
 
 it.each([UserFlow.SignIn, UserFlow.ForgotPassword])(
-  'shows only the latest verification error inline in %s',
+  'replaces inline verification errors and clears them on lockout in %s',
   async (flow) => {
     mockedSetToast.mockClear();
-    const { getAllByRole, getByRole } = renderWithPageContext(
+    const { getAllByRole, getByRole, queryByRole } = renderWithPageContext(
       <VerificationCode
         flow={flow}
         identifier={{ type: SignInIdentifier.Phone, value: '12025550113' }}
@@ -35,7 +35,7 @@ it.each([UserFlow.SignIn, UserFlow.ForgotPassword])(
     const [firstInput] = getAllByRole('spinbutton');
     assert(firstInput, new Error('Verification code input not found'));
 
-    const submitCode = async (value: string, code: string, message: string, status = 400) => {
+    const submitCode = (value: string, code: string, message: string, status = 400) => {
       const response = {
         status,
         json: async () => ({ code, message }),
@@ -45,24 +45,33 @@ it.each([UserFlow.SignIn, UserFlow.ForgotPassword])(
         .mockRejectedValueOnce(new HTTPError(response, {} as Request, {} as never));
 
       fireEvent.input(firstInput, { target: { value } });
+    };
 
+    const expectInlineError = async (message: string) => {
       await waitFor(() => {
         expect(getByRole('alert').textContent).toBe(message);
       });
       expect(mockedSetToast).not.toHaveBeenCalled();
     };
 
-    await submitCode('123456', 'verification_code.code_mismatch', 'Invalid verification code.');
-    await submitCode(
-      '234567',
-      'verification_code.provider_unavailable',
-      'Unable to check the verification code right now. Please try again or request a new verification code.',
-      502
-    );
-    await submitCode(
-      '654321',
-      'verification_code.exceed_max_try',
-      'Please request a new verification code.'
-    );
+    const mismatch = 'Invalid verification code.';
+    submitCode('123456', 'verification_code.code_mismatch', mismatch);
+    await expectInlineError(mismatch);
+
+    const outage =
+      'Unable to check the verification code right now. Please try again or request a new verification code.';
+    submitCode('234567', 'verification_code.provider_unavailable', outage, 502);
+    await expectInlineError(outage);
+
+    const limit = 'Please request a new verification code.';
+    submitCode('654321', 'verification_code.exceed_max_try', limit);
+    await expectInlineError(limit);
+
+    const lockout = 'Too many attempts. Please try again in 5 minutes.';
+    submitCode('345678', 'session.verification_blocked_too_many_attempts', lockout);
+    await waitFor(() => {
+      expect(mockedSetToast).toHaveBeenCalledWith(lockout);
+    });
+    expect(queryByRole('alert')).toBeNull();
   }
 );
