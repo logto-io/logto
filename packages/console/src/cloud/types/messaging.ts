@@ -1,57 +1,32 @@
-import { type Nullable } from '@silverhand/essentials';
+import { type tenantMessagingRouter, type tenantWalletRouter } from '@logto/cloud/routes';
+import { type GuardedResponse, type RouterRoutes } from '@withtyped/client';
 
-// Mirrors cloud PRs #2415 and #2416 until their routers are published in @logto/cloud.
-export type MessagingWallet = {
-  hasOwnBillingCustomer: boolean;
-  paidBalanceMicroUsd: number;
-  smsDailySpendMicroUsd: number;
-  smsDailySpendLimitMicroUsd: Nullable<number>;
-  emailDailySpendMicroUsd: number;
-  emailDailySpendLimitMicroUsd: Nullable<number>;
-  usageDate: string;
+type WalletRoutes = RouterRoutes<typeof tenantWalletRouter>;
+type MessagingRoutes = RouterRoutes<typeof tenantMessagingRouter>['get'];
+
+// The pinned Cloud package still exposes topUpFee instead of topUpLimits.
+export type MessagingWallet = Omit<
+  GuardedResponse<WalletRoutes['get']['/api/tenants/:tenantId/wallet']>,
+  'topUpFee'
+> & {
   topUpLimits: {
     topUpMinAmountCents: number;
     topUpMaxAmountCents: number;
   };
 };
 
-export type MessagingCountries = {
-  smsAllowedCountries: string[];
-  supportedCountries: Array<{ countryCode: string; priceMicroUsd: number }>;
-  excludedCountries: string[];
-};
+export type MessagingCountries = GuardedResponse<
+  MessagingRoutes['/api/tenants/:tenantId/messaging']
+>;
 
-type MessagingLog = {
-  id: string;
-  channel: 'sms' | 'email';
-  templateType: string;
-  recipient: string;
-  countryCode: Nullable<string>;
-  status: 'sent' | 'failed';
-  providerName: Nullable<string>;
-  providerMessageId: Nullable<string>;
-  paidCostMicroUsd: number;
-  errorMessage: Nullable<string>;
-  createdAt: string;
-};
+export type MessagingLogs = GuardedResponse<
+  MessagingRoutes['/api/tenants/:tenantId/messaging/logs']
+>;
 
-export type MessagingLogs = {
-  logs: MessagingLog[];
-  totalCount: number;
-  isTotalCountCapped: boolean;
-};
+export type WalletLedger = GuardedResponse<
+  WalletRoutes['get']['/api/tenants/:tenantId/wallet/ledger']
+>;
 
-type WalletLedgerEntry = {
-  id: string;
-  type: 'top_up' | 'refund' | 'manual_adjustment' | 'usage';
-  stripeCheckoutSessionId: Nullable<string>;
-  amountMicroUsd: number;
-  createdAt: string;
-};
-
-export type WalletLedger = { entries: WalletLedgerEntry[]; totalCount: number };
-
-export type TopUpCheckout = {
-  sessionId: string;
-  redirectUri: Nullable<string>;
-};
+export type TopUpCheckout = GuardedResponse<
+  WalletRoutes['post']['/api/tenants/:tenantId/wallet/top-up-checkout']
+>;
