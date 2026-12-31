@@ -53,7 +53,7 @@ afterAll(() => {
 });
 
 describe('GET /interaction/consent', () => {
-  it('separates requested user scopes from prior approvals across sessions and APIs', async () => {
+  it('shows prior user approvals only for requested scopes on the requested API', async () => {
     const { requester, spies, libraries } = setupConsentRouteTest({
       interactionParams: {
         scope: `openid profile ${personalScope.name} ${extraBillingScope.name} ${orgApiWriteScope.name}`,
@@ -67,16 +67,20 @@ describe('GET /interaction/consent', () => {
     });
     spies.findUserConsent.mockResolvedValue(
       buildUserConsent({
-        [apiResource.indicator]: [personalScope.name, orgApiWriteScope.name],
+        [apiResource.indicator]: [personalScope.name, orgApiReadScope.name, orgApiWriteScope.name],
         [extraApiResource.indicator]: [extraBillingScope.name],
       })
     );
     // Write is now organization-only. The user approved billing:read only for the Billing API.
-    const projectBillingScope = { ...orgApiReadScope, name: extraBillingScope.name };
+    const projectBillingScope = {
+      ...orgApiReadScope,
+      id: 'project-billing',
+      name: extraBillingScope.name,
+    };
     const getEnabledScopes = jest
       .spyOn(libraries.applications, 'getApplicationUserConsentResourceScopes')
       .mockResolvedValue([
-        { resource: apiResource, scopes: [personalScope, projectBillingScope] },
+        { resource: apiResource, scopes: [personalScope, orgApiReadScope, projectBillingScope] },
         { resource: extraApiResource, scopes: [extraBillingScope] },
       ]);
 
@@ -85,7 +89,6 @@ describe('GET /interaction/consent', () => {
 
     expect(summarizeScopes(body.consentedResourceScopes)).toEqual([
       { indicator: apiResource.indicator, scopes: [personalScope.name] },
-      { indicator: extraApiResource.indicator, scopes: [extraBillingScope.name] },
     ]);
     expect(summarizeScopes(body.missingResourceScopes)).toEqual([
       { indicator: apiResource.indicator, scopes: [projectBillingScope.name] },
@@ -281,7 +284,6 @@ describe('GET /interaction/consent', () => {
     expect(summarizeScopes(body.organizations?.[0]?.consentedResourceScopes)).toEqual([
       { indicator: ReservedResource.Organization, scopes: [orgReadScope.name] },
       { indicator: apiResource.indicator, scopes: [orgApiReadScope.name] },
-      { indicator: extraApiResource.indicator, scopes: [extraBillingScope.name] },
     ]);
     expect(spies.getOrganizationIdsAndNamesByUserId).not.toHaveBeenCalled();
     expect(spies.findConsents).toHaveBeenCalledWith(thirdPartyApp.id, mockUser.id, orgA.id);

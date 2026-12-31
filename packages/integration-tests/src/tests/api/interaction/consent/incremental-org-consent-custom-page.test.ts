@@ -94,7 +94,11 @@ devFeatureTest.describe('custom consent pages that omit organizationConsent', ()
       expectCode(await authorize(session, app.id, { ...request, prompt: 'none' }));
 
       expectConsentPage(
-        await authorize(session, app.id, { resources, scopes, prompt: 'consent' }),
+        await authorize(session, app.id, {
+          resources,
+          scopes: [...scopes, scope1Read.name],
+          prompt: 'consent',
+        }),
         app.id
       );
       const { organizations } = await session.send(getConsentInfo);
