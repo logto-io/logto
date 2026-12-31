@@ -4,6 +4,7 @@ import { ResponseError } from '@withtyped/client';
 import Router from 'koa-router';
 import { errors, type AccessToken, type KoaContextWithOIDC } from 'oidc-provider';
 
+import { ScriptExecutionError } from '#src/libraries/script-runner/errors.js';
 import { createOidcContext } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
@@ -152,15 +153,8 @@ const createResponseError = (status: number, body: Record<string, unknown>) =>
   );
 
 describe('getExtraTokenClaimsForJwtCustomization', () => {
-  const originalIsDevFeaturesEnabled = EnvSet.values.isDevFeaturesEnabled;
-
   beforeEach(() => {
     runScriptLocally.mockReset().mockResolvedValue({});
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', true);
-  });
-
-  afterAll(() => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', originalIsDevFeaturesEnabled);
   });
 
   it('includes sign-in context in interaction context when lastSubmission has it', async () => {
@@ -175,9 +169,8 @@ describe('getExtraTokenClaimsForJwtCustomization', () => {
     });
   });
 
-  it('includes adaptive MFA sign-in context in custom claims payload when dev features are disabled', async () => {
+  it('includes adaptive MFA sign-in context in custom claims payload', async () => {
     const signInContext = { country: 'US', botScore: '10' };
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
 
     await callGetExtraTokenClaimsForJwtCustomization({ signInContext });
 
@@ -257,23 +250,45 @@ describe('getExtraTokenClaimsForJwtCustomization', () => {
     });
   });
 
-  it('throws invalid request with original error message on script failure when blocking is enabled', async () => {
-    runScriptLocally.mockRejectedValue(new Error('boom'));
+  it('hides the message of an internal error when blocking is enabled', async () => {
+    runScriptLocally.mockRejectedValue(new Error('connect ECONNREFUSED 10.0.0.1:5432'));
 
     await expect(
       callGetExtraTokenClaimsForJwtCustomization({ blockIssuanceOnError: true })
     ).rejects.toMatchObject({
       error: 'invalid_request',
-      error_description: 'Custom claims script error: boom',
+      error_description: 'Custom claims script error: Failed to customize token claims',
       statusCode: 400,
     });
   });
 
-  it('throws invalid request with parsed response error message when blocking is enabled', async () => {
+  it('hides the message of a non-script response error when blocking is enabled', async () => {
     runScriptLocally.mockRejectedValue(
-      createResponseError(422, {
-        message: "'abc' not exists in 'context'.",
-      })
+      createResponseError(404, { message: "Can not find the resource with id 'foo'." })
+    );
+
+    await expect(
+      callGetExtraTokenClaimsForJwtCustomization({ blockIssuanceOnError: true })
+    ).rejects.toMatchObject({
+      error: 'invalid_request',
+      error_description: 'Custom claims script error: Failed to customize token claims',
+    });
+  });
+
+  it('falls back to the default message when the script error message is empty', async () => {
+    runScriptLocally.mockRejectedValue(new ScriptExecutionError({ message: '' }, 500));
+
+    await expect(
+      callGetExtraTokenClaimsForJwtCustomization({ blockIssuanceOnError: true })
+    ).rejects.toMatchObject({
+      error: 'invalid_request',
+      error_description: 'Custom claims script error: Failed to customize token claims',
+    });
+  });
+
+  it('throws invalid request with the script error message when blocking is enabled', async () => {
+    runScriptLocally.mockRejectedValue(
+      new ScriptExecutionError({ message: "'abc' not exists in 'context'." }, 422)
     );
 
     await expect(
@@ -285,33 +300,35 @@ describe('getExtraTokenClaimsForJwtCustomization', () => {
     });
   });
 
-  it('keeps fail-open on script failure when dev features are disabled', async () => {
-    runScriptLocally.mockRejectedValue(new Error('boom'));
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', false);
+  it.each([false, undefined])(
+    'keeps issuing the token on script failure when blocking is %s',
+    async (blockIssuanceOnError) => {
+      runScriptLocally.mockRejectedValue(new Error('boom'));
 
-    await expect(
-      callGetExtraTokenClaimsForJwtCustomization({ blockIssuanceOnError: true })
-    ).resolves.toBeUndefined();
-  });
+      await expect(
+        callGetExtraTokenClaimsForJwtCustomization({ blockIssuanceOnError })
+      ).resolves.toBeUndefined();
+    }
+  );
 
-  it('throws access denied when denyAccess is called in custom script', async () => {
-    runScriptLocally.mockRejectedValue(
-      createResponseError(403, {
-        message: 'blocked',
-        error: {
-          code: 'AccessDenied',
-          message: 'blocked',
-        },
-      })
-    );
+  it.each([true, false])(
+    'throws access denied on denyAccess when blocking is %s',
+    async (blockIssuanceOnError) => {
+      runScriptLocally.mockRejectedValue(
+        new ScriptExecutionError(
+          { message: 'blocked', error: { code: 'AccessDenied', message: 'blocked' } },
+          403
+        )
+      );
 
-    await expect(
-      callGetExtraTokenClaimsForJwtCustomization({ blockIssuanceOnError: true })
-    ).rejects.toMatchObject({
-      error: 'access_denied',
-      statusCode: 400,
-    });
-  });
+      await expect(
+        callGetExtraTokenClaimsForJwtCustomization({ blockIssuanceOnError })
+      ).rejects.toMatchObject({
+        error: 'access_denied',
+        statusCode: 400,
+      });
+    }
+  );
 
   it('throws oidc invalid request error type for block-on-error failures', async () => {
     runScriptLocally.mockRejectedValue(new Error('boom'));

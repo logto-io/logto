@@ -11,7 +11,6 @@ import {
   jwtCustomizerUserInteractionContextGuard,
 } from '@logto/schemas';
 import { conditional, trySafe } from '@silverhand/essentials';
-import { ResponseError } from '@withtyped/client';
 import type { i18n } from 'i18next';
 import {
   type AccessToken,
@@ -24,6 +23,7 @@ import { z } from 'zod';
 import { EnvSet } from '#src/env-set/index.js';
 import { JwtCustomizerLibrary } from '#src/libraries/jwt-customizer.js';
 import { type LogtoConfigLibrary } from '#src/libraries/logto-config.js';
+import { ScriptExecutionError } from '#src/libraries/script-runner/errors.js';
 import { type LogEntry, type WithLogContext } from '#src/middleware/koa-audit-log.js';
 import type Libraries from '#src/tenants/Libraries.js';
 import type Queries from '#src/tenants/Queries.js';
@@ -228,8 +228,6 @@ export const getExtraTokenClaimsForJwtCustomization = async (
     return;
   }
 
-  const shouldBlockIssuanceOnError =
-    EnvSet.values.isDevFeaturesEnabled && Boolean(blockIssuanceOnError);
   const defaultJwtCustomizerErrorMessage = 'Failed to customize token claims';
 
   try {
@@ -379,7 +377,7 @@ export const getExtraTokenClaimsForJwtCustomization = async (
       });
     }
 
-    if (error instanceof ResponseError) {
+    if (error instanceof ScriptExecutionError) {
       const errorResponse = await trySafe(async () => parseCustomJwtResponseError(error));
       ctx.prependAllLogEntries({ customJwtError: errorResponse });
 
@@ -388,12 +386,11 @@ export const getExtraTokenClaimsForJwtCustomization = async (
         throw new errors.AccessDenied(errorResponse.message);
       }
 
-      if (shouldBlockIssuanceOnError) {
+      if (blockIssuanceOnError) {
         throwJwtCustomizerInvalidRequest(
           ctx,
-          typeof errorResponse?.message === 'string'
-            ? errorResponse.message
-            : defaultJwtCustomizerErrorMessage
+          // eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- a script can throw an error with an empty message
+          errorResponse?.message || defaultJwtCustomizerErrorMessage
         );
       }
 
@@ -403,11 +400,9 @@ export const getExtraTokenClaimsForJwtCustomization = async (
     const stringifiedError = String(error);
     ctx.prependAllLogEntries({ customJwtError: stringifiedError });
 
-    if (shouldBlockIssuanceOnError) {
-      throwJwtCustomizerInvalidRequest(
-        ctx,
-        error instanceof Error && error.message ? error.message : defaultJwtCustomizerErrorMessage
-      );
+    if (blockIssuanceOnError) {
+      // Not a script failure, so the message may carry internal details such as a database address.
+      throwJwtCustomizerInvalidRequest(ctx, defaultJwtCustomizerErrorMessage);
     }
   }
 };

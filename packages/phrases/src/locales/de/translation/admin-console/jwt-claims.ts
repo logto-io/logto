@@ -84,11 +84,11 @@ const jwt_claims = {
     input_field_title: 'Verhalten bei der Token-Ausstellung bei Skriptfehlern',
     block_issuance_switch: 'Token-Ausstellung blockieren, wenn das Skript Fehler wirft',
     default_hint_create:
-      'Neue Skripte für benutzerdefinierte Claims blockieren standardmäßig die Token-Ausgabe, wenn das Skript fehlschlägt. Wenn die API bereits einen Wert liefert, wird stattdessen der gespeicherte Wert verwendet.',
+      'Neue Skripte für benutzerdefinierte Claims blockieren standardmäßig die Token-Ausgabe, wenn das Skript fehlschlägt.',
     default_hint_edit:
-      'Bestehende Skripte für benutzerdefinierte Claims ohne diese Einstellung behalten den bisherigen Standardwert "aus", bis Sie ausdrücklich einen Wert speichern.',
+      'Bei Skripten, die vor Einführung dieser Einstellung erstellt wurden, bleibt sie deaktiviert, bis Sie sie einschalten.',
     warning:
-      'Wenn aktiviert, lehnen Laufzeitfehler im Skript die Token-Anfrage mit `invalid_request` (400) und einer lokalisierten `error_description` ab. Aufrufe von `api.denyAccess` geben weiterhin `access_denied` zurück.',
+      'Wenn aktiviert, führen Skriptfehler, einschließlich Laufzeitfehlern, Syntaxfehlern, Zeitüberschreitungen und Fehlern der Skriptausführungsumgebung, zur Ablehnung der Token-Anfrage mit `invalid_request` (400) und einer `error_description`. Aufrufe von `api.denyAccess` geben weiterhin `access_denied` zurück.',
   },
   fetch_external_data: {
     title: 'Externe Daten abrufen',

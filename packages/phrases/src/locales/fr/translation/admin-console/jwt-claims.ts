@@ -82,11 +82,11 @@ const jwt_claims = {
     input_field_title: "Comportement d'émission du jeton en cas d'erreur du script",
     block_issuance_switch: "Bloquer l'émission du jeton lorsque le script génère une erreur",
     default_hint_create:
-      "Les nouveaux scripts de claims personnalisés bloquent par défaut l'émission du jeton lorsque le script échoue. Si l'API fournit déjà une valeur, la valeur enregistrée est utilisée à la place.",
+      "Les nouveaux scripts de claims personnalisés bloquent par défaut l'émission du jeton lorsque le script échoue.",
     default_hint_edit:
-      "Les scripts de claims personnalisés existants sans ce paramètre conservent le comportement historique avec cette option désactivée tant que vous n'enregistrez pas explicitement une valeur.",
+      "Les scripts créés avant l'ajout de ce paramètre le gardent désactivé jusqu'à ce que vous l'activiez.",
     warning:
-      "Lorsqu'elle est activée, les erreurs d'exécution du script rejettent la demande de jeton avec `invalid_request` (400) et un `error_description` localisé. Les appels à `api.denyAccess` continuent de renvoyer `access_denied`.",
+      "Lorsque cette option est activée, les échecs du script, y compris les erreurs d'exécution, les erreurs de syntaxe, les dépassements de délai et les défaillances de l'exécuteur de scripts, rejettent la demande de jeton avec `invalid_request` (400) et un `error_description`. Les appels à `api.denyAccess` continuent de renvoyer `access_denied`.",
   },
   fetch_external_data: {
     title: 'Récupérer des données externes',

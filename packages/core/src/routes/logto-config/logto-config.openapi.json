@@ -165,7 +165,6 @@
                     "description": "The sample raw token payload for the JWT customizer script testing purpose."
                   },
                   "blockIssuanceOnError": {
-                    "x-logto-dev-feature": true,
                     "description": "Whether to block token issuance when the JWT customizer script fails."
                   }
                 }
@@ -216,7 +215,6 @@
                     "description": "The sample raw token payload for the JWT customizer script testing purpose."
                   },
                   "blockIssuanceOnError": {
-                    "x-logto-dev-feature": true,
                     "description": "Whether to block token issuance when the JWT customizer script fails."
                   }
                 }

@@ -81,11 +81,11 @@ const jwt_claims = {
     input_field_title: 'Zachowanie wydawania tokena przy błędzie skryptu',
     block_issuance_switch: 'Blokuj wydanie tokena, gdy skrypt zgłasza błędy',
     default_hint_create:
-      'Nowe skrypty niestandardowych claims domyślnie blokują wydanie tokenu, gdy skrypt zakończy się błędem. Jeśli API zwraca już wartość, zostanie użyta zapisana wartość.',
+      'Nowe skrypty niestandardowych claims domyślnie blokują wydanie tokenu, gdy skrypt zakończy się błędem.',
     default_hint_edit:
-      'Istniejące skrypty niestandardowych claims bez tego ustawienia zachowują dotychczasowe domyślne wyłączenie tej opcji, dopóki nie zapiszesz jej jawnie.',
+      'Skrypty utworzone przed wprowadzeniem tego ustawienia mają je wyłączone, dopóki go nie włączysz.',
     warning:
-      'Po włączeniu błędy wykonania skryptu odrzucają żądanie tokena z `invalid_request` (400) i zlokalizowanym `error_description`. Wywołania `api.denyAccess` nadal zwracają `access_denied`.',
+      'Po włączeniu niepowodzenia skryptu, w tym błędy wykonania, błędy składni, przekroczenia limitu czasu i awarie modułu uruchamiającego skrypty, odrzucają żądanie tokena z `invalid_request` (400) i `error_description`. Wywołania `api.denyAccess` nadal zwracają `access_denied`.',
   },
   fetch_external_data: {
     title: 'Pobierz zewnętrzne dane',

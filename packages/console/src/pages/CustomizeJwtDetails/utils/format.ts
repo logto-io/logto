@@ -1,6 +1,5 @@
 import { LogtoJwtTokenKeyType, type AccessTokenJwtCustomizer, type Json } from '@logto/schemas';
 
-import { isDevFeaturesEnabled } from '@/consts/env';
 import { Action, type Action as JwtAction } from '@/pages/CustomizeJwt/utils/type';
 
 import { type JwtCustomizer, type JwtCustomizerForm } from '../type';
@@ -82,9 +81,7 @@ export const formatResponseDataToFormData = <T extends LogtoJwtTokenKeyType>(
   return {
     tokenType,
     script: data?.script ?? defaultValues[tokenType].script,
-    // DEV: Custom claims script error handling. Never default to on while the setting is hidden.
-    blockIssuanceOnError:
-      data?.blockIssuanceOnError ?? (isDevFeaturesEnabled && action === Action.Create),
+    blockIssuanceOnError: data?.blockIssuanceOnError ?? action === Action.Create,
     environmentVariables: formatEnvVariablesResponseToFormData(data?.environmentVariables) ?? [
       { key: '', value: '' },
     ],
