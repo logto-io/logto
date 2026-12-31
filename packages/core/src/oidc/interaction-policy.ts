@@ -394,7 +394,6 @@ const buildOrganizationConsentCheck = (dependencies: InteractionPolicyDependenci
 
       const enabledConfig = await getEnabledOrganizationConsentConfig(libraries, client.clientId);
       const { missingResourceScopes } = computeOrganizationConsentScopes({
-        enabledConfig,
         requestedOrgConfig: getValidRequestedOrganizationScopes({
           enabledConfig,
           requestedScopes,

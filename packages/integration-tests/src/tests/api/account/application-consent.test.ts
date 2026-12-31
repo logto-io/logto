@@ -26,7 +26,6 @@ import {
   findUserConsent,
 } from '#src/helpers/session.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
-import { devFeatureTest } from '#src/utils.js';
 
 const organizations = new OrganizationApi();
 
@@ -80,7 +79,7 @@ const authorizeApplication = async (appName: string) => {
   };
 };
 
-devFeatureTest.describe('Account Center application consent revocation', () => {
+describe('Account Center application consent revocation', () => {
   beforeAll(async () => {
     await enableAllPasswordSignInMethods();
     await enableAllAccountCenterFields(authedAdminApi);

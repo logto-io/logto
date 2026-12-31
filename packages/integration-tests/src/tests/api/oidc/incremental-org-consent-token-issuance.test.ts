@@ -22,8 +22,6 @@ import { createUserByAdmin } from '#src/helpers/index.js';
 import { OrganizationApiTest } from '#src/helpers/organization.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
 import {
-  devFeatureDisabledTest,
-  devFeatureTest,
   generatePassword,
   generateResourceIndicator,
   generateResourceName,
@@ -187,7 +185,7 @@ beforeAll(async () => {
   await enableAllPasswordSignInMethods();
 });
 
-devFeatureTest.describe('per-organization consented scopes at token issuance', () => {
+describe('per-organization consented scopes at token issuance', () => {
   it('enforces per-org isolation and explicit empty scopes across organizations sharing one Grant', async () => {
     const fixture = await createThirdPartyFixture('per-org-consent-isolation', 3);
     const { username, password, user, resource, scopeA, scopeB, orgScopeA, orgScopeB, app } =
@@ -375,53 +373,6 @@ devFeatureTest.describe('per-organization consented scopes at token issuance', (
         organizationApi.cleanUp(),
         deleteUser(user.id),
       ]);
-    }
-  });
-});
-
-devFeatureDisabledTest.describe('per-organization consented scopes disabled', () => {
-  it('ignores persisted empty per-org scopes when dev features are disabled', async () => {
-    const fixture = await createThirdPartyFixture('per-org-consent-disabled', 1);
-    const { username, password, user, resource, scopeA, scopeB, orgScopeA, orgScopeB, app } =
-      fixture;
-    const [orgB] = fixture.organizations;
-    assert(orgB, new Error('Expected one organization'));
-
-    try {
-      await assignUserConsentScopes(app.id, {
-        userScopes: [UserScope.Profile, UserScope.Organizations],
-      });
-      await postApplicationUserConsentOrganization(app.id, user.id, {
-        organizationIds: [orgB.id],
-      });
-
-      await assignUserConsentScopes(app.id, {
-        organizationResourceScopes: [scopeA.id, scopeB.id],
-        organizationScopes: [orgScopeA.id, orgScopeB.id],
-      });
-
-      const exchange = await signInAndConsent({
-        appId: app.id,
-        appSecret: app.secret,
-        username,
-        password,
-        resources: [resource.indicator],
-        scopes: [UserScope.Organizations, scopeA.name, scopeB.name, orgScopeA.name, orgScopeB.name],
-        organizationIds: [orgB.id],
-      });
-
-      const apiPayload = await exchange({
-        resource: resource.indicator,
-        organizationId: orgB.id,
-      });
-      expect(apiPayload).toMatchObject({ aud: resource.indicator, organization_id: orgB.id });
-      expect(parseScopeSet(apiPayload)).toEqual(new Set([scopeA.name, scopeB.name]));
-
-      const orgPayload = await exchange({ organizationId: orgB.id });
-      expect(orgPayload).toMatchObject({ aud: buildOrganizationUrn(orgB.id) });
-      expect(parseScopeSet(orgPayload)).toEqual(new Set([orgScopeA.name, orgScopeB.name]));
-    } finally {
-      await fixture.cleanUp();
     }
   });
 });

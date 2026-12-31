@@ -59,7 +59,7 @@ const Consent = () => {
   const [isConsentLoading, setIsConsentLoading] = useState(false);
   const [isCancelLoading, setIsCancelLoading] = useState(false);
 
-  // DEV: Incremental user and organization consent is enabled by Core for this interaction.
+  // Core enables incremental user and organization consent for registered third-party apps.
   const isIncrementalConsentEnabled = consentData?.organizationConsent === true;
   const [selectedOrganization, setSelectedOrganization] = useState<Organization>();
   const needsSelection = Boolean(consentData?.organizations?.length && !selectedOrganization);

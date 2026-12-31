@@ -10,7 +10,6 @@ import { SWRConfig } from 'swr';
 
 import AppConfirmModalProvider from '@/contexts/AppConfirmModalProvider';
 import Toast from '@/ds-components/Toast';
-import { type EnvTestUtils, mockEnv } from '@/test-utils/env';
 
 import UserThirdPartyApps from '.';
 
@@ -18,7 +17,6 @@ const mockDelete = jest.fn();
 const mockIsReadOnly = jest.fn(() => false);
 const fetchGrants = jest.fn();
 
-jest.mock('@/consts/env', () => jest.requireActual<EnvTestUtils>('@/test-utils/env').mockEnvModule);
 jest.mock('@/hooks/use-api', () => ({
   __esModule: true,
   default: () => ({
@@ -115,7 +113,6 @@ describe('Alice’s authorized third-party apps', () => {
   beforeEach(() => {
     jest.resetAllMocks();
     toast.remove();
-    mockEnv({ isDevFeaturesEnabled: true });
     mockIsReadOnly.mockReturnValue(false);
     fetchGrants.mockResolvedValue({ grants, applicationConsents });
   });
@@ -380,18 +377,5 @@ describe('Alice’s authorized third-party apps', () => {
       [`${grantsPath}/phone`, { retry: 0 }],
       [`${grantsPath}/laptop`, { retry: 0 }],
     ]);
-  });
-
-  it('keeps the grant-only table and removal when dev features are off', async () => {
-    mockEnv({ isDevFeaturesEnabled: false });
-    renderApps();
-    await click('Remove');
-    expect(screen.queryByText('Engineering')).toBeNull();
-    expect(screen.queryByText('app-wiki')).toBeNull();
-    confirm('Remove');
-    await waitFor(() => {
-      expect(fetchGrants).toHaveBeenCalledTimes(2);
-    });
-    expect(mockDelete).toHaveBeenCalledTimes(2);
   });
 });

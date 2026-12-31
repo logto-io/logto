@@ -2,7 +2,6 @@
   "paths": {
     "/api/applications/{id}/users/{userId}/consent": {
       "delete": {
-        "tags": ["Dev feature"],
         "summary": "Revoke all access to a user's account for a third-party application",
         "description": "Revoke the user's unexpired grants and associated credentials for a registered third-party application. Remove the application's authorizations from active sessions and clear its organization consents without signing the user out. Clear user consent only after all grants are revoked, including when no grants remain at the time of the request.",
         "responses": {

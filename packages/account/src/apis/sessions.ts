@@ -5,8 +5,6 @@ import type {
 import { isObject, trySafe } from '@silverhand/essentials';
 import type { Hooks } from 'ky';
 
-import { isDevFeaturesEnabled } from '@ac/constants/env';
-
 import { createAuthenticatedKy } from './base-ky';
 
 export const getSessions = async (accessToken: string): Promise<GetAccountUserSessionsResponse> => {
@@ -34,8 +32,7 @@ export const getGrants = async (accessToken: string): Promise<GetUserApplication
 const revocationHooks: Hooks = {
   afterResponse: [
     async (_request, _options, response) => {
-      // DEV: Incremental organization consent
-      if (!isDevFeaturesEnabled || response.status !== 500) {
+      if (response.status !== 500) {
         return;
       }
 

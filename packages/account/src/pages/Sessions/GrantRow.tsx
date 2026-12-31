@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import ConfirmModal from '@ac/components/ConfirmModal';
-import { isDevFeaturesEnabled } from '@ac/constants/env';
 import { layoutClassNames } from '@ac/constants/layout';
 
 import OrganizationTags from './OrganizationTags';
@@ -44,12 +43,8 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
   const name = isDynamicApp
     ? getDynamicAppDisplayName(applicationId, applicationName)
     : applicationName;
-  // DEV: Incremental organization consent
-  const showConsents = isDevFeaturesEnabled;
-  const organizations =
-    showConsents && !isDynamicApp ? getOrganizationLabels(app.organizations) : [];
-  const revokeKey = showConsents ? 'revoke_all' : 'revoke_grant';
-  const confirmKey = target?.organization ? 'revoke_access' : revokeKey;
+  const organizations = isDynamicApp ? [] : getOrganizationLabels(app.organizations);
+  const confirmKey = target?.organization ? 'revoke_access' : 'revoke_all';
 
   const confirm = () => {
     setTarget(undefined);
@@ -59,10 +54,10 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
         applicationId,
         organizationId: target.organization.id,
       });
-    } else if (showConsents && !isDynamicApp) {
-      onRevoke({ type: 'revoke-application-access', applicationId });
-    } else {
+    } else if (isDynamicApp) {
       onRevoke({ type: 'revoke-grant', applicationId, grantIds });
+    } else {
+      onRevoke({ type: 'revoke-application-access', applicationId });
     }
   };
 
@@ -86,9 +81,7 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
   );
 
   return (
-    <div
-      className={classNames(styles.row, layoutClassNames.row, showConsents && styles.consentRow)}
-    >
+    <div className={classNames(styles.row, layoutClassNames.row, styles.consentRow)}>
       <div className={styles.sessionInfo}>
         {isDynamicApp ? (
           <div className={styles.dynamicAppName}>
@@ -101,7 +94,6 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
         {isDynamicApp && (
           <div className={styles.meta}>{t('client_id', { clientId: applicationId })}</div>
         )}
-        {!showConsents && authorizationTime}
       </div>
       <div className={styles.actions}>
         {isEditable && (
@@ -109,16 +101,16 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
             type="button"
             className={styles.revokeButton}
             disabled={isRemoving}
-            aria-label={showConsents ? `${t('revoke_all')} · ${name}` : undefined}
+            aria-label={`${t('revoke_all')} · ${name}`}
             onClick={() => {
               setTarget({});
             }}
           >
-            {t(revokeKey)}
+            {t('revoke_all')}
           </button>
         )}
       </div>
-      {showConsents && authorizationTime}
+      {authorizationTime}
       {organizations.length > 0 && (
         <OrganizationTags
           appName={name}
@@ -136,7 +128,7 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
       {isEditable && target && (
         <ConfirmModal
           isOpen
-          isScrollable={showConsents}
+          isScrollable
           title={`account_center.sessions.${confirmKey}_title`}
           confirmText={`account_center.sessions.${confirmKey}`}
           confirmButtonType="danger"
@@ -145,14 +137,8 @@ const GrantRow = ({ app, isEditable, isRemoving, onRevoke }: Props) => {
             setTarget(undefined);
           }}
         >
-          {showConsents ? (
-            <>
-              {description()}
-              <p className={styles.tokenWarning}>{t('token_warning')}</p>
-            </>
-          ) : (
-            t('revoke_grant_description')
-          )}
+          {description()}
+          <p className={styles.tokenWarning}>{t('token_warning')}</p>
         </ConfirmModal>
       )}
     </div>

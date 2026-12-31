@@ -311,10 +311,6 @@ const account_center = {
       'Los tokens de acceso ya emitidos pueden seguir siendo válidos hasta que caduquen.',
     dynamic_app: 'Aplicación dinámica',
     client_id: 'ID de cliente: {{clientId}}',
-    revoke_grant: 'Eliminar',
-    revoke_grant_title: 'Eliminar acceso de aplicación de terceros',
-    revoke_grant_description:
-      'Esto revocará el acceso otorgado a esta aplicación. Los tokens de acceso emitidos previamente pueden seguir siendo válidos hasta que expiren. ¿Estás seguro de que deseas continuar?',
     revoke_grant_failed: 'Error al revocar algunos permisos. Por favor, inténtalo de nuevo.',
   },
 };

@@ -3,7 +3,7 @@ import { type ConsentedResourceScopes, type MissingResourceScopes } from '@logto
 
 /**
  * A session Grant combines user and organization scopes, so only the stored user consent
- * tells us which user permissions still need approval. Show prior approvals across requests.
+ * tells us which requested user permissions still need approval.
  */
 export const computeUserConsentScopes = ({
   enabledScopes,
@@ -20,9 +20,13 @@ export const computeUserConsentScopes = ({
 }) => {
   const requested = new Set(requestedScopes);
   const groups = enabledScopes
-    .filter(({ resource }) => resource.indicator !== ReservedResource.Organization)
+    .filter(
+      ({ resource: { indicator } }) =>
+        indicator !== ReservedResource.Organization && requestedResourceIndicators.has(indicator)
+    )
     .map(({ resource, scopes }) => {
       const { indicator } = resource;
+      const requestedForResource = scopes.filter(({ name }) => requested.has(name));
       const approved = new Set(consentedScopes[indicator]);
       // The session Grant still withholds these requested scopes until the user confirms again.
       const rejected = new Set(legacyRejectedResourceScopes[indicator]);
@@ -30,10 +34,8 @@ export const computeUserConsentScopes = ({
 
       return {
         resource,
-        missing: requestedResourceIndicators.has(indicator)
-          ? scopes.filter(({ name }) => requested.has(name) && !isConsented(name))
-          : [],
-        consented: scopes.filter(({ name }) => isConsented(name)),
+        missing: requestedForResource.filter(({ name }) => !isConsented(name)),
+        consented: requestedForResource.filter(({ name }) => isConsented(name)),
       };
     });
 

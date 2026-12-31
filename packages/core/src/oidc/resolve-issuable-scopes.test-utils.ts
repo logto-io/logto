@@ -1,5 +1,6 @@
 import {
   defaultTenantId,
+  type ApplicationUserConsentOrganization,
   type OrganizationScope,
   type ResourceScopeEntity,
   type Scope,
@@ -7,7 +8,6 @@ import {
 import { type Nullable } from '@silverhand/essentials';
 
 import { EnvSet } from '#src/env-set/index.js';
-import { type OrganizationConsentRow } from '#src/queries/application.user-consent-organizations.js';
 import { mockEnvSet } from '#src/test-utils/env-set.js';
 import { createMockProvider } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -15,7 +15,7 @@ import { MockTenant } from '#src/test-utils/tenant.js';
 const { jest } = import.meta;
 
 type ConsentOverride = Nullable<
-  Pick<OrganizationConsentRow, 'resourceScopes' | 'organizationScopes'>
+  Pick<ApplicationUserConsentOrganization, 'resourceScopes' | 'organizationScopes'>
 >;
 
 export const indicator = 'https://api.notes.com';

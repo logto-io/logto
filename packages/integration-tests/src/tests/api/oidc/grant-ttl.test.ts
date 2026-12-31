@@ -19,7 +19,7 @@ import {
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
 import { runAsTenant } from '#src/helpers/tenant-role.js';
 import { generateNewUserProfile, UserApiTest } from '#src/helpers/user.js';
-import { devFeatureTest, generateTestName } from '#src/utils.js';
+import { generateTestName } from '#src/utils.js';
 
 import { createIncrementalOrgConsentFixture } from '../interaction/consent/incremental-org-consent.helpers.js';
 
@@ -182,31 +182,28 @@ describe('per-application grant TTL', () => {
     }
   });
 
-  devFeatureTest.it(
-    'applies the configured TTL when incremental organization consent creates the grant',
-    async () => {
-      const fixture = await createIncrementalOrgConsentFixture('grant-ttl');
-      const { app, user, organizationApi, orgScopeRead } = fixture;
+  it('applies the configured TTL when incremental organization consent creates the grant', async () => {
+    const fixture = await createIncrementalOrgConsentFixture('grant-ttl');
+    const { app, user, organizationApi, orgScopeRead } = fixture;
 
-      try {
-        await updateApplication(app.id, {
-          customClientMetadata: { ...app.customClientMetadata, grantTtlInDays: 7 },
-        });
-        const organization = await organizationApi.create({ name: generateTestName() });
-        await organizationApi.addUsers(organization.id, [user.id]);
-        const client = await fixture.signInToConsent({
-          resources: [],
-          scopes: [UserScope.Organizations, orgScopeRead.name],
-        });
-        const { redirectTo } = await client.send(consent, {
-          organizationConsent: true,
-          organizationIds: [organization.id],
-        });
-        await client.resumeAuthorization(redirectTo);
-        await expectGrantTtl(await client.getRefreshToken(), 7);
-      } finally {
-        await fixture.cleanUp();
-      }
+    try {
+      await updateApplication(app.id, {
+        customClientMetadata: { ...app.customClientMetadata, grantTtlInDays: 7 },
+      });
+      const organization = await organizationApi.create({ name: generateTestName() });
+      await organizationApi.addUsers(organization.id, [user.id]);
+      const client = await fixture.signInToConsent({
+        resources: [],
+        scopes: [UserScope.Organizations, orgScopeRead.name],
+      });
+      const { redirectTo } = await client.send(consent, {
+        organizationConsent: true,
+        organizationIds: [organization.id],
+      });
+      await client.resumeAuthorization(redirectTo);
+      await expectGrantTtl(await client.getRefreshToken(), 7);
+    } finally {
+      await fixture.cleanUp();
     }
-  );
+  });
 });
