@@ -54,11 +54,15 @@ export default function mfaVerificationsRoutes<T extends UserRouter>(
       const { id: userId, scopes } = ctx.auth;
       const { fields } = ctx.accountCenter;
 
-      assertThat(
+      const isMfaReadable =
         fields.mfa === AccountCenterControlValue.Edit ||
-          fields.mfa === AccountCenterControlValue.ReadOnly,
-        'account_center.field_not_enabled'
-      );
+        fields.mfa === AccountCenterControlValue.ReadOnly;
+      const passkeyControl = fields.passkey ?? fields.mfa;
+      const isPasskeyReadable =
+        passkeyControl === AccountCenterControlValue.Edit ||
+        passkeyControl === AccountCenterControlValue.ReadOnly;
+
+      assertThat(isMfaReadable || isPasskeyReadable, 'account_center.field_not_enabled');
 
       assertThat(
         scopes.has(UserScope.Identities),
@@ -66,7 +70,10 @@ export default function mfaVerificationsRoutes<T extends UserRouter>(
       );
 
       const user = await findUserById(userId);
-      ctx.body = transpileUserMfaVerifications(user.mfaVerifications);
+      const visibleVerifications = user.mfaVerifications.filter((verification) =>
+        verification.type === MfaFactor.WebAuthn ? isPasskeyReadable : isMfaReadable
+      );
+      ctx.body = transpileUserMfaVerifications(visibleVerifications);
 
       return next();
     }
