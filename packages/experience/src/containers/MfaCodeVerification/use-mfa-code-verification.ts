@@ -1,5 +1,5 @@
 import { type SignInIdentifier } from '@logto/schemas';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo } from 'react';
 
 import { verifyMfaByVerificationCode } from '@/apis/experience';
 import useApi from '@/hooks/use-api';
@@ -22,16 +22,12 @@ const useMfaCodeVerification = (
   errorCallback?: () => void,
   verifyCode: typeof verifyMfaByVerificationCode = verifyMfaByVerificationCode
 ): UseMfaCodeVerificationResult => {
-  const [errorMessage, setErrorMessage] = useState<string>();
   const asyncVerify = useApi(verifyCode);
   const handleError = useErrorHandler();
   const redirectTo = useGlobalRedirectTo();
 
-  const {
-    generalVerificationCodeErrorHandlers,
-    errorMessage: generalErrorMessage,
-    clearErrorMessage,
-  } = useGeneralVerificationCodeErrorHandler();
+  const { errorMessage, clearErrorMessage, generalVerificationCodeErrorHandlers } =
+    useGeneralVerificationCodeErrorHandler();
 
   const submitInteractionErrorHandler = useMfaSubmitErrorHandler();
 
@@ -49,7 +45,6 @@ const useMfaCodeVerification = (
 
       if (error) {
         await handleError(error, errorHandlers);
-        setErrorMessage(generalErrorMessage);
         errorCallback?.();
         return;
       }
@@ -62,7 +57,6 @@ const useMfaCodeVerification = (
       asyncVerify,
       errorCallback,
       errorHandlers,
-      generalErrorMessage,
       handleError,
       identifierType,
       redirectTo,
@@ -70,16 +64,7 @@ const useMfaCodeVerification = (
     ]
   );
 
-  const clearAllErrorMessages = () => {
-    setErrorMessage(undefined);
-    clearErrorMessage();
-  };
-
-  return {
-    errorMessage: errorMessage ?? generalErrorMessage,
-    clearErrorMessage: clearAllErrorMessages,
-    onSubmit,
-  };
+  return { errorMessage, clearErrorMessage, onSubmit };
 };
 
 export default useMfaCodeVerification;

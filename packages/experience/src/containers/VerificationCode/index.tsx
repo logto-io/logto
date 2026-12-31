@@ -67,6 +67,7 @@ const VerificationCode = ({
       }
 
       setInputErrorMessage(undefined);
+      clearErrorMessage();
       setIsSubmitting(true);
 
       try {
@@ -76,7 +77,7 @@ const VerificationCode = ({
         setIsSubmitting(false);
       }
     },
-    [isSubmitting, onSubmit]
+    [clearErrorMessage, isSubmitting, onSubmit]
   );
 
   /**
