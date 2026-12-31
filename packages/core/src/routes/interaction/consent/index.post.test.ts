@@ -2,7 +2,6 @@ import { ReservedResource, ReservedScope, UserScope } from '@logto/core-kit';
 import { createMockUtils } from '@logto/shared/esm';
 
 import { mockUser } from '#src/__mocks__/index.js';
-import { EnvSet } from '#src/env-set/index.js';
 
 import {
   apiResource,
@@ -32,7 +31,6 @@ const { default: consentRoutes } = await import('./index.js');
 const setupConsentRouteTest = createConsentRouteTestSetup(consentRoutes);
 
 describe('POST /interaction/consent (incremental organization consent)', () => {
-  const originalIsDevFeaturesEnabled = EnvSet.values.isDevFeaturesEnabled;
   const scope = [
     UserScope.Profile,
     UserScope.Organizations,
@@ -45,10 +43,6 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
 
   beforeEach(() => {
     consentMock.mockClear();
-  });
-
-  afterAll(() => {
-    Reflect.set(EnvSet.values, 'isDevFeaturesEnabled', originalIsDevFeaturesEnabled);
   });
 
   it('merges valid requested org scopes into the chosen org and writes zero Grant.rejected in Picker Mode', async () => {
@@ -72,24 +66,15 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     expect(spies.upsertUserConsentedScopes.mock.invocationCallOrder[0]).toBeLessThan(
       consentMock.mock.invocationCallOrder[0] ?? 0
     );
-    expect(spies.upsertConsentedScopes).toHaveBeenCalledWith(
-      {
-        applicationId: thirdPartyApp.id,
-        userId: mockUser.id,
-        organizationIds: [orgA.id],
-        organizationScopes: [orgReadScope.name, orgWriteScope.name],
-        resourceScopes: {
-          [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
-        },
+    expect(spies.upsertConsentedScopes).toHaveBeenCalledWith({
+      applicationId: thirdPartyApp.id,
+      userId: mockUser.id,
+      organizationIds: [orgA.id],
+      organizationScopes: [orgReadScope.name, orgWriteScope.name],
+      resourceScopes: {
+        [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
       },
-      {
-        organizationScopes: [orgReadScope.name, orgWriteScope.name],
-        resourceScopes: {
-          [apiResource.indicator]: [orgApiReadScope.name, orgApiWriteScope.name],
-          [extraApiResource.indicator]: [extraBillingScope.name],
-        },
-      }
-    );
+    });
     expect(spies.insertConsentOrganizations).not.toHaveBeenCalled();
     expect(consentMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -149,8 +134,7 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
         organizationIds: [orgA.id],
         organizationScopes: [orgReadScope.name],
         resourceScopes: { [apiResource.indicator]: [orgApiReadScope.name] },
-      }),
-      expect.anything()
+      })
     );
     expect(consentMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -201,8 +185,7 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
       resourceScopes: {},
     });
     expect(spies.upsertConsentedScopes).toHaveBeenCalledWith(
-      expect.objectContaining({ organizationScopes: [], resourceScopes: {} }),
-      expect.anything()
+      expect.objectContaining({ organizationScopes: [], resourceScopes: {} })
     );
     expect(consentMock).toHaveBeenCalledWith(
       expect.objectContaining({ resourceScopesToGrant: {}, resourceScopesToReject: {} })
@@ -271,8 +254,7 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
 
       await requester.post('/interaction/consent').send(body).expect(200);
       expect(spies.upsertConsentedScopes).toHaveBeenCalledWith(
-        expect.objectContaining({ organizationIds: [] }),
-        expect.anything()
+        expect.objectContaining({ organizationIds: [] })
       );
       expect(spies.insertConsentOrganizations).not.toHaveBeenCalled();
       expect(spies.upsertUserConsentedScopes).toHaveBeenCalledWith(
@@ -365,16 +347,13 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
       mockUser.id,
       organizationIds
     );
-    expect(spies.upsertConsentedScopes).toHaveBeenCalledWith(
-      {
-        applicationId: thirdPartyApp.id,
-        userId: mockUser.id,
-        organizationIds,
-        organizationScopes: [orgReadScope.name],
-        resourceScopes: { [apiResource.indicator]: [orgApiWriteScope.name] },
-      },
-      expect.anything()
-    );
+    expect(spies.upsertConsentedScopes).toHaveBeenCalledWith({
+      applicationId: thirdPartyApp.id,
+      userId: mockUser.id,
+      organizationIds,
+      organizationScopes: [orgReadScope.name],
+      resourceScopes: { [apiResource.indicator]: [orgApiWriteScope.name] },
+    });
     expect(spies.getUserResourceScopes).not.toHaveBeenCalled();
     expect(consentMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -387,27 +366,7 @@ describe('POST /interaction/consent (incremental organization consent)', () => {
     );
   });
 
-  it('preserves legacy POST /consent behavior when dev features are disabled', async () => {
-    const organizationIds = [orgA.id, orgB.id];
-    const { requester, spies } = setupConsentRouteTest({
-      isDevFeaturesEnabled: false,
-      promptDetails: {
-        missingOIDCScope: [UserScope.Organizations],
-        missingResourceScopes: { [apiResource.indicator]: [orgApiReadScope.name] },
-      },
-    });
-
-    // The legacy route must ignore approvedScopes even when it is malformed.
-    await requester
-      .post('/interaction/consent')
-      .send({ organizationConsent: true, organizationIds, approvedScopes: null })
-      .expect(200);
-    expect(spies.upsertConsentedScopes).not.toHaveBeenCalled();
-    expect(spies.upsertUserConsentedScopes).not.toHaveBeenCalled();
-    expect(spies.insertConsentOrganizations).toHaveBeenCalled();
-  });
-
-  it('rejects malformed approvedScopes when dev features are enabled', async () => {
+  it('rejects malformed approvedScopes', async () => {
     const { requester, spies } = setupConsentRouteTest();
     const response = await requester.post('/interaction/consent').send({
       organizationConsent: true,

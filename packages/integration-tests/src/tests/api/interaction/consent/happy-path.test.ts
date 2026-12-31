@@ -1,4 +1,4 @@
-import { ReservedResource, UserScope } from '@logto/core-kit';
+import { UserScope } from '@logto/core-kit';
 import { type Application, ApplicationType, SignInIdentifier } from '@logto/schemas';
 import { assert } from '@silverhand/essentials';
 
@@ -10,7 +10,6 @@ import { OrganizationScopeApi } from '#src/api/organization-scope.js';
 import { createResource, deleteResource } from '#src/api/resource.js';
 import { assignUsersToRole, createRole, deleteRole } from '#src/api/role.js';
 import { createScope } from '#src/api/scope.js';
-import { isDevFeaturesEnabled } from '#src/constants.js';
 import { initExperienceClient } from '#src/helpers/client.js';
 import { OrganizationApiTest, OrganizationRoleApiTest } from '#src/helpers/organization.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
@@ -111,7 +110,7 @@ describe('consent api', () => {
     expect(result.user.id).toBe(user.id);
     expect(result.redirectUri).toBe(redirectUri);
     expect(result.missingOIDCScope).toEqual([UserScope.Profile]);
-    expect(result.consentedResourceScopes).toEqual(isDevFeaturesEnabled ? [] : undefined);
+    expect(result.consentedResourceScopes).toEqual([]);
 
     await deleteUser(user.id);
   });
@@ -143,17 +142,9 @@ describe('consent api', () => {
 
     const result = await client.send(getConsentInfo);
 
-    // Only the legacy response includes the reserved organization resource at the top level.
-    if (isDevFeaturesEnabled) {
-      expect(result.missingResourceScopes).toEqual([]);
-      expect(result.consentedResourceScopes).toEqual([]);
-    } else {
-      expect(
-        result.missingResourceScopes?.find(
-          ({ resource }) => resource.name === ReservedResource.Organization
-        )
-      ).not.toBeUndefined();
-    }
+    // Organization scopes are listed per organization, not in the top-level user section.
+    expect(result.missingResourceScopes).toEqual([]);
+    expect(result.consentedResourceScopes).toEqual([]);
 
     await organizationScopeApi.delete(organizationScope.id);
     await deleteUser(user.id);
@@ -238,14 +229,13 @@ describe('consent api', () => {
 
       const result = await client.send(getConsentInfo);
 
-      // The user holds the scope only through an organization role. Incremental organization
-      // consent lists every app-enabled personal scope regardless of global roles; the legacy
-      // flow trims it away because the user has no global role for it.
+      // The user holds the scope only through an organization role. Consent lists every
+      // app-enabled personal scope regardless of global roles.
       expect(
         result.missingResourceScopes
           ?.find(({ resource: { indicator } }) => indicator === resource.indicator)
           ?.scopes.map(({ name }) => name) ?? []
-      ).toEqual(isDevFeaturesEnabled ? [scope.name] : []);
+      ).toEqual([scope.name]);
       // No missing organization resource scopes, because the scope is only assigned to resourceScopes
       expect(result.organizations?.[0]?.missingResourceScopes).toHaveLength(0);
 

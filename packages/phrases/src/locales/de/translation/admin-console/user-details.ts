@@ -191,15 +191,9 @@ const user_details = {
     description:
       'Verwende Logto als Identitätsanbieter, um Drittanbieter-Apps zu autorisieren. Zeige die Apps an und verwalte sie, denen dieser Benutzer Zugriff gewährt hat.',
     field_name: 'Autorisierte Drittanbieter-Apps',
-    multiple_authorized: 'Dieser Benutzer hat mehrere Drittanbieter-Apps und -Dienste autorisiert.',
     not_authorized: 'Dieser Benutzer hat noch keine Drittanbieter-Apps oder -Dienste autorisiert.',
-    name_column: 'Name',
-    app_id_column: 'App-ID',
     access_created_at_column: 'Zugriff erstellt am',
     no_active_device_authorizations: 'Keine aktiven Geräteautorisierungen',
-    revoke_access_title: 'Zugriff widerrufen?',
-    revoke_access_description:
-      'Dadurch wird der Zugriff der App auf das Konto dieses Benutzers auf allen Geräten widerrufen. Der Benutzer muss die App erneut autorisieren, um den Zugriff wiederherzustellen. Bereits ausgestellte Zugriffstokens können bis zu ihrem Ablauf gültig bleiben.',
     organizations: 'Organisationen:',
     show_more: '{{count}} weitere anzeigen',
     show_less: 'Weniger anzeigen',

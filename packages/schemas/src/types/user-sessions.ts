@@ -119,7 +119,7 @@ export type UserApplicationConsent = z.infer<typeof userApplicationConsentGuard>
 
 export const getUserApplicationGrantsResponseGuard = z.object({
   grants: z.array(userApplicationGrantGuard),
-  // DEV: Incremental organization consent
+  // Omitted when listing first-party applications.
   applicationConsents: userApplicationConsentGuard.array().optional(),
 });
 

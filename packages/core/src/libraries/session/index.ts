@@ -8,7 +8,6 @@ import {
 import { deduplicate } from '@silverhand/essentials';
 import type { Provider, Session } from 'oidc-provider';
 
-import { EnvSet } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { type ApplicationGrantInstance } from '#src/queries/oidc-model-instance.js';
 import { type SessionInstanceWithExtension } from '#src/queries/oidc-session-extensions.js';
@@ -166,10 +165,7 @@ export const createSessionLibrary = (queries: Queries) => {
       // CIMD clients are third-party by definition, so the `firstParty` filter skips their
       // query entirely.
       applicationType === 'firstParty' ? [] : queries.oidcModelInstances.findUserCimdGrants(userId),
-      // DEV: Incremental organization consent
-      EnvSet.values.isDevFeaturesEnabled && applicationType !== 'firstParty'
-        ? findUserApplicationConsents(userId)
-        : undefined,
+      applicationType === 'firstParty' ? undefined : findUserApplicationConsents(userId),
     ]);
 
     return {

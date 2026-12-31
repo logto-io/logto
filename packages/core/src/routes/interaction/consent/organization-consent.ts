@@ -108,7 +108,6 @@ export const resolveOrganizationConsentInfo = async ({
       id,
       name,
       ...computeOrganizationConsentScopes({
-        enabledConfig,
         requestedOrgConfig,
         consentRow: consentRowMap.get(id) ?? null,
         legacyRejectedResourceScopes,

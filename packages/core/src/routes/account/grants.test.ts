@@ -8,7 +8,6 @@ import { DeletionError } from '#src/errors/SlonikError/index.js';
 import koaErrorHandler from '#src/middleware/koa-error-handler.js';
 import koaI18next from '#src/middleware/koa-i18next.js';
 import koaSlonikErrorHandler from '#src/middleware/koa-slonik-error-handler.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 import { createRequester } from '#src/utils/test-utils.js';
 
@@ -91,21 +90,11 @@ const buildRequester = ({
     ],
   });
 
-beforeEach(() => {
-  setDevFeaturesEnabled(true);
-});
-
 afterEach(() => {
-  resetDevFeaturesEnabled();
   jest.clearAllMocks();
 });
 
 describe.each([organizationPath, applicationPath])('DELETE %s', (path) => {
-  it('does not register the route with dev features disabled', async () => {
-    setDevFeaturesEnabled(false);
-    await buildRequester().delete(path).expect(404);
-  });
-
   it.each([
     {
       options: { identityVerified: false },

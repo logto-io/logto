@@ -14,7 +14,7 @@ import { createScope } from '#src/api/scope.js';
 import { OrganizationApiTest } from '#src/helpers/organization.js';
 import { enableAllPasswordSignInMethods } from '#src/helpers/sign-in-experience.js';
 import { generateNewUser } from '#src/helpers/user.js';
-import { devFeatureTest, getAccessTokenPayload, randomString } from '#src/utils.js';
+import { getAccessTokenPayload, randomString } from '#src/utils.js';
 
 import {
   confirmDeviceCode,
@@ -32,7 +32,7 @@ type ConsentPrompt = {
   details: { missingResourceScopes?: Record<string, string[]> };
 };
 
-devFeatureTest.describe('incremental organization consent in Device Flow', () => {
+describe('incremental organization consent in Device Flow', () => {
   // eslint-disable-next-line @silverhand/fp/no-let -- pool handle assigned in beforeAll
   let pool: DatabasePool;
 

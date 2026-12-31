@@ -8,7 +8,7 @@ import {
   type ConsentedResourceScopes,
   type UserApplicationConsent,
 } from '@logto/schemas';
-import { deduplicate, type Nullable } from '@silverhand/essentials';
+import { deduplicate } from '@silverhand/essentials';
 import { sql, type CommonQueryMethods } from '@silverhand/slonik';
 
 import RelationQueries from '#src/utils/RelationQueries.js';
@@ -23,15 +23,6 @@ export type ApplicationUserConsentOrganizationScopes = {
   organizationScopes: ConsentedOrganizationScopes;
 };
 
-// Until the backfill has run everywhere, reads may still return legacy rows with NULL scopes.
-export type OrganizationConsentRow = Omit<
-  ApplicationUserConsentOrganization,
-  keyof ApplicationUserConsentOrganizationScopes
-> & {
-  resourceScopes: Nullable<ConsentedResourceScopes>;
-  organizationScopes: Nullable<ConsentedOrganizationScopes>;
-};
-
 type InsertApplicationUserConsentOrganization = {
   applicationId: string;
   userId: string;
@@ -39,32 +30,23 @@ type InsertApplicationUserConsentOrganization = {
 } & ApplicationUserConsentOrganizationScopes;
 
 type ExistingConsentedScopes = Pick<
-  OrganizationConsentRow,
+  ApplicationUserConsentOrganization,
   'organizationId' | 'resourceScopes' | 'organizationScopes'
 >;
 
 const mergeConsentedScopes = (
   existing: ExistingConsentedScopes | undefined,
-  incoming: ApplicationUserConsentOrganizationScopes,
-  legacyNullFallback: ApplicationUserConsentOrganizationScopes
-): ApplicationUserConsentOrganizationScopes => {
-  const baseOrganizationScopes = existing
-    ? (existing.organizationScopes ?? legacyNullFallback.organizationScopes)
-    : [];
-  const baseResourceScopes = existing
-    ? (existing.resourceScopes ?? legacyNullFallback.resourceScopes)
-    : {};
-
-  const organizationScopes = deduplicate([
-    ...baseOrganizationScopes,
+  incoming: ApplicationUserConsentOrganizationScopes
+): ApplicationUserConsentOrganizationScopes => ({
+  organizationScopes: deduplicate([
+    ...(existing?.organizationScopes ?? []),
     ...incoming.organizationScopes,
-  ]).toSorted();
-
-  return {
-    organizationScopes,
-    resourceScopes: mergeConsentedResourceScopes(baseResourceScopes, incoming.resourceScopes),
-  };
-};
+  ]).toSorted(),
+  resourceScopes: mergeConsentedResourceScopes(
+    existing?.resourceScopes ?? {},
+    incoming.resourceScopes
+  ),
+});
 
 class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
   [typeof Applications, typeof Users, typeof Organizations]
@@ -95,7 +77,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
 
   /** Get a user's consented organization record for an application by primary key. */
   async findConsent(applicationId: string, userId: string, organizationId: string) {
-    return this.pool.maybeOne<OrganizationConsentRow>(sql`
+    return this.pool.maybeOne<ApplicationUserConsentOrganization>(sql`
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       where ${fields.applicationId} = ${applicationId}
@@ -109,8 +91,8 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     applicationId: string,
     userId: string,
     organizationId?: string
-  ): Promise<readonly OrganizationConsentRow[]> {
-    return this.pool.any<OrganizationConsentRow>(sql`
+  ): Promise<readonly ApplicationUserConsentOrganization[]> {
+    return this.pool.any<ApplicationUserConsentOrganization>(sql`
       select ${sql.join(Object.values(fields), sql`, `)}
       from ${table}
       where ${fields.applicationId} = ${applicationId}
@@ -119,24 +101,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     `);
   }
 
-  /** Get the organization IDs consented by a user for an application. */
-  async findOrganizationIds(
-    applicationId: string,
-    userId: string,
-    organizationId?: string
-  ): Promise<readonly string[]> {
-    const rows = await this.pool.any<{ organizationId: string }>(sql`
-      select ${fields.organizationId}
-      from ${table}
-      where ${fields.applicationId} = ${applicationId}
-      and ${fields.userId} = ${userId}
-      ${conditionalSql(organizationId, (value) => sql`and ${fields.organizationId} = ${value}`)}
-    `);
-
-    return rows.map(({ organizationId }) => organizationId);
-  }
-
-  /** Insert consented organizations with paired non-NULL scope JSONB values (`on conflict do nothing`). */
+  /** Insert consented organizations with their scopes (`on conflict do nothing`). */
   override async insert(...data: readonly InsertApplicationUserConsentOrganization[]) {
     if (data.length === 0) {
       return;
@@ -162,12 +127,11 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
     `);
   }
 
-  /** Merge each selected organization's scopes atomically, using the fallback only for legacy rows. */
+  /** Merge each selected organization's scopes atomically. */
   async upsertConsentedScopes(
     data: Omit<InsertApplicationUserConsentOrganization, 'organizationId'> & {
       organizationIds: readonly string[];
-    },
-    legacyNullFallback: ApplicationUserConsentOrganizationScopes
+    }
   ) {
     const { applicationId, userId } = data;
     const organizationIds = [...new Set(data.organizationIds)];
@@ -191,8 +155,7 @@ class ApplicationUserConsentOrganizationsQuery extends RelationQueries<
       const values = organizationIds.map((organizationId) => {
         const { resourceScopes, organizationScopes } = mergeConsentedScopes(
           byOrganization.get(organizationId),
-          data,
-          legacyNullFallback
+          data
         );
 
         return sql`(${applicationId}, ${userId}, ${organizationId}, ${sql.jsonb(

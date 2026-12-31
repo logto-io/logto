@@ -307,10 +307,6 @@ const account_center = {
     token_warning: 'Os tokens de acesso já emitidos podem manter-se válidos até expirarem.',
     dynamic_app: 'Aplicação dinâmica',
     client_id: 'ID de cliente: {{clientId}}',
-    revoke_grant: 'Remover',
-    revoke_grant_title: 'Remover acesso da aplicação de terceiros',
-    revoke_grant_description:
-      'Isto revogará o acesso concedido a esta aplicação. Os tokens de acesso emitidos anteriormente podem permanecer válidos até expirarem. Tem a certeza de que pretende continuar?',
     revoke_grant_failed: 'Falha ao revogar algumas permissões. Tente novamente.',
   },
 };

@@ -306,10 +306,6 @@ const account_center = {
     token_warning: 'Previously issued access tokens may remain valid until they expire.',
     dynamic_app: 'Dynamic app',
     client_id: 'Client ID: {{clientId}}',
-    revoke_grant: 'Remove',
-    revoke_grant_title: 'Remove third-party app access',
-    revoke_grant_description:
-      'This will revoke the access granted to this application. Previously issued access tokens may remain valid until they expire. Are you sure you want to continue?',
     revoke_grant_failed: 'Failed to revoke some grants. Please try again.',
   },
 };

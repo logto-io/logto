@@ -8,7 +8,6 @@ import {
 } from '@silverhand/slonik';
 
 import { expectIndexCondition, explainAsTenant } from '#src/helpers/query-plan.js';
-import { devFeatureTest } from '#src/utils.js';
 
 // Mirrors `findApplicationConsentsByUserId` in core.
 const applicationConsentsStatement = sql`
@@ -72,8 +71,7 @@ const seedRows = async (connection: DatabasePoolConnection) => {
   );
 };
 
-// DEV: Incremental organization consent
-devFeatureTest.it.each([
+it.each([
   {
     statement: applicationConsentsStatement,
     index: 'application_user_consent_organizations__user_id',
