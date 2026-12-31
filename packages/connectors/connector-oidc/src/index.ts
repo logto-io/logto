@@ -31,6 +31,7 @@ import {
 } from './types.js';
 import {
   getIdToken,
+  getVerifiedPhone,
   getAccessTokenByRefreshToken as _getAccessTokenByRefreshToken,
 } from './utils.js';
 
@@ -138,7 +139,10 @@ const parseUserInfoFromIdToken = async (
       name: conditional(name),
       avatar: conditional(picture),
       email: conditional((email_verified ?? config.trustUnverifiedEmail) && email),
-      phone: conditional(phone_verified && phone),
+      phone: getVerifiedPhone(payload, {
+        acceptStringTypedBoolean: config.acceptStringTypedBooleanClaims,
+        fallback: conditional(phone_verified && phone),
+      }),
       rawData: jsonGuard.parse(payload),
     };
   } catch (error: unknown) {
