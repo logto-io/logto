@@ -378,9 +378,8 @@ export const getSsoAuthentication = async (
 const assertOtherSsoConnectorsBypassMfa = async (
   ...args: Parameters<typeof doOtherSsoConnectorsBypassMfa>
 ) => {
-  // The enterprise SSO MFA bypass setting is still in development.
   assertThat(
-    !EnvSet.values.isDevFeaturesEnabled || (await doOtherSsoConnectorsBypassMfa(...args)),
+    await doOtherSsoConnectorsBypassMfa(...args),
     new RequestError({ code: 'user.sign_in_method_not_enabled', status: 422 })
   );
 };

@@ -5,7 +5,6 @@ import { mockUser } from '#src/__mocks__/user.js';
 import { EnvSet, getTenantEndpoint } from '#src/env-set/index.js';
 import RequestError from '#src/errors/RequestError/index.js';
 import { SamlSsoConnector } from '#src/sso/SamlSsoConnector/index.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
 
 import { EnterpriseSsoVerification } from './enterprise-sso-verification.js';
@@ -198,22 +197,6 @@ describe('EnterpriseSsoVerification', () => {
         bypassMfa: connectorIds.includes(id),
       }));
     };
-
-    afterEach(() => {
-      resetDevFeaturesEnabled();
-    });
-
-    it('is true without any lookup when dev features are disabled', async () => {
-      setDevFeaturesEnabled(false);
-      mockBypassOn();
-
-      await expect(createVerification('bar@foo.com').shouldSkipMfa(mockUser, {})).resolves.toBe(
-        true
-      );
-      expect(getSsoConnectorById).not.toHaveBeenCalled();
-      expect(findUserSsoIdentityBySsoIdentityId).not.toHaveBeenCalled();
-      expect(findUserSsoIdentitiesByUserId).not.toHaveBeenCalled();
-    });
 
     it.each([
       { used: true, linked: true, expected: true },

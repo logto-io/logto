@@ -6,7 +6,7 @@ import { MemoryRouter } from 'react-router-dom';
 
 import { type ConsoleSsoConnector } from '@/cloud/types/router';
 import { contactEmailLink } from '@/consts';
-import { type EnvTestUtils, mockEnv, resetMockEnv } from '@/test-utils/env';
+import { type EnvTestUtils, mockEnv } from '@/test-utils/env';
 
 import Experience from '.';
 
@@ -73,7 +73,6 @@ describe('Console SSO experience details', () => {
   });
 
   beforeEach(() => {
-    resetMockEnv();
     mockEnv({ isCloud: true });
     mockPatch.mockReset();
   });
@@ -90,10 +89,6 @@ describe('Console SSO experience details', () => {
   });
 
   describe('Logto MFA notice', () => {
-    beforeEach(() => {
-      mockEnv({ isDevFeaturesEnabled: true });
-    });
-
     it.each([
       {
         bypassMfa: false,
@@ -111,20 +106,8 @@ describe('Console SSO experience details', () => {
       );
     });
 
-    it.each([
-      {
-        condition: 'the API does not return the field',
-        isDevFeaturesEnabled: true,
-        connector: data,
-      },
-      {
-        condition: 'dev features are disabled',
-        isDevFeaturesEnabled: false,
-        connector: { ...data, bypassMfa: true },
-      },
-    ])('is hidden when $condition', ({ isDevFeaturesEnabled, connector }) => {
-      mockEnv({ isDevFeaturesEnabled });
-      renderExperience(connector);
+    it('is hidden when the API does not return the field', () => {
+      renderExperience(data);
 
       expect(screen.queryByText('Multi-factor authentication')).toBeNull();
     });

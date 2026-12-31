@@ -3,7 +3,7 @@ import { SsoProviderName } from '@logto/schemas';
 import { authedAdminApi } from '#src/api/api.js';
 import { SsoConnectorApi } from '#src/api/sso-connector.js';
 import { expectRejects } from '#src/helpers/index.js';
-import { devFeatureDisabledTest, devFeatureTest, randomString } from '#src/utils.js';
+import { randomString } from '#src/utils.js';
 
 const ssoConnectorApi = new SsoConnectorApi();
 
@@ -16,7 +16,7 @@ afterEach(async () => {
   await ssoConnectorApi.cleanUp();
 });
 
-devFeatureTest.describe('SSO connector bypassMfa', () => {
+describe('SSO connector bypassMfa', () => {
   it.each([
     { sent: undefined, stored: false },
     { sent: true, stored: true },
@@ -51,18 +51,5 @@ devFeatureTest.describe('SSO connector bypassMfa', () => {
       authedAdminApi.patch('sso-connectors/any-id', { json: { bypassMfa: null } }),
       invalidInput
     );
-  });
-});
-
-devFeatureDisabledTest.describe('SSO connector bypassMfa (dev features disabled)', () => {
-  it('ignores the field on create and update', async () => {
-    const created = await ssoConnectorApi.create({ ...newConnector(), bypassMfa: false });
-    expect(created.bypassMfa).toBe(true);
-
-    const updated = await ssoConnectorApi.update(created.id, {
-      bypassMfa: false,
-      syncProfile: true,
-    });
-    expect(updated).toMatchObject({ bypassMfa: true, syncProfile: true });
   });
 });

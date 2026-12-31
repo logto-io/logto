@@ -32,11 +32,9 @@ import { MfaVerificationReason } from './libraries/mfa-verification-decision.js'
 const { jest } = import.meta;
 const { mockEsmWithActual } = createMockUtils(jest);
 
-const mockEnvSetValues = { isDevFeaturesEnabled: false };
-
 await mockEsmWithActual('#src/env-set/index.js', () => ({
   EnvSet: {
-    values: mockEnvSetValues,
+    values: { isDevFeaturesEnabled: false },
   },
 }));
 
@@ -104,8 +102,6 @@ const createInteraction = ({
     dbEntry: { ...socialConnector.dbEntry, skipMfa: socialConnectorSkipMfa },
   });
 
-  // The setting of the SSO connector only applies with dev features enabled.
-  Reflect.set(mockEnvSetValues, 'isDevFeaturesEnabled', !ssoConnectorBypassMfa);
   jest
     .spyOn(tenant.libraries.ssoConnectors, 'getSsoConnectorById')
     .mockResolvedValue({ ...wellConfiguredSsoConnector, bypassMfa: ssoConnectorBypassMfa });

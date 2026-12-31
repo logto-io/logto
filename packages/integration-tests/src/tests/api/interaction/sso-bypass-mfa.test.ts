@@ -12,7 +12,7 @@ import { identifyWithEnterpriseSso } from '#src/helpers/experience/enterprise-ss
 import { expectRejects } from '#src/helpers/index.js';
 import { enableMfaWithTotpAndPolicy, resetMfaSettings } from '#src/helpers/sign-in-experience.js';
 import { UserApiTest } from '#src/helpers/user.js';
-import { devFeatureTest, generateEmail } from '#src/utils.js';
+import { generateEmail } from '#src/utils.js';
 
 const domain = 'legacy-sso-bypass-mfa.com';
 const refused = { code: 'user.sign_in_method_not_enabled', status: 422 };
@@ -139,7 +139,7 @@ describe('legacy enterprise SSO with the bypass MFA setting', () => {
     await deleteUser(userId);
   });
 
-  devFeatureTest.describe('bypass off', () => {
+  describe('bypass off', () => {
     it('should refuse a linked identity when the connector used has bypass off', async () => {
       const connectorId = await createConnector(true);
       const { userId, identity } = await createUser(connectorId);

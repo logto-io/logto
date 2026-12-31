@@ -18,7 +18,6 @@ import { OidcSsoConnector } from '#src/sso/OidcSsoConnector/index.js';
 import { SamlSsoConnector } from '#src/sso/SamlSsoConnector/index.js';
 import { ssoConnectorFactories } from '#src/sso/index.js';
 import { type SingleSignOnConnectorData } from '#src/sso/types/connector.js';
-import { resetDevFeaturesEnabled, setDevFeaturesEnabled } from '#src/test-utils/dev-features.js';
 import { createMockLogContext } from '#src/test-utils/koa-audit-log.js';
 import { createMockProvider } from '#src/test-utils/oidc-provider.js';
 import { MockTenant } from '#src/test-utils/tenant.js';
@@ -478,10 +477,6 @@ describe('Single sign on util methods tests', () => {
       });
       const refusal = new RequestError({ code: 'user.sign_in_method_not_enabled', status: 422 });
 
-      afterEach(() => {
-        resetDevFeaturesEnabled();
-      });
-
       it('should refuse an identity linked through a connector with bypass off', async () => {
         findUserSsoIdentityBySsoIdentityIdMock.mockResolvedValueOnce(linkedThrough('bypass-off'));
 
@@ -519,27 +514,6 @@ describe('Single sign on util methods tests', () => {
           handleSsoAuthentication(mockContext, tenant, connector, ssoAuthentication)
         ).resolves.toBe('foo');
         expect(insertUserSsoIdentityMock).toBeCalledTimes(1);
-      });
-
-      it('should sign in without looking up other connectors when dev features are disabled', async () => {
-        setDevFeaturesEnabled(false);
-        findUserSsoIdentityBySsoIdentityIdMock.mockResolvedValueOnce(linkedThrough('bypass-off'));
-
-        await expect(
-          handleSsoAuthentication(mockContext, tenant, connector, ssoAuthentication)
-        ).resolves.toBe('foo');
-        expect(getSsoConnectorByIdMock).not.toBeCalled();
-      });
-
-      it('should link by email without looking up other connectors when dev features are disabled', async () => {
-        setDevFeaturesEnabled(false);
-        findUserSsoIdentityBySsoIdentityIdMock.mockResolvedValueOnce(null);
-        findUserByEmailMock.mockResolvedValueOnce({ id: 'foo' });
-
-        await expect(
-          handleSsoAuthentication(mockContext, tenant, connector, ssoAuthentication)
-        ).resolves.toBe('foo');
-        expect(findUserSsoIdentitiesByUserIdMock).not.toBeCalled();
       });
     });
   });

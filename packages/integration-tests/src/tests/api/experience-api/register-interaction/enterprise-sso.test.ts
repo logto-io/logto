@@ -32,7 +32,7 @@ import { expectRejects } from '#src/helpers/index.js';
 import { OrganizationApiTest } from '#src/helpers/organization.js';
 import { enableMfaWithTotpAndPolicy, resetMfaSettings } from '#src/helpers/sign-in-experience.js';
 import { UserApiTest } from '#src/helpers/user.js';
-import { devFeatureTest, generateEmail } from '#src/utils.js';
+import { generateEmail } from '#src/utils.js';
 
 describe('should reject the email registration if the email domain is enabled for SSO only', () => {
   const ssoConnectorApi = new SsoConnectorApi();
@@ -264,7 +264,7 @@ describe('enterprise sso connector mfa bypass on registration', () => {
     }
   );
 
-  devFeatureTest.describe('bypass off', () => {
+  describe('bypass off', () => {
     it.each([
       { policy: MfaPolicy.Mandatory, organizationRequiresMfa: false },
       { policy: MfaPolicy.NoPrompt, organizationRequiresMfa: true },
