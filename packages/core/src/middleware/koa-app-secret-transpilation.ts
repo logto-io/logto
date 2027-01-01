@@ -1,4 +1,4 @@
-import type { Nullable } from '@silverhand/essentials';
+import { trySafe, type Nullable } from '@silverhand/essentials';
 import type { Context, MiddlewareType } from 'koa';
 import { errors } from 'oidc-provider';
 
@@ -8,8 +8,10 @@ import { isRecord } from '#src/utils/type.js';
 const noVSCHAR = /[^\u0020-\u007E]/;
 
 function decodeAuthToken(token: string) {
-  const authToken = decodeURIComponent(token.replaceAll('+', '%20'));
-  if (noVSCHAR.test(authToken)) {
+  // A malformed percent-encoding (e.g. a stray `%`) makes `decodeURIComponent` throw a `URIError`.
+  // Treat it as "not decodable" and leave the request to `oidc-provider`.
+  const authToken = trySafe(() => decodeURIComponent(token.replaceAll('+', '%20')));
+  if (authToken === undefined || noVSCHAR.test(authToken)) {
     return;
   }
   return authToken;
