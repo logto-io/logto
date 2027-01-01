@@ -14,6 +14,19 @@ import useSingleSignOn from './use-single-sign-on';
 
 const mockHandleError = jest.fn();
 const mockRedirectTo = jest.fn();
+const mockExternalRedirectTo = jest.fn();
+const mockPostMessage = jest.fn();
+const mockIsNativeWebview = jest.fn();
+
+jest.mock('@/utils/native-sdk', () => ({
+  isNativeWebview: () => mockIsNativeWebview(),
+  getLogtoNativeSdk: () => ({ getPostMessage: () => mockPostMessage }),
+}));
+
+jest.mock('./use-external-redirect', () => ({
+  __esModule: true,
+  default: () => mockExternalRedirectTo,
+}));
 
 jest.mock('@/apis/experience', () => ({
   initInteraction: jest.fn(),
@@ -52,6 +65,7 @@ const wrapper = ({ children }: { readonly children: ReactNode }) => (
 describe('useSingleSignOn', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockIsNativeWebview.mockReturnValue(false);
     mockedInitInteraction.mockResolvedValue({} as Response);
     mockedGetDirectSignIn.mockResolvedValue({});
     mockedAbortInteraction.mockResolvedValue({ redirectTo: 'https://client.example.com/callback' });
@@ -87,5 +101,38 @@ describe('useSingleSignOn', () => {
       expect(mockHandleError).toHaveBeenCalled();
     });
     expect(mockedAbortInteraction).not.toHaveBeenCalled();
+  });
+
+  it('should only hand off to the native SDK in a native webview', async () => {
+    mockIsNativeWebview.mockReturnValue(true);
+    mockedGetSsoAuthorizationUrl.mockResolvedValueOnce({
+      authorizationUri: 'https://idp.example.com/authorize',
+      verificationId: 'verification-id',
+    });
+
+    const { result } = renderHook(() => useSingleSignOn(), { wrapper });
+
+    await act(async () => {
+      await result.current('connector-id');
+    });
+
+    expect(mockPostMessage).toHaveBeenCalledTimes(1);
+    expect(mockExternalRedirectTo).not.toHaveBeenCalled();
+  });
+
+  it('should redirect the browser to the IdP outside a native webview', async () => {
+    mockedGetSsoAuthorizationUrl.mockResolvedValueOnce({
+      authorizationUri: 'https://idp.example.com/authorize',
+      verificationId: 'verification-id',
+    });
+
+    const { result } = renderHook(() => useSingleSignOn(), { wrapper });
+
+    await act(async () => {
+      await result.current('connector-id');
+    });
+
+    expect(mockPostMessage).not.toHaveBeenCalled();
+    expect(mockExternalRedirectTo).toHaveBeenCalledWith('https://idp.example.com/authorize');
   });
 });
