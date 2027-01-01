@@ -1,6 +1,7 @@
 import type { Locale } from 'date-fns';
 import {
   ar,
+  cs,
   de,
   enUS,
   es,
@@ -23,6 +24,7 @@ import {
 
 const localeMap: Record<string, Locale> = {
   ar,
+  cs,
   de,
   en: enUS,
   es,
