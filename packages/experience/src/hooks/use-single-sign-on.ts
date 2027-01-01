@@ -102,6 +102,8 @@ const useSingleSignOn = () => {
       // Invoke Native Sign In flow
       if (isNativeWebview()) {
         nativeSignInHandler(authorizationUri, connectorId);
+
+        return;
       }
 
       // Invoke Web Sign In flow
