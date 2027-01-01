@@ -49,6 +49,8 @@ describe('koaAppSecretTranspilation middleware', () => {
       'Bearer invalid',
       'Basic invalid',
       `Basic ${Buffer.from('\u0019:1').toString('base64')}`,
+      `Basic ${Buffer.from('client%:secret').toString('base64')}`,
+      `Basic ${Buffer.from('client:%E0%A4%A').toString('base64')}`,
     ]) {
       ctx.headers.authorization = authorization;
       // eslint-disable-next-line no-await-in-loop
