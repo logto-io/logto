@@ -28,5 +28,6 @@ export const safeParseJsonObject = (
 
 export const isJsonObject = (value: string) => {
   const parsed = trySafe<unknown>(() => JSON.parse(value));
-  return Boolean(parsed && typeof parsed === 'object');
+
+  return Boolean(parsed && typeof parsed === 'object' && !Array.isArray(parsed));
 };
