@@ -2,6 +2,10 @@ import { fireEvent, waitFor } from '@testing-library/react';
 
 import renderWithPageContext, { mockUserInfo } from '@ac/__mocks__/RenderWithPageContext';
 import { setupI18nForTesting } from '@ac/jest.setup';
+import {
+  getSocialRedirectFallbackContextByState,
+  storeSocialRedirectFallbackContext,
+} from '@ac/utils/social-redirect-fallback-context';
 
 import UserMenu from '.';
 
@@ -26,6 +30,7 @@ describe('<UserMenu />', () => {
 
   beforeEach(() => {
     jest.clearAllMocks();
+    window.localStorage.clear();
   });
 
   it('renders nothing when user info is not loaded', () => {
@@ -138,7 +143,15 @@ describe('<UserMenu />', () => {
     expect(queryByText('16502530100')).toBeNull();
   });
 
-  it('signs out with the account center redirect URI', async () => {
+  it('signs out with the account center redirect URI and clears social redirect fallback contexts', async () => {
+    storeSocialRedirectFallbackContext({
+      state: 'ac_pending_state',
+      connectorId: 'qq-web',
+      verificationRecordId: 'vr-id',
+      expiresAt: new Date(Date.now() + 600_000).toISOString(),
+      mode: 'add',
+    });
+
     const { getByRole, getByText } = renderWithPageContext(<UserMenu />);
 
     fireEvent.click(getByRole('button', { name: 'User menu' }));
@@ -147,6 +160,7 @@ describe('<UserMenu />', () => {
     await waitFor(() => {
       expect(mockSignOut).toHaveBeenCalledWith(`${window.location.origin}/account`);
     });
+    expect(getSocialRedirectFallbackContextByState('ac_pending_state')).toBeUndefined();
   });
 
   it('ignores repeated sign-out clicks and marks the item as disabled', async () => {

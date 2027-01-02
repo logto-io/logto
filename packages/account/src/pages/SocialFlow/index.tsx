@@ -25,6 +25,10 @@ import { canManageSocialIdentitiesWithoutVerification } from '@ac/utils/security
 import { accountStorage, sessionStorage } from '@ac/utils/session-storage';
 import { getLocalizedConnectorName } from '@ac/utils/social-connector';
 import { finalizeSocialFlowFailure, finalizeSocialFlowSuccess } from '@ac/utils/social-flow';
+import {
+  removeSocialRedirectFallbackContext,
+  storeSocialRedirectFallbackContext,
+} from '@ac/utils/social-redirect-fallback-context';
 
 type Props = {
   readonly mode: 'add' | 'remove' | 'change';
@@ -159,19 +163,7 @@ const SocialFlow = ({ mode }: Props) => {
 
     setStartedFlowKey(flowKey);
 
-    const startAddFlow = async () => {
-      if (storedSocialFlow?.status === 'verified') {
-        const [error] = await linkSocialIdentityRequest(storedSocialFlow.verificationRecordId);
-
-        if (error) {
-          await handleFlowError(error);
-          return;
-        }
-
-        await handleLinkSuccess();
-        return;
-      }
-
+    const startSocialAuthorization = async (flowMode: 'add' | 'change') => {
       const state = generateState();
       const redirectUri = `${window.location.origin}/callback/${connectorId}`;
       const [error, result] = await createSocialVerificationRequest({
@@ -185,15 +177,46 @@ const SocialFlow = ({ mode }: Props) => {
         return;
       }
 
+      if (storedSocialFlow?.status === 'pending') {
+        removeSocialRedirectFallbackContext(storedSocialFlow.state);
+      }
+
       accountStorage.socialFlow.setPending(connectorId, {
         verificationRecordId: result.verificationRecordId,
         expiresAt: result.expiresAt,
         state,
-        mode: 'add',
+        mode: flowMode,
+      });
+
+      storeSocialRedirectFallbackContext({
+        state,
+        connectorId,
+        verificationRecordId: result.verificationRecordId,
+        expiresAt: result.expiresAt,
+        mode: flowMode,
+        pendingReturn: sessionStorage.getPendingReturn(),
+        showSuccess: sessionStorage.getShowSuccess() || undefined,
+        uiLocales: sessionStorage.getUiLocales(),
       });
 
       sessionStorage.clearRouteRestore();
       window.location.assign(result.authorizationUri);
+    };
+
+    const startAddFlow = async () => {
+      if (storedSocialFlow?.status === 'verified') {
+        const [error] = await linkSocialIdentityRequest(storedSocialFlow.verificationRecordId);
+
+        if (error) {
+          await handleFlowError(error);
+          return;
+        }
+
+        await handleLinkSuccess();
+        return;
+      }
+
+      await startSocialAuthorization('add');
     };
 
     const startRemoveFlow = async () => {
@@ -222,28 +245,7 @@ const SocialFlow = ({ mode }: Props) => {
       }
 
       // Pre-OAuth phase: start add flow to replace existing identity
-      const state = generateState();
-      const redirectUri = `${window.location.origin}/callback/${connectorId}`;
-      const [error, result] = await createSocialVerificationRequest({
-        connectorId,
-        state,
-        redirectUri,
-      });
-
-      if (error || !result) {
-        await handleFlowError(error);
-        return;
-      }
-
-      accountStorage.socialFlow.setPending(connectorId, {
-        verificationRecordId: result.verificationRecordId,
-        expiresAt: result.expiresAt,
-        state,
-        mode: 'change',
-      });
-
-      sessionStorage.clearRouteRestore();
-      window.location.assign(result.authorizationUri);
+      await startSocialAuthorization('change');
     };
 
     void (mode === 'add'

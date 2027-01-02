@@ -11,6 +11,7 @@ import PageContext from '@ac/Providers/PageContextProvider/PageContext';
 import SignOutIcon from '@ac/assets/icons/sign-out.svg?react';
 import { layoutClassNames } from '@ac/constants/layout';
 import { accountCenterBasePath } from '@ac/utils/account-center-route';
+import { clearAllSocialRedirectFallbackContexts } from '@ac/utils/social-redirect-fallback-context';
 
 import styles from './index.module.scss';
 
@@ -89,6 +90,7 @@ const UserMenu = () => {
     }
 
     setIsSigningOut(true);
+    clearAllSocialRedirectFallbackContexts();
     void signOut(postSignOutRedirectUri);
   }, [isSigningOut, signOut]);
 
