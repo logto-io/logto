@@ -77,8 +77,8 @@ function ApiResourcePermissions() {
           page,
           pageSize,
           totalCount,
-          onChange: (page) => {
-            updateSearchParameters({ page });
+          onChange: (page, options) => {
+            updateSearchParameters({ page }, options);
           },
         }}
         search={{

@@ -128,8 +128,8 @@ function ApiResources() {
           page,
           totalCount,
           pageSize,
-          onChange: (page) => {
-            updateSearchParameters({ page });
+          onChange: (page, options) => {
+            updateSearchParameters({ page }, options);
           },
         }}
         onRetry={async () => mutate(undefined, true)}

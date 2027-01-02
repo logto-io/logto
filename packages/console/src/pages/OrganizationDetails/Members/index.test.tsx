@@ -1,7 +1,7 @@
 import { type Organization } from '@logto/schemas';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { MemoryRouter, Outlet, useLocation, useRoutes } from 'react-router-dom';
+import { MemoryRouter, Outlet, useLocation, useNavigate, useRoutes } from 'react-router-dom';
 import { SWRConfig } from 'swr';
 
 import { type EnvTestUtils } from '@/test-utils/env';
@@ -47,7 +47,21 @@ const organization: Organization = {
 
 function LocationDisplay() {
   const { search } = useLocation();
-  return <div data-testid="location-search">{search}</div>;
+  const navigate = useNavigate();
+
+  return (
+    <>
+      <div data-testid="location-search">{search}</div>
+      <button
+        type="button"
+        onClick={() => {
+          void navigate(-1);
+        }}
+      >
+        Back
+      </button>
+    </>
+  );
 }
 
 function OrgOutletWrapper() {
@@ -66,17 +80,20 @@ function TestRoutes() {
       children: [
         { path: '/members', element: <Members /> },
         { path: '/m2m', element: <MachineToMachine /> },
+        { path: '/previous', element: <div>Previous page</div> },
       ],
     },
   ]);
 }
 
-const renderOrgTab = (path: '/members' | '/m2m', initialSearch: string) => {
-  const fetcher = jest.fn(async () => [[], 0]);
-
+const renderOrgTab = (
+  path: '/members' | '/m2m',
+  initialSearch: string,
+  fetcher = jest.fn(async (_url: string): Promise<[unknown[], number]> => [[], 0])
+) => {
   const result = render(
     <SWRConfig value={{ provider: () => new Map(), fetcher }}>
-      <MemoryRouter initialEntries={[`${path}${initialSearch}`]}>
+      <MemoryRouter initialEntries={['/previous', `${path}${initialSearch}`]} initialIndex={1}>
         <TestRoutes />
       </MemoryRouter>
     </SWRConfig>
@@ -123,6 +140,36 @@ describe('OrganizationDetails URL-synced query state', () => {
         expect(screen.getByTestId('location-search').textContent).toBe('?page=1&keyword=');
         expect(fetcher).toHaveBeenCalledWith(`${endpoint}?q=&page=1&page_size=20`);
       });
+    }
+  );
+
+  it.each(['/members' as const, '/m2m' as const])(
+    'shows the last page of %s when the current page no longer exists',
+    async (path) => {
+      const fetcher = jest.fn(
+        async (url: string): Promise<[unknown[], number]> => [
+          url.includes('page=1&')
+            ? [
+                {
+                  id: 'item-1',
+                  name: 'Item 1',
+                  type: 'MachineToMachine',
+                  customClientMetadata: {},
+                  organizationRoles: [],
+                },
+              ]
+            : [],
+          20,
+        ]
+      );
+      renderOrgTab(path, '?page=2', fetcher);
+
+      expect(await screen.findByText('Item 1')).toBeTruthy();
+      expect(screen.getByTestId('location-search').textContent).toBe('?page=1');
+
+      // The missing page is not kept in the history
+      fireEvent.click(screen.getByRole('button', { name: 'Back' }));
+      expect(await screen.findByText('Previous page')).toBeTruthy();
     }
   );
 });

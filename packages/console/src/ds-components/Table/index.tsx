@@ -15,6 +15,7 @@ import TableError from './TableError';
 import TableToolbar from './TableToolbar';
 import styles from './index.module.scss';
 import type { Column, RowGroup, TableToolbarConfig } from './types';
+import usePageCorrection from './use-page-correction';
 
 type Props<
   TFieldValues extends FieldValues = FieldValues,
@@ -143,6 +144,8 @@ function Table<
   const hasError = !isLoading && !hasData && errorMessage;
   const isEmpty = !isLoading && !hasData && !errorMessage;
   const isLoaded = !isLoading && hasData;
+
+  usePageCorrection(isEmpty, pagination);
 
   return (
     <div className={classNames(styles.container, className)}>

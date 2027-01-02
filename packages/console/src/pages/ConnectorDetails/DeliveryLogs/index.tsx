@@ -148,8 +148,8 @@ function DeliveryLogs() {
         pageSize: defaultPageSize,
         totalCount: data?.totalCount,
         isTotalCountCapped: data?.isTotalCountCapped,
-        onChange: (page) => {
-          updateSearchParameters({ page });
+        onChange: (page, options) => {
+          updateSearchParameters({ page }, options);
         },
       }}
       onRetry={async () => mutate()}

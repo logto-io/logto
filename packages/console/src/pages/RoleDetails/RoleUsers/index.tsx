@@ -150,8 +150,8 @@ function RoleUsers() {
           page,
           pageSize,
           totalCount,
-          onChange: (page) => {
-            updateSearchParameters({ page });
+          onChange: (page, options) => {
+            updateSearchParameters({ page }, options);
           },
         }}
         placeholder={<EmptyDataPlaceholder />}

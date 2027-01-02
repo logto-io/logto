@@ -162,8 +162,8 @@ function OrganizationRoles() {
           page,
           totalCount,
           pageSize: defaultPageSize,
-          onChange: (page) => {
-            updateSearchParameters({ page });
+          onChange: (page, options) => {
+            updateSearchParameters({ page }, options);
           },
         }}
         isLoading={isLoading}

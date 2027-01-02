@@ -209,8 +209,8 @@ function Users() {
           page,
           pageSize,
           totalCount,
-          onChange: (page) => {
-            updateSearchParameters({ page });
+          onChange: (page, options) => {
+            updateSearchParameters({ page }, options);
           },
         }}
         onRetry={() => {

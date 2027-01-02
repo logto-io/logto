@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import type { ReactNode } from 'react';
 
+import type { Props as PaginationProps } from '../Pagination';
+
 import Table from '.';
 import type { Column } from './types';
 
@@ -131,5 +133,44 @@ describe('<Table />', () => {
     expect(container.querySelector('table.headerTable')?.className).toContain(
       'hideTopBorderRadius'
     );
+  });
+
+  describe('page correction', () => {
+    const renderPage = (
+      rows: typeof data | undefined,
+      pagination: Partial<PaginationProps> & { page: number },
+      props: { isLoading?: boolean; errorMessage?: string } = {}
+    ) => {
+      const onChange = jest.fn();
+
+      render(
+        <Table
+          rowGroups={[{ key: 'details', data: rows }]}
+          rowIndexKey="id"
+          columns={columns}
+          pagination={{ pageSize: 20, onChange, ...pagination }}
+          {...props}
+        />
+      );
+
+      return onChange;
+    };
+
+    it('goes to the last page when the current page no longer exists', () => {
+      const onChange = renderPage([], { page: 4, totalCount: 40 });
+
+      expect(onChange).toHaveBeenCalledTimes(1);
+      expect(onChange).toHaveBeenCalledWith(2, { replace: true });
+    });
+
+    it.each([
+      ['the page has rows', data, { page: 2, totalCount: 22 }, {}],
+      ['the list is empty', [], { page: 2, totalCount: 0 }, {}],
+      ['the data is loading', undefined, { page: 2, totalCount: 20 }, { isLoading: true }],
+      ['the request failed', undefined, { page: 2, totalCount: 20 }, { errorMessage: 'Oops' }],
+      ['the total is capped', [], { page: 2, totalCount: 20, isTotalCountCapped: true }, {}],
+    ])('stays on the page when %s', (_, rows, pagination, props) => {
+      expect(renderPage(rows, pagination, props)).not.toHaveBeenCalled();
+    });
   });
 });

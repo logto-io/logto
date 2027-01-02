@@ -1,6 +1,6 @@
 import { conditional } from '@silverhand/essentials';
 import { useCallback } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { type NavigateOptions, useSearchParams } from 'react-router-dom';
 
 type Parameters = Record<string, string | number>;
 
@@ -8,7 +8,7 @@ type UseSearchParametersWatcherReturn<T extends Parameters = Parameters> = [
   {
     [K in keyof T]: T[K];
   },
-  (parameters: Partial<T>) => void,
+  (parameters: Partial<T>, options?: NavigateOptions) => void,
 ];
 
 /**
@@ -23,7 +23,7 @@ const useSearchParametersWatcher = <T extends Parameters>(
   const [searchParameters, setSearchParameters] = useSearchParams();
 
   const updateSearchParameters = useCallback(
-    (parameters: Partial<T>) => {
+    (parameters: Partial<T>, options?: NavigateOptions) => {
       const baseParameters = new URLSearchParams(searchParameters);
 
       for (const key of Object.keys(parameters)) {
@@ -37,7 +37,7 @@ const useSearchParametersWatcher = <T extends Parameters>(
         }
       }
 
-      setSearchParameters(baseParameters);
+      setSearchParameters(baseParameters, options);
     },
     [searchParameters, setSearchParameters]
   );
