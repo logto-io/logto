@@ -39,6 +39,12 @@ export type ClientCredentialsOptions = {
    */
   accessTokenExpiryLeeway?: Seconds;
   /**
+   * Share an in-flight token request across concurrent cache misses. Set to `false` when
+   * callers need to cancel token requests independently. Valid cached tokens are still reused.
+   * @default true
+   */
+  deduplicateTokenRequests?: boolean;
+  /**
    * The maximum time in seconds allowed for fetching an access token.
    * Non-positive and infinite values disable the timeout. `NaN` uses the default value.
    * @default 10
@@ -82,6 +88,8 @@ export class ClientCredentials {
 
   private accessTokenPromise?: Promise<AccessToken>;
 
+  private tokenCacheVersion = Symbol('tokenCacheVersion');
+
   private awaitingValidationAfterRefresh = false;
 
   private readonly expectedScopes?: readonly string[];
@@ -107,7 +115,7 @@ export class ClientCredentials {
 
   /**
    * Retrieves the access token, refreshing it if necessary.
-   * Concurrent calls share the same token request.
+   * Concurrent calls share the same token request by default.
    * @returns The access token and its metadata.
    */
   async getAccessToken(): Promise<AccessToken> {
@@ -124,6 +132,19 @@ export class ClientCredentials {
     if (this.accessToken) {
       // A natural expiry starts a new invalidation cycle.
       this.awaitingValidationAfterRefresh = false;
+    }
+
+    if (this.options.deduplicateTokenRequests === false) {
+      const version = this.tokenCacheVersion;
+      const token = await this.fetchAccessToken();
+
+      // Only the first successful fetch may fill the cache, and only if it wasn't invalidated.
+      if (version === this.tokenCacheVersion) {
+        this.accessToken = token;
+        this.tokenCacheVersion = Symbol('tokenCacheVersion');
+      }
+
+      return token;
     }
 
     if (this.accessTokenPromise) {
@@ -146,6 +167,7 @@ export class ClientCredentials {
   invalidateAccessToken(token: string): void {
     if (this.accessToken?.value === token && !this.awaitingValidationAfterRefresh) {
       this.accessToken = undefined;
+      this.tokenCacheVersion = Symbol('tokenCacheVersion');
       this.awaitingValidationAfterRefresh = true;
     }
   }

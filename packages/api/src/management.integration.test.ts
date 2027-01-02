@@ -19,6 +19,45 @@ describe('Management API token recovery', () => {
     vi.unstubAllGlobals();
   });
 
+  it('should isolate token cancellation and reuse the successful token with deduplication disabled', async () => {
+    const controller = new AbortController();
+    const getTokenRequestSignal = vi
+      .fn<() => AbortSignal>()
+      .mockReturnValueOnce(new AbortController().signal)
+      .mockReturnValueOnce(controller.signal);
+    const mockFetch = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(
+        jsonResponse({ access_token: 'token', expires_in: 3600, scope: 'all' })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ access_token: 'cancelled-token', expires_in: 3600, scope: 'all' })
+      )
+      .mockResolvedValueOnce(jsonResponse([]))
+      .mockResolvedValueOnce(jsonResponse([]));
+    vi.stubGlobal('fetch', mockFetch);
+    const { apiClient } = createManagementApi({
+      tenantId: 'test-tenant',
+      clientId: 'test-client-id',
+      clientSecret: 'test-client-secret',
+      deduplicateTokenRequests: false,
+      getTokenRequestSignal,
+    });
+
+    const first = apiClient.get('/api/users' as never);
+    const second = apiClient.get('/api/users' as never);
+    expect(mockFetch).toHaveBeenCalledTimes(2);
+    const abortError = new DOMException('Request cancelled', 'AbortError');
+    controller.abort(abortError);
+
+    await expect(second).rejects.toMatchObject({ cause: abortError });
+    await expect(first).resolves.toHaveProperty('response.status', 200);
+    const cached = await apiClient.get('/api/users' as never);
+    expect(cached.response.status).toBe(200);
+    expect(getTokenRequestSignal).toHaveBeenCalledTimes(2);
+    expect(mockFetch).toHaveBeenCalledTimes(4);
+  });
+
   it('should use a fresh token on the request after a 401', async () => {
     const mockFetch = vi
       .fn<typeof fetch>()

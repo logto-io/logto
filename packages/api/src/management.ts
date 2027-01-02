@@ -48,6 +48,12 @@ export type CreateManagementApiOptions = {
    */
   scopes?: readonly string[];
   /**
+   * Share an in-flight token request across concurrent cache misses. Set to `false` when
+   * callers need to cancel token requests independently. Valid cached tokens are still reused.
+   * @default true
+   */
+  deduplicateTokenRequests?: boolean;
+  /**
    * The maximum time in seconds allowed for fetching an access token.
    * Non-positive and infinite values disable the timeout. `NaN` uses the default value.
    * @default 10
@@ -336,6 +342,7 @@ export function createManagementApi(
     clientId,
     clientSecret,
     scopes,
+    deduplicateTokenRequests,
     tokenRequestTimeout,
     getTokenRequestSignal,
     requestTimeout,
@@ -350,6 +357,7 @@ export function createManagementApi(
       scope: explicitScopes ? explicitScopes.join(' ') : allScope,
     },
     ...(explicitScopes && { expectedScopes: explicitScopes }),
+    deduplicateTokenRequests,
     tokenRequestTimeout,
     getTokenRequestSignal,
   });

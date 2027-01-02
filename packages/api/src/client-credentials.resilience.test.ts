@@ -43,6 +43,66 @@ describe('ClientCredentials token lifecycle', () => {
       expect(vi.getTimerCount()).toBe(0);
     });
 
+    it.each([
+      { scenario: 'on a cold cache', refresh: false, expectedFetches: 2 },
+      { scenario: 'within the expiry leeway', refresh: true, expectedFetches: 3 },
+    ])(
+      'should cache the first successful independent fetch $scenario',
+      async ({ refresh, expectedFetches }) => {
+        const credentials = new ClientCredentials({
+          ...defaultOptions,
+          deduplicateTokenRequests: false,
+        });
+
+        if (refresh) {
+          mockFetch.mockResolvedValueOnce(
+            Response.json({ access_token: 'old-token', expires_in: 120 })
+          );
+          await expect(credentials.getAccessToken()).resolves.toHaveProperty('value', 'old-token');
+          vi.advanceTimersByTime(60_000);
+        }
+
+        // eslint-disable-next-line no-use-extend-native/no-use-extend-native -- Promise.withResolvers is standard since ES2024 and lets the test control response order.
+        const slowResponse = Promise.withResolvers<Response>();
+        mockFetch
+          .mockReturnValueOnce(slowResponse.promise)
+          .mockResolvedValueOnce(Response.json({ access_token: 'fast-token', expires_in: 3600 }));
+
+        const slow = credentials.getAccessToken();
+        const fast = credentials.getAccessToken();
+        expect(mockFetch).toHaveBeenCalledTimes(expectedFetches);
+        await expect(fast).resolves.toHaveProperty('value', 'fast-token');
+
+        slowResponse.resolve(Response.json({ access_token: 'slow-token', expires_in: 3600 }));
+        await expect(slow).resolves.toHaveProperty('value', 'slow-token');
+        await expect(credentials.getAccessToken()).resolves.toHaveProperty('value', 'fast-token');
+        expect(mockFetch).toHaveBeenCalledTimes(expectedFetches);
+        expect(vi.getTimerCount()).toBe(0);
+      }
+    );
+
+    it('should not cache an independent refresh started before invalidation', async () => {
+      mockFetch
+        .mockResolvedValueOnce(Response.json({ access_token: 'old-token', expires_in: 120 }))
+        .mockResolvedValueOnce(Response.json({ access_token: 'late-token', expires_in: 3600 }))
+        .mockResolvedValueOnce(Response.json({ access_token: 'fresh-token', expires_in: 3600 }));
+      const credentials = new ClientCredentials({
+        ...defaultOptions,
+        deduplicateTokenRequests: false,
+      });
+
+      await credentials.getAccessToken();
+      vi.advanceTimersByTime(60_000); // Enter the expiry leeway.
+      const refresh = credentials.getAccessToken();
+      credentials.invalidateAccessToken('old-token');
+
+      await expect(refresh).resolves.toHaveProperty('value', 'late-token');
+      await expect(credentials.getAccessToken()).resolves.toHaveProperty('value', 'fresh-token');
+      credentials.invalidateAccessToken('fresh-token');
+      await expect(credentials.getAccessToken()).resolves.toHaveProperty('value', 'fresh-token');
+      expect(mockFetch).toHaveBeenCalledTimes(3);
+    });
+
     it('should not create a timeout timer when the timeout is disabled', async () => {
       mockFetch.mockResolvedValueOnce({
         ok: true,
