@@ -19,6 +19,7 @@ import { accountCenterBasePath } from '@ac/utils/account-center-route';
 import { accountStorage } from '@ac/utils/session-storage';
 import { getLocalizedConnectorName } from '@ac/utils/social-connector';
 import { finalizeSocialFlowFailure, finalizeSocialFlowSuccess } from '@ac/utils/social-flow';
+import { resolvePendingSocialFlow } from '@ac/utils/social-redirect-fallback-context';
 
 const SocialCallback = () => {
   const {
@@ -34,7 +35,6 @@ const SocialCallback = () => {
     isLoadingExperience,
     refreshUserInfo,
     setToast,
-    userInfo,
   } = useContext(PageContext);
   const verifySocialVerificationRequest = useApi(verifySocialVerification);
   const linkSocialIdentityRequest = useApi(linkSocialIdentity);
@@ -49,22 +49,22 @@ const SocialCallback = () => {
     [connectorId, experienceSettings?.socialConnectors]
   );
   const connectorName = connector ? getLocalizedConnectorName(connector, language) : undefined;
-  const storedSocialFlow = connectorId ? accountStorage.socialFlow.get(connectorId) : undefined;
 
-  const redirectToReverify = useCallback(async () => {
-    if (!connectorId) {
-      return;
-    }
+  const redirectToReverify = useCallback(
+    async (mode: 'add' | 'change') => {
+      if (!connectorId) {
+        return;
+      }
 
-    await refreshUserInfo();
-    setStartedConnectorId(undefined);
-    void navigate(
-      storedSocialFlow?.mode === 'change'
-        ? getSocialChangeRoute(connectorId)
-        : getSocialAddRoute(connectorId),
-      { replace: true }
-    );
-  }, [connectorId, navigate, refreshUserInfo, storedSocialFlow?.mode]);
+      await refreshUserInfo();
+      setStartedConnectorId(undefined);
+      void navigate(
+        mode === 'change' ? getSocialChangeRoute(connectorId) : getSocialAddRoute(connectorId),
+        { replace: true }
+      );
+    },
+    [connectorId, navigate, refreshUserInfo]
+  );
 
   const finishLinkFlow = useCallback(async () => {
     if (!connectorId || !connectorName) {
@@ -80,6 +80,7 @@ const SocialCallback = () => {
 
   useEffect(() => {
     if (
+      isLoadingExperience ||
       !accountCenterSettings?.enabled ||
       accountCenterSettings.fields.social !== AccountCenterControlValue.Edit ||
       !experienceSettings ||
@@ -92,31 +93,27 @@ const SocialCallback = () => {
 
     setStartedConnectorId(connectorId);
 
-    if (storedSocialFlow?.status !== 'pending') {
+    const resolvedFlow = resolvePendingSocialFlow(
+      connectorId,
+      searchParameters.get('state') ?? undefined
+    );
+
+    if (resolvedFlow.status !== 'valid') {
       finalizeSocialFlowFailure({
         connectorId,
         clearFlowRecord: true,
-        message: t('error.invalid_session'),
+        message: t(`error.${resolvedFlow.error}`),
         setToast,
         navigate,
       });
       return;
     }
 
-    if (storedSocialFlow.state !== (searchParameters.get('state') ?? undefined)) {
-      finalizeSocialFlowFailure({
-        connectorId,
-        clearFlowRecord: true,
-        message: t('error.invalid_connector_auth'),
-        setToast,
-        navigate,
-      });
-      return;
-    }
+    const pendingSocialFlow = resolvedFlow.record;
 
     const handleCallbackError = async (error: unknown, clearPendingVerification = true) => {
       const route =
-        storedSocialFlow.mode === 'change'
+        pendingSocialFlow.mode === 'change'
           ? `${accountCenterBasePath}${getSocialChangeRoute(connectorId)}`
           : `${accountCenterBasePath}${getSocialAddRoute(connectorId)}`;
 
@@ -125,7 +122,8 @@ const SocialCallback = () => {
       }
 
       await handleError(error, {
-        'verification_record.permission_denied': redirectToReverify,
+        'verification_record.permission_denied': async () =>
+          redirectToReverify(pendingSocialFlow.mode),
         'user.social_account_exists_in_profile': async (requestError) => {
           finalizeSocialFlowFailure({
             connectorId,
@@ -150,7 +148,7 @@ const SocialCallback = () => {
     const completeCallback = async () => {
       const redirectUri = `${window.location.origin}/callback/${connectorId}`;
       const [verifyError] = await verifySocialVerificationRequest({
-        verificationRecordId: storedSocialFlow.verificationRecordId,
+        verificationRecordId: pendingSocialFlow.verificationRecordId,
         connectorData: {
           ...Object.fromEntries(searchParameters.entries()),
           redirectUri,
@@ -163,20 +161,20 @@ const SocialCallback = () => {
       }
 
       accountStorage.socialFlow.setVerified(connectorId, {
-        verificationRecordId: storedSocialFlow.verificationRecordId,
-        expiresAt: storedSocialFlow.expiresAt,
-        mode: storedSocialFlow.mode,
+        verificationRecordId: pendingSocialFlow.verificationRecordId,
+        expiresAt: pendingSocialFlow.expiresAt,
+        mode: pendingSocialFlow.mode,
       });
 
-      if (storedSocialFlow.mode === 'change') {
-        const [error] = await replaceSocialIdentityRequest(storedSocialFlow.verificationRecordId);
+      if (pendingSocialFlow.mode === 'change') {
+        const [error] = await replaceSocialIdentityRequest(pendingSocialFlow.verificationRecordId);
 
         if (error) {
           await handleCallbackError(error);
           return;
         }
       } else {
-        const [error] = await linkSocialIdentityRequest(storedSocialFlow.verificationRecordId);
+        const [error] = await linkSocialIdentityRequest(pendingSocialFlow.verificationRecordId);
 
         if (error) {
           await handleCallbackError(error, false);
@@ -195,6 +193,7 @@ const SocialCallback = () => {
     experienceSettings,
     finishLinkFlow,
     handleError,
+    isLoadingExperience,
     linkSocialIdentityRequest,
     replaceSocialIdentityRequest,
     navigate,
@@ -202,7 +201,6 @@ const SocialCallback = () => {
     searchParameters,
     setToast,
     startedConnectorId,
-    storedSocialFlow,
     requestStepUp,
     verifySocialVerificationRequest,
     t,

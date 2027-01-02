@@ -69,6 +69,7 @@ import Username from './pages/Username';
 import { useAuthRedirect } from './use-auth-redirect';
 import { accountCenterBasePath, handleAccountCenterRoute } from './utils/account-center-route';
 import { getAccountTabSettings } from './utils/account-tabs';
+import { restoreSocialRedirectFlowParameters } from './utils/social-redirect-fallback-context';
 import {
   discardPendingStepUpOnBackForwardRestore,
   handlePendingStepUpOnPageLoad,
@@ -79,6 +80,7 @@ import './scss/normalized.scss';
 // Runs before the route restoration, which rewrites the callback URL it inspects.
 const stepUpFailure = handlePendingStepUpOnPageLoad(window.location);
 handleAccountCenterRoute();
+restoreSocialRedirectFlowParameters();
 void initI18n();
 discardPendingStepUpOnBackForwardRestore();
 

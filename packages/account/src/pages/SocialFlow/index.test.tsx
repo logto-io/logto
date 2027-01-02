@@ -24,6 +24,10 @@ import {
   socialSuccessRoute,
 } from '@ac/constants/routes';
 import { accountStorage } from '@ac/utils/session-storage';
+import {
+  getSocialRedirectFallbackContextByState,
+  storeSocialRedirectFallbackContext,
+} from '@ac/utils/social-redirect-fallback-context';
 
 import SocialFlow from '.';
 
@@ -175,6 +179,7 @@ describe('<SocialFlow />', () => {
     jest.mocked(linkSocialIdentity).mockResolvedValue(undefined);
     jest.mocked(replaceSocialIdentity).mockResolvedValue(undefined);
     window.sessionStorage.clear();
+    window.localStorage.clear();
     mockLocationAssign.mockClear();
   });
 
@@ -294,7 +299,11 @@ describe('<SocialFlow />', () => {
       });
     });
 
-    it('stores pending social flow record in session storage after starting add flow', async () => {
+    it('stores pending social flow record in session storage and fallback context in localStorage after starting add flow', async () => {
+      accountStorage.pendingReturn.set('http://localhost/account/security');
+      accountStorage.showSuccess.set(true);
+      accountStorage.uiLocales.set('zh-CN');
+
       renderSocialFlow({ mode: 'add' });
 
       await waitFor(() => {
@@ -307,6 +316,47 @@ describe('<SocialFlow />', () => {
         verificationRecordId: mockCreateSocialVerificationResult.verificationRecordId,
         mode: 'add',
       });
+
+      if (storedFlow?.status !== 'pending') {
+        throw new Error('Expected pending social flow record');
+      }
+
+      expect(getSocialRedirectFallbackContextByState(storedFlow.state)).toMatchObject({
+        state: storedFlow.state,
+        connectorId,
+        verificationRecordId: mockCreateSocialVerificationResult.verificationRecordId,
+        expiresAt: mockCreateSocialVerificationResult.expiresAt,
+        mode: 'add',
+        pendingReturn: 'http://localhost/account/security',
+        showSuccess: true,
+        uiLocales: 'zh-CN',
+      });
+    });
+
+    it('cleans up previous pending fallback context when restarting add flow', async () => {
+      const previousState = 'ac_previous_state';
+      const expiresAt = new Date(Date.now() + 600_000).toISOString();
+      accountStorage.socialFlow.setPending(connectorId, {
+        verificationRecordId: 'old-verification-record-id',
+        expiresAt,
+        state: previousState,
+        mode: 'add',
+      });
+      storeSocialRedirectFallbackContext({
+        state: previousState,
+        connectorId,
+        verificationRecordId: 'old-verification-record-id',
+        expiresAt,
+        mode: 'add',
+      });
+
+      renderSocialFlow({ mode: 'add' });
+
+      await waitFor(() => {
+        expect(mockLocationAssign).toHaveBeenCalled();
+      });
+
+      expect(getSocialRedirectFallbackContextByState(previousState)).toBeUndefined();
     });
 
     it('links social identity directly when storedSocialFlow is verified', async () => {
@@ -543,7 +593,9 @@ describe('<SocialFlow />', () => {
       });
     });
 
-    it('stores pending social flow with change mode', async () => {
+    it('stores pending social flow with change mode in sessionStorage and localStorage fallback', async () => {
+      accountStorage.pendingReturn.set('http://localhost/account/security');
+
       renderSocialFlow({
         mode: 'change',
         pageContext: {
@@ -567,6 +619,19 @@ describe('<SocialFlow />', () => {
         status: 'pending',
         verificationRecordId: mockCreateSocialVerificationResult.verificationRecordId,
         mode: 'change',
+      });
+
+      if (storedFlow?.status !== 'pending') {
+        throw new Error('Expected pending social flow record');
+      }
+
+      expect(getSocialRedirectFallbackContextByState(storedFlow.state)).toMatchObject({
+        state: storedFlow.state,
+        connectorId,
+        verificationRecordId: mockCreateSocialVerificationResult.verificationRecordId,
+        expiresAt: mockCreateSocialVerificationResult.expiresAt,
+        mode: 'change',
+        pendingReturn: 'http://localhost/account/security',
       });
     });
 

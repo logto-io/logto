@@ -142,6 +142,7 @@ describe('<SocialCallback />', () => {
     jest.mocked(linkSocialIdentity).mockResolvedValue(undefined);
     jest.mocked(replaceSocialIdentity).mockResolvedValue(undefined);
     window.sessionStorage.clear();
+    window.localStorage.clear();
   });
 
   describe('error states', () => {

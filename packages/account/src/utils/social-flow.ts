@@ -2,6 +2,7 @@ import type { NavigateFunction } from 'react-router-dom';
 
 import { securityRoute, socialSuccessRoute } from '@ac/constants/routes';
 
+import { getAccountCenterInternalRoute } from './account-center-internal-route';
 import { accountStorage, sessionStorage } from './session-storage';
 
 type FinalizeSocialFlowSuccessParameters = {
@@ -25,6 +26,13 @@ const navigateToSecurity = (navigate: NavigateFunction) => {
 
   if (pendingReturn) {
     sessionStorage.clearPendingReturn();
+    const internalRoute = getAccountCenterInternalRoute(pendingReturn);
+
+    if (internalRoute) {
+      void navigate(internalRoute, { replace: true });
+      return;
+    }
+
     window.location.assign(pendingReturn);
     return;
   }
